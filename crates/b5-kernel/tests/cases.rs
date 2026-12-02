@@ -4,6 +4,9 @@
 //! `unsupported`; that is coverage, not a failure. A failed expectation or step fails the test.
 //! Needs `packages/rules-fixtures/cases/generated/catalog.json` (`npm run cases:bases`). The report goes
 //! to `packages/rules-fixtures/cases/generated/rust-cases.json` (`rust-cases-only.json` for a `B5_CASES_ONLY` run).
+//! Options: `B5_CASES_ONLY=heuristic,politics` (files whose name contains any listed text),
+//! `B5_CASES_THREADS=n` (workers; default the cores, at most 16), `B5_CASES_RESUME=1` (skip the files
+//! listed in `generated/rust-cases-progress.txt`, which every run fills as files finish).
 #![forbid(unsafe_code)]
 
 use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent};
