@@ -298,7 +298,7 @@
         {
           "op": "expect",
           "path": "view.narn.hand.$map:definitionId",
-          "contains": "owner:1131"
+          "contains": "owner:47"
         },
         {
           "op": "expect",
@@ -345,7 +345,7 @@
         {
           "op": "expect",
           "path": "view.narn.hand.$map:definitionId",
-          "contains": "owner:1131"
+          "contains": "owner:47"
         },
         {
           "op": "expect",

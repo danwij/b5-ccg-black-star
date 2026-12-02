@@ -9855,5 +9855,10 @@
    ]
   }
  ],
- "outOfScope": []
+ "outOfScope": [
+  {
+   "name": "Persistent fleet five > lets Clark choose Aggressive Action influence while other optional windows auto-decline",
+   "reason": "computer-player test: drives TurnPlanningAgent (new TurnPlanningAgent(catalog), decide({observation, decision, rememberedEvents, budget: {maxSteps, deadlineMs}}) and agent.inspectPlan().lastDecision.path). The agent op runs only LegalPassAgent, LegalRandomAgent, ScriptedController and HeuristicAgent, so no form expresses this planner. No agent op exists and none is requested."
+  }
+ ]
 }

@@ -1385,14 +1385,14 @@ impl Run<'_> {
                     self.expectations.push((index, Some(format!("expected {method} to throw /{pattern}/, it returned"))));
                     return Ok(());
                 }
-                let mutated = value.as_object().filter(|fields| fields.len() == 2 && fields.contains_key("result") && fields.contains_key("state"));
-                let result = match mutated {
-                    Some(fields) => {
-                        let state = fields.get("state").cloned().unwrap_or(Value::Null);
+                // A mutator answers with its result and the state it leaves, which becomes the engine's.
+                let result = match value {
+                    probe::ProbeValue::Mutated { result, state } => {
+                        let state: Value = serde_json::from_str(state.get()).map_err(|error| Stop::Failed(format!("{method}: mutated state: {error}")))?;
                         self.slot_mut()?.state = state;
-                        fields.get("result").cloned().unwrap_or(Value::Null)
+                        result
                     }
-                    None => value,
+                    probe::ProbeValue::Plain(value) => value,
                 };
                 if let Some(name) = step.get("as").and_then(Value::as_str) {
                     self.bindings.insert(name.to_owned(), result);

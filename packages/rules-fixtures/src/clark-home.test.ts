@@ -13,8 +13,8 @@ describe("Clark home ambassador — R1 Home Factions; R2:p139:e8", () => {
       expect(engine.state.factions.map(faction => faction.seatId)).toEqual(reverseSeats ? ["narn", "human"] : ["human", "narn"]);
       expect(engine.state.factions.find(faction => faction.seatId === "narn")!.homeFaction).toBe(true);
       expect(Object.values(engine.state.instances).filter(card => card.ownerSeat === "narn")).toHaveLength(60);
-      // Saved opening since the curated-deck retune: Human Agent, The Conspiracy Deepens, Prey on the Weak.
-      expect(engine.project("narn").hand.map(card => card.definitionId).sort()).toEqual(["owner:659", "owner:1479", "owner:1131"].sort());
+      // Saved opening since Clark takes Aggressive Action's influence: Human Agent, The Conspiracy Deepens, Aggressive Action.
+      expect(engine.project("narn").hand.map(card => card.definitionId).sort()).toEqual(["owner:659", "owner:1479", "owner:47"].sort());
       expect(engine.state.manifest.packages.some(pkg => pkg.id === "module-home-factions")).toBe(true);
     }
   });

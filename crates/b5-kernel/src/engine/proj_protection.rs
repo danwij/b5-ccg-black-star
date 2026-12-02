@@ -116,7 +116,7 @@ impl Engine {
                     .get(&self.state.manifest.ruleset_id)
                     .map(String::as_str),
             )?;
-            let aura = effect.as_deref().and_then(controlled_aura);
+            let aura = effect.as_deref().and_then(|behavior| controlled_aura(behavior));
             let matched = match kind {
                 ResistanceSourceKind::Conditional => {
                     effect
@@ -405,7 +405,7 @@ impl Engine {
                     false,
                 )?;
             }
-            let aura = behavior.as_deref().and_then(controlled_aura);
+            let aura = behavior.as_deref().and_then(|behavior| controlled_aura(behavior));
             if let Some((aura_amount, require_no_mark, during)) = aura
                 && matches!(source.zone, ZoneName::Support | ZoneName::InnerCircle)
                 && source.controller_seat == card.controller_seat
