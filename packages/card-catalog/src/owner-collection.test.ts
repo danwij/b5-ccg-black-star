@@ -86,4 +86,22 @@ describe("owner card collection", () => {
       expect(cards.find((card) => card.name === name)!.rulings!.some((entry) => entry.id === "R2:p81:e3")).toBe(true);
     }
   });
+
+  it("lists the general replacement-cost ruling on applicable card faces", () => {
+    const replacementRuling = (printingId: number) => cards.find((card) => card.printingId === printingId)!
+      .rulings!.filter((ruling) => ruling.id === "R2:p99:e1");
+
+    // Alfred Bester, both Captain Lochley printings, Prime Minister Mollari, and Barren Worlds.
+    for (const printingId of [54, 195, 196, 1133, 121]) {
+      expect(replacementRuling(printingId)).toEqual([expect.objectContaining({
+        rulingDate: "1999-08-16",
+        sourceUrl: "https://obj.vassalengine.org/images/b/b1/Rulings.pdf#page=99",
+        text: expect.stringContaining("Replacement is free unless the card specifically says otherwise"),
+      })]);
+    }
+    // Hidden Knowledge puts cards back in a deck. Return to Ideals replaces an agenda.
+    for (const printingId of [636, 1246]) {
+      expect(replacementRuling(printingId)).toEqual([]);
+    }
+  });
 });

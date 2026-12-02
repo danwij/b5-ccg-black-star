@@ -1,5 +1,16 @@
 import { readFileSync } from "node:fs";
 
+// Reviewed printings that perform, authorize, or set terms for a non-agenda
+// replacement. Agenda sponsorship follows its own rule (R2:p5:e12).
+const replacementCostPrintings = new Set([
+  54, 67, 78, 103, 121, 194, 195, 196, 198, 199, 200, 232, 234, 235, 251, 281,
+  285, 287, 312, 335, 346, 347, 382, 391, 392, 402, 447, 448, 449, 450, 455,
+  456, 562, 563, 564, 565, 583, 584, 654, 735, 743, 773, 802, 810, 811, 825,
+  847, 849, 850, 895, 917, 928, 947, 964, 965, 1129, 1133, 1134, 1156, 1198,
+  1257, 1340, 1344, 1351, 1352, 1604, 1712, 1721, 1722, 1723, 1724, 1725,
+  1726, 1727, 1728, 1729,
+]);
+
 export function importR2(db) {
   const packet = JSON.parse(readFileSync(new URL("../../../packages/card-catalog/data/rulings-r2.json", import.meta.url), "utf8"));
   db.exec(`CREATE TABLE IF NOT EXISTS RulingSourceEntry (
@@ -78,6 +89,13 @@ export function importR2(db) {
       const escaped = printedName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       if (new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, "i").test(entry.text)) {
         for (const card of printings) if (!matches.has(card.KeyID)) matches.set(card.KeyID, "explicit body reference");
+      }
+    }
+    if (entry.id === "R2:p99:e1") {
+      for (const card of cards) {
+        if (replacementCostPrintings.has(card.KeyID) && !matches.has(card.KeyID)) {
+          matches.set(card.KeyID, "reviewed replacement cost applicability");
+        }
       }
     }
     if (!entry.text) {
