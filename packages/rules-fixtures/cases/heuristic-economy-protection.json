@@ -1948,7 +1948,7 @@
     },
     {
       "name": "native Counterintelligence and Quadrant 14 scoring > does not label an unfinished native protection continuation as a known empty forecast",
-      "reason": "replaces Engine.prototype.replacementFollowupBranches with vi.spyOn, so its assertions are about the stub; it also pairs an engine read with a HeuristicAgent score"
+      "reason": "rule 1: the subject is the computer player; the test asserts HeuristicAgent coverage (score(s).coverage), so it is out of scope regardless of its Engine.prototype.replacementFollowupBranches spy (that spy would also need rule 3: economyProtectionPreviews forks planning engines with new Engine)"
     },
     {
       "name": "native Counterintelligence and Quadrant 14 scoring > models a known empty Counterintelligence forecast without confusing it with unavailable information",

@@ -13,19 +13,19 @@
     },
     {
       "name": "whole-turn computer planning > charges initial ranking against the original decision deadline",
-      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > keeps a verified conflict prefix when later ranking exhausts the deadline",
-      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > answers mandatory choices legally when the decision deadline expires",
-      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > cancels expensive native menus without mutating authority or leaking cancellation",
-      "reason": "computer-player test: wraps the engine method def (vi.spyOn) and the planning deadline (withPlanningDeadline) to observe reads and cancellation. It asserts a stub and the planner's deadline, not engine behavior; no agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's cancellation of native menus. Its vi.spyOn wrapper of the engine method def and its withPlanningDeadline scope only observe the planner, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > preserves the 0.67.2 source and the recorded game's saved descriptor hash",
@@ -33,39 +33,39 @@
     },
     {
       "name": "whole-turn computer planning > returns the same command and complete plan with fewer repeated projections",
-      "reason": "computer-player test: spies on Engine.prototype.projectView to count repeated projections, a JavaScript implementation detail of the planner's search cost; it compares two TurnPlanningAgent versions. No agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's search cost. Its Engine.prototype.projectView spy counts repeated projections and it compares two TurnPlanningAgent versions, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > preserves fixed-work decisions after damage changes",
-      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > preserves fixed-work decisions after rotation changes",
-      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > preserves fixed-work decisions after control changes",
-      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > preserves fixed-work decisions after removal changes",
-      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > preserves fixed-work decisions after generation changes",
-      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > preserves fixed-work decisions after discount changes",
-      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > preserves fixed-work decisions after attachment changes",
-      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > preserves fixed-work decisions after rule changes",
-      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+      "reason": "Rule 1 (computer player): the subject is TurnPlanningAgent's deadline behaviour. Its performance.now and/or HeuristicAgent.prototype.rank spy (vi.spyOn) only moves the planner's clock, so it is out of scope regardless of the spy. No agent op exists and none is requested."
     },
     {
       "name": "whole-turn computer planning > does not reuse read results across native commands or an intervening modifier",

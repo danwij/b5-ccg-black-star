@@ -3684,19 +3684,19 @@
     },
     {
       "name": "Mary Ann Cramer action forecast boundaries > withholds an unsupported meaningful continuation",
-      "reason": "replaces Engine.prototype.afterAction with vi.spyOn to inject a continuation or RNG advance; its assertions are about the stub, not the engine"
+      "reason": "rule 2: the stub's custom body writes game state (this.state.pending / state.randomState++) on every Engine.prototype.afterAction call, a stub shape the spy vocabulary (returns, returnsSequence, throws, throwOnce, callsArg, pass-through) cannot reproduce; the wrapper also sees afterAction calls on engines built inside the helper (rule 3)"
     },
     {
       "name": "Mary Ann Cramer action forecast boundaries > withholds RNG-consuming native outcomes",
-      "reason": "replaces Engine.prototype.afterAction with vi.spyOn to inject a continuation or RNG advance; its assertions are about the stub, not the engine"
+      "reason": "rule 2: the stub's custom body writes game state (this.state.pending / state.randomState++) on every Engine.prototype.afterAction call, a stub shape the spy vocabulary (returns, returnsSequence, throws, throwOnce, callsArg, pass-through) cannot reproduce; the wrapper also sees afterAction calls on engines built inside the helper (rule 3)"
     },
     {
       "name": "Lord Valo action forecast boundaries > withholds an unsupported meaningful continuation",
-      "reason": "replaces Engine.prototype.afterAction with vi.spyOn to inject a continuation or RNG advance; its assertions are about the stub, not the engine"
+      "reason": "rule 2: the stub's custom body writes game state (this.state.pending / state.randomState++) on every Engine.prototype.afterAction call, a stub shape the spy vocabulary (returns, returnsSequence, throws, throwOnce, callsArg, pass-through) cannot reproduce; the wrapper also sees afterAction calls on engines built inside the helper (rule 3)"
     },
     {
       "name": "Lord Valo action forecast boundaries > withholds RNG-consuming native outcomes",
-      "reason": "replaces Engine.prototype.afterAction with vi.spyOn to inject a continuation or RNG advance; its assertions are about the stub, not the engine"
+      "reason": "rule 2: the stub's custom body writes game state (this.state.pending / state.randomState++) on every Engine.prototype.afterAction call, a stub shape the spy vocabulary (returns, returnsSequence, throws, throwOnce, callsArg, pass-through) cannot reproduce; the wrapper also sees afterAction calls on engines built inside the helper (rule 3)"
     }
   ]
 }

@@ -1263,12 +1263,197 @@
           "value": "${finalInstances}"
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "quiet reconstruction authorization summaries > reconstructs the exact old public round trip without computing presentation statistics",
-      "reason": "replaces Engine.prototype.project with vi.spyOn to check it is not called; its assertions observe the stub, not the engine"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "e"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "qs"
+        },
+        {
+          "op": "set",
+          "path": "$qs.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "path": "state.observedMarkedPlays",
+          "as": "omp",
+          "default": []
+        },
+        {
+          "op": "set",
+          "path": "$qs.observedMarkedPlays",
+          "value": "${omp}"
+        },
+        {
+          "op": "restart",
+          "as": "q",
+          "state": "${qs}"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.capturePublicState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "qPacket"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.reconstructPublicState",
+          "args": [
+            {
+              "$ref": "$qPacket"
+            },
+            {
+              "$path": "$qPacket.binding"
+            },
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "qRec"
+        },
+        {
+          "op": "bind",
+          "path": "$qRec.engine.state",
+          "as": "qExpected"
+        },
+        {
+          "op": "use",
+          "engine": "e"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "project",
+          "as": "projects"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.replacementPlanningState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "world"
+        },
+        {
+          "op": "expect",
+          "path": "$world",
+          "equals": "${qExpected}"
+        },
+        {
+          "op": "expect",
+          "path": "$projects",
+          "length": 0
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "project"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restart",
+          "as": "r",
+          "state": "${qs}"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.capturePublicState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rPacket"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.reconstructPublicState",
+          "args": [
+            {
+              "$ref": "$rPacket"
+            },
+            {
+              "$path": "$rPacket.binding"
+            },
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "rRec"
+        },
+        {
+          "op": "bind",
+          "path": "$rRec.engine.state",
+          "as": "rExpected"
+        },
+        {
+          "op": "use",
+          "engine": "e"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.replacementPlanningState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "worldNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$worldNarn",
+          "equals": "${rExpected}"
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

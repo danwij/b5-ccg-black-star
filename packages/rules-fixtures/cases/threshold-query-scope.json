@@ -9683,12 +9683,75 @@
           ]
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "short-lived threshold and pressure query scopes > does not compute an unused milestone threshold",
-      "reason": "replaces stats.shadowWarThreshold with vi.spyOn and asserts on the stub's call count, not on the engine's state"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "spy",
+          "module": "stats",
+          "method": "shadowWarThreshold",
+          "as": "calls"
+        },
+        {
+          "op": "for",
+          "over": {
+            "field": [
+              "shadowWar",
+              "shadowWarHasBegun",
+              "shadowVorlonInfluenceLocked"
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "set",
+              "path": "state.${field}",
+              "value": true
+            },
+            {
+              "op": "invoke",
+              "method": "recordBabylonMilestone"
+            },
+            {
+              "op": "expect",
+              "path": "$calls",
+              "length": 0
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "recordBabylonMilestone"
+        },
+        {
+          "op": "expect",
+          "path": "$calls",
+          "length": 0
+        },
+        {
+          "op": "unspy",
+          "module": "stats",
+          "method": "shadowWarThreshold"
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

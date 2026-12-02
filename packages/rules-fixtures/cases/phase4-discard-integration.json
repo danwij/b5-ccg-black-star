@@ -1856,19 +1856,19 @@
   "outOfScope": [
     {
       "name": "Production discard ordering / R1 p26 > shares authenticated replay answers across damage / discard decision boundaries",
-      "reason": "Replaces the engine's executeCommandBody with a test-only stub (kind fixture-discard-damage) that composes applyOps and withDiscardBatch itself; its assertions test the stub's replay loop, not the engine's command path."
+      "reason": "rule 2: replaces engine.executeCommandBody (for kind fixture-discard-damage) with a custom body that applies influence, then composes moveZone and withDiscardBatch calls itself; the assertions test that stub body, which spy options cannot reproduce"
     },
     {
       "name": "Production discard ordering / R1 p26 > shares authenticated replay answers across discard / damage decision boundaries",
-      "reason": "Replaces the engine's executeCommandBody with the same test-only stub as the damage / discard case; its assertions are about that stub."
+      "reason": "rule 2: replaces engine.executeCommandBody (for kind fixture-discard-damage) with a custom body that applies influence, then composes moveZone and withDiscardBatch calls itself; the assertions test that stub body, which spy options cannot reproduce"
     },
     {
       "name": "Production discard ordering / R1 p26 > shares authenticated replay answers across damage / discard / damage decision boundaries",
-      "reason": "Replaces the engine's executeCommandBody with the same test-only stub as the damage / discard case; its assertions are about that stub."
+      "reason": "rule 2: replaces engine.executeCommandBody (for kind fixture-discard-damage) with a custom body that applies influence, then composes moveZone and withDiscardBatch calls itself; the assertions test that stub body, which spy options cannot reproduce"
     },
     {
       "name": "Production discard ordering / R1 p26 > shares authenticated replay answers across nested decision boundaries",
-      "reason": "Replaces the engine's executeCommandBody with the same test-only stub as the damage / discard case; its assertions are about that stub."
+      "reason": "rule 2: replaces engine.executeCommandBody (for kind fixture-discard-damage) with a custom body that applies influence, then composes moveZone and withDiscardBatch calls itself; the assertions test that stub body, which spy options cannot reproduce"
     }
   ]
 }

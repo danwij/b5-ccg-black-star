@@ -8079,16 +8079,457 @@
           "equals": 0
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "only counts Destiny for seats with active Subvert the Nexus and clears a stale rating bonus",
-      "reason": "replaces engine.factionMarkTotal with vi.spyOn and asserts the stub's calls; the test observes the stub, not the engine"
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:1420"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.marks.destiny",
+          "value": 6
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "destiny"
+          ],
+          "as": "originalTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$originalTotal",
+          "atLeast": 6
+        },
+        {
+          "op": "spy",
+          "method": "factionMarkTotal",
+          "as": "totals1",
+          "fields": [
+            "0.seatId",
+            "1"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "reactionReconcile",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "$totals1[*@$=:destiny]",
+          "equals": [
+            "seat-human:destiny"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${rating}",
+              {
+                "$floorDiv": [
+                  "${originalTotal}",
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionNexusRating",
+          "equals": {
+            "$floorDiv": [
+              "${originalTotal}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "unspy",
+          "method": "factionMarkTotal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.suppressed",
+          "value": true
+        },
+        {
+          "op": "spy",
+          "method": "factionMarkTotal",
+          "as": "totals2",
+          "fields": [
+            "0.seatId",
+            "1"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reactionReconcile",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "$totals2[*@$=:destiny]",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${rating}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionNexusRating",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "destiny"
+          ],
+          "as": "total2"
+        },
+        {
+          "op": "expect",
+          "path": "$total2",
+          "equals": "${originalTotal}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "reactionReconcile",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${rating}",
+              {
+                "$floorDiv": [
+                  "${originalTotal}",
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "unspy",
+          "method": "factionMarkTotal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "spy",
+          "method": "factionMarkTotal",
+          "as": "totals3",
+          "fields": [
+            "0.seatId",
+            "1"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reactionReconcile",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "$totals3[*@$=:destiny]",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${rating}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionNexusRating",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "destiny"
+          ],
+          "as": "total3"
+        },
+        {
+          "op": "expect",
+          "path": "$total3",
+          "equals": "${originalTotal}"
+        },
+        {
+          "op": "unspy",
+          "method": "factionMarkTotal"
+        }
+      ]
     },
     {
       "name": "looks up Nexus agendas once per pass and reads Destiny for each controller",
-      "reason": "wraps engine.continuitySources and engine.factionMarkTotal with vi.spyOn and asserts their call lists; the assertions are about the stubs"
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:1420"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subjectId}.definitionId",
+          "as": "defId"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "agenda"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${defId}",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          },
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.faceDown",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "otherAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmbassador}.marks.destiny",
+          "value": 6
+        },
+        {
+          "op": "spy",
+          "method": "continuitySources",
+          "as": "sources1",
+          "fields": [
+            "0"
+          ]
+        },
+        {
+          "op": "spy",
+          "method": "factionMarkTotal",
+          "as": "totals1",
+          "fields": [
+            "0.seatId",
+            "1"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reactionReconcile",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "$sources1[*@=nexus]",
+          "equals": [
+            "nexus"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$totals1[*@$=:destiny]",
+          "equals": [
+            "seat-human:destiny",
+            "seat-narn:destiny"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].reactionNexusRating",
+          "as": "firstBonus",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].reactionNexusRating",
+          "as": "secondBonus",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$firstBonus",
+          "atLeast": 1
+        },
+        {
+          "op": "expect",
+          "path": "$secondBonus",
+          "atLeast": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.marks.destiny",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmbassador}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "unspy",
+          "method": "continuitySources"
+        },
+        {
+          "op": "unspy",
+          "method": "factionMarkTotal"
+        },
+        {
+          "op": "spy",
+          "method": "continuitySources",
+          "as": "sources2",
+          "fields": [
+            "0"
+          ]
+        },
+        {
+          "op": "spy",
+          "method": "factionMarkTotal",
+          "as": "totals2",
+          "fields": [
+            "0.seatId",
+            "1"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reactionReconcile",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "$sources2[*@=nexus]",
+          "equals": [
+            "nexus"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$totals2[*@$=:destiny]",
+          "equals": [
+            "seat-human:destiny",
+            "seat-narn:destiny"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionNexusRating",
+          "equals": {
+            "$add": [
+              "${firstBonus}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].reactionNexusRating",
+          "equals": {
+            "$add": [
+              "${secondBonus}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "unspy",
+          "method": "continuitySources"
+        },
+        {
+          "op": "unspy",
+          "method": "factionMarkTotal"
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

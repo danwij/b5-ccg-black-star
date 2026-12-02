@@ -6043,11 +6043,11 @@
     },
     {
       "name": "Lennan forecast boundaries > withholds RNG-consuming outcomes",
-      "reason": "replaces Engine.prototype.afterAction with vi.spyOn to observe the RNG; a wrapper on an engine method, so its assertions are about the stub"
+      "reason": "rule 2: the stub's custom body writes game state (this.state.pending / state.randomState++) on every Engine.prototype.afterAction call, a stub shape the spy vocabulary (returns, returnsSequence, throws, throwOnce, callsArg, pass-through) cannot reproduce; the wrapper also sees afterAction calls on engines built inside the helper (rule 3)"
     },
     {
       "name": "John Sheridan forecast boundaries > withholds RNG-consuming outcomes",
-      "reason": "replaces Engine.prototype.afterAction with vi.spyOn to observe the RNG; a wrapper on an engine method, so its assertions are about the stub"
+      "reason": "rule 2: the stub's custom body writes game state (this.state.pending / state.randomState++) on every Engine.prototype.afterAction call, a stub shape the spy vocabulary (returns, returnsSequence, throws, throwOnce, callsArg, pass-through) cannot reproduce; the wrapper also sees afterAction calls on engines built inside the helper (rule 3)"
     }
   ]
 }

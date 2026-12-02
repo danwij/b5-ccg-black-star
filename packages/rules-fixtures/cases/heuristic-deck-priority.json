@@ -520,7 +520,7 @@
     },
     {
       "name": "deck-priority native computer scoring > marks incomplete native continuations unmodeled rather than a known empty result",
-      "reason": "replaces Engine.prototype.resolveOption with vi.spyOn and asserts a HeuristicAgent rank score; the assertions are about the stub and a computer-player score, not an engine rule"
+      "reason": "rule 1 (computer-player subject): the test asserts HeuristicAgent.rank coverage and a negative score for an incomplete continuation. Rule 3 also applies: its Engine.prototype.resolveOption vi.spyOn is a prototype spy that forces the forecast to fail for engines the agent creates, which a case spy (current engine only) cannot reach. Out of scope regardless of the spy; no agent op exists and none is requested."
     },
     {
       "name": "deck-priority native computer scoring > bounds native branch enumeration on an oversized target set",

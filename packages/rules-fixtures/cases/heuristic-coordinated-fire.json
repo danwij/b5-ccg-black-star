@@ -2916,6 +2916,98 @@
           "absent": true
         }
       ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > shares repeated participation reads without changing any native forecast",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": [
+            [
+              4,
+              3,
+              6
+            ],
+            [
+              true,
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "participationTextAllowsUncached",
+          "as": "reads"
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "cached"
+        },
+        {
+          "op": "bind",
+          "path": "$reads.$size",
+          "as": "count"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "participationTextAllowsUncached"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "participationTextAllowsUncached",
+          "as": "reads2"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scopes"
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "again"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${cached}"
+        },
+        {
+          "op": "expect",
+          "path": "$reads2.$size",
+          "greaterThan": "${count}"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "participationTextAllowsUncached"
+        }
+      ]
     }
   ],
   "outOfScope": [
@@ -2942,10 +3034,6 @@
     {
       "name": "native contextual Coordinated Fire scoring > chooses an entire supported pair when three fleets offer overlapping alternatives",
       "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
-    },
-    {
-      "name": "native contextual Coordinated Fire scoring > shares repeated participation reads without changing any native forecast",
-      "reason": "replaces Engine.prototype methods and spies on participationTextAllowsUncached (vi.spyOn); its assertions are about the stub, not the engine"
     },
     {
       "name": "native contextual Coordinated Fire scoring > still charges readiness needed by a different conflict",

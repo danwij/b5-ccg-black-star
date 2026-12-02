@@ -1785,7 +1785,7 @@
   "outOfScope": [
     {
       "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > recognizes no current public war exposure without preparing a speculative baseline",
-      "reason": "uses vi.spyOn on characterOpportunityContext (a wrapped engine method) and a HeuristicAgent score; the assertions are about the stub and the computer player"
+      "reason": "Rule 1: the subject includes HeuristicAgent.rank score assertions (computer player), so it is out of scope regardless of spies. Its vi.spyOn(engine, \"characterOpportunityContext\") only observes the same test's quote, and the case must keep the agent score it asserts."
     },
     {
       "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > protects against a native tension increase that would give a rival winning power",

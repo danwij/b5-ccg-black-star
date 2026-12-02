@@ -3,6 +3,103 @@
   "source": "packages/rules-fixtures/src/latency-read-path.test.ts",
   "tests": [
     {
+      "name": "synchronous computer observation > returns identical authorized input with one native projection",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "projObs"
+        },
+        {
+          "op": "invoke",
+          "method": "exportPublicReconstruction",
+          "args": [
+            "seat-human"
+          ],
+          "as": "planning"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "observation": "${projObs}",
+            "planningState": "${planning}"
+          },
+          "as": "legacy"
+        },
+        {
+          "op": "spy",
+          "method": "projectView",
+          "as": "projectCalls"
+        },
+        {
+          "op": "invoke",
+          "method": "observeWithPlanningState",
+          "args": [
+            "seat-human"
+          ],
+          "as": "combined"
+        },
+        {
+          "op": "expect",
+          "path": "$combined",
+          "equals": "${legacy}"
+        },
+        {
+          "op": "expect",
+          "path": "$projectCalls",
+          "length": 1
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterCall"
+        },
+        {
+          "op": "expect",
+          "path": "$afterCall",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "$combined.planningState.cards[0].normalDamage",
+          "value": 999
+        },
+        {
+          "op": "expect",
+          "path": "$combined.observation.cards",
+          "none": {
+            "normalDamage": 999
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterMutation"
+        },
+        {
+          "op": "expect",
+          "path": "$afterMutation",
+          "equals": "${before}"
+        },
+        {
+          "op": "unspy",
+          "method": "projectView"
+        }
+      ]
+    },
+    {
       "name": "synchronous computer observation > does not reuse a view after native commands, mutations or another recipient",
       "steps": [
         {
@@ -405,20 +502,202 @@
           "equals": 0
         }
       ]
+    },
+    {
+      "name": "resistance query invariants > evaluates a non-Senator target's traits once, rather than once per protection source",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support"
+        },
+        {
+          "op": "spy",
+          "module": "stats",
+          "method": "hasCharacterTrait",
+          "as": "calls",
+          "capture": {
+            "id": "arg.0.id",
+            "trait": "arg.2"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "monkAttackDamageResist",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$undefined": true
+            },
+            true
+          ],
+          "as": "result"
+        },
+        {
+          "op": "expect",
+          "path": "$result",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "$calls[*id=${target}&trait=Senator]",
+          "length": 1
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "unspy",
+          "module": "stats",
+          "method": "hasCharacterTrait"
+        }
+      ]
     }
   ],
   "outOfScope": [
     {
-      "name": "synchronous computer observation > returns identical authorized input with one native projection",
-      "reason": "wraps the engine's projectView with vi.spyOn to count calls; its assertions about the call count are about the stub, not the engine"
-    },
-    {
       "name": "synchronous computer observation > uses the combined adapter path and retains legal commands",
-      "reason": "wraps observeWithPlanningState with vi.spyOn and runs a computer seat agent (LegalPassAgent through runSeatAgents); the assertions are about the stub and a computer player"
-    },
-    {
-      "name": "resistance query invariants > evaluates a non-Senator target's traits once, rather than once per protection source",
-      "reason": "counts calls to the module function stats.hasCharacterTrait through vi.spyOn; the assertion is about the stub, not the engine"
+      "reason": "rule 1: the subject is the computer seat adapter: runSeatAgents runs a LegalPassAgent (a computer player) and the spy reads its observeWithPlanningState path"
     }
   ]
 }

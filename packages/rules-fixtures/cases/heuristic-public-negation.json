@@ -3,6 +3,273 @@
   "source": "packages/rules-fixtures/src/heuristic-public-negation.test.ts",
   "tests": [
     {
+      "name": "quotes event opportunities after filtering the legal menu",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "bodySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "opportunity-${bodySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "opportunity-${bodySerial}",
+            "personalityKey": "opportunity-${bodySerial}",
+            "printedAbilities": {
+              "diplomacy": 10
+            },
+            "printedRace": "Human",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "opportunity-${bodySerial}",
+          "zone": "support",
+          "as": "body",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1241",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "confSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${confSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.resist-control",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "hAmb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "spy",
+          "method": "eventOpportunityPreview",
+          "as": "forecast",
+          "fields": [
+            "1.id"
+          ]
+        },
+        {
+          "op": "spy",
+          "method": "krantzDuties",
+          "as": "dutiesCalls"
+        },
+        {
+          "op": "invoke",
+          "method": "eventActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "$forecast",
+          "length": 0
+        },
+        {
+          "op": "unspy",
+          "method": "krantzDuties"
+        },
+        {
+          "op": "spy",
+          "method": "krantzDuties",
+          "as": "dutiesReturn",
+          "returns": [
+            "pass"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options.$map:id",
+          "equals": [
+            "pass"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$forecast",
+          "notContains": "${source}"
+        },
+        {
+          "op": "unspy",
+          "method": "krantzDuties"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}].eventOpportunity",
+          "defined": true
+        },
+        {
+          "op": "unspy",
+          "method": "eventOpportunityPreview"
+        }
+      ]
+    },
+    {
       "name": "Conscription public native negation > quotes both visible native replies and keeps the decision before hidden outcomes",
       "steps": [
         {
@@ -7707,10 +7974,6 @@
     }
   ],
   "outOfScope": [
-    {
-      "name": "quotes event opportunities after filtering the legal menu",
-      "reason": "Wraps engine methods with vi.spyOn and mockReturnValue to observe calls; the assertions are about the stubs, not the engine."
-    },
     {
       "name": "Conscription public native negation > conservatively prices the rival's ability to negate rather than assuming consent",
       "reason": "Computer-player test: pairs an engine preview with HeuristicAgent.rank scores, not an engine read alone."

@@ -5,11 +5,36 @@
     {
       "name": "refreshes standalone participation strength across policy insertion and removal",
       "steps": [
-        {"op": "base", "base": "action/human-narn"},
-        {"op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 20},
-        {"op": "inject", "seat": "seat-human", "definition": "owner:511", "zone": "support", "as": "fleet"},
-        {"op": "inject", "seat": "seat-human", "definition": "owner:797", "zone": "hand", "as": "event"},
-        {"op": "inject", "seat": "seat-narn", "definition": "fixture.conflict.diplomacy", "zone": "support", "as": "card0"},
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:511",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:797",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "card0"
+        },
         {
           "op": "invoke",
           "method": "addConflict",
@@ -29,9 +54,23 @@
             }
           ]
         },
-        {"op": "bind", "as": "conflict0", "path": "state.conflicts[cardInstanceId=${card0}].id"},
-        {"op": "set", "path": "state.conflicts[id=${conflict0}].status", "value": "initiated"},
-        {"op": "inject", "seat": "seat-narn", "definition": "fixture.conflict.diplomacy", "zone": "support", "as": "card1"},
+        {
+          "op": "bind",
+          "as": "conflict0",
+          "path": "state.conflicts[cardInstanceId=${card0}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict0}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "card1"
+        },
         {
           "op": "invoke",
           "method": "addConflict",
@@ -51,17 +90,69 @@
             }
           ]
         },
-        {"op": "bind", "as": "conflict1", "path": "state.conflicts[cardInstanceId=${card1}].id"},
-        {"op": "set", "path": "state.conflicts[id=${conflict1}].status", "value": "initiated"},
-
-        {"op": "bind", "as": "before1", "path": "state"},
-        {"op": "invoke", "method": "bestPublicParticipation", "args": [{"$ref": "state.instances.${fleet}"}, {"$ref": "state.conflicts[id=${conflict0}]"}, "oppose"], "as": "r1"},
-        {"op": "invoke", "method": "bestPublicParticipationUncached", "args": [{"$ref": "state.instances.${fleet}"}, {"$ref": "state.conflicts[id=${conflict0}]"}, "oppose"], "as": "u1"},
-        {"op": "expect", "path": "$r1", "equals": "${u1}"},
-        {"op": "expect", "path": "state", "equals": "${before1}"},
-
-        {"op": "bind", "as": "turn", "path": "state.turn"},
-        {"op": "bind", "as": "gen", "path": "state.instances.${fleet}.entryGeneration"},
+        {
+          "op": "bind",
+          "as": "conflict1",
+          "path": "state.conflicts[cardInstanceId=${card1}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict1}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "bind",
+          "as": "before1",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "bestPublicParticipation",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict0}]"
+            },
+            "oppose"
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "invoke",
+          "method": "bestPublicParticipationUncached",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict0}]"
+            },
+            "oppose"
+          ],
+          "as": "u1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${u1}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before1}"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
         {
           "op": "push",
           "path": "state.participationPolicies",
@@ -76,32 +167,141 @@
             "conflictId": "${conflict0}"
           }
         },
-
-        {"op": "bind", "as": "before2", "path": "state"},
-        {"op": "invoke", "method": "bestPublicParticipation", "args": [{"$ref": "state.instances.${fleet}"}, {"$ref": "state.conflicts[id=${conflict0}]"}, "oppose"], "as": "r2"},
-        {"op": "invoke", "method": "bestPublicParticipationUncached", "args": [{"$ref": "state.instances.${fleet}"}, {"$ref": "state.conflicts[id=${conflict0}]"}, "oppose"], "as": "u2"},
-        {"op": "expect", "path": "$r2", "equals": "${u2}"},
-        {"op": "expect", "path": "state", "equals": "${before2}"},
-        {"op": "expect", "path": "$r2", "greaterThan": "${r1}"},
-
-        {"op": "delete", "path": "state.participationPolicies[-1]"},
-
-        {"op": "bind", "as": "before3", "path": "state"},
-        {"op": "invoke", "method": "bestPublicParticipation", "args": [{"$ref": "state.instances.${fleet}"}, {"$ref": "state.conflicts[id=${conflict0}]"}, "oppose"], "as": "r3"},
-        {"op": "invoke", "method": "bestPublicParticipationUncached", "args": [{"$ref": "state.instances.${fleet}"}, {"$ref": "state.conflicts[id=${conflict0}]"}, "oppose"], "as": "u3"},
-        {"op": "expect", "path": "$r3", "equals": "${u3}"},
-        {"op": "expect", "path": "state", "equals": "${before3}"},
-        {"op": "expect", "path": "$r3", "equals": "${r1}"}
+        {
+          "op": "bind",
+          "as": "before2",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "bestPublicParticipation",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict0}]"
+            },
+            "oppose"
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "invoke",
+          "method": "bestPublicParticipationUncached",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict0}]"
+            },
+            "oppose"
+          ],
+          "as": "u2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${u2}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before2}"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "greaterThan": "${r1}"
+        },
+        {
+          "op": "delete",
+          "path": "state.participationPolicies[-1]"
+        },
+        {
+          "op": "bind",
+          "as": "before3",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "bestPublicParticipation",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict0}]"
+            },
+            "oppose"
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "invoke",
+          "method": "bestPublicParticipationUncached",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict0}]"
+            },
+            "oppose"
+          ],
+          "as": "u3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": "${u3}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before3}"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": "${r1}"
+        }
       ]
     },
     {
       "name": "replays the conflict selection to identical state and recipient views",
       "steps": [
-        {"op": "base", "base": "action/human-narn"},
-        {"op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 20},
-        {"op": "inject", "seat": "seat-human", "definition": "owner:511", "zone": "support", "as": "fleet"},
-        {"op": "inject", "seat": "seat-human", "definition": "owner:797", "zone": "hand", "as": "event"},
-        {"op": "inject", "seat": "seat-narn", "definition": "fixture.conflict.diplomacy", "zone": "support", "as": "card0"},
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:511",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:797",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "card0"
+        },
         {
           "op": "invoke",
           "method": "addConflict",
@@ -121,9 +321,23 @@
             }
           ]
         },
-        {"op": "bind", "as": "conflict0", "path": "state.conflicts[cardInstanceId=${card0}].id"},
-        {"op": "set", "path": "state.conflicts[id=${conflict0}].status", "value": "initiated"},
-        {"op": "inject", "seat": "seat-narn", "definition": "fixture.conflict.diplomacy", "zone": "support", "as": "card1"},
+        {
+          "op": "bind",
+          "as": "conflict0",
+          "path": "state.conflicts[cardInstanceId=${card0}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict0}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "card1"
+        },
         {
           "op": "invoke",
           "method": "addConflict",
@@ -143,36 +357,668 @@
             }
           ]
         },
-        {"op": "bind", "as": "conflict1", "path": "state.conflicts[cardInstanceId=${card1}].id"},
-        {"op": "set", "path": "state.conflicts[id=${conflict1}].status", "value": "initiated"},
-
-        {"op": "action", "actor": "seat-human", "option": "play:${event}"},
-        {"op": "choose", "actor": "seat-human", "option": "${fleet}"},
-        {"op": "expect", "path": "state.pending.resume.flow", "equals": "event-target-conflict"},
-        {"op": "save", "name": "snapshot"},
-        {"op": "choose", "actor": "seat-human", "option": "${conflict0}", "commandId": "highest-preview-replay"},
-        {"op": "expect", "path": "state.participationPolicies", "some": {"targetId": "${fleet}", "conflictId": "${conflict0}"}},
-        {"op": "bind", "as": "settled", "path": "state"},
-        {"op": "bind", "as": "viewH", "path": "view.seat-human"},
-        {"op": "bind", "as": "viewN", "path": "view.seat-narn"},
-        {"op": "bind", "as": "viewS", "path": "view.spectator"},
-        {"op": "bind", "as": "views", "value": ["${viewH}", "${viewN}", "${viewS}"]},
-
-        {"op": "restore", "name": "snapshot"},
-        {"op": "choose", "actor": "seat-human", "option": "${conflict0}", "commandId": "highest-preview-replay"},
-        {"op": "expect", "path": "state", "equals": "${settled}"},
-        {"op": "bind", "as": "viewH2", "path": "view.seat-human"},
-        {"op": "bind", "as": "viewN2", "path": "view.seat-narn"},
-        {"op": "bind", "as": "viewS2", "path": "view.spectator"},
-        {"op": "bind", "as": "views2", "value": ["${viewH2}", "${viewN2}", "${viewS2}"]},
-        {"op": "expect", "path": "$views2", "equals": "${views}"}
+        {
+          "op": "bind",
+          "as": "conflict1",
+          "path": "state.conflicts[cardInstanceId=${card1}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict1}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "event-target-conflict"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${conflict0}",
+          "commandId": "highest-preview-replay"
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies",
+          "some": {
+            "targetId": "${fleet}",
+            "conflictId": "${conflict0}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "settled",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "viewH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "viewS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "views",
+          "value": [
+            "${viewH}",
+            "${viewN}",
+            "${viewS}"
+          ]
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${conflict0}",
+          "commandId": "highest-preview-replay"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${settled}"
+        },
+        {
+          "op": "bind",
+          "as": "viewH2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewN2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "viewS2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "views2",
+          "value": [
+            "${viewH2}",
+            "${viewN2}",
+            "${viewS2}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$views2",
+          "equals": "${views}"
+        }
+      ]
+    },
+    {
+      "name": "matches uncached highest-ability quotes without leaking speculative policies or hidden information",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:511",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:797",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "card0"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "intrigue",
+              "cardInstanceId": "${card0}",
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict0",
+          "path": "state.conflicts[cardInstanceId=${card0}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict0}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "card1"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": "${card1}",
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict1",
+          "path": "state.conflicts[cardInstanceId=${card1}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict1}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before0"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "actual0"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "bestPublicParticipation",
+          "redirect": "bestPublicParticipationUncached",
+          "as": "uncached0"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "again0"
+        },
+        {
+          "op": "expect",
+          "path": "$again0",
+          "equals": "${actual0}"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "bestPublicParticipation"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after0"
+        },
+        {
+          "op": "expect",
+          "path": "$after0",
+          "equals": "${before0}"
+        },
+        {
+          "op": "expect",
+          "path": "$actual0",
+          "some": {
+            "targets": {
+              "$some": {
+                "targetRef": "${fleet}",
+                "amount": {
+                  "$gt": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.printedDelta.military",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "actual1"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "bestPublicParticipation",
+          "redirect": "bestPublicParticipationUncached",
+          "as": "uncached1"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "again1"
+        },
+        {
+          "op": "expect",
+          "path": "$again1",
+          "equals": "${actual1}"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "bestPublicParticipation"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before2"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "actual2"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "bestPublicParticipation",
+          "redirect": "bestPublicParticipationUncached",
+          "as": "uncached2"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "again2"
+        },
+        {
+          "op": "expect",
+          "path": "$again2",
+          "equals": "${actual2}"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "bestPublicParticipation"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before2}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before3"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "actual3"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "bestPublicParticipation",
+          "redirect": "bestPublicParticipationUncached",
+          "as": "uncached3"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "again3"
+        },
+        {
+          "op": "expect",
+          "path": "$again3",
+          "equals": "${actual3}"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "bestPublicParticipation"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after3"
+        },
+        {
+          "op": "expect",
+          "path": "$after3",
+          "equals": "${before3}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before4"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "actual4"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "bestPublicParticipation",
+          "redirect": "bestPublicParticipationUncached",
+          "as": "uncached4"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "again4"
+        },
+        {
+          "op": "expect",
+          "path": "$again4",
+          "equals": "${actual4}"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "bestPublicParticipation"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after4"
+        },
+        {
+          "op": "expect",
+          "path": "$after4",
+          "equals": "${before4}"
+        },
+        {
+          "op": "expect",
+          "path": "$actual4",
+          "equals": {
+            "$undefined": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict0}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before5"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "actual5"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "bestPublicParticipation",
+          "redirect": "bestPublicParticipationUncached",
+          "as": "uncached5"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "again5"
+        },
+        {
+          "op": "expect",
+          "path": "$again5",
+          "equals": "${actual5}"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "bestPublicParticipation"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after5"
+        },
+        {
+          "op": "expect",
+          "path": "$after5",
+          "equals": "${before5}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before6"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "actual6"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "bestPublicParticipation",
+          "redirect": "bestPublicParticipationUncached",
+          "as": "uncached6"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "again6"
+        },
+        {
+          "op": "expect",
+          "path": "$again6",
+          "equals": "${actual6}"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "bestPublicParticipation"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after6"
+        },
+        {
+          "op": "expect",
+          "path": "$after6",
+          "equals": "${before6}"
+        }
       ]
     }
   ],
-  "outOfScope": [
-    {
-      "name": "matches uncached highest-ability quotes without leaking speculative policies or hidden information",
-      "reason": "replaces Engine.prototype.bestPublicParticipation with vi.spyOn to route it to bestPublicParticipationUncached during the second read; its assertions test the stub's redirect, not the engine."
-    }
-  ]
+  "outOfScope": []
 }

@@ -3,6 +3,549 @@
   "source": "packages/rules-fixtures/src/ability-read-cache.test.ts",
   "tests": [
     {
+      "name": "completed ability values in immutable query scopes > reuses repeated values only until the read scope returns",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle][0].id",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle][0].definitionId",
+          "as": "defId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.printedDelta",
+          "value": {
+            "diplomacy": 0
+          }
+        },
+        {
+          "op": "watch",
+          "path": "state.instances.${card}",
+          "field": "printedDelta",
+          "as": "reads"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "first"
+            },
+            {
+              "op": "bind",
+              "path": "$reads.length",
+              "as": "countA"
+            },
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "second"
+            },
+            {
+              "op": "expect",
+              "path": "$second",
+              "equals": "${first}"
+            },
+            {
+              "op": "expect",
+              "path": "$reads.length",
+              "equals": "${countA}"
+            },
+            {
+              "op": "scope",
+              "function": "stats.withProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.preDamageAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances.${card}"
+                    },
+                    {
+                      "$card": "${defId}"
+                    },
+                    "diplomacy",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "third"
+                },
+                {
+                  "op": "expect",
+                  "path": "$third",
+                  "equals": "${first}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$reads.length",
+              "equals": "${countA}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$reads.length",
+          "as": "countB"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.printedDelta.diplomacy",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${card}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterEdit"
+        },
+        {
+          "op": "expect",
+          "path": "$reads.length",
+          "greaterThan": "${countB}"
+        }
+      ]
+    },
+    {
+      "name": "completed ability values in immutable query scopes > keys card and definition identities, ability, and catalog separately",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle][0].id",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle][0].definitionId",
+          "as": "defId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.printedDelta",
+          "value": {
+            "diplomacy": 0
+          }
+        },
+        {
+          "op": "watch",
+          "path": "state.instances.${card}",
+          "field": "printedDelta",
+          "as": "reads"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "first"
+            },
+            {
+              "op": "bind",
+              "path": "$reads.length",
+              "as": "countA"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[id=${defId}]",
+              "as": "defCopy"
+            },
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                "${defCopy}",
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$reads.length",
+              "greaterThan": "${countA}"
+            },
+            {
+              "op": "bind",
+              "path": "state.instances.${card}",
+              "as": "clone"
+            },
+            {
+              "op": "set",
+              "path": "$clone.printedDelta",
+              "value": {
+                "diplomacy": 3
+              }
+            },
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "${clone}",
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "cloneValue"
+            },
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "readValue"
+            },
+            {
+              "op": "expect",
+              "path": "$cloneValue",
+              "equals": {
+                "$add": [
+                  "${readValue}",
+                  3
+                ]
+              }
+            },
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$reads.length",
+              "as": "countB"
+            },
+            {
+              "op": "scope",
+              "function": "stats.withProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalogCopy": {
+                    "set": {}
+                  }
+                }
+              ],
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.preDamageAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances.${card}"
+                    },
+                    {
+                      "$card": "${defId}"
+                    },
+                    "diplomacy",
+                    {
+                      "$catalogCopy": {
+                        "set": {}
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$reads.length",
+              "greaterThan": "${countB}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "completed ability values in immutable query scopes > does not share a value with a recursive target-guard evaluation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle][0].id",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle][0].definitionId",
+          "as": "defId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.printedDelta",
+          "value": {
+            "diplomacy": 0
+          }
+        },
+        {
+          "op": "watch",
+          "path": "state.instances.${card}",
+          "field": "printedDelta",
+          "as": "reads"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "bind",
+              "path": "$reads.length",
+              "as": "countA"
+            },
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                },
+                {
+                  "$set": []
+                }
+              ],
+              "as": "viaEmptySet"
+            },
+            {
+              "op": "expect",
+              "path": "$viaEmptySet",
+              "equals": "${expected}"
+            },
+            {
+              "op": "expect",
+              "path": "$reads.length",
+              "greaterThan": "${countA}"
+            },
+            {
+              "op": "bind",
+              "path": "$reads.length",
+              "as": "countB"
+            },
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                },
+                {
+                  "$set": [
+                    "distinct-recursion-context"
+                  ]
+                }
+              ],
+              "as": "viaRecursion"
+            },
+            {
+              "op": "expect",
+              "path": "$reads.length",
+              "greaterThan": "${countB}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "completed ability values in immutable query scopes > invalidates after a suspended mutation, including exceptional exits",
       "steps": [
         {
@@ -326,18 +869,5 @@
       ]
     }
   ],
-  "outOfScope": [
-    {
-      "name": "completed ability values in immutable query scopes > reuses repeated values only until the read scope returns",
-      "reason": "counts reads through a getter installed on card.printedDelta (instrumentation, like the excluded spies); its count assertions observe the stub, not the engine"
-    },
-    {
-      "name": "completed ability values in immutable query scopes > keys card and definition identities, ability, and catalog separately",
-      "reason": "counts reads through a getter installed on card.printedDelta (instrumentation, like the excluded spies); its count assertions observe the stub, not the engine"
-    },
-    {
-      "name": "completed ability values in immutable query scopes > does not share a value with a recursive target-guard evaluation",
-      "reason": "counts reads through a getter installed on card.printedDelta (instrumentation, like the excluded spies); its count assertions observe the stub, not the engine"
-    }
-  ]
+  "outOfScope": []
 }

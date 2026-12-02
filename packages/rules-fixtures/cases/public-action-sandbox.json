@@ -6603,6 +6603,707 @@
           "absent": true
         }
       ]
+    },
+    {
+      "name": "preserves public conflict initiation history in the isolated native engine",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].initiatedPhase",
+          "equals": "conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].politicsInitiated",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].reactionPresidentSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].agendaRoundSeparateReveal",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].agendaRoundInitiationDone",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet.conflicts[0]",
+          "partial": {
+            "initiatedPhase": "conflict",
+            "reactionPresidentSeat": "seat-narn",
+            "politicsInitiated": true,
+            "agendaRoundSeparateReveal": true,
+            "agendaRoundInitiationDone": true
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "actor"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "apply",
+          "as": "observed",
+          "capture": {
+            "phase": "this.state.conflicts.0.initiatedPhase",
+            "president": "this.state.conflicts.0.reactionPresidentSeat",
+            "initiated": "this.state.conflicts.0.politicsInitiated",
+            "separate": "this.state.conflicts.0.agendaRoundSeparateReveal",
+            "done": "this.state.conflicts.0.agendaRoundInitiationDone"
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            {
+              "$jsonCopy": "$packet"
+            },
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "sim"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "apply"
+        },
+        {
+          "op": "expect",
+          "path": "$observed[0]",
+          "equals": {
+            "phase": "conflict",
+            "president": "seat-narn",
+            "initiated": true,
+            "separate": true,
+            "done": true
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.conflicts[0].initiatedPhase",
+          "value": "unknown"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public conflict history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.conflicts[0].initiatedPhase",
+          "value": null
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public conflict history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.conflicts[0].reactionPresidentSeat",
+          "value": "unknown-seat"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public conflict history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.conflicts[0].reactionPresidentSeat",
+          "value": null
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public conflict history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.conflicts[0].politicsInitiated",
+          "value": "true"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public conflict history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.conflicts[0].politicsInitiated",
+          "value": null
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public conflict history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.conflicts[0].agendaRoundSeparateReveal",
+          "value": "true"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public conflict history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.conflicts[0].agendaRoundSeparateReveal",
+          "value": null
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public conflict history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.conflicts[0].agendaRoundInitiationDone",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public conflict history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.conflicts[0].agendaRoundInitiationDone",
+          "value": null
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "support:${actor}:${conflictId}",
+            "${packet.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public conflict history"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatedPhase",
+          "value": "unknown"
+        },
+        {
+          "op": "bind",
+          "value": [],
+          "as": "issues"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            },
+            {
+              "$ref": "$issues"
+            }
+          ],
+          "as": "exported"
+        },
+        {
+          "op": "expect",
+          "path": "$exported",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "$issues",
+          "contains": "Invalid public conflict history."
+        }
+      ]
+    },
+    {
+      "name": "roundtrips public unrest attempt history counters without dropping Seeds eligibility",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "bind",
+          "path": "state.sequence",
+          "as": "seq"
+        },
+        {
+          "op": "set",
+          "path": "state.changeLog",
+          "value": [
+            {
+              "id": "public-unrest-history",
+              "kind": "unrest",
+              "unrestSeatId": "seat-narn",
+              "before": 2,
+              "turn": "${turn}",
+              "amount": 1,
+              "sequence": "${seq}",
+              "reversed": false,
+              "actionOrdinals": {
+                "seat-human": 2,
+                "seat-narn": 3
+              }
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.exportPublicHealing",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "$packet",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.changeLog",
+          "as": "expectedLog"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "json"
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "restored"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": "${turn}"
+        },
+        {
+          "op": "call",
+          "function": "public-world-state.restorePublicWorld",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${json.world}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.changeLog",
+          "equals": "${expectedLog}"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "apply",
+          "as": "observed",
+          "capture": {
+            "log": "this.state.changeLog"
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${json}",
+            "heal:${target}",
+            "${json.binding}",
+            {
+              "$catalogValues": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$observed[0].log",
+          "equals": "${expectedLog}"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "apply"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.world.changeLog[0].actionOrdinals",
+          "value": {
+            "unknown-seat": 1
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "heal:${target}",
+            "${altered.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public directed-change history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.world.changeLog[0].actionOrdinals",
+          "value": {
+            "seat-human": -1
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "heal:${target}",
+            "${altered.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public directed-change history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.world.changeLog[0].actionOrdinals",
+          "value": {
+            "seat-human": 1.5
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "heal:${target}",
+            "${altered.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public directed-change history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.world.changeLog[0].amount",
+          "value": "1"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "heal:${target}",
+            "${altered.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public directed-change history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.world.changeLog[0].unrestSeatId",
+          "value": "unknown-seat"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "heal:${target}",
+            "${altered.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public directed-change history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.world.changeLog[0].turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "heal:${target}",
+            "${altered.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public directed-change history"
+        },
+        {
+          "op": "bind",
+          "path": "$packet",
+          "as": "altered"
+        },
+        {
+          "op": "set",
+          "path": "$altered.world.changeLog[0].privateCardId",
+          "value": "hidden-card"
+        },
+        {
+          "op": "call",
+          "function": "public-action-sandbox.simulatePublicHealing",
+          "args": [
+            "${altered}",
+            "heal:${target}",
+            "${altered.binding}",
+            {
+              "$catalogValues": true
+            }
+          ],
+          "throws": "Invalid public directed-change history"
+        }
+      ]
     }
   ],
   "outOfScope": [
@@ -6616,19 +7317,11 @@
     },
     {
       "name": "uses the native follow-up to prefer a recruit that reaches the conflict threshold",
-      "reason": "Computer player: stubs HeuristicAgent.prototype.rank with vi.spyOn and asserts the agent's choice."
+      "reason": "rule 1: the subject is the computer player (HeuristicAgent.rank stubbed with vi.spyOn to fix its ranking), so it is out of scope regardless of spies; the brief never requests an agent op."
     },
     {
       "name": "generates lead-then-participate plans when leadership alone misses the threshold",
-      "reason": "Computer player: stubs HeuristicAgent.prototype.rank with vi.spyOn and asserts the agent's choice."
-    },
-    {
-      "name": "preserves public conflict initiation history in the isolated native engine",
-      "reason": "Wraps Engine.prototype.apply with vi.spyOn to observe state during simulation; its assertions are about the stub."
-    },
-    {
-      "name": "roundtrips public unrest attempt history counters without dropping Seeds eligibility",
-      "reason": "Wraps Engine.prototype.apply with vi.spyOn to observe state during simulation; its assertions are about the stub."
+      "reason": "rule 1: the subject is the computer player (HeuristicAgent.rank stubbed with vi.spyOn to fix its ranking), so it is out of scope regardless of spies; the brief never requests an agent op."
     }
   ]
 }

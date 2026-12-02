@@ -1340,28 +1340,369 @@
           "absent": true
         }
       ]
+    },
+    {
+      "name": "planning card read batches > card-views releases indexes when a view fails",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "viewHost"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "viewPeer"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${viewHost}",
+            "${viewPeer}"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "spy",
+          "method": "planningCardView",
+          "as": "viewCalls",
+          "throws": "Failed planning view",
+          "throwOnCall": 2
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "throws": "Failed planning view"
+        },
+        {
+          "op": "unspy",
+          "method": "planningCardView"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${host}"
+          ],
+          "as": "hostAttached"
+        },
+        {
+          "op": "expect",
+          "path": "$hostAttached",
+          "none": {
+            "id": "${attachment}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${peer}"
+          ],
+          "as": "peerAttached"
+        },
+        {
+          "op": "expect",
+          "path": "$peerAttached",
+          "some": {
+            "id": "${attachment}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "again"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "freshHost"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "freshPeer"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${freshHost}",
+            "${freshPeer}"
+          ],
+          "as": "expectedViews"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${expectedViews}"
+        }
+      ]
+    },
+    {
+      "name": "planning card read batches > asset-changes releases indexes when a view fails",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "viewHost"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "viewPeer"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${viewHost}",
+            "${viewPeer}"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "spy",
+          "method": "planningCardView",
+          "as": "viewCalls",
+          "throws": "Failed planning view",
+          "throwOnCall": 2
+        },
+        {
+          "op": "invoke",
+          "method": "planningAssetChanges",
+          "args": [
+            "${before}"
+          ],
+          "throws": "Failed planning view"
+        },
+        {
+          "op": "unspy",
+          "method": "planningCardView"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${host}"
+          ],
+          "as": "hostAttached"
+        },
+        {
+          "op": "expect",
+          "path": "$hostAttached",
+          "none": {
+            "id": "${attachment}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${peer}"
+          ],
+          "as": "peerAttached"
+        },
+        {
+          "op": "expect",
+          "path": "$peerAttached",
+          "some": {
+            "id": "${attachment}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "again"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "freshHost"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "freshPeer"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${freshHost}",
+            "${freshPeer}"
+          ],
+          "as": "expectedViews"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${expectedViews}"
+        }
+      ]
     }
   ],
   "outOfScope": [
     {
       "name": "planning card read batches > performs fewer repeated instance scans for the same views",
-      "reason": "wraps Object.values with vi.spyOn to count reads of the instance table; the scan count is a JavaScript implementation detail of the batch, not game behaviour"
+      "reason": "vocabulary gap: spies the global Object.values (vi.spyOn(Object, 'values')) and counts calls whose argument is engine.state.instances; spy wraps only engine instance methods and performance.now, and watch counts property reads, not Object.values calls"
     },
     {
       "name": "planning card read batches > card-views shares attachment indexes inside the batch and releases them afterward",
-      "reason": "replaces engine.planningCardView with a spy that records attachedCards results; its assertions are about the stub's calls"
+      "reason": "JavaScript implementation detail: asserts object identity (toBe) of the attachedCards arrays a pass-through planningCardView spy records; capture reads only state paths or arg.N, not a module function's return value"
     },
     {
       "name": "planning card read batches > asset-changes shares attachment indexes inside the batch and releases them afterward",
-      "reason": "replaces engine.planningCardView with a spy that records attachedCards results; its assertions are about the stub's calls"
-    },
-    {
-      "name": "planning card read batches > card-views releases indexes when a view fails",
-      "reason": "replaces engine.planningCardView with a stub that throws on its second call; the failure cannot be produced without the stub"
-    },
-    {
-      "name": "planning card read batches > asset-changes releases indexes when a view fails",
-      "reason": "replaces engine.planningCardView with a stub that throws on its second call; the failure cannot be produced without the stub"
+      "reason": "JavaScript implementation detail: asserts object identity (toBe) of the attachedCards arrays a pass-through planningCardView spy records; capture reads only state paths or arg.N, not a module function's return value"
     }
   ]
 }

@@ -131,6 +131,12 @@
           "value": true
         },
         {
+          "op": "spy",
+          "module": "stats",
+          "method": "currentAbility",
+          "as": "calls"
+        },
+        {
           "op": "invoke",
           "method": "futilityParticipationCost",
           "args": [
@@ -143,12 +149,19 @@
         },
         {
           "op": "expect",
+          "path": "$calls",
+          "length": 0
+        },
+        {
+          "op": "expect",
           "path": "$cost",
           "equals": 0
+        },
+        {
+          "op": "unspy",
+          "module": "stats",
+          "method": "currentAbility"
         }
-      ],
-      "notes": [
-        "expect(spy).not.toHaveBeenCalled() on nativeStats.currentAbility: a vi.spyOn call count on a module export, not engine behaviour; the engine cost is the expectation above."
       ]
     },
     {
@@ -411,6 +424,259 @@
       ]
     },
     {
+      "name": "immutable ability permissions and participation choices > reduces actual repeated permission and choice work in complete measurements",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "restart",
+          "as": "reference"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "spy",
+          "method": "abilityUseAllowedUncached",
+          "as": "permMain"
+        },
+        {
+          "op": "spy",
+          "method": "contextualParticipationOptionsUncached",
+          "as": "optMain"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a"
+        },
+        {
+          "op": "unspy",
+          "method": "abilityUseAllowedUncached"
+        },
+        {
+          "op": "unspy",
+          "method": "contextualParticipationOptionsUncached"
+        },
+        {
+          "op": "bind",
+          "path": "$permMain.length",
+          "as": "checks"
+        },
+        {
+          "op": "bind",
+          "path": "$optMain.length",
+          "as": "choices"
+        },
+        {
+          "op": "expect",
+          "path": "$a.threats.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "use",
+          "engine": "reference"
+        },
+        {
+          "op": "spy",
+          "method": "abilityUseAllowedUncached",
+          "as": "permRef"
+        },
+        {
+          "op": "spy",
+          "method": "contextualParticipationOptionsUncached",
+          "as": "optRef"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scopeRef"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "unspy",
+          "method": "abilityUseAllowedUncached"
+        },
+        {
+          "op": "unspy",
+          "method": "contextualParticipationOptionsUncached"
+        },
+        {
+          "op": "expect",
+          "path": "$permRef.length",
+          "greaterThan": "${checks}"
+        },
+        {
+          "op": "expect",
+          "path": "$optRef.length",
+          "greaterThan": "${choices}"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": "${a}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm"
+        },
+        {
+          "op": "expect",
+          "path": "$sm",
+          "equals": "${sr}"
+        }
+      ]
+    },
+    {
       "name": "immutable ability permissions and participation choices > separates attack/support/oppose, absent conflict and every source/effective ability",
       "steps": [
         {
@@ -591,6 +857,11 @@
                   "as": "exp"
                 },
                 {
+                  "op": "spy",
+                  "method": "abilityUseAllowedUncached",
+                  "as": "calls"
+                },
+                {
                   "op": "invoke",
                   "method": "abilityUseAllowed",
                   "args": [
@@ -652,6 +923,15 @@
                   "op": "expect",
                   "path": "$got3",
                   "equals": "${exp}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$calls",
+                  "length": 1
+                },
+                {
+                  "op": "unspy",
+                  "method": "abilityUseAllowedUncached"
                 }
               ]
             },
@@ -696,6 +976,11 @@
                   "as": "exp"
                 },
                 {
+                  "op": "spy",
+                  "method": "abilityUseAllowedUncached",
+                  "as": "calls"
+                },
+                {
                   "op": "invoke",
                   "method": "abilityUseAllowed",
                   "args": [
@@ -757,6 +1042,15 @@
                   "op": "expect",
                   "path": "$got3",
                   "equals": "${exp}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$calls",
+                  "length": 1
+                },
+                {
+                  "op": "unspy",
+                  "method": "abilityUseAllowedUncached"
                 }
               ]
             }
@@ -767,9 +1061,6 @@
           "path": "engine.participationReadScope",
           "absent": true
         }
-      ],
-      "notes": [
-        "expect(spy).toHaveBeenCalledTimes(150): a vi.spyOn call count on abilityUseAllowedUncached, not an engine value; the 450 cached reads are the expectations above."
       ]
     },
     {
@@ -1142,6 +1433,16 @@
           ]
         },
         {
+          "op": "spy",
+          "method": "abilityUseAllowedUncached",
+          "as": "permission"
+        },
+        {
+          "op": "spy",
+          "method": "contextualParticipationOptionsUncached",
+          "as": "choices"
+        },
+        {
           "op": "scope",
           "method": "withParticipationReadScope",
           "args": [],
@@ -1265,13 +1566,27 @@
               "op": "expect",
               "path": "$o",
               "equals": []
+            },
+            {
+              "op": "expect",
+              "path": "$permission",
+              "length": 1
+            },
+            {
+              "op": "expect",
+              "path": "$choices",
+              "length": 1
             }
           ]
+        },
+        {
+          "op": "unspy",
+          "method": "abilityUseAllowedUncached"
+        },
+        {
+          "op": "unspy",
+          "method": "contextualParticipationOptionsUncached"
         }
-      ],
-      "notes": [
-        "expect(permission).toHaveBeenCalledTimes(1): a vi.spyOn call count on abilityUseAllowedUncached; the cached results are the expectations above.",
-        "expect(choices).toHaveBeenCalledTimes(1): a vi.spyOn call count on contextualParticipationOptionsUncached; the cached results are the expectations above."
       ]
     },
     {
@@ -1757,6 +2072,5336 @@
       ]
     },
     {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after rotation changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after damage changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after neutralization changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.neutralized",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after suppression changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.suppressed",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after control changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after generation changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${src}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after departure changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after conversion changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.abilityConversions",
+          "value": [
+            {
+              "source": "psi",
+              "as": "diplomacy",
+              "untilTurn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after arguments changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.currentArgs",
+          "value": {
+            "sourceAbility": "psi",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after attachment changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:125",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "att"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att}.attachedTo",
+          "value": "${src}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after replacement changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.definitionId",
+          "value": "owner:1206"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after mark changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.marks.strife",
+          "value": 3
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after unrest changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 5
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after tension changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 5
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after payer changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 15
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after phase changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after conflict changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].type",
+          "value": "military"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after commitment changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${src}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > refreshes all measurements after policy changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${src}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.participationPolicies",
+          "value": [
+            {
+              "id": "read-highest",
+              "kind": "highest",
+              "actorSeat": "seat-human",
+              "sourceId": "${src}",
+              "targetId": "${src}",
+              "generation": "${gen}",
+              "conflictId": "${cid}",
+              "turn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "use",
+          "engine": "reference-2"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr2"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${b2}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm2",
+          "equals": "${sr2}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
       "name": "immutable ability permissions and participation choices > does not reuse forecast permission for command-time validation",
       "steps": [
         {
@@ -2213,6 +7858,481 @@
       ]
     },
     {
+      "name": "immutable ability permissions and participation choices > releases the scope when abilityUseAllowedUncached throws",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "spy",
+          "method": "abilityUseAllowedUncached",
+          "throws": "read failed",
+          "as": "calls"
+        },
+        {
+          "op": "scope",
+          "method": "withParticipationReadScope",
+          "args": [],
+          "throws": "read failed",
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "abilityUseAllowed",
+              "args": [
+                {
+                  "$ref": "state.instances.${src}"
+                },
+                "diplomacy",
+                "support",
+                {
+                  "$ref": "state.conflicts[0]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "unspy",
+          "method": "abilityUseAllowedUncached"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "immutable ability permissions and participation choices > releases the scope when contextualParticipationOptionsUncached throws",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "eligibility-reader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "eligibility-reader",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 2,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "eligibility-reader",
+          "zone": "support",
+          "as": "src"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${src}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.rotated",
+          "value": true
+        },
+        {
+          "op": "spy",
+          "method": "contextualParticipationOptionsUncached",
+          "throws": "read failed",
+          "as": "calls"
+        },
+        {
+          "op": "scope",
+          "method": "withParticipationReadScope",
+          "args": [],
+          "throws": "read failed",
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "contextualParticipationOptions",
+              "args": [
+                {
+                  "$ref": "state.instances.${src}"
+                },
+                {
+                  "$ref": "state.conflicts[0]"
+                },
+                "support"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "unspy",
+          "method": "contextualParticipationOptionsUncached"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "reference-1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "use",
+          "engine": "reference-1"
+        },
+        {
+          "op": "spy",
+          "method": "withParticipationReadScope",
+          "callsArg": 0,
+          "as": "scope1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityControlMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "unspy",
+          "method": "withParticipationReadScope"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sr1"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "sm1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": "${b1}"
+        },
+        {
+          "op": "expect",
+          "path": "$sm1",
+          "equals": "${sr1}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
       "name": "shares leading restrictions only within a read and refreshes after rotation and removal",
       "steps": [
         {
@@ -2401,6 +8521,11 @@
               "as": "expected"
             },
             {
+              "op": "spy",
+              "method": "chainOfCommandBlocksLeadUncached",
+              "as": "calls"
+            },
+            {
               "op": "scope",
               "method": "withParticipationReadScope",
               "args": [],
@@ -2436,6 +8561,15 @@
                   "equals": "${expected}"
                 }
               ]
+            },
+            {
+              "op": "expect",
+              "path": "$calls",
+              "length": 1
+            },
+            {
+              "op": "unspy",
+              "method": "chainOfCommandBlocksLeadUncached"
             }
           ]
         },
@@ -2464,101 +8598,8 @@
           "path": "engine.participationReadScope",
           "absent": true
         }
-      ],
-      "notes": [
-        "expect(spy).toHaveBeenCalledTimes(1) for rotated=false: a vi.spyOn call count on chainOfCommandBlocksLeadUncached; the cached results are the expectations above.",
-        "expect(spy).toHaveBeenCalledTimes(1) for rotated=true: a vi.spyOn call count on chainOfCommandBlocksLeadUncached; the cached results are the expectations above."
       ]
     }
   ],
-  "outOfScope": [
-    {
-      "name": "immutable ability permissions and participation choices > reduces actual repeated permission and choice work in complete measurements",
-      "reason": "counts calls to uncached reads with vi.spyOn and builds its uncached reference by replacing withParticipationReadScope, so its assertions are about the stubs, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after rotation changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after damage changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after neutralization changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after suppression changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after control changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after generation changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after departure changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after conversion changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after arguments changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after attachment changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after replacement changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after mark changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after unrest changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after tension changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after payer changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after phase changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after conflict changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after commitment changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > refreshes all measurements after policy changes",
-      "reason": "compares the scoped measurement with an uncached reference engine built by replacing withParticipationReadScope with vi.spyOn (measure/disabled), so its assertions are about the stub, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > releases the scope when abilityUseAllowedUncached throws",
-      "reason": "replaces abilityUseAllowedUncached with a vi.spyOn stub that throws, so its assertions are about the stub's exception path, not the engine."
-    },
-    {
-      "name": "immutable ability permissions and participation choices > releases the scope when contextualParticipationOptionsUncached throws",
-      "reason": "replaces contextualParticipationOptionsUncached with a vi.spyOn stub that throws, so its assertions are about the stub's exception path, not the engine."
-    }
-  ]
+  "outOfScope": []
 }

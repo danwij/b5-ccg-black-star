@@ -1,144 +1,566 @@
 {
- "schema": "b5.engine-case.v1",
- "source": "packages/rules-fixtures/src/replay-projection.test.ts",
- "tests": [
-  {
-   "name": "archival replay projection > refreshes the Hive ability bonus between frames after a donor leaves and after restore",
-   "steps": [
-    { "op": "base", "fixture": "leaders-worlds-fixtures#leadersWorldsSetup", "args": ["owner:1491"] },
-    { "op": "invoke", "method": "actionOptions", "args": ["seat-human", false], "as": "opts" },
-    { "op": "expect", "path": "$opts", "some": { "id": "sponsor:${subjectId}" } },
-    { "op": "action", "actor": "seat-human", "option": "sponsor:${subjectId}", "prefix": "service-action" },
-    { "op": "choose", "option": "decline" },
-    { "op": "choose", "option": "decline" },
-    { "op": "inject", "seat": "seat-narn", "definition": "owner:1619", "zone": "support", "set": { "marks": {} }, "as": "donor" },
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/replay-projection.test.ts",
+  "tests": [
     {
-     "op": "defineCard",
-     "id": "fixture.services.hive-host",
-     "from": "fixture.human.officer",
-     "set": {
-      "name": "hive-host",
-      "primaryType": "character",
-      "subtypes": [],
-      "printedRace": "Non-Aligned",
-      "printedAbilities": { "diplomacy": 4, "intrigue": 4, "leadership": 4, "psi": 1 },
-      "printedMarks": {},
-      "boldTraits": ["Gaim"],
-      "normalizedTraits": ["Gaim"],
-      "printedCost": 2,
-      "personalityKey": null,
-      "identityKey": "fixture.services.hive-host",
-      "identityClass": "multiple",
-      "raceRestricted": false,
-      "behaviorRefsByRuleset": {}
-     }
+      "name": "archival replay projection > refreshes the Hive ability bonus between frames after a donor leaves and after restore",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "leaders-worlds-fixtures#leadersWorldsSetup",
+          "args": [
+            "owner:1491"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1619",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "donor"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.hive-host",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "hive-host",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Non-Aligned",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "leadership": 4,
+              "psi": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Gaim"
+            ],
+            "normalizedTraits": [
+              "Gaim"
+            ],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.hive-host",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.hive-host",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "host"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.services.hive-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:1619\"].printedAbilities.diplomacy",
+          "as": "gain",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subjectId}.entryGeneration",
+          "as": "subjectGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${donor}.entryGeneration",
+          "as": "donorGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "leaders-hive:${subjectId}:${subjectGen}:${donor}:${donorGen}:${host}:${hostGen}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "leaders-hive:${subjectId}:${subjectGen}:${donor}:${donorGen}:${host}:${hostGen}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${donor}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${donor}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.services.hive-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$hostAfter",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${gain}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${donor}"
+            },
+            {
+              "$card": "owner:1619"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "donorAbility"
+        },
+        {
+          "op": "expect",
+          "path": "$donorAbility",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.hasCharacterTrait",
+          "args": [
+            {
+              "$ref": "state.instances.${donor}"
+            },
+            {
+              "$card": "owner:1619"
+            },
+            "Gaim",
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hasGaim"
+        },
+        {
+          "op": "expect",
+          "path": "$hasGaim",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "live": true,
+          "as": "conflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${source}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "diplomacy",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$conflict.id",
+          "as": "conflictId"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${donor}:${conflictId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${donor}.leadersWorldHive.abilities.diplomacy",
+          "as": "bonus"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "invoke",
+          "method": "projectReplay",
+          "as": "frame"
+        },
+        {
+          "op": "bind",
+          "path": "$frame.cards[viewRef=${host}].abilities.diplomacy",
+          "as": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$bonus",
+          "greaterThan": 0
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${donor}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "projectReplay",
+          "as": "frame2"
+        },
+        {
+          "op": "expect",
+          "path": "$frame2.cards[viewRef=${host}].abilities.diplomacy",
+          "equals": {
+            "$add": [
+              "${diplomacy}",
+              {
+                "$mul": [
+                  "${bonus}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "invoke",
+          "method": "projectReplay",
+          "as": "frame3"
+        },
+        {
+          "op": "expect",
+          "path": "$frame3",
+          "equals": "${frame}"
+        }
+      ]
     },
-    { "op": "inject", "seat": "seat-narn", "definition": "fixture.services.hive-host", "zone": "support", "set": { "marks": {} }, "as": "host" },
     {
-     "op": "call",
-     "function": "stats.currentAbility",
-     "args": [{ "$ref": "state" }, { "$ref": "state.instances.${host}" }, { "$card": "fixture.services.hive-host" }, "diplomacy", { "$catalog": true }],
-     "as": "before"
+      "name": "archival replay projection > preserves the complete archived view while omitting executable decisions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "$before.$json",
+          "as": "beforeJson"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "live"
+        },
+        {
+          "op": "expect",
+          "path": "$live.pending.decision.options.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "invoke",
+          "method": "projectView",
+          "args": [
+            {
+              "$path": "state.factions[0].seatId"
+            },
+            true
+          ],
+          "as": "previous"
+        },
+        {
+          "op": "set",
+          "path": "$previous.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "$previous.legalActions",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "projectReplay",
+          "as": "replay"
+        },
+        {
+          "op": "expect",
+          "path": "$replay",
+          "equals": "${previous}"
+        },
+        {
+          "op": "expect",
+          "path": "$replay.cards[*zone=deck&!hidden].$size",
+          "greaterThan": 0
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "live2"
+        },
+        {
+          "op": "expect",
+          "path": "$live2",
+          "equals": "${live}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after.$json",
+          "equals": "${beforeJson}"
+        }
+      ]
     },
-    { "op": "bind", "path": "catalog[\"owner:1619\"].printedAbilities.diplomacy", "as": "gain", "default": 0 },
-    { "op": "bind", "path": "state.instances.${subjectId}.entryGeneration", "as": "subjectGen" },
-    { "op": "bind", "path": "state.instances.${donor}.entryGeneration", "as": "donorGen" },
-    { "op": "bind", "path": "state.instances.${host}.entryGeneration", "as": "hostGen" },
-    { "op": "invoke", "method": "actionOptions", "args": ["seat-human", false], "as": "opts2" },
-    { "op": "expect", "path": "$opts2", "some": { "id": "leaders-hive:${subjectId}:${subjectGen}:${donor}:${donorGen}:${host}:${hostGen}" } },
-    { "op": "action", "actor": "seat-human", "option": "leaders-hive:${subjectId}:${subjectGen}:${donor}:${donorGen}:${host}:${hostGen}", "prefix": "service-action" },
-    { "op": "expect", "path": "state.instances.${donor}.convertedCardType", "equals": "enhancement" },
-    { "op": "expect", "path": "state.instances.${donor}.attachedTo", "equals": "${host}" },
     {
-     "op": "call",
-     "function": "stats.currentAbility",
-     "args": [{ "$ref": "state" }, { "$ref": "state.instances.${host}" }, { "$card": "fixture.services.hive-host" }, "diplomacy", { "$catalog": true }],
-     "as": "hostAfter"
-    },
-    { "op": "expect", "path": "$hostAfter", "equals": { "$add": ["${before}", "${gain}"] } },
-    {
-     "op": "call",
-     "function": "stats.currentAbility",
-     "args": [{ "$ref": "state" }, { "$ref": "state.instances.${donor}" }, { "$card": "owner:1619" }, "diplomacy", { "$catalog": true }],
-     "as": "donorAbility"
-    },
-    { "op": "expect", "path": "$donorAbility", "equals": 0 },
-    {
-     "op": "call",
-     "function": "stats.hasCharacterTrait",
-     "args": [{ "$ref": "state.instances.${donor}" }, { "$card": "owner:1619" }, "Gaim", { "$ref": "state" }, { "$catalog": true }],
-     "as": "hasGaim"
-    },
-    { "op": "expect", "path": "$hasGaim", "equals": false },
-    { "op": "inject", "seat": "seat-human", "definition": "fixture.conflict.diplomacy", "zone": "support", "set": { "marks": {} }, "as": "source" },
-    {
-     "op": "invoke",
-     "method": "addConflict",
-     "live": true,
-     "as": "conflict",
-     "args": [
-      {
-       "origin": "card",
-       "cardInstanceId": "${source}",
-       "behaviorId": "fixture.conflict.diplomacy",
-       "type": "diplomacy",
-       "initiatorSeat": "seat-narn",
-       "war": false,
-       "multiSide": false,
-       "automaticOpposition": 0,
-       "resolveFirst": false,
-       "rewardMargin": null,
-       "faceDown": false
-      }
-     ]
-    },
-    { "op": "bind", "path": "$conflict.id", "as": "conflictId" },
-    { "op": "set", "path": "state.conflicts[id=${conflictId}].status", "value": "initiated" },
-    { "op": "set", "path": "state.conflicts[id=${conflictId}].targetFactionSeat", "value": "seat-human" },
-    { "op": "action", "actor": "seat-narn", "option": "support:${donor}:${conflictId}", "prefix": "service-action", "allowError": true },
-    { "op": "expect", "path": "result.ok", "equals": false },
-    { "op": "bind", "path": "state.instances.${donor}.leadersWorldHive.abilities.diplomacy", "as": "bonus" },
-    { "op": "save", "name": "snapshot" },
-    { "op": "invoke", "method": "projectReplay", "as": "frame" },
-    { "op": "bind", "path": "$frame.cards[viewRef=${host}].abilities.diplomacy", "as": "diplomacy" },
-    { "op": "expect", "path": "$bonus", "greaterThan": 0 },
-    { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${donor}" }, "discard"] },
-    { "op": "invoke", "method": "projectReplay", "as": "frame2" },
-    {
-     "op": "expect",
-     "path": "$frame2.cards[viewRef=${host}].abilities.diplomacy",
-     "equals": { "$add": ["${diplomacy}", { "$mul": ["${bonus}", -1] }] }
-    },
-    { "op": "restore", "name": "snapshot" },
-    { "op": "invoke", "method": "projectReplay", "as": "frame3" },
-    { "op": "expect", "path": "$frame3", "equals": "${frame}" }
-   ]
-  },
-  {
-   "name": "archival replay projection > preserves the complete archived view while omitting executable decisions",
-   "steps": [
-    { "op": "base", "base": "action/human-narn" },
-    { "op": "invoke", "method": "snapshot", "as": "before" },
-    { "op": "bind", "path": "$before.$json", "as": "beforeJson" },
-    { "op": "invoke", "method": "project", "args": ["seat-human"], "as": "live" },
-    { "op": "expect", "path": "$live.pending.decision.options.length", "greaterThan": 0 },
-    { "op": "invoke", "method": "projectView", "args": [{ "$path": "state.factions[0].seatId" }, true], "as": "previous" },
-    { "op": "set", "path": "$previous.pending", "value": null },
-    { "op": "set", "path": "$previous.legalActions", "value": [] },
-    { "op": "invoke", "method": "projectReplay", "as": "replay" },
-    { "op": "expect", "path": "$replay", "equals": "${previous}" },
-    { "op": "expect", "path": "$replay.cards[*zone=deck&!hidden].$size", "greaterThan": 0 },
-    { "op": "invoke", "method": "project", "args": ["seat-human"], "as": "live2" },
-    { "op": "expect", "path": "$live2", "equals": "${live}" },
-    { "op": "invoke", "method": "snapshot", "as": "after" },
-    { "op": "expect", "path": "$after.$json", "equals": "${beforeJson}" }
-   ]
-  }
- ],
- "outOfScope": [
-  {
-   "name": "archival replay projection > does not construct previews or auxiliary legal actions that recording discards",
-   "reason": "replaces four engine methods with vi.spyOn stubs that throw, then asserts on whether the stubs were called; the assertions are about the stub, not the engine"
-  }
- ]
+      "name": "archival replay projection > does not construct previews or auxiliary legal actions that recording discards",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "spy",
+          "method": "deckPriorityChoices",
+          "as": "deckPriorityChoicesCalls",
+          "throws": "Replay unexpectedly computed deckPriorityChoices"
+        },
+        {
+          "op": "spy",
+          "method": "extraConflictChoicePreviews",
+          "as": "extraConflictChoicePreviewsCalls",
+          "throws": "Replay unexpectedly computed extraConflictChoicePreviews"
+        },
+        {
+          "op": "spy",
+          "method": "powerRestrictionActions",
+          "as": "powerRestrictionActionsCalls",
+          "throws": "Replay unexpectedly computed powerRestrictionActions"
+        },
+        {
+          "op": "spy",
+          "method": "freeCharacterEntryActions",
+          "as": "freeCharacterEntryActionsCalls",
+          "throws": "Replay unexpectedly computed freeCharacterEntryActions"
+        },
+        {
+          "op": "invoke",
+          "method": "projectReplay",
+          "as": "replay"
+        },
+        {
+          "op": "expect",
+          "path": "$replay.pending",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "$replay.legalActions",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "$deckPriorityChoicesCalls",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "$extraConflictChoicePreviewsCalls",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "$powerRestrictionActionsCalls",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "$freeCharacterEntryActionsCalls",
+          "length": 0
+        },
+        {
+          "op": "unspy",
+          "method": "deckPriorityChoices"
+        },
+        {
+          "op": "unspy",
+          "method": "extraConflictChoicePreviews"
+        },
+        {
+          "op": "unspy",
+          "method": "powerRestrictionActions"
+        },
+        {
+          "op": "unspy",
+          "method": "freeCharacterEntryActions"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "live"
+        },
+        {
+          "op": "expect",
+          "path": "$live.pending.decision.options.length",
+          "greaterThan": 0
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
 }

@@ -25,15 +25,15 @@
     },
     {
       "name": "monitored controller integration > ordinary controllers choose No and explicit confirmation without ranking unavailable private information",
-      "reason": "runs LegalPassAgent, LegalRandomAgent and HeuristicAgent over plain observations with no engine; it spies on HeuristicAgent.rank (vi.spyOn) and throws on hand access. It tests computer-player decisions and instrumentation"
+      "reason": "Rule 1: the subject is the computer player (LegalPassAgent, LegalRandomAgent, HeuristicAgent over plain observations, no engine). The vi.spyOn(HeuristicAgent, \"rank\") throw-stub is that agent's instrumentation, so it is out of scope regardless of spies."
     },
     {
       "name": "monitored controller integration > sends an exact private bot reply while human gameplay remains pending and never calls the ordinary policy",
-      "reason": "drives runSeatAgents with a hand-built fake engine object (project/apply stubs) rather than a real engine; its assertions check the stub's recorded commands and the computer-player driver report"
+      "reason": "Rule 1: the subject is the computer-player driver runSeatAgents and its ordinary policy. Rule 2: the engine is a hand-built fake object with project/apply stub bodies, not a case engine, and the assertions read the stub's recorded commands."
     },
     {
       "name": "monitored controller integration > the driver preserves a scripted native Yes instead of replacing it with conservative No",
-      "reason": "drives runSeatAgents with a hand-built fake engine object and a ScriptedController; its assertions check the stub's recorded commands and the computer-player driver report, not engine behaviour"
+      "reason": "Rule 1: the subject is the computer-player driver runSeatAgents with a ScriptedController agent. Rule 2: the engine is a hand-built fake object with stub bodies, and the assertions read the stub's recorded commands."
     }
   ]
 }

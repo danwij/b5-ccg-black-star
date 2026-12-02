@@ -6357,12 +6357,41 @@
           "equals": "${expected}"
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "does not calculate location races when no location rating bonus applies",
-      "reason": "It replaces the engine's race method with vi.spyOn and asserts on the spy (not called), so its assertion is about the stub, not the engine."
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support"
+        },
+        {
+          "op": "spy",
+          "method": "race",
+          "as": "race"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "$race",
+          "length": 0
+        },
+        {
+          "op": "unspy",
+          "method": "race"
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

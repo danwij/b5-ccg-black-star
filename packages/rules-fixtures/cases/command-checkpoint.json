@@ -77,7 +77,7 @@
   "outOfScope": [
     {
       "name": "command checkpoint transport history > rolls back receipt replacements, events and board mutations after a failed command",
-      "reason": "replaces engine.executeCommandBody with a stub that mutates state and throws, to force a failed command; its assertions test the stub's forced failure and the rollback around it, so it wraps an engine method to change it"
+      "reason": "Rule 2: replaces engine.executeCommandBody with a custom body that writes to state (influence, events, receipts) and then throws. No spy option (returns, throws, throwOnce, callsArg) reproduces those writes, so it cannot be expressed."
     }
   ]
 }

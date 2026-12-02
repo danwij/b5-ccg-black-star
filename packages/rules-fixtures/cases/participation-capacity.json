@@ -1135,12 +1135,137 @@
           "equals": "${before}"
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "internal participation capacity probes > keeps control measurements identical without formatting human-facing labels",
-      "reason": "The test wraps and replaces engine methods with vi.spyOn (participationOptions pass-through, participationLabel throwing); its assertions are about the stub, not the engine."
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.controllerSeat",
+          "as": "targetSeat"
+        },
+        {
+          "op": "serial",
+          "as": "wave"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${wave}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "behaviorId": "conflict.diplomacy",
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "${targetSeat}",
+                  "sideSeat": "${targetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "spy",
+          "method": "participationOptions",
+          "as": "legacy"
+        },
+        {
+          "op": "unspy",
+          "method": "participationOptions"
+        },
+        {
+          "op": "invoke",
+          "method": "controlMeasure",
+          "args": [
+            "seat-human",
+            false,
+            false,
+            false
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "spy",
+          "method": "participationLabel",
+          "as": "labels",
+          "throws": "Internal probe formatted an unused label"
+        },
+        {
+          "op": "invoke",
+          "method": "controlMeasure",
+          "args": [
+            "seat-human",
+            false,
+            false,
+            false
+          ],
+          "as": "again"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${expected}"
+        },
+        {
+          "op": "expect",
+          "path": "$labels",
+          "length": 0
+        },
+        {
+          "op": "unspy",
+          "method": "participationLabel"
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

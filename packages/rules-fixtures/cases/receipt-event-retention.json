@@ -17,7 +17,7 @@
     },
     {
       "name": "receipt event ownership > matches original receipt values, state and all views across failures, retries and restore",
-      "reason": "replaces engine methods to observe or change behaviour: vi.spyOn replaces receiptEvents with a slice stub for the original run, and the engine's executeCommandBody is overwritten by assignment; its assertions compare against the stub and count reused object identities (unique receipt events), so they are about the stub and the cache, not the engine"
+      "reason": "rule 3: replaces the module export receipts.receiptEvents with vi.spyOn(...).mockImplementation (module function, not reachable by spy); rule 2: overwrites engine.executeCommandBody with a custom body"
     }
   ]
 }

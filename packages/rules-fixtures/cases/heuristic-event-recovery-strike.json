@@ -5,335 +5,1735 @@
     {
       "name": "Carpe Diem scoring > withholds a followup that cannot be paid after recovery",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 18 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 19 },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:203", "zone": "hand", "as": "source", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.power", "zone": "discard", "as": "target", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.gain-one", "zone": "discard", "set": { "marks": {} } },
-        { "op": "set", "path": "state.instances.${target}.definitionId", "value": "owner:822" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 7 },
-        { "op": "set", "path": "state.phase", "value": "action" },
-        { "op": "invoke", "method": "turnOrder", "as": "order" },
-        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
-        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}]", "defined": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}].eventRetrieval[targetRef=${target}]", "defined": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}].eventRetrieval[targetRef=${target}].followup", "absent": true }
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:203",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.power",
+          "zone": "discard",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.definitionId",
+          "value": "owner:822"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 7
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}].eventRetrieval[targetRef=${target}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}].eventRetrieval[targetRef=${target}].followup",
+          "absent": true
+        }
       ]
     },
     {
       "name": "Carpe Diem scoring > withholds concealed-board plans",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 18 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 19 },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:203", "zone": "hand", "as": "source", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.power", "zone": "discard", "as": "target", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.gain-one", "zone": "discard", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-narn", "definition": "owner:1664", "zone": "support", "set": { "marks": {}, "faceDown": true } },
-        { "op": "set", "path": "state.phase", "value": "action" },
-        { "op": "invoke", "method": "turnOrder", "as": "order" },
-        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
-        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}]", "defined": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}].eventRetrieval", "absent": true }
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:203",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.power",
+          "zone": "discard",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "faceDown": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}].eventRetrieval",
+          "absent": true
+        }
       ]
     },
     {
       "name": "Carpe Diem scoring > quotes an explicitly selected duplicate of an allowed event definition",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 18 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 19 },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:203", "zone": "hand", "as": "source", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.power", "zone": "discard", "as": "target", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.gain-one", "zone": "discard", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.power", "zone": "discard", "as": "duplicate", "set": { "marks": {} } },
-        { "op": "invoke", "method": "eventRetrievalPreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }, "${duplicate}"], "as": "previews" },
-        { "op": "expect", "path": "$previews", "defined": true },
-        { "op": "expect", "path": "$previews[0].targetRef", "equals": "${duplicate}" }
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:203",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.power",
+          "zone": "discard",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.power",
+          "zone": "discard",
+          "as": "duplicate",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventRetrievalPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "${duplicate}"
+          ],
+          "as": "previews"
+        },
+        {
+          "op": "expect",
+          "path": "$previews",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$previews[0].targetRef",
+          "equals": "${duplicate}"
+        }
       ]
     },
     {
       "name": "Carpe Diem scoring > excludes opposing discards and unavailable first-action events",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 18 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 19 },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:203", "zone": "hand", "as": "source", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.power", "zone": "discard", "as": "target", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.gain-one", "zone": "discard", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-narn", "definition": "fixture.event.power", "zone": "discard", "as": "foreign", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:1192", "zone": "discard", "as": "early", "set": { "marks": {} } },
-        { "op": "invoke", "method": "eventRetrievalPreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "q" },
-        { "op": "expect", "path": "$q", "defined": true },
-        { "op": "expect", "path": "$q", "none": { "targetRef": "${foreign}" } },
-        { "op": "expect", "path": "$q[targetRef=${early}]", "defined": true },
-        { "op": "expect", "path": "$q[targetRef=${early}].followup", "absent": true }
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:203",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.power",
+          "zone": "discard",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.power",
+          "zone": "discard",
+          "as": "foreign",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1192",
+          "zone": "discard",
+          "as": "early",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventRetrievalPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "none": {
+            "targetRef": "${foreign}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$q[targetRef=${early}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$q[targetRef=${early}].followup",
+          "absent": true
+        }
       ]
     },
     {
       "name": "Carpe Diem scoring > limits recovery planning without limiting native targets",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 18 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 19 },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:203", "zone": "hand", "as": "source", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.power", "zone": "discard", "as": "target", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.gain-one", "zone": "discard", "set": { "marks": {} } },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:203",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.power",
+          "zone": "discard",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "set": {
+            "marks": {}
+          }
+        },
         {
           "op": "for",
-          "over": { "n": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] },
+          "over": {
+            "n": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ]
+          },
           "steps": [
-            { "op": "defineCard", "id": "fixture.extra-event-${n}", "from": "fixture.event.power", "set": {} },
-            { "op": "inject", "seat": "seat-human", "definition": "fixture.extra-event-${n}", "zone": "discard", "set": { "marks": {} } }
+            {
+              "op": "defineCard",
+              "id": "fixture.extra-event-${n}",
+              "from": "fixture.event.power",
+              "set": {}
+            },
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "fixture.extra-event-${n}",
+              "zone": "discard",
+              "set": {
+                "marks": {}
+              }
+            }
           ]
         },
-        { "op": "set", "path": "state.phase", "value": "action" },
-        { "op": "invoke", "method": "turnOrder", "as": "order" },
-        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
-        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}]", "defined": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}].eventRetrieval", "length": 16 },
-        { "op": "invoke", "method": "ordinaryEventTargets", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "targets" },
-        { "op": "expect", "path": "$targets", "length": 22 }
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}].eventRetrieval",
+          "length": 16
+        },
+        {
+          "op": "invoke",
+          "method": "ordinaryEventTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "length": 22
+        }
       ]
     },
     {
       "name": "Carpe Diem scoring > does not recurse through discarded copies of Carpe Diem",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 18 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 19 },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:203", "zone": "hand", "as": "source", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.power", "zone": "discard", "as": "target", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.gain-one", "zone": "discard", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:203", "zone": "discard", "set": { "marks": {} } },
-        { "op": "set", "path": "state.phase", "value": "action" },
-        { "op": "invoke", "method": "turnOrder", "as": "order" },
-        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
-        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}].eventRetrieval[*followup.eventRetrieval]", "length": 0 }
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:203",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.power",
+          "zone": "discard",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:203",
+          "zone": "discard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}].eventRetrieval[*followup.eventRetrieval]",
+          "length": 0
+        }
       ]
     },
     {
       "name": "Shadow Strike scoring > respects missing marks",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 18 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 19 },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:1336", "zone": "hand", "as": "source", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-narn", "definition": "fixture.narn.cruiser", "zone": "support", "as": "target", "set": { "marks": {} } },
-        { "op": "bind", "path": "state.factions[seatId=seat-human].ambassadorInstanceId", "as": "amb" },
-        { "op": "set", "path": "state.instances.${amb}.marks.shadow", "value": 2 },
-        { "op": "set", "path": "state.shadowInfluence", "value": 4 },
-        { "op": "set", "path": "state.instances.${amb}.marks.shadow", "value": 1 },
-        { "op": "set", "path": "state.phase", "value": "action" },
-        { "op": "invoke", "method": "turnOrder", "as": "order" },
-        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
-        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options", "defined": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options", "none": { "id": "play:${source}" } }
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1336",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "none": {
+            "id": "play:${source}"
+          }
+        }
       ]
     },
     {
       "name": "Shadow Strike scoring > respects missing influence",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 18 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 19 },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:1336", "zone": "hand", "as": "source", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-narn", "definition": "fixture.narn.cruiser", "zone": "support", "as": "target", "set": { "marks": {} } },
-        { "op": "bind", "path": "state.factions[seatId=seat-human].ambassadorInstanceId", "as": "amb" },
-        { "op": "set", "path": "state.instances.${amb}.marks.shadow", "value": 2 },
-        { "op": "set", "path": "state.shadowInfluence", "value": 4 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 15 },
-        { "op": "set", "path": "state.phase", "value": "action" },
-        { "op": "invoke", "method": "turnOrder", "as": "order" },
-        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
-        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options", "defined": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options", "none": { "id": "play:${source}" } }
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1336",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "none": {
+            "id": "play:${source}"
+          }
+        }
       ]
     },
     {
       "name": "Shadow Strike scoring > uses damaged current Military and inclusive Shadow influence",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 18 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 19 },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:1336", "zone": "hand", "as": "source", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-narn", "definition": "fixture.narn.cruiser", "zone": "support", "as": "target", "set": { "marks": {} } },
-        { "op": "bind", "path": "state.factions[seatId=seat-human].ambassadorInstanceId", "as": "amb" },
-        { "op": "set", "path": "state.instances.${amb}.marks.shadow", "value": 2 },
-        { "op": "set", "path": "state.shadowInfluence", "value": 4 },
-        { "op": "set", "path": "state.instances.${target}.normalDamage", "value": 2 },
-        { "op": "set", "path": "state.shadowInfluence", "value": 2 },
-        { "op": "set", "path": "state.phase", "value": "action" },
-        { "op": "invoke", "method": "turnOrder", "as": "order" },
-        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
-        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}]", "defined": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}].shadowStrike[0]", "defined": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}].shadowStrike[0].influenceCost", "equals": 2 },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}].shadowStrike[0].neutralizedRefs", "contains": "${target}" }
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1336",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}].shadowStrike[0]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}].shadowStrike[0].influenceCost",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}].shadowStrike[0].neutralizedRefs",
+          "contains": "${target}"
+        }
       ]
     },
     {
       "name": "Shadow Strike scoring > withholds concealed-board outcomes",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 18 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 19 },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:1336", "zone": "hand", "as": "source", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-narn", "definition": "fixture.narn.cruiser", "zone": "support", "as": "target", "set": { "marks": {} } },
-        { "op": "bind", "path": "state.factions[seatId=seat-human].ambassadorInstanceId", "as": "amb" },
-        { "op": "set", "path": "state.instances.${amb}.marks.shadow", "value": 2 },
-        { "op": "set", "path": "state.shadowInfluence", "value": 4 },
-        { "op": "inject", "seat": "seat-narn", "definition": "owner:1664", "zone": "support", "set": { "marks": {}, "faceDown": true } },
-        { "op": "set", "path": "state.phase", "value": "action" },
-        { "op": "invoke", "method": "turnOrder", "as": "order" },
-        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
-        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
-        { "op": "invoke", "method": "promptAction", "args": [false] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}]", "defined": true },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=play:${source}].shadowStrike", "absent": true }
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1336",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "faceDown": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}].shadowStrike",
+          "absent": true
+        }
       ]
     },
     {
       "name": "isolates Shadow Strike targets while sharing pre-effect board measurements",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 18 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 19 },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:1336", "zone": "hand", "as": "source", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-narn", "definition": "fixture.narn.cruiser", "zone": "support", "as": "target", "set": { "marks": {} } },
-        { "op": "bind", "path": "state.factions[seatId=seat-human].ambassadorInstanceId", "as": "amb" },
-        { "op": "set", "path": "state.instances.${amb}.marks.shadow", "value": 2 },
-        { "op": "set", "path": "state.shadowInfluence", "value": 4 },
-        { "op": "set", "path": "state.shadowInfluence", "value": 20 },
-        { "op": "inject", "seat": "seat-narn", "definition": "fixture.narn.cruiser", "zone": "support", "as": "second", "set": { "marks": {} } },
-        { "op": "set", "path": "state.instances.${second}.printedDelta.military", "value": 1 },
-        { "op": "bind", "path": "state.factions[seatId=seat-narn].ambassadorInstanceId", "as": "narnAmb" },
-        { "op": "set", "path": "state.instances.${narnAmb}.leaderOf", "value": "${target}" },
-        { "op": "serial", "as": "serial" },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1336",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 20
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "second",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.printedDelta.military",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAmb}.leaderOf",
+          "value": "${target}"
+        },
+        {
+          "op": "serial",
+          "as": "serial"
+        },
         {
           "op": "set",
           "path": "state.conflicts",
           "value": [
             {
-              "id": "wave-conflict-${serial}", "origin": "card", "initiatorSeat": "seat-human", "type": "military",
-              "cardInstanceId": null, "revealedCardId": null, "behaviorId": "conflict.military", "faceDown": false, "status": "initiated",
-              "resolveFirst": false, "rewardMargin": null, "multiSide": false, "war": false, "automaticOpposition": 0,
-              "targetLocationId": null, "targetFactionSeat": null, "targetCardId": null, "alternateParticipationAbilities": [], "participantHalfDamageSeats": [],
-              "commitments": [{ "instanceId": "${target}", "seatId": "seat-narn", "sideSeat": "seat-narn", "role": "oppose", "sourceAbility": "military", "asAbility": "military" }],
-              "won": null, "rewardThresholdMet": null, "contested": null, "support": 0, "opposition": 0, "sides": {}, "declarationOrder": 0,
-              "immediateAftermaths": [], "selectedFilter": null, "locationsCapturedIds": [], "locationsNeutralizedIds": []
+              "id": "wave-conflict-${serial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
             }
           ]
         },
-        { "op": "invoke", "method": "snapshot", "as": "before" },
-        { "op": "bind", "path": "$before.$json", "as": "beforeJson" },
-        { "op": "invoke", "method": "shadowStrikePreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "quotes" },
-        { "op": "expect", "path": "$quotes", "defined": true },
-        { "op": "expect", "path": "$quotes", "some": { "targetRef": "${target}" } },
-        { "op": "expect", "path": "$quotes", "some": { "targetRef": "${second}" } },
-        { "op": "bind", "path": "$quotes[*targetRef=${target}]", "as": "qTarget" },
-        { "op": "invoke", "method": "shadowStrikePreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }, "${target}"], "as": "subTarget" },
-        { "op": "expect", "path": "$subTarget", "equals": "${qTarget}" },
-        { "op": "bind", "path": "$quotes[*targetRef=${second}]", "as": "qSecond" },
-        { "op": "invoke", "method": "shadowStrikePreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }, "${second}"], "as": "subSecond" },
-        { "op": "expect", "path": "$subSecond", "equals": "${qSecond}" },
-        { "op": "expect", "path": "$quotes[targetRef=${target}].neutralizedRefs", "contains": "${narnAmb}" },
-        { "op": "expect", "path": "$quotes[targetRef=${second}].neutralizedRefs", "notContains": "${narnAmb}" },
-        { "op": "invoke", "method": "snapshot", "as": "afterFirst" },
-        { "op": "expect", "path": "$afterFirst.$json", "equals": "${beforeJson}" },
-        { "op": "set", "path": "state.instances.${target}.neutralized", "value": true },
-        { "op": "invoke", "method": "snapshot", "as": "next" },
-        { "op": "bind", "path": "$next.$json", "as": "nextJson" },
-        { "op": "invoke", "method": "shadowStrikePreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }], "as": "updated" },
-        { "op": "expect", "path": "$updated", "defined": true },
-        { "op": "expect", "path": "$updated", "none": { "targetRef": "${target}" } },
-        { "op": "bind", "path": "$updated[*targetRef=${second}]", "as": "uSecond" },
-        { "op": "invoke", "method": "shadowStrikePreviews", "args": ["seat-human", { "$ref": "state.instances.${source}" }, "${second}"], "as": "subSecondAfter" },
-        { "op": "expect", "path": "$subSecondAfter", "equals": "${uSecond}" },
-        { "op": "invoke", "method": "snapshot", "as": "afterSecond" },
-        { "op": "expect", "path": "$afterSecond.$json", "equals": "${nextJson}" }
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "$before.$json",
+          "as": "beforeJson"
+        },
+        {
+          "op": "invoke",
+          "method": "shadowStrikePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "quotes"
+        },
+        {
+          "op": "expect",
+          "path": "$quotes",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$quotes",
+          "some": {
+            "targetRef": "${target}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$quotes",
+          "some": {
+            "targetRef": "${second}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$quotes[*targetRef=${target}]",
+          "as": "qTarget"
+        },
+        {
+          "op": "invoke",
+          "method": "shadowStrikePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "${target}"
+          ],
+          "as": "subTarget"
+        },
+        {
+          "op": "expect",
+          "path": "$subTarget",
+          "equals": "${qTarget}"
+        },
+        {
+          "op": "bind",
+          "path": "$quotes[*targetRef=${second}]",
+          "as": "qSecond"
+        },
+        {
+          "op": "invoke",
+          "method": "shadowStrikePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "${second}"
+          ],
+          "as": "subSecond"
+        },
+        {
+          "op": "expect",
+          "path": "$subSecond",
+          "equals": "${qSecond}"
+        },
+        {
+          "op": "expect",
+          "path": "$quotes[targetRef=${target}].neutralizedRefs",
+          "contains": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "$quotes[targetRef=${second}].neutralizedRefs",
+          "notContains": "${narnAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterFirst"
+        },
+        {
+          "op": "expect",
+          "path": "$afterFirst.$json",
+          "equals": "${beforeJson}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "next"
+        },
+        {
+          "op": "bind",
+          "path": "$next.$json",
+          "as": "nextJson"
+        },
+        {
+          "op": "invoke",
+          "method": "shadowStrikePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "updated"
+        },
+        {
+          "op": "expect",
+          "path": "$updated",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$updated",
+          "none": {
+            "targetRef": "${target}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$updated[*targetRef=${second}]",
+          "as": "uSecond"
+        },
+        {
+          "op": "invoke",
+          "method": "shadowStrikePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "${second}"
+          ],
+          "as": "subSecondAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$subSecondAfter",
+          "equals": "${uSecond}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSecond"
+        },
+        {
+          "op": "expect",
+          "path": "$afterSecond.$json",
+          "equals": "${nextJson}"
+        }
       ]
     },
     {
       "name": "refreshes replacement board measurements after marks and control change",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 18 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 19 },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:1336", "zone": "hand", "as": "source", "set": { "marks": {} } },
-        { "op": "inject", "seat": "seat-narn", "definition": "fixture.narn.cruiser", "zone": "support", "as": "target", "set": { "marks": {} } },
-        { "op": "bind", "path": "state.factions[seatId=seat-human].ambassadorInstanceId", "as": "amb" },
-        { "op": "set", "path": "state.instances.${amb}.marks.shadow", "value": 2 },
-        { "op": "set", "path": "state.shadowInfluence", "value": 4 },
-        { "op": "bind", "path": "state.factions[seatId=seat-narn].ambassadorInstanceId", "as": "narnAmb" },
-        { "op": "invoke", "method": "snapshot", "as": "s1a" },
-        { "op": "bind", "path": "$s1a.$json", "as": "j1" },
-        { "op": "invoke", "method": "replacementFeatures", "as": "r1" },
-        { "op": "invoke", "method": "snapshot", "as": "s1b" },
-        { "op": "expect", "path": "$s1b.$json", "equals": "${j1}" },
-        { "op": "bind", "path": "state.instances.${narnAmb}.marks.destiny", "as": "d0", "default": 0 },
-        { "op": "set", "path": "state.instances.${narnAmb}.marks.destiny", "value": { "$add": ["${d0}", 1] } },
-        { "op": "invoke", "method": "snapshot", "as": "s2a" },
-        { "op": "bind", "path": "$s2a.$json", "as": "j2" },
-        { "op": "invoke", "method": "replacementFeatures", "as": "r2" },
-        { "op": "invoke", "method": "snapshot", "as": "s2b" },
-        { "op": "expect", "path": "$s2b.$json", "equals": "${j2}" },
-        { "op": "bind", "path": "$r1[seatId=seat-narn].marks.destiny", "as": "initD" },
-        { "op": "expect", "path": "$r2[seatId=seat-narn].marks.destiny", "equals": { "$add": ["${initD}", 1] } },
-        { "op": "set", "path": "state.instances.${narnAmb}.controllerSeat", "value": "seat-human" },
-        { "op": "invoke", "method": "snapshot", "as": "s3a" },
-        { "op": "bind", "path": "$s3a.$json", "as": "j3" },
-        { "op": "invoke", "method": "replacementFeatures", "as": "r3" },
-        { "op": "invoke", "method": "snapshot", "as": "s3b" },
-        { "op": "expect", "path": "$s3b.$json", "equals": "${j3}" },
-        { "op": "bind", "path": "$r2[seatId=seat-narn].marks.destiny", "as": "markedNarn" },
-        { "op": "expect", "path": "$r3[seatId=seat-narn].marks.destiny", "lessThan": "${markedNarn}" },
-        { "op": "bind", "path": "$r2[seatId=seat-human].marks.destiny", "as": "markedHuman" },
-        { "op": "expect", "path": "$r3[seatId=seat-human].marks.destiny", "greaterThan": "${markedHuman}" }
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1336",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "s1a"
+        },
+        {
+          "op": "bind",
+          "path": "$s1a.$json",
+          "as": "j1"
+        },
+        {
+          "op": "invoke",
+          "method": "replacementFeatures",
+          "as": "r1"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "s1b"
+        },
+        {
+          "op": "expect",
+          "path": "$s1b.$json",
+          "equals": "${j1}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${narnAmb}.marks.destiny",
+          "as": "d0",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAmb}.marks.destiny",
+          "value": {
+            "$add": [
+              "${d0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "s2a"
+        },
+        {
+          "op": "bind",
+          "path": "$s2a.$json",
+          "as": "j2"
+        },
+        {
+          "op": "invoke",
+          "method": "replacementFeatures",
+          "as": "r2"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "s2b"
+        },
+        {
+          "op": "expect",
+          "path": "$s2b.$json",
+          "equals": "${j2}"
+        },
+        {
+          "op": "bind",
+          "path": "$r1[seatId=seat-narn].marks.destiny",
+          "as": "initD"
+        },
+        {
+          "op": "expect",
+          "path": "$r2[seatId=seat-narn].marks.destiny",
+          "equals": {
+            "$add": [
+              "${initD}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAmb}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "s3a"
+        },
+        {
+          "op": "bind",
+          "path": "$s3a.$json",
+          "as": "j3"
+        },
+        {
+          "op": "invoke",
+          "method": "replacementFeatures",
+          "as": "r3"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "s3b"
+        },
+        {
+          "op": "expect",
+          "path": "$s3b.$json",
+          "equals": "${j3}"
+        },
+        {
+          "op": "bind",
+          "path": "$r2[seatId=seat-narn].marks.destiny",
+          "as": "markedNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$r3[seatId=seat-narn].marks.destiny",
+          "lessThan": "${markedNarn}"
+        },
+        {
+          "op": "bind",
+          "path": "$r2[seatId=seat-human].marks.destiny",
+          "as": "markedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$r3[seatId=seat-human].marks.destiny",
+          "greaterThan": "${markedHuman}"
+        }
+      ]
+    },
+    {
+      "name": "Carpe Diem scoring > does not query unreviewed future event legality even for a held duplicate",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:203",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.power",
+          "zone": "discard",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:267",
+          "zone": "discard",
+          "as": "discarded"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:267",
+          "zone": "hand"
+        },
+        {
+          "op": "spy",
+          "method": "eventPlayLegal",
+          "as": "legalCalls",
+          "throws": "Unreviewed future search",
+          "throwWhen": {
+            "$in": [
+              "${args.1.definitionId}",
+              [
+                "owner:267"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventRetrievalPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "previews"
+        },
+        {
+          "op": "expect",
+          "path": "$previews[targetRef=${discarded}].followup",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "$previews[targetRef=${discarded}].heldAlternative",
+          "equals": false
+        }
       ]
     }
   ],
   "outOfScope": [
-    { "name": "Carpe Diem scoring > recovers the useful event then executes its native payoff", "reason": "drives HeuristicAgent decisions (decide, finish) and asserts their outcome; a computer-player test" },
-    { "name": "Carpe Diem scoring > declines paying five to retrieve a one-influence event", "reason": "asserts the HeuristicAgent decision (decide) for the Carpe Diem option; a computer-player test" },
-    { "name": "Carpe Diem scoring > preserves an adequate held alternative", "reason": "asserts the HeuristicAgent decision (decide) for the Carpe Diem option; a computer-player test" },
-    { "name": "Carpe Diem scoring > prices ordinary and temporary influence through native payment", "reason": "after the native play, finish() resolves the remaining choices with HeuristicAgent decisions and the assertions read their outcome; a computer-player test" },
-    { "name": "Carpe Diem scoring > keeps quotes read-only and independent of opposing hidden cards", "reason": "asserts HeuristicAgent rank() results; a computer-player test" },
-    { "name": "Carpe Diem scoring > does not query unreviewed future event legality even for a held duplicate", "reason": "replaces the engine method eventPlayLegal with a wrapper and asserts on the stub's behaviour" },
-    { "name": "Carpe Diem scoring > prices recovery then a real Shadow Strike, affordable=true", "reason": "asserts HeuristicAgent decisions (decide) and finish() resolves choices with HeuristicAgent; a computer-player test" },
-    { "name": "Carpe Diem scoring > prices recovery then a real Shadow Strike, affordable=false", "reason": "asserts the HeuristicAgent decision (decide) for the Carpe Diem option; a computer-player test" },
-    { "name": "Shadow Strike scoring > selects native neutralization including a fleet leader", "reason": "asserts HeuristicAgent decisions (decide) and finish() resolves choices with HeuristicAgent; a computer-player test" },
-    { "name": "Shadow Strike scoring > declines the legal paid no-op above Shadow influence", "reason": "asserts the HeuristicAgent decision (decide) for the Shadow Strike option; a computer-player test" },
-    { "name": "Shadow Strike scoring > does not neutralize an owned fleet for enemy denial", "reason": "asserts the HeuristicAgent decision (decide) for the Shadow Strike option; a computer-player test" },
-    { "name": "Shadow Strike scoring > does not claim value for an already neutralized target", "reason": "asserts the HeuristicAgent decision (decide) for the Shadow Strike option; a computer-player test" },
-    { "name": "Shadow Strike scoring > leaves authority unchanged while quoting and survives restart", "reason": "asserts HeuristicAgent rank() results before and after a restart; a computer-player test" },
-    { "name": "Shadow Strike scoring > R2:p48:e6: preserves the full payment for undefined-cost Shadow Strike under Growth", "reason": "asserts the HeuristicAgent decision (decide) and the outcome of finish() with HeuristicAgent choices; a computer-player test" }
+    {
+      "name": "Carpe Diem scoring > recovers the useful event then executes its native payoff",
+      "reason": "drives HeuristicAgent decisions (decide, finish) and asserts their outcome; a computer-player test"
+    },
+    {
+      "name": "Carpe Diem scoring > declines paying five to retrieve a one-influence event",
+      "reason": "asserts the HeuristicAgent decision (decide) for the Carpe Diem option; a computer-player test"
+    },
+    {
+      "name": "Carpe Diem scoring > preserves an adequate held alternative",
+      "reason": "asserts the HeuristicAgent decision (decide) for the Carpe Diem option; a computer-player test"
+    },
+    {
+      "name": "Carpe Diem scoring > prices ordinary and temporary influence through native payment",
+      "reason": "after the native play, finish() resolves the remaining choices with HeuristicAgent decisions and the assertions read their outcome; a computer-player test"
+    },
+    {
+      "name": "Carpe Diem scoring > keeps quotes read-only and independent of opposing hidden cards",
+      "reason": "asserts HeuristicAgent rank() results; a computer-player test"
+    },
+    {
+      "name": "Carpe Diem scoring > prices recovery then a real Shadow Strike, affordable=true",
+      "reason": "asserts HeuristicAgent decisions (decide) and finish() resolves choices with HeuristicAgent; a computer-player test"
+    },
+    {
+      "name": "Carpe Diem scoring > prices recovery then a real Shadow Strike, affordable=false",
+      "reason": "asserts the HeuristicAgent decision (decide) for the Carpe Diem option; a computer-player test"
+    },
+    {
+      "name": "Shadow Strike scoring > selects native neutralization including a fleet leader",
+      "reason": "asserts HeuristicAgent decisions (decide) and finish() resolves choices with HeuristicAgent; a computer-player test"
+    },
+    {
+      "name": "Shadow Strike scoring > declines the legal paid no-op above Shadow influence",
+      "reason": "asserts the HeuristicAgent decision (decide) for the Shadow Strike option; a computer-player test"
+    },
+    {
+      "name": "Shadow Strike scoring > does not neutralize an owned fleet for enemy denial",
+      "reason": "asserts the HeuristicAgent decision (decide) for the Shadow Strike option; a computer-player test"
+    },
+    {
+      "name": "Shadow Strike scoring > does not claim value for an already neutralized target",
+      "reason": "asserts the HeuristicAgent decision (decide) for the Shadow Strike option; a computer-player test"
+    },
+    {
+      "name": "Shadow Strike scoring > leaves authority unchanged while quoting and survives restart",
+      "reason": "asserts HeuristicAgent rank() results before and after a restart; a computer-player test"
+    },
+    {
+      "name": "Shadow Strike scoring > R2:p48:e6: preserves the full payment for undefined-cost Shadow Strike under Growth",
+      "reason": "asserts the HeuristicAgent decision (decide) and the outcome of finish() with HeuristicAgent choices; a computer-player test"
+    }
   ]
 }

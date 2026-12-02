@@ -3,6 +3,46 @@
   "source": "packages/rules-fixtures/src/phase4-mark-payment-twenty.test.ts",
   "tests": [
     {
+      "name": "skips faction mark totals when Temporary Aid is inactive",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:1465"
+          ]
+        },
+        {
+          "op": "spy",
+          "method": "factionMarkTotal",
+          "as": "totalCalls",
+          "fields": []
+        },
+        {
+          "op": "invoke",
+          "method": "aidActive",
+          "args": [
+            "${seat}"
+          ],
+          "as": "aidActive"
+        },
+        {
+          "op": "expect",
+          "path": "$aidActive",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "$totalCalls",
+          "length": 0
+        },
+        {
+          "op": "unspy",
+          "method": "factionMarkTotal"
+        }
+      ]
+    },
+    {
       "name": "Temporary Aid and Unsung Hero / original / R2 1998-2000 > owner:1465 native complete",
       "steps": [
         {
@@ -5257,10 +5297,5 @@
       ]
     }
   ],
-  "outOfScope": [
-    {
-      "name": "skips faction mark totals when Temporary Aid is inactive",
-      "reason": "replaces engine.factionMarkTotal with vi.spyOn to observe calls; its assertions are about the stub"
-    }
-  ]
+  "outOfScope": []
 }

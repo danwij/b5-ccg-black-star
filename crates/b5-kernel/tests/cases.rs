@@ -253,6 +253,13 @@ fn partial(actual: &Value, expected: &Value) -> bool {
         let found = actual.as_array().map(Vec::len).or_else(|| actual.as_str().map(|text| text.encode_utf16().count()));
         return found.and_then(|found| u64::try_from(found).ok()) == Some(length);
     }
+    // `{"$gt": n}` / `{"$lt": n}`: a number above / below n.
+    if let Some(bound) = expected.get("$gt").and_then(Value::as_f64) {
+        return actual.as_f64().is_some_and(|got| got > bound);
+    }
+    if let Some(bound) = expected.get("$lt").and_then(Value::as_f64) {
+        return actual.as_f64().is_some_and(|got| got < bound);
+    }
     // `{"$absent": true}`: the field is missing.
     if expected.get("$absent") == Some(&Value::Bool(true)) {
         return actual.get("$undefined").is_some();
@@ -1037,7 +1044,7 @@ impl Run<'_> {
             "engineFlag" => return unsupported(format!("engine flag {}", as_text(&field("name")))),
             "call" => return unsupported(format!("`call` of the TypeScript helper {}", as_text(&field("function")))),
             "scope" => return unsupported("`scope`: steps inside a TypeScript callback"),
-            "spy" | "unspy" => return unsupported("`spy`: a TypeScript method call recorder"),
+            "spy" | "unspy" | "watch" | "unwatch" => return unsupported("`spy`/`watch`: TypeScript call and read recorders"),
             // Every combination of the `over` lists, in key order (the last varies fastest), each name
             // bound, then the nested `steps`.
             "for" => {

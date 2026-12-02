@@ -1,7 +1,63 @@
 {
   "schema": "b5.engine-case.v1",
   "source": "packages/rules-fixtures/src/rollback-copy-isolation.test.ts",
-  "tests": [],
+  "tests": [
+    {
+      "name": "authoritative command checkpoints > checks speculative deadlines during a large copy before any authoritative mutation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "spy",
+          "object": "performance",
+          "method": "now",
+          "returnsSequence": [
+            0,
+            0,
+            100
+          ],
+          "as": "clock"
+        },
+        {
+          "op": "scope",
+          "function": "planning-deadline.withPlanningDeadline",
+          "args": [
+            50
+          ],
+          "throws": "Planning deadline reached",
+          "steps": [
+            {
+              "op": "call",
+              "function": "command-checkpoint.cloneCommandCheckpoint",
+              "args": [
+                {
+                  "$ref": "state"
+                }
+              ],
+              "as": "copy"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        },
+        {
+          "op": "unspy",
+          "object": "performance",
+          "method": "now"
+        }
+      ]
+    }
+  ],
   "outOfScope": [
     {
       "name": "authoritative command checkpoints > matches the old checkpoint while retaining receipt ownership and deep gameplay isolation",
@@ -16,20 +72,16 @@
       "reason": "Tests the JavaScript clone's handling of own __proto__ keys, prototype chains, Map and Date fallback, shared-reference aliases and a thrown error on functions. Prototype-built objects and JS object identity; no game behaviour is involved."
     },
     {
-      "name": "authoritative command checkpoints > checks speculative deadlines during a large copy before any authoritative mutation",
-      "reason": "Replaces performance.now with vi.spyOn to drive the planning deadline. The assertions are about the stub's clock and the clone's timing hook, not the engine."
-    },
-    {
       "name": "authoritative command checkpoints > rolls back partial nested gameplay and history mutations on throw",
-      "reason": "Replaces the engine's executeCommandBody with vi.spyOn so it mutates state and then throws. The rollback assertions check the stub's writes, not a real command. The engine's rejected-command restore is covered by the other command-checkpoint cases."
+      "reason": "rule 2: replaces the engine's executeCommandBody with a custom body that writes factions, instances, events, random state and pending, then throws; the rollback assertions check the stub's writes, not a real command, and no spy form expresses a state-writing body. The engine's rejected-command restore is covered by the other command-checkpoint cases."
     },
     {
       "name": "authoritative command checkpoints > rolls back partial nested gameplay and history mutations on return",
-      "reason": "Replaces the engine's executeCommandBody with vi.spyOn so it mutates state and returns an illegal result. The assertions check the stub's writes, not a real command."
+      "reason": "rule 2: replaces the engine's executeCommandBody with a custom body that writes factions, instances, events, random state and pending, then returns an illegal result; the rollback assertions check the stub's writes, not a real command, and no spy form expresses a state-writing body."
     },
     {
       "name": "authoritative command checkpoints > restarts damage protection and matches old checkpoints through stale and valid answers",
-      "reason": "Replaces the module export cloneCommandCheckpoint with an oracle via vi.spyOn and asserts that the stubbed run's trace equals the unstubbed run's trace. The comparison's result is about the stub, not the engine alone, so the test is out of scope as a whole. Its unstubbed half (damage-protection restart, stale and valid answers) is not translated here and is not covered by this file."
+      "reason": "rule 2 and a module export: the test replaces the command-checkpoint module export cloneCommandCheckpoint with an oracle (vi.spyOn on the module), then asserts the stubbed run's trace equals the unstubbed run's trace; the spy op wraps only the case engine's methods, so a module-export oracle is not expressible and the comparison is about the stub. The unstubbed half (damage-protection restart, stale and valid answers) is not translated here and is not covered by this file."
     },
     {
       "name": "authoritative command checkpoints > preserves aliases, cycles, sparse arrays, null-prototype records and unusual scalars",

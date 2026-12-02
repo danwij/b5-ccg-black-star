@@ -2,6 +2,7 @@
 // steps against the TypeScript engine and reports each expectation. The vocabulary is defined in
 // packages/rules-fixtures/cases/VOCABULARY.md; every op here must be listed there.
 import { createHash } from "node:crypto";
+import { vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,14 +59,15 @@ const modules = new Map<string, Record<string, unknown>>();
 /** Load the modules a case file's `call` and `scope` steps name. Run before `runTest`. */
 export async function prepare(cases: CaseFile): Promise<void> {
   for (const test of cases.tests) for (const step of flatSteps(test.steps)) {
-    if ((step.op !== "call" && step.op !== "scope") || typeof step.function !== "string" || !step.function.includes(".")) continue;
-    const module = step.function.slice(0, step.function.lastIndexOf("."));
+    const spied = (step.op === "spy" || step.op === "unspy") && typeof step.module === "string" ? step.module : undefined;
+    if (spied === undefined && ((step.op !== "call" && step.op !== "scope") || typeof step.function !== "string" || !step.function.includes("."))) continue;
+    const module = spied ?? String(step.function).slice(0, String(step.function).lastIndexOf("."));
     if (modules.has(module)) continue;
     if (!/^[a-z0-9-]+$/.test(module)) throw new Error(`bad module name ${module}`);
     // `card-behaviors.<function>`: the rule-content package (`getBehavior`); otherwise an engine-kernel source file.
     modules.set(module, (module === "card-behaviors"
       ? await import("@b5/card-behaviors")
-      : await import(`../../packages/engine-kernel/src/${module}.ts`)) as Record<string, unknown>);
+      : await import(`../../packages/engine-kernel/src/${module}`)) as Record<string, unknown>);
   }
 }
 const callable = (name: string): unknown => {
@@ -213,6 +215,11 @@ class Run {
   }
 
   value(path: string): unknown {
+    harnessReads++;
+    try { return this.readValue(path); } finally { harnessReads--; }
+  }
+
+  private readValue(path: string): unknown {
     const [root, ...rest] = /^\$[^.[]+$/.test(path) ? [path] : this.segments(path);
     let value: unknown;
     if (root === "state") value = this.engine.state;
@@ -406,13 +413,16 @@ const sorted = (value: unknown): unknown => {
 const partial = (actual: unknown, expected: unknown): boolean => {
   // Matchers inside expected values: `{"$includes": "x"}` (a string containing x), `{"$matches": "re"}`.
   if (expected && typeof expected === "object" && !Array.isArray(expected)) {
-    const matcher = expected as { $includes?: unknown; $matches?: unknown; $some?: unknown; $none?: unknown; $every?: unknown; $absent?: unknown; $length?: unknown };
+    const matcher = expected as { $includes?: unknown; $matches?: unknown; $some?: unknown; $none?: unknown; $every?: unknown; $absent?: unknown; $length?: unknown; $gt?: unknown; $lt?: unknown };
     if (typeof matcher.$includes === "string") return typeof actual === "string" && actual.includes(matcher.$includes);
     if (typeof matcher.$matches === "string") return typeof actual === "string" && new RegExp(matcher.$matches).test(actual);
     // `{"$some": x}`: an array with an element matching x (a nested `.some(...)`).
     // `{"$length": n}`: an array or string of that length.
     if (typeof matcher.$length === "number") return (Array.isArray(actual) || typeof actual === "string") && actual.length === matcher.$length;
     // `{"$absent": true}`: the field is missing (`=== undefined`).
+    // `{"$gt": n}` / `{"$lt": n}`: a number above / below n (`t.amount > 0` inside a `some`).
+    if (typeof matcher.$gt === "number") return typeof actual === "number" && actual > matcher.$gt;
+    if (typeof matcher.$lt === "number") return typeof actual === "number" && actual < matcher.$lt;
     if (matcher.$absent === true) return actual === undefined;
     // `{"$absent": false}`: the field is present (`!== undefined`).
     if (matcher.$absent === false) return actual !== undefined;
@@ -434,6 +444,22 @@ const partial = (actual: unknown, expected: unknown): boolean => {
     return partial(own[key], item);
   });
   return deepEqual(actual, expected);
+};
+/** Module exports wrapped by `spy` (`stats.currentAbility`), with how to restore each. */
+const moduleSpies = new Map<string, () => void>();
+/** The unwrapped methods of active spies, for `invoke` with `original: true` (an oracle bound before the spy). */
+const spyOriginals = new Map<string, (...args: unknown[]) => unknown>();
+/** Nonzero while the harness itself reads a path, so `watch` counts only the engine's reads. */
+let harnessReads = 0;
+/** The object a `spy` wraps: the engine (default), or `"object": "performance"` for the clock (`vi.spyOn(performance, "now")`). */
+const spyTarget = (run: { engine: unknown }, step: Record<string, unknown>): Record<string, unknown> => {
+  // `"module": "stats"`: an engine-kernel module export (`vi.spyOn(stats, "currentAbility")`), which the engine's own calls go through.
+  if (typeof step.module === "string") { const module = modules.get(step.module); return module ?? fail(`spy: module ${step.module} not loaded`); }
+  if (step.object === undefined || step.object === "engine") return run.engine as unknown as Record<string, unknown>;
+  if (step.object === "performance") return performance as unknown as Record<string, unknown>;
+  // `"object": "prototype"`: `Engine.prototype`, so engines a helper builds later are wrapped too.
+  if (step.object === "prototype") return Engine.prototype as unknown as Record<string, unknown>;
+  return fail(`spy: unknown object ${String(step.object)}`);
 };
 const show = (value: unknown) => (JSON.stringify(value) ?? "undefined").slice(0, 200);
 
@@ -510,6 +536,8 @@ function checkCardFields(op: string, ...parts: unknown[]): void {
 export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number, parent?: Engine, discarded?: number) => void, stopAtFailure = false): RunResult {
   const run = new Run();
   const expectations: Outcome[] = [];
+  // Spies and watches still installed when the run ends (an error, or no `unspy`) are undone then, like `restoreMocks`.
+  const undo: (() => void)[] = [];
   const setEngine = (engine: Engine, name = "main", skip = 0, parent?: Engine, discarded = 0) => { run.engine = engine; run.engines.set(name, engine); onEngine?.(engine, skip, parent, discarded); };
   // One step; `scope` runs its nested steps through this too, inside the callback it passes.
   const exec = (step: Step, index: number): void => {
@@ -649,7 +677,9 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           Object.assign(engine, flags);
           try {
             const args = ((step.args ?? []) as Json[]).map(arg => run.argument(arg));
-            const value = (engine[method] as (...args: unknown[]) => unknown).apply(run.engine, args);
+            // `original: true`: the method as it was before a `spy` wrapped it (`const oracle = engine.x.bind(engine)` taken earlier).
+            const fn = step.original === true ? spyOriginals.get(method) ?? fail(`invoke original: ${method} is not spied`) : engine[method];
+            const value = (fn as (...args: unknown[]) => unknown).apply(run.engine, args);
             if (step.throws !== undefined) {
               expectations.push({ step: index, op: "invoke", ok: false, detail: `expected ${method} to throw /${String(step.throws)}/, it returned` });
             } else if (typeof step.as === "string") run.bindings.set(step.as, step.live === true ? value : cloneOrKeep(plain(value)));
@@ -667,27 +697,88 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
         // one `":"`-joined text per call. `throwOnce`: the first call throws that message instead
         // (`mockImplementationOnce(() => { throw ... })`), later calls pass through. `unspy` restores the method.
         case "spy": {
-          const engine = run.engine as unknown as Record<string, unknown>;
+          const target = spyTarget(run, step);
           const method = str(step.method, "method");
-          const original = engine[method];
-          if (typeof original !== "function") fail(`spy: no engine method ${method}`);
-          if (Object.prototype.hasOwnProperty.call(engine, method)) fail(`spy: ${method} is already wrapped`);
+          const original = target[method];
+          if (typeof original !== "function") fail(`spy: no method ${method}`);
+          const moduleKey = typeof step.module === "string" ? `${step.module}.${method}` : step.object === "prototype" ? `prototype.${method}` : undefined;
+          spyOriginals.set(method, original as (...args: unknown[]) => unknown);
+          undo.push(() => spyOriginals.delete(method));
+          if (moduleKey !== undefined ? moduleSpies.has(moduleKey) : Object.prototype.hasOwnProperty.call(target, method)) fail(`spy: ${method} is already wrapped`);
           const calls: unknown[] = [];
           run.bindings.set(str(step.as, "as"), calls);
           const fields = step.fields === undefined ? undefined : (step.fields as Json[]).map(field => String(field));
+          const capture = step.capture as Record<string, Json> | undefined;
           let throwing = step.throwOnce === undefined ? undefined : String(step.throwOnce);
-          engine[method] = function (this: unknown, ...args: unknown[]) {
-            calls.push(fields === undefined ? cloneOrKeep(plain(args)) : fields.map(field => String(field.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], args))).join(":"));
+          const sequence = step.returnsSequence === undefined ? undefined : (step.returnsSequence as Json[]).map(item => run.argument(item));
+          const fixed = "returns" in step ? run.argument(step.returns as Json) : undefined;
+          // `forwardArgs`: `{"2": false}` calls the original with those arguments replaced (`original.call(this, a, b, false)`).
+          const forward = step.forwardArgs === undefined ? undefined : Object.entries(step.forwardArgs as Record<string, Json>).map(([at, value]) => [Number(at), run.argument(value)] as const);
+          let turn = 0;
+          const wrapper = function (this: unknown, ...args: unknown[]) {
+            const pick = (field: string) => field.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], args);
+            calls.push(capture !== undefined ? Object.fromEntries(Object.entries(capture).map(([name, path]) => [name, cloneOrKeep(plain(String(path).startsWith("arg.") ? pick(String(path).slice(4)) : String(path).startsWith("this.") ? String(path).slice(5).split(".").reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], this) : run.value(String(path))))]))
+              : fields === undefined ? cloneOrKeep(plain(args)) : fields.map(field => String(pick(field))).join(":"));
             if (throwing !== undefined) { const message = throwing; throwing = undefined; throw new Error(message); }
+            if (step.throws !== undefined && step.throwOnCall === undefined && step.throwWhen === undefined) throw new Error(String(step.throws));
+            // `throwOnCall: n` (with `throws`): only the nth call throws (`if (++calls === n) throw ...`), the others pass through.
+            if (typeof step.throwOnCall === "number" && calls.length === step.throwOnCall) throw new Error(String(step.throws ?? "stub failure"));
+            // `throwWhen: <argument>` (with `throws`): the call throws when that argument is truthy, with the call's arguments bound as `$args`.
+            if (step.throwWhen !== undefined) { run.bindings.set("args", args); if (run.argument(step.throwWhen as Json)) throw new Error(String(step.throws ?? "stub failure")); }
+            if (sequence !== undefined) return sequence[Math.min(turn++, sequence.length - 1)];
+            if ("returns" in step) return fixed;
+            // `returnsWith: <argument>`: a value computed from each call's arguments, bound as `$args` (`s => Object.values(s.instances)` is `{"$ref": "$args.0.instances.$values"}`).
+            if (step.returnsWith !== undefined) { run.bindings.set("args", args); return run.argument(step.returnsWith as Json); }
+            if (typeof step.callsArg === "number") return (args[step.callsArg] as () => unknown)();
+            // `redirect: "other"`: calls that method instead (`mockImplementation((...a) => engine.calculateX(...a))`).
+            if (typeof step.redirect === "string") return ((this as Record<string, unknown>)[step.redirect] as (...args: unknown[]) => unknown).apply(this, args);
+            if (forward !== undefined) { const changed = [...args]; for (const [at, value] of forward) changed[at] = value; return (original as (...args: unknown[]) => unknown).apply(this, changed); }
             return (original as (...args: unknown[]) => unknown).apply(this, args);
           };
+          if (moduleKey !== undefined) {
+            const mock = vi.spyOn(target, method as never).mockImplementation(wrapper as never);
+            moduleSpies.set(moduleKey, () => { mock.mockRestore(); moduleSpies.delete(moduleKey); });
+            undo.push(() => moduleSpies.get(moduleKey)?.());
+          } else {
+            undo.push(() => { if (target[method] !== original) delete target[method]; });
+            target[method] = wrapper;
+          }
           break;
         }
         case "unspy": {
-          const engine = run.engine as unknown as Record<string, unknown>;
+          const target = spyTarget(run, step);
           const method = str(step.method, "method");
-          if (!Object.prototype.hasOwnProperty.call(engine, method)) fail(`unspy: ${method} is not wrapped`);
-          delete engine[method];
+          spyOriginals.delete(method);
+          if (typeof step.module === "string" || step.object === "prototype") {
+            const restore = moduleSpies.get(typeof step.module === "string" ? `${step.module}.${method}` : `prototype.${method}`);
+            if (!restore) fail(`unspy: ${method} is not wrapped`);
+            restore!();
+            break;
+          }
+          if (!Object.prototype.hasOwnProperty.call(target, method)) fail(`unspy: ${method} is not wrapped`);
+          delete target[method];
+          break;
+        }
+        // `watch`: count the engine's reads of one field (the harness's own path reads are not counted) (`Object.defineProperty(obj, field, {get: () => { reads++; ... }})`):
+        // each read appends 1 to the list bound as `as`. `unwatch` puts the plain value back.
+        case "watch": {
+          const holder = run.argument({ $ref: str(step.path, "path") }) as Record<string, unknown>;
+          const field = str(step.field, "field");
+          if (!holder || typeof holder !== "object") fail(`watch: nothing at ${String(step.path)}`);
+          const reads: unknown[] = [];
+          run.bindings.set(str(step.as, "as"), reads);
+          let value = holder[field];
+          undo.push(() => { const descriptor = Object.getOwnPropertyDescriptor(holder, field); if (descriptor?.get) { const plainValue = holder[field]; Object.defineProperty(holder, field, { enumerable: true, configurable: true, writable: true, value: plainValue }); } });
+          Object.defineProperty(holder, field, { enumerable: true, configurable: true, get: () => { if (harnessReads === 0) reads.push(1); return value; }, set: next => { value = next; } });
+          break;
+        }
+        case "unwatch": {
+          const holder = run.argument({ $ref: str(step.path, "path") }) as Record<string, unknown>;
+          const field = str(step.field, "field");
+          const descriptor = Object.getOwnPropertyDescriptor(holder, field);
+          if (!descriptor?.get) fail(`unwatch: ${field} is not watched`);
+          const value = holder[field];
+          Object.defineProperty(holder, field, { enumerable: true, configurable: true, writable: true, value });
           break;
         }
         case "call": {
@@ -756,15 +847,17 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
       }
       }
   };
-  for (const [index, step] of test.steps.entries()) {
-    try {
-      exec(step, index);
-    } catch (error) {
-      return { expectations, error: { step: index, op: step.op, message: error instanceof Error ? error.message : String(error) } };
+  try {
+    for (const [index, step] of test.steps.entries()) {
+      try {
+        exec(step, index);
+      } catch (error) {
+        return { expectations, error: { step: index, op: step.op, message: error instanceof Error ? error.message : String(error) } };
+      }
+      if (stopAtFailure && expectations.some(outcome => !outcome.ok)) break;
     }
-    if (stopAtFailure && expectations.some(outcome => !outcome.ok)) break;
-  }
-  return { expectations };
+    return { expectations };
+  } finally { for (const restore of undo.reverse()) restore(); }
 }
 
 /** Gate 3: a copy of the test with expectation `n` (counting expect steps and invoke `throws`) changed so it must fail. */
