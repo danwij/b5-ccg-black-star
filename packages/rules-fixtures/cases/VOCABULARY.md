@@ -54,6 +54,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x.$pick:id,zone` | each element reduced to those fields (`xs.map(({id, zone}) => ({id, zone}))`) |
 | `x.$slice:0,8` | `x.slice(0, 8)` (end optional: `$slice:2,`) |
 | `text.$split:Name` | a string split on that text (`log.split(name).length === 3` is `length: 3` on `log.$split:${name}`) |
+| `x.$duplicates` | the elements that occur more than once (`length: 0` is "all unique") |
 | `x.$reversed` | a reversed copy of an array (`deckOrder.reverse()` is `bind` of `state.deckOrder.seat-human.$reversed` as `rev`, then `set` of `state.deckOrder.seat-human` to `"${rev}"`; never paste the reversed list as a literal) |
 | `x.$sorted` | a sorted copy of an array, JavaScript's default text order (`[...x].sort()`) |
 | `x.$from:3` | an array from index 3 (`events.slice(start)`; `$from:${start}` with a bound index) |
@@ -124,6 +125,8 @@ Open a base file to see its exact bindings and state.
 
 | Op | Fields | Does |
 |---|---|---|
+| `spy` | `method`, `as`, `fields?`, `throwOnce?` | `vi.spyOn(engine, method)` as a pass-through recorder: each call is appended to the list bound as `as` (the plain argument array, or with `fields` such as `["0.id", "1.id", "2"]` one `":"`-joined text per call). `toHaveBeenCalledTimes(n)` is `length: n` on `$calls`; "every query unique" is `length: 0` on `$calls.$duplicates`. `throwOnce` makes the first call throw that message (`mockImplementationOnce(() => { throw ... })`). Pair with `unspy` (`method`) where the original calls `mockRestore`. TypeScript only. |
+| `unspy` | `method` | Restores a method wrapped by `spy`. |
 | `invoke` | `method`, `args?`, `as?`, `flags?`, `throws?` | Calls an engine method by its TypeScript name, private ones included (`resolveDeclare`, `scoreConflict`). `flags` sets engine fields for the call only (`{"bypassDamageProtection": true}`). `throws` is a case-insensitive regex the call must throw, or `true` for any error, and counts as an expectation. `live: true` binds the result itself instead of a copy, for code that compares objects by identity (pass a part on with `{"$ref": "$beh.conflict"}`). |
 | `call` | `function`, `args?`, `as?`, `live?`, `throws?` | `throws` works as on `invoke` (the call must throw that error; it counts as an expectation). Calls a function and binds its result: a name exported by `@b5/engine-kernel` (`deckKnowledgeFor`), or `<module>.<function>` from `packages/engine-kernel/src/<module>.ts` (`stats.currentAbility`, `stats.powerOf`, `action-lifetime.setActionDisposition`), or `card-behaviors.<function>` from the rule-content package (`card-behaviors.getBehavior`). |
 

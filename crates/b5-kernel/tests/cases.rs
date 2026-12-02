@@ -549,6 +549,14 @@ impl Run<'_> {
                 });
                 continue;
             }
+            // `$duplicates`: the elements that occur more than once.
+            if segment == "$duplicates" {
+                current = current.and_then(|value| match value {
+                    Value::Array(items) => Some(Value::Array(items.iter().enumerate().filter(|(index, item)| items.iter().position(|other| same(other, item)) != Some(*index)).map(|(_, item)| item.clone()).collect())),
+                    Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_) => None,
+                });
+                continue;
+            }
             // `$reversed`: a reversed copy of an array.
             if segment == "$reversed" {
                 current = current.and_then(|value| match value {
@@ -1029,6 +1037,7 @@ impl Run<'_> {
             "engineFlag" => return unsupported(format!("engine flag {}", as_text(&field("name")))),
             "call" => return unsupported(format!("`call` of the TypeScript helper {}", as_text(&field("function")))),
             "scope" => return unsupported("`scope`: steps inside a TypeScript callback"),
+            "spy" | "unspy" => return unsupported("`spy`: a TypeScript method call recorder"),
             // Every combination of the `over` lists, in key order (the last varies fastest), each name
             // bound, then the nested `steps`.
             "for" => {

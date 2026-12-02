@@ -164,6 +164,8 @@ const descend = (value: unknown, segment: string): unknown => {
   // `$reversed`: a reversed copy of an array (`[...x].reverse()`).
   if (segment === "$reversed") return Array.isArray(value) ? [...value].reverse() : undefined;
   if (segment === "$sorted") return Array.isArray(value) ? [...value].sort() : undefined;
+  // `$duplicates`: the elements that occur more than once (`new Set(xs).size === xs.length` is `length: 0` on it).
+  if (segment === "$duplicates") return Array.isArray(value) ? value.filter((item, index) => value.findIndex(other => deepEqual(other, item)) !== index) : undefined;
   if (segment === "$size") return Array.isArray(value) ? value.length : typeof value === "object" ? Object.keys(value as object).length : undefined;
   if (segment.startsWith("$from:")) return Array.isArray(value) ? value.slice(Number(segment.slice(6))) : undefined;
   // `$json`: the value's JSON text (`JSON.stringify(x)`), for `contains` / `notContains`.
@@ -658,6 +660,34 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
             const ok = step.throws === true || new RegExp(String(at("throws")), "i").test(message);
             expectations.push({ step: index, op: "invoke", ok, detail: ok ? undefined : `expected /${String(step.throws)}/, threw ${message}` });
           } finally { Object.assign(engine, previous); }
+          break;
+        }
+        // `spy`: wrap an engine method with a pass-through recorder (`vi.spyOn(engine, method)`). Each call is
+        // appended to the list bound as `as`: the plain argument array, or with `fields` (`["0.id", "1.id", "2"]`)
+        // one `":"`-joined text per call. `throwOnce`: the first call throws that message instead
+        // (`mockImplementationOnce(() => { throw ... })`), later calls pass through. `unspy` restores the method.
+        case "spy": {
+          const engine = run.engine as unknown as Record<string, unknown>;
+          const method = str(step.method, "method");
+          const original = engine[method];
+          if (typeof original !== "function") fail(`spy: no engine method ${method}`);
+          if (Object.prototype.hasOwnProperty.call(engine, method)) fail(`spy: ${method} is already wrapped`);
+          const calls: unknown[] = [];
+          run.bindings.set(str(step.as, "as"), calls);
+          const fields = step.fields === undefined ? undefined : (step.fields as Json[]).map(field => String(field));
+          let throwing = step.throwOnce === undefined ? undefined : String(step.throwOnce);
+          engine[method] = function (this: unknown, ...args: unknown[]) {
+            calls.push(fields === undefined ? cloneOrKeep(plain(args)) : fields.map(field => String(field.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], args))).join(":"));
+            if (throwing !== undefined) { const message = throwing; throwing = undefined; throw new Error(message); }
+            return (original as (...args: unknown[]) => unknown).apply(this, args);
+          };
+          break;
+        }
+        case "unspy": {
+          const engine = run.engine as unknown as Record<string, unknown>;
+          const method = str(step.method, "method");
+          if (!Object.prototype.hasOwnProperty.call(engine, method)) fail(`unspy: ${method} is not wrapped`);
+          delete engine[method];
           break;
         }
         case "call": {

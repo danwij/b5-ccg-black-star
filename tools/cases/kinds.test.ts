@@ -95,6 +95,24 @@ it("scope runs nested steps inside an engine method's or a module function's cal
   ] } as unknown as CaseTest, 4);
 });
 
+it("spy records calls through an engine method and can throw once", async () => {
+  await passesAndMutationsFail({ name: "spy", steps: [
+    { op: "base", base: "action/human-narn" },
+    { op: "spy", method: "project", as: "calls", fields: ["0"] },
+    { op: "invoke", method: "project", args: ["seat-human"] },
+    { op: "invoke", method: "project", args: ["seat-narn"] },
+    { op: "invoke", method: "project", args: ["seat-human"] },
+    { op: "expect", path: "$calls", equals: ["seat-human", "seat-narn", "seat-human"] },
+    { op: "expect", path: "$calls.$duplicates", equals: ["seat-human"] },
+    { op: "unspy", method: "project" },
+    { op: "spy", method: "project", as: "thrown", throwOnce: "boom" },
+    { op: "invoke", method: "project", args: ["seat-human"], throws: "boom" },
+    { op: "invoke", method: "project", args: ["seat-human"] },
+    { op: "expect", path: "$thrown", length: 2 },
+    { op: "unspy", method: "project" },
+  ] } as unknown as CaseTest, 4);
+});
+
 it("for runs its steps once per combination, the last key varying fastest", async () => {
   await passesAndMutationsFail({ name: "for", steps: [
     { op: "base", base: "action/human-narn" },
