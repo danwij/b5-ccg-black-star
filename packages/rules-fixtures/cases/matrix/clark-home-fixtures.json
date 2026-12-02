@@ -1,0 +1,905 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/clark-home-fixtures.ts",
+  "templates": [
+    {
+      "id": "66d857d3769ad7c5",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "computer-smoke/human-home-politics-23"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=narn].ambassadorInstanceId",
+          "as": "clark"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${clark}"
+            },
+            "conspiracy"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${clark}"
+            },
+            "doom"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${clark}"
+            },
+            "shadow"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "x0"
+        },
+        {
+          "op": "inject",
+          "seat": "narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "x1"
+        },
+        {
+          "op": "inject",
+          "seat": "narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "x2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${x0}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${x2}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": true
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "catalog[id=owner:1130].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[id=owner:1130].behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.presidential-coup"
+        }
+      ]
+    },
+    {
+      "id": "66d857d3769ad7c5-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "computer-smoke/human-home-politics-23"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=narn].ambassadorInstanceId",
+          "as": "clark"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${clark}"
+            },
+            "conspiracy"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${clark}"
+            },
+            "doom"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${clark}"
+            },
+            "shadow"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "narn",
+          "definition": "${peer}",
+          "zone": "innerCircle",
+          "as": "x0"
+        },
+        {
+          "op": "inject",
+          "seat": "narn",
+          "definition": "${peer}",
+          "zone": "innerCircle",
+          "as": "x1"
+        },
+        {
+          "op": "inject",
+          "seat": "narn",
+          "definition": "${peer}",
+          "zone": "innerCircle",
+          "as": "x2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${x0}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${x2}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": true
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "catalog[id=owner:1130].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[id=owner:1130].behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.presidential-coup"
+        }
+      ]
+    },
+    {
+      "id": "4cac8bbcf3929184",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "computer-smoke/human-home-politics-23"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=narn].ambassadorInstanceId",
+          "as": "clark"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${clark}"
+            },
+            "conspiracy"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${clark}"
+            },
+            "doom"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${clark}"
+            },
+            "shadow"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:1130\"].name",
+          "as": "coupTitle"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].name",
+          "as": "sampleTitle"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "sampleAllowed"
+        },
+        {
+          "op": "expect",
+          "path": "$sampleAllowed",
+          "equals": {
+            "$in": [
+              false,
+              [
+                {
+                  "$in": [
+                    "${sampleTitle}",
+                    [
+                      "${coupTitle}"
+                    ]
+                  ]
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "x0"
+        },
+        {
+          "op": "inject",
+          "seat": "narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "x1"
+        },
+        {
+          "op": "inject",
+          "seat": "narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "x2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${x0}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${x2}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": true
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "catalog[id=owner:1130].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[id=owner:1130].behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.presidential-coup"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "66d857d3769ad7c5",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1692') > layer mechanism — behavior:character.clark-home-ambassador",
+      "args": {
+        "subject": "owner:1692"
+      }
+    },
+    {
+      "template": "66d857d3769ad7c5-character",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1692') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1692",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "66d857d3769ad7c5-character",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1692') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1692",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "66d857d3769ad7c5-character",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1692') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1692",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "66d857d3769ad7c5-character",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1692') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1692",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "66d857d3769ad7c5-character",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1692') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1692",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "4cac8bbcf3929184",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1692') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1692",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "4cac8bbcf3929184",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1692') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1692",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "4cac8bbcf3929184",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1692') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1692",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "4cac8bbcf3929184",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1692') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1692",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "4cac8bbcf3929184",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1692') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1692",
+        "peer": "owner:315"
+      }
+    }
+  ]
+}

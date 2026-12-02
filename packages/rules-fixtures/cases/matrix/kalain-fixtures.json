@@ -1,0 +1,596 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/kalain-fixtures.ts",
+  "templates": [
+    {
+      "id": "3d520911077203f4",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "kalainInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${kalainInstance}"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet",
+          "as": "kalainFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${kalainInstance}:${kalainFleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${kalainFleet}:${enemy}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Minbari",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Minbari->Human",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$json",
+          "notContains": "\"instanceId\":\"${kalainFleet}\""
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vh"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vn"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-league",
+          "as": "vl"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vs"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vl}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        }
+      ]
+    },
+    {
+      "id": "3d520911077203f4-peer",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "kalainInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${kalainInstance}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "kalainFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${kalainInstance}:${kalainFleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${kalainFleet}:${enemy}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Minbari",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Minbari->Human",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$json",
+          "notContains": "\"instanceId\":\"${kalainFleet}\""
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vh"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vn"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-league",
+          "as": "vl"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vs"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vl}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        }
+      ]
+    },
+    {
+      "id": "a325d87ff88df82f",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "kalain-fixtures#setup",
+          "args": [
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "kalainInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${kalainInstance}"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet",
+          "as": "kalainFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${kalainInstance}:${kalainFleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${kalainFleet}:${enemy}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Minbari",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Minbari->Human",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$json",
+          "notContains": "\"instanceId\":\"${kalainFleet}\""
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vh"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vn"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-league",
+          "as": "vl"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vs"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vl}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "3d520911077203f4",
+      "name": "enabled card: 'Kalain' ('owner:745') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "3d520911077203f4",
+      "name": "enabled card: 'Kalain' ('owner:745') > layer mechanism — behavior:character.kalain",
+      "args": {}
+    },
+    {
+      "template": "3d520911077203f4-peer",
+      "name": "enabled card: 'Kalain' ('owner:745') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "3d520911077203f4-peer",
+      "name": "enabled card: 'Kalain' ('owner:745') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "3d520911077203f4-peer",
+      "name": "enabled card: 'Kalain' ('owner:745') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "3d520911077203f4-peer",
+      "name": "enabled card: 'Kalain' ('owner:745') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "3d520911077203f4-peer",
+      "name": "enabled card: 'Kalain' ('owner:745') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "a325d87ff88df82f",
+      "name": "enabled card: 'Kalain' ('owner:745') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:745"
+      }
+    }
+  ]
+}

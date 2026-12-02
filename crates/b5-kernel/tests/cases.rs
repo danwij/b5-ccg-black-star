@@ -12,10 +12,13 @@ use b5_kernel::engine::error::EngineError;
 use b5_kernel::engine::{Engine, NativeOffers, probe};
 use b5_kernel::model::{MatchCommand, MatchState};
 use serde_json::{Map, Value, json};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+
+#[path = "support/matrix_templates.rs"]
+mod matrix_templates;
 
 type Fallible<T> = Result<T, Box<dyn Error>>;
 
@@ -43,6 +46,27 @@ fn unsupported<T>(message: impl Into<String>) -> Step<T> {
 
 fn cases_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/rules-fixtures/cases")
+}
+
+fn object_values(fields: Map<String, Value>) -> Vec<Value> {
+    let mut entries: Vec<_> = fields.into_iter().collect();
+    // JS enumerates canonical array-index keys first, in numeric order.
+    entries.sort_by_key(|(key, _)| {
+        key.parse::<u32>().ok().filter(|index| index.to_string() == *key).unwrap_or(u32::MAX)
+    });
+    entries.into_iter().map(|(_, value)| value).collect()
+}
+
+#[test]
+fn object_values_preserves_javascript_key_order() {
+    let fields = Map::from_iter([
+        ("alpha".to_owned(), json!(true)),
+        ("21".to_owned(), json!("twenty-one")),
+        ("02".to_owned(), Value::Null),
+        ("2".to_owned(), json!("two")),
+        ("4294967295".to_owned(), json!("non-index")),
+    ]);
+    assert_eq!(object_values(fields), vec![json!("two"), json!("twenty-one"), json!(true), Value::Null, json!("non-index")]);
 }
 
 /// `a.b[3][-1][key=value]` into segments; brackets keep their brackets.
@@ -96,6 +120,35 @@ fn as_text(value: &Value) -> String {
     }
 }
 
+fn arithmetic_operand(value: &Value) -> Option<f64> {
+    // TypeScript case expressions coerce predicates and decimal strings with Number().
+    match value {
+        Value::Bool(flag) => Some(f64::from(u8::from(*flag))),
+        Value::Number(number) => number.as_f64(),
+        Value::String(text) => {
+            let trimmed = text.trim();
+            if trimmed.is_empty() {
+                return Some(0.0);
+            }
+            trimmed.parse::<f64>().ok().filter(|number| number.is_finite())
+        }
+        Value::Null => Some(0.0),
+        Value::Array(_) | Value::Object(_) => None,
+    }
+}
+
+#[test]
+fn arithmetic_operands_accept_coercible_scalars() {
+    assert_eq!(arithmetic_operand(&json!(true)), Some(1.0));
+    assert_eq!(arithmetic_operand(&json!(false)), Some(0.0));
+    assert_eq!(arithmetic_operand(&json!(5)), Some(5.0));
+    assert_eq!(arithmetic_operand(&json!(" 7 ")), Some(7.0));
+    assert_eq!(arithmetic_operand(&json!("")), Some(0.0));
+    assert_eq!(arithmetic_operand(&Value::Null), Some(0.0));
+    assert_eq!(arithmetic_operand(&json!("7x")), None);
+    assert_eq!(arithmetic_operand(&json!({"$undefined": true})), None);
+}
+
 /// The position a segment names in `value`: an object key or an array index.
 enum Position {
     Key(String),
@@ -124,10 +177,11 @@ fn position(value: &Value, segment: &str) -> Option<Position> {
 /// Conditions `key=value` (equal as text) or `key~=text` (contains), joined by `&`; keys may be
 /// nested, and `@` is the element itself.
 fn filter_matches(item: &Value, conditions: &str) -> bool {
-    // `a||b`: either group matches (`filter(o => o.a || o.b)`); `&` binds tighter.
-    if conditions.contains("||") {
-        return conditions.split("||").any(|group| filter_matches(item, group));
-    }
+    // Either disjunct may match. "&" binds more tightly than "||".
+    conditions.split("||").any(|group| filter_conjunction(item, group))
+}
+
+fn filter_conjunction(item: &Value, conditions: &str) -> bool {
     conditions.split('&').all(|condition| {
         // `key in a,b` or `key in ["a","b"]`: the key equals one of the listed values;
         // `key !in ...`: it equals none of them (a missing key counts as not listed).
@@ -176,8 +230,10 @@ fn filter_matches(item: &Value, conditions: &str) -> bool {
                 None => (false, condition),
             };
             let mut found = Some(item);
-            for part in condition.split('.') {
-                found = found.and_then(|value| value.get(part));
+            if condition != "@" {
+                for part in condition.split('.') {
+                    found = found.and_then(|value| value.get(part));
+                }
             }
             let truthy = match found {
                 None | Some(Value::Null) => false,
@@ -437,15 +493,22 @@ impl Run<'_> {
         let start = match root.as_str() {
             "state" => self.slot()?.state.clone(),
             "result" => self.result.clone(),
-            "catalog" => match rest.as_slice().first() {
-                // A filter searches the definitions.
-                Some(segment) if segment.starts_with('[') && !segment.starts_with("[\"") => {
-                    Value::Array(self.slot()?.catalog.values().cloned().collect())
-                }
-                _ => {
-                    let id = rest.next().cloned().unwrap_or_default();
-                    let id = id.strip_prefix("[\"").and_then(|rest| rest.strip_suffix("\"]")).map_or(id.clone(), str::to_owned);
-                    self.slot()?.catalog.get(&id).cloned().unwrap_or(Value::Null)
+            "catalog" | "referenceCatalog" => {
+                let catalog = if root == "referenceCatalog" {
+                    self.shared.reference.as_ref()
+                } else {
+                    self.slot()?.catalog.as_ref()
+                };
+                match rest.as_slice().first() {
+                    // A filter searches the definitions.
+                    Some(segment) if segment.starts_with('[') && !segment.starts_with("[\"") => {
+                        Value::Array(catalog.values().cloned().collect())
+                    }
+                    _ => {
+                        let id = rest.next().cloned().unwrap_or_default();
+                        let id = id.strip_prefix("[\"").and_then(|rest| rest.strip_suffix("\"]")).map_or(id.clone(), str::to_owned);
+                        catalog.get(&id).cloned().unwrap_or(Value::Null)
+                    }
                 }
             },
             "engine" => return unsupported("engine fields outside the state (`engine.`)"),
@@ -517,8 +580,8 @@ impl Run<'_> {
             // `$values`: an object's values (`Object.values(x)`).
             if segment == "$values" {
                 current = current.and_then(|value| match value {
-                    Value::Object(fields) => Some(Value::Array(fields.values().cloned().collect())),
-                    Value::Array(items) => Some(Value::Array(items.clone())),
+                    Value::Object(fields) => Some(Value::Array(object_values(fields))),
+                    Value::Array(items) => Some(Value::Array(items)),
                     Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => None,
                 });
                 continue;
@@ -638,7 +701,7 @@ impl Run<'_> {
             if let Some(terms) = value.get(op).and_then(Value::as_array).filter(|_| value.as_object().is_some_and(|fields| fields.len() == 1)) {
                 let mut numbers = Vec::with_capacity(terms.len());
                 for term in terms {
-                    let Some(number) = self.substitute(term)?.as_f64() else { return failed(format!("{op} needs numbers")) };
+                    let Some(number) = arithmetic_operand(&self.substitute(term)?) else { return failed(format!("{op} needs a numeric scalar")) };
                     numbers.push(number);
                 }
                 let total = match (op, numbers.as_slice()) {
@@ -1390,8 +1453,33 @@ fn run_all() -> Fallible<()> {
         reference: Arc::new(reference), bases: HashMap::new(), contents: HashMap::new(),
         index: read_map("base-index.json")?, decks: read_map("decks.json")?,
     };
-    let mut files: Vec<PathBuf> = std::fs::read_dir(&directory)?.filter_map(Result::ok).map(|entry| entry.path())
-        .filter(|path| path.extension().is_some_and(|extension| extension == "json")).collect();
+    let matrix_only = std::env::var("B5_CASES_MATRIX_ONLY").is_ok_and(|value| value == "1");
+    let mut targets = match std::env::var_os("B5_CASES_MATRIX_TARGETS") {
+        Some(path) if matrix_only => {
+            let names: BTreeMap<String, HashSet<String>> = serde_json::from_str(&std::fs::read_to_string(path)?)?;
+            if names.is_empty() || names.iter().any(|(file, tests)| !file.starts_with("matrix/") || tests.is_empty()) {
+                return Err("a matrix target manifest must list nonempty test names keyed by matrix case path".into());
+            }
+            Some(names)
+        }
+        Some(_) => return Err("B5_CASES_MATRIX_TARGETS requires B5_CASES_MATRIX_ONLY=1".into()),
+        None => None,
+    };
+
+    let mut files = Vec::new();
+    let matrix = directory.join("matrix");
+    let folders = if matrix_only { vec![&matrix] } else { vec![&directory, &matrix] };
+    for folder in folders {
+        if folder.is_dir() {
+            for entry in std::fs::read_dir(folder)? {
+                let entry = entry?;
+                let path = entry.path();
+                if entry.file_type()?.is_file() && path.extension().is_some_and(|extension| extension == "json") {
+                    files.push(path);
+                }
+            }
+        }
+    }
     files.sort();
     // `B5_CASES_ONLY=<text>` runs only the case files whose name contains it, and keeps the full report.
     let only = std::env::var("B5_CASES_ONLY").ok().filter(|only| !only.is_empty());
@@ -1402,8 +1490,9 @@ fn run_all() -> Fallible<()> {
     let mut totals: BTreeMap<&str, u64> = BTreeMap::new();
     let mut failures = Vec::new();
     for file in files {
-        let case: Value = serde_json::from_str(&std::fs::read_to_string(&file)?)?;
-        let name = file.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+        let name = file.strip_prefix(&directory)?.to_string_lossy().replace('\\', "/");
+        if targets.as_ref().is_some_and(|files| !files.contains_key(&name)) { continue; }
+        let case = matrix_templates::expand(serde_json::from_str(&std::fs::read_to_string(&file)?)?, &name)?;
         // A second test with the same name is keyed "name#2" in the base index (see make-bases.test.ts).
         let mut seen: HashMap<String, u32> = HashMap::new();
         for test in case.get("tests").and_then(Value::as_array).into_iter().flatten() {
@@ -1411,6 +1500,10 @@ fn run_all() -> Fallible<()> {
             let count = seen.entry(test_name.to_owned()).or_insert(0);
             *count += 1;
             let key = if *count == 1 { format!("{name}|{test_name}|") } else { format!("{name}|{test_name}#{count}|") };
+            if let Some(selected) = targets.as_mut() {
+                let names = selected.get_mut(&name).ok_or_else(|| format!("matrix target file missing: {name}"))?;
+                if !names.remove(test_name) { continue; }
+            }
             let mut run = Run {
                 shared: &mut shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(),
                 saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
@@ -1439,11 +1532,29 @@ fn run_all() -> Fallible<()> {
         }
     }
     let out = json!({"totals": totals, "tests": report});
-    let report_name = if only.is_some() { "generated/rust-cases-only.json" } else { "generated/rust-cases.json" };
+    if let Some(names) = targets.as_ref() {
+        let missing: usize = names.values().map(HashSet::len).sum();
+        if missing > 0 { return Err(format!("{missing} matrix targets were not found").into()); }
+    }
+    let report_name = match (targets.is_some(), only.is_some(), matrix_only) {
+        (true, _, _) => "generated/rust-cases-matrix-selected.json",
+        (false, true, _) => "generated/rust-cases-only.json",
+        (false, false, true) => "generated/rust-cases-matrix.json",
+        (false, false, false) => "generated/rust-cases.json",
+    };
     std::fs::write(directory.join(report_name), serde_json::to_string_pretty(&out)?)?;
     if failures.is_empty() {
         Ok(())
     } else {
         Err(format!("{} case tests failed on the structural engine:\n{}", failures.len(), failures.join("\n")).into())
     }
+}
+
+#[test]
+fn filters_match_alternatives_and_array_elements() {
+    assert!(filter_matches(&json!({"zone": "support", "cost": 2}), "zone=hand||zone=support&cost>1"));
+    assert!(!filter_matches(&json!({"zone": "support", "cost": 1}), "zone=hand||zone=support&cost>1"));
+    assert!(filter_matches(&json!(2), "@>1||@<0"));
+    assert!(filter_matches(&json!({"id": "test"}), "@"));
+    assert!(!filter_matches(&json!(false), "@"));
 }

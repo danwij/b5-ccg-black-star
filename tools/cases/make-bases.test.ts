@@ -4,15 +4,15 @@
 // catalog entries that differ from catalogMap(), the number of commands the builder applied (gate 2
 // skips them in the original capture) and its bindings. Also writes, for the Rust harness, the
 // reference catalog, the starter decks and an index from each base step to its file (cases/generated).
-import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { existsSync, readFileSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { it } from "vitest";
 import { catalogMap, starterDeck } from "@b5/card-catalog";
 import { Engine } from "@b5/engine-kernel";
 import type { CardDefinition } from "@b5/rules-api";
 import { BASES, bindingsOf, type Built } from "./bases";
 import { engineNumber, renameForeignIds, renameIds, startCapture, stopCapture } from "./capture";
-import { basePath, baseRef, CASES_DIR, flatSteps, readCase, type BaseRef, type Step } from "./harness";
+import { basePath, baseRef, CASES_DIR, caseFiles, flatSteps, readCase, type BaseRef, type Step } from "./harness";
 
 const RACES = ["Human", "Narn", "Minbari", "Centauri", "Vorlon", "Shadow", "Non-Aligned"];
 
@@ -55,10 +55,15 @@ async function builderFor(ref: BaseRef): Promise<() => Built> {
 // CASES_BASES_FOR=<case file> only writes that file's fixture bases that do not exist yet, so many
 // verify runs can share the folder: base files are deterministic, and existing ones are not touched.
 const only = process.env.CASES_BASES_FOR;
-it.runIf(process.env.CASES_MAKE_BASES === "1" || !!only)("writes the base boards", async () => {
+const matrixBatch = process.env.CASES_MATRIX_BATCH;
+const batchFiles = matrixBatch
+  ? (JSON.parse(readFileSync(matrixBatch, "utf8")) as Array<{ file: string }>).map(job => job.file)
+  : undefined;
+const focused = Boolean(only || batchFiles);
+it.runIf(process.env.CASES_MAKE_BASES === "1" || focused)("writes the base boards", async () => {
   const reference = catalogMap();
   const generated = join(CASES_DIR, "generated");
-  if (!only) {
+  if (!focused) {
     mkdirSync(generated, { recursive: true });
     writeFileSync(join(generated, "catalog.json"), JSON.stringify(Object.fromEntries(reference)));
     const decks: Record<string, unknown> = {};
@@ -67,9 +72,12 @@ it.runIf(process.env.CASES_MAKE_BASES === "1" || !!only)("writes the base boards
   }
 
   // Every base the case files use, plus every named base; the index maps "file|test|step" to a file.
-  const refs = new Map<string, BaseRef>(only ? [] : Object.keys(BASES).map(name => [basePath({ base: name }), { base: name }]));
+  const refs = new Map<string, BaseRef>(focused ? [] : Object.keys(BASES).map(name => [basePath({ base: name }), { base: name }]));
   const index: Record<string, string> = {};
-  const files = only ? [basename(only)] : readdirSync(CASES_DIR).filter(name => name.endsWith(".json")).sort();
+  const selected = batchFiles ?? (only ? [only] : undefined);
+  const files = selected ? selected.map(file => existsSync(resolve(file))
+    ? relative(CASES_DIR, resolve(file)).replaceAll("\\", "/")
+    : basename(file)) : caseFiles();
   for (const file of files) {
     // A second test with the same name is keyed "name#2" (and so on), so each can have its own bases.
     const seen = new Map<string, number>();
@@ -90,10 +98,10 @@ it.runIf(process.env.CASES_MAKE_BASES === "1" || !!only)("writes the base boards
       }
     }
   }
-  if (!only) writeFileSync(join(generated, "base-index.json"), JSON.stringify(index, null, 1));
+  if (!focused) writeFileSync(join(generated, "base-index.json"), JSON.stringify(index, null, 1));
 
   for (const [path, ref] of refs) {
-    if (only && existsSync(join(CASES_DIR, "bases", path))) continue;
+    if ((focused || process.env.CASES_KEEP_BASES === "1") && existsSync(join(CASES_DIR, "bases", path))) continue;
     const build = await builderFor(ref);
     startCapture();
     const built = build();

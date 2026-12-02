@@ -1,0 +1,1369 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/race-mark-fixtures.ts",
+  "templates": [
+    {
+      "id": "01fbb45cecaeb951",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "race-mark-fixtures#raceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "raceEvent"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "destinyBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${raceEvent}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${raceEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "doomAfter"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "destinyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$doomAfter",
+          "equals": {
+            "$add": [
+              "${doomBefore}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$destinyAfter",
+          "equals": {
+            "$add": [
+              "${destinyBefore}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "01fbb45cecaeb951-time-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "race-mark-fixtures#raceSetup",
+          "args": [
+            "${subject}",
+            "Human",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "raceEvent"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "destinyBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${raceEvent}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${raceEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "doomAfter"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "destinyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$doomAfter",
+          "equals": {
+            "$add": [
+              "${doomBefore}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$destinyAfter",
+          "equals": {
+            "$add": [
+              "${destinyBefore}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "01fbb45cecaeb951-convert",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "race-mark-fixtures#raceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "raceEvent"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "destiny"
+          ],
+          "as": "destinyBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "shadow"
+          ],
+          "as": "shadowBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "vorlon"
+          ],
+          "as": "vorlonBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${raceEvent}"
+        },
+        {
+          "op": "bind",
+          "value": "2:vorlon",
+          "as": "conversionOption"
+        },
+        {
+          "op": "for",
+          "over": {
+            "available": "state.pending.options[*id=2:shadow]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": "2:shadow",
+              "as": "conversionOption"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${conversionOption}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${raceEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "destiny"
+          ],
+          "as": "destinyAfter"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "shadow"
+          ],
+          "as": "shadowAfter"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "vorlon"
+          ],
+          "as": "vorlonAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$destinyAfter",
+          "equals": {
+            "$add": [
+              "${destinyBefore}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${shadowAfter}",
+              "${vorlonAfter}"
+            ]
+          },
+          "as": "elderAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$elderAfter",
+          "equals": {
+            "$add": [
+              "${shadowBefore}",
+              "${vorlonBefore}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "01fbb45cecaeb951-convert-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "race-mark-fixtures#raceSetup",
+          "args": [
+            "${subject}",
+            "Human",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "raceEvent"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "destiny"
+          ],
+          "as": "destinyBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "shadow"
+          ],
+          "as": "shadowBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "vorlon"
+          ],
+          "as": "vorlonBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${raceEvent}"
+        },
+        {
+          "op": "bind",
+          "value": "2:vorlon",
+          "as": "conversionOption"
+        },
+        {
+          "op": "for",
+          "over": {
+            "available": "state.pending.options[*id=2:shadow]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": "2:shadow",
+              "as": "conversionOption"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${conversionOption}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${raceEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "destiny"
+          ],
+          "as": "destinyAfter"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "shadow"
+          ],
+          "as": "shadowAfter"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "vorlon"
+          ],
+          "as": "vorlonAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$destinyAfter",
+          "equals": {
+            "$add": [
+              "${destinyBefore}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${shadowAfter}",
+              "${vorlonAfter}"
+            ]
+          },
+          "as": "elderAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$elderAfter",
+          "equals": {
+            "$add": [
+              "${shadowBefore}",
+              "${vorlonBefore}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "0b5b1b3fb6e52db6",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "race-mark-fixtures#raceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "legends"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "legendsTarget"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${legendsTarget}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "legendsBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "legendsDestiny"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${legends}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${legends}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "hostBlocksAbilityIncreases",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legendsBlocked"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.neutralized",
+          "as": "legendsNeutralized"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${legendsTarget}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "legendsAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$legendsAfter",
+          "equals": {
+            "$mul": [
+              {
+                "$in": [
+                  "${legendsNeutralized}",
+                  [
+                    false
+                  ]
+                ]
+              },
+              {
+                "$add": [
+                  "${legendsBefore}",
+                  {
+                    "$mul": [
+                      {
+                        "$in": [
+                          "${legendsBlocked}",
+                          [
+                            false
+                          ]
+                        ]
+                      },
+                      {
+                        "$add": [
+                          5,
+                          {
+                            "$mul": [
+                              -2,
+                              {
+                                "$in": [
+                                  "${legendsDestiny}",
+                                  [
+                                    1
+                                  ]
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "0b5b1b3fb6e52db6-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "race-mark-fixtures#raceSetup",
+          "args": [
+            "${subject}",
+            "Human",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "legends"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "legendsTarget"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${legendsTarget}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "legendsBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "legendsDestiny"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${legends}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${legends}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "hostBlocksAbilityIncreases",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legendsBlocked"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.neutralized",
+          "as": "legendsNeutralized"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${legendsTarget}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "legendsAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$legendsAfter",
+          "equals": {
+            "$mul": [
+              {
+                "$in": [
+                  "${legendsNeutralized}",
+                  [
+                    false
+                  ]
+                ]
+              },
+              {
+                "$add": [
+                  "${legendsBefore}",
+                  {
+                    "$mul": [
+                      {
+                        "$in": [
+                          "${legendsBlocked}",
+                          [
+                            false
+                          ]
+                        ]
+                      },
+                      {
+                        "$add": [
+                          5,
+                          {
+                            "$mul": [
+                              -2,
+                              {
+                                "$in": [
+                                  "${legendsDestiny}",
+                                  [
+                                    1
+                                  ]
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b35541f7f3890c99",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "race-mark-fixtures#raceSetup",
+          "args": [
+            "${subject}",
+            "Human",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "darknessSource"
+        },
+        {
+          "op": "invoke",
+          "method": "eventPlayLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${darknessSource}"
+            }
+          ],
+          "as": "darknessLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$darknessLegal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "6acfe3db39e887ac",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "race-mark-fixtures#raceSetup",
+          "args": [
+            "${subject}",
+            "Narn",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "taree"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${taree}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${taree}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "8f76449c01950ae3",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "race-mark-fixtures#raceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "taree"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "tareeTargetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${tareeTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "tareeBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${taree}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${taree}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "hostBlocksAbilityIncreases",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "tareeStatBlocked"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${tareeTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "tareeAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$tareeAfter",
+          "equals": {
+            "$add": [
+              "${tareeBefore}",
+              {
+                "$in": [
+                  "${tareeStatBlocked}",
+                  [
+                    false
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "8f76449c01950ae3-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "race-mark-fixtures#raceSetup",
+          "args": [
+            "${subject}",
+            "Narn",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "taree"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${taree}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${taree}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "d038b4eab7c717c2",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "race-mark-fixtures#raceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "darknessEvent"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "shadow"
+          ],
+          "as": "darknessShadows"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=hand].$size",
+          "as": "darknessHand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${darknessEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${darknessEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.chaos",
+          "equals": {
+            "$add": [
+              "${darknessShadows}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*controllerSeat=seat-human&zone=hand].$size",
+          "equals": "${darknessHand}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": ".+"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "01fbb45cecaeb951",
+      "name": "enabled card: 'Time of Decision' ('owner:1539') > layer mechanism — behavior:event.time-of-decision",
+      "args": {
+        "subject": "owner:1539"
+      }
+    },
+    {
+      "template": "01fbb45cecaeb951-time-peer",
+      "name": "enabled card: 'Time of Decision' ('owner:1539') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1539",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "01fbb45cecaeb951-time-peer",
+      "name": "enabled card: 'Time of Decision' ('owner:1539') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1539",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "01fbb45cecaeb951-time-peer",
+      "name": "enabled card: 'Time of Decision' ('owner:1539') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1539",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "01fbb45cecaeb951-time-peer",
+      "name": "enabled card: 'Time of Decision' ('owner:1539') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1539",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "01fbb45cecaeb951-time-peer",
+      "name": "enabled card: 'Time of Decision' ('owner:1539') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1539",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "01fbb45cecaeb951-convert",
+      "name": "enabled card: 'Dedicated Follower' ('owner:325') > layer mechanism — behavior:event.dedicated-follower",
+      "args": {
+        "subject": "owner:325"
+      }
+    },
+    {
+      "template": "01fbb45cecaeb951-convert-peer",
+      "name": "enabled card: 'Dedicated Follower' ('owner:325') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:325",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "01fbb45cecaeb951-convert-peer",
+      "name": "enabled card: 'Dedicated Follower' ('owner:325') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:325",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "01fbb45cecaeb951-convert-peer",
+      "name": "enabled card: 'Dedicated Follower' ('owner:325') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:325",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "01fbb45cecaeb951-convert-peer",
+      "name": "enabled card: 'Dedicated Follower' ('owner:325') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:325",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "01fbb45cecaeb951-convert-peer",
+      "name": "enabled card: 'Dedicated Follower' ('owner:325') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:325",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "0b5b1b3fb6e52db6",
+      "name": "enabled card: 'Living Legends' ('owner:813') > layer mechanism — behavior:event.living-legends, op:boostCharactersPerDestiny",
+      "args": {
+        "subject": "owner:813"
+      }
+    },
+    {
+      "template": "0b5b1b3fb6e52db6-peer",
+      "name": "enabled card: 'Living Legends' ('owner:813') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:813",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "0b5b1b3fb6e52db6-peer",
+      "name": "enabled card: 'Living Legends' ('owner:813') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:813",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "0b5b1b3fb6e52db6-peer",
+      "name": "enabled card: 'Living Legends' ('owner:813') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:813",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "0b5b1b3fb6e52db6-peer",
+      "name": "enabled card: 'Living Legends' ('owner:813') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:813",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "0b5b1b3fb6e52db6-peer",
+      "name": "enabled card: 'Living Legends' ('owner:813') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:813",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "b35541f7f3890c99",
+      "name": "enabled card: 'Power of Darkness' ('owner:1122') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1122",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "b35541f7f3890c99",
+      "name": "enabled card: 'Power of Darkness' ('owner:1122') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1122",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "b35541f7f3890c99",
+      "name": "enabled card: 'Power of Darkness' ('owner:1122') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1122",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "b35541f7f3890c99",
+      "name": "enabled card: 'Power of Darkness' ('owner:1122') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1122",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "b35541f7f3890c99",
+      "name": "enabled card: 'Power of Darkness' ('owner:1122') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1122",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "6acfe3db39e887ac",
+      "name": "enabled card: 'Taree' ('owner:1450') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1450",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "6acfe3db39e887ac",
+      "name": "enabled card: 'Taree' ('owner:1450') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1450",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "6acfe3db39e887ac",
+      "name": "enabled card: 'Taree' ('owner:1450') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1450",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "6acfe3db39e887ac",
+      "name": "enabled card: 'Taree' ('owner:1450') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1450",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "8f76449c01950ae3",
+      "name": "enabled card: 'Taree' ('owner:1450') > layer mechanism — behavior:event.taree, op:raceDrink",
+      "args": {
+        "subject": "owner:1450"
+      }
+    },
+    {
+      "template": "8f76449c01950ae3-peer",
+      "name": "enabled card: 'Taree' ('owner:1450') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1450",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d038b4eab7c717c2",
+      "name": "enabled card: 'Power of Darkness' ('owner:1122') > layer mechanism — behavior:event.power-of-darkness, op:drawCards, op:grantChaosPerTargetMarks",
+      "args": {
+        "subject": "owner:1122"
+      }
+    }
+  ]
+}

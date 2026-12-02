@@ -1,0 +1,5508 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/combat-auras-five-fixtures.ts",
+  "templates": [
+    {
+      "id": "bcd8054b91521170",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:239"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Nightwatch"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${host}.marks",
+          "value": {
+            "conspiracy": 2
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hg"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur"
+        },
+        {
+          "op": "expect",
+          "path": "$cur",
+          "equals": {
+            "$add": [
+              "${base}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "$psi",
+          "equals": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampledCard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${sampledCard}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sampledBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${sampledCard}\"].entryGeneration",
+          "as": "sampledGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${sampledCard}",
+            "entryGeneration": "${sampledGeneration}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${sampledCard}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sampledAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$sampledAfter",
+          "equals": "${sampledBefore}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "bcd8054b91521170-university-location",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:1599"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locl1"
+        },
+        {
+          "op": "serial",
+          "as": "locl2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-location-${locl1}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "name": "Aura location",
+            "identityKey": "aura-location-${locl2}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 4
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aura-location-${locl1}",
+          "zone": "support",
+          "as": "loc"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.attachedTo",
+          "value": "${loc}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampledCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "sampledRace"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "factionRace"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            {
+              "$ref": "state.instances[\"${sampledCard}\"]"
+            }
+          ],
+          "as": "attachmentLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$attachmentLegal",
+          "equals": {
+            "$in": [
+              "${sampledRace}",
+              [
+                "${factionRace}"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "targetr1"
+        },
+        {
+          "op": "serial",
+          "as": "targetr2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-role-${targetr1}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Human Aide",
+            "identityKey": "aura-role-${targetr2}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.aura-role-${targetr1}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.aura-role-${targetr1}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "t0"
+        },
+        {
+          "op": "expect",
+          "path": "$t0",
+          "equals": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1599",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "serial",
+          "as": "loc2l1"
+        },
+        {
+          "op": "serial",
+          "as": "loc2l2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-location-${loc2l1}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "name": "Aura location",
+            "identityKey": "aura-location-${loc2l2}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 4
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aura-location-${loc2l1}",
+          "zone": "support",
+          "as": "loc2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.attachedTo",
+          "value": "${loc2}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.aura-role-${targetr1}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "5c1e94601a814da3",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:239"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Nightwatch"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${host}.marks",
+          "value": {
+            "conspiracy": 2
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hg"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur"
+        },
+        {
+          "op": "expect",
+          "path": "$cur",
+          "equals": {
+            "$add": [
+              "${base}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "$psi",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "5c1e94601a814da3-university",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:1599"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locl1"
+        },
+        {
+          "op": "serial",
+          "as": "locl2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-location-${locl1}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "name": "Aura location",
+            "identityKey": "aura-location-${locl2}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 4
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aura-location-${locl1}",
+          "zone": "support",
+          "as": "loc"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.attachedTo",
+          "value": "${loc}"
+        },
+        {
+          "op": "serial",
+          "as": "targetr1"
+        },
+        {
+          "op": "serial",
+          "as": "targetr2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-role-${targetr1}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Human Aide",
+            "identityKey": "aura-role-${targetr2}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.aura-role-${targetr1}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.aura-role-${targetr1}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "t0"
+        },
+        {
+          "op": "expect",
+          "path": "$t0",
+          "equals": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1599",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "serial",
+          "as": "loc2l1"
+        },
+        {
+          "op": "serial",
+          "as": "loc2l2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-location-${loc2l1}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "name": "Aura location",
+            "identityKey": "aura-location-${loc2l2}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 4
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aura-location-${loc2l1}",
+          "zone": "support",
+          "as": "loc2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.attachedTo",
+          "value": "${loc2}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.aura-role-${targetr1}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "5c1e94601a814da3-university-character",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:1599"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locl1"
+        },
+        {
+          "op": "serial",
+          "as": "locl2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-location-${locl1}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "name": "Aura location",
+            "identityKey": "aura-location-${locl2}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 4
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aura-location-${locl1}",
+          "zone": "support",
+          "as": "loc"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.attachedTo",
+          "value": "${loc}"
+        },
+        {
+          "op": "serial",
+          "as": "targetr1"
+        },
+        {
+          "op": "serial",
+          "as": "targetr2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-role-${targetr1}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Human Aide",
+            "identityKey": "aura-role-${targetr2}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.aura-role-${targetr1}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.aura-role-${targetr1}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "t0"
+        },
+        {
+          "op": "expect",
+          "path": "$t0",
+          "equals": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1599",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "serial",
+          "as": "loc2l1"
+        },
+        {
+          "op": "serial",
+          "as": "loc2l2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-location-${loc2l1}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "name": "Aura location",
+            "identityKey": "aura-location-${loc2l2}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 4
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aura-location-${loc2l1}",
+          "zone": "support",
+          "as": "loc2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.attachedTo",
+          "value": "${loc2}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.aura-role-${targetr1}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "equals": 3
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "sampledCharacter"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "e38cb3a8b9fbe3c9",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:239",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:239"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Nightwatch"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${host}.marks",
+          "value": {
+            "conspiracy": 2
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hg"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur"
+        },
+        {
+          "op": "expect",
+          "path": "$cur",
+          "equals": {
+            "$add": [
+              "${base}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "$psi",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "e38cb3a8b9fbe3c9-branch-1",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1599",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:1599"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locl1"
+        },
+        {
+          "op": "serial",
+          "as": "locl2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-location-${locl1}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "name": "Aura location",
+            "identityKey": "aura-location-${locl2}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 4
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aura-location-${locl1}",
+          "zone": "support",
+          "as": "loc"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.attachedTo",
+          "value": "${loc}"
+        },
+        {
+          "op": "serial",
+          "as": "targetr1"
+        },
+        {
+          "op": "serial",
+          "as": "targetr2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-role-${targetr1}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Human Aide",
+            "identityKey": "aura-role-${targetr2}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.aura-role-${targetr1}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.aura-role-${targetr1}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "t0"
+        },
+        {
+          "op": "expect",
+          "path": "$t0",
+          "equals": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1599",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "serial",
+          "as": "loc2l1"
+        },
+        {
+          "op": "serial",
+          "as": "loc2l2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-location-${loc2l1}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "name": "Aura location",
+            "identityKey": "aura-location-${loc2l2}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 4
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aura-location-${loc2l1}",
+          "zone": "support",
+          "as": "loc2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.attachedTo",
+          "value": "${loc2}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.aura-role-${targetr1}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "995971b642c55d16-other-factions",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:950"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "auraSubjectUnit"
+        },
+        {
+          "op": "serial",
+          "as": "flf1"
+        },
+        {
+          "op": "serial",
+          "as": "flf2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-fleet-${flf1}",
+          "from": "owner:950",
+          "set": {
+            "name": "Aura fleet",
+            "identityKey": "aura-fleet-${flf2}",
+            "printedRace": "Non-Aligned",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aura-fleet-${flf1}",
+          "zone": "support",
+          "as": "fl"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${auraSubjectUnit}.entryGeneration",
+          "as": "sgen"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${auraSubjectUnit}",
+                  "entryGeneration": "${sgen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fl}"
+            },
+            {
+              "$card": "fixture.aura-fleet-${flf1}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v0"
+        },
+        {
+          "op": "expect",
+          "path": "$v0",
+          "equals": 8
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fl}.entryGeneration",
+          "as": "flgen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${cid}].commitments",
+          "value": {
+            "instanceId": "${fl}",
+            "entryGeneration": "${flgen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fl}"
+            },
+            {
+              "$card": "fixture.aura-fleet-${flf1}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": 9
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            }
+          ],
+          "as": "cb"
+        },
+        {
+          "op": "expect",
+          "path": "$cb",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            },
+            {
+              "$card": "owner:950"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "auraPeerUnit"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "auraPeerMilitaryBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${auraPeerUnit}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${auraPeerUnit}.entryGeneration",
+          "as": "auraPeerGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${cid}].commitments",
+          "value": {
+            "instanceId": "${auraPeerUnit}",
+            "entryGeneration": "${auraPeerGeneration}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "auraPeerMilitaryAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${auraPeerUnit}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$auraPeerMilitaryAfter",
+          "equals": "${auraPeerMilitaryBefore}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "995971b642c55d16-non-aligned",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:950"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "auraSubjectUnit"
+        },
+        {
+          "op": "serial",
+          "as": "flf1"
+        },
+        {
+          "op": "serial",
+          "as": "flf2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-fleet-${flf1}",
+          "from": "owner:950",
+          "set": {
+            "name": "Aura fleet",
+            "identityKey": "aura-fleet-${flf2}",
+            "printedRace": "Non-Aligned",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aura-fleet-${flf1}",
+          "zone": "support",
+          "as": "fl"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${auraSubjectUnit}.entryGeneration",
+          "as": "sgen"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${auraSubjectUnit}",
+                  "entryGeneration": "${sgen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fl}"
+            },
+            {
+              "$card": "fixture.aura-fleet-${flf1}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v0"
+        },
+        {
+          "op": "expect",
+          "path": "$v0",
+          "equals": 8
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fl}.entryGeneration",
+          "as": "flgen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${cid}].commitments",
+          "value": {
+            "instanceId": "${fl}",
+            "entryGeneration": "${flgen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fl}"
+            },
+            {
+              "$card": "fixture.aura-fleet-${flf1}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": 9
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            }
+          ],
+          "as": "cb"
+        },
+        {
+          "op": "expect",
+          "path": "$cb",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            },
+            {
+              "$card": "owner:950"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "auraPeerUnit"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "auraPeerMilitaryBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${auraPeerUnit}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${auraPeerUnit}.entryGeneration",
+          "as": "auraPeerGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${cid}].commitments",
+          "value": {
+            "instanceId": "${auraPeerUnit}",
+            "entryGeneration": "${auraPeerGeneration}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "auraPeerMilitaryAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${auraPeerUnit}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$auraPeerMilitaryAfter",
+          "atLeast": {
+            "$add": [
+              "${auraPeerMilitaryBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "d5b2938371b9754e",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:132"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "auraSubjectUnit"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hg"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${auraSubjectUnit}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "att"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.narn.diplomat\"].printedAbilities.diplomacy",
+          "as": "auraAttackerDiplomacy",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att}.printedDelta",
+          "value": {
+            "diplomacy": {
+              "$add": [
+                6,
+                {
+                  "$mul": [
+                    -1,
+                    "${auraAttackerDiplomacy}"
+                  ]
+                }
+              ]
+            },
+            "intrigue": 12
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${att}:${host}:wave-conflict-${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${att}.normalDamage",
+          "atLeast": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "auraPeerUnit"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            }
+          ],
+          "as": "auraEnhancementBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            },
+            {
+              "$path": "$auraEnhancementBehavior.enhancement.activated"
+            },
+            {
+              "$ref": "state.instances.${auraPeerUnit}"
+            }
+          ],
+          "as": "auraPeerCanActivate"
+        },
+        {
+          "op": "expect",
+          "path": "$auraPeerCanActivate",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "5498926fa005c69b",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:911"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "auraSubjectUnit"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${auraSubjectUnit}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Ranger"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${auraSubjectUnit}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${auraSubjectUnit}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hg"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "auraPeerUnit"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            },
+            {
+              "$ref": "state.instances.${auraPeerUnit}"
+            }
+          ],
+          "as": "auraAttachmentLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$auraAttachmentLegal",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "c3c5d8f92bbf3448",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:911"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "auraSubjectUnit"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${auraSubjectUnit}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Ranger"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${auraSubjectUnit}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${auraSubjectUnit}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hg"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "c3c5d8f92bbf3448-ranger",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:911"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "auraSubjectUnit"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${auraSubjectUnit}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Ranger"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${auraSubjectUnit}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${auraSubjectUnit}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hg"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1197",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "auraPeerUnit"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            },
+            {
+              "$ref": "state.instances.${auraPeerUnit}"
+            }
+          ],
+          "as": "auraAttachmentLegal"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "276f78eb133b0d9a",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:950"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "auraSubjectUnit"
+        },
+        {
+          "op": "serial",
+          "as": "flf1"
+        },
+        {
+          "op": "serial",
+          "as": "flf2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-fleet-${flf1}",
+          "from": "owner:950",
+          "set": {
+            "name": "Aura fleet",
+            "identityKey": "aura-fleet-${flf2}",
+            "printedRace": "Non-Aligned",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aura-fleet-${flf1}",
+          "zone": "support",
+          "as": "fl"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${auraSubjectUnit}.entryGeneration",
+          "as": "sgen"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${auraSubjectUnit}",
+                  "entryGeneration": "${sgen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fl}"
+            },
+            {
+              "$card": "fixture.aura-fleet-${flf1}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v0"
+        },
+        {
+          "op": "expect",
+          "path": "$v0",
+          "equals": 8
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fl}.entryGeneration",
+          "as": "flgen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${cid}].commitments",
+          "value": {
+            "instanceId": "${fl}",
+            "entryGeneration": "${flgen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fl}"
+            },
+            {
+              "$card": "fixture.aura-fleet-${flf1}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": 9
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            }
+          ],
+          "as": "cb"
+        },
+        {
+          "op": "expect",
+          "path": "$cb",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            },
+            {
+              "$card": "owner:950"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "90f0ee87bee57c66",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:132"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "auraSubjectUnit"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hg"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${auraSubjectUnit}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "att"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.narn.diplomat\"].printedAbilities.diplomacy",
+          "as": "auraAttackerDiplomacy",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att}.printedDelta",
+          "value": {
+            "diplomacy": {
+              "$add": [
+                6,
+                {
+                  "$mul": [
+                    -1,
+                    "${auraAttackerDiplomacy}"
+                  ]
+                }
+              ]
+            },
+            "intrigue": 12
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${att}:${host}:wave-conflict-${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${att}.normalDamage",
+          "atLeast": 1
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "23283cfd57d59db9",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:950"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "auraSubjectUnit"
+        },
+        {
+          "op": "serial",
+          "as": "flf1"
+        },
+        {
+          "op": "serial",
+          "as": "flf2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.aura-fleet-${flf1}",
+          "from": "owner:950",
+          "set": {
+            "name": "Aura fleet",
+            "identityKey": "aura-fleet-${flf2}",
+            "printedRace": "Non-Aligned",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aura-fleet-${flf1}",
+          "zone": "support",
+          "as": "fl"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${auraSubjectUnit}.entryGeneration",
+          "as": "sgen"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${auraSubjectUnit}",
+                  "entryGeneration": "${sgen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fl}"
+            },
+            {
+              "$card": "fixture.aura-fleet-${flf1}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v0"
+        },
+        {
+          "op": "expect",
+          "path": "$v0",
+          "equals": 8
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fl}.entryGeneration",
+          "as": "flgen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${cid}].commitments",
+          "value": {
+            "instanceId": "${fl}",
+            "entryGeneration": "${flgen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fl}"
+            },
+            {
+              "$card": "fixture.aura-fleet-${flf1}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": 9
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            }
+          ],
+          "as": "cb"
+        },
+        {
+          "op": "expect",
+          "path": "$cb",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            },
+            {
+              "$card": "owner:950"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "7b8fc97d84c63f3c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:132"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "auraSubjectUnit"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hg"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${auraSubjectUnit}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "att"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.narn.diplomat\"].printedAbilities.diplomacy",
+          "as": "auraAttackerDiplomacy",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att}.printedDelta",
+          "value": {
+            "diplomacy": {
+              "$add": [
+                6,
+                {
+                  "$mul": [
+                    -1,
+                    "${auraAttackerDiplomacy}"
+                  ]
+                }
+              ]
+            },
+            "intrigue": 12
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${att}:${host}:wave-conflict-${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${att}.normalDamage",
+          "atLeast": 1
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    },
+    {
+      "id": "98b2bd89556e96c7",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "combat-auras-five-fixtures#combatAuraSetup",
+          "args": [
+            "owner:911"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "auraSubjectUnit"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${auraSubjectUnit}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${auraSubjectUnit}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Ranger"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${auraSubjectUnit}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${auraSubjectUnit}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hg"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sp0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sp0}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "bcd8054b91521170",
+      "name": "enabled card: 'Cocksure' ('owner:239') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "bcd8054b91521170",
+      "name": "enabled card: 'Cocksure' ('owner:239') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "bcd8054b91521170",
+      "name": "enabled card: 'Cocksure' ('owner:239') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "bcd8054b91521170",
+      "name": "enabled card: 'Cocksure' ('owner:239') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "bcd8054b91521170",
+      "name": "enabled card: 'Cocksure' ('owner:239') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "bcd8054b91521170-university-location",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "bcd8054b91521170-university-location",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "bcd8054b91521170-university-location",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "bcd8054b91521170-university-location",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "bcd8054b91521170-university-location",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "5c1e94601a814da3",
+      "name": "enabled card: 'Cocksure' ('owner:239') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "5c1e94601a814da3",
+      "name": "enabled card: 'Cocksure' ('owner:239') > layer mechanism — behavior:enhancement.cocksure",
+      "args": {}
+    },
+    {
+      "template": "5c1e94601a814da3-university",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "5c1e94601a814da3-university",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer mechanism — behavior:enhancement.university-complex",
+      "args": {}
+    },
+    {
+      "template": "5c1e94601a814da3-university-character",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "5c1e94601a814da3-university-character",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "5c1e94601a814da3-university-character",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "5c1e94601a814da3-university-character",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "5c1e94601a814da3-university-character",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "e38cb3a8b9fbe3c9",
+      "name": "enabled card: 'Cocksure' ('owner:239') > layer property — zone / influence / uniqueness invariants",
+      "args": {}
+    },
+    {
+      "template": "e38cb3a8b9fbe3c9-branch-1",
+      "name": "enabled card: 'University Complex' ('owner:1599') > layer property — zone / influence / uniqueness invariants",
+      "args": {}
+    },
+    {
+      "template": "995971b642c55d16-other-factions",
+      "name": "enabled card: 'Munitions Convoy' ('owner:950') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "995971b642c55d16-other-factions",
+      "name": "enabled card: 'Munitions Convoy' ('owner:950') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "995971b642c55d16-other-factions",
+      "name": "enabled card: 'Munitions Convoy' ('owner:950') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "995971b642c55d16-other-factions",
+      "name": "enabled card: 'Munitions Convoy' ('owner:950') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "995971b642c55d16-non-aligned",
+      "name": "enabled card: 'Munitions Convoy' ('owner:950') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "d5b2938371b9754e",
+      "name": "enabled card: 'Biased Reporting' ('owner:132') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d5b2938371b9754e",
+      "name": "enabled card: 'Biased Reporting' ('owner:132') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d5b2938371b9754e",
+      "name": "enabled card: 'Biased Reporting' ('owner:132') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d5b2938371b9754e",
+      "name": "enabled card: 'Biased Reporting' ('owner:132') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d5b2938371b9754e",
+      "name": "enabled card: 'Biased Reporting' ('owner:132') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "5498926fa005c69b",
+      "name": "enabled card: 'Minbari Fighting Pike' ('owner:911') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "5498926fa005c69b",
+      "name": "enabled card: 'Minbari Fighting Pike' ('owner:911') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "5498926fa005c69b",
+      "name": "enabled card: 'Minbari Fighting Pike' ('owner:911') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "5498926fa005c69b",
+      "name": "enabled card: 'Minbari Fighting Pike' ('owner:911') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "c3c5d8f92bbf3448",
+      "name": "enabled card: 'Minbari Fighting Pike' ('owner:911') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "c3c5d8f92bbf3448",
+      "name": "enabled card: 'Minbari Fighting Pike' ('owner:911') > layer mechanism — behavior:enhancement.minbari-fighting-pike, flag:exclusiveWeapon",
+      "args": {}
+    },
+    {
+      "template": "c3c5d8f92bbf3448-ranger",
+      "name": "enabled card: 'Minbari Fighting Pike' ('owner:911') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {}
+    },
+    {
+      "template": "276f78eb133b0d9a",
+      "name": "enabled card: 'Munitions Convoy' ('owner:950') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "276f78eb133b0d9a",
+      "name": "enabled card: 'Munitions Convoy' ('owner:950') > layer mechanism — behavior:fleet.munitions-convoy",
+      "args": {}
+    },
+    {
+      "template": "90f0ee87bee57c66",
+      "name": "enabled card: 'Biased Reporting' ('owner:132') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "90f0ee87bee57c66",
+      "name": "enabled card: 'Biased Reporting' ('owner:132') > layer mechanism — behavior:enhancement.biased-reporting, op:damageAttackingParticipantCharactersBeforeExchange",
+      "args": {}
+    },
+    {
+      "template": "23283cfd57d59db9",
+      "name": "enabled card: 'Munitions Convoy' ('owner:950') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:950"
+      }
+    },
+    {
+      "template": "7b8fc97d84c63f3c",
+      "name": "enabled card: 'Biased Reporting' ('owner:132') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:132"
+      }
+    },
+    {
+      "template": "98b2bd89556e96c7",
+      "name": "enabled card: 'Minbari Fighting Pike' ('owner:911') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:911"
+      }
+    }
+  ]
+}

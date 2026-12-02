@@ -1,0 +1,1116 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/character-timing-fixtures.ts",
+  "templates": [
+    {
+      "id": "e33735012e995750",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterTarget"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${characterTarget}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "as": "narnEligible",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "rotate": true,
+              "target": "character",
+              "targetPrintedRace": "Narn",
+              "ops": []
+            },
+            {
+              "$ref": "state.instances.${characterTarget}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$narnEligible",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "e33735012e995750-tension",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:731"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Minbari->Human",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Minbari->Human\"]",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Narn->Human",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Narn->Human\"]",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "e33735012e995750-tension-peer",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:731",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Minbari->Human",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Minbari->Human\"]",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Narn->Human",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Narn->Human\"]",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "4cd2f32015b57ded",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "timingSubject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${timingSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${timingSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "timingTarget"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${timingTarget}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${timingSubject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${timingTarget}.normalDamage",
+          "as": "lyndistyDamage"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${timingTarget}.neutralized",
+          "as": "lyndistyNeutralized"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              4,
+              [
+                "${lyndistyDamage}"
+              ]
+            ]
+          },
+          "as": "lyndistyDealtDamage"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              true,
+              [
+                "${lyndistyDealtDamage}",
+                "${lyndistyNeutralized}"
+              ]
+            ]
+          },
+          "as": "lyndistyEffect"
+        },
+        {
+          "op": "expect",
+          "path": "$lyndistyEffect",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "4cd2f32015b57ded-lurkan",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "timingSubject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${timingSubject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${timingSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "timingTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${timingTarget}.definitionId",
+          "as": "timingTargetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${timingTarget}"
+            },
+            {
+              "$card": "${timingTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "beforePakmara"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${timingSubject}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.hasCharacterTrait",
+          "args": [
+            {
+              "$ref": "state.instances.${timingTarget}"
+            },
+            {
+              "$card": "${timingTargetPrinting}"
+            },
+            "Pak'ma'ra"
+          ],
+          "as": "protectedSpecies"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${timingTarget}"
+            },
+            {
+              "$card": "${timingTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterPakmara"
+        },
+        {
+          "op": "expect",
+          "path": "$afterPakmara",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${beforePakmara}",
+                  -1,
+                  {
+                    "$in": [
+                      true,
+                      [
+                        "${protectedSpecies}"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "4cd2f32015b57ded-lurkan-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "timingSubject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${timingSubject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${timingSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "timingTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${timingTarget}.definitionId",
+          "as": "timingTargetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${timingTarget}"
+            },
+            {
+              "$card": "${timingTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "beforePakmara"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${timingSubject}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.hasCharacterTrait",
+          "args": [
+            {
+              "$ref": "state.instances.${timingTarget}"
+            },
+            {
+              "$card": "${timingTargetPrinting}"
+            },
+            "Pak'ma'ra"
+          ],
+          "as": "protectedSpecies"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${timingTarget}"
+            },
+            {
+              "$card": "${timingTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterPakmara"
+        },
+        {
+          "op": "expect",
+          "path": "$afterPakmara",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${beforePakmara}",
+                  -1,
+                  {
+                    "$in": [
+                      true,
+                      [
+                        "${protectedSpecies}"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c4bb69d9cb49d68a",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "timingSubject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${timingSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${timingSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet",
+          "as": "timingFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${timingSubject}.leaderOf",
+          "value": "${timingFleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${timingSubject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${timingFleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${timingSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${timingSubject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${timingFleet}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "c4bb69d9cb49d68a-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "timingSubject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${timingSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${timingSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet",
+          "as": "timingFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${timingSubject}.leaderOf",
+          "value": "${timingFleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${timingSubject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${timingFleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${timingSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${timingSubject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${timingFleet}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "8d3a3e4e30f9da38",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "timingSubject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${timingSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${timingSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet",
+          "as": "timingFleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${timingFleet}.definitionId",
+          "as": "bodyguardFleetPrinting"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-human",
+            "Non-Aligned"
+          ],
+          "as": "friendlyNaCount"
+        },
+        {
+          "op": "expect",
+          "path": "$friendlyNaCount",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-narn",
+            "Non-Aligned"
+          ],
+          "as": "foreignNaCount"
+        },
+        {
+          "op": "expect",
+          "path": "$foreignNaCount",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${bodyguardFleetPrinting}\"]",
+          "as": "gatedFleet"
+        },
+        {
+          "op": "merge",
+          "path": "$gatedFleet",
+          "value": {
+            "printedRace": "Non-Aligned",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.security-centauri"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "$gatedFleet"
+            }
+          ],
+          "as": "friendlySponsorship"
+        },
+        {
+          "op": "expect",
+          "path": "$friendlySponsorship",
+          "notEquals": "illegal"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "$gatedFleet"
+            }
+          ],
+          "as": "foreignSponsorship"
+        },
+        {
+          "op": "expect",
+          "path": "$foreignSponsorship",
+          "equals": "illegal"
+        }
+      ]
+    },
+    {
+      "id": "8d3a3e4e30f9da38-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "timingSubject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${timingSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${timingSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet",
+          "as": "timingFleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${timingFleet}.definitionId",
+          "as": "bodyguardFleetPrinting"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-human",
+            "Non-Aligned"
+          ],
+          "as": "friendlyNaCount"
+        },
+        {
+          "op": "expect",
+          "path": "$friendlyNaCount",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-narn",
+            "Non-Aligned"
+          ],
+          "as": "foreignNaCount"
+        },
+        {
+          "op": "expect",
+          "path": "$foreignNaCount",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${bodyguardFleetPrinting}\"]",
+          "as": "gatedFleet"
+        },
+        {
+          "op": "merge",
+          "path": "$gatedFleet",
+          "value": {
+            "printedRace": "Non-Aligned",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.security-centauri"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "$gatedFleet"
+            }
+          ],
+          "as": "friendlySponsorship"
+        },
+        {
+          "op": "expect",
+          "path": "$friendlySponsorship",
+          "notEquals": "illegal"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "$gatedFleet"
+            }
+          ],
+          "as": "foreignSponsorship"
+        },
+        {
+          "op": "expect",
+          "path": "$foreignSponsorship",
+          "equals": "illegal"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "e33735012e995750",
+      "name": "enabled card: 'Lyndisty' ('owner:845') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "e33735012e995750",
+      "name": "enabled card: 'Lyndisty' ('owner:845') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "e33735012e995750",
+      "name": "enabled card: 'Lyndisty' ('owner:845') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e33735012e995750",
+      "name": "enabled card: 'Lyndisty' ('owner:845') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "e33735012e995750",
+      "name": "enabled card: 'Lyndisty' ('owner:845') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "e33735012e995750-tension",
+      "name": "enabled card: 'Jeffrey Sinclair' ('owner:731') > layer mechanism — behavior:character.jeffrey-sinclair, op:turnRule",
+      "args": {}
+    },
+    {
+      "template": "e33735012e995750-tension-peer",
+      "name": "enabled card: 'Jeffrey Sinclair' ('owner:731') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "e33735012e995750-tension-peer",
+      "name": "enabled card: 'Jeffrey Sinclair' ('owner:731') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "e33735012e995750-tension-peer",
+      "name": "enabled card: 'Jeffrey Sinclair' ('owner:731') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e33735012e995750-tension-peer",
+      "name": "enabled card: 'Jeffrey Sinclair' ('owner:731') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "e33735012e995750-tension-peer",
+      "name": "enabled card: 'Jeffrey Sinclair' ('owner:731') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "4cd2f32015b57ded",
+      "name": "enabled card: 'Lyndisty' ('owner:845') > layer mechanism — behavior:character.lyndisty, op:dealDamage",
+      "args": {
+        "subject": "owner:845"
+      }
+    },
+    {
+      "template": "4cd2f32015b57ded-lurkan",
+      "name": "enabled card: 'Luhf/Syhf' ('owner:841') > layer mechanism — behavior:character.luhf-syhf",
+      "args": {
+        "subject": "owner:841"
+      }
+    },
+    {
+      "template": "4cd2f32015b57ded-lurkan-peer",
+      "name": "enabled card: 'Luhf/Syhf' ('owner:841') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:841",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4cd2f32015b57ded-lurkan-peer",
+      "name": "enabled card: 'Luhf/Syhf' ('owner:841') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:841",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4cd2f32015b57ded-lurkan-peer",
+      "name": "enabled card: 'Luhf/Syhf' ('owner:841') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:841",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4cd2f32015b57ded-lurkan-peer",
+      "name": "enabled card: 'Luhf/Syhf' ('owner:841') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:841",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4cd2f32015b57ded-lurkan-peer",
+      "name": "enabled card: 'Luhf/Syhf' ('owner:841') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:841",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "c4bb69d9cb49d68a",
+      "name": "enabled card: 'Lennan' ('owner:791') > layer mechanism — behavior:character.lennan, op:repairLedFleet",
+      "args": {
+        "subject": "owner:791"
+      }
+    },
+    {
+      "template": "c4bb69d9cb49d68a-peer",
+      "name": "enabled card: 'Lennan' ('owner:791') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:791",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "c4bb69d9cb49d68a-peer",
+      "name": "enabled card: 'Lennan' ('owner:791') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:791",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "c4bb69d9cb49d68a-peer",
+      "name": "enabled card: 'Lennan' ('owner:791') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:791",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "c4bb69d9cb49d68a-peer",
+      "name": "enabled card: 'Lennan' ('owner:791') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:791",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "c4bb69d9cb49d68a-peer",
+      "name": "enabled card: 'Lennan' ('owner:791') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:791",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "8d3a3e4e30f9da38",
+      "name": "enabled card: 'Llort Bodyguard' ('owner:814') > layer mechanism — behavior:character.llort-bodyguard",
+      "args": {
+        "subject": "owner:814"
+      }
+    },
+    {
+      "template": "8d3a3e4e30f9da38-peer",
+      "name": "enabled card: 'Llort Bodyguard' ('owner:814') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:814",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "8d3a3e4e30f9da38-peer",
+      "name": "enabled card: 'Llort Bodyguard' ('owner:814') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:814",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "8d3a3e4e30f9da38-peer",
+      "name": "enabled card: 'Llort Bodyguard' ('owner:814') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:814",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "8d3a3e4e30f9da38-peer",
+      "name": "enabled card: 'Llort Bodyguard' ('owner:814') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:814",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "8d3a3e4e30f9da38-peer",
+      "name": "enabled card: 'Llort Bodyguard' ('owner:814') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:814",
+        "peer": "owner:329"
+      }
+    }
+  ]
+}

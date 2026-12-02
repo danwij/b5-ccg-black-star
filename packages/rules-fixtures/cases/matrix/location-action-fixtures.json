@@ -1,0 +1,2878 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/location-action-fixtures.ts",
+  "templates": [
+    {
+      "id": "b21f75ff2945342b",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "printedRace",
+          "path": "catalog.${subject}.printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${printedRace}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.location-centauri",
+          "set": {
+            "identityKey": "fixture.location-centauri",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.location-centauri",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.location-minbari-fleet",
+          "set": {
+            "identityKey": "fixture.location-minbari-fleet",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.location-minbari-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "locationBonus",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${locationSource}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationPeer}"
+            },
+            {
+              "$card": "fixture.location-centauri"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "targetLeadership"
+        },
+        {
+          "op": "expect",
+          "path": "$targetLeadership",
+          "equals": "${locationBonus}"
+        }
+      ]
+    },
+    {
+      "id": "b21f75ff2945342b-beta-aftermath",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "printedRace",
+          "path": "catalog.${subject}.printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${printedRace}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.location-centauri",
+          "set": {
+            "identityKey": "fixture.location-centauri",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.location-centauri",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.location-minbari-fleet",
+          "set": {
+            "identityKey": "fixture.location-minbari-fleet",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.location-minbari-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "attachedTo": "${locationPeer}"
+          },
+          "as": "locationAftermath"
+        },
+        {
+          "op": "bind",
+          "as": "aftermathRef",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${aftermathRef}"
+          ],
+          "as": "aftermathRules"
+        },
+        {
+          "op": "bind",
+          "as": "blockedIncrease",
+          "path": "$aftermathRules.aftermath.hostCannotIncreaseAbilitiesExceptHealing",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "bonuses",
+          "value": {
+            "true": 0,
+            "false": 3
+          }
+        },
+        {
+          "op": "bind",
+          "as": "locationBonus",
+          "path": "$bonuses.${blockedIncrease}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${locationSource}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationPeer}"
+            },
+            {
+              "$card": "fixture.location-centauri"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "targetLeadership"
+        },
+        {
+          "op": "expect",
+          "path": "$targetLeadership",
+          "equals": "${locationBonus}"
+        }
+      ]
+    },
+    {
+      "id": "b21f75ff2945342b-immolan",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "printedRace",
+          "path": "catalog.${subject}.printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${printedRace}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.location-centauri",
+          "set": {
+            "identityKey": "fixture.location-centauri",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.location-centauri",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.location-minbari-fleet",
+          "set": {
+            "identityKey": "fixture.location-minbari-fleet",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.location-minbari-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "locationBonus",
+          "value": 3
+        },
+        {
+          "op": "serial",
+          "as": "locationConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${locationConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${locationSponsor}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sponsorPrinting",
+          "path": "state.instances.${locationSponsor}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationSponsor}"
+            },
+            {
+              "$card": "${sponsorPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sponsorIntrigueBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${locationSource}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationSponsor}"
+            },
+            {
+              "$card": "${sponsorPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sponsorIntrigueAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$sponsorIntrigueAfter",
+          "equals": {
+            "$add": [
+              "${sponsorIntrigueBefore}",
+              "${locationBonus}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b21f75ff2945342b-immolan-aftermath",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "printedRace",
+          "path": "catalog.${subject}.printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${printedRace}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.location-centauri",
+          "set": {
+            "identityKey": "fixture.location-centauri",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.location-centauri",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.location-minbari-fleet",
+          "set": {
+            "identityKey": "fixture.location-minbari-fleet",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.location-minbari-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "attachedTo": "${locationSponsor}"
+          },
+          "as": "locationAftermath"
+        },
+        {
+          "op": "bind",
+          "as": "aftermathRef",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${aftermathRef}"
+          ],
+          "as": "aftermathRules"
+        },
+        {
+          "op": "bind",
+          "as": "blockedIncrease",
+          "path": "$aftermathRules.aftermath.hostCannotIncreaseAbilitiesExceptHealing",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "bonuses",
+          "value": {
+            "true": 0,
+            "false": 3
+          }
+        },
+        {
+          "op": "bind",
+          "as": "locationBonus",
+          "path": "$bonuses.${blockedIncrease}"
+        },
+        {
+          "op": "serial",
+          "as": "locationConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${locationConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${locationSponsor}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sponsorPrinting",
+          "path": "state.instances.${locationSponsor}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationSponsor}"
+            },
+            {
+              "$card": "${sponsorPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sponsorIntrigueBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${locationSource}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationSponsor}"
+            },
+            {
+              "$card": "${sponsorPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sponsorIntrigueAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$sponsorIntrigueAfter",
+          "equals": {
+            "$add": [
+              "${sponsorIntrigueBefore}",
+              "${locationBonus}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b21f75ff2945342b-immolan-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "printedRace",
+          "path": "catalog.${subject}.printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${printedRace}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.location-minbari-fleet",
+          "set": {
+            "identityKey": "fixture.location-minbari-fleet",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.location-minbari-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationPeer}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationPeer}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${locationPeer}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "locationBonus",
+          "value": 3
+        },
+        {
+          "op": "serial",
+          "as": "locationConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${locationConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${locationSponsor}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sponsorPrinting",
+          "path": "state.instances.${locationSponsor}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationSponsor}"
+            },
+            {
+              "$card": "${sponsorPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sponsorIntrigueBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${locationSource}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationSponsor}"
+            },
+            {
+              "$card": "${sponsorPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sponsorIntrigueAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$sponsorIntrigueAfter",
+          "equals": {
+            "$add": [
+              "${sponsorIntrigueBefore}",
+              "${locationBonus}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "4700d7bca85f491b",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "printedRace",
+          "path": "catalog.${subject}.printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${printedRace}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.location-centauri",
+          "set": {
+            "identityKey": "fixture.location-centauri",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.location-centauri",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.location-minbari-fleet",
+          "set": {
+            "identityKey": "fixture.location-minbari-fleet",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.location-minbari-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "value": "owner:461",
+          "as": "pricingCandidate"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "as": "discounted",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${pricingCandidate}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "as": "baseline",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${pricingCandidate}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "value": "${baseline}",
+          "as": "expectedCost"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "value": "${baseline}"
+            }
+          ],
+          "as": "hasNumericCost"
+        },
+        {
+          "op": "for",
+          "over": {
+            "candidate": "$hasNumericCost[*value>0||value=0]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": {
+                "$ceilDiv": [
+                  "${baseline}",
+                  2
+                ]
+              },
+              "as": "expectedCost"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$discounted",
+          "equals": "${expectedCost}"
+        }
+      ]
+    },
+    {
+      "id": "4700d7bca85f491b-pricing-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "printedRace",
+          "path": "catalog.${subject}.printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${printedRace}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.location-centauri",
+          "set": {
+            "identityKey": "fixture.location-centauri",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.location-centauri",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.location-minbari-fleet",
+          "set": {
+            "identityKey": "fixture.location-minbari-fleet",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.location-minbari-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "value": "${peer}",
+          "as": "pricingCandidate"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "as": "discounted",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${pricingCandidate}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "as": "baseline",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${pricingCandidate}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "value": "${baseline}",
+          "as": "expectedCost"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "value": "${baseline}"
+            }
+          ],
+          "as": "hasNumericCost"
+        },
+        {
+          "op": "for",
+          "over": {
+            "candidate": "$hasNumericCost[*value>0||value=0]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": {
+                "$ceilDiv": [
+                  "${baseline}",
+                  2
+                ]
+              },
+              "as": "expectedCost"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$discounted",
+          "equals": "${expectedCost}"
+        }
+      ]
+    },
+    {
+      "id": "4700d7bca85f491b-character-ineligible",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "printedRace",
+          "path": "catalog.${subject}.printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${printedRace}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.location-minbari-fleet",
+          "set": {
+            "identityKey": "fixture.location-minbari-fleet",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.location-minbari-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "choices"
+        },
+        {
+          "op": "expect",
+          "path": "$choices",
+          "none": {
+            "id": "activate:${locationSource}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "900bb16b67bbbe54",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "printedRace",
+          "path": "catalog.${subject}.printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${printedRace}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.location-centauri",
+          "set": {
+            "identityKey": "fixture.location-centauri",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.location-centauri",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.location-minbari-fleet",
+          "set": {
+            "identityKey": "fixture.location-minbari-fleet",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.location-minbari-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "locationConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${locationConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${locationFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${locationFleet}.definitionId",
+          "as": "fleetPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${fleetPrinting}\"].printedRace",
+          "as": "fleetRace"
+        },
+        {
+          "op": "bind",
+          "as": "fleetBonuses",
+          "value": {
+            "Minbari": 1
+          }
+        },
+        {
+          "op": "bind",
+          "as": "fleetBonus",
+          "path": "$fleetBonuses.${fleetRace}",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "beforeAttack",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationFleet}"
+            },
+            {
+              "$card": "${fleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "baseBeforeAttack",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationFleet}"
+            },
+            {
+              "$card": "${fleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$beforeAttack",
+          "equals": {
+            "$add": [
+              "${baseBeforeAttack}",
+              "${fleetBonus}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${locationPeer}",
+            "targetId": "${locationFleet}",
+            "conflictId": "wave-conflict-${locationConflict}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "duringAttack",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationFleet}"
+            },
+            {
+              "$card": "${fleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "baseDuringAttack",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationFleet}"
+            },
+            {
+              "$card": "${fleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$duringAttack",
+          "equals": {
+            "$add": [
+              "${baseDuringAttack}",
+              "${fleetBonus}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "900bb16b67bbbe54-fleet",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "printedRace",
+          "path": "catalog.${subject}.printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${printedRace}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.location-centauri",
+          "set": {
+            "identityKey": "fixture.location-centauri",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.location-centauri",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "locationConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${locationConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${locationFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${locationFleet}.definitionId",
+          "as": "fleetPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${fleetPrinting}\"].printedRace",
+          "as": "fleetRace"
+        },
+        {
+          "op": "bind",
+          "as": "fleetBonuses",
+          "value": {
+            "Minbari": 1
+          }
+        },
+        {
+          "op": "bind",
+          "as": "fleetBonus",
+          "path": "$fleetBonuses.${fleetRace}",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "beforeAttack",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationFleet}"
+            },
+            {
+              "$card": "${fleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "baseBeforeAttack",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationFleet}"
+            },
+            {
+              "$card": "${fleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$beforeAttack",
+          "equals": {
+            "$add": [
+              "${baseBeforeAttack}",
+              "${fleetBonus}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${locationPeer}",
+            "targetId": "${locationFleet}",
+            "conflictId": "wave-conflict-${locationConflict}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "duringAttack",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationFleet}"
+            },
+            {
+              "$card": "${fleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "baseDuringAttack",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationFleet}"
+            },
+            {
+              "$card": "${fleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$duringAttack",
+          "equals": {
+            "$add": [
+              "${baseDuringAttack}",
+              "${fleetBonus}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "900bb16b67bbbe54-conflict",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "printedRace",
+          "path": "catalog.${subject}.printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${printedRace}"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.location-centauri",
+          "set": {
+            "identityKey": "fixture.location-centauri",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.location-centauri",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.location-minbari-fleet",
+          "set": {
+            "identityKey": "fixture.location-minbari-fleet",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.location-minbari-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "locationConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${locationConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${locationFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampledConflict"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "sampledBehavior"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].cardInstanceId",
+          "value": "${sampledConflict}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "${sampledBehavior}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${locationFleet}.definitionId",
+          "as": "fleetPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${fleetPrinting}\"].printedRace",
+          "as": "fleetRace"
+        },
+        {
+          "op": "bind",
+          "as": "fleetBonuses",
+          "value": {
+            "Minbari": 1
+          }
+        },
+        {
+          "op": "bind",
+          "as": "fleetBonus",
+          "path": "$fleetBonuses.${fleetRace}",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "beforeAttack",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationFleet}"
+            },
+            {
+              "$card": "${fleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "baseBeforeAttack",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationFleet}"
+            },
+            {
+              "$card": "${fleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$beforeAttack",
+          "equals": {
+            "$add": [
+              "${baseBeforeAttack}",
+              "${fleetBonus}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${locationPeer}",
+            "targetId": "${locationFleet}",
+            "conflictId": "wave-conflict-${locationConflict}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "duringAttack",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationFleet}"
+            },
+            {
+              "$card": "${fleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "baseDuringAttack",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${locationFleet}"
+            },
+            {
+              "$card": "${fleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${locationSource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$duringAttack",
+          "equals": {
+            "$add": [
+              "${baseDuringAttack}",
+              "${fleetBonus}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "582dae5ef0f98e05",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "as": "locationSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationSource"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.location-centauri",
+          "set": {
+            "identityKey": "fixture.location-centauri",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.location-centauri",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationPeer"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.location-minbari-fleet",
+          "set": {
+            "identityKey": "fixture.location-minbari-fleet",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "military": 6
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.location-minbari-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "locationFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+          "as": "beforeBalus"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${locationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${locationSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+          "equals": {
+            "$add": [
+              "${beforeBalus}",
+              1
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "b21f75ff2945342b",
+      "name": "enabled card: 'Centauri Beta I' ('owner:214') > layer mechanism — behavior:location.centauri-beta-i, flag:sustainedBoost",
+      "args": {
+        "subject": "owner:214"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-beta-aftermath",
+      "name": "enabled card: 'Centauri Beta I' ('owner:214') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:214",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-beta-aftermath",
+      "name": "enabled card: 'Centauri Beta I' ('owner:214') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:214",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-beta-aftermath",
+      "name": "enabled card: 'Centauri Beta I' ('owner:214') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:214",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-beta-aftermath",
+      "name": "enabled card: 'Centauri Beta I' ('owner:214') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:214",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-beta-aftermath",
+      "name": "enabled card: 'Centauri Beta I' ('owner:214') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:214",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-immolan",
+      "name": "enabled card: 'Immolan V' ('owner:677') > layer mechanism — behavior:location.immolan-v, flag:sustainedBoost",
+      "args": {
+        "subject": "owner:677"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-immolan-aftermath",
+      "name": "enabled card: 'Immolan V' ('owner:677') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:677",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-immolan-aftermath",
+      "name": "enabled card: 'Immolan V' ('owner:677') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:677",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-immolan-aftermath",
+      "name": "enabled card: 'Immolan V' ('owner:677') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:677",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-immolan-aftermath",
+      "name": "enabled card: 'Immolan V' ('owner:677') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:677",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-immolan-aftermath",
+      "name": "enabled card: 'Immolan V' ('owner:677') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:677",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-immolan-character",
+      "name": "enabled card: 'Immolan V' ('owner:677') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:677",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-immolan-character",
+      "name": "enabled card: 'Immolan V' ('owner:677') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:677",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-immolan-character",
+      "name": "enabled card: 'Immolan V' ('owner:677') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:677",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-immolan-character",
+      "name": "enabled card: 'Immolan V' ('owner:677') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:677",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "b21f75ff2945342b-immolan-character",
+      "name": "enabled card: 'Immolan V' ('owner:677') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:677",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "4700d7bca85f491b",
+      "name": "enabled card: 'Tolonius VII' ('owner:1546') > layer mechanism — behavior:location.tolonius-vii",
+      "args": {
+        "subject": "owner:1546"
+      }
+    },
+    {
+      "template": "4700d7bca85f491b-pricing-peer",
+      "name": "enabled card: 'Tolonius VII' ('owner:1546') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1546",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "4700d7bca85f491b-pricing-peer",
+      "name": "enabled card: 'Tolonius VII' ('owner:1546') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1546",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "4700d7bca85f491b-pricing-peer",
+      "name": "enabled card: 'Tolonius VII' ('owner:1546') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1546",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "4700d7bca85f491b-pricing-peer",
+      "name": "enabled card: 'Tolonius VII' ('owner:1546') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1546",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "4700d7bca85f491b-pricing-peer",
+      "name": "enabled card: 'Tolonius VII' ('owner:1546') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1546",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "4700d7bca85f491b-character-ineligible",
+      "name": "enabled card: 'Centauri Beta I' ('owner:214') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:214",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4700d7bca85f491b-character-ineligible",
+      "name": "enabled card: 'Centauri Beta I' ('owner:214') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:214",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4700d7bca85f491b-character-ineligible",
+      "name": "enabled card: 'Centauri Beta I' ('owner:214') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:214",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4700d7bca85f491b-character-ineligible",
+      "name": "enabled card: 'Centauri Beta I' ('owner:214') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:214",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4700d7bca85f491b-character-ineligible",
+      "name": "enabled card: 'Centauri Beta I' ('owner:214') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:214",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "900bb16b67bbbe54",
+      "name": "enabled card: 'Border World' ('owner:162') > layer mechanism — behavior:location.border-world",
+      "args": {
+        "subject": "owner:162"
+      }
+    },
+    {
+      "template": "900bb16b67bbbe54-fleet",
+      "name": "enabled card: 'Border World' ('owner:162') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:162",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "900bb16b67bbbe54-fleet",
+      "name": "enabled card: 'Border World' ('owner:162') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:162",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "900bb16b67bbbe54-fleet",
+      "name": "enabled card: 'Border World' ('owner:162') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:162",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "900bb16b67bbbe54-fleet",
+      "name": "enabled card: 'Border World' ('owner:162') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:162",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "900bb16b67bbbe54-fleet",
+      "name": "enabled card: 'Border World' ('owner:162') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:162",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "900bb16b67bbbe54-conflict",
+      "name": "enabled card: 'Border World' ('owner:162') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:162",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "900bb16b67bbbe54-conflict",
+      "name": "enabled card: 'Border World' ('owner:162') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:162",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "900bb16b67bbbe54-conflict",
+      "name": "enabled card: 'Border World' ('owner:162') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:162",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "900bb16b67bbbe54-conflict",
+      "name": "enabled card: 'Border World' ('owner:162') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:162",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "900bb16b67bbbe54-conflict",
+      "name": "enabled card: 'Border World' ('owner:162') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:162",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "582dae5ef0f98e05",
+      "name": "enabled card: 'Balus' ('owner:120') > layer mechanism — behavior:location.balus",
+      "args": {
+        "subject": "owner:120"
+      }
+    }
+  ]
+}

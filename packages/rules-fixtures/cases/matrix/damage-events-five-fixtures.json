@@ -1,0 +1,5895 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/damage-events-five-fixtures.ts",
+  "templates": [
+    {
+      "id": "1db23c35e837969f",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "damageEventInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "damageAmbassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "damageAmbassadorDef",
+          "path": "state.instances.${damageAmbassador}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${damageAmbassador}"
+            },
+            {
+              "$card": "${damageAmbassadorDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "damageAmbassadorLeadership"
+        },
+        {
+          "op": "bind",
+          "as": "nukeDamage",
+          "value": {
+            "$add": [
+              "${damageAmbassadorLeadership}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "normalDamageBefore",
+          "path": "state.instances.${target}.normalDamage"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${normalDamageBefore}",
+              "${nukeDamage}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "1db23c35e837969f-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "damageEventInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "damageAmbassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "damageAmbassadorDef",
+          "path": "state.instances.${damageAmbassador}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${damageAmbassador}"
+            },
+            {
+              "$card": "${damageAmbassadorDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "damageAmbassadorLeadership"
+        },
+        {
+          "op": "bind",
+          "as": "nukeDamage",
+          "value": {
+            "$add": [
+              "${damageAmbassadorLeadership}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "normalDamageBefore",
+          "path": "state.instances.${target}.normalDamage"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${normalDamageBefore}",
+              "${nukeDamage}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "1db23c35e837969f-fleet",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "damageEventInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "damageAmbassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "damageAmbassadorDef",
+          "path": "state.instances.${damageAmbassador}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${damageAmbassador}"
+            },
+            {
+              "$card": "${damageAmbassadorDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "damageAmbassadorLeadership"
+        },
+        {
+          "op": "bind",
+          "as": "nukeDamage",
+          "value": {
+            "$add": [
+              "${damageAmbassadorLeadership}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "target_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "target_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "target_psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "target_leadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "target_military"
+        },
+        {
+          "op": "bind",
+          "as": "targetHighest",
+          "value": {
+            "$max": [
+              "${target_diplomacy}",
+              "${target_intrigue}",
+              "${target_psi}",
+              "${target_leadership}",
+              "${target_military}"
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": {
+            "$add": [
+              "${nukeDamage}",
+              {
+                "$mul": [
+                  -1,
+                  "${targetHighest}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "1db23c35e837969f-chosen-ones",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "damageEventInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "patchCard",
+          "id": "damage-target",
+          "set": {
+            "printedRace": "Narn"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "27680e7726cd4afb",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "fireballTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fireballTarget}.normalDamage",
+          "as": "priorFireballDamage"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fireballTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fireballTarget}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fireballTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${priorFireballDamage}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "27680e7726cd4afb-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "fireballTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fireballTarget}.normalDamage",
+          "as": "priorFireballDamage"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fireballTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fireballTarget}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fireballTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${priorFireballDamage}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "5de2d16e30c4e7d0",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "junkTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "as": "priorJunkDamage"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.definitionId",
+          "as": "junkTargetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforediplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeintrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforepsi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeleadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforemilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              "${junkBeforediplomacy}",
+              "${junkBeforeintrigue}",
+              "${junkBeforepsi}",
+              "${junkBeforeleadership}",
+              "${junkBeforemilitary}"
+            ]
+          },
+          "as": "junkBeforeMax"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${junkTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkAfterdiplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkAfterintrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkAfterpsi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkAfterleadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkAftermilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              "${junkAfterdiplomacy}",
+              "${junkAfterintrigue}",
+              "${junkAfterpsi}",
+              "${junkAfterleadership}",
+              "${junkAftermilitary}"
+            ]
+          },
+          "as": "junkAfterMax"
+        },
+        {
+          "op": "expect",
+          "path": "$junkAfterMax",
+          "equals": {
+            "$add": [
+              "${junkBeforeMax}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "equals": "${priorJunkDamage}"
+        }
+      ]
+    },
+    {
+      "id": "5de2d16e30c4e7d0-foreign",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "junkTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "as": "priorJunkDamage"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.definitionId",
+          "as": "junkTargetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforediplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeintrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforepsi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeleadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforemilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              "${junkBeforediplomacy}",
+              "${junkBeforeintrigue}",
+              "${junkBeforepsi}",
+              "${junkBeforeleadership}",
+              "${junkBeforemilitary}"
+            ]
+          },
+          "as": "junkBeforeMax"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${junkTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "isSpeciesMember",
+          "args": [
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            "Pak'ma'ra"
+          ],
+          "as": "targetPakmara"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${junkTarget}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${priorJunkDamage}",
+              1,
+              {
+                "$in": [
+                  true,
+                  [
+                    "${targetPakmara}"
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "5de2d16e30c4e7d0-human",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "junkTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "as": "priorJunkDamage"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.definitionId",
+          "as": "junkTargetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforediplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeintrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforepsi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeleadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforemilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              "${junkBeforediplomacy}",
+              "${junkBeforeintrigue}",
+              "${junkBeforepsi}",
+              "${junkBeforeleadership}",
+              "${junkBeforemilitary}"
+            ]
+          },
+          "as": "junkBeforeMax"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${junkTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkAfterdiplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkAfterintrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkAfterpsi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkAfterleadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkAftermilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              "${junkAfterdiplomacy}",
+              "${junkAfterintrigue}",
+              "${junkAfterpsi}",
+              "${junkAfterleadership}",
+              "${junkAftermilitary}"
+            ]
+          },
+          "as": "junkAfterMax"
+        },
+        {
+          "op": "expect",
+          "path": "$junkAfterMax",
+          "equals": {
+            "$add": [
+              "${junkBeforeMax}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "equals": "${priorJunkDamage}"
+        }
+      ]
+    },
+    {
+      "id": "6d61591d48707bc6",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "junkTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "as": "priorJunkDamage"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.definitionId",
+          "as": "junkTargetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforediplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeintrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforepsi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeleadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforemilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              "${junkBeforediplomacy}",
+              "${junkBeforeintrigue}",
+              "${junkBeforepsi}",
+              "${junkBeforeleadership}",
+              "${junkBeforemilitary}"
+            ]
+          },
+          "as": "junkBeforeMax"
+        },
+        {
+          "op": "bind",
+          "path": "$payer",
+          "as": "damagePayer"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${damagePayer}.definitionId",
+          "as": "damagePayerPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${damagePayer}"
+            },
+            {
+              "$card": "${damagePayerPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payerMilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$mul": [
+              2,
+              "${payerMilitary}"
+            ]
+          },
+          "as": "damageAmount"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${junkTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${junkTarget}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${priorJunkDamage}",
+              "${damageAmount}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damagePayer}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "6d61591d48707bc6-survives",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "junkTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "as": "priorJunkDamage"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.definitionId",
+          "as": "junkTargetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforediplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeintrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforepsi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeleadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforemilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              "${junkBeforediplomacy}",
+              "${junkBeforeintrigue}",
+              "${junkBeforepsi}",
+              "${junkBeforeleadership}",
+              "${junkBeforemilitary}"
+            ]
+          },
+          "as": "junkBeforeMax"
+        },
+        {
+          "op": "bind",
+          "path": "$payer",
+          "as": "damagePayer"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${damagePayer}.definitionId",
+          "as": "damagePayerPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${damagePayer}"
+            },
+            {
+              "$card": "${damagePayerPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payerMilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$mul": [
+              2,
+              "${payerMilitary}"
+            ]
+          },
+          "as": "damageAmount"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${junkTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${junkTarget}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${priorJunkDamage}",
+              "${damageAmount}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damagePayer}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "6d61591d48707bc6-neutralized",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "junkTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "as": "priorJunkDamage"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.definitionId",
+          "as": "junkTargetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforediplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeintrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforepsi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeleadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforemilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              "${junkBeforediplomacy}",
+              "${junkBeforeintrigue}",
+              "${junkBeforepsi}",
+              "${junkBeforeleadership}",
+              "${junkBeforemilitary}"
+            ]
+          },
+          "as": "junkBeforeMax"
+        },
+        {
+          "op": "bind",
+          "path": "$payer",
+          "as": "damagePayer"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${damagePayer}.definitionId",
+          "as": "damagePayerPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${damagePayer}"
+            },
+            {
+              "$card": "${damagePayerPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payerMilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$mul": [
+              2,
+              "${payerMilitary}"
+            ]
+          },
+          "as": "damageAmount"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${junkTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${junkTarget}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${junkTarget}.severeDamage",
+          "equals": {
+            "$add": [
+              "${damageAmount}",
+              {
+                "$mul": [
+                  -1,
+                  "${junkBeforeMax}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damagePayer}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "e12205cc455bafe4",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "chosenOnes"
+        },
+        {
+          "op": "invoke",
+          "method": "ordinaryEventTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${chosenOnes}"
+            }
+          ],
+          "as": "chosenOnesCandidates"
+        },
+        {
+          "op": "expect",
+          "path": "$chosenOnesCandidates.$map:id",
+          "notContains": "${target}"
+        }
+      ]
+    },
+    {
+      "id": "a1ef0b1bcc86840a",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "fireballTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fireballTarget}.normalDamage",
+          "as": "priorFireballDamage"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${countedFleet}"
+            }
+          ],
+          "as": "fireballFleetTraits"
+        },
+        {
+          "op": "bind",
+          "path": "$fireballFleetTraits[*@~=Techno-mage||@~=Techno-Mage||@~=techno-mage].$size",
+          "as": "fireballMageTraits"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              1,
+              {
+                "$min": [
+                  1,
+                  "${fireballMageTraits}"
+                ]
+              }
+            ]
+          },
+          "as": "fireballPayment"
+        },
+        {
+          "op": "bind",
+          "path": "$fireballPayment.$json",
+          "as": "fireballChoice"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fireballTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fireballChoice}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "invoke",
+          "method": "technoMageCount",
+          "args": [
+            "seat-human"
+          ],
+          "as": "fireballMageCount"
+        },
+        {
+          "op": "expect",
+          "path": "$fireballMageCount",
+          "equals": "${fireballPayment}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${fireballPayment}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fireballTarget}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fireballTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${priorFireballDamage}",
+              "${fireballPayment}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cb5e95c4f255d6ce",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "junkTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "as": "priorJunkDamage"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${junkTarget}.definitionId",
+          "as": "junkTargetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforediplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeintrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforepsi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforeleadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${junkTarget}"
+            },
+            {
+              "$card": "${junkTargetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "junkBeforemilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              "${junkBeforediplomacy}",
+              "${junkBeforeintrigue}",
+              "${junkBeforepsi}",
+              "${junkBeforeleadership}",
+              "${junkBeforemilitary}"
+            ]
+          },
+          "as": "junkBeforeMax"
+        },
+        {
+          "op": "bind",
+          "path": "$payer",
+          "as": "damagePayer"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${damagePayer}.definitionId",
+          "as": "damagePayerPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${damagePayer}"
+            },
+            {
+              "$card": "${damagePayerPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payerMilitary"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$mul": [
+              2,
+              "${payerMilitary}"
+            ]
+          },
+          "as": "damageAmount"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${junkTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sampledLeader}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damageEventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${junkTarget}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${junkTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${priorJunkDamage}",
+              "${damageAmount}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${damagePayer}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sampledLeader}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "51ebc57aa847ab2b",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "fireballTarget"
+        },
+        {
+          "op": "save",
+          "name": "damagePropertyStart"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fireballTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageFaction": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].influenceRating",
+              "atLeast": 3
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "damageBoardProblems"
+        },
+        {
+          "op": "bind",
+          "path": "$damageBoardProblems[*@=duplicate instance].length",
+          "as": "damageDuplicateIds"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageEntry": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances[\"${damageEntry.id}\"].id",
+              "as": "damageLookupId",
+              "default": null
+            },
+            {
+              "op": "bind",
+              "as": "damageIdentity",
+              "value": {
+                "lookup": "${damageLookupId}",
+                "duplicates": "${damageDuplicateIds}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$damageIdentity",
+              "equals": {
+                "lookup": "${damageEntry.id}",
+                "duplicates": 0
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.factions.$map:seatId",
+              "contains": "${damageEntry.ownerSeat}"
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "damagePropertyFirstState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "damagePropertyFirstHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "damagePropertyFirstNarn"
+        },
+        {
+          "op": "bind",
+          "as": "damagePropertyFirst",
+          "value": {
+            "state": "${damagePropertyFirstState}",
+            "human": "${damagePropertyFirstHuman}",
+            "narn": "${damagePropertyFirstNarn}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "damagePropertyStart"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fireballTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageFaction": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].influenceRating",
+              "atLeast": 3
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "damageBoardProblems"
+        },
+        {
+          "op": "bind",
+          "path": "$damageBoardProblems[*@=duplicate instance].length",
+          "as": "damageDuplicateIds"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageEntry": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances[\"${damageEntry.id}\"].id",
+              "as": "damageLookupId",
+              "default": null
+            },
+            {
+              "op": "bind",
+              "as": "damageIdentity",
+              "value": {
+                "lookup": "${damageLookupId}",
+                "duplicates": "${damageDuplicateIds}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$damageIdentity",
+              "equals": {
+                "lookup": "${damageEntry.id}",
+                "duplicates": 0
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.factions.$map:seatId",
+              "contains": "${damageEntry.ownerSeat}"
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "damagePropertySecondState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "damagePropertySecondHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "damagePropertySecondNarn"
+        },
+        {
+          "op": "bind",
+          "as": "damagePropertySecond",
+          "value": {
+            "state": "${damagePropertySecondState}",
+            "human": "${damagePropertySecondHuman}",
+            "narn": "${damagePropertySecondNarn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$damagePropertySecond",
+          "equals": "${damagePropertyFirst}"
+        }
+      ]
+    },
+    {
+      "id": "532ab0d3d22b4608",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "fireballTarget"
+        },
+        {
+          "op": "save",
+          "name": "damagePropertyStart"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageFaction": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].influenceRating",
+              "atLeast": 3
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "damageBoardProblems"
+        },
+        {
+          "op": "bind",
+          "path": "$damageBoardProblems[*@=duplicate instance].length",
+          "as": "damageDuplicateIds"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageEntry": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances[\"${damageEntry.id}\"].id",
+              "as": "damageLookupId",
+              "default": null
+            },
+            {
+              "op": "bind",
+              "as": "damageIdentity",
+              "value": {
+                "lookup": "${damageLookupId}",
+                "duplicates": "${damageDuplicateIds}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$damageIdentity",
+              "equals": {
+                "lookup": "${damageEntry.id}",
+                "duplicates": 0
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.factions.$map:seatId",
+              "contains": "${damageEntry.ownerSeat}"
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "damagePropertyFirstState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "damagePropertyFirstHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "damagePropertyFirstNarn"
+        },
+        {
+          "op": "bind",
+          "as": "damagePropertyFirst",
+          "value": {
+            "state": "${damagePropertyFirstState}",
+            "human": "${damagePropertyFirstHuman}",
+            "narn": "${damagePropertyFirstNarn}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "damagePropertyStart"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageFaction": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].influenceRating",
+              "atLeast": 3
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "damageBoardProblems"
+        },
+        {
+          "op": "bind",
+          "path": "$damageBoardProblems[*@=duplicate instance].length",
+          "as": "damageDuplicateIds"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageEntry": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances[\"${damageEntry.id}\"].id",
+              "as": "damageLookupId",
+              "default": null
+            },
+            {
+              "op": "bind",
+              "as": "damageIdentity",
+              "value": {
+                "lookup": "${damageLookupId}",
+                "duplicates": "${damageDuplicateIds}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$damageIdentity",
+              "equals": {
+                "lookup": "${damageEntry.id}",
+                "duplicates": 0
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.factions.$map:seatId",
+              "contains": "${damageEntry.ownerSeat}"
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "damagePropertySecondState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "damagePropertySecondHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "damagePropertySecondNarn"
+        },
+        {
+          "op": "bind",
+          "as": "damagePropertySecond",
+          "value": {
+            "state": "${damagePropertySecondState}",
+            "human": "${damagePropertySecondHuman}",
+            "narn": "${damagePropertySecondNarn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$damagePropertySecond",
+          "equals": "${damagePropertyFirst}"
+        }
+      ]
+    },
+    {
+      "id": "532ab0d3d22b4608-chosen-ones",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "fireballTarget"
+        },
+        {
+          "op": "patchCard",
+          "id": "damage-target",
+          "set": {
+            "printedRace": "Narn"
+          }
+        },
+        {
+          "op": "save",
+          "name": "damagePropertyStart"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageFaction": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].influenceRating",
+              "atLeast": 3
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "damageBoardProblems"
+        },
+        {
+          "op": "bind",
+          "path": "$damageBoardProblems[*@=duplicate instance].length",
+          "as": "damageDuplicateIds"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageEntry": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances[\"${damageEntry.id}\"].id",
+              "as": "damageLookupId",
+              "default": null
+            },
+            {
+              "op": "bind",
+              "as": "damageIdentity",
+              "value": {
+                "lookup": "${damageLookupId}",
+                "duplicates": "${damageDuplicateIds}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$damageIdentity",
+              "equals": {
+                "lookup": "${damageEntry.id}",
+                "duplicates": 0
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.factions.$map:seatId",
+              "contains": "${damageEntry.ownerSeat}"
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "damagePropertyFirstState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "damagePropertyFirstHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "damagePropertyFirstNarn"
+        },
+        {
+          "op": "bind",
+          "as": "damagePropertyFirst",
+          "value": {
+            "state": "${damagePropertyFirstState}",
+            "human": "${damagePropertyFirstHuman}",
+            "narn": "${damagePropertyFirstNarn}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "damagePropertyStart"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageFaction": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].influenceRating",
+              "atLeast": 3
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "damageBoardProblems"
+        },
+        {
+          "op": "bind",
+          "path": "$damageBoardProblems[*@=duplicate instance].length",
+          "as": "damageDuplicateIds"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageEntry": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances[\"${damageEntry.id}\"].id",
+              "as": "damageLookupId",
+              "default": null
+            },
+            {
+              "op": "bind",
+              "as": "damageIdentity",
+              "value": {
+                "lookup": "${damageLookupId}",
+                "duplicates": "${damageDuplicateIds}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$damageIdentity",
+              "equals": {
+                "lookup": "${damageEntry.id}",
+                "duplicates": 0
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.factions.$map:seatId",
+              "contains": "${damageEntry.ownerSeat}"
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "damagePropertySecondState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "damagePropertySecondHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "damagePropertySecondNarn"
+        },
+        {
+          "op": "bind",
+          "as": "damagePropertySecond",
+          "value": {
+            "state": "${damagePropertySecondState}",
+            "human": "${damagePropertySecondHuman}",
+            "narn": "${damagePropertySecondNarn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$damagePropertySecond",
+          "equals": "${damagePropertyFirst}"
+        }
+      ]
+    },
+    {
+      "id": "d388b65ef397c7e6",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "damage-events-five-fixtures#damageSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "damageEventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "fireballTarget"
+        },
+        {
+          "op": "save",
+          "name": "damagePropertyStart"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fireballTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageFaction": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].influenceRating",
+              "atLeast": 3
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "damageBoardProblems"
+        },
+        {
+          "op": "bind",
+          "path": "$damageBoardProblems[*@=duplicate instance].length",
+          "as": "damageDuplicateIds"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageEntry": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances[\"${damageEntry.id}\"].id",
+              "as": "damageLookupId",
+              "default": null
+            },
+            {
+              "op": "bind",
+              "as": "damageIdentity",
+              "value": {
+                "lookup": "${damageLookupId}",
+                "duplicates": "${damageDuplicateIds}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$damageIdentity",
+              "equals": {
+                "lookup": "${damageEntry.id}",
+                "duplicates": 0
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.factions.$map:seatId",
+              "contains": "${damageEntry.ownerSeat}"
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "damagePropertyFirstState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "damagePropertyFirstHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "damagePropertyFirstNarn"
+        },
+        {
+          "op": "bind",
+          "as": "damagePropertyFirst",
+          "value": {
+            "state": "${damagePropertyFirstState}",
+            "human": "${damagePropertyFirstHuman}",
+            "narn": "${damagePropertyFirstNarn}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "damagePropertyStart"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "damage-action-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "play:${damageEventInstance}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${damageEventInstance}",
+          "commandId": "damage-${ns}-damage-action-${ser}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fireballTarget}",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "damageSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "damageDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1",
+          "commandId": "damage-${damageSerial}-${damageDecision}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageFaction": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].influenceRating",
+              "atLeast": 3
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${damageFaction}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "damageBoardProblems"
+        },
+        {
+          "op": "bind",
+          "path": "$damageBoardProblems[*@=duplicate instance].length",
+          "as": "damageDuplicateIds"
+        },
+        {
+          "op": "for",
+          "over": {
+            "damageEntry": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances[\"${damageEntry.id}\"].id",
+              "as": "damageLookupId",
+              "default": null
+            },
+            {
+              "op": "bind",
+              "as": "damageIdentity",
+              "value": {
+                "lookup": "${damageLookupId}",
+                "duplicates": "${damageDuplicateIds}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$damageIdentity",
+              "equals": {
+                "lookup": "${damageEntry.id}",
+                "duplicates": 0
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.factions.$map:seatId",
+              "contains": "${damageEntry.ownerSeat}"
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "$damageEntry.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "damagePropertySecondState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "damagePropertySecondHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "damagePropertySecondNarn"
+        },
+        {
+          "op": "bind",
+          "as": "damagePropertySecond",
+          "value": {
+            "state": "${damagePropertySecondState}",
+            "human": "${damagePropertySecondHuman}",
+            "narn": "${damagePropertySecondNarn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$damagePropertySecond",
+          "equals": "${damagePropertyFirst}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "1db23c35e837969f",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1443"
+      }
+    },
+    {
+      "template": "1db23c35e837969f",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer mechanism — behavior:event.tactical-nuke",
+      "args": {
+        "subject": "owner:1443"
+      }
+    },
+    {
+      "template": "1db23c35e837969f-character",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1443",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "1db23c35e837969f-character",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1443",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "1db23c35e837969f-character",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1443",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "1db23c35e837969f-character",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1443",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "1db23c35e837969f-character",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1443",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "1db23c35e837969f-fleet",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1443",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "1db23c35e837969f-fleet",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1443",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "1db23c35e837969f-fleet",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1443",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "1db23c35e837969f-fleet",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1443",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "1db23c35e837969f-fleet",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1443",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "1db23c35e837969f-chosen-ones",
+      "name": "enabled card: 'The Chosen Ones' ('owner:1477') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1477"
+      }
+    },
+    {
+      "template": "1db23c35e837969f-chosen-ones",
+      "name": "enabled card: 'The Chosen Ones' ('owner:1477') > layer mechanism — behavior:event.chosen-ones",
+      "args": {
+        "subject": "owner:1477"
+      }
+    },
+    {
+      "template": "27680e7726cd4afb",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:510"
+      }
+    },
+    {
+      "template": "27680e7726cd4afb",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer mechanism — behavior:event.fireball",
+      "args": {
+        "subject": "owner:510"
+      }
+    },
+    {
+      "template": "27680e7726cd4afb-peer",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:510",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "27680e7726cd4afb-peer",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:510",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "27680e7726cd4afb-peer",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:510",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "27680e7726cd4afb-peer",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:510",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "27680e7726cd4afb-peer",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:510",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "5de2d16e30c4e7d0",
+      "name": "enabled card: 'Junk Food' ('owner:742') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:742"
+      }
+    },
+    {
+      "template": "5de2d16e30c4e7d0",
+      "name": "enabled card: 'Junk Food' ('owner:742') > layer mechanism — behavior:event.junk-food",
+      "args": {
+        "subject": "owner:742"
+      }
+    },
+    {
+      "template": "5de2d16e30c4e7d0-foreign",
+      "name": "enabled card: 'Junk Food' ('owner:742') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:742",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "5de2d16e30c4e7d0-foreign",
+      "name": "enabled card: 'Junk Food' ('owner:742') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:742",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "5de2d16e30c4e7d0-foreign",
+      "name": "enabled card: 'Junk Food' ('owner:742') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:742",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "5de2d16e30c4e7d0-foreign",
+      "name": "enabled card: 'Junk Food' ('owner:742') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:742",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "5de2d16e30c4e7d0-human",
+      "name": "enabled card: 'Junk Food' ('owner:742') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:742",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "6d61591d48707bc6",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:753"
+      }
+    },
+    {
+      "template": "6d61591d48707bc6",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer mechanism — behavior:event.kill-them-all",
+      "args": {
+        "subject": "owner:753"
+      }
+    },
+    {
+      "template": "6d61591d48707bc6-survives",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:753",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "6d61591d48707bc6-neutralized",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:753",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "6d61591d48707bc6-neutralized",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:753",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "6d61591d48707bc6-neutralized",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:753",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "6d61591d48707bc6-neutralized",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:753",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "e12205cc455bafe4",
+      "name": "enabled card: 'The Chosen Ones' ('owner:1477') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1477",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "e12205cc455bafe4",
+      "name": "enabled card: 'The Chosen Ones' ('owner:1477') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1477",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "e12205cc455bafe4",
+      "name": "enabled card: 'The Chosen Ones' ('owner:1477') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1477",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e12205cc455bafe4",
+      "name": "enabled card: 'The Chosen Ones' ('owner:1477') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1477",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "e12205cc455bafe4",
+      "name": "enabled card: 'The Chosen Ones' ('owner:1477') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1477",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "a1ef0b1bcc86840a",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:510",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "a1ef0b1bcc86840a",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:510",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "a1ef0b1bcc86840a",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:510",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "a1ef0b1bcc86840a",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:510",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "a1ef0b1bcc86840a",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:510",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "cb5e95c4f255d6ce",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:753",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "cb5e95c4f255d6ce",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:753",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "cb5e95c4f255d6ce",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:753",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "cb5e95c4f255d6ce",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:753",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "cb5e95c4f255d6ce",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:753",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "51ebc57aa847ab2b",
+      "name": "enabled card: 'Junk Food' ('owner:742') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:742"
+      }
+    },
+    {
+      "template": "51ebc57aa847ab2b",
+      "name": "enabled card: 'Kill Them All' ('owner:753') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:753"
+      }
+    },
+    {
+      "template": "532ab0d3d22b4608",
+      "name": "enabled card: 'Tactical Nuke' ('owner:1443') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1443"
+      }
+    },
+    {
+      "template": "532ab0d3d22b4608-chosen-ones",
+      "name": "enabled card: 'The Chosen Ones' ('owner:1477') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1477"
+      }
+    },
+    {
+      "template": "d388b65ef397c7e6",
+      "name": "enabled card: 'Fireball' ('owner:510') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:510"
+      }
+    }
+  ]
+}

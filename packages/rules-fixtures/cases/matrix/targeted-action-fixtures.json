@@ -1,0 +1,2091 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/targeted-action-fixtures.ts",
+  "templates": [
+    {
+      "id": "b0e602cf5cd83383",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sourceInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "targetInstance",
+          "path": "$peer"
+        },
+        {
+          "op": "bind",
+          "as": "beforeDamage",
+          "path": "state.instances.${targetInstance}.normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}"
+        },
+        {
+          "op": "bind",
+          "as": "neutralized",
+          "path": "state.instances.${targetInstance}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "damageByOutcome",
+          "value": {
+            "true": 0,
+            "false": {
+              "$add": [
+                "${beforeDamage}",
+                1
+              ]
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "expectedDamage",
+          "path": "$damageByOutcome.${neutralized}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetInstance}.normalDamage",
+          "equals": "${expectedDamage}"
+        }
+      ]
+    },
+    {
+      "id": "b0e602cf5cd83383-lurkers-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sourceInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "targetInstance",
+          "path": "$peer"
+        },
+        {
+          "op": "bind",
+          "as": "beforeDamage",
+          "path": "state.instances.${targetInstance}.normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}"
+        },
+        {
+          "op": "bind",
+          "as": "neutralized",
+          "path": "state.instances.${targetInstance}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "damageByOutcome",
+          "value": {
+            "true": 0,
+            "false": {
+              "$add": [
+                "${beforeDamage}",
+                1
+              ]
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "expectedDamage",
+          "path": "$damageByOutcome.${neutralized}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetInstance}.normalDamage",
+          "equals": "${expectedDamage}"
+        }
+      ]
+    },
+    {
+      "id": "b0e602cf5cd83383-security",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sourceInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "targetInstance",
+          "path": "$peer"
+        },
+        {
+          "op": "bind",
+          "as": "targetPrinting",
+          "path": "state.instances.${targetInstance}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetInstance}"
+            },
+            {
+              "$card": "${targetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetInstance}"
+            },
+            {
+              "$card": "${targetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b0e602cf5cd83383-security-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sourceInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "targetInstance",
+          "path": "$peer"
+        },
+        {
+          "op": "bind",
+          "as": "targetPrinting",
+          "path": "state.instances.${targetInstance}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetInstance}"
+            },
+            {
+              "$card": "${targetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetInstance}"
+            },
+            {
+              "$card": "${targetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ee98606082ca2848",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sourceInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "targetInstance",
+          "path": "$peer"
+        },
+        {
+          "op": "bind",
+          "as": "targetPrinting",
+          "path": "state.instances.${targetInstance}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "beforeDamage",
+          "path": "state.instances.${targetInstance}.normalDamage"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetInstance}"
+            },
+            {
+              "$card": "${targetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetInstance}.normalDamage",
+          "equals": "${beforeDamage}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetInstance}"
+            },
+            {
+              "$card": "${targetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetInstance}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "suppressions",
+          "path": "state.instances.${targetInstance}.textSuppressions",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "$suppressions",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "id": "442c426d3c41e652",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sourceInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "targetInstance",
+          "path": "$peer"
+        },
+        {
+          "op": "bind",
+          "as": "targetPrinting",
+          "path": "state.instances.${targetInstance}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "beforeDamage",
+          "path": "state.instances.${targetInstance}.normalDamage"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetInstance}"
+            },
+            {
+              "$card": "${targetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetInstance}.normalDamage",
+          "equals": "${beforeDamage}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetInstance}"
+            },
+            {
+              "$card": "${targetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "id": "442c426d3c41e652-voice",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sourceInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "targetInstance",
+          "path": "$peer"
+        },
+        {
+          "op": "bind",
+          "as": "targetPrinting",
+          "path": "state.instances.${targetInstance}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetInstance}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "irrevocable",
+          "path": "catalog.${targetPrinting}.irrevocable",
+          "default": false
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${targetInstance}"
+            }
+          ],
+          "as": "targetBehavior"
+        },
+        {
+          "op": "bind",
+          "as": "cannotBlank",
+          "path": "$targetBehavior.character.cannotBeBlanked",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "protectedText",
+          "value": {
+            "$in": [
+              true,
+              [
+                "${irrevocable}",
+                "${cannotBlank}"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "lengthByProtection",
+          "value": {
+            "true": 0,
+            "false": 1
+          }
+        },
+        {
+          "op": "bind",
+          "as": "expectedLength",
+          "path": "$lengthByProtection.${protectedText}"
+        },
+        {
+          "op": "bind",
+          "as": "suppressions",
+          "path": "state.instances.${targetInstance}.textSuppressions",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "$suppressions",
+          "length": "${expectedLength}"
+        }
+      ]
+    },
+    {
+      "id": "442c426d3c41e652-voice-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sourceInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "targetInstance",
+          "path": "$peer"
+        },
+        {
+          "op": "bind",
+          "as": "targetPrinting",
+          "path": "state.instances.${targetInstance}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetInstance}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "irrevocable",
+          "path": "catalog.${targetPrinting}.irrevocable",
+          "default": false
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${targetInstance}"
+            }
+          ],
+          "as": "targetBehavior"
+        },
+        {
+          "op": "bind",
+          "as": "cannotBlank",
+          "path": "$targetBehavior.character.cannotBeBlanked",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "protectedText",
+          "value": {
+            "$in": [
+              true,
+              [
+                "${irrevocable}",
+                "${cannotBlank}"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "lengthByProtection",
+          "value": {
+            "true": 0,
+            "false": 1
+          }
+        },
+        {
+          "op": "bind",
+          "as": "expectedLength",
+          "path": "$lengthByProtection.${protectedText}"
+        },
+        {
+          "op": "bind",
+          "as": "suppressions",
+          "path": "state.instances.${targetInstance}.textSuppressions",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "$suppressions",
+          "length": "${expectedLength}"
+        }
+      ]
+    },
+    {
+      "id": "c15586b5dd1c4591",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "owner:1391"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "targetCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${targetCard}.definitionId",
+          "as": "printing"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "intrigueBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            {
+              "$card": "${printing}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            "conspiracy"
+          ],
+          "as": "conspiracyMarks"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${targetCard}"
+        },
+        {
+          "op": "bind",
+          "value": "${conspiracyMarks}",
+          "as": "expectedIncrease"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "intrigueAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            {
+              "$card": "${printing}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$intrigueAfter",
+          "equals": {
+            "$add": [
+              "${intrigueBefore}",
+              "${expectedIncrease}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c15586b5dd1c4591-character",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "owner:1391",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "targetCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${targetCard}.definitionId",
+          "as": "printing"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "intrigueBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            {
+              "$card": "${printing}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            "conspiracy"
+          ],
+          "as": "conspiracyMarks"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${targetCard}"
+        },
+        {
+          "op": "bind",
+          "value": "${conspiracyMarks}",
+          "as": "expectedIncrease"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "intrigueAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            {
+              "$card": "${printing}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$intrigueAfter",
+          "equals": {
+            "$add": [
+              "${intrigueBefore}",
+              "${expectedIncrease}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c15586b5dd1c4591-aftermath",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "owner:1391",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "targetCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${targetCard}.definitionId",
+          "as": "printing"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "intrigueBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            {
+              "$card": "${printing}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            "conspiracy"
+          ],
+          "as": "conspiracyMarks"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${targetCard}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "peerRule"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${peerRule}"
+          ],
+          "as": "peerSpec"
+        },
+        {
+          "op": "bind",
+          "path": "$peerSpec.aftermath.hostCannotIncreaseAbilitiesExceptHealing",
+          "as": "blocksIncrease",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "value": {
+            "true": 0,
+            "false": "${conspiracyMarks}"
+          },
+          "as": "intrigueDeltas"
+        },
+        {
+          "op": "bind",
+          "path": "$intrigueDeltas.${blocksIncrease}",
+          "as": "expectedIncrease"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "intrigueAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            {
+              "$card": "${printing}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$intrigueAfter",
+          "equals": {
+            "$add": [
+              "${intrigueBefore}",
+              "${expectedIncrease}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "72dd45929c396692",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "namel"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${namel}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${namel}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${namel}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "equals": "canceled"
+        }
+      ]
+    },
+    {
+      "id": "72dd45929c396692-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-action-fixtures#targetedSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "namel"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${namel}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${namel}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${namel}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "equals": "canceled"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "b0e602cf5cd83383",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer mechanism — behavior:group.lurkers, op:dealDamage",
+      "args": {
+        "subject": "owner:843"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-lurkers-peer",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-security",
+      "name": "enabled card: 'Security Override' ('owner:1308') > layer mechanism — behavior:event.security-override, op:boostConflictParticipantCharacters",
+      "args": {
+        "subject": "owner:1308"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-security-peer",
+      "name": "enabled card: 'Security Override' ('owner:1308') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1308",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-security-peer",
+      "name": "enabled card: 'Security Override' ('owner:1308') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1308",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-security-peer",
+      "name": "enabled card: 'Security Override' ('owner:1308') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1308",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-security-peer",
+      "name": "enabled card: 'Security Override' ('owner:1308') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1308",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-security-peer",
+      "name": "enabled card: 'Security Override' ('owner:1308') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1308",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-security-peer",
+      "name": "enabled card: 'Security Override' ('owner:1308') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1308",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-security-peer",
+      "name": "enabled card: 'Security Override' ('owner:1308') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1308",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-security-peer",
+      "name": "enabled card: 'Security Override' ('owner:1308') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1308",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-security-peer",
+      "name": "enabled card: 'Security Override' ('owner:1308') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1308",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "b0e602cf5cd83383-security-peer",
+      "name": "enabled card: 'Security Override' ('owner:1308') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1308",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "ee98606082ca2848",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "442c426d3c41e652",
+      "name": "enabled card: 'Lurkers' ('owner:843') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:843",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "442c426d3c41e652-voice",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer mechanism — behavior:group.voice-of-the-resistance, op:rotateTargetIfReady, op:suppressTextUntilEot",
+      "args": {
+        "subject": "owner:1630"
+      }
+    },
+    {
+      "template": "442c426d3c41e652-voice-peer",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "442c426d3c41e652-voice-peer",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "442c426d3c41e652-voice-peer",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "442c426d3c41e652-voice-peer",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "442c426d3c41e652-voice-peer",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "442c426d3c41e652-voice-peer",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "442c426d3c41e652-voice-peer",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "442c426d3c41e652-voice-peer",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "442c426d3c41e652-voice-peer",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "442c426d3c41e652-voice-peer",
+      "name": "enabled card: 'Voice of the Resistance' ('owner:1630') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1630",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "c15586b5dd1c4591",
+      "name": "enabled card: 'Star Chamber' ('owner:1391') > layer mechanism — behavior:group.star-chamber, flag:sustainedBoost",
+      "args": {}
+    },
+    {
+      "template": "c15586b5dd1c4591-character",
+      "name": "enabled card: 'Star Chamber' ('owner:1391') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "c15586b5dd1c4591-character",
+      "name": "enabled card: 'Star Chamber' ('owner:1391') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "c15586b5dd1c4591-character",
+      "name": "enabled card: 'Star Chamber' ('owner:1391') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "c15586b5dd1c4591-character",
+      "name": "enabled card: 'Star Chamber' ('owner:1391') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "c15586b5dd1c4591-character",
+      "name": "enabled card: 'Star Chamber' ('owner:1391') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "c15586b5dd1c4591-aftermath",
+      "name": "enabled card: 'Star Chamber' ('owner:1391') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "c15586b5dd1c4591-aftermath",
+      "name": "enabled card: 'Star Chamber' ('owner:1391') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "c15586b5dd1c4591-aftermath",
+      "name": "enabled card: 'Star Chamber' ('owner:1391') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "c15586b5dd1c4591-aftermath",
+      "name": "enabled card: 'Star Chamber' ('owner:1391') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "c15586b5dd1c4591-aftermath",
+      "name": "enabled card: 'Star Chamber' ('owner:1391') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "72dd45929c396692",
+      "name": "enabled card: 'Na\\'Mel' ('owner:963') > layer mechanism — behavior:character.na-mel, op:cancelConflict",
+      "args": {
+        "subject": "owner:963"
+      }
+    },
+    {
+      "template": "72dd45929c396692-peer",
+      "name": "enabled card: 'Na\\'Mel' ('owner:963') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:963",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "72dd45929c396692-peer",
+      "name": "enabled card: 'Na\\'Mel' ('owner:963') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:963",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "72dd45929c396692-peer",
+      "name": "enabled card: 'Na\\'Mel' ('owner:963') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:963",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "72dd45929c396692-peer",
+      "name": "enabled card: 'Na\\'Mel' ('owner:963') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:963",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "72dd45929c396692-peer",
+      "name": "enabled card: 'Na\\'Mel' ('owner:963') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:963",
+        "peer": "owner:317"
+      }
+    }
+  ]
+}

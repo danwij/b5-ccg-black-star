@@ -1,0 +1,1993 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/targeted-penalty-fixtures.ts",
+  "templates": [
+    {
+      "id": "05e002fc192fc600",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1565",
+          "zone": "hand",
+          "as": "eventCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "innerCircle",
+          "as": "target",
+          "set": {
+            "marks": {},
+            "printedDelta": {
+              "leadership": 30
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "doomSource",
+          "set": {
+            "marks": {
+              "doom": 2
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:23",
+          "zone": "support",
+          "as": "aftermath",
+          "set": {
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-diplomacy",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-intrigue",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-psi",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-leadership",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-military",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom"
+          ],
+          "as": "factionDoom"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventCard}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-diplomacy",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-diplomacy",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before-diplomacy}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${factionDoom}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-intrigue",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-intrigue",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before-intrigue}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${factionDoom}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-psi",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-psi",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before-psi}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${factionDoom}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-leadership",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-leadership",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before-leadership}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${factionDoom}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-military",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-military",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before-military}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${factionDoom}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "05e002fc192fc600-troubles-peer",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1565",
+          "zone": "hand",
+          "as": "eventCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "innerCircle",
+          "as": "target",
+          "set": {
+            "marks": {},
+            "printedDelta": {
+              "leadership": 30
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "doomSource",
+          "set": {
+            "marks": {
+              "doom": 2
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:23",
+          "zone": "support",
+          "as": "aftermath",
+          "set": {
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-diplomacy",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-intrigue",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-psi",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-leadership",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-military",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom"
+          ],
+          "as": "factionDoom"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventCard}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-diplomacy",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-diplomacy",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before-diplomacy}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${factionDoom}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-intrigue",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-intrigue",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before-intrigue}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${factionDoom}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-psi",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-psi",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before-psi}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${factionDoom}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-leadership",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-leadership",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before-leadership}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${factionDoom}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-military",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-military",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before-military}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${factionDoom}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "05e002fc192fc600-defame",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:333",
+          "zone": "hand",
+          "as": "eventCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "innerCircle",
+          "as": "target",
+          "set": {
+            "marks": {},
+            "printedDelta": {
+              "leadership": 30
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "doomSource",
+          "set": {
+            "marks": {
+              "doom": 2
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "value": "${target}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:23",
+          "zone": "support",
+          "as": "aftermath",
+          "set": {
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-diplomacy",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-intrigue",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-psi",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-leadership",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-military",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventCard}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-diplomacy",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-diplomacy",
+          "equals": {
+            "$ceilDiv": [
+              "${before-diplomacy}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-intrigue",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-intrigue",
+          "equals": {
+            "$ceilDiv": [
+              "${before-intrigue}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-psi",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-psi",
+          "equals": {
+            "$ceilDiv": [
+              "${before-psi}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-leadership",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-leadership",
+          "equals": {
+            "$ceilDiv": [
+              "${before-leadership}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-military",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-military",
+          "equals": {
+            "$ceilDiv": [
+              "${before-military}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "05e002fc192fc600-defame-peer",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:333",
+          "zone": "hand",
+          "as": "eventCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "innerCircle",
+          "as": "target",
+          "set": {
+            "marks": {},
+            "printedDelta": {
+              "leadership": 30
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "doomSource",
+          "set": {
+            "marks": {
+              "doom": 2
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "value": "${target}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:23",
+          "zone": "support",
+          "as": "aftermath",
+          "set": {
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-diplomacy",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-intrigue",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-psi",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-leadership",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before-military",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventCard}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-diplomacy",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-diplomacy",
+          "equals": {
+            "$ceilDiv": [
+              "${before-diplomacy}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-intrigue",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-intrigue",
+          "equals": {
+            "$ceilDiv": [
+              "${before-intrigue}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-psi",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-psi",
+          "equals": {
+            "$ceilDiv": [
+              "${before-psi}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-leadership",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-leadership",
+          "equals": {
+            "$ceilDiv": [
+              "${before-leadership}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after-military",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after-military",
+          "equals": {
+            "$ceilDiv": [
+              "${before-military}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "715a51f84b457077",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-penalty-fixtures#penaltySetup",
+          "args": [
+            "owner:1607"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "oldDamage"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "targetDoom"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${aftermath}.definitionId",
+          "as": "attachedPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${attachedPrinting}\"].subtypes[*@~=lost||@~=Lost||@~=LOST].$size",
+          "as": "lostTypes"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              0,
+              [
+                "${lostTypes}"
+              ]
+            ]
+          },
+          "as": "hasNoLostType"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "true": 0,
+            "false": 1
+          },
+          "as": "lostBonus"
+        },
+        {
+          "op": "bind",
+          "path": "$lostBonus.${hasNoLostType}",
+          "as": "extraDamage"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${oldDamage}",
+              "${targetDoom}",
+              "${extraDamage}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "715a51f84b457077-peer",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-penalty-fixtures#penaltySetup",
+          "args": [
+            "owner:1607",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "oldDamage"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "targetDoom"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${aftermath}.definitionId",
+          "as": "attachedPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${attachedPrinting}\"].subtypes[*@~=lost||@~=Lost||@~=LOST].$size",
+          "as": "lostTypes"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              0,
+              [
+                "${lostTypes}"
+              ]
+            ]
+          },
+          "as": "hasNoLostType"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "true": 0,
+            "false": 1
+          },
+          "as": "lostBonus"
+        },
+        {
+          "op": "bind",
+          "path": "$lostBonus.${hasNoLostType}",
+          "as": "extraDamage"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${oldDamage}",
+              "${targetDoom}",
+              "${extraDamage}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "409cd6571e3b9231",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-penalty-fixtures#penaltySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "justSuffer"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "damageBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${justSuffer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${damageBefore}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "409cd6571e3b9231-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-penalty-fixtures#penaltySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "justSuffer"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "damageBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${justSuffer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${damageBefore}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "8786933ffce780a1",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "targeted-penalty-fixtures#penaltySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "danRandall"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${danRandall}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "05e002fc192fc600",
+      "name": "enabled card: 'Troubles Brewing' ('owner:1565') > layer mechanism — behavior:event.troubles-brewing, op:reduceAllAbilities",
+      "args": {}
+    },
+    {
+      "template": "05e002fc192fc600-troubles-peer",
+      "name": "enabled card: 'Troubles Brewing' ('owner:1565') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "05e002fc192fc600-troubles-peer",
+      "name": "enabled card: 'Troubles Brewing' ('owner:1565') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "05e002fc192fc600-troubles-peer",
+      "name": "enabled card: 'Troubles Brewing' ('owner:1565') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "05e002fc192fc600-troubles-peer",
+      "name": "enabled card: 'Troubles Brewing' ('owner:1565') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "05e002fc192fc600-troubles-peer",
+      "name": "enabled card: 'Troubles Brewing' ('owner:1565') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "05e002fc192fc600-defame",
+      "name": "enabled card: 'Defame Ambassador' ('owner:333') > layer mechanism — behavior:event.defame-ambassador, op:halveTargetAbilities",
+      "args": {}
+    },
+    {
+      "template": "05e002fc192fc600-defame-peer",
+      "name": "enabled card: 'Defame Ambassador' ('owner:333') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "05e002fc192fc600-defame-peer",
+      "name": "enabled card: 'Defame Ambassador' ('owner:333') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "05e002fc192fc600-defame-peer",
+      "name": "enabled card: 'Defame Ambassador' ('owner:333') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "05e002fc192fc600-defame-peer",
+      "name": "enabled card: 'Defame Ambassador' ('owner:333') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "05e002fc192fc600-defame-peer",
+      "name": "enabled card: 'Defame Ambassador' ('owner:333') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "715a51f84b457077",
+      "name": "enabled card: 'Ur\\'nammu' ('owner:1607') > layer mechanism — behavior:character.urnammu, op:damagePerTargetDoomAndLostAftermath",
+      "args": {}
+    },
+    {
+      "template": "715a51f84b457077-peer",
+      "name": "enabled card: 'Ur\\'nammu' ('owner:1607') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "715a51f84b457077-peer",
+      "name": "enabled card: 'Ur\\'nammu' ('owner:1607') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "715a51f84b457077-peer",
+      "name": "enabled card: 'Ur\\'nammu' ('owner:1607') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "715a51f84b457077-peer",
+      "name": "enabled card: 'Ur\\'nammu' ('owner:1607') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "715a51f84b457077-peer",
+      "name": "enabled card: 'Ur\\'nammu' ('owner:1607') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "715a51f84b457077-peer",
+      "name": "enabled card: 'Ur\\'nammu' ('owner:1607') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "715a51f84b457077-peer",
+      "name": "enabled card: 'Ur\\'nammu' ('owner:1607') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "715a51f84b457077-peer",
+      "name": "enabled card: 'Ur\\'nammu' ('owner:1607') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "715a51f84b457077-peer",
+      "name": "enabled card: 'Ur\\'nammu' ('owner:1607') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "715a51f84b457077-peer",
+      "name": "enabled card: 'Ur\\'nammu' ('owner:1607') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "409cd6571e3b9231",
+      "name": "enabled card: 'The Just Suffer' ('owner:1493') > layer mechanism — behavior:event.the-just-suffer, op:dealDamage",
+      "args": {
+        "subject": "owner:1493"
+      }
+    },
+    {
+      "template": "409cd6571e3b9231-peer",
+      "name": "enabled card: 'The Just Suffer' ('owner:1493') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1493",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "409cd6571e3b9231-peer",
+      "name": "enabled card: 'The Just Suffer' ('owner:1493') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1493",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "409cd6571e3b9231-peer",
+      "name": "enabled card: 'The Just Suffer' ('owner:1493') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1493",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "409cd6571e3b9231-peer",
+      "name": "enabled card: 'The Just Suffer' ('owner:1493') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1493",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "409cd6571e3b9231-peer",
+      "name": "enabled card: 'The Just Suffer' ('owner:1493') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1493",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "8786933ffce780a1",
+      "name": "enabled card: 'Dan Randall' ('owner:308') > layer mechanism — behavior:character.dan-randall, op:forceApplyInfluence",
+      "args": {
+        "subject": "owner:308"
+      }
+    }
+  ]
+}

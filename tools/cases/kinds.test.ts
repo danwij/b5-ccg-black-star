@@ -181,3 +181,14 @@ it("$in tells whether a bound list holds a value", async () => {
     { op: "expect", path: "state.caseMissing", equals: false },
   ] } as unknown as CaseTest, 2);
 });
+
+it("filters accept alternative groups and test array elements directly", async () => {
+  await passesAndMutationsFail({ name: "filter elements", steps: [
+    { op: "base", base: "action/human-narn" },
+    { op: "bind", as: "choices", value: [{ kind: "a", fee: 0 }, { kind: "b", fee: 1 }, { kind: "b", fee: 2 }] },
+    { op: "expect", path: "$choices[*kind=a||kind=b&fee>1].$map:fee", equals: [0, 2] },
+    { op: "bind", as: "amounts", value: [0, 1, -2, 4] },
+    { op: "expect", path: "$amounts[*@>1||@<0]", equals: [-2, 4] },
+    { op: "expect", path: "$amounts[*@]", equals: [1, -2, 4] },
+  ] } as unknown as CaseTest, 3);
+});

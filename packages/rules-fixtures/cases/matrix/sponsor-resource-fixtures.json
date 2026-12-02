@@ -1,0 +1,1873 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/sponsor-resource-fixtures.ts",
+  "templates": [
+    {
+      "id": "f93412e829208f43",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsor-resource-fixtures#resourceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "beforeCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "afterCost"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.primaryType",
+          "as": "peerType"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "source": "${subject}",
+              "peerType": "${peerType}"
+            }
+          ],
+          "as": "sponsorship"
+        },
+        {
+          "op": "bind",
+          "value": 0,
+          "as": "discount"
+        },
+        {
+          "op": "for",
+          "over": {
+            "universal": "$sponsorship[*source=owner:1190]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": 1,
+              "as": "discount"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "construction": "$sponsorship[*source in owner:582,owner:1177&peerType=fleet]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": 2,
+              "as": "discount"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "drakeCharacter": "$sponsorship[*source=owner:34&peerType=character]",
+            "trait": "catalog.${peer}.boldTraits[*@~=Psi Corps]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": 2,
+              "as": "discount"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "cost": "${beforeCost}"
+            }
+          ],
+          "as": "costReading"
+        },
+        {
+          "op": "bind",
+          "value": "illegal",
+          "as": "expectedCost"
+        },
+        {
+          "op": "for",
+          "over": {
+            "numeric": "$costReading[*cost>-Infinity]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": {
+                "$max": [
+                  0,
+                  {
+                    "$add": [
+                      "${numeric.cost}",
+                      {
+                        "$mul": [
+                          "${discount}",
+                          -1
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "as": "expectedCost"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$afterCost",
+          "equals": "${expectedCost}"
+        }
+      ]
+    },
+    {
+      "id": "25037a139fa5d9be",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsor-resource-fixtures#resourceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "engineer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${engineer}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${engineer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "candidate"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipSponsors",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${candidate}"
+            }
+          ],
+          "as": "possibleSponsors"
+        },
+        {
+          "op": "expect",
+          "path": "$possibleSponsors",
+          "none": {
+            "id": "${engineer}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipSponsors",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${candidate}"
+            }
+          ],
+          "as": "possibleSponsors"
+        },
+        {
+          "op": "bind",
+          "as": "engineerLegalAfterFiltering",
+          "value": false
+        },
+        {
+          "op": "for",
+          "over": {
+            "matchingSponsor": "$possibleSponsors[*id=${engineer}]"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "enhancementSponsorLegal",
+              "args": [
+                {
+                  "$ref": "state.instances.${candidate}"
+                },
+                {
+                  "$ref": "state.instances.${engineer}"
+                }
+              ],
+              "as": "engineerLegalAfterFiltering"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$engineerLegalAfterFiltering",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "25037a139fa5d9be-enhancement",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsor-resource-fixtures#resourceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "engineer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${engineer}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${engineer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "candidate"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipSponsors",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${candidate}"
+            }
+          ],
+          "as": "possibleSponsors"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementSponsorLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${candidate}"
+            },
+            {
+              "$ref": "state.instances.${engineer}"
+            }
+          ],
+          "as": "engineerLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$possibleSponsors",
+          "some": {
+            "id": "${engineer}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementSponsorLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${candidate}"
+            },
+            {
+              "$ref": "state.instances.${engineer}"
+            }
+          ],
+          "as": "engineerLegalRepeated"
+        },
+        {
+          "op": "expect",
+          "path": "$engineerLegalRepeated",
+          "equals": "${engineerLegal}"
+        }
+      ]
+    },
+    {
+      "id": "b9cb46ffb506a535",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsor-resource-fixtures#resourceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "administrator"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${administrator}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${administrator}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "drakeEnemySerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${drakeEnemySerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${drakeEnemySerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${drakeEnemySerial}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "drakeEnemy"
+        },
+        {
+          "op": "serial",
+          "as": "drakeConflict"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "discard",
+          "as": "drakeConflictCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "drakeConflictBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${drakeConflictBehaviorId}"
+          ],
+          "as": "drakeConflictBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$drakeConflictBehavior.conflict.conflictType",
+          "as": "drakeConflictType",
+          "default": "diplomacy"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${administrator}.entryGeneration",
+          "as": "drakeGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${drakeConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${drakeConflictType}",
+              "cardInstanceId": "${drakeConflictCard}",
+              "revealedCardId": null,
+              "behaviorId": "${drakeConflictBehavior.id}",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${drakeEnemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${administrator}",
+                  "entryGeneration": "${drakeGeneration}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${administrator}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "drakeDiplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$drakeDiplomacy",
+          "equals": {
+            "$add": [
+              4,
+              {
+                "$mul": [
+                  4,
+                  {
+                    "$in": [
+                      "${drakeConflictType}",
+                      [
+                        "diplomacy"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "466ca64da52db178",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsor-resource-fixtures#resourceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "resourceSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$sponsor",
+          "as": "resourceSponsor"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${resourceSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resourceSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${resourceSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "resourceFactionRace"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "resourceTargetSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${resourceTargetSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${resourceTargetSerial}",
+            "personalityKey": null,
+            "printedCost": 6,
+            "primaryType": "character",
+            "printedRace": "${resourceFactionRace}",
+            "raceRestricted": false,
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 6,
+              "psi": 6,
+              "leadership": 6
+            },
+            "boldTraits": [
+              "Psi Corps Character"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${resourceTargetSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "resourceTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${resourceTarget}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "bind",
+          "as": "resourceDiscountAmount",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.faction-stat-${resourceTargetSerial}"
+            }
+          ],
+          "as": "resourceQuoteBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${resourceSubject}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.faction-stat-${resourceTargetSerial}"
+            }
+          ],
+          "as": "resourceQuoteAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$resourceQuoteAfter",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${resourceQuoteBefore}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${resourceDiscountAmount}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "resourceAppliedBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${resourceTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${resourceAppliedBefore}",
+              6,
+              {
+                "$mul": [
+                  -1,
+                  "${resourceDiscountAmount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resourceTarget}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "id": "466ca64da52db178-construction",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsor-resource-fixtures#resourceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "resourceSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$sponsor",
+          "as": "resourceSponsor"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${resourceSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resourceSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${resourceSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "resourceFactionRace"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "resourceTargetSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.faction-stat-${resourceTargetSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${resourceTargetSerial}",
+            "personalityKey": null,
+            "printedCost": 6,
+            "primaryType": "fleet",
+            "printedRace": "${resourceFactionRace}",
+            "raceRestricted": false,
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${resourceTargetSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "resourceTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${resourceTarget}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "bind",
+          "as": "resourceDiscountAmount",
+          "value": {
+            "$add": [
+              2,
+              {
+                "$mul": [
+                  -1,
+                  {
+                    "$in": [
+                      "${subject}",
+                      [
+                        "owner:1190"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.faction-stat-${resourceTargetSerial}"
+            }
+          ],
+          "as": "resourceQuoteBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${resourceSubject}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.faction-stat-${resourceTargetSerial}"
+            }
+          ],
+          "as": "resourceQuoteAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$resourceQuoteAfter",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${resourceQuoteBefore}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${resourceDiscountAmount}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "resourceAppliedBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${resourceTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${resourceAppliedBefore}",
+              6,
+              {
+                "$mul": [
+                  -1,
+                  "${resourceDiscountAmount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resourceTarget}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resourceSubject}.constructionTokens",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "6b6073748ace82e0",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsor-resource-fixtures#resourceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "resourceSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$sponsor",
+          "as": "resourceSponsor"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${resourceSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resourceSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${resourceSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "resourceFactionRace"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "resourceTargetSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.faction-stat-${resourceTargetSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${resourceTargetSerial}",
+            "personalityKey": null,
+            "printedCost": 6,
+            "primaryType": "enhancement",
+            "printedRace": null,
+            "raceRestricted": false,
+            "printedAbilities": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${resourceTargetSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "resourceTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${resourceTarget}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipSponsors",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${resourceTarget}"
+            }
+          ],
+          "as": "resourceEligibleSponsors"
+        },
+        {
+          "op": "expect",
+          "path": "$resourceEligibleSponsors",
+          "some": {
+            "id": "${resourceSubject}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${resourceSponsor}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${resourceTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resourceTarget}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resourceSubject}.rotated",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'General Hague' ('owner:582') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:582",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'General Hague' ('owner:582') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:582",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'General Hague' ('owner:582') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:582",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'General Hague' ('owner:582') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:582",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'General Hague' ('owner:582') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:582",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1190",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Quadrant 14' ('owner:1177') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1177",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Quadrant 14' ('owner:1177') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1177",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Quadrant 14' ('owner:1177') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1177",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Quadrant 14' ('owner:1177') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1177",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "f93412e829208f43",
+      "name": "enabled card: 'Quadrant 14' ('owner:1177') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1177",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be-enhancement",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be-enhancement",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be-enhancement",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be-enhancement",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "25037a139fa5d9be-enhancement",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:428",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "b9cb46ffb506a535",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "b9cb46ffb506a535",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "b9cb46ffb506a535",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "b9cb46ffb506a535",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "b9cb46ffb506a535",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:34",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "466ca64da52db178",
+      "name": "enabled card: 'Administrator Drake' ('owner:34') > layer mechanism — behavior:character.administrator-drake, flag:abilityWhile, op:bankSponsorshipDiscount",
+      "args": {
+        "subject": "owner:34"
+      }
+    },
+    {
+      "template": "466ca64da52db178-construction",
+      "name": "enabled card: 'General Hague' ('owner:582') > layer mechanism — behavior:character.general-hague, op:addConstructionToken",
+      "args": {
+        "subject": "owner:582"
+      }
+    },
+    {
+      "template": "466ca64da52db178-construction",
+      "name": "enabled card: 'Ragesh III' ('owner:1190') > layer mechanism — behavior:location.ragesh-iii",
+      "args": {
+        "subject": "owner:1190"
+      }
+    },
+    {
+      "template": "466ca64da52db178-construction",
+      "name": "enabled card: 'Quadrant 14' ('owner:1177') > layer mechanism — behavior:location.quadrant-14",
+      "args": {
+        "subject": "owner:1177"
+      }
+    },
+    {
+      "template": "6b6073748ace82e0",
+      "name": "enabled card: 'Efficiency Engineers' ('owner:428') > layer mechanism — behavior:group.efficiency-engineers",
+      "args": {
+        "subject": "owner:428"
+      }
+    }
+  ]
+}

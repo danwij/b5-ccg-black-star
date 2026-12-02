@@ -1,0 +1,1301 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/variable-influence-fixtures.ts",
+  "templates": [
+    {
+      "id": "91ca3c64375828a2",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "variable-influence-fixtures#variableSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "variableSource"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "value": 2,
+          "as": "wantedGain"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${variableSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "variable-influence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${wantedGain}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${variableSource}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "91ca3c64375828a2-boost-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "variable-influence-fixtures#variableSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "variableSource"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "value": 2,
+          "as": "wantedGain"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1",
+          "as": "aftermathId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${aftermathId}"
+          ],
+          "as": "aftermathBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$aftermathBehavior.aftermath.hostCannotIncreaseAbilitiesExceptHealing",
+          "as": "blocked",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "blocked": "${blocked}"
+            }
+          ],
+          "as": "restrictions"
+        },
+        {
+          "op": "for",
+          "over": {
+            "locked": "$restrictions[*blocked=true]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": 0,
+              "as": "wantedGain"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${variableSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "variable-influence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${wantedGain}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${variableSource}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "91ca3c64375828a2-heal",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "variable-influence-fixtures#variableSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "variableSource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${variableSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "variable-influence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "91ca3c64375828a2-heal-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "variable-influence-fixtures#variableSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "variableSource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${variableSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "variable-influence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "4d4d5be90ee16edf",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "variable-influence-fixtures#variableSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "variableSource"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "intrigueBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "value": 2,
+          "as": "paid"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "2": "2",
+            "4": "4"
+          },
+          "as": "spendChoices"
+        },
+        {
+          "op": "bind",
+          "path": "$spendChoices.${paid}",
+          "as": "spendChoice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${variableSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "variable-influence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${spendChoice}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "intrigueAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$intrigueAfter",
+          "equals": {
+            "$max": [
+              1,
+              {
+                "$add": [
+                  "${intrigueBefore}",
+                  -2
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "4d4d5be90ee16edf-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "variable-influence-fixtures#variableSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "variableSource"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "intrigueBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "value": 2,
+          "as": "paid"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "2": "2",
+            "4": "4"
+          },
+          "as": "spendChoices"
+        },
+        {
+          "op": "bind",
+          "path": "$spendChoices.${paid}",
+          "as": "spendChoice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${variableSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "variable-influence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${spendChoice}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "intrigueAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$intrigueAfter",
+          "equals": {
+            "$max": [
+              1,
+              {
+                "$add": [
+                  "${intrigueBefore}",
+                  -2
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "7ad6559be8bb2b53",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "variable-influence-fixtures#variableSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "variableSource"
+        },
+        {
+          "op": "bind",
+          "value": 4,
+          "as": "paid"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "2": "2",
+            "4": "4"
+          },
+          "as": "spendChoices"
+        },
+        {
+          "op": "bind",
+          "path": "$spendChoices.${paid}",
+          "as": "spendChoice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${variableSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "variable-influence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${spendChoice}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              3,
+              {
+                "$mul": [
+                  -1,
+                  {
+                    "$floorDiv": [
+                      "${paid}",
+                      2
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "7ad6559be8bb2b53-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "variable-influence-fixtures#variableSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "variableSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "peerRule"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${peerRule}"
+          ],
+          "as": "peerSpec"
+        },
+        {
+          "op": "bind",
+          "path": "$peerSpec.aftermath.hostRepairMaxPerTurn",
+          "as": "repairCap",
+          "default": 2
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$mul": [
+              2,
+              {
+                "$min": [
+                  2,
+                  "${repairCap}"
+                ]
+              }
+            ]
+          },
+          "as": "paid"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "2": "2",
+            "4": "4"
+          },
+          "as": "spendChoices"
+        },
+        {
+          "op": "bind",
+          "path": "$spendChoices.${paid}",
+          "as": "spendChoice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${variableSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "variable-influence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${spendChoice}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              3,
+              {
+                "$mul": [
+                  -1,
+                  {
+                    "$floorDiv": [
+                      "${paid}",
+                      2
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "9f857e20bb162c56",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "variable-influence-fixtures#variableSetup",
+          "args": [
+            "owner:390"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "variable-influence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "7"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "9f857e20bb162c56-peer",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "variable-influence-fixtures#variableSetup",
+          "args": [
+            "owner:390",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "variable-influence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "7"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "91ca3c64375828a2",
+      "name": "enabled card: 'Miagi Hidoshi' ('owner:899') > layer mechanism — behavior:character.miagi-hidoshi, flag:variableInfluence",
+      "args": {
+        "subject": "owner:899"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-boost-peer",
+      "name": "enabled card: 'Miagi Hidoshi' ('owner:899') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:899",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-boost-peer",
+      "name": "enabled card: 'Miagi Hidoshi' ('owner:899') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:899",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-boost-peer",
+      "name": "enabled card: 'Miagi Hidoshi' ('owner:899') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:899",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-boost-peer",
+      "name": "enabled card: 'Miagi Hidoshi' ('owner:899') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:899",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-boost-peer",
+      "name": "enabled card: 'Miagi Hidoshi' ('owner:899') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:899",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-heal",
+      "name": "enabled card: 'Rapid Recovery' ('owner:1205') > layer mechanism — behavior:event.rapid-recovery, flag:variableInfluence",
+      "args": {
+        "subject": "owner:1205"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-heal-peer",
+      "name": "enabled card: 'Rapid Recovery' ('owner:1205') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1205",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-heal-peer",
+      "name": "enabled card: 'Rapid Recovery' ('owner:1205') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1205",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-heal-peer",
+      "name": "enabled card: 'Rapid Recovery' ('owner:1205') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1205",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-heal-peer",
+      "name": "enabled card: 'Rapid Recovery' ('owner:1205') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1205",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-heal-peer",
+      "name": "enabled card: 'Rapid Recovery' ('owner:1205') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1205",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-heal-peer",
+      "name": "enabled card: 'Rapid Recovery' ('owner:1205') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1205",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-heal-peer",
+      "name": "enabled card: 'Rapid Recovery' ('owner:1205') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1205",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-heal-peer",
+      "name": "enabled card: 'Rapid Recovery' ('owner:1205') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1205",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-heal-peer",
+      "name": "enabled card: 'Rapid Recovery' ('owner:1205') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1205",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "91ca3c64375828a2-heal-peer",
+      "name": "enabled card: 'Rapid Recovery' ('owner:1205') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1205",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "4d4d5be90ee16edf",
+      "name": "enabled card: 'Seduction' ('owner:1310') > layer mechanism — behavior:event.seduction, flag:variableInfluence",
+      "args": {
+        "subject": "owner:1310"
+      }
+    },
+    {
+      "template": "4d4d5be90ee16edf-peer",
+      "name": "enabled card: 'Seduction' ('owner:1310') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1310",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "4d4d5be90ee16edf-peer",
+      "name": "enabled card: 'Seduction' ('owner:1310') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1310",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "4d4d5be90ee16edf-peer",
+      "name": "enabled card: 'Seduction' ('owner:1310') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1310",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "4d4d5be90ee16edf-peer",
+      "name": "enabled card: 'Seduction' ('owner:1310') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1310",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "4d4d5be90ee16edf-peer",
+      "name": "enabled card: 'Seduction' ('owner:1310') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1310",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "4d4d5be90ee16edf-peer",
+      "name": "enabled card: 'Seduction' ('owner:1310') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1310",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4d4d5be90ee16edf-peer",
+      "name": "enabled card: 'Seduction' ('owner:1310') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1310",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4d4d5be90ee16edf-peer",
+      "name": "enabled card: 'Seduction' ('owner:1310') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1310",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4d4d5be90ee16edf-peer",
+      "name": "enabled card: 'Seduction' ('owner:1310') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1310",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4d4d5be90ee16edf-peer",
+      "name": "enabled card: 'Seduction' ('owner:1310') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1310",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "7ad6559be8bb2b53",
+      "name": "enabled card: 'Emergency Repairs' ('owner:443') > layer mechanism — behavior:event.emergency-repairs, flag:variableInfluence",
+      "args": {
+        "subject": "owner:443"
+      }
+    },
+    {
+      "template": "7ad6559be8bb2b53-peer",
+      "name": "enabled card: 'Emergency Repairs' ('owner:443') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:443",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "7ad6559be8bb2b53-peer",
+      "name": "enabled card: 'Emergency Repairs' ('owner:443') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:443",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "7ad6559be8bb2b53-peer",
+      "name": "enabled card: 'Emergency Repairs' ('owner:443') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:443",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "7ad6559be8bb2b53-peer",
+      "name": "enabled card: 'Emergency Repairs' ('owner:443') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:443",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "7ad6559be8bb2b53-peer",
+      "name": "enabled card: 'Emergency Repairs' ('owner:443') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:443",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "7ad6559be8bb2b53-peer",
+      "name": "enabled card: 'Emergency Repairs' ('owner:443') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:443",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "7ad6559be8bb2b53-peer",
+      "name": "enabled card: 'Emergency Repairs' ('owner:443') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:443",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "7ad6559be8bb2b53-peer",
+      "name": "enabled card: 'Emergency Repairs' ('owner:443') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:443",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "7ad6559be8bb2b53-peer",
+      "name": "enabled card: 'Emergency Repairs' ('owner:443') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:443",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "7ad6559be8bb2b53-peer",
+      "name": "enabled card: 'Emergency Repairs' ('owner:443') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:443",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "9f857e20bb162c56",
+      "name": "enabled card: 'Doctor Lilian Hobbs' ('owner:390') > layer mechanism — behavior:character.lilian-hobbs, flag:variableInfluence",
+      "args": {}
+    },
+    {
+      "template": "9f857e20bb162c56-peer",
+      "name": "enabled card: 'Doctor Lilian Hobbs' ('owner:390') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "9f857e20bb162c56-peer",
+      "name": "enabled card: 'Doctor Lilian Hobbs' ('owner:390') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "9f857e20bb162c56-peer",
+      "name": "enabled card: 'Doctor Lilian Hobbs' ('owner:390') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "9f857e20bb162c56-peer",
+      "name": "enabled card: 'Doctor Lilian Hobbs' ('owner:390') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "9f857e20bb162c56-peer",
+      "name": "enabled card: 'Doctor Lilian Hobbs' ('owner:390') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "9f857e20bb162c56-peer",
+      "name": "enabled card: 'Doctor Lilian Hobbs' ('owner:390') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "9f857e20bb162c56-peer",
+      "name": "enabled card: 'Doctor Lilian Hobbs' ('owner:390') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "9f857e20bb162c56-peer",
+      "name": "enabled card: 'Doctor Lilian Hobbs' ('owner:390') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "9f857e20bb162c56-peer",
+      "name": "enabled card: 'Doctor Lilian Hobbs' ('owner:390') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "9f857e20bb162c56-peer",
+      "name": "enabled card: 'Doctor Lilian Hobbs' ('owner:390') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    }
+  ]
+}

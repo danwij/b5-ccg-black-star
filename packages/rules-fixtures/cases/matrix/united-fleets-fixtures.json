@@ -1,0 +1,3340 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/united-fleets-fixtures.ts",
+  "templates": [
+    {
+      "id": "e366fe733844a9e8",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "united-fleets-fixtures#unitedTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "unitedFleet"
+        },
+        {
+          "op": "bind",
+          "as": "rightSerial",
+          "value": {
+            "$add": [
+              "${fixtureSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${fixtureSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${fixtureSerial}"
+            ],
+            "name": "Fleet Human 8",
+            "printedRace": "Human",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${fixtureSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${fixtureSerial}",
+          "zone": "support",
+          "as": "left",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${rightSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${rightSerial}"
+            ],
+            "name": "Fleet Narn 8",
+            "printedRace": "Narn",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${rightSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${rightSerial}",
+          "zone": "support",
+          "as": "right",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedBefore"
+        },
+        {
+          "op": "save",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.passMarks[*@=seat-narn]",
+          "as": "otherPassMarks"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": "${otherPassMarks}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${unitedFleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${right}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paidBefore}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedAfter"
+        },
+        {
+          "op": "bind",
+          "as": "newRotations",
+          "value": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "rotated": "$rotatedAfter"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "alreadyRotated",
+              "value": {
+                "$in": [
+                  "${rotated}",
+                  "${rotatedBefore}"
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "as": "newRotations",
+              "value": {
+                "$add": [
+                  "${newRotations}",
+                  1,
+                  {
+                    "$mul": [
+                      -1,
+                      "${alreadyRotated}"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$newRotations",
+          "equals": 0
+        },
+        {
+          "op": "restore",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampledCard",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.passMarks[*@=seat-narn]",
+          "as": "otherPassMarks"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": "${otherPassMarks}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${unitedFleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sampledCard}.zone",
+          "equals": "support"
+        }
+      ],
+      "params": [
+        "subject",
+        "peer",
+        "fixtureSerial"
+      ]
+    },
+    {
+      "id": "e366fe733844a9e8-character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "united-fleets-fixtures#unitedTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "unitedFleet"
+        },
+        {
+          "op": "bind",
+          "as": "rightSerial",
+          "value": {
+            "$add": [
+              "${fixtureSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${fixtureSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${fixtureSerial}"
+            ],
+            "name": "Fleet Human 8",
+            "printedRace": "Human",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${fixtureSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${fixtureSerial}",
+          "zone": "support",
+          "as": "left",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${rightSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${rightSerial}"
+            ],
+            "name": "Fleet Narn 8",
+            "printedRace": "Narn",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${rightSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${rightSerial}",
+          "zone": "support",
+          "as": "right",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedBefore"
+        },
+        {
+          "op": "save",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.passMarks[*@=seat-narn]",
+          "as": "otherPassMarks"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": "${otherPassMarks}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${unitedFleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${right}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paidBefore}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedAfter"
+        },
+        {
+          "op": "bind",
+          "as": "newRotations",
+          "value": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "rotated": "$rotatedAfter"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "alreadyRotated",
+              "value": {
+                "$in": [
+                  "${rotated}",
+                  "${rotatedBefore}"
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "as": "newRotations",
+              "value": {
+                "$add": [
+                  "${newRotations}",
+                  1,
+                  {
+                    "$mul": [
+                      -1,
+                      "${alreadyRotated}"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$newRotations",
+          "equals": 0
+        },
+        {
+          "op": "restore",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.passMarks[*@=seat-narn]",
+          "as": "otherPassMarks"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": "${otherPassMarks}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${unitedFleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampledCard",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sampledCard}.printedDelta.diplomacy",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sampledCard}.printedDelta.leadership",
+          "value": -100
+        },
+        {
+          "op": "invoke",
+          "method": "fleetLeaderAdmissionAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${sampledCard}"
+            },
+            {
+              "$ref": "state.instances.${unitedFleet}"
+            }
+          ],
+          "as": "canLead"
+        },
+        {
+          "op": "expect",
+          "path": "$canLead",
+          "equals": false
+        }
+      ],
+      "params": [
+        "subject",
+        "peer",
+        "fixtureSerial"
+      ]
+    },
+    {
+      "id": "e1bb916117d93510",
+      "params": [
+        "subject",
+        "fixtureSerial"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "united-fleets-fixtures#unitedTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "unitedFleet"
+        },
+        {
+          "op": "bind",
+          "as": "rightSerial",
+          "value": {
+            "$add": [
+              "${fixtureSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${fixtureSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${fixtureSerial}"
+            ],
+            "name": "Fleet Human 8",
+            "printedRace": "Human",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${fixtureSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${fixtureSerial}",
+          "zone": "support",
+          "as": "left",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${rightSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${rightSerial}"
+            ],
+            "name": "Fleet Narn 8",
+            "printedRace": "Narn",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${rightSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${rightSerial}",
+          "zone": "support",
+          "as": "right",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedBefore"
+        },
+        {
+          "op": "save",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.passMarks[*@=seat-narn]",
+          "as": "otherPassMarks"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": "${otherPassMarks}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${unitedFleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${right}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paidBefore}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedAfter"
+        },
+        {
+          "op": "bind",
+          "as": "newRotations",
+          "value": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "rotated": "$rotatedAfter"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "alreadyRotated",
+              "value": {
+                "$in": [
+                  "${rotated}",
+                  "${rotatedBefore}"
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "as": "newRotations",
+              "value": {
+                "$add": [
+                  "${newRotations}",
+                  1,
+                  {
+                    "$mul": [
+                      -1,
+                      "${alreadyRotated}"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$newRotations",
+          "equals": 0
+        },
+        {
+          "op": "restore",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "id": "3ead41ca20e41412",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "united-fleets-fixtures#unitedTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "unitedFleet"
+        },
+        {
+          "op": "bind",
+          "value": 1,
+          "as": "fixtureSerial"
+        },
+        {
+          "op": "bind",
+          "as": "rightSerial",
+          "value": {
+            "$add": [
+              "${fixtureSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${fixtureSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${fixtureSerial}"
+            ],
+            "name": "Fleet Human 8",
+            "printedRace": "Human",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${fixtureSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${fixtureSerial}",
+          "zone": "support",
+          "as": "left",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${rightSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${rightSerial}"
+            ],
+            "name": "Fleet Narn 8",
+            "printedRace": "Narn",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${rightSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${rightSerial}",
+          "zone": "support",
+          "as": "right",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedBefore"
+        },
+        {
+          "op": "save",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.passMarks[*@=seat-narn]",
+          "as": "otherPassMarks"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": "${otherPassMarks}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${unitedFleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${right}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paidBefore}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedAfter"
+        },
+        {
+          "op": "bind",
+          "as": "newRotations",
+          "value": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "rotated": "$rotatedAfter"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "alreadyRotated",
+              "value": {
+                "$in": [
+                  "${rotated}",
+                  "${rotatedBefore}"
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "as": "newRotations",
+              "value": {
+                "$add": [
+                  "${newRotations}",
+                  1,
+                  {
+                    "$mul": [
+                      -1,
+                      "${alreadyRotated}"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$newRotations",
+          "equals": 0
+        },
+        {
+          "op": "restore",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.passMarks[*@=seat-narn]",
+          "as": "otherPassMarks"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": "${otherPassMarks}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${unitedFleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "bind",
+          "value": 3,
+          "as": "targetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${targetSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${targetSerial}"
+            ],
+            "name": "Fleet Human 20",
+            "printedRace": "Human",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 20
+            },
+            "identityKey": "fixture-united-fleet-${targetSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-united-fleet-${targetSerial}",
+          "zone": "support",
+          "as": "unitedTarget",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "unitedNarnAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unitedNarnAmbassador}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "unitedFleetAttackBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${unitedFleet}"
+            },
+            {
+              "$ref": "state.instances.${unitedTarget}"
+            }
+          ],
+          "as": "unitedAttackBonus"
+        },
+        {
+          "op": "expect",
+          "path": "$unitedAttackBonus",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${unitedFleet}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "unitedMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$unitedMilitary",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "id": "3ead41ca20e41412-mechanism",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "united-fleets-fixtures#unitedTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "unitedFleet"
+        },
+        {
+          "op": "bind",
+          "value": 4,
+          "as": "fixtureSerial"
+        },
+        {
+          "op": "bind",
+          "as": "rightSerial",
+          "value": {
+            "$add": [
+              "${fixtureSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${fixtureSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${fixtureSerial}"
+            ],
+            "name": "Fleet Human 8",
+            "printedRace": "Human",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${fixtureSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${fixtureSerial}",
+          "zone": "support",
+          "as": "left",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${rightSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${rightSerial}"
+            ],
+            "name": "Fleet Narn 8",
+            "printedRace": "Narn",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${rightSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${rightSerial}",
+          "zone": "support",
+          "as": "right",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedBefore"
+        },
+        {
+          "op": "save",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.passMarks[*@=seat-narn]",
+          "as": "otherPassMarks"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": "${otherPassMarks}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${unitedFleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${right}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paidBefore}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedAfter"
+        },
+        {
+          "op": "bind",
+          "as": "newRotations",
+          "value": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "rotated": "$rotatedAfter"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "alreadyRotated",
+              "value": {
+                "$in": [
+                  "${rotated}",
+                  "${rotatedBefore}"
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "as": "newRotations",
+              "value": {
+                "$add": [
+                  "${newRotations}",
+                  1,
+                  {
+                    "$mul": [
+                      -1,
+                      "${alreadyRotated}"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$newRotations",
+          "equals": 0
+        },
+        {
+          "op": "restore",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.passMarks[*@=seat-narn]",
+          "as": "otherPassMarks"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": "${otherPassMarks}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${unitedFleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "bind",
+          "value": 6,
+          "as": "targetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${targetSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${targetSerial}"
+            ],
+            "name": "Fleet Human 20",
+            "printedRace": "Human",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 20
+            },
+            "identityKey": "fixture-united-fleet-${targetSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-united-fleet-${targetSerial}",
+          "zone": "support",
+          "as": "unitedTarget",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "unitedNarnAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unitedNarnAmbassador}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "unitedFleetAttackBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${unitedFleet}"
+            },
+            {
+              "$ref": "state.instances.${unitedTarget}"
+            }
+          ],
+          "as": "unitedAttackBonus"
+        },
+        {
+          "op": "expect",
+          "path": "$unitedAttackBonus",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${unitedFleet}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "unitedMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$unitedMilitary",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "id": "a693b60a150104fd",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "united-fleets-fixtures#unitedTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "unitedFleet"
+        },
+        {
+          "op": "bind",
+          "value": 5,
+          "as": "fixtureSerial"
+        },
+        {
+          "op": "bind",
+          "as": "rightSerial",
+          "value": {
+            "$add": [
+              "${fixtureSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${fixtureSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${fixtureSerial}"
+            ],
+            "name": "Fleet Human 8",
+            "printedRace": "Human",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${fixtureSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${fixtureSerial}",
+          "zone": "support",
+          "as": "left",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${rightSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${rightSerial}"
+            ],
+            "name": "Fleet Narn 8",
+            "printedRace": "Narn",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${rightSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${rightSerial}",
+          "zone": "support",
+          "as": "right",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedBefore"
+        },
+        {
+          "op": "save",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.passMarks[*@=seat-narn]",
+          "as": "otherPassMarks"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": "${otherPassMarks}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${unitedFleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${right}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paidBefore}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedAfter"
+        },
+        {
+          "op": "bind",
+          "as": "newRotations",
+          "value": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "rotated": "$rotatedAfter"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "alreadyRotated",
+              "value": {
+                "$in": [
+                  "${rotated}",
+                  "${rotatedBefore}"
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "as": "newRotations",
+              "value": {
+                "$add": [
+                  "${newRotations}",
+                  1,
+                  {
+                    "$mul": [
+                      -1,
+                      "${alreadyRotated}"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$newRotations",
+          "equals": 0
+        },
+        {
+          "op": "restore",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "id": "810eec57364c63c6",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "united-fleets-fixtures#unitedTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "unitedFleet"
+        },
+        {
+          "op": "bind",
+          "value": 7,
+          "as": "fixtureSerial"
+        },
+        {
+          "op": "bind",
+          "as": "rightSerial",
+          "value": {
+            "$add": [
+              "${fixtureSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${fixtureSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${fixtureSerial}"
+            ],
+            "name": "Fleet Human 8",
+            "printedRace": "Human",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${fixtureSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${fixtureSerial}",
+          "zone": "support",
+          "as": "left",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${rightSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${rightSerial}"
+            ],
+            "name": "Fleet Narn 8",
+            "printedRace": "Narn",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 8
+            },
+            "identityKey": "fixture-united-fleet-${rightSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-united-fleet-${rightSerial}",
+          "zone": "support",
+          "as": "right",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedBefore"
+        },
+        {
+          "op": "save",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.passMarks[*@=seat-narn]",
+          "as": "otherPassMarks"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": "${otherPassMarks}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${unitedFleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${right}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paidBefore}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*rotated=true].$map:id",
+          "as": "rotatedAfter"
+        },
+        {
+          "op": "bind",
+          "as": "newRotations",
+          "value": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "rotated": "$rotatedAfter"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "alreadyRotated",
+              "value": {
+                "$in": [
+                  "${rotated}",
+                  "${rotatedBefore}"
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "as": "newRotations",
+              "value": {
+                "$add": [
+                  "${newRotations}",
+                  1,
+                  {
+                    "$mul": [
+                      -1,
+                      "${alreadyRotated}"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$newRotations",
+          "equals": 0
+        },
+        {
+          "op": "restore",
+          "name": "beforeUnitedSponsorship"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unitedFleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${left}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.passMarks[*@=seat-narn]",
+          "as": "otherPassMarks"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": "${otherPassMarks}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "united-fleet:${unitedFleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${left}",
+            "${right}"
+          ]
+        },
+        {
+          "op": "bind",
+          "value": 9,
+          "as": "targetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-united-fleet-${targetSerial}",
+          "from": "owner:1189",
+          "set": {
+            "printingIds": [
+              "fixture-united-fleet-${targetSerial}"
+            ],
+            "name": "Fleet Human 20",
+            "printedRace": "Human",
+            "species": [],
+            "subtypes": [],
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 20
+            },
+            "identityKey": "fixture-united-fleet-${targetSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-united-fleet-${targetSerial}",
+          "zone": "support",
+          "as": "unitedTarget",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "unitedNarnAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unitedNarnAmbassador}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "unitedFleetAttackBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${unitedFleet}"
+            },
+            {
+              "$ref": "state.instances.${unitedTarget}"
+            }
+          ],
+          "as": "unitedAttackBonus"
+        },
+        {
+          "op": "expect",
+          "path": "$unitedAttackBonus",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${unitedFleet}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "unitedMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$unitedMilitary",
+          "greaterThan": 0
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1291",
+        "peer": "owner:1021",
+        "fixtureSerial": "7"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1291",
+        "peer": "owner:1286",
+        "fixtureSerial": "9"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1291",
+        "peer": "owner:1307",
+        "fixtureSerial": "11"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1291",
+        "peer": "owner:1618",
+        "fixtureSerial": "13"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1291",
+        "peer": "owner:329",
+        "fixtureSerial": "15"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1529",
+        "peer": "owner:1021",
+        "fixtureSerial": "10"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1529",
+        "peer": "owner:1286",
+        "fixtureSerial": "12"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1529",
+        "peer": "owner:1307",
+        "fixtureSerial": "14"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1529",
+        "peer": "owner:1618",
+        "fixtureSerial": "16"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1529",
+        "peer": "owner:329",
+        "fixtureSerial": "18"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:520",
+        "peer": "owner:1021",
+        "fixtureSerial": "7"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:520",
+        "peer": "owner:1286",
+        "fixtureSerial": "9"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:520",
+        "peer": "owner:1307",
+        "fixtureSerial": "11"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:520",
+        "peer": "owner:1618",
+        "fixtureSerial": "13"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:520",
+        "peer": "owner:329",
+        "fixtureSerial": "15"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8-character",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1291",
+        "peer": "owner:1012",
+        "fixtureSerial": "17"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8-character",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1291",
+        "peer": "owner:1028",
+        "fixtureSerial": "19"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8-character",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1291",
+        "peer": "owner:1197",
+        "fixtureSerial": "21"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8-character",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1291",
+        "peer": "owner:1582",
+        "fixtureSerial": "23"
+      }
+    },
+    {
+      "template": "e366fe733844a9e8-character",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1291",
+        "peer": "owner:34",
+        "fixtureSerial": "25"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1291",
+        "fixtureSerial": "1"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer mechanism — behavior:fleet.second-united-fleet, flag:unitedFleet",
+      "args": {
+        "subject": "owner:1291",
+        "fixtureSerial": "3"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1529",
+        "fixtureSerial": "20"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1529",
+        "fixtureSerial": "22"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1529",
+        "fixtureSerial": "24"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1529",
+        "fixtureSerial": "26"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1529",
+        "fixtureSerial": "28"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:520",
+        "fixtureSerial": "1"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer mechanism — behavior:fleet.first-united-fleet, flag:unitedFleet",
+      "args": {
+        "subject": "owner:520",
+        "fixtureSerial": "3"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:520",
+        "fixtureSerial": "17"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:520",
+        "fixtureSerial": "19"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:520",
+        "fixtureSerial": "21"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:520",
+        "fixtureSerial": "23"
+      }
+    },
+    {
+      "template": "e1bb916117d93510",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:520",
+        "fixtureSerial": "25"
+      }
+    },
+    {
+      "template": "3ead41ca20e41412",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1529"
+      }
+    },
+    {
+      "template": "3ead41ca20e41412-mechanism",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer mechanism — behavior:fleet.third-united-fleet, flag:unitedFleet",
+      "args": {
+        "subject": "owner:1529"
+      }
+    },
+    {
+      "template": "a693b60a150104fd",
+      "name": "enabled card: 'Second United Fleet' ('owner:1291') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1291"
+      }
+    },
+    {
+      "template": "a693b60a150104fd",
+      "name": "enabled card: 'First United Fleet' ('owner:520') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:520"
+      }
+    },
+    {
+      "template": "810eec57364c63c6",
+      "name": "enabled card: 'Third United Fleet' ('owner:1529') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1529"
+      }
+    }
+  ]
+}

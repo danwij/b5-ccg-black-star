@@ -17,6 +17,14 @@ Every engine test becomes a JSON case file at `packages/rules-fixtures/cases/<te
 - `outOfScope` lists original tests that are not engine tests (for example a test of package selection or card coverage that never builds an engine), with the reason. Use it only for that.
 - `notes` explains an original assertion that has no expectation of its own, one note per assertion. Gate 4 counts notes as assertions, so each note must say which assertion and why.
 
+## Matrix templates
+
+Files in the `cases/matrix` directory may define templates and instances alongside ordinary tests. A template has an id, a params list, steps, and optional notes. Each instance has a template id, the full original test name, and an args object with exactly one string value per parameter.
+
+Both runners expand instances at load time. In template steps and notes, placeholders such as `${subject}` are replaced in strings and object keys, including within nested values. References to names outside params remain runtime references. Use distinct names for template parameters and runtime bindings. Card-specific values such as costs should use paths like `catalog.${subject}.printedCost` when the original test reads them from the catalog.
+
+Matrix generation binds subjectKey and peerKey to the corresponding card IDs with colons replaced by hyphens. When a fixture allocates synthetic setup IDs from a shared counter, the generator can recover the setup argument from the indexed original capture. Elder Mark Pressure uses fixtureSerial0 through fixtureSerial4 for the synthetic definition IDs created by its setup. Each case runner receives the selected serials as ordinary string arguments. The assertions still come from the original probe.
+
 ## References
 
 - `"as": "x"` on a step binds a name. `${x}` inside any string is replaced by the bound value. A string that is exactly `"${x}"` takes the value itself (number, object, array). `${x.a[0].b}` reads into the value.
@@ -33,6 +41,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `view.<seat>.hand` | `engine.project(<seat>)`; `view.spectator` for a non-seat |
 | `engine.discardOrigins.<id>.race` | an engine field outside the state (`engine["discardOrigins"]`); a Map reads by key. TypeScript only. |
 | `catalog.<card id>.printedCost` | a card definition |
+| `referenceCatalog.<card id>.printedCost` | a definition in the reference catalog, before any engine is loaded or any fixture edits the catalog |
 | `$x.a` | a bound value |
 | `x[3]`, `x[-1]` | array index, `-1` is the last |
 | `x.seat-third` | an ordinary key (dashes are fine). Bare brackets are never keys: `x[seat-third]` is a filter or index; quote it, `x["seat-third"]`, or use the dot form |

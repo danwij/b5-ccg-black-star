@@ -1,0 +1,121 @@
+{
+  "input": {
+    "schema": "b5.engine-case.v1",
+    "source": "template parity fixture",
+    "outOfScope": [
+      {
+        "name": "spot",
+        "reason": "Catalog only"
+      }
+    ],
+    "tests": [
+      {
+        "name": "ordinary",
+        "steps": []
+      }
+    ],
+    "templates": [
+      {
+        "id": "lookup",
+        "params": [
+          "subject",
+          "peer"
+        ],
+        "steps": [
+          {
+            "op": "expect",
+            "path": "catalog.${subject}.printedCost",
+            "equals": {
+              "$add": [
+                3,
+                "${runtime.cost}"
+              ],
+              "${peer}": [
+                "${subject}"
+              ]
+            }
+          }
+        ],
+        "notes": [
+          "Uses ${peer}"
+        ]
+      }
+    ],
+    "instances": [
+      {
+        "template": "lookup",
+        "name": "first",
+        "args": {
+          "subject": "owner:8",
+          "peer": "owner:9"
+        }
+      },
+      {
+        "template": "lookup",
+        "name": "second",
+        "args": {
+          "subject": "owner:10",
+          "peer": "owner:11"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "schema": "b5.engine-case.v1",
+    "source": "template parity fixture",
+    "outOfScope": [
+      {
+        "name": "spot",
+        "reason": "Catalog only"
+      }
+    ],
+    "tests": [
+      {
+        "name": "ordinary",
+        "steps": []
+      },
+      {
+        "name": "first",
+        "steps": [
+          {
+            "op": "expect",
+            "path": "catalog.owner:8.printedCost",
+            "equals": {
+              "$add": [
+                3,
+                "${runtime.cost}"
+              ],
+              "owner:9": [
+                "owner:8"
+              ]
+            }
+          }
+        ],
+        "notes": [
+          "Uses owner:9"
+        ]
+      },
+      {
+        "name": "second",
+        "steps": [
+          {
+            "op": "expect",
+            "path": "catalog.owner:10.printedCost",
+            "equals": {
+              "$add": [
+                3,
+                "${runtime.cost}"
+              ],
+              "owner:11": [
+                "owner:10"
+              ]
+            }
+          }
+        ],
+        "notes": [
+          "Uses owner:11"
+        ]
+      }
+    ]
+  }
+}

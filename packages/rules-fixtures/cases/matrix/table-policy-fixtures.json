@@ -1,0 +1,2320 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/table-policy-fixtures.ts",
+  "templates": [
+    {
+      "id": "08d2c96c91c974ea",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-policy-fixtures#tablePolicySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "policySubject"
+        },
+        {
+          "op": "call",
+          "function": "stats.shadowWarThreshold",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "thresholdBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${policySubject}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "policyCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${policyCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].faceDown",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveBabylonInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "liveBabylonInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "threshold",
+          "value": {
+            "$add": [
+              "${thresholdBefore}",
+              {
+                "$floorDiv": [
+                  "${liveBabylonInfluence}",
+                  5
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.shadowWarThreshold",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "liveThreshold"
+        },
+        {
+          "op": "expect",
+          "path": "$liveThreshold",
+          "equals": "${threshold}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": {
+            "$add": [
+              "${threshold}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "checkShadowWarThreshold",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": "${threshold}"
+        },
+        {
+          "op": "invoke",
+          "method": "checkShadowWarThreshold",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "08d2c96c91c974ea-rise-enhancement",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-policy-fixtures#tablePolicySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "policySubject"
+        },
+        {
+          "op": "call",
+          "function": "stats.shadowWarThreshold",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "thresholdBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${policySubject}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "policyCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${policyCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].faceDown",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveBabylonInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "liveBabylonInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "threshold",
+          "value": {
+            "$add": [
+              "${thresholdBefore}",
+              {
+                "$floorDiv": [
+                  "${liveBabylonInfluence}",
+                  5
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.shadowWarThreshold",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "liveThreshold"
+        },
+        {
+          "op": "expect",
+          "path": "$liveThreshold",
+          "equals": "${threshold}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": {
+            "$add": [
+              "${threshold}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "checkShadowWarThreshold",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": "${threshold}"
+        },
+        {
+          "op": "invoke",
+          "method": "checkShadowWarThreshold",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "08d2c96c91c974ea-obstacles",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-policy-fixtures#tablePolicySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "policySubject"
+        },
+        {
+          "op": "bind",
+          "path": "$agenda",
+          "as": "policyAgenda"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "policyCharacter"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "policyPowerBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "as": "agendaSuppressionBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerWithSuppressedAgenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "value": "${agendaSuppressionBefore}"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerWithAgenda"
+        },
+        {
+          "op": "bind",
+          "as": "agendaPowerBonus",
+          "value": {
+            "$add": [
+              "${powerWithAgenda}",
+              {
+                "$mul": [
+                  "${powerWithSuppressedAgenda}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${policySubject}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "policyCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${policyCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].attachedTo",
+          "equals": "${policyAgenda}"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "policyPowerAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$policyPowerAfter",
+          "equals": {
+            "$add": [
+              "${policyPowerBefore}",
+              {
+                "$mul": [
+                  "${agendaPowerBonus}",
+                  -1
+                ]
+              },
+              {
+                "$ceilDiv": [
+                  "${agendaPowerBonus}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${policySubject}\"]"
+            },
+            {
+              "$ref": "state.instances[\"${policyCharacter}\"]"
+            }
+          ],
+          "as": "canAttachToCharacter"
+        },
+        {
+          "op": "expect",
+          "path": "$canAttachToCharacter",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "08d2c96c91c974ea-obstacles-agenda",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-policy-fixtures#tablePolicySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "policySubject"
+        },
+        {
+          "op": "bind",
+          "path": "$agenda",
+          "as": "policyAgenda"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "policyCharacter"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "policyPowerBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "as": "agendaSuppressionBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerWithSuppressedAgenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "value": "${agendaSuppressionBefore}"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerWithAgenda"
+        },
+        {
+          "op": "bind",
+          "as": "agendaPowerBonus",
+          "value": {
+            "$add": [
+              "${powerWithAgenda}",
+              {
+                "$mul": [
+                  "${powerWithSuppressedAgenda}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${policySubject}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "policyCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${policyCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].attachedTo",
+          "equals": "${policyAgenda}"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "policyPowerAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$policyPowerAfter",
+          "equals": {
+            "$add": [
+              "${policyPowerBefore}",
+              {
+                "$mul": [
+                  "${agendaPowerBonus}",
+                  -1
+                ]
+              },
+              {
+                "$ceilDiv": [
+                  "${agendaPowerBonus}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${policySubject}\"]"
+            },
+            {
+              "$ref": "state.instances[\"${policyCharacter}\"]"
+            }
+          ],
+          "as": "canAttachToCharacter"
+        },
+        {
+          "op": "expect",
+          "path": "$canAttachToCharacter",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "a7bd0ae7d72664d3",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-policy-fixtures#tablePolicySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "policySubject"
+        },
+        {
+          "op": "bind",
+          "path": "$agenda",
+          "as": "policyAgenda"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "policyPowerBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${policyAgenda}\"].definitionId",
+          "as": "copiedAgendaDefinition"
+        },
+        {
+          "op": "inject",
+          "definition": "${copiedAgendaDefinition}",
+          "seat": "seat-human",
+          "zone": "agenda"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "as": "agendaSuppressionBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerWithoutAgendaBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "value": "${agendaSuppressionBefore}"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerWithAgendaBefore"
+        },
+        {
+          "op": "bind",
+          "as": "agendaBonusBefore",
+          "value": {
+            "$add": [
+              "${powerWithAgendaBefore}",
+              {
+                "$mul": [
+                  "${powerWithoutAgendaBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${policySubject}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "policyCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${policyCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].faceDown",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "as": "agendaSuppressionAfter"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerWithoutAgendaAfter"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "value": "${agendaSuppressionAfter}"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerWithAgendaAfter"
+        },
+        {
+          "op": "bind",
+          "as": "agendaBonusAfter",
+          "value": {
+            "$add": [
+              "${powerWithAgendaAfter}",
+              {
+                "$mul": [
+                  "${powerWithoutAgendaAfter}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$agendaBonusAfter",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "policyPowerAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$policyPowerAfter",
+          "equals": {
+            "$add": [
+              "${policyPowerBefore}",
+              {
+                "$mul": [
+                  "${agendaBonusBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a7bd0ae7d72664d3-zero-agenda",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-policy-fixtures#tablePolicySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "policySubject"
+        },
+        {
+          "op": "bind",
+          "path": "$agenda",
+          "as": "policyAgenda"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "policyPowerBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${policyAgenda}\"].definitionId",
+          "as": "copiedAgendaDefinition"
+        },
+        {
+          "op": "inject",
+          "definition": "${copiedAgendaDefinition}",
+          "seat": "seat-human",
+          "zone": "agenda"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "as": "agendaSuppressionBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerWithoutAgendaBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "value": "${agendaSuppressionBefore}"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerWithAgendaBefore"
+        },
+        {
+          "op": "bind",
+          "as": "agendaBonusBefore",
+          "value": {
+            "$add": [
+              "${powerWithAgendaBefore}",
+              {
+                "$mul": [
+                  "${powerWithoutAgendaBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${policySubject}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "policyCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${policyCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].faceDown",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "as": "agendaSuppressionAfter"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerWithoutAgendaAfter"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${policyAgenda}\"].suppressed",
+          "value": "${agendaSuppressionAfter}"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerWithAgendaAfter"
+        },
+        {
+          "op": "bind",
+          "as": "agendaBonusAfter",
+          "value": {
+            "$add": [
+              "${powerWithAgendaAfter}",
+              {
+                "$mul": [
+                  "${powerWithoutAgendaAfter}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$agendaBonusAfter",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "policyPowerAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$policyPowerAfter",
+          "equals": {
+            "$add": [
+              "${policyPowerBefore}",
+              {
+                "$mul": [
+                  "${agendaBonusBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a7bd0ae7d72664d3-citadel",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-policy-fixtures#tablePolicySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "policySubject"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "policyCharacter"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${policyCharacter}\"].definitionId",
+          "as": "policyCharacterDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${policyCharacter}\"]"
+            },
+            {
+              "$card": "${policyCharacterDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "peerDiplomacyBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${policySubject}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "policyCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${policyCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].faceDown",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${policyCharacter}\"]"
+            },
+            {
+              "$card": "${policyCharacterDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "peerDiplomacyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$peerDiplomacyAfter",
+          "equals": {
+            "$add": [
+              "${peerDiplomacyBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.tableCharacterResistance",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${policyCharacter}\"]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "peerResistance"
+        },
+        {
+          "op": "expect",
+          "path": "$peerResistance",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "a7bd0ae7d72664d3-citadel-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-policy-fixtures#tablePolicySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "policySubject"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "policyCharacter"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${policyCharacter}\"].definitionId",
+          "as": "policyCharacterDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${policyCharacter}\"]"
+            },
+            {
+              "$card": "${policyCharacterDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "peerDiplomacyBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${policySubject}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "policyCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${policyCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].faceDown",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${policyCharacter}\"]"
+            },
+            {
+              "$card": "${policyCharacterDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "peerDiplomacyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$peerDiplomacyAfter",
+          "equals": "${peerDiplomacyBefore}"
+        },
+        {
+          "op": "call",
+          "function": "stats.tableCharacterResistance",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${policyCharacter}\"]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "peerResistance"
+        },
+        {
+          "op": "expect",
+          "path": "$peerResistance",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "95b62c94e6f87ee3",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-policy-fixtures#tablePolicySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "policySubject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${policySubject}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "policyCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${policyCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].faceDown",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "as": "beforeActive",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=policy-trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$beforeActive",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "as": "tradingRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "value": 0,
+          "as": "locationBonus"
+        },
+        {
+          "op": "bind",
+          "path": "state.relations[id=policy-trade]",
+          "as": "originalTrade"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "as": "embargoActive",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=policy-trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$embargoActive",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "contains": "${originalTrade}"
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "as": "embargoRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$embargoRating",
+          "equals": {
+            "$add": [
+              "${tradingRating}",
+              {
+                "$mul": [
+                  -1,
+                  "${locationBonus}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "as": "restoredActive",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=policy-trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$restoredActive",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "as": "restoredRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$restoredRating",
+          "equals": "${tradingRating}"
+        }
+      ]
+    },
+    {
+      "id": "95b62c94e6f87ee3-event",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-policy-fixtures#tablePolicySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "policySubject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${policySubject}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "policyCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${policyCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].faceDown",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "as": "beforeActive",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=policy-trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$beforeActive",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "as": "tradingRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "value": 0,
+          "as": "locationBonus"
+        },
+        {
+          "op": "bind",
+          "path": "state.relations[id=policy-trade]",
+          "as": "originalTrade"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "as": "embargoActive",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=policy-trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$embargoActive",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "contains": "${originalTrade}"
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "as": "embargoRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$embargoRating",
+          "equals": {
+            "$add": [
+              "${tradingRating}",
+              {
+                "$mul": [
+                  -1,
+                  "${locationBonus}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "as": "restoredActive",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=policy-trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$restoredActive",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "as": "restoredRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$restoredRating",
+          "equals": "${tradingRating}"
+        }
+      ]
+    },
+    {
+      "id": "95b62c94e6f87ee3-location",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "table-policy-fixtures#tablePolicySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "policySubject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${policySubject}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "policyCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${policyCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${policySubject}\"].faceDown",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "as": "beforeActive",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=policy-trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$beforeActive",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "as": "tradingRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "peerRule"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${peerRule}"
+          ],
+          "as": "peerSpec"
+        },
+        {
+          "op": "bind",
+          "path": "$peerSpec.location.controllerInfluenceWhileFreeTrade",
+          "as": "locationBonus",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.relations[id=policy-trade]",
+          "as": "originalTrade"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "as": "embargoActive",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=policy-trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$embargoActive",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "contains": "${originalTrade}"
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "as": "embargoRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$embargoRating",
+          "equals": {
+            "$add": [
+              "${tradingRating}",
+              {
+                "$mul": [
+                  -1,
+                  "${locationBonus}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.activeFreeTrade",
+          "as": "restoredActive",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.relations[id=policy-trade]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$restoredActive",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "as": "restoredRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$restoredRating",
+          "equals": "${tradingRating}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "08d2c96c91c974ea",
+      "name": "enabled card: 'The Young Races Rise' ('owner:1517') > layer mechanism — behavior:enhancement.young-races-rise",
+      "args": {
+        "subject": "owner:1517"
+      }
+    },
+    {
+      "template": "08d2c96c91c974ea-rise-enhancement",
+      "name": "enabled card: 'The Young Races Rise' ('owner:1517') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1517",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "08d2c96c91c974ea-rise-enhancement",
+      "name": "enabled card: 'The Young Races Rise' ('owner:1517') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1517",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "08d2c96c91c974ea-rise-enhancement",
+      "name": "enabled card: 'The Young Races Rise' ('owner:1517') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1517",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "08d2c96c91c974ea-rise-enhancement",
+      "name": "enabled card: 'The Young Races Rise' ('owner:1517') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1517",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "08d2c96c91c974ea-rise-enhancement",
+      "name": "enabled card: 'The Young Races Rise' ('owner:1517') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1517",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "08d2c96c91c974ea-obstacles",
+      "name": "enabled card: 'Obstacles to Victory' ('owner:1032') > layer mechanism — behavior:enhancement.obstacles-to-victory",
+      "args": {
+        "subject": "owner:1032"
+      }
+    },
+    {
+      "template": "08d2c96c91c974ea-obstacles-agenda",
+      "name": "enabled card: 'Obstacles to Victory' ('owner:1032') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1032",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "08d2c96c91c974ea-obstacles-agenda",
+      "name": "enabled card: 'Obstacles to Victory' ('owner:1032') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1032",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "08d2c96c91c974ea-obstacles-agenda",
+      "name": "enabled card: 'Obstacles to Victory' ('owner:1032') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1032",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "08d2c96c91c974ea-obstacles-agenda",
+      "name": "enabled card: 'Obstacles to Victory' ('owner:1032') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1032",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "08d2c96c91c974ea-obstacles-agenda",
+      "name": "enabled card: 'Obstacles to Victory' ('owner:1032') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1032",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "a7bd0ae7d72664d3",
+      "name": "enabled card: 'Zero Sum Game' ('owner:1730') > layer mechanism — behavior:enhancement.zero-sum-game",
+      "args": {
+        "subject": "owner:1730"
+      }
+    },
+    {
+      "template": "a7bd0ae7d72664d3-zero-agenda",
+      "name": "enabled card: 'Zero Sum Game' ('owner:1730') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1730",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "a7bd0ae7d72664d3-zero-agenda",
+      "name": "enabled card: 'Zero Sum Game' ('owner:1730') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1730",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "a7bd0ae7d72664d3-zero-agenda",
+      "name": "enabled card: 'Zero Sum Game' ('owner:1730') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1730",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "a7bd0ae7d72664d3-zero-agenda",
+      "name": "enabled card: 'Zero Sum Game' ('owner:1730') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1730",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "a7bd0ae7d72664d3-zero-agenda",
+      "name": "enabled card: 'Zero Sum Game' ('owner:1730') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1730",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "a7bd0ae7d72664d3-citadel",
+      "name": "enabled card: 'Kha\\'Ri Citadel' ('owner:751') > layer mechanism — behavior:enhancement.khari-citadel",
+      "args": {
+        "subject": "owner:751"
+      }
+    },
+    {
+      "template": "a7bd0ae7d72664d3-citadel-character",
+      "name": "enabled card: 'Kha\\'Ri Citadel' ('owner:751') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:751",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "a7bd0ae7d72664d3-citadel-character",
+      "name": "enabled card: 'Kha\\'Ri Citadel' ('owner:751') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:751",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "a7bd0ae7d72664d3-citadel-character",
+      "name": "enabled card: 'Kha\\'Ri Citadel' ('owner:751') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:751",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "a7bd0ae7d72664d3-citadel-character",
+      "name": "enabled card: 'Kha\\'Ri Citadel' ('owner:751') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:751",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "a7bd0ae7d72664d3-citadel-character",
+      "name": "enabled card: 'Kha\\'Ri Citadel' ('owner:751') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:751",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "95b62c94e6f87ee3",
+      "name": "enabled card: 'Popular Tariffs' ('owner:1112') > layer mechanism — behavior:enhancement.popular-tariffs",
+      "args": {
+        "subject": "owner:1112"
+      }
+    },
+    {
+      "template": "95b62c94e6f87ee3-event",
+      "name": "enabled card: 'Popular Tariffs' ('owner:1112') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:1112",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "95b62c94e6f87ee3-event",
+      "name": "enabled card: 'Popular Tariffs' ('owner:1112') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:1112",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "95b62c94e6f87ee3-event",
+      "name": "enabled card: 'Popular Tariffs' ('owner:1112') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:1112",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "95b62c94e6f87ee3-event",
+      "name": "enabled card: 'Popular Tariffs' ('owner:1112') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:1112",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "95b62c94e6f87ee3-event",
+      "name": "enabled card: 'Popular Tariffs' ('owner:1112') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:1112",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "95b62c94e6f87ee3-location",
+      "name": "enabled card: 'Popular Tariffs' ('owner:1112') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1112",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "95b62c94e6f87ee3-location",
+      "name": "enabled card: 'Popular Tariffs' ('owner:1112') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1112",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "95b62c94e6f87ee3-location",
+      "name": "enabled card: 'Popular Tariffs' ('owner:1112') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1112",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "95b62c94e6f87ee3-location",
+      "name": "enabled card: 'Popular Tariffs' ('owner:1112') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1112",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "95b62c94e6f87ee3-location",
+      "name": "enabled card: 'Popular Tariffs' ('owner:1112') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1112",
+        "peer": "owner:1731"
+      }
+    }
+  ]
+}

@@ -1,0 +1,3384 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/elder-mark-pressure-fixtures.ts",
+  "templates": [
+    {
+      "id": "e1dc97bb5e69f775",
+      "params": [
+        "subject",
+        "fixtureSerial0"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-mark-pressure-fixtures#pressureTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pressureCard",
+          "path": "$card"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial0}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 2
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "declarationOrder"
+        },
+        {
+          "op": "bind",
+          "as": "declarationSeat",
+          "path": "$declarationOrder.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${declarationSeat}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${pressureCard}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${pressureCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${pressureCard}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${pressureCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "elder-mark-${pressureCard}",
+              "sourceInstanceId": "${pressureCard}",
+              "amount": 6,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${pressureCard}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${pressureCard}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "id": "e1dc97bb5e69f775-resist-vorlons",
+      "params": [
+        "subject",
+        "fixtureSerial0"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-mark-pressure-fixtures#pressureTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pressureCard",
+          "path": "$card"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial0}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 2
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "declarationOrder"
+        },
+        {
+          "op": "bind",
+          "as": "declarationSeat",
+          "path": "$declarationOrder.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${declarationSeat}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${pressureCard}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${pressureCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${pressureCard}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${pressureCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "elder-mark-${pressureCard}",
+              "sourceInstanceId": "${pressureCard}",
+              "amount": 6,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${pressureCard}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${pressureCard}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "id": "e1dc97bb5e69f775-competing-interests",
+      "params": [
+        "subject",
+        "fixtureSerial0",
+        "fixtureSerial1",
+        "fixtureSerial2",
+        "fixtureSerial3",
+        "fixtureSerial4"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-mark-pressure-fixtures#pressureTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pressureCard",
+          "path": "$card"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial0}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "as": "readySource",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial1}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            },
+            "rotated": true
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial2}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            },
+            "neutralized": true
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial3}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial4}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${pressureCard}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${readySource}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "e1dc97bb5e69f775-conflicting-desires",
+      "params": [
+        "subject",
+        "fixtureSerial0",
+        "fixtureSerial1",
+        "fixtureSerial2",
+        "fixtureSerial3",
+        "fixtureSerial4"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-mark-pressure-fixtures#pressureTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pressureCard",
+          "path": "$card"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial0}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "as": "readySource",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial1}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            },
+            "rotated": true
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial2}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            },
+            "neutralized": true
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial3}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial4}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${pressureCard}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${readySource}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "8eecaabd0ab38f8f",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fixtureSerial0",
+          "value": 3
+        },
+        {
+          "op": "base",
+          "fixture": "elder-mark-pressure-fixtures#pressureTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pressureCard",
+          "path": "$card"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial0}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 2
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "declarationOrder"
+        },
+        {
+          "op": "bind",
+          "as": "declarationSeat",
+          "path": "$declarationOrder.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${declarationSeat}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${pressureCard}",
+          "commandId": "cmd-2183"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${pressureCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${pressureCard}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${pressureCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "elder-mark-${pressureCard}",
+              "sourceInstanceId": "${pressureCard}",
+              "amount": 6,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${pressureCard}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${pressureCard}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "id": "8eecaabd0ab38f8f-resist-vorlons",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fixtureSerial0",
+          "value": 93
+        },
+        {
+          "op": "base",
+          "fixture": "elder-mark-pressure-fixtures#pressureTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pressureCard",
+          "path": "$card"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial0}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 2
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "declarationOrder"
+        },
+        {
+          "op": "bind",
+          "as": "declarationSeat",
+          "path": "$declarationOrder.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${declarationSeat}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${pressureCard}",
+          "commandId": "cmd-23430"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${pressureCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${pressureCard}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${pressureCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "elder-mark-${pressureCard}",
+              "sourceInstanceId": "${pressureCard}",
+              "amount": 6,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${pressureCard}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${pressureCard}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "id": "8eecaabd0ab38f8f-competing-interests",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fixtureSerial0",
+          "value": 11
+        },
+        {
+          "op": "bind",
+          "as": "fixtureSerial1",
+          "value": 12
+        },
+        {
+          "op": "bind",
+          "as": "fixtureSerial2",
+          "value": 13
+        },
+        {
+          "op": "bind",
+          "as": "fixtureSerial3",
+          "value": 14
+        },
+        {
+          "op": "bind",
+          "as": "fixtureSerial4",
+          "value": 15
+        },
+        {
+          "op": "base",
+          "fixture": "elder-mark-pressure-fixtures#pressureTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pressureCard",
+          "path": "$card"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial0}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "as": "readySource",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial1}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            },
+            "rotated": true
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial2}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            },
+            "neutralized": true
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial3}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial4}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${pressureCard}",
+          "prefix": "wave-action",
+          "commandId": "cmd-5074"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${readySource}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "8eecaabd0ab38f8f-conflicting-desires",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fixtureSerial0",
+          "value": 11
+        },
+        {
+          "op": "bind",
+          "as": "fixtureSerial1",
+          "value": 12
+        },
+        {
+          "op": "bind",
+          "as": "fixtureSerial2",
+          "value": 13
+        },
+        {
+          "op": "bind",
+          "as": "fixtureSerial3",
+          "value": 14
+        },
+        {
+          "op": "bind",
+          "as": "fixtureSerial4",
+          "value": 15
+        },
+        {
+          "op": "base",
+          "fixture": "elder-mark-pressure-fixtures#pressureTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pressureCard",
+          "path": "$card"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial0}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "as": "readySource",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial1}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            },
+            "rotated": true
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial2}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            },
+            "neutralized": true
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial3}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "syntheticSerial",
+          "value": "${fixtureSerial4}"
+        },
+        {
+          "op": "bind",
+          "as": "syntheticDefinition",
+          "value": "elder-mark-character-${syntheticSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "${syntheticDefinition}",
+          "set": {
+            "printingIds": [
+              "${syntheticDefinition}"
+            ],
+            "name": "${syntheticDefinition}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "${syntheticDefinition}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${syntheticDefinition}",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${pressureCard}",
+          "prefix": "wave-action",
+          "commandId": "cmd-5771"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${readySource}.rotated",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "e1dc97bb5e69f775",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:108",
+        "fixtureSerial0": "1"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer mechanism — behavior:conflict.attack-the-shadows, flag:anyAbilityElderConflict, op:gainShadowInfluence",
+      "args": {
+        "subject": "owner:108",
+        "fixtureSerial0": "2"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:108",
+        "fixtureSerial0": "4"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:108",
+        "fixtureSerial0": "5"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:108",
+        "fixtureSerial0": "6"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:108",
+        "fixtureSerial0": "7"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:108",
+        "fixtureSerial0": "8"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:108",
+        "fixtureSerial0": "9"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:108",
+        "fixtureSerial0": "10"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:108",
+        "fixtureSerial0": "11"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:108",
+        "fixtureSerial0": "12"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:108",
+        "fixtureSerial0": "13"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1242",
+        "fixtureSerial0": "91"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer mechanism — behavior:conflict.resist-the-vorlons, flag:anyAbilityElderConflict, op:gainVorlonInfluence",
+      "args": {
+        "subject": "owner:1242",
+        "fixtureSerial0": "92"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1242",
+        "fixtureSerial0": "94"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1242",
+        "fixtureSerial0": "95"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1242",
+        "fixtureSerial0": "96"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1242",
+        "fixtureSerial0": "97"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1242",
+        "fixtureSerial0": "98"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1242",
+        "fixtureSerial0": "99"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1242",
+        "fixtureSerial0": "100"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1242",
+        "fixtureSerial0": "101"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1242",
+        "fixtureSerial0": "102"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1242",
+        "fixtureSerial0": "103"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "1",
+        "fixtureSerial1": "2",
+        "fixtureSerial2": "3",
+        "fixtureSerial3": "4",
+        "fixtureSerial4": "5"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer mechanism — behavior:event.competing-interests, flag:elderMarkPressure, op:purgeEachFactionMarkHalfActor",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "6",
+        "fixtureSerial1": "7",
+        "fixtureSerial2": "8",
+        "fixtureSerial3": "9",
+        "fixtureSerial4": "10"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "16",
+        "fixtureSerial1": "17",
+        "fixtureSerial2": "18",
+        "fixtureSerial3": "19",
+        "fixtureSerial4": "20"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "21",
+        "fixtureSerial1": "22",
+        "fixtureSerial2": "23",
+        "fixtureSerial3": "24",
+        "fixtureSerial4": "25"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "26",
+        "fixtureSerial1": "27",
+        "fixtureSerial2": "28",
+        "fixtureSerial3": "29",
+        "fixtureSerial4": "30"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "31",
+        "fixtureSerial1": "32",
+        "fixtureSerial2": "33",
+        "fixtureSerial3": "34",
+        "fixtureSerial4": "35"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "36",
+        "fixtureSerial1": "37",
+        "fixtureSerial2": "38",
+        "fixtureSerial3": "39",
+        "fixtureSerial4": "40"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "41",
+        "fixtureSerial1": "42",
+        "fixtureSerial2": "43",
+        "fixtureSerial3": "44",
+        "fixtureSerial4": "45"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "46",
+        "fixtureSerial1": "47",
+        "fixtureSerial2": "48",
+        "fixtureSerial3": "49",
+        "fixtureSerial4": "50"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "51",
+        "fixtureSerial1": "52",
+        "fixtureSerial2": "53",
+        "fixtureSerial3": "54",
+        "fixtureSerial4": "55"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "56",
+        "fixtureSerial1": "57",
+        "fixtureSerial2": "58",
+        "fixtureSerial3": "59",
+        "fixtureSerial4": "60"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "61",
+        "fixtureSerial1": "62",
+        "fixtureSerial2": "63",
+        "fixtureSerial3": "64",
+        "fixtureSerial4": "65"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "66",
+        "fixtureSerial1": "67",
+        "fixtureSerial2": "68",
+        "fixtureSerial3": "69",
+        "fixtureSerial4": "70"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "71",
+        "fixtureSerial1": "72",
+        "fixtureSerial2": "73",
+        "fixtureSerial3": "74",
+        "fixtureSerial4": "75"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "76",
+        "fixtureSerial1": "77",
+        "fixtureSerial2": "78",
+        "fixtureSerial3": "79",
+        "fixtureSerial4": "80"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "81",
+        "fixtureSerial1": "82",
+        "fixtureSerial2": "83",
+        "fixtureSerial3": "84",
+        "fixtureSerial4": "85"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:256",
+        "fixtureSerial0": "86",
+        "fixtureSerial1": "87",
+        "fixtureSerial2": "88",
+        "fixtureSerial3": "89",
+        "fixtureSerial4": "90"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "1",
+        "fixtureSerial1": "2",
+        "fixtureSerial2": "3",
+        "fixtureSerial3": "4",
+        "fixtureSerial4": "5"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer mechanism — behavior:event.conflicting-desires, flag:elderMarkPressure, op:purgeEachFactionMarkHalfActor",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "6",
+        "fixtureSerial1": "7",
+        "fixtureSerial2": "8",
+        "fixtureSerial3": "9",
+        "fixtureSerial4": "10"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "16",
+        "fixtureSerial1": "17",
+        "fixtureSerial2": "18",
+        "fixtureSerial3": "19",
+        "fixtureSerial4": "20"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "21",
+        "fixtureSerial1": "22",
+        "fixtureSerial2": "23",
+        "fixtureSerial3": "24",
+        "fixtureSerial4": "25"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "26",
+        "fixtureSerial1": "27",
+        "fixtureSerial2": "28",
+        "fixtureSerial3": "29",
+        "fixtureSerial4": "30"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "31",
+        "fixtureSerial1": "32",
+        "fixtureSerial2": "33",
+        "fixtureSerial3": "34",
+        "fixtureSerial4": "35"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "36",
+        "fixtureSerial1": "37",
+        "fixtureSerial2": "38",
+        "fixtureSerial3": "39",
+        "fixtureSerial4": "40"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "41",
+        "fixtureSerial1": "42",
+        "fixtureSerial2": "43",
+        "fixtureSerial3": "44",
+        "fixtureSerial4": "45"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "46",
+        "fixtureSerial1": "47",
+        "fixtureSerial2": "48",
+        "fixtureSerial3": "49",
+        "fixtureSerial4": "50"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "51",
+        "fixtureSerial1": "52",
+        "fixtureSerial2": "53",
+        "fixtureSerial3": "54",
+        "fixtureSerial4": "55"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "56",
+        "fixtureSerial1": "57",
+        "fixtureSerial2": "58",
+        "fixtureSerial3": "59",
+        "fixtureSerial4": "60"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "61",
+        "fixtureSerial1": "62",
+        "fixtureSerial2": "63",
+        "fixtureSerial3": "64",
+        "fixtureSerial4": "65"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "66",
+        "fixtureSerial1": "67",
+        "fixtureSerial2": "68",
+        "fixtureSerial3": "69",
+        "fixtureSerial4": "70"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "71",
+        "fixtureSerial1": "72",
+        "fixtureSerial2": "73",
+        "fixtureSerial3": "74",
+        "fixtureSerial4": "75"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "76",
+        "fixtureSerial1": "77",
+        "fixtureSerial2": "78",
+        "fixtureSerial3": "79",
+        "fixtureSerial4": "80"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "81",
+        "fixtureSerial1": "82",
+        "fixtureSerial2": "83",
+        "fixtureSerial3": "84",
+        "fixtureSerial4": "85"
+      }
+    },
+    {
+      "template": "e1dc97bb5e69f775-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:261",
+        "fixtureSerial0": "86",
+        "fixtureSerial1": "87",
+        "fixtureSerial2": "88",
+        "fixtureSerial3": "89",
+        "fixtureSerial4": "90"
+      }
+    },
+    {
+      "template": "8eecaabd0ab38f8f",
+      "name": "enabled card: 'Attack the Shadows' ('owner:108') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:108"
+      }
+    },
+    {
+      "template": "8eecaabd0ab38f8f-resist-vorlons",
+      "name": "enabled card: 'Resist the Vorlons' ('owner:1242') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1242"
+      }
+    },
+    {
+      "template": "8eecaabd0ab38f8f-competing-interests",
+      "name": "enabled card: 'Competing Interests' ('owner:256') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:256"
+      }
+    },
+    {
+      "template": "8eecaabd0ab38f8f-conflicting-desires",
+      "name": "enabled card: 'Conflicting Desires' ('owner:261') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:261"
+      }
+    }
+  ]
+}

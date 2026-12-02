@@ -1,0 +1,1150 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/hand-pressure-fixtures.ts",
+  "templates": [
+    {
+      "id": "c7df41fdd1d348ea",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "actorAmbassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "targetAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "for",
+          "over": {
+            "previousHandCard": "state.instances.$values[*ownerSeat=seat-narn&zone=hand]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "$previousHandCard.id",
+              "as": "previousHandId"
+            },
+            {
+              "op": "set",
+              "path": "state.instances[\"${previousHandId}\"].zone",
+              "value": "deck"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "defaultPressurePrints",
+          "value": {
+            "owner:634": "owner:77",
+            "owner:834": "owner:35",
+            "owner:1592": "owner:946"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$defaultPressurePrints[\"${subject}\"]",
+          "as": "defaultDefinition"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${defaultDefinition}",
+          "zone": "hand",
+          "as": "firstCopy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${defaultDefinition}",
+          "zone": "hand",
+          "as": "secondCopy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${targetAmbassador}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "typed-hand-discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${secondCopy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${secondCopy}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${firstCopy}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "printedFee"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${printedFee}"
+        }
+      ]
+    },
+    {
+      "id": "c7df41fdd1d348ea-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "actorAmbassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "targetAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "for",
+          "over": {
+            "previousHandCard": "state.instances.$values[*ownerSeat=seat-narn&zone=hand]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "$previousHandCard.id",
+              "as": "previousHandId"
+            },
+            {
+              "op": "set",
+              "path": "state.instances[\"${previousHandId}\"].zone",
+              "value": "deck"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "firstCopy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "secondCopy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${targetAmbassador}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "typed-hand-discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${secondCopy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${secondCopy}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${firstCopy}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "printedFee"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${printedFee}"
+        }
+      ]
+    },
+    {
+      "id": "1b655429f51a571c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "actorAmbassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "targetAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "for",
+          "over": {
+            "previousHandCard": "state.instances.$values[*ownerSeat=seat-narn&zone=hand]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "$previousHandCard.id",
+              "as": "previousHandId"
+            },
+            {
+              "op": "set",
+              "path": "state.instances[\"${previousHandId}\"].zone",
+              "value": "deck"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "defaultPressurePrints",
+          "value": {
+            "owner:1217": "owner:1",
+            "owner:1415": "owner:5"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$defaultPressurePrints[\"${subject}\"]",
+          "as": "defaultDefinition"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${defaultDefinition}",
+          "zone": "hand",
+          "as": "firstCopy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${defaultDefinition}",
+          "zone": "hand",
+          "as": "secondCopy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${targetAmbassador}"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "owner:1217": "3",
+            "owner:1415": "5"
+          },
+          "as": "paymentAmounts"
+        },
+        {
+          "op": "bind",
+          "path": "$paymentAmounts[\"${subject}\"]",
+          "as": "paidOption"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${paidOption}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "typed-hand-discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${secondCopy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${secondCopy}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${firstCopy}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidOption}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "1b655429f51a571c-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "actorAmbassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "targetAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "for",
+          "over": {
+            "previousHandCard": "state.instances.$values[*ownerSeat=seat-narn&zone=hand]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "$previousHandCard.id",
+              "as": "previousHandId"
+            },
+            {
+              "op": "set",
+              "path": "state.instances[\"${previousHandId}\"].zone",
+              "value": "deck"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "firstCopy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "secondCopy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${targetAmbassador}"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "owner:1217": "3",
+            "owner:1415": "5"
+          },
+          "as": "paymentAmounts"
+        },
+        {
+          "op": "bind",
+          "path": "$paymentAmounts[\"${subject}\"]",
+          "as": "paidOption"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${paidOption}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "typed-hand-discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${secondCopy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${secondCopy}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${firstCopy}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidOption}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "6c968dfb3c83e420",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "hand-pressure-fixtures#handPressureSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventSource"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "reviewedCard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventSource}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambassador}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "bind",
+          "value": false,
+          "as": "sawPrinting"
+        },
+        {
+          "op": "for",
+          "over": {
+            "visibleCandidate": "view.seat-human.cards[*viewRef=${reviewedCard}]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "$visibleCandidate.hidden",
+              "as": "hidden",
+              "default": false
+            },
+            {
+              "op": "bind",
+              "value": [
+                "${hidden}"
+              ],
+              "as": "hiddenFlag"
+            },
+            {
+              "op": "for",
+              "over": {
+                "visible": "$hiddenFlag[*@=false]"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "value": true,
+                  "as": "sawPrinting"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$sawPrinting",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "6c968dfb3c83e420-five",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "hand-pressure-fixtures#handPressureSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventSource"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "reviewedCard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventSource}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambassador}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "5"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "bind",
+          "value": false,
+          "as": "sawPrinting"
+        },
+        {
+          "op": "for",
+          "over": {
+            "visibleCandidate": "view.seat-human.cards[*viewRef=${reviewedCard}]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "$visibleCandidate.hidden",
+              "as": "hidden",
+              "default": false
+            },
+            {
+              "op": "bind",
+              "value": [
+                "${hidden}"
+              ],
+              "as": "hiddenFlag"
+            },
+            {
+              "op": "for",
+              "over": {
+                "visible": "$hiddenFlag[*@=false]"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "value": true,
+                  "as": "sawPrinting"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$sawPrinting",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "c7df41fdd1d348ea",
+      "name": "enabled card: 'Hidden Corruption' ('owner:634') > layer mechanism — behavior:event.hidden-corruption, op:discardHandTypeOrShow",
+      "args": {
+        "subject": "owner:634"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea",
+      "name": "enabled card: 'Lost in Shadows' ('owner:834') > layer mechanism — behavior:event.lost-in-shadows, op:discardHandTypeOrShow",
+      "args": {
+        "subject": "owner:834"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea",
+      "name": "enabled card: 'Unheralded Losses' ('owner:1592') > layer mechanism — behavior:event.unheralded-losses, op:discardHandTypeOrShow",
+      "args": {
+        "subject": "owner:1592"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Hidden Corruption' ('owner:634') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:634",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Hidden Corruption' ('owner:634') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:634",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Hidden Corruption' ('owner:634') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:634",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Hidden Corruption' ('owner:634') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:634",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Hidden Corruption' ('owner:634') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:634",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Lost in Shadows' ('owner:834') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:834",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Lost in Shadows' ('owner:834') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:834",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Lost in Shadows' ('owner:834') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:834",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Lost in Shadows' ('owner:834') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:834",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Lost in Shadows' ('owner:834') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:834",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Unheralded Losses' ('owner:1592') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1592",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Unheralded Losses' ('owner:1592') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1592",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Unheralded Losses' ('owner:1592') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1592",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Unheralded Losses' ('owner:1592') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1592",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "c7df41fdd1d348ea-peer",
+      "name": "enabled card: 'Unheralded Losses' ('owner:1592') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1592",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "1b655429f51a571c",
+      "name": "enabled card: 'Reducing Risk' ('owner:1217') > layer mechanism — behavior:event.reducing-risk, flag:variableInfluence",
+      "args": {
+        "subject": "owner:1217"
+      }
+    },
+    {
+      "template": "1b655429f51a571c",
+      "name": "enabled card: 'Stripped Bare' ('owner:1415') > layer mechanism — behavior:event.stripped-bare, flag:variableInfluence",
+      "args": {
+        "subject": "owner:1415"
+      }
+    },
+    {
+      "template": "1b655429f51a571c-peer",
+      "name": "enabled card: 'Reducing Risk' ('owner:1217') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:1217",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "1b655429f51a571c-peer",
+      "name": "enabled card: 'Reducing Risk' ('owner:1217') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:1217",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "1b655429f51a571c-peer",
+      "name": "enabled card: 'Reducing Risk' ('owner:1217') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:1217",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "1b655429f51a571c-peer",
+      "name": "enabled card: 'Reducing Risk' ('owner:1217') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:1217",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "1b655429f51a571c-peer",
+      "name": "enabled card: 'Reducing Risk' ('owner:1217') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:1217",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "1b655429f51a571c-peer",
+      "name": "enabled card: 'Stripped Bare' ('owner:1415') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1415",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "1b655429f51a571c-peer",
+      "name": "enabled card: 'Stripped Bare' ('owner:1415') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1415",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "1b655429f51a571c-peer",
+      "name": "enabled card: 'Stripped Bare' ('owner:1415') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1415",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "1b655429f51a571c-peer",
+      "name": "enabled card: 'Stripped Bare' ('owner:1415') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1415",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "1b655429f51a571c-peer",
+      "name": "enabled card: 'Stripped Bare' ('owner:1415') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1415",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "6c968dfb3c83e420",
+      "name": "enabled card: 'Reducing Risk' ('owner:1217') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1217",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "6c968dfb3c83e420",
+      "name": "enabled card: 'Reducing Risk' ('owner:1217') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1217",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "6c968dfb3c83e420",
+      "name": "enabled card: 'Reducing Risk' ('owner:1217') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1217",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "6c968dfb3c83e420",
+      "name": "enabled card: 'Reducing Risk' ('owner:1217') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1217",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "6c968dfb3c83e420",
+      "name": "enabled card: 'Reducing Risk' ('owner:1217') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1217",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "6c968dfb3c83e420-five",
+      "name": "enabled card: 'Stripped Bare' ('owner:1415') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1415",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "6c968dfb3c83e420-five",
+      "name": "enabled card: 'Stripped Bare' ('owner:1415') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1415",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "6c968dfb3c83e420-five",
+      "name": "enabled card: 'Stripped Bare' ('owner:1415') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1415",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "6c968dfb3c83e420-five",
+      "name": "enabled card: 'Stripped Bare' ('owner:1415') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1415",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "6c968dfb3c83e420-five",
+      "name": "enabled card: 'Stripped Bare' ('owner:1415') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1415",
+        "peer": "owner:247"
+      }
+    }
+  ]
+}

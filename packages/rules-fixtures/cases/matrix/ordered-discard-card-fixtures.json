@@ -1,0 +1,2549 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/ordered-discard-card-fixtures.ts",
+  "templates": [
+    {
+      "id": "55329332821dc694",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bottom}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human[-1]",
+          "equals": "${bottom}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceInstance}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "55329332821dc694-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "discard",
+          "as": "peerInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.discardOrder.seat-human",
+          "value": [
+            "${top}",
+            "${bottom}",
+            "${peerInstance}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peerInstance}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human[-1]",
+          "equals": "${peerInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceInstance}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "55329332821dc694-soul-hunter",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bottom}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bottom}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bottom}.lastEntryMethod",
+          "equals": "returnToPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "55329332821dc694-soul-hunter-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "discard",
+          "as": "peerInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.discardOrder.seat-narn",
+          "value": [
+            "${top}",
+            "${bottom}",
+            "${peerInstance}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bottom}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bottom}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bottom}.lastEntryMethod",
+          "equals": "returnToPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "f323f804f7bff34c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-narn[-1]",
+          "equals": "${top}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceInstance}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "f323f804f7bff34c-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "discard",
+          "as": "peerInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.discardOrder.seat-narn",
+          "value": [
+            "${top}",
+            "${bottom}",
+            "${peerInstance}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-narn[-1]",
+          "equals": "${top}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceInstance}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "ef9f804d78f959c2",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].playerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "id": "ef9f804d78f959c2-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${bottom}.ownerSeat",
+          "as": "discardOwner"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "${discardOwner}",
+          "zone": "discard",
+          "as": "orderedPeer"
+        },
+        {
+          "op": "set",
+          "path": "state.discardOrder.${discardOwner}",
+          "value": [
+            "${top}",
+            "${bottom}",
+            "${orderedPeer}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].playerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "id": "0fc808477a0ea86c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bottom}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human[-1]",
+          "equals": "${bottom}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceInstance}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "0fc808477a0ea86c-branch-1",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bottom}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bottom}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bottom}.lastEntryMethod",
+          "equals": "returnToPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "bf27f77a7a775f69",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-narn[-1]",
+          "equals": "${top}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceInstance}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "d12104320338f750",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].playerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "55329332821dc694",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:573"
+      }
+    },
+    {
+      "template": "55329332821dc694",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer mechanism — behavior:enhancement.galens-crystal-ball, flag:orderedDiscard",
+      "args": {
+        "subject": "owner:573"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "55329332821dc694-peer",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:573",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter",
+      "name": "enabled card: 'Soul Hunter' ('owner:1379') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1379"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter",
+      "name": "enabled card: 'Soul Hunter' ('owner:1379') > layer mechanism — behavior:character.soul-hunter, flag:forbidSponsorRaces, flag:orderedDiscard",
+      "args": {
+        "subject": "owner:1379"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter",
+      "name": "enabled card: 'Rogue Soul Hunter' ('owner:1259') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1259"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter",
+      "name": "enabled card: 'Rogue Soul Hunter' ('owner:1259') > layer mechanism — behavior:character.rogue-soul-hunter, flag:forbidSponsorRaces, flag:orderedDiscard",
+      "args": {
+        "subject": "owner:1259"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter-peer",
+      "name": "enabled card: 'Soul Hunter' ('owner:1379') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1379",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter-peer",
+      "name": "enabled card: 'Soul Hunter' ('owner:1379') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1379",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter-peer",
+      "name": "enabled card: 'Soul Hunter' ('owner:1379') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1379",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter-peer",
+      "name": "enabled card: 'Soul Hunter' ('owner:1379') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1379",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter-peer",
+      "name": "enabled card: 'Soul Hunter' ('owner:1379') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1379",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter-peer",
+      "name": "enabled card: 'Rogue Soul Hunter' ('owner:1259') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1259",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter-peer",
+      "name": "enabled card: 'Rogue Soul Hunter' ('owner:1259') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1259",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter-peer",
+      "name": "enabled card: 'Rogue Soul Hunter' ('owner:1259') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1259",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter-peer",
+      "name": "enabled card: 'Rogue Soul Hunter' ('owner:1259') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1259",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "55329332821dc694-soul-hunter-peer",
+      "name": "enabled card: 'Rogue Soul Hunter' ('owner:1259') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1259",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:154"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer mechanism — behavior:character.blue-narn, flag:orderedDiscard, flag:sponsorAsNeutral",
+      "args": {
+        "subject": "owner:154"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "f323f804f7bff34c-peer",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:154",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "ef9f804d78f959c2",
+      "name": "enabled card: 'Lhim/Dram' ('owner:799') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:799"
+      }
+    },
+    {
+      "template": "ef9f804d78f959c2",
+      "name": "enabled card: 'Lhim/Dram' ('owner:799') > layer mechanism — behavior:character.lhim-dram, flag:orderedDiscard",
+      "args": {
+        "subject": "owner:799"
+      }
+    },
+    {
+      "template": "ef9f804d78f959c2-peer",
+      "name": "enabled card: 'Lhim/Dram' ('owner:799') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:799",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "ef9f804d78f959c2-peer",
+      "name": "enabled card: 'Lhim/Dram' ('owner:799') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:799",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "ef9f804d78f959c2-peer",
+      "name": "enabled card: 'Lhim/Dram' ('owner:799') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:799",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "ef9f804d78f959c2-peer",
+      "name": "enabled card: 'Lhim/Dram' ('owner:799') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:799",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "ef9f804d78f959c2-peer",
+      "name": "enabled card: 'Lhim/Dram' ('owner:799') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:799",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "0fc808477a0ea86c",
+      "name": "enabled card: 'Galen\\'s Crystal Ball' ('owner:573') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:573"
+      }
+    },
+    {
+      "template": "0fc808477a0ea86c-branch-1",
+      "name": "enabled card: 'Soul Hunter' ('owner:1379') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1379"
+      }
+    },
+    {
+      "template": "0fc808477a0ea86c-branch-1",
+      "name": "enabled card: 'Rogue Soul Hunter' ('owner:1259') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1259"
+      }
+    },
+    {
+      "template": "bf27f77a7a775f69",
+      "name": "enabled card: 'Blue Narn' ('owner:154') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:154"
+      }
+    },
+    {
+      "template": "d12104320338f750",
+      "name": "enabled card: 'Lhim/Dram' ('owner:799') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:799"
+      }
+    }
+  ]
+}

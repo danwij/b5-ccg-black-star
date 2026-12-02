@@ -1,0 +1,2475 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/ability-conversion-fixtures.ts",
+  "templates": [
+    {
+      "id": "d16a77843060bb98",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-conversion-fixtures#conversionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.elric"
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectCard}"
+            }
+          ],
+          "as": "traits"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$mul": [
+              {
+                "$in": [
+                  "Techno-mage",
+                  "${traits}"
+                ]
+              },
+              {
+                "$in": [
+                  "Seeress",
+                  "${traits}"
+                ]
+              }
+            ]
+          },
+          "as": "hasBothTraits"
+        },
+        {
+          "op": "expect",
+          "path": "$hasBothTraits",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectCard}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "d16a77843060bb98-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-conversion-fixtures#conversionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.elric"
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampled",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectCard}"
+            }
+          ],
+          "as": "traits"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$mul": [
+              {
+                "$in": [
+                  "Techno-mage",
+                  "${traits}"
+                ]
+              },
+              {
+                "$in": [
+                  "Seeress",
+                  "${traits}"
+                ]
+              }
+            ]
+          },
+          "as": "hasBothTraits"
+        },
+        {
+          "op": "expect",
+          "path": "$hasBothTraits",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sampled}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sampled}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectCard}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "18ad628eaa9aced8",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-conversion-fixtures#conversionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${subject}.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "as": "behaviorBySubject",
+          "value": {
+            "owner:977": "character.navigator-robertson",
+            "owner:803": "character.lieutenant-tewart"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$behaviorBySubject[\"${subject}\"]",
+          "as": "expectedBehavior"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${subject}.behaviorRefsByRuleset.published-original-v1",
+          "equals": "${expectedBehavior}"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "navigator"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${navigator}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${navigator}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${navigator}.loyaltyRace",
+          "equals": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${fleetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 10
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${navigator}:${fleet}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "enemySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${enemySerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${enemySerial}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "bind",
+          "as": "abilityBySubject",
+          "value": {
+            "owner:977": "leadership",
+            "owner:803": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$abilityBySubject[\"${subject}\"]",
+          "as": "conflictAbility"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "conflictId",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflictId}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${conflictAbility}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.${conflictAbility}",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "${conflictAbility}",
+                  "asAbility": "${conflictAbility}"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "participationAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "converted"
+        },
+        {
+          "op": "expect",
+          "path": "$converted.source",
+          "equals": "military"
+        },
+        {
+          "op": "expect",
+          "path": "$converted.as",
+          "equals": "military"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${navigator}].role",
+          "equals": "leader"
+        }
+      ]
+    },
+    {
+      "id": "18ad628eaa9aced8-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-conversion-fixtures#conversionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${subject}.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "as": "behaviorBySubject",
+          "value": {
+            "owner:977": "character.navigator-robertson",
+            "owner:803": "character.lieutenant-tewart"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$behaviorBySubject[\"${subject}\"]",
+          "as": "expectedBehavior"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${subject}.behaviorRefsByRuleset.published-original-v1",
+          "equals": "${expectedBehavior}"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "navigator"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${navigator}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${navigator}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sample",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${navigator}.loyaltyRace",
+          "equals": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${fleetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 10
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${navigator}:${fleet}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "enemySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${enemySerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${enemySerial}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "bind",
+          "as": "abilityBySubject",
+          "value": {
+            "owner:977": "leadership",
+            "owner:803": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$abilityBySubject[\"${subject}\"]",
+          "as": "conflictAbility"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "conflictId",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflictId}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${conflictAbility}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.${conflictAbility}",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "${conflictAbility}",
+                  "asAbility": "${conflictAbility}"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "participationAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "converted"
+        },
+        {
+          "op": "expect",
+          "path": "$converted.source",
+          "equals": "military"
+        },
+        {
+          "op": "expect",
+          "path": "$converted.as",
+          "equals": "military"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${navigator}].role",
+          "equals": "leader"
+        }
+      ]
+    },
+    {
+      "id": "40ed8d387e668434",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-conversion-fixtures#conversionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.michael-garibaldi"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "garibaldi"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${garibaldi}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${garibaldi}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "enemySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${enemySerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${enemySerial}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "conflictId",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflictId}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${garibaldi}:${conflictId}"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${garibaldi}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "garibaldiContribution"
+        },
+        {
+          "op": "expect",
+          "path": "$garibaldiContribution",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "id": "40ed8d387e668434-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-conversion-fixtures#conversionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.michael-garibaldi"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "garibaldi"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${garibaldi}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${garibaldi}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "conversionPeer"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "enemySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${enemySerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${enemySerial}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "conflictId",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflictId}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${garibaldi}:${conflictId}"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${garibaldi}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "garibaldiContribution"
+        },
+        {
+          "op": "expect",
+          "path": "$garibaldiContribution",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "id": "d55c52f78766c115",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:141",
+          "zone": "hand",
+          "as": "consultantCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:141\"].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:141\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.black-ops-consultant"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${consultantCard}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${consultantCard}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "statSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${statSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${statSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${statSerial}",
+          "zone": "support",
+          "as": "conversionTarget"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${consultantCard}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${conversionTarget}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "conversionTurn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${conversionTarget}\"].abilityConversions",
+          "partial": [
+            {
+              "source": "leadership",
+              "as": "intrigue",
+              "untilTurn": "${conversionTurn}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d55c52f78766c115-character",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:141",
+          "zone": "hand",
+          "as": "consultantCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:141\"].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:141\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.black-ops-consultant"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${consultantCard}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${consultantCard}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "conversionTarget",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${consultantCard}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${conversionTarget}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "conversionTurn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${conversionTarget}\"].abilityConversions",
+          "partial": [
+            {
+              "source": "leadership",
+              "as": "intrigue",
+              "untilTurn": "${conversionTurn}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d55c52f78766c115-conflict",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:141",
+          "zone": "hand",
+          "as": "consultantCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:141\"].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:141\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.black-ops-consultant"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${consultantCard}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${consultantCard}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampledConflict",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "statSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${statSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${statSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${statSerial}",
+          "zone": "support",
+          "as": "conversionTarget"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${consultantCard}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${conversionTarget}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "conversionTurn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${conversionTarget}\"].abilityConversions",
+          "partial": [
+            {
+              "source": "leadership",
+              "as": "intrigue",
+              "untilTurn": "${conversionTurn}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d5e8bf5005c8857f",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-conversion-fixtures#conversionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${subject}.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${subject}.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.elric"
+        },
+        {
+          "op": "bind",
+          "as": "elricInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${elricInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${elricInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "elricPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveTraits",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${elricInstance}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "elricTraits"
+        },
+        {
+          "op": "bind",
+          "as": "elricRequiredTraits",
+          "value": [
+            {
+              "$in": [
+                "Techno-mage",
+                "${elricTraits}"
+              ]
+            },
+            {
+              "$in": [
+                "Seeress",
+                "${elricTraits}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$elricRequiredTraits",
+          "equals": [
+            true,
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${elricPeer}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${elricPeer}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${elricPeer}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${elricPeer}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${elricInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${elricInstance}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "ff52420093a9f046",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-conversion-fixtures#conversionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conversionRules",
+          "value": {
+            "owner:803": {
+              "type": "diplomacy",
+              "behavior": "character.lieutenant-tewart"
+            },
+            "owner:977": {
+              "type": "leadership",
+              "behavior": "character.navigator-robertson"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$conversionRules[\"${subject}\"].type",
+          "as": "conversionType"
+        },
+        {
+          "op": "bind",
+          "path": "$conversionRules[\"${subject}\"].behavior",
+          "as": "conversionBehavior"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${subject}.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${subject}.behaviorRefsByRuleset.published-original-v1",
+          "equals": "${conversionBehavior}"
+        },
+        {
+          "op": "bind",
+          "as": "conversionSubject",
+          "path": "$subject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${conversionSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${conversionSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "convertedFleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${conversionSubject}.loyaltyRace",
+          "equals": "Human"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${convertedFleet}",
+          "value": {
+            "controllerSeat": "seat-human",
+            "neutralized": false,
+            "rotated": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${conversionSubject}:${convertedFleet}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "conversionEnemySerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${conversionEnemySerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${conversionEnemySerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${conversionEnemySerial}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "convertedEnemy"
+        },
+        {
+          "op": "serial",
+          "as": "convertedConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${convertedConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${conversionType}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.${conversionType}",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${convertedEnemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "${conversionType}",
+                  "asAbility": "${conversionType}"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "participationAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${convertedFleet}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "fleetParticipation"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetParticipation.source",
+          "equals": "military"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetParticipation.as",
+          "equals": "military"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "d16a77843060bb98",
+      "name": "enabled card: 'Elric' ('owner:441') > layer mechanism — behavior:character.elric, flag:continuousDiscardCondition, flag:inherentTraits",
+      "args": {
+        "subject": "owner:441"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "d16a77843060bb98-peer",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer mechanism — behavior:character.navigator-robertson, flag:leaderParticipationPermission, flag:sponsorshipLoyalty",
+      "args": {
+        "subject": "owner:977"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer mechanism — behavior:character.lieutenant-tewart, flag:leaderParticipationPermission, flag:sponsorshipLoyalty",
+      "args": {
+        "subject": "owner:803"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "18ad628eaa9aced8-peer",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "40ed8d387e668434",
+      "name": "enabled card: 'Michael Garibaldi' ('owner:900') > layer mechanism — behavior:character.michael-garibaldi, flag:abilityConversions, flag:contextualAbilityDouble",
+      "args": {
+        "subject": "owner:900"
+      }
+    },
+    {
+      "template": "40ed8d387e668434-peer",
+      "name": "enabled card: 'Michael Garibaldi' ('owner:900') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:900",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "40ed8d387e668434-peer",
+      "name": "enabled card: 'Michael Garibaldi' ('owner:900') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:900",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "40ed8d387e668434-peer",
+      "name": "enabled card: 'Michael Garibaldi' ('owner:900') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:900",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "40ed8d387e668434-peer",
+      "name": "enabled card: 'Michael Garibaldi' ('owner:900') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:900",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "40ed8d387e668434-peer",
+      "name": "enabled card: 'Michael Garibaldi' ('owner:900') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:900",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "40ed8d387e668434-peer",
+      "name": "enabled card: 'Michael Garibaldi' ('owner:900') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:900",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "40ed8d387e668434-peer",
+      "name": "enabled card: 'Michael Garibaldi' ('owner:900') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:900",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "40ed8d387e668434-peer",
+      "name": "enabled card: 'Michael Garibaldi' ('owner:900') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:900",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "40ed8d387e668434-peer",
+      "name": "enabled card: 'Michael Garibaldi' ('owner:900') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:900",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "40ed8d387e668434-peer",
+      "name": "enabled card: 'Michael Garibaldi' ('owner:900') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:900",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "d55c52f78766c115",
+      "name": "enabled card: 'Black Ops Consultant' ('owner:141') > layer mechanism — behavior:character.black-ops-consultant, op:grantAbilityConversion",
+      "args": {}
+    },
+    {
+      "template": "d55c52f78766c115-character",
+      "name": "enabled card: 'Black Ops Consultant' ('owner:141') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d55c52f78766c115-character",
+      "name": "enabled card: 'Black Ops Consultant' ('owner:141') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d55c52f78766c115-character",
+      "name": "enabled card: 'Black Ops Consultant' ('owner:141') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d55c52f78766c115-character",
+      "name": "enabled card: 'Black Ops Consultant' ('owner:141') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d55c52f78766c115-character",
+      "name": "enabled card: 'Black Ops Consultant' ('owner:141') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d55c52f78766c115-conflict",
+      "name": "enabled card: 'Black Ops Consultant' ('owner:141') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "d55c52f78766c115-conflict",
+      "name": "enabled card: 'Black Ops Consultant' ('owner:141') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "d55c52f78766c115-conflict",
+      "name": "enabled card: 'Black Ops Consultant' ('owner:141') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "d55c52f78766c115-conflict",
+      "name": "enabled card: 'Black Ops Consultant' ('owner:141') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "d55c52f78766c115-conflict",
+      "name": "enabled card: 'Black Ops Consultant' ('owner:141') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "d5e8bf5005c8857f",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "d5e8bf5005c8857f",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "d5e8bf5005c8857f",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "d5e8bf5005c8857f",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "d5e8bf5005c8857f",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "d5e8bf5005c8857f",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "d5e8bf5005c8857f",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "d5e8bf5005c8857f",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "d5e8bf5005c8857f",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "d5e8bf5005c8857f",
+      "name": "enabled card: 'Elric' ('owner:441') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:441",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "ff52420093a9f046",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "ff52420093a9f046",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "ff52420093a9f046",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "ff52420093a9f046",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "ff52420093a9f046",
+      "name": "enabled card: 'Navigator Robertson' ('owner:977') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:977",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "ff52420093a9f046",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "ff52420093a9f046",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "ff52420093a9f046",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "ff52420093a9f046",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "ff52420093a9f046",
+      "name": "enabled card: 'Lieutenant Tewart' ('owner:803') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:803",
+        "peer": "owner:329"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1085 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/sponsorship-permission-fixtures.ts",
+  "templates": [
+    {
+      "id": "8217dfabc4ff6800-sandra-event",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "subjectRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${subjectRace}"
+        },
+        {
+          "op": "invoke",
+          "method": "psiCorpsCard",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "isCorps"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": "${isCorps}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "permissionSubject"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "permissionSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${permissionSubject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSubject}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "sampledPermissionCard"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${sampledPermissionCard}\"]"
+            },
+            "${permissionSubject}"
+          ],
+          "as": "sampleEventCost"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "sampledBehavior",
+          "default": null
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${sampledBehavior}"
+          ],
+          "as": "sampledRule"
+        },
+        {
+          "op": "bind",
+          "path": "$sampledRule.event.influenceCost",
+          "as": "sampledBaseCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$sampleEventCost",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${sampledBaseCost}",
+                  -3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampledPermissionCard}\"].zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:924",
+          "zone": "hand",
+          "as": "misdirectedForce"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSubject}\"].marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforeMisdirectedForce"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${misdirectedForce}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${permissionSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforeMisdirectedForce}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "8217dfabc4ff6800-drigo",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "subjectRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${subjectRace}"
+        },
+        {
+          "op": "invoke",
+          "method": "psiCorpsCard",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "isCorps"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": "${isCorps}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "permissionSubject"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "permissionSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${permissionSubject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSubject}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1059",
+          "seat": "seat-human",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "permissionRifle"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforeRifle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${permissionRifle}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${permissionSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${permissionRifle}\"].attachedTo",
+          "equals": "${permissionSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforeRifle}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "8217dfabc4ff6800-drigo-enhancement",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "subjectRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${subjectRace}"
+        },
+        {
+          "op": "invoke",
+          "method": "psiCorpsCard",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "isCorps"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": "${isCorps}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "permissionSubject"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "permissionSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${permissionSubject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSubject}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "sampledPermissionCard"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${sampledPermissionCard}\"]"
+            },
+            {
+              "$ref": "state.instances[\"${permissionSubject}\"]"
+            }
+          ],
+          "as": "sampleAttachmentLegal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampledPermissionCard}\"].zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1059",
+          "seat": "seat-human",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "permissionRifle"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforeRifle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${permissionRifle}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${permissionSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${permissionRifle}\"].attachedTo",
+          "equals": "${permissionSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforeRifle}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "21096a2e58b11269",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-permission-fixtures#permissionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sponsorCard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsorCard}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "zone": "hand",
+          "definition": "${peer}",
+          "as": "sampledEnhancement"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${sampledEnhancement}"
+            }
+          ],
+          "as": "sampledBehavior"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${sampledBehavior.enhancement}"
+          ],
+          "as": "sponsorRules"
+        },
+        {
+          "op": "bind",
+          "path": "$sponsorRules[*ambassadorOnlySponsor=true||requireSponsorTrait=Techno-mage].$size",
+          "as": "restricted"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              0,
+              [
+                "${restricted}"
+              ]
+            ]
+          },
+          "as": "shouldBeAllowed"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementSponsorLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${sampledEnhancement}"
+            },
+            {
+              "$ref": "state.instances.${sponsorCard}"
+            }
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": "${shouldBeAllowed}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sampledEnhancement}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "zone": "hand",
+          "definition": "owner:160",
+          "as": "equipment",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "influenceBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${equipment}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsorCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${equipment}.attachedTo",
+          "equals": "${sponsorCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${influenceBefore}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsorCard}.marks",
+          "equals": {}
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "equals": "Neutral"
+        }
+      ]
+    },
+    {
+      "id": "4c86e8e17b1ea79b",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "subjectRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${subjectRace}"
+        },
+        {
+          "op": "invoke",
+          "method": "psiCorpsCard",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "isCorps"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": "${isCorps}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "permissionSubject"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "permissionSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${permissionSubject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSubject}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+          "as": "beforeDraw"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+          "equals": {
+            "$add": [
+              "${beforeDraw}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "9f3a9d8314a8e924",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "subjectRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${subjectRace}"
+        },
+        {
+          "op": "invoke",
+          "method": "psiCorpsCard",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "isCorps"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": "${isCorps}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "permissionSubject"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "permissionSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${permissionSubject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSubject}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:924",
+          "zone": "hand",
+          "as": "misdirectedForce"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${permissionSubject}\"].marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforeMisdirectedForce"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${misdirectedForce}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${permissionSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforeMisdirectedForce}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fdd27b673430027f",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-permission-fixtures#permissionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sponsorCard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsorCard}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "zone": "hand",
+          "definition": "owner:160",
+          "as": "equipment",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "influenceBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${equipment}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsorCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${equipment}.attachedTo",
+          "equals": "${sponsorCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${influenceBefore}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsorCard}.marks",
+          "equals": {}
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "equals": "Neutral"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "8217dfabc4ff6800-sandra-event",
+      "name": "enabled card: 'Sandra Hiroshi' ('owner:1275') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:1275",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "8217dfabc4ff6800-sandra-event",
+      "name": "enabled card: 'Sandra Hiroshi' ('owner:1275') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:1275",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "8217dfabc4ff6800-sandra-event",
+      "name": "enabled card: 'Sandra Hiroshi' ('owner:1275') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:1275",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "8217dfabc4ff6800-sandra-event",
+      "name": "enabled card: 'Sandra Hiroshi' ('owner:1275') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:1275",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "8217dfabc4ff6800-sandra-event",
+      "name": "enabled card: 'Sandra Hiroshi' ('owner:1275') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:1275",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "8217dfabc4ff6800-drigo",
+      "name": "enabled card: 'Drigo' ('owner:413') > layer mechanism — behavior:character.drigo",
+      "args": {
+        "subject": "owner:413"
+      }
+    },
+    {
+      "template": "8217dfabc4ff6800-drigo-enhancement",
+      "name": "enabled card: 'Drigo' ('owner:413') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:413",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "8217dfabc4ff6800-drigo-enhancement",
+      "name": "enabled card: 'Drigo' ('owner:413') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:413",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "8217dfabc4ff6800-drigo-enhancement",
+      "name": "enabled card: 'Drigo' ('owner:413') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:413",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "8217dfabc4ff6800-drigo-enhancement",
+      "name": "enabled card: 'Drigo' ('owner:413') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:413",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "8217dfabc4ff6800-drigo-enhancement",
+      "name": "enabled card: 'Drigo' ('owner:413') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:413",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "21096a2e58b11269",
+      "name": "enabled card: 'Max Eilerson' ('owner:885') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:885",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "21096a2e58b11269",
+      "name": "enabled card: 'Max Eilerson' ('owner:885') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:885",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "21096a2e58b11269",
+      "name": "enabled card: 'Max Eilerson' ('owner:885') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:885",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "21096a2e58b11269",
+      "name": "enabled card: 'Max Eilerson' ('owner:885') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:885",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "21096a2e58b11269",
+      "name": "enabled card: 'Max Eilerson' ('owner:885') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:885",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "21096a2e58b11269",
+      "name": "enabled card: 'Max Eilerson' ('owner:886') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:886",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "21096a2e58b11269",
+      "name": "enabled card: 'Max Eilerson' ('owner:886') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:886",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "21096a2e58b11269",
+      "name": "enabled card: 'Max Eilerson' ('owner:886') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:886",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "21096a2e58b11269",
+      "name": "enabled card: 'Max Eilerson' ('owner:886') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:886",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "21096a2e58b11269",
+      "name": "enabled card: 'Max Eilerson' ('owner:886') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:886",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "4c86e8e17b1ea79b",
+      "name": "enabled card: 'Bester' ('owner:127') > layer mechanism — behavior:character.bester-free-draw, flag:cannotPromote",
+      "args": {
+        "subject": "owner:127"
+      }
+    },
+    {
+      "template": "9f3a9d8314a8e924",
+      "name": "enabled card: 'Sandra Hiroshi' ('owner:1275') > layer mechanism — behavior:character.sandra-hiroshi",
+      "args": {
+        "subject": "owner:1275"
+      }
+    },
+    {
+      "template": "fdd27b673430027f",
+      "name": "enabled card: 'Max Eilerson' ('owner:885') > layer mechanism — behavior:character.max-eilerson",
+      "args": {
+        "subject": "owner:885"
+      }
+    },
+    {
+      "template": "fdd27b673430027f",
+      "name": "enabled card: 'Max Eilerson' ('owner:886') > layer mechanism — behavior:character.max-eilerson",
+      "args": {
+        "subject": "owner:886"
+      }
+    }
+  ]
+}

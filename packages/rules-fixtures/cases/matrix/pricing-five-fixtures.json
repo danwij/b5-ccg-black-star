@@ -1,0 +1,2532 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/pricing-five-fixtures.ts",
+  "templates": [
+    {
+      "id": "1fce06645bf40009",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pricingSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "pricingTarget",
+          "path": "$target"
+        },
+        {
+          "op": "bind",
+          "as": "pricingHost",
+          "path": "$host"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pricingSource}"
+        },
+        {
+          "op": "bind",
+          "as": "priorTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${priorTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetSeat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${resetSeat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetCard": "state.instances[*rotated].$map:id"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${resetCard}.rotated",
+              "value": false
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${pricingSource}"
+        },
+        {
+          "op": "bind",
+          "as": "priorTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${priorTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetSeat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${resetSeat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetCard": "state.instances[*rotated].$map:id"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${resetCard}.rotated",
+              "value": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${pricingSource}"
+            }
+          ],
+          "as": "sourceRace"
+        },
+        {
+          "op": "expect",
+          "path": "$sourceRace",
+          "equals": "Neutral"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pricingSource}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "pricingPeer"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pricingPlans"
+        },
+        {
+          "op": "expect",
+          "path": "$pricingPlans",
+          "none": {
+            "card": {
+              "id": "${pricingPeer}"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "appliedBefore",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "expect",
+          "path": "$pricingPlans[card.id=${pricingTarget}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "pricingOption",
+          "path": "$pricingPlans[card.id=${pricingTarget}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${pricingOption}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingTarget}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${appliedBefore}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingHost}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingTarget}.alternatePrice",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "priceView0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "priceView1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "priceView2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "priceRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${priceView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${priceView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${priceView2}"
+        }
+      ]
+    },
+    {
+      "id": "1fce06645bf40009-matching-race",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pricingSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "pricingTarget",
+          "path": "$target"
+        },
+        {
+          "op": "bind",
+          "as": "pricingHost",
+          "path": "$host"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pricingSource}"
+        },
+        {
+          "op": "bind",
+          "as": "priorTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${priorTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetSeat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${resetSeat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetCard": "state.instances[*rotated].$map:id"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${resetCard}.rotated",
+              "value": false
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${pricingSource}"
+        },
+        {
+          "op": "bind",
+          "as": "priorTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${priorTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetSeat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${resetSeat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetCard": "state.instances[*rotated].$map:id"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${resetCard}.rotated",
+              "value": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${pricingSource}"
+            }
+          ],
+          "as": "sourceRace"
+        },
+        {
+          "op": "expect",
+          "path": "$sourceRace",
+          "equals": "Neutral"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pricingSource}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "pricingPeer"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pricingPlans"
+        },
+        {
+          "op": "bind",
+          "as": "matchingSpecimenPlanId",
+          "path": "$pricingPlans[card.id=${pricingPeer}].id",
+          "default": ""
+        },
+        {
+          "op": "bind",
+          "as": "hasSpecimenPlan",
+          "value": {
+            "$in": [
+              false,
+              [
+                {
+                  "$in": [
+                    "${matchingSpecimenPlanId}",
+                    [
+                      ""
+                    ]
+                  ]
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${pricingPeer}"
+            }
+          ],
+          "as": "standardSponsorshipEligible"
+        },
+        {
+          "op": "expect",
+          "path": "$hasSpecimenPlan",
+          "equals": "${standardSponsorshipEligible}"
+        },
+        {
+          "op": "bind",
+          "as": "appliedBefore",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "expect",
+          "path": "$pricingPlans[card.id=${pricingTarget}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "pricingOption",
+          "path": "$pricingPlans[card.id=${pricingTarget}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${pricingOption}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingTarget}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${appliedBefore}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingHost}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingTarget}.alternatePrice",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "priceView0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "priceView1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "priceView2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "priceRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${priceView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${priceView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${priceView2}"
+        }
+      ]
+    },
+    {
+      "id": "8b852b289cd1237a",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pricingSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "pricingTarget",
+          "path": "$target"
+        },
+        {
+          "op": "bind",
+          "as": "pricingHost",
+          "path": "$host"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pricingSource}"
+        },
+        {
+          "op": "bind",
+          "as": "priorTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${priorTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetSeat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${resetSeat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetCard": "state.instances[*rotated].$map:id"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${resetCard}.rotated",
+              "value": false
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${pricingSource}"
+        },
+        {
+          "op": "bind",
+          "as": "priorTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${priorTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetSeat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${resetSeat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetCard": "state.instances[*rotated].$map:id"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${resetCard}.rotated",
+              "value": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${pricingSource}"
+            }
+          ],
+          "as": "sourceRace"
+        },
+        {
+          "op": "expect",
+          "path": "$sourceRace",
+          "equals": "Neutral"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pricingSource}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pricingPlans"
+        },
+        {
+          "op": "bind",
+          "as": "appliedBefore",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "expect",
+          "path": "$pricingPlans[card.id=${pricingTarget}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "pricingOption",
+          "path": "$pricingPlans[card.id=${pricingTarget}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${pricingOption}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingTarget}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${appliedBefore}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingHost}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingTarget}.alternatePrice",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "priceView0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "priceView1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "priceView2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "priceRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${priceView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${priceView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${priceView2}"
+        }
+      ]
+    },
+    {
+      "id": "ec908737b073d9d4",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pricingSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "pricingTarget",
+          "path": "$target"
+        },
+        {
+          "op": "bind",
+          "as": "pricingHost",
+          "path": "$host"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pricingSource}"
+        },
+        {
+          "op": "bind",
+          "as": "priorTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${priorTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetSeat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${resetSeat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetCard": "state.instances[*rotated].$map:id"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${resetCard}.rotated",
+              "value": false
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${pricingSource}"
+        },
+        {
+          "op": "bind",
+          "as": "priorTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${priorTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetSeat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${resetSeat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "resetCard": "state.instances[*rotated].$map:id"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${resetCard}.rotated",
+              "value": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${pricingSource}"
+            }
+          ],
+          "as": "sourceRace"
+        },
+        {
+          "op": "expect",
+          "path": "$sourceRace",
+          "equals": "Neutral"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pricingSource}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pricingPlans"
+        },
+        {
+          "op": "bind",
+          "as": "appliedBefore",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "expect",
+          "path": "$pricingPlans[card.id=${pricingTarget}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "pricingOption",
+          "path": "$pricingPlans[card.id=${pricingTarget}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${pricingOption}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingTarget}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${appliedBefore}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingHost}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingTarget}.alternatePrice",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "priceView0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "priceView1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "priceView2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "priceRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${priceView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${priceView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${priceView2}"
+        }
+      ]
+    },
+    {
+      "id": "3e02c41b23e8b4bc",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pricingSource"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "pricingPayer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pricingSource}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "pricingPriorTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${pricingPriorTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "for",
+          "over": {
+            "pricingSeat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${pricingSeat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "pricingCard": "state.instances.$values.$map:id"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${pricingCard}.rotated",
+              "value": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${pricingSource}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${pricingPayer}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pricingPlans"
+        },
+        {
+          "op": "expect",
+          "path": "$pricingPlans[card.id=${pricingSource}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$pricingPlans[card.id=${pricingSource}].id",
+          "as": "pricingPlan"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${pricingPlan}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingSource}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingPayer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "pricingSampledTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pricingSampledTarget}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pricingSource}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${pricingSampledTarget}"
+            },
+            "${pricingPayer}"
+          ],
+          "as": "pricingBaseline"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${pricingSampledTarget}"
+            },
+            "${pricingSource}"
+          ],
+          "as": "pricingDiscounted"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${pricingSampledTarget}"
+            }
+          ],
+          "as": "pricingTargetTraits"
+        },
+        {
+          "op": "bind",
+          "path": "$pricingTargetTraits[*@~=Psi Corps||@~=psi corps||@~=PSI CORPS].length",
+          "as": "pricingCorpsTraits"
+        },
+        {
+          "op": "bind",
+          "as": "pricingCopCount",
+          "value": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "pricingInnerCard": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "effectiveBoldTraits",
+              "args": [
+                {
+                  "$ref": "state.instances.${pricingInnerCard}"
+                }
+              ],
+              "as": "pricingInnerTraits"
+            },
+            {
+              "op": "bind",
+              "path": "$pricingInnerTraits[*@~=Psi Cop||@~=psi cop||@~=PSI COP].length",
+              "as": "pricingCopTraits"
+            },
+            {
+              "op": "bind",
+              "as": "pricingCopCount",
+              "value": {
+                "$add": [
+                  "${pricingCopCount}",
+                  {
+                    "$add": [
+                      1,
+                      {
+                        "$mul": [
+                          -1,
+                          {
+                            "$in": [
+                              "${pricingCopTraits}",
+                              [
+                                0
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$pricingDiscounted",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${pricingBaseline}",
+                  {
+                    "$mul": [
+                      -1,
+                      {
+                        "$add": [
+                          1,
+                          {
+                            "$mul": [
+                              -1,
+                              {
+                                "$in": [
+                                  "${pricingCorpsTraits}",
+                                  [
+                                    0
+                                  ]
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "${pricingCopCount}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "pricingProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "pricingProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "pricingProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pricingProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pricingProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pricingProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "42454c485ab8d581",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pricingSource"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "pricingPayer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pricingSource}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "pricingPriorTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${pricingPriorTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "for",
+          "over": {
+            "pricingSeat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${pricingSeat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "pricingCard": "state.instances.$values.$map:id"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${pricingCard}.rotated",
+              "value": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${pricingSource}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${pricingPayer}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pricingPlans"
+        },
+        {
+          "op": "expect",
+          "path": "$pricingPlans[card.id=${pricingSource}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$pricingPlans[card.id=${pricingSource}].id",
+          "as": "pricingPlan"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${pricingPlan}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingSource}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingPayer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "pricingProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "pricingProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "pricingProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pricingProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pricingProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pricingProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "a3b27b6174a538c4",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pricingSource"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "pricingPayer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pricingSource}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "pricingPriorTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${pricingPriorTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "for",
+          "over": {
+            "pricingSeat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${pricingSeat}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "pricingCard": "state.instances.$values.$map:id"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${pricingCard}.rotated",
+              "value": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${pricingSource}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${pricingPayer}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pricingPlans"
+        },
+        {
+          "op": "expect",
+          "path": "$pricingPlans[card.id=${pricingSource}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$pricingPlans[card.id=${pricingSource}].id",
+          "as": "pricingPlan"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${pricingPlan}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingSource}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pricingPayer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "pricingProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "pricingProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "pricingProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pricingProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pricingProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pricingProjection2}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Centauri' ('owner:373') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:373",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Centauri' ('owner:373') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:373",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Centauri' ('owner:373') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:373",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Centauri' ('owner:373') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:373",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Centauri' ('owner:373') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:373",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Human' ('owner:374') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:374",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Human' ('owner:374') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:374",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Human' ('owner:374') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:374",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Human' ('owner:374') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:374",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Minbari' ('owner:375') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:375",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Minbari' ('owner:375') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:375",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Minbari' ('owner:375') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:375",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Minbari' ('owner:375') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:375",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Minbari' ('owner:375') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:375",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Narn' ('owner:376') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:376",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Narn' ('owner:376') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:376",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Narn' ('owner:376') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:376",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Narn' ('owner:376') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:376",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "1fce06645bf40009",
+      "name": "enabled card: 'Disaffected Narn' ('owner:376') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:376",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "1fce06645bf40009-matching-race",
+      "name": "enabled card: 'Disaffected Human' ('owner:374') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:374",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "8b852b289cd1237a",
+      "name": "enabled card: 'Disaffected Centauri' ('owner:373') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:373"
+      }
+    },
+    {
+      "template": "8b852b289cd1237a",
+      "name": "enabled card: 'Disaffected Centauri' ('owner:373') > layer mechanism — behavior:character.disaffected-centauri",
+      "args": {
+        "subject": "owner:373"
+      }
+    },
+    {
+      "template": "8b852b289cd1237a",
+      "name": "enabled card: 'Disaffected Human' ('owner:374') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:374"
+      }
+    },
+    {
+      "template": "8b852b289cd1237a",
+      "name": "enabled card: 'Disaffected Human' ('owner:374') > layer mechanism — behavior:character.disaffected-human",
+      "args": {
+        "subject": "owner:374"
+      }
+    },
+    {
+      "template": "8b852b289cd1237a",
+      "name": "enabled card: 'Disaffected Minbari' ('owner:375') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:375"
+      }
+    },
+    {
+      "template": "8b852b289cd1237a",
+      "name": "enabled card: 'Disaffected Minbari' ('owner:375') > layer mechanism — behavior:character.disaffected-minbari",
+      "args": {
+        "subject": "owner:375"
+      }
+    },
+    {
+      "template": "8b852b289cd1237a",
+      "name": "enabled card: 'Disaffected Narn' ('owner:376') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:376"
+      }
+    },
+    {
+      "template": "8b852b289cd1237a",
+      "name": "enabled card: 'Disaffected Narn' ('owner:376') > layer mechanism — behavior:character.disaffected-narn",
+      "args": {
+        "subject": "owner:376"
+      }
+    },
+    {
+      "template": "ec908737b073d9d4",
+      "name": "enabled card: 'Disaffected Centauri' ('owner:373') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:373"
+      }
+    },
+    {
+      "template": "ec908737b073d9d4",
+      "name": "enabled card: 'Disaffected Human' ('owner:374') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:374"
+      }
+    },
+    {
+      "template": "ec908737b073d9d4",
+      "name": "enabled card: 'Disaffected Minbari' ('owner:375') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:375"
+      }
+    },
+    {
+      "template": "ec908737b073d9d4",
+      "name": "enabled card: 'Disaffected Narn' ('owner:376') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:376"
+      }
+    },
+    {
+      "template": "3e02c41b23e8b4bc",
+      "name": "enabled card: 'Reprogrammer' ('owner:1234') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1234",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "3e02c41b23e8b4bc",
+      "name": "enabled card: 'Reprogrammer' ('owner:1234') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1234",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "3e02c41b23e8b4bc",
+      "name": "enabled card: 'Reprogrammer' ('owner:1234') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1234",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "3e02c41b23e8b4bc",
+      "name": "enabled card: 'Reprogrammer' ('owner:1234') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1234",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "3e02c41b23e8b4bc",
+      "name": "enabled card: 'Reprogrammer' ('owner:1234') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1234",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "42454c485ab8d581",
+      "name": "enabled card: 'Reprogrammer' ('owner:1234') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1234"
+      }
+    },
+    {
+      "template": "42454c485ab8d581",
+      "name": "enabled card: 'Reprogrammer' ('owner:1234') > layer mechanism — behavior:character.reprogrammer",
+      "args": {
+        "subject": "owner:1234"
+      }
+    },
+    {
+      "template": "a3b27b6174a538c4",
+      "name": "enabled card: 'Reprogrammer' ('owner:1234') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1234"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1425 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/mark-event-fixtures.ts",
+  "templates": [
+    {
+      "id": "b3f9893a8b90a29f",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-event-fixtures#markEventSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            "strife"
+          ],
+          "as": "marksBefore"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "printedPrice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${printedPrice}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            "strife"
+          ],
+          "as": "marksAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$marksAfter",
+          "equals": {
+            "$add": [
+              "${marksBefore}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b3f9893a8b90a29f-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-event-fixtures#markEventSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            "strife"
+          ],
+          "as": "marksBefore"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "printedPrice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${printedPrice}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${target}\"]"
+            },
+            "strife"
+          ],
+          "as": "marksAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$marksAfter",
+          "equals": {
+            "$add": [
+              "${marksBefore}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "b3f9893a8b90a29f-major",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-event-fixtures#markEventSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "printedPrice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${printedPrice}"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "b3f9893a8b90a29f-major-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-event-fixtures#markEventSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[controllerSeat=seat-narn&zone=agenda].id",
+          "as": "foreignAgenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${foreignAgenda}\"].definitionId",
+          "value": "${peer}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "printedPrice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${printedPrice}"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "e3024d1c3a36a797",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-event-fixtures#markEventSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "printedPrice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${printedPrice}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "garrisonFleet"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${garrisonFleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "e3024d1c3a36a797-fleet",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-event-fixtures#markEventSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "printedPrice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${printedPrice}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "garrisonFleet"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${garrisonFleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "25ac21146a38b24d",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-event-fixtures#markEventSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "unreadySource"
+        },
+        {
+          "op": "bind",
+          "path": "$conflictCard",
+          "as": "unreadyConflict"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "unreadyAmbassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "unreadyVorlon"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "unreadyPrice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${unreadySource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unreadySource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${unreadyPrice}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].status",
+          "equals": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unreadyConflict}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": {
+            "$add": [
+              "${unreadyVorlon}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unreadyAmbassador}.marks.vorlon",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "25ac21146a38b24d-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-event-fixtures#markEventSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "unreadySource"
+        },
+        {
+          "op": "bind",
+          "path": "$conflictCard",
+          "as": "unreadyConflict"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "unreadyAmbassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "unreadyVorlon"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "unreadyPrice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${unreadySource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unreadySource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${unreadyPrice}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].status",
+          "equals": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unreadyConflict}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": {
+            "$add": [
+              "${unreadyVorlon}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unreadyAmbassador}.marks.vorlon",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "5eadc98cf141ae1e",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-event-fixtures#markEventSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "likeTheGods"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.agenda.hidden-major",
+          "seat": "seat-narn",
+          "zone": "agenda",
+          "as": "foreignAgenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${foreignAgenda}\"].definitionId",
+          "value": "${peer}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${likeTheGods}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "c421903eaf455ba3",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-event-fixtures#markEventSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadowBeforeMoral"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "printedPrice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${printedPrice}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${human}.marks.vorlon",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narn}.marks.shadow",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              "${shadowBeforeMoral}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c421903eaf455ba3-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-event-fixtures#markEventSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadowBeforeMoral"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "printedPrice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${printedPrice}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${human}.marks.vorlon",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narn}.marks.shadow",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              "${shadowBeforeMoral}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "60d3c03af358fd2c",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "mark-event-fixtures#markEventSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "printedPrice"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "garrisonFleet"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "garrisonLeader"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${garrisonLeader}:${garrisonFleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${printedPrice}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${garrisonFleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${garrisonLeader}.neutralized",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "b3f9893a8b90a29f",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer mechanism — behavior:event.big-guns, op:temporaryMark",
+      "args": {
+        "subject": "owner:133"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-peer",
+      "name": "enabled card: 'Big Guns' ('owner:133') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:133",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-major",
+      "name": "enabled card: 'Like Unto The Gods' ('owner:806') > layer mechanism — behavior:event.like-unto-the-gods, op:startShadowWar",
+      "args": {
+        "subject": "owner:806"
+      }
+    },
+    {
+      "template": "b3f9893a8b90a29f-major-peer",
+      "name": "enabled card: 'Like Unto The Gods' ('owner:806') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:806",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "e3024d1c3a36a797",
+      "name": "enabled card: 'Garrison Duty' ('owner:577') > layer mechanism — behavior:event.garrison-duty, op:garrisonDuty",
+      "args": {
+        "subject": "owner:577"
+      }
+    },
+    {
+      "template": "e3024d1c3a36a797",
+      "name": "enabled card: 'Garrison Duty' ('owner:577') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:577"
+      }
+    },
+    {
+      "template": "e3024d1c3a36a797",
+      "name": "enabled card: 'Garrison Duty' ('owner:577') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:577"
+      }
+    },
+    {
+      "template": "e3024d1c3a36a797-fleet",
+      "name": "enabled card: 'Garrison Duty' ('owner:577') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:577",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "e3024d1c3a36a797-fleet",
+      "name": "enabled card: 'Garrison Duty' ('owner:577') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:577",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "e3024d1c3a36a797-fleet",
+      "name": "enabled card: 'Garrison Duty' ('owner:577') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:577",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "e3024d1c3a36a797-fleet",
+      "name": "enabled card: 'Garrison Duty' ('owner:577') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:577",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "e3024d1c3a36a797-fleet",
+      "name": "enabled card: 'Garrison Duty' ('owner:577') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:577",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "25ac21146a38b24d",
+      "name": "enabled card: 'You Are Not Ready' ('owner:1713') > layer mechanism — behavior:event.you-are-not-ready, op:discardConflictCard, op:gainVorlonInfluence",
+      "args": {
+        "subject": "owner:1713"
+      }
+    },
+    {
+      "template": "25ac21146a38b24d-peer",
+      "name": "enabled card: 'You Are Not Ready' ('owner:1713') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1713",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "25ac21146a38b24d-peer",
+      "name": "enabled card: 'You Are Not Ready' ('owner:1713') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1713",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "25ac21146a38b24d-peer",
+      "name": "enabled card: 'You Are Not Ready' ('owner:1713') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1713",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "25ac21146a38b24d-peer",
+      "name": "enabled card: 'You Are Not Ready' ('owner:1713') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1713",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "25ac21146a38b24d-peer",
+      "name": "enabled card: 'You Are Not Ready' ('owner:1713') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1713",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "5eadc98cf141ae1e",
+      "name": "enabled card: 'Like Unto The Gods' ('owner:806') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:806",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "5eadc98cf141ae1e",
+      "name": "enabled card: 'Like Unto The Gods' ('owner:806') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:806",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "5eadc98cf141ae1e",
+      "name": "enabled card: 'Like Unto The Gods' ('owner:806') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:806",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "5eadc98cf141ae1e",
+      "name": "enabled card: 'Like Unto The Gods' ('owner:806') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:806",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "c421903eaf455ba3",
+      "name": "enabled card: 'Evidence of Shadows' ('owner:465') > layer mechanism — behavior:event.evidence-of-shadows, op:gainShadowInfluence, op:repeatAmbassadorShadowVorlonMarks",
+      "args": {
+        "subject": "owner:465"
+      }
+    },
+    {
+      "template": "c421903eaf455ba3-peer",
+      "name": "enabled card: 'Evidence of Shadows' ('owner:465') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:465",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "c421903eaf455ba3-peer",
+      "name": "enabled card: 'Evidence of Shadows' ('owner:465') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:465",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "c421903eaf455ba3-peer",
+      "name": "enabled card: 'Evidence of Shadows' ('owner:465') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:465",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "c421903eaf455ba3-peer",
+      "name": "enabled card: 'Evidence of Shadows' ('owner:465') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:465",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "c421903eaf455ba3-peer",
+      "name": "enabled card: 'Evidence of Shadows' ('owner:465') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:465",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "60d3c03af358fd2c",
+      "name": "enabled card: 'Garrison Duty' ('owner:577') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:577",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "60d3c03af358fd2c",
+      "name": "enabled card: 'Garrison Duty' ('owner:577') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:577",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "60d3c03af358fd2c",
+      "name": "enabled card: 'Garrison Duty' ('owner:577') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:577",
+        "peer": "owner:1197"
+      }
+    }
+  ]
+}

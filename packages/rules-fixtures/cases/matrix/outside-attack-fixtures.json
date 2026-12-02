@@ -1,0 +1,897 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/outside-attack-fixtures.ts",
+  "templates": [
+    {
+      "id": "a668fba1a2aa88a4",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "expeditionSubjectFleet"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "expeditionSubjectRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${expeditionSubjectRace}"
+        },
+        {
+          "op": "bind",
+          "as": "expeditionSubjectIsNarn",
+          "value": {
+            "$in": [
+              "${expeditionSubjectRace}",
+              [
+                "Narn"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "expeditionOpponentRaceCases",
+          "value": {
+            "true": "Human",
+            "false": "Narn"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$expeditionOpponentRaceCases.${expeditionSubjectIsNarn}",
+          "as": "expeditionOpponentRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "${expeditionOpponentRace}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${expeditionSubjectFleet}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "expeditionFleetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${expeditionFleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${expeditionFleetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "${expeditionOpponentRace}",
+            "printedAbilities": {
+              "military": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${expeditionFleetSerial}",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "expeditionTargetFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${expeditionTargetFleet}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${expeditionSubjectFleet}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "bind",
+          "as": "expeditionTensionDirection",
+          "value": "${expeditionSubjectRace}->${expeditionOpponentRace}"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"${expeditionTensionDirection}\"]",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances[\"${expeditionSubjectFleet}\"]"
+            }
+          ],
+          "as": "expeditionAttackCandidates"
+        },
+        {
+          "op": "bind",
+          "as": "expeditionPeerIsLegal",
+          "value": {
+            "$in": [
+              "${expeditionTargetFleet}",
+              "${expeditionAttackCandidates.$map:id}"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${expeditionSubjectFleet}:${expeditionTargetFleet}:outside",
+          "allowError": true
+        },
+        {
+          "op": "bind",
+          "path": "result.ok",
+          "as": "expeditionAttackSucceeded"
+        },
+        {
+          "op": "bind",
+          "as": "expeditionAttackOracle",
+          "value": [
+            "${expeditionPeerIsLegal}",
+            "${expeditionAttackSucceeded}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$expeditionAttackOracle",
+          "equals": [
+            false,
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "id": "44689d74657a3e4c",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "outside-attack-fixtures#outsideAttackSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$attacker",
+          "as": "outsideAttacker"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "outsideTarget"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${outsideAttacker}:${outsideTarget}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.participationHistory",
+          "none": {
+            "sourceId": "${outsideAttacker}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "5e30c41ce62c8a7b",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "outside-attack-fixtures#outsideAttackSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$attacker",
+          "as": "outsideAttacker"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "outsideTarget"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${outsideAttacker}:${outsideTarget}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.participationHistory",
+          "none": {
+            "sourceId": "${outsideAttacker}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "99c9d5603b140ce2",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "outsideSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "outsideOwnRace"
+        },
+        {
+          "op": "bind",
+          "as": "outsideOwnIsNarn",
+          "value": {
+            "$in": [
+              "${outsideOwnRace}",
+              [
+                "Narn"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "outsideOpponents",
+          "value": {
+            "true": "Human",
+            "false": "Narn"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$outsideOpponents.${outsideOwnIsNarn}",
+          "as": "outsideOtherRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${outsideOwnRace}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "${outsideOtherRace}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outsideSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "outsideOpponentFleetSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.faction-stat-${outsideOpponentFleetSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${outsideOpponentFleetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "${outsideOtherRace}",
+            "printedAbilities": {
+              "military": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${outsideOpponentFleetSerial}",
+          "zone": "support",
+          "as": "outsideOpponentFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${outsideOpponentFleet}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${outsideSource}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "bind",
+          "as": "outsideTensionDirection",
+          "value": "${outsideOwnRace}->${outsideOtherRace}"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"${outsideTensionDirection}\"]",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${outsideSource}:${outsideOpponentFleet}:outside",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${outsideSource}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.participationHistory",
+          "none": {
+            "sourceId": "${outsideSource}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedAbilities.military",
+          "as": "outsideFleetDamage"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${outsideOpponentFleet}\"].normalDamage",
+          "equals": "${outsideFleetDamage}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${outsideSource}\"].neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "2a831edbecf28fc6",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "outsideSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${outsideSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${outsideSponsor}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outsideSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "outsideOwnRace",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "as": "outsideOtherRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${outsideOwnRace}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "${outsideOtherRace}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outsideSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "outsideOpponentFleetSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.faction-stat-${outsideOpponentFleetSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${outsideOpponentFleetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "${outsideOtherRace}",
+            "printedAbilities": {
+              "military": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${outsideOpponentFleetSerial}",
+          "zone": "support",
+          "as": "outsideOpponentFleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "outsideLedFleetSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.faction-stat-${outsideLedFleetSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${outsideLedFleetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "${outsideOwnRace}",
+            "printedAbilities": {
+              "military": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${outsideLedFleetSerial}",
+          "zone": "support",
+          "as": "outsideLedFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${outsideSource}:${outsideLedFleet}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "outsideEnemyAttackerSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.faction-stat-${outsideEnemyAttackerSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${outsideEnemyAttackerSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "${outsideOtherRace}",
+            "printedAbilities": {
+              "military": 30
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${outsideEnemyAttackerSerial}",
+          "zone": "support",
+          "as": "outsideEnemyAttacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${outsideLedFleet}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${outsideEnemyAttacker}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "bind",
+          "as": "outsideTensionDirection",
+          "value": "${outsideOwnRace}->${outsideOtherRace}"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"${outsideTensionDirection}\"]",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${outsideEnemyAttacker}:${outsideLedFleet}:outside",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${outsideEnemyAttacker}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.participationHistory",
+          "none": {
+            "sourceId": "${outsideEnemyAttacker}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${outsideEnemyAttacker}\"].normalDamage",
+          "equals": 25
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${outsideLedFleet}\"].neutralized",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:472') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:472",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:472') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:472",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:472') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:472",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:472') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:472",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:473') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:473",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:473') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:473",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:473') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:473",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:473') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:473",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:474') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:474",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:474') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:474",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:474') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:474",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:474') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:474",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:475') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:475",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:475') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:475",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "a668fba1a2aa88a4",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:475') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:475",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "44689d74657a3e4c",
+      "name": "enabled card: 'Jha\\'Dur' ('owner:732') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:732",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "44689d74657a3e4c",
+      "name": "enabled card: 'Jha\\'Dur' ('owner:732') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:732",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "44689d74657a3e4c",
+      "name": "enabled card: 'Jha\\'Dur' ('owner:732') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:732",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "44689d74657a3e4c",
+      "name": "enabled card: 'Jha\\'Dur' ('owner:732') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:732",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "44689d74657a3e4c",
+      "name": "enabled card: 'Jha\\'Dur' ('owner:732') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:732",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "5e30c41ce62c8a7b",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:472') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:472",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "5e30c41ce62c8a7b",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:473') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:473",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "5e30c41ce62c8a7b",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:474') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:474",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "5e30c41ce62c8a7b",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:475') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:475",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "5e30c41ce62c8a7b",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:475') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:475",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "99c9d5603b140ce2",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:472') > layer mechanism — behavior:fleet.expeditionary",
+      "args": {
+        "subject": "owner:472"
+      }
+    },
+    {
+      "template": "99c9d5603b140ce2",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:473') > layer mechanism — behavior:fleet.expeditionary",
+      "args": {
+        "subject": "owner:473"
+      }
+    },
+    {
+      "template": "99c9d5603b140ce2",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:474') > layer mechanism — behavior:fleet.expeditionary",
+      "args": {
+        "subject": "owner:474"
+      }
+    },
+    {
+      "template": "99c9d5603b140ce2",
+      "name": "enabled card: 'Expeditionary Fleet' ('owner:475') > layer mechanism — behavior:fleet.expeditionary",
+      "args": {
+        "subject": "owner:475"
+      }
+    },
+    {
+      "template": "2a831edbecf28fc6",
+      "name": "enabled card: 'Jha\\'Dur' ('owner:732') > layer mechanism — behavior:character.jha-dur",
+      "args": {
+        "subject": "owner:732"
+      }
+    }
+  ]
+}

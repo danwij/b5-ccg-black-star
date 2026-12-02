@@ -1,0 +1,1298 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/tactics-doomed-fixtures.ts",
+  "templates": [
+    {
+      "id": "577e0706a835cdba",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-doomed-fixtures#doomedSetup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-narn",
+          "as": "priorDeck"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "order": "${priorDeck}"
+          },
+          "as": "nextDeck"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.doomed-retrieved",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "doomed-retrieved",
+            "primaryType": "location",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.doomed-retrieved",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.doomed-retrieved",
+          "zone": "deck",
+          "as": "retrieved",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "$nextDeck.order",
+          "at": 0,
+          "value": "${retrieved}"
+        },
+        {
+          "op": "invoke",
+          "method": "setDeckOrder",
+          "args": [
+            "seat-narn",
+            {
+              "$path": "$nextDeck.order"
+            }
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.doomed-search",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "doomed-search",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.doomed-search",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.search"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.doomed-search",
+          "zone": "hand",
+          "as": "search",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paidBefore}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "searchOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$searchOptions",
+          "some": {
+            "id": "play:${search}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${search}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${retrieved}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrieved}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.doomedSearches[-1].cards.$map:id",
+          "equals": [
+            "${retrieved}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.$json",
+          "notContains": "${retrieved}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "doomedOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$doomedOptions",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmbassador"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmbassador}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBefore}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrieved}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations",
+          "some": {
+            "kind": "handDiscard",
+            "targetInstanceId": "${retrieved}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.doomedReturns[-1].sourceId",
+          "equals": "${search}"
+        }
+      ]
+    },
+    {
+      "id": "577e0706a835cdba-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-doomed-fixtures#doomedSetup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-narn",
+          "as": "priorDeck"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "order": "${priorDeck}"
+          },
+          "as": "nextDeck"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "deck",
+          "as": "retrieved",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "$nextDeck.order",
+          "at": 0,
+          "value": "${retrieved}"
+        },
+        {
+          "op": "invoke",
+          "method": "setDeckOrder",
+          "args": [
+            "seat-narn",
+            {
+              "$path": "$nextDeck.order"
+            }
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.doomed-search",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "doomed-search",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.doomed-search",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.search"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.doomed-search",
+          "zone": "hand",
+          "as": "search",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paidBefore}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "searchOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$searchOptions",
+          "some": {
+            "id": "play:${search}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${search}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${retrieved}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrieved}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.doomedSearches[-1].cards.$map:id",
+          "equals": [
+            "${retrieved}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.$json",
+          "notContains": "${retrieved}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "doomedOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$doomedOptions",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmbassador"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmbassador}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBefore}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrieved}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations",
+          "some": {
+            "kind": "handDiscard",
+            "targetInstanceId": "${retrieved}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.doomedReturns[-1].sourceId",
+          "equals": "${search}"
+        }
+      ]
+    },
+    {
+      "id": "7bbfd839dbcd7792",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-doomed-fixtures#doomedSetup",
+          "args": []
+        },
+        {
+          "op": "save",
+          "name": "beforeProperty"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "beforeProperty"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "state.deckOrder.seat-narn",
+              "as": "priorDeck"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "order": "${priorDeck}"
+              },
+              "as": "nextDeck"
+            },
+            {
+              "op": "defineCard",
+              "id": "fixture.services.doomed-retrieved",
+              "from": "fixture.human.officer",
+              "set": {
+                "name": "doomed-retrieved",
+                "primaryType": "location",
+                "subtypes": [],
+                "printedRace": "Human",
+                "printedAbilities": {
+                  "military": 3
+                },
+                "printedMarks": {},
+                "boldTraits": [],
+                "normalizedTraits": [],
+                "printedCost": 2,
+                "personalityKey": null,
+                "identityKey": "fixture.services.doomed-retrieved",
+                "identityClass": "multiple",
+                "raceRestricted": false,
+                "behaviorRefsByRuleset": {}
+              }
+            },
+            {
+              "op": "inject",
+              "seat": "seat-narn",
+              "definition": "fixture.services.doomed-retrieved",
+              "zone": "deck",
+              "as": "retrieved",
+              "set": {
+                "marks": {}
+              }
+            },
+            {
+              "op": "push",
+              "path": "$nextDeck.order",
+              "at": 0,
+              "value": "${retrieved}"
+            },
+            {
+              "op": "invoke",
+              "method": "setDeckOrder",
+              "args": [
+                "seat-narn",
+                {
+                  "$path": "$nextDeck.order"
+                }
+              ]
+            },
+            {
+              "op": "defineCard",
+              "id": "fixture.services.doomed-search",
+              "from": "fixture.human.officer",
+              "set": {
+                "name": "doomed-search",
+                "primaryType": "event",
+                "subtypes": [],
+                "printedRace": "Human",
+                "printedAbilities": {},
+                "printedMarks": {},
+                "boldTraits": [],
+                "normalizedTraits": [],
+                "printedCost": 2,
+                "personalityKey": null,
+                "identityKey": "fixture.services.doomed-search",
+                "identityClass": "multiple",
+                "raceRestricted": false,
+                "behaviorRefsByRuleset": {
+                  "published-original-v1": "event.search"
+                }
+              }
+            },
+            {
+              "op": "inject",
+              "seat": "seat-narn",
+              "definition": "fixture.services.doomed-search",
+              "zone": "hand",
+              "as": "search",
+              "set": {
+                "marks": {}
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "as": "paidBefore"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "beforeNativeSerial"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${beforeNativeSerial}",
+                  1
+                ]
+              },
+              "as": "nativeSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "nativeVersion"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "play:${subjectId}",
+              "prefix": "service-action",
+              "allowError": true,
+              "commandId": "service-action-${nativeSerial}-${nativeVersion}"
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": false
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": "${paidBefore}"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "seat-narn",
+                false
+              ],
+              "as": "searchOptions"
+            },
+            {
+              "op": "expect",
+              "path": "$searchOptions",
+              "some": {
+                "id": "play:${search}"
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "beforeNativeSerial"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${beforeNativeSerial}",
+                  1
+                ]
+              },
+              "as": "nativeSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "nativeVersion"
+            },
+            {
+              "op": "action",
+              "actor": "seat-narn",
+              "option": "play:${search}",
+              "prefix": "service-action",
+              "commandId": "service-action-${nativeSerial}-${nativeVersion}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "nativeChoiceSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "nativeChoiceDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "nativeChoiceReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "${retrieved}",
+              "commandId": "services-${nativeChoiceSerial}-${nativeChoiceDecision}-${nativeChoiceReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${retrieved}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "expect",
+              "path": "state.doomedSearches[-1].cards.$map:id",
+              "equals": [
+                "${retrieved}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "view.seat-human.$json",
+              "notContains": "${retrieved}"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "seat-human",
+                false
+              ],
+              "as": "doomedOptions"
+            },
+            {
+              "op": "expect",
+              "path": "$doomedOptions",
+              "some": {
+                "id": "play:${subjectId}"
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "beforeNativeSerial"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${beforeNativeSerial}",
+                  1
+                ]
+              },
+              "as": "nativeSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "nativeVersion"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "play:${subjectId}",
+              "prefix": "service-action",
+              "commandId": "service-action-${nativeSerial}-${nativeVersion}"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+              "as": "narnAmbassador"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "nativeChoiceSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "nativeChoiceDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "nativeChoiceReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${narnAmbassador}",
+              "commandId": "services-${nativeChoiceSerial}-${nativeChoiceDecision}-${nativeChoiceReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": {
+                "$add": [
+                  "${paidBefore}",
+                  3
+                ]
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${retrieved}.zone",
+              "equals": "discard"
+            },
+            {
+              "op": "expect",
+              "path": "state.operations",
+              "some": {
+                "kind": "handDiscard",
+                "targetInstanceId": "${retrieved}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.doomedReturns[-1].sourceId",
+              "equals": "${search}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "propertyState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "propertyHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "propertyNarn"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "state": "${propertyState}",
+                "human": "${propertyHuman}",
+                "narn": "${propertyNarn}"
+              },
+              "as": "propertyOutput"
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "$propertyOutput",
+                  "as": "firstPropertyOutput"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$propertyOutput",
+                  "equals": "${firstPropertyOutput}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "propertyRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${firstPropertyOutput.narn}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "577e0706a835cdba",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:397"
+      }
+    },
+    {
+      "template": "577e0706a835cdba",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer mechanism — behavior:event.doomed-expedition, op:doomedExpedition",
+      "args": {
+        "subject": "owner:397"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "577e0706a835cdba-peer",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:397",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "7bbfd839dbcd7792",
+      "name": "enabled card: 'Doomed Expedition' ('owner:397') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:397"
+      }
+    }
+  ]
+}

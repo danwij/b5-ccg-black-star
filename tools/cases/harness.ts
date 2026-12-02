@@ -3,7 +3,7 @@
 // packages/rules-fixtures/cases/VOCABULARY.md; every op here must be listed there.
 import { createHash } from "node:crypto";
 import { vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { catalogMap, starterDeck } from "@b5/card-catalog";
@@ -11,6 +11,8 @@ import * as kernel from "@b5/engine-kernel";
 import { Engine, type CardInstance } from "@b5/engine-kernel";
 import type { CardDefinition, CommandResult, SeatObservation, ZoneName } from "@b5/rules-api";
 import { injectCard } from "../../packages/rules-fixtures/src/card-matrix/inject";
+
+import { expandCaseTemplates } from "./matrix-templates";
 
 export const CASES_DIR = fileURLToPath(new URL("../../packages/rules-fixtures/cases/", import.meta.url));
 
@@ -26,7 +28,15 @@ export type Base = {
 export type Outcome = { step: number; op: string; ok: boolean; detail?: string };
 export type RunResult = { expectations: Outcome[]; error?: { step: number; op: string; message: string } };
 
-export const readCase = (file: string): CaseFile => JSON.parse(readFileSync(file, "utf8")) as CaseFile;
+/** Root cases and the generated matrix files share the same runners and base index. */
+export function caseFiles(): string[] {
+  const jsonFiles = (path: string) => readdirSync(path, { withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith(".json")).map(entry => entry.name);
+  const matrix = join(CASES_DIR, "matrix");
+  return [...jsonFiles(CASES_DIR), ...(existsSync(matrix) ? jsonFiles(matrix).map(name => "matrix/" + name) : [])].sort();
+}
+
+export const readCase = (file: string): CaseFile => expandCaseTemplates(JSON.parse(readFileSync(file, "utf8")), file);
 
 /** A base reference: a named builder (`base`) or a fixture function and its arguments (`fixture`, `args`). */
 export type BaseRef = { base?: string; fixture?: string; args?: Json[] };
@@ -93,12 +103,12 @@ const plain = (value: unknown): unknown => {
 };
 // Conditions `key=value` (equal as strings) or `key~=text` (contains), joined by `&`. A key may be
 // nested (`a.b`); `@` is the element itself (arrays of strings).
-const filterMatcher = (conditions: string): ((item: unknown) => boolean) => {
-  // `a||b`: either group matches (`filter(o => o.a || o.b)`); `&` binds tighter.
-  if (conditions.includes("||")) {
-    const groups = conditions.split("||").map(filterMatcher);
-    return (item: unknown) => groups.some(matches => matches(item));
-  }
+const filterMatcher = (conditions: string) => {
+  const groups = conditions.split("||").map(filterConjunction);
+  return (item: unknown) => groups.some(matches => matches(item));
+};
+
+const filterConjunction = (conditions: string) => {
   const parsed = conditions.split("&").map(condition => {
     // `key in a,b` (or a JSON list, as Rust interpolates one): the key equals one of the listed values.
     // `key !in a,b`: it equals none of them (a missing key counts as not listed).
@@ -111,9 +121,9 @@ const filterMatcher = (conditions: string): ((item: unknown) => boolean) => {
     // `key>n` / `key<n`: a number field compared with a number (`row.sequence > accepted`).
     const compared = at < 0 ? /^([^<>]+)([<>])(.+)$/.exec(condition) : null;
     if (compared) return { keys: compared[1] === "@" ? [] : compared[1].split("."), wanted: compared[3], contains: compared[2], list: undefined as string[] | undefined, truthy: false };
-    // A bare key: that field is truthy (`find(a => a.boost)`); `!key`: falsy or missing (`!p.reversed`).
+    // A bare key checks truthiness. A leading ! matches a falsy or missing field.
     if (at < 0 && condition.startsWith("!")) return { keys: condition.slice(1).split("."), wanted: "", contains: "!", list: undefined as string[] | undefined, truthy: true };
-    if (at < 0) return { keys: condition.split("."), wanted: "", contains: "", list: undefined as string[] | undefined, truthy: true };
+    if (at < 0) return { keys: condition === "@" ? [] : condition.split("."), wanted: "", contains: "", list: undefined as string[] | undefined, truthy: true };
     // `~=` contains, `^=` starts with, `$=` ends with (`options[*id^=support:]`).
     const contains = "~^$".includes(condition[at - 1] ?? "") ? condition[at - 1] : "";
     const key = condition.slice(0, contains ? at - 1 : at);
@@ -145,6 +155,8 @@ const descend = (value: unknown, segment: string): unknown => {
   }
   // `$indexOf:<value>`: the position of that element in an array (-1 when absent), for order checks.
   if (segment.startsWith("$indexOf:")) return Array.isArray(value) ? value.findIndex(item => String(item) === segment.slice(9)) : undefined;
+  // `$values`: an object's values (`Object.values(x)`).
+  if (segment === "$values") return typeof value === "object" ? Object.values(value as object) : undefined;
   // `$size`: an array's length or an object's key count. `$from:<n>`: an array from index n (`slice(n)`).
   // `$values`: an object's values (`Object.values(x)`).
   if (segment === "$values") return typeof value === "object" ? Object.values(value as object) : undefined;
@@ -229,11 +241,12 @@ class Run {
     // The engine object itself, for fields that are not state (`discardOrigins`, `discardBatch`).
     else if (root === "engine") value = this.engine;
     else if (root === "view") { value = this.engine.project(rest.shift() ?? ""); }
-    else if (root === "catalog") {
+    else if (root === "catalog" || root === "referenceCatalog") {
+      const catalog = root === "referenceCatalog" ? catalogMap() : this.catalog();
       const first = rest[0] ?? "";
       const quoted = first.startsWith("[\"") && first.endsWith("\"]");
-      if (first.startsWith("[") && !quoted) value = [...this.catalog().values()];
-      else { rest.shift(); value = this.catalog().get(quoted ? first.slice(2, -2) : first); }
+      if (first.startsWith("[") && !quoted) value = [...catalog.values()];
+      else { rest.shift(); value = catalog.get(quoted ? first.slice(2, -2) : first); }
     }
     else if (root.startsWith("$")) {
       if (!this.bindings.has(root.slice(1))) throw new Error(`unbound name ${root}`);

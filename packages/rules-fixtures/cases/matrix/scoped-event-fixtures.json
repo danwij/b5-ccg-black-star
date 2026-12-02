@@ -1,0 +1,1416 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/scoped-event-fixtures.ts",
+  "templates": [
+    {
+      "id": "deb47cac0489ae80",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "scoped-event-fixtures#scopedSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "scopedSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "scopedTarget"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${scopedSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${scopedSource}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${scopedTarget}\"].definitionId",
+          "as": "scopedTargetDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${scopedTargetDefinition}\"].boldTraits[*@~=Ambassador's Assistant].$size",
+          "as": "assistantTraitCount"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${scopedTarget}\"].normalDamage",
+          "equals": {
+            "$min": [
+              2,
+              {
+                "$mul": [
+                  2,
+                  "${assistantTraitCount}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "deb47cac0489ae80-airlock-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "scoped-event-fixtures#scopedSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "scopedSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "scopedTarget"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${scopedSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${scopedSource}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${scopedTarget}\"].definitionId",
+          "as": "scopedTargetDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${scopedTargetDefinition}\"].boldTraits[*@~=Ambassador's Assistant].$size",
+          "as": "assistantTraitCount"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${scopedTarget}\"].normalDamage",
+          "equals": {
+            "$min": [
+              2,
+              {
+                "$mul": [
+                  2,
+                  "${assistantTraitCount}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "deb47cac0489ae80-glitch",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "scoped-event-fixtures#scopedSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "scopedSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "scopedTarget"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${scopedSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${scopedSource}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${scopedTarget}\"].textSuppressions",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "id": "deb47cac0489ae80-glitch-enhancement",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "scoped-event-fixtures#scopedSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "scopedSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "scopedTarget"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${scopedSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${scopedSource}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${scopedTarget}\"].textSuppressions",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "id": "57cd01bcc207790e",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "scoped-event-fixtures#scopedSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "scopedSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "scopedTarget"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "ordinaryConflict"
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "enhancement"
+          ],
+          "as": "glitchEnhancements"
+        },
+        {
+          "op": "expect",
+          "path": "$glitchEnhancements.$map:id",
+          "notContains": "${ordinaryConflict}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${scopedSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${scopedSource}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${scopedTarget}\"].textSuppressions",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "id": "752f8f7ad5599510",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "scoped-event-fixtures#scopedSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "scopedSource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "scopedAmbassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "scopedPaidBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${scopedSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${scopedAmbassador}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${scopedSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${scopedPaidBefore}",
+              6
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "752f8f7ad5599510-hand",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "scoped-event-fixtures#scopedSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "scopedSource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "scopedAmbassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "scopedPaidBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=hand&ownerSeat=seat-narn].$size",
+          "as": "scopedHandSize"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${scopedSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${scopedAmbassador}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${scopedSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${scopedPaidBefore}",
+              {
+                "$floorDiv": [
+                  "${scopedHandSize}",
+                  3
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "125b98b85677117c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "scoped-event-fixtures#scopedSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "scopedSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "scopedTarget"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "destiny"
+          ],
+          "as": "before_destiny"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "doom"
+          ],
+          "as": "before_doom"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "conspiracy"
+          ],
+          "as": "before_conspiracy"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "strife"
+          ],
+          "as": "before_strife"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "shadow"
+          ],
+          "as": "before_shadow"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "vorlon"
+          ],
+          "as": "before_vorlon"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${scopedSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${scopedTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${scopedSource}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${scopedTarget}\"].definitionId",
+          "as": "scopedDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${scopedDefinition}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "scopedBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${scopedBehaviorId}"
+          ],
+          "as": "scopedBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$scopedBehavior.character.blockPurgeMarksWhileInPlay",
+          "as": "blockedMarks",
+          "default": []
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "destiny"
+          ],
+          "as": "after_destiny"
+        },
+        {
+          "op": "bind",
+          "as": "markEligibility",
+          "value": [
+            {
+              "amount": "${before_destiny}",
+              "blocked": {
+                "$in": [
+                  "destiny",
+                  "${blockedMarks}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$markEligibility[*amount>1&blocked=false].$size",
+          "as": "purgeCount"
+        },
+        {
+          "op": "expect",
+          "path": "$after_destiny",
+          "equals": {
+            "$add": [
+              "${before_destiny}",
+              {
+                "$mul": [
+                  -1,
+                  "${purgeCount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "doom"
+          ],
+          "as": "after_doom"
+        },
+        {
+          "op": "bind",
+          "as": "markEligibility",
+          "value": [
+            {
+              "amount": "${before_doom}",
+              "blocked": {
+                "$in": [
+                  "doom",
+                  "${blockedMarks}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$markEligibility[*amount>1&blocked=false].$size",
+          "as": "purgeCount"
+        },
+        {
+          "op": "expect",
+          "path": "$after_doom",
+          "equals": {
+            "$add": [
+              "${before_doom}",
+              {
+                "$mul": [
+                  -1,
+                  "${purgeCount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "conspiracy"
+          ],
+          "as": "after_conspiracy"
+        },
+        {
+          "op": "bind",
+          "as": "markEligibility",
+          "value": [
+            {
+              "amount": "${before_conspiracy}",
+              "blocked": {
+                "$in": [
+                  "conspiracy",
+                  "${blockedMarks}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$markEligibility[*amount>1&blocked=false].$size",
+          "as": "purgeCount"
+        },
+        {
+          "op": "expect",
+          "path": "$after_conspiracy",
+          "equals": {
+            "$add": [
+              "${before_conspiracy}",
+              {
+                "$mul": [
+                  -1,
+                  "${purgeCount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "strife"
+          ],
+          "as": "after_strife"
+        },
+        {
+          "op": "bind",
+          "as": "markEligibility",
+          "value": [
+            {
+              "amount": "${before_strife}",
+              "blocked": {
+                "$in": [
+                  "strife",
+                  "${blockedMarks}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$markEligibility[*amount>1&blocked=false].$size",
+          "as": "purgeCount"
+        },
+        {
+          "op": "expect",
+          "path": "$after_strife",
+          "equals": {
+            "$add": [
+              "${before_strife}",
+              {
+                "$mul": [
+                  -1,
+                  "${purgeCount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "shadow"
+          ],
+          "as": "after_shadow"
+        },
+        {
+          "op": "bind",
+          "as": "markEligibility",
+          "value": [
+            {
+              "amount": "${before_shadow}",
+              "blocked": {
+                "$in": [
+                  "shadow",
+                  "${blockedMarks}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$markEligibility[*amount>1&blocked=false].$size",
+          "as": "purgeCount"
+        },
+        {
+          "op": "expect",
+          "path": "$after_shadow",
+          "equals": {
+            "$add": [
+              "${before_shadow}",
+              {
+                "$mul": [
+                  -1,
+                  "${purgeCount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "vorlon"
+          ],
+          "as": "after_vorlon"
+        },
+        {
+          "op": "bind",
+          "as": "markEligibility",
+          "value": [
+            {
+              "amount": "${before_vorlon}",
+              "blocked": {
+                "$in": [
+                  "vorlon",
+                  "${blockedMarks}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$markEligibility[*amount>1&blocked=false].$size",
+          "as": "purgeCount"
+        },
+        {
+          "op": "expect",
+          "path": "$after_vorlon",
+          "equals": {
+            "$add": [
+              "${before_vorlon}",
+              {
+                "$mul": [
+                  -1,
+                  "${purgeCount}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "125b98b85677117c-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "scoped-event-fixtures#scopedSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "scopedSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "scopedTarget"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "destiny"
+          ],
+          "as": "before_destiny"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "doom"
+          ],
+          "as": "before_doom"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "conspiracy"
+          ],
+          "as": "before_conspiracy"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "strife"
+          ],
+          "as": "before_strife"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "shadow"
+          ],
+          "as": "before_shadow"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "vorlon"
+          ],
+          "as": "before_vorlon"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${scopedSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${scopedTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${scopedSource}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${scopedTarget}\"].definitionId",
+          "as": "scopedDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${scopedDefinition}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "scopedBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${scopedBehaviorId}"
+          ],
+          "as": "scopedBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$scopedBehavior.character.blockPurgeMarksWhileInPlay",
+          "as": "blockedMarks",
+          "default": []
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "destiny"
+          ],
+          "as": "after_destiny"
+        },
+        {
+          "op": "bind",
+          "as": "markEligibility",
+          "value": [
+            {
+              "amount": "${before_destiny}",
+              "blocked": {
+                "$in": [
+                  "destiny",
+                  "${blockedMarks}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$markEligibility[*amount>1&blocked=false].$size",
+          "as": "purgeCount"
+        },
+        {
+          "op": "expect",
+          "path": "$after_destiny",
+          "equals": {
+            "$add": [
+              "${before_destiny}",
+              {
+                "$mul": [
+                  -1,
+                  "${purgeCount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "doom"
+          ],
+          "as": "after_doom"
+        },
+        {
+          "op": "bind",
+          "as": "markEligibility",
+          "value": [
+            {
+              "amount": "${before_doom}",
+              "blocked": {
+                "$in": [
+                  "doom",
+                  "${blockedMarks}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$markEligibility[*amount>1&blocked=false].$size",
+          "as": "purgeCount"
+        },
+        {
+          "op": "expect",
+          "path": "$after_doom",
+          "equals": {
+            "$add": [
+              "${before_doom}",
+              {
+                "$mul": [
+                  -1,
+                  "${purgeCount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "conspiracy"
+          ],
+          "as": "after_conspiracy"
+        },
+        {
+          "op": "bind",
+          "as": "markEligibility",
+          "value": [
+            {
+              "amount": "${before_conspiracy}",
+              "blocked": {
+                "$in": [
+                  "conspiracy",
+                  "${blockedMarks}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$markEligibility[*amount>1&blocked=false].$size",
+          "as": "purgeCount"
+        },
+        {
+          "op": "expect",
+          "path": "$after_conspiracy",
+          "equals": {
+            "$add": [
+              "${before_conspiracy}",
+              {
+                "$mul": [
+                  -1,
+                  "${purgeCount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "strife"
+          ],
+          "as": "after_strife"
+        },
+        {
+          "op": "bind",
+          "as": "markEligibility",
+          "value": [
+            {
+              "amount": "${before_strife}",
+              "blocked": {
+                "$in": [
+                  "strife",
+                  "${blockedMarks}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$markEligibility[*amount>1&blocked=false].$size",
+          "as": "purgeCount"
+        },
+        {
+          "op": "expect",
+          "path": "$after_strife",
+          "equals": {
+            "$add": [
+              "${before_strife}",
+              {
+                "$mul": [
+                  -1,
+                  "${purgeCount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "shadow"
+          ],
+          "as": "after_shadow"
+        },
+        {
+          "op": "bind",
+          "as": "markEligibility",
+          "value": [
+            {
+              "amount": "${before_shadow}",
+              "blocked": {
+                "$in": [
+                  "shadow",
+                  "${blockedMarks}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$markEligibility[*amount>1&blocked=false].$size",
+          "as": "purgeCount"
+        },
+        {
+          "op": "expect",
+          "path": "$after_shadow",
+          "equals": {
+            "$add": [
+              "${before_shadow}",
+              {
+                "$mul": [
+                  -1,
+                  "${purgeCount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${scopedTarget}\"]"
+            },
+            "vorlon"
+          ],
+          "as": "after_vorlon"
+        },
+        {
+          "op": "bind",
+          "as": "markEligibility",
+          "value": [
+            {
+              "amount": "${before_vorlon}",
+              "blocked": {
+                "$in": [
+                  "vorlon",
+                  "${blockedMarks}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$markEligibility[*amount>1&blocked=false].$size",
+          "as": "purgeCount"
+        },
+        {
+          "op": "expect",
+          "path": "$after_vorlon",
+          "equals": {
+            "$add": [
+              "${before_vorlon}",
+              {
+                "$mul": [
+                  -1,
+                  "${purgeCount}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "deb47cac0489ae80",
+      "name": "enabled card: 'Airlock Mishap' ('owner:52') > layer mechanism — behavior:event.airlock-mishap, op:damageCharactersWithTrait, op:gainInfluenceIfRatingBelow",
+      "args": {
+        "subject": "owner:52"
+      }
+    },
+    {
+      "template": "deb47cac0489ae80-airlock-character",
+      "name": "enabled card: 'Airlock Mishap' ('owner:52') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:52",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "deb47cac0489ae80-airlock-character",
+      "name": "enabled card: 'Airlock Mishap' ('owner:52') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:52",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "deb47cac0489ae80-airlock-character",
+      "name": "enabled card: 'Airlock Mishap' ('owner:52') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:52",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "deb47cac0489ae80-airlock-character",
+      "name": "enabled card: 'Airlock Mishap' ('owner:52') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:52",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "deb47cac0489ae80-airlock-character",
+      "name": "enabled card: 'Airlock Mishap' ('owner:52') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:52",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "deb47cac0489ae80-glitch",
+      "name": "enabled card: 'Glitch' ('owner:590') > layer mechanism — behavior:event.glitch, op:suppressTextUntilEot",
+      "args": {
+        "subject": "owner:590"
+      }
+    },
+    {
+      "template": "deb47cac0489ae80-glitch-enhancement",
+      "name": "enabled card: 'Glitch' ('owner:590') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:590",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "deb47cac0489ae80-glitch-enhancement",
+      "name": "enabled card: 'Glitch' ('owner:590') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:590",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "deb47cac0489ae80-glitch-enhancement",
+      "name": "enabled card: 'Glitch' ('owner:590') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:590",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "deb47cac0489ae80-glitch-enhancement",
+      "name": "enabled card: 'Glitch' ('owner:590') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:590",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "deb47cac0489ae80-glitch-enhancement",
+      "name": "enabled card: 'Glitch' ('owner:590') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:590",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "57cd01bcc207790e",
+      "name": "enabled card: 'Glitch' ('owner:590') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:590",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "57cd01bcc207790e",
+      "name": "enabled card: 'Glitch' ('owner:590') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:590",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "57cd01bcc207790e",
+      "name": "enabled card: 'Glitch' ('owner:590') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:590",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "57cd01bcc207790e",
+      "name": "enabled card: 'Glitch' ('owner:590') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:590",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "57cd01bcc207790e",
+      "name": "enabled card: 'Glitch' ('owner:590') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:590",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "752f8f7ad5599510",
+      "name": "enabled card: 'Labor Strike' ('owner:766') > layer mechanism — behavior:event.labor-strike, op:forceApplyInfluence",
+      "args": {
+        "subject": "owner:766"
+      }
+    },
+    {
+      "template": "752f8f7ad5599510-hand",
+      "name": "enabled card: 'Squandered Chances' ('owner:1389') > layer mechanism — behavior:event.squandered-chances, op:forceApplyInfluence",
+      "args": {
+        "subject": "owner:1389"
+      }
+    },
+    {
+      "template": "125b98b85677117c",
+      "name": "enabled card: 'Misdirected Force' ('owner:924') > layer mechanism — behavior:event.misdirected-force, op:purgeOneOfEachRepeatedMark",
+      "args": {
+        "subject": "owner:924"
+      }
+    },
+    {
+      "template": "125b98b85677117c-character",
+      "name": "enabled card: 'Misdirected Force' ('owner:924') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:924",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "125b98b85677117c-character",
+      "name": "enabled card: 'Misdirected Force' ('owner:924') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:924",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "125b98b85677117c-character",
+      "name": "enabled card: 'Misdirected Force' ('owner:924') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:924",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "125b98b85677117c-character",
+      "name": "enabled card: 'Misdirected Force' ('owner:924') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:924",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "125b98b85677117c-character",
+      "name": "enabled card: 'Misdirected Force' ('owner:924') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:924",
+        "peer": "owner:34"
+      }
+    }
+  ]
+}

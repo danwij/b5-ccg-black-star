@@ -1,0 +1,1817 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/fleet-service-fixtures.ts",
+  "templates": [
+    {
+      "id": "4bef7472107cef97",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-service-fixtures#serviceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "serviceSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "serviceFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceFleet}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceFleet}\"].rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "4bef7472107cef97-flying-fortress",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-service-fixtures#serviceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "serviceSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "serviceFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "free-repair:${serviceFleet}:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceFleet}\"].normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "servicePeer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${servicePeer}\"].controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${servicePeer}\"].normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "freeRepairSources",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${servicePeer}\"]"
+            }
+          ],
+          "as": "availableServiceSources"
+        },
+        {
+          "op": "bind",
+          "path": "$availableServiceSources.$map:id",
+          "as": "availableServiceSourceIds"
+        },
+        {
+          "op": "bind",
+          "as": "hasServiceSource",
+          "value": {
+            "$in": [
+              "${serviceSource}",
+              "${availableServiceSourceIds}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "servicePeerRace"
+        },
+        {
+          "op": "bind",
+          "as": "servicePeerMilitary",
+          "path": "catalog[\"${peer}\"].printedAbilities.military",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "servicePeerStats",
+          "value": [
+            {
+              "race": "${servicePeerRace}",
+              "military": "${servicePeerMilitary}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$servicePeerStats[*race=Drakh&military<5||race=Drakh&military=5].$map:race",
+          "as": "repairableFleetRaces"
+        },
+        {
+          "op": "expect",
+          "path": "$hasServiceSource",
+          "equals": {
+            "$in": [
+              "Drakh",
+              "${repairableFleetRaces}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "4bef7472107cef97-drakh-raiders",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-service-fixtures#serviceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "serviceSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "serviceFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceFleet}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceFleet}\"].normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "4bef7472107cef97-drakh-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-service-fixtures#serviceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "serviceSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "serviceFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceFleet}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceFleet}\"].normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "servicePeer"
+        }
+      ]
+    },
+    {
+      "id": "ea64fd8a2e6a7e43",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-service-fixtures#serviceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "serviceSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "serviceFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "mediaDoom"
+        },
+        {
+          "op": "expect",
+          "path": "$mediaDoom",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "ea64fd8a2e6a7e43-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-service-fixtures#serviceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "serviceSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "serviceFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "ragTagOriginal"
+        },
+        {
+          "op": "bind",
+          "as": "gaimSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${gaimSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${gaimSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Non-Aligned",
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "species": [
+              "Gaim"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${gaimSerial}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "gaim"
+        },
+        {
+          "op": "bind",
+          "as": "draziSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${draziSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${draziSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Non-Aligned",
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "species": [
+              "Drazi"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${draziSerial}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "drazi"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "ragTagDiscounted"
+        },
+        {
+          "op": "bind",
+          "path": "$ragTagOriginal",
+          "as": "ragTagExpected"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "legal": {
+                "$in": [
+                  false,
+                  [
+                    {
+                      "$in": [
+                        "${ragTagOriginal}",
+                        [
+                          "illegal"
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              }
+            }
+          ],
+          "as": "ragTagBranches"
+        },
+        {
+          "op": "for",
+          "over": {
+            "available": "$ragTagBranches[*legal=true]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": {
+                "$max": [
+                  0,
+                  {
+                    "$add": [
+                      "${ragTagOriginal}",
+                      -1
+                    ]
+                  }
+                ]
+              },
+              "as": "ragTagExpected"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$ragTagDiscounted",
+          "equals": "${ragTagExpected}"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "ragTagCharacter",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ragTagCharacter}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ragTagCharacter}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "ragTagPrinted"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "ragTagSampleRace"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].species",
+          "as": "ragTagSpecies"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "relevant": {
+                "$in": [
+                  "${ragTagSampleRace}",
+                  [
+                    "Non-Aligned"
+                  ]
+                ]
+              }
+            }
+          ],
+          "as": "ragTagSampleBranches"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "values": [
+              "Gaim",
+              "Drazi"
+            ]
+          },
+          "as": "ragTagSpeciesSeen"
+        },
+        {
+          "op": "for",
+          "over": {
+            "nonAligned": "$ragTagSampleBranches[*relevant=true]"
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "additionalSpecies": "$ragTagSpecies"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "value": [
+                    {
+                      "fresh": {
+                        "$in": [
+                          false,
+                          [
+                            {
+                              "$in": [
+                                "${additionalSpecies}",
+                                "${ragTagSpeciesSeen.values}"
+                              ]
+                            }
+                          ]
+                        ]
+                      }
+                    }
+                  ],
+                  "as": "ragTagSpeciesBranch"
+                },
+                {
+                  "op": "for",
+                  "over": {
+                    "distinct": "$ragTagSpeciesBranch[*fresh=true]"
+                  },
+                  "steps": [
+                    {
+                      "op": "push",
+                      "path": "$ragTagSpeciesSeen.values",
+                      "value": "${additionalSpecies}"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$ragTagSpeciesSeen.values.$size",
+          "as": "ragTagSpeciesCount"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "ragTagPeerQuote"
+        },
+        {
+          "op": "expect",
+          "path": "$ragTagPeerQuote",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${ragTagPrinted}",
+                  {
+                    "$mul": [
+                      -1,
+                      {
+                        "$floorDiv": [
+                          "${ragTagSpeciesCount}",
+                          2
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "09aa3eda98851497",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-service-fixtures#serviceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "serviceSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "serviceFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "ragTagOriginal"
+        },
+        {
+          "op": "bind",
+          "as": "gaimSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${gaimSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${gaimSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Non-Aligned",
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "species": [
+              "Gaim"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${gaimSerial}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "gaim"
+        },
+        {
+          "op": "bind",
+          "as": "draziSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${draziSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${draziSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Non-Aligned",
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "species": [
+              "Drazi"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${draziSerial}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "drazi"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "ragTagDiscounted"
+        },
+        {
+          "op": "bind",
+          "path": "$ragTagOriginal",
+          "as": "ragTagExpected"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "legal": {
+                "$in": [
+                  false,
+                  [
+                    {
+                      "$in": [
+                        "${ragTagOriginal}",
+                        [
+                          "illegal"
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              }
+            }
+          ],
+          "as": "ragTagBranches"
+        },
+        {
+          "op": "for",
+          "over": {
+            "available": "$ragTagBranches[*legal=true]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": {
+                "$max": [
+                  0,
+                  {
+                    "$add": [
+                      "${ragTagOriginal}",
+                      -1
+                    ]
+                  }
+                ]
+              },
+              "as": "ragTagExpected"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$ragTagDiscounted",
+          "equals": "${ragTagExpected}"
+        }
+      ]
+    },
+    {
+      "id": "91db80c545b82c4c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-service-fixtures#serviceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "serviceSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "serviceFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "free-repair:${serviceFleet}:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceFleet}\"].normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "1880aa8f00dcd49a",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-service-fixtures#serviceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "serviceSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "serviceFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceFleet}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceFleet}\"].normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "actualPeer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${serviceSource}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+          "as": "serviceBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${serviceBehaviorId}"
+          ],
+          "as": "serviceBehavior"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "sampledMilitary",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${actualPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "raidersMilitary",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${serviceSource}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "militaryComparison",
+          "value": [
+            {
+              "difference": {
+                "$add": [
+                  "${sampledMilitary}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${raidersMilitary}"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$militaryComparison[*difference<0].length",
+          "as": "weakerFleetCount"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "as": "readyEligible",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${serviceSource}"
+            },
+            {
+              "$path": "$serviceBehavior.fleet.activated"
+            },
+            {
+              "$ref": "state.instances.${actualPeer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$readyEligible",
+          "equals": {
+            "$in": [
+              "${weakerFleetCount}",
+              [
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${actualPeer}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "as": "rotatedEligible",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${serviceSource}"
+            },
+            {
+              "$path": "$serviceBehavior.fleet.activated"
+            },
+            {
+              "$ref": "state.instances.${actualPeer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$rotatedEligible",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "1c75fe5498cab88e",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-service-fixtures#serviceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "serviceSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "serviceFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "mediaDoom"
+        },
+        {
+          "op": "expect",
+          "path": "$mediaDoom",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "actualPeer"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${serviceSource}"
+            },
+            {
+              "$ref": "state.instances.${actualPeer}"
+            }
+          ],
+          "as": "sampledHostEligible"
+        },
+        {
+          "op": "expect",
+          "path": "$sampledHostEligible",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "780de743d7fee1c1",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-service-fixtures#serviceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "serviceSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "serviceFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${serviceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceFleet}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${serviceFleet}\"].rotated",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "actualPeer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${actualPeer}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${actualPeer}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+          "as": "serviceBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${serviceBehaviorId}"
+          ],
+          "as": "serviceBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "sampledRace"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "as": "repairTargetEligible",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${serviceSource}"
+            },
+            {
+              "$path": "$serviceBehavior.enhancement.activated"
+            },
+            {
+              "$ref": "state.instances.${actualPeer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$repairTargetEligible",
+          "equals": {
+            "$in": [
+              "${sampledRace}",
+              [
+                "Drakh",
+                "Shadow"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "4bef7472107cef97",
+      "name": "enabled card: 'Organic Technology' ('owner:1047') > layer mechanism — behavior:enhancement.organic-technology, op:repairPerBaseMilitary",
+      "args": {
+        "subject": "owner:1047"
+      }
+    },
+    {
+      "template": "4bef7472107cef97-flying-fortress",
+      "name": "enabled card: 'Flying Fortress' ('owner:527') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:527",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "4bef7472107cef97-flying-fortress",
+      "name": "enabled card: 'Flying Fortress' ('owner:527') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:527",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "4bef7472107cef97-flying-fortress",
+      "name": "enabled card: 'Flying Fortress' ('owner:527') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:527",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "4bef7472107cef97-flying-fortress",
+      "name": "enabled card: 'Flying Fortress' ('owner:527') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:527",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "4bef7472107cef97-flying-fortress",
+      "name": "enabled card: 'Flying Fortress' ('owner:527') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:527",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "4bef7472107cef97-drakh-raiders",
+      "name": "enabled card: 'Drakh Raiders' ('owner:408') > layer mechanism — behavior:fleet.drakh-raiders, flag:fleetActivated, op:dealDamage",
+      "args": {
+        "subject": "owner:408"
+      }
+    },
+    {
+      "template": "4bef7472107cef97-drakh-character",
+      "name": "enabled card: 'Drakh Raiders' ('owner:408') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:408",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4bef7472107cef97-drakh-character",
+      "name": "enabled card: 'Drakh Raiders' ('owner:408') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:408",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4bef7472107cef97-drakh-character",
+      "name": "enabled card: 'Drakh Raiders' ('owner:408') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:408",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4bef7472107cef97-drakh-character",
+      "name": "enabled card: 'Drakh Raiders' ('owner:408') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:408",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4bef7472107cef97-drakh-character",
+      "name": "enabled card: 'Drakh Raiders' ('owner:408') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:408",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "ea64fd8a2e6a7e43",
+      "name": "enabled card: 'Paparazzi' ('owner:1064') > layer mechanism — behavior:enhancement.paparazzi, flag:hostAbility",
+      "args": {
+        "subject": "owner:1064"
+      }
+    },
+    {
+      "template": "ea64fd8a2e6a7e43-peer",
+      "name": "enabled card: 'Rag-Tag Fleet' ('owner:1189') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1189",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "ea64fd8a2e6a7e43-peer",
+      "name": "enabled card: 'Rag-Tag Fleet' ('owner:1189') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1189",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "ea64fd8a2e6a7e43-peer",
+      "name": "enabled card: 'Rag-Tag Fleet' ('owner:1189') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1189",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "ea64fd8a2e6a7e43-peer",
+      "name": "enabled card: 'Rag-Tag Fleet' ('owner:1189') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1189",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "ea64fd8a2e6a7e43-peer",
+      "name": "enabled card: 'Rag-Tag Fleet' ('owner:1189') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1189",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "09aa3eda98851497",
+      "name": "enabled card: 'Rag-Tag Fleet' ('owner:1189') > layer mechanism — behavior:fleet.rag-tag",
+      "args": {
+        "subject": "owner:1189"
+      }
+    },
+    {
+      "template": "91db80c545b82c4c",
+      "name": "enabled card: 'Flying Fortress' ('owner:527') > layer mechanism — behavior:fleet.flying-fortress",
+      "args": {
+        "subject": "owner:527"
+      }
+    },
+    {
+      "template": "1880aa8f00dcd49a",
+      "name": "enabled card: 'Drakh Raiders' ('owner:408') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:408",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "1880aa8f00dcd49a",
+      "name": "enabled card: 'Drakh Raiders' ('owner:408') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:408",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "1880aa8f00dcd49a",
+      "name": "enabled card: 'Drakh Raiders' ('owner:408') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:408",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "1880aa8f00dcd49a",
+      "name": "enabled card: 'Drakh Raiders' ('owner:408') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:408",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "1880aa8f00dcd49a",
+      "name": "enabled card: 'Drakh Raiders' ('owner:408') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:408",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "1c75fe5498cab88e",
+      "name": "enabled card: 'Paparazzi' ('owner:1064') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1064",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "1c75fe5498cab88e",
+      "name": "enabled card: 'Paparazzi' ('owner:1064') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1064",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "1c75fe5498cab88e",
+      "name": "enabled card: 'Paparazzi' ('owner:1064') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1064",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "1c75fe5498cab88e",
+      "name": "enabled card: 'Paparazzi' ('owner:1064') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1064",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "1c75fe5498cab88e",
+      "name": "enabled card: 'Paparazzi' ('owner:1064') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1064",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "780de743d7fee1c1",
+      "name": "enabled card: 'Organic Technology' ('owner:1047') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1047",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "780de743d7fee1c1",
+      "name": "enabled card: 'Organic Technology' ('owner:1047') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1047",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "780de743d7fee1c1",
+      "name": "enabled card: 'Organic Technology' ('owner:1047') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1047",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "780de743d7fee1c1",
+      "name": "enabled card: 'Organic Technology' ('owner:1047') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1047",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "780de743d7fee1c1",
+      "name": "enabled card: 'Organic Technology' ('owner:1047') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1047",
+        "peer": "owner:329"
+      }
+    }
+  ]
+}

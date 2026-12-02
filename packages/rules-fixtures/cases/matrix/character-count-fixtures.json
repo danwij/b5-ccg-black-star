@@ -1,0 +1,2231 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/character-count-fixtures.ts",
+  "templates": [
+    {
+      "id": "6c34df1b427f383b",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "psiCorpsCard",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "corpsCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": "${corpsCard}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.ambassador",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectCard}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.narn.ambassador\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "peerBehavior",
+          "default": null
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${peerBehavior}"
+          ],
+          "as": "spec"
+        },
+        {
+          "op": "bind",
+          "path": "$spec.enhancement.hostGrantsPrintedMarks",
+          "as": "grantsPrinted",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.narn.ambassador\"].printedMarks.conspiracy",
+          "as": "printedMark",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$mul": [
+              "${printedMark}",
+              {
+                "$in": [
+                  "${grantsPrinted}",
+                  [
+                    false
+                  ]
+                ]
+              }
+            ]
+          },
+          "as": "countedPrinted"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              3,
+              {
+                "$floorDiv": [
+                  {
+                    "$add": [
+                      4,
+                      "${countedPrinted}"
+                    ]
+                  },
+                  2
+                ]
+              }
+            ]
+          },
+          "as": "expectedRating"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expectedRating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectCard}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expectedRating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "6c34df1b427f383b-agents-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "psiCorpsCard",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "corpsCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": "${corpsCard}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectCard}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "peerBehavior",
+          "default": null
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${peerBehavior}"
+          ],
+          "as": "spec"
+        },
+        {
+          "op": "bind",
+          "path": "$spec.enhancement.hostGrantsPrintedMarks",
+          "as": "grantsPrinted",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedMarks.conspiracy",
+          "as": "printedMark",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$mul": [
+              "${printedMark}",
+              {
+                "$in": [
+                  "${grantsPrinted}",
+                  [
+                    false
+                  ]
+                ]
+              }
+            ]
+          },
+          "as": "countedPrinted"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              3,
+              {
+                "$floorDiv": [
+                  {
+                    "$add": [
+                      4,
+                      "${countedPrinted}"
+                    ]
+                  },
+                  2
+                ]
+              }
+            ]
+          },
+          "as": "expectedRating"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expectedRating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectCard}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expectedRating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "6c34df1b427f383b-servitor",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "factionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${factionRace}"
+        },
+        {
+          "op": "invoke",
+          "method": "psiCorpsCard",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "corpsCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": "${corpsCard}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:67",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:67\"].boldTraits",
+          "as": "traits"
+        },
+        {
+          "op": "bind",
+          "path": "$traits[*@~=Grey Council Member].$size",
+          "as": "matchedTraits"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$min": [
+              1,
+              "${matchedTraits}"
+            ]
+          },
+          "as": "gain"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${before}",
+              "${gain}"
+            ]
+          },
+          "as": "expectedRating"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expectedRating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expectedRating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "id": "6c34df1b427f383b-servitor-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "factionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${factionRace}"
+        },
+        {
+          "op": "invoke",
+          "method": "psiCorpsCard",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "corpsCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": "${corpsCard}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].boldTraits",
+          "as": "traits"
+        },
+        {
+          "op": "bind",
+          "path": "$traits[*@~=Grey Council Member].$size",
+          "as": "matchedTraits"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$min": [
+              1,
+              "${matchedTraits}"
+            ]
+          },
+          "as": "gain"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${before}",
+              "${gain}"
+            ]
+          },
+          "as": "expectedRating"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expectedRating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expectedRating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "id": "6c34df1b427f383b-zack",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "factionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${factionRace}"
+        },
+        {
+          "op": "invoke",
+          "method": "psiCorpsCard",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "corpsCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": "${corpsCard}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.diplomat\"].printedRace",
+          "as": "peerRace",
+          "default": null
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              {
+                "$in": [
+                  "${peerRace}",
+                  [
+                    "Human"
+                  ]
+                ]
+              }
+            ]
+          },
+          "as": "gain"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${before}",
+              "${gain}"
+            ]
+          },
+          "as": "expectedRating"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expectedRating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expectedRating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "id": "6c34df1b427f383b-zack-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "factionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${factionRace}"
+        },
+        {
+          "op": "invoke",
+          "method": "psiCorpsCard",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "corpsCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": "${corpsCard}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "peerRace",
+          "default": null
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              {
+                "$in": [
+                  "${peerRace}",
+                  [
+                    "Human"
+                  ]
+                ]
+              }
+            ]
+          },
+          "as": "gain"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${before}",
+              "${gain}"
+            ]
+          },
+          "as": "expectedRating"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expectedRating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expectedRating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "id": "1a156d7240e6697d",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "julieSource"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${julieSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${julieSource}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${julieSource}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "julieDiplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$julieDiplomacy",
+          "equals": 3
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "julieAttacker",
+          "set": {
+            "printedDelta": {
+              "diplomacy": 3
+            },
+            "rotated": false
+          }
+        },
+        {
+          "op": "serial",
+          "as": "julieSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${julieSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${julieSource}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${julieAttacker}:${julieSource}:wave-conflict-${julieSerial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${julieSource}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "1a156d7240e6697d-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "julieSource"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${julieSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${julieSource}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${julieSource}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "julieDiplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$julieDiplomacy",
+          "equals": 3
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "julieAttacker",
+          "set": {
+            "printedDelta": {
+              "diplomacy": 3
+            },
+            "rotated": false
+          }
+        },
+        {
+          "op": "serial",
+          "as": "julieSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${julieSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${julieSource}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${julieAttacker}:${julieSource}:wave-conflict-${julieSerial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${julieSource}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "8d9475f8ec49376d",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "kelsey"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${kelsey}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "kelseyOpponent"
+        },
+        {
+          "op": "serial",
+          "as": "kelseyConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${kelseyConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${kelseyOpponent}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${kelsey}:${kelseyOpponent}:wave-conflict-${kelseyConflict}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "8d9475f8ec49376d-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "kelsey"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${kelsey}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "kelseyOpponent"
+        },
+        {
+          "op": "serial",
+          "as": "kelseyConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${kelseyConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${kelseyOpponent}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${kelsey}:${kelseyOpponent}:wave-conflict-${kelseyConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${kelsey}.rotated",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "6c34df1b427f383b",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer mechanism — behavior:character.agents-durkani-and-lyssa, flag:abilityPerMarksInPlay",
+      "args": {
+        "subject": "owner:46"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-agents-peer",
+      "name": "enabled card: 'Agents Durkani & Lyssa' ('owner:46') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:46",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-servitor",
+      "name": "enabled card: 'Grey Council Servitor' ('owner:603') > layer mechanism — behavior:character.grey-council-servitor, flag:abilityPerInnerCircle",
+      "args": {
+        "subject": "owner:603"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-servitor-peer",
+      "name": "enabled card: 'Grey Council Servitor' ('owner:603') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:603",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-servitor-peer",
+      "name": "enabled card: 'Grey Council Servitor' ('owner:603') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:603",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-servitor-peer",
+      "name": "enabled card: 'Grey Council Servitor' ('owner:603') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:603",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-servitor-peer",
+      "name": "enabled card: 'Grey Council Servitor' ('owner:603') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:603",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-servitor-peer",
+      "name": "enabled card: 'Grey Council Servitor' ('owner:603') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:603",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-zack",
+      "name": "enabled card: 'Zack Allan' ('owner:1720') > layer mechanism — behavior:character.zack-allan, flag:abilityPerInnerCircle",
+      "args": {
+        "subject": "owner:1720"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-zack-peer",
+      "name": "enabled card: 'Zack Allan' ('owner:1720') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1720",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-zack-peer",
+      "name": "enabled card: 'Zack Allan' ('owner:1720') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1720",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-zack-peer",
+      "name": "enabled card: 'Zack Allan' ('owner:1720') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1720",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-zack-peer",
+      "name": "enabled card: 'Zack Allan' ('owner:1720') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1720",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "6c34df1b427f383b-zack-peer",
+      "name": "enabled card: 'Zack Allan' ('owner:1720') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1720",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "1a156d7240e6697d",
+      "name": "enabled card: 'Julie Musante' ('owner:741') > layer mechanism — behavior:character.julie-musante",
+      "args": {
+        "subject": "owner:741"
+      }
+    },
+    {
+      "template": "1a156d7240e6697d-peer",
+      "name": "enabled card: 'Julie Musante' ('owner:741') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:741",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "1a156d7240e6697d-peer",
+      "name": "enabled card: 'Julie Musante' ('owner:741') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:741",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "1a156d7240e6697d-peer",
+      "name": "enabled card: 'Julie Musante' ('owner:741') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:741",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "1a156d7240e6697d-peer",
+      "name": "enabled card: 'Julie Musante' ('owner:741') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:741",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "1a156d7240e6697d-peer",
+      "name": "enabled card: 'Julie Musante' ('owner:741') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:741",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "8d9475f8ec49376d",
+      "name": "enabled card: 'Kelsey' ('owner:748') > layer mechanism — behavior:character.kelsey, flag:cannotAttackMundaneRace",
+      "args": {
+        "subject": "owner:748"
+      }
+    },
+    {
+      "template": "8d9475f8ec49376d-peer",
+      "name": "enabled card: 'Kelsey' ('owner:748') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:748",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "8d9475f8ec49376d-peer",
+      "name": "enabled card: 'Kelsey' ('owner:748') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:748",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "8d9475f8ec49376d-peer",
+      "name": "enabled card: 'Kelsey' ('owner:748') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:748",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "8d9475f8ec49376d-peer",
+      "name": "enabled card: 'Kelsey' ('owner:748') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:748",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "8d9475f8ec49376d-peer",
+      "name": "enabled card: 'Kelsey' ('owner:748') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:748",
+        "peer": "owner:34"
+      }
+    }
+  ]
+}

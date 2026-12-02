@@ -1,0 +1,1802 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/ability-state-fixtures.ts",
+  "templates": [
+    {
+      "id": "d0cb0ae94c4f7854",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "actorAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "sourceInstance",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostInstanceSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostInstanceSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostInstanceSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostInstanceSerial}",
+          "zone": "support",
+          "as": "hostInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${hostInstance}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${hostInstance}\"].definitionId",
+          "as": "hostPrint"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${hostInstance}\"].entryGeneration",
+          "as": "hostGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "enhancementSpecId",
+          "default": ""
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${enhancementSpecId}"
+          ],
+          "as": "enhancementSpec"
+        },
+        {
+          "op": "bind",
+          "path": "$enhancementSpec.enhancement.initiativeAbilitySnapshot.from",
+          "as": "fromAbility"
+        },
+        {
+          "op": "bind",
+          "path": "$enhancementSpec.enhancement.initiativeAbilitySnapshot.ability",
+          "as": "toAbility"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "beforeAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${hostInstance}\"]"
+            },
+            {
+              "$card": "${hostPrint}"
+            },
+            "${toAbility}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "fromValue",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${hostInstance}\"]"
+            },
+            {
+              "$card": "${hostPrint}"
+            },
+            "${fromAbility}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "printedCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${hostInstance}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${hostPrint}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "hostBehaviorId",
+          "default": ""
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${hostBehaviorId}"
+          ],
+          "as": "hostBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$hostBehavior.character.enhancementOnSelfDiscount",
+          "as": "hostDiscount",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${printedCost}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${hostDiscount}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "frozenAmount",
+          "value": {
+            "$ceilDiv": [
+              "${fromValue}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sourceInstance}\"].hostAbilitySnapshot",
+          "equals": {
+            "hostGeneration": "${hostGeneration}",
+            "amount": "${frozenAmount}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "afterAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${hostInstance}\"]"
+            },
+            {
+              "$card": "${hostPrint}"
+            },
+            "${toAbility}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$afterAbility",
+          "equals": {
+            "$add": [
+              "${beforeAbility}",
+              "${frozenAmount}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d0cb0ae94c4f7854-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "actorAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "sourceInstance",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "hostInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${hostInstance}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${hostInstance}\"].definitionId",
+          "as": "hostPrint"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${hostInstance}\"].entryGeneration",
+          "as": "hostGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "enhancementSpecId",
+          "default": ""
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${enhancementSpecId}"
+          ],
+          "as": "enhancementSpec"
+        },
+        {
+          "op": "bind",
+          "path": "$enhancementSpec.enhancement.initiativeAbilitySnapshot.from",
+          "as": "fromAbility"
+        },
+        {
+          "op": "bind",
+          "path": "$enhancementSpec.enhancement.initiativeAbilitySnapshot.ability",
+          "as": "toAbility"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "beforeAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${hostInstance}\"]"
+            },
+            {
+              "$card": "${hostPrint}"
+            },
+            "${toAbility}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "fromValue",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${hostInstance}\"]"
+            },
+            {
+              "$card": "${hostPrint}"
+            },
+            "${fromAbility}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "printedCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${hostInstance}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${hostPrint}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "hostBehaviorId",
+          "default": ""
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${hostBehaviorId}"
+          ],
+          "as": "hostBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$hostBehavior.character.enhancementOnSelfDiscount",
+          "as": "hostDiscount",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${printedCost}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${hostDiscount}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "frozenAmount",
+          "value": {
+            "$ceilDiv": [
+              "${fromValue}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sourceInstance}\"].hostAbilitySnapshot",
+          "equals": {
+            "hostGeneration": "${hostGeneration}",
+            "amount": "${frozenAmount}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "afterAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${hostInstance}\"]"
+            },
+            {
+              "$card": "${hostPrint}"
+            },
+            "${toAbility}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$afterAbility",
+          "equals": {
+            "$add": [
+              "${beforeAbility}",
+              "${frozenAmount}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d0cb0ae94c4f7854-fen",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "actorAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "sourceInstance",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostInstanceSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostInstanceSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostInstanceSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostInstanceSerial}",
+          "zone": "support",
+          "as": "hostInstance"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "leader"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${hostInstance}\"].definitionId",
+          "as": "hostPrint"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "unledMilitary",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${hostInstance}\"]"
+            },
+            {
+              "$card": "${hostPrint}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "leadOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$leadOptions",
+          "some": {
+            "id": "lead:${leader}:${hostInstance}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${leader}:${hostInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${hostInstance}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "narnFirstSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${narnFirstSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${narnFirstSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 3,
+              "intrigue": 3,
+              "psi": 3,
+              "leadership": 3
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${narnFirstSerial}",
+          "zone": "support",
+          "as": "narnFirst"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "narnSecondSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${narnSecondSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${narnSecondSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 3,
+              "intrigue": 3,
+              "psi": 3,
+              "leadership": 3
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${narnSecondSerial}",
+          "zone": "support",
+          "as": "narnSecond"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "printedCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$max": [
+              0,
+              "${printedCost}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${hostPrint}\"].printedAbilities.military",
+          "as": "printedMilitary",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "currentMilitary",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${hostInstance}\"]"
+            },
+            {
+              "$card": "${hostPrint}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$currentMilitary",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${unledMilitary}",
+                  {
+                    "$mul": [
+                      -1,
+                      {
+                        "$min": [
+                          5,
+                          "${printedMilitary}"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "42bf9e9854db3e23",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-state-fixtures#abilityStateSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "hostInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostInstance}.definitionId",
+          "as": "hostPrint"
+        },
+        {
+          "op": "bind",
+          "as": "testedAbilities",
+          "value": {
+            "owner:363": "diplomacy",
+            "owner:768": "intrigue"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$testedAbilities.${subject}",
+          "as": "toAbility"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "printedCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${hostInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${printedCost}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "afterAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${hostInstance}\"]"
+            },
+            {
+              "$card": "${hostPrint}"
+            },
+            "${toAbility}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$afterAbility",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "42bf9e9854db3e23-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-state-fixtures#abilityStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "hostInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostInstance}.definitionId",
+          "as": "hostPrint"
+        },
+        {
+          "op": "bind",
+          "as": "testedAbilities",
+          "value": {
+            "owner:363": "diplomacy",
+            "owner:768": "intrigue"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$testedAbilities.${subject}",
+          "as": "toAbility"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "printedCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${hostInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${printedCost}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "afterAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${hostInstance}\"]"
+            },
+            {
+              "$card": "${hostPrint}"
+            },
+            "${toAbility}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$afterAbility",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "57abdbb551af3aed",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-state-fixtures#abilityStateSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "fenEvent"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "fenFleet"
+        },
+        {
+          "op": "bind",
+          "path": "$unledMilitary",
+          "as": "fenUnled"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fenFleet}.definitionId",
+          "as": "fenPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${fenPrinting}\"].printedAbilities.military",
+          "as": "fenPrinted",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "fenCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${fenEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$max": [
+              0,
+              "${fenCost}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fenFleet}"
+            },
+            {
+              "$card": "${fenPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fenCurrent"
+        },
+        {
+          "op": "expect",
+          "path": "$fenCurrent",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${fenUnled}",
+                  {
+                    "$mul": [
+                      -1,
+                      {
+                        "$min": [
+                          5,
+                          "${fenPrinted}"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "57abdbb551af3aed-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-state-fixtures#abilityStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "fenEvent"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "fenFleet"
+        },
+        {
+          "op": "bind",
+          "path": "$unledMilitary",
+          "as": "fenUnled"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fenFleet}.definitionId",
+          "as": "fenPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${fenPrinting}\"].printedAbilities.military",
+          "as": "fenPrinted",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "fenCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${fenEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$max": [
+              0,
+              "${fenCost}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fenFleet}"
+            },
+            {
+              "$card": "${fenPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fenCurrent"
+        },
+        {
+          "op": "expect",
+          "path": "$fenCurrent",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${fenUnled}",
+                  {
+                    "$mul": [
+                      -1,
+                      {
+                        "$min": [
+                          5,
+                          "${fenPrinted}"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c4a453691ccdeb25",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-state-fixtures#abilityStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "abilitySource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${abilitySource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "f4c82d8cb8ef978d",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "actorAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "sourceInstance",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostInstanceSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostInstanceSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostInstanceSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostInstanceSerial}",
+          "zone": "support",
+          "as": "hostInstance"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "leader"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${hostInstance}\"].definitionId",
+          "as": "hostPrint"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "unledMilitary",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${hostInstance}\"]"
+            },
+            {
+              "$card": "${hostPrint}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${leader}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fenSampleLeadership"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "rating": "${fenSampleLeadership}"
+            }
+          ],
+          "as": "fenLeadership"
+        },
+        {
+          "op": "bind",
+          "path": "$fenLeadership[*rating>0].length",
+          "as": "fenCanLead"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "leadOptions"
+        },
+        {
+          "op": "bind",
+          "path": "$leadOptions[*id=lead:${leader}:${hostInstance}].length",
+          "as": "fenCanLeadWithOption"
+        },
+        {
+          "op": "expect",
+          "path": "$fenCanLeadWithOption",
+          "equals": "${fenCanLead}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${hostInstance}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "narnFirstSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${narnFirstSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${narnFirstSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 3,
+              "intrigue": 3,
+              "psi": 3,
+              "leadership": 3
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${narnFirstSerial}",
+          "zone": "support",
+          "as": "narnFirst"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "narnSecondSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${narnSecondSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${narnSecondSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 3,
+              "intrigue": 3,
+              "psi": 3,
+              "leadership": 3
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${narnSecondSerial}",
+          "zone": "support",
+          "as": "narnSecond"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "printedCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$max": [
+              0,
+              "${printedCost}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${hostPrint}\"].printedAbilities.military",
+          "as": "printedMilitary",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "currentMilitary",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${hostInstance}\"]"
+            },
+            {
+              "$card": "${hostPrint}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$currentMilitary",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${unledMilitary}",
+                  {
+                    "$mul": [
+                      -1,
+                      {
+                        "$min": [
+                          5,
+                          "${printedMilitary}"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "d0cb0ae94c4f7854",
+      "name": "enabled card: 'Covert Allies' ('owner:293') > layer mechanism — behavior:enhancement.covert-allies",
+      "args": {
+        "subject": "owner:293"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854",
+      "name": "enabled card: 'Power Posturing' ('owner:1119') > layer mechanism — behavior:enhancement.power-posturing",
+      "args": {
+        "subject": "owner:1119"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-character",
+      "name": "enabled card: 'Covert Allies' ('owner:293') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:293",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-character",
+      "name": "enabled card: 'Covert Allies' ('owner:293') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:293",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-character",
+      "name": "enabled card: 'Covert Allies' ('owner:293') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:293",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-character",
+      "name": "enabled card: 'Covert Allies' ('owner:293') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:293",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-character",
+      "name": "enabled card: 'Covert Allies' ('owner:293') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:293",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-character",
+      "name": "enabled card: 'Power Posturing' ('owner:1119') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1119",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-character",
+      "name": "enabled card: 'Power Posturing' ('owner:1119') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1119",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-character",
+      "name": "enabled card: 'Power Posturing' ('owner:1119') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1119",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-character",
+      "name": "enabled card: 'Power Posturing' ('owner:1119') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1119",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-character",
+      "name": "enabled card: 'Power Posturing' ('owner:1119') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1119",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-fen",
+      "name": "enabled card: 'The Fen' ('owner:1485') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1485",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-fen",
+      "name": "enabled card: 'The Fen' ('owner:1485') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1485",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d0cb0ae94c4f7854-fen",
+      "name": "enabled card: 'The Fen' ('owner:1485') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1485",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "42bf9e9854db3e23",
+      "name": "enabled card: 'Diplomatic Blunder' ('owner:363') > layer mechanism — behavior:event.diplomatic-blunder, op:setCurrentAbility",
+      "args": {
+        "subject": "owner:363"
+      }
+    },
+    {
+      "template": "42bf9e9854db3e23",
+      "name": "enabled card: 'Lack of Subtlety' ('owner:768') > layer mechanism — behavior:event.lack-of-subtlety, op:setCurrentAbility",
+      "args": {
+        "subject": "owner:768"
+      }
+    },
+    {
+      "template": "42bf9e9854db3e23-peer",
+      "name": "enabled card: 'Diplomatic Blunder' ('owner:363') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:363",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "42bf9e9854db3e23-peer",
+      "name": "enabled card: 'Diplomatic Blunder' ('owner:363') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:363",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "42bf9e9854db3e23-peer",
+      "name": "enabled card: 'Lack of Subtlety' ('owner:768') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:768",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "42bf9e9854db3e23-peer",
+      "name": "enabled card: 'Lack of Subtlety' ('owner:768') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:768",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "42bf9e9854db3e23-peer",
+      "name": "enabled card: 'Lack of Subtlety' ('owner:768') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:768",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "42bf9e9854db3e23-peer",
+      "name": "enabled card: 'Lack of Subtlety' ('owner:768') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:768",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "57abdbb551af3aed",
+      "name": "enabled card: 'The Fen' ('owner:1485') > layer mechanism — behavior:event.the-fen, op:grantCombatRestriction, op:printedAbility",
+      "args": {
+        "subject": "owner:1485"
+      }
+    },
+    {
+      "template": "57abdbb551af3aed-peer",
+      "name": "enabled card: 'The Fen' ('owner:1485') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1485",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "57abdbb551af3aed-peer",
+      "name": "enabled card: 'The Fen' ('owner:1485') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1485",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "57abdbb551af3aed-peer",
+      "name": "enabled card: 'The Fen' ('owner:1485') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1485",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "57abdbb551af3aed-peer",
+      "name": "enabled card: 'The Fen' ('owner:1485') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1485",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "57abdbb551af3aed-peer",
+      "name": "enabled card: 'The Fen' ('owner:1485') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1485",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "c4a453691ccdeb25",
+      "name": "enabled card: 'Diplomatic Blunder' ('owner:363') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:363",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "c4a453691ccdeb25",
+      "name": "enabled card: 'Diplomatic Blunder' ('owner:363') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:363",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "c4a453691ccdeb25",
+      "name": "enabled card: 'Diplomatic Blunder' ('owner:363') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:363",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "c4a453691ccdeb25",
+      "name": "enabled card: 'Lack of Subtlety' ('owner:768') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:768",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "f4c82d8cb8ef978d",
+      "name": "enabled card: 'The Fen' ('owner:1485') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1485",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "f4c82d8cb8ef978d",
+      "name": "enabled card: 'The Fen' ('owner:1485') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1485",
+        "peer": "owner:34"
+      }
+    }
+  ]
+}

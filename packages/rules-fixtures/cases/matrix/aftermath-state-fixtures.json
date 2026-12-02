@@ -1,0 +1,2046 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/aftermath-state-fixtures.ts",
+  "templates": [
+    {
+      "id": "27e6192101897e23",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${characterRecipient}\"].zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "id": "27e6192101897e23-sacrifice-conflict",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampled"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1",
+          "as": "sampledBehavior"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].cardInstanceId",
+          "value": "${sampled}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].behaviorId",
+          "value": "${sampledBehavior}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${characterRecipient}\"].zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "id": "27e6192101897e23-intervention",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${fleet}\"].neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "27e6192101897e23-intervention-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${fleet}\"].neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "27e6192101897e23-intervention-fleet",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${fleet}\"].neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "27e6192101897e23-intervention-agenda",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "agenda",
+          "as": "sampled",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${fleet}\"].neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "27e6192101897e23-intervention-enhancement",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampled",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1",
+          "default": "",
+          "as": "sampledBehavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${sampledBehavior}"
+          ],
+          "as": "behavior"
+        },
+        {
+          "op": "bind",
+          "path": "$behavior.enhancement.attachTo",
+          "default": "character",
+          "as": "targetKind"
+        },
+        {
+          "op": "bind",
+          "as": "candidateKinds",
+          "value": [
+            "${targetKind}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$characterRecipient",
+          "as": "attachmentHost"
+        },
+        {
+          "op": "for",
+          "over": {
+            "fleetHost": "$candidateKinds[*@=fleet]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "$fleet",
+              "as": "attachmentHost"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "locationHost": "$candidateKinds[*@=location]"
+          },
+          "steps": [
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "fixture.human.outpost",
+              "zone": "support",
+              "as": "attachmentHost"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampled}\"].attachedTo",
+          "value": "${attachmentHost}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${fleet}\"].neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "27e6192101897e23-intervention-group",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampled",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${fleet}\"].neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "1a1541b438e9277e",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampled"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1",
+          "as": "sampledBehavior"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].cardInstanceId",
+          "value": "${sampled}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].behaviorId",
+          "value": "${sampledBehavior}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${fleet}\"].neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "1a1541b438e9277e-agenda",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "agenda",
+          "as": "sampled",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${fleet}\"].neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "a4f298cd7b6a63ff",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances[\"${aftermathCard}\"]"
+            }
+          ],
+          "as": "behavior"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            "character",
+            {
+              "$ref": "state.caseMissing"
+            },
+            {
+              "$ref": "$behavior.aftermath"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "notContains": "${characterRecipient}"
+        }
+      ]
+    },
+    {
+      "id": "ece4826fe276de71",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathCard}.attachedTo",
+          "equals": "${characterRecipient}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${characterRecipient}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${characterRecipient}"
+            }
+          ],
+          "as": "readyCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${characterRecipient}.definitionId",
+          "as": "recipientPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${recipientPrinting}\"].printedCost",
+          "as": "printedCost"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$mul": [
+              "${printedCost}",
+              2
+            ]
+          },
+          "as": "desiredCost"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${printedCost}"
+          ],
+          "as": "printedCosts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              null,
+              "${printedCosts}"
+            ]
+          },
+          "as": "hasNoCost"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${hasNoCost}"
+          ],
+          "as": "costTests"
+        },
+        {
+          "op": "for",
+          "over": {
+            "withoutCost": "$costTests[*@=true]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": {
+                "$number": "Infinity"
+              },
+              "as": "desiredCost"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$readyCost",
+          "equals": "${desiredCost}"
+        }
+      ]
+    },
+    {
+      "id": "ece4826fe276de71-readiness-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathCard}.attachedTo",
+          "equals": "${characterRecipient}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${characterRecipient}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${characterRecipient}"
+            }
+          ],
+          "as": "readyCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${characterRecipient}.definitionId",
+          "as": "recipientPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${recipientPrinting}\"].printedCost",
+          "as": "printedCost"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$mul": [
+              "${printedCost}",
+              2
+            ]
+          },
+          "as": "desiredCost"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${printedCost}"
+          ],
+          "as": "printedCosts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              null,
+              "${printedCosts}"
+            ]
+          },
+          "as": "hasNoCost"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${hasNoCost}"
+          ],
+          "as": "costTests"
+        },
+        {
+          "op": "for",
+          "over": {
+            "withoutCost": "$costTests[*@=true]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": {
+                "$number": "Infinity"
+              },
+              "as": "desiredCost"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$readyCost",
+          "equals": "${desiredCost}"
+        }
+      ]
+    },
+    {
+      "id": "ece4826fe276de71-ready-skip",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${characterRecipient}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${characterRecipient}.readySkips[0].turn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathCard}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "ece4826fe276de71-ready-skip-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "characterRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${characterRecipient}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${characterRecipient}.readySkips[0].turn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathCard}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "03d28e19ff51f912",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discarded-conflict"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${returned}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "id": "03d28e19ff51f912-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aftermathCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.name",
+          "as": "printedName"
+        },
+        {
+          "op": "serial",
+          "as": "decision"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${decision}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathCard}",
+                "label": "${printedName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discarded-conflict"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${returned}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.zone",
+          "equals": "hand"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "27e6192101897e23",
+      "name": "enabled card: 'With A Sacrifice' ('owner:1697') > layer mechanism — behavior:aftermath.with-a-sacrifice, op:promoteTargetToInnerCircle",
+      "args": {
+        "subject": "owner:1697"
+      }
+    },
+    {
+      "template": "27e6192101897e23-sacrifice-conflict",
+      "name": "enabled card: 'With A Sacrifice' ('owner:1697') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1697",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "27e6192101897e23-sacrifice-conflict",
+      "name": "enabled card: 'With A Sacrifice' ('owner:1697') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1697",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "27e6192101897e23-sacrifice-conflict",
+      "name": "enabled card: 'With A Sacrifice' ('owner:1697') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1697",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "27e6192101897e23-sacrifice-conflict",
+      "name": "enabled card: 'With A Sacrifice' ('owner:1697') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1697",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "27e6192101897e23-sacrifice-conflict",
+      "name": "enabled card: 'With A Sacrifice' ('owner:1697') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1697",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer mechanism — behavior:aftermath.first-one-intervention, op:neutralizeTarget",
+      "args": {
+        "subject": "owner:516"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-character",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-character",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-character",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-character",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-character",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-fleet",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-fleet",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-fleet",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-fleet",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-fleet",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-agenda",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-agenda",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-agenda",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-agenda",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-enhancement",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-enhancement",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-enhancement",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-enhancement",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-enhancement",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-group",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-group",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-group",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-group",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "27e6192101897e23-intervention-group",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "1a1541b438e9277e",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "1a1541b438e9277e",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "1a1541b438e9277e",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "1a1541b438e9277e",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "1a1541b438e9277e",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "1a1541b438e9277e-agenda",
+      "name": "enabled card: 'First One Intervention' ('owner:516') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:516",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "a4f298cd7b6a63ff",
+      "name": "enabled card: 'With A Sacrifice' ('owner:1697') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1697",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "a4f298cd7b6a63ff",
+      "name": "enabled card: 'With A Sacrifice' ('owner:1697') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1697",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "a4f298cd7b6a63ff",
+      "name": "enabled card: 'With A Sacrifice' ('owner:1697') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1697",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "a4f298cd7b6a63ff",
+      "name": "enabled card: 'With A Sacrifice' ('owner:1697') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1697",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "a4f298cd7b6a63ff",
+      "name": "enabled card: 'With A Sacrifice' ('owner:1697') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1697",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "ece4826fe276de71",
+      "name": "enabled card: 'Crisis of Self' ('owner:296') > layer mechanism — behavior:aftermath.crisis-of-self, op:rotateTargetIfReady",
+      "args": {
+        "subject": "owner:296"
+      }
+    },
+    {
+      "template": "ece4826fe276de71-readiness-peer",
+      "name": "enabled card: 'Crisis of Self' ('owner:296') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:296",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "ece4826fe276de71-readiness-peer",
+      "name": "enabled card: 'Crisis of Self' ('owner:296') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:296",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "ece4826fe276de71-readiness-peer",
+      "name": "enabled card: 'Crisis of Self' ('owner:296') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:296",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "ece4826fe276de71-readiness-peer",
+      "name": "enabled card: 'Crisis of Self' ('owner:296') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:296",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "ece4826fe276de71-readiness-peer",
+      "name": "enabled card: 'Crisis of Self' ('owner:296') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:296",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "ece4826fe276de71-ready-skip",
+      "name": "enabled card: 'Disenchantment' ('owner:379') > layer mechanism — behavior:aftermath.disenchantment, op:demoteTargetToSupport, op:skipNextReady",
+      "args": {
+        "subject": "owner:379"
+      }
+    },
+    {
+      "template": "ece4826fe276de71-ready-skip-peer",
+      "name": "enabled card: 'Disenchantment' ('owner:379') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:379",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "ece4826fe276de71-ready-skip-peer",
+      "name": "enabled card: 'Disenchantment' ('owner:379') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:379",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "ece4826fe276de71-ready-skip-peer",
+      "name": "enabled card: 'Disenchantment' ('owner:379') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:379",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "ece4826fe276de71-ready-skip-peer",
+      "name": "enabled card: 'Disenchantment' ('owner:379') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:379",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "ece4826fe276de71-ready-skip-peer",
+      "name": "enabled card: 'Disenchantment' ('owner:379') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:379",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "03d28e19ff51f912",
+      "name": "enabled card: 'Flashback' ('owner:523') > layer mechanism — behavior:aftermath.flashback, op:offerDiscardedConflict",
+      "args": {
+        "subject": "owner:523"
+      }
+    },
+    {
+      "template": "03d28e19ff51f912-peer",
+      "name": "enabled card: 'Flashback' ('owner:523') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:523",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "03d28e19ff51f912-peer",
+      "name": "enabled card: 'Flashback' ('owner:523') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:523",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "03d28e19ff51f912-peer",
+      "name": "enabled card: 'Flashback' ('owner:523') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:523",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "03d28e19ff51f912-peer",
+      "name": "enabled card: 'Flashback' ('owner:523') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:523",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "03d28e19ff51f912-peer",
+      "name": "enabled card: 'Flashback' ('owner:523') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:523",
+        "peer": "owner:317"
+      }
+    }
+  ]
+}

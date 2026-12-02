@@ -1,0 +1,6489 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/attachment-policies-five-fixtures.ts",
+  "templates": [
+    {
+      "id": "4e5aee698ee6818b",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:1180"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ownId}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${ownId}"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${ownId}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${ownId}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attachment-action:${subject}:2",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${destinationId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${destinationId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 15
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${ownId}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${destinationId}"
+            }
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "4e5aee698ee6818b-destination-peer",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:1180"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "zone": "support",
+          "definition": "${peer}",
+          "as": "destinationId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ownId}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${ownId}"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${ownId}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${ownId}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attachment-action:${subject}:2",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${destinationId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${destinationId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 15
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${ownId}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${destinationId}"
+            }
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "0025f96d2e7fe8f6",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:689"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "as": "modifierAfter",
+          "value": {
+            "$add": [
+              "${modifierSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${modifierAfter}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${locationId}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${locationId}"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${locationId}"
+            }
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "g1"
+        },
+        {
+          "op": "expect",
+          "path": "$g1",
+          "equals": [
+            "military"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "g2"
+        },
+        {
+          "op": "expect",
+          "path": "$g2",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "id": "0025f96d2e7fe8f6-preeminence",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:1126"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "as": "modifierAfter",
+          "value": {
+            "$add": [
+              "${modifierSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${modifierAfter}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${agendaId}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agendaId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${agendaId}"
+            }
+          ],
+          "as": "beh1"
+        },
+        {
+          "op": "expect",
+          "path": "$beh1.agenda.major",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "svb"
+        },
+        {
+          "op": "expect",
+          "path": "$svb",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "preeminenceVictory",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pv"
+        },
+        {
+          "op": "expect",
+          "path": "$pv",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "checkVictory",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "some": {
+            "seatId": "seat-human",
+            "method": "agenda"
+          }
+        }
+      ]
+    },
+    {
+      "id": "0025f96d2e7fe8f6-sampled-agenda",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:1126"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "sampledAgenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampledAgenda}\"].faceDown",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances[\"${agendaId}\"]"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances[\"${sampledAgenda}\"]"
+            },
+            "agenda",
+            "seat-human"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampledAgenda}\"].faceDown",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "as": "modifierAfter",
+          "value": {
+            "$add": [
+              "${modifierSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${modifierAfter}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${sampledAgenda}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sampledAgenda}.faceDown",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${sampledAgenda}"
+            }
+          ],
+          "as": "beh1"
+        },
+        {
+          "op": "expect",
+          "path": "$beh1.agenda.major",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "svb"
+        },
+        {
+          "op": "expect",
+          "path": "$svb",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "preeminenceVictory",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pv"
+        },
+        {
+          "op": "expect",
+          "path": "$pv",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "checkVictory",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "some": {
+            "seatId": "seat-human",
+            "method": "agenda"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c55049cc6ca4e12c",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:689"
+          ]
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "independentPeer",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${independentPeer}",
+          "as": "peerBefore"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "zone": "${peerBefore.zone}",
+            "controller": "${peerBefore.controllerSeat}",
+            "entry": "${peerBefore.entryGeneration}",
+            "rotated": "${peerBefore.rotated}",
+            "neutralized": "${peerBefore.neutralized}",
+            "normal": "${peerBefore.normalDamage}",
+            "severe": "${peerBefore.severeDamage}",
+            "marks": "${peerBefore.marks}",
+            "printedDelta": "${peerBefore.printedDelta}",
+            "attachedTo": "${peerBefore.attachedTo}"
+          },
+          "as": "beforePeer"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "as": "modifierAfter",
+          "value": {
+            "$add": [
+              "${modifierSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${modifierAfter}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${locationId}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${locationId}"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${locationId}"
+            }
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "g1"
+        },
+        {
+          "op": "expect",
+          "path": "$g1",
+          "equals": [
+            "military"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "g2"
+        },
+        {
+          "op": "expect",
+          "path": "$g2",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${independentPeer}",
+          "as": "peerAfter"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "zone": "${peerAfter.zone}",
+            "controller": "${peerAfter.controllerSeat}",
+            "entry": "${peerAfter.entryGeneration}",
+            "rotated": "${peerAfter.rotated}",
+            "neutralized": "${peerAfter.neutralized}",
+            "normal": "${peerAfter.normalDamage}",
+            "severe": "${peerAfter.severeDamage}",
+            "marks": "${peerAfter.marks}",
+            "printedDelta": "${peerAfter.printedDelta}",
+            "attachedTo": "${peerAfter.attachedTo}"
+          },
+          "as": "afterPeer"
+        },
+        {
+          "op": "expect",
+          "path": "$afterPeer",
+          "equals": "${beforePeer}"
+        }
+      ]
+    },
+    {
+      "id": "c55049cc6ca4e12c-location",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:689"
+          ]
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "independentPeer",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${independentPeer}"
+            }
+          ],
+          "as": "peerAttachmentLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$peerAttachmentLegal",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "as": "modifierAfter",
+          "value": {
+            "$add": [
+              "${modifierSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${modifierAfter}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "modifierSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "modifierVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "modifierReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${locationId}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${locationId}"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${locationId}"
+            }
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "g1"
+        },
+        {
+          "op": "expect",
+          "path": "$g1",
+          "equals": [
+            "military"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "g2"
+        },
+        {
+          "op": "expect",
+          "path": "$g2",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "id": "dfc0d32fb49fbad2",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:860"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attachmentSubjectUnit"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "attachmentPaidBeforeSponsor"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:860\"].printedCost",
+          "as": "attachmentSponsorCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${attachmentSubjectUnit}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${attachmentPaidBeforeSponsor}",
+              "${attachmentSponsorCost}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${conflictId}]",
+          "as": "attachmentCopiedConflict"
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.cardInstanceId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.multiSide",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "$path": "$attachmentCopiedConflict"
+            }
+          ],
+          "as": "attachmentAddedConflict"
+        },
+        {
+          "op": "bind",
+          "path": "$attachmentAddedConflict.id",
+          "as": "attachmentConflictId"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${attachmentConflictId}].multiSide",
+          "as": "attachmentMultiSide"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${attachmentConflictId}].automaticOpposition",
+          "as": "attachmentAutomaticOpposition"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${attachmentConflictId}]"
+            }
+          ],
+          "as": "attachmentOppositionBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$attachmentOppositionBefore.opposition",
+          "equals": {
+            "$add": [
+              "${attachmentAutomaticOpposition}",
+              {
+                "$mul": [
+                  3,
+                  {
+                    "$in": [
+                      "${attachmentMultiSide}",
+                      [
+                        false
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachmentSubjectUnit}.entryGeneration",
+          "as": "attachmentEntryGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attachment-action:${attachmentSubjectUnit}:${attachmentEntryGeneration}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${attachmentConflictId}",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${attachmentConflictId}]"
+            }
+          ],
+          "as": "attachmentOppositionAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$attachmentOppositionAfter.opposition",
+          "equals": "${attachmentAutomaticOpposition}"
+        }
+      ]
+    },
+    {
+      "id": "dfc0d32fb49fbad2-conflict-peer",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:860"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attachmentSubjectUnit"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "attachmentPeerUnit",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "attachmentPaidBeforeSponsor"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:860\"].printedCost",
+          "as": "attachmentSponsorCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${attachmentSubjectUnit}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${attachmentPaidBeforeSponsor}",
+              "${attachmentSponsorCost}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${conflictId}]",
+          "as": "attachmentCopiedConflict"
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.cardInstanceId",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "attachmentPeerBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${attachmentPeerBehaviorId}"
+          ],
+          "as": "attachmentPeerConflictBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$attachmentPeerConflictBehavior.conflict.multiSide",
+          "as": "attachmentPeerMultiSide",
+          "default": false
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.behaviorId",
+          "value": "${attachmentPeerBehaviorId}"
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.multiSide",
+          "value": "${attachmentPeerMultiSide}"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "$path": "$attachmentCopiedConflict"
+            }
+          ],
+          "as": "attachmentAddedConflict"
+        },
+        {
+          "op": "bind",
+          "path": "$attachmentAddedConflict.id",
+          "as": "attachmentConflictId"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${attachmentConflictId}].multiSide",
+          "as": "attachmentMultiSide"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${attachmentConflictId}].automaticOpposition",
+          "as": "attachmentNativeOpposition"
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "attachmentVorlon"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentOppositionByPeer",
+          "value": {
+            "true": "${attachmentVorlon}",
+            "false": "${attachmentNativeOpposition}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "attachmentDeathOfKosh",
+          "value": {
+            "$in": [
+              "${peer}",
+              [
+                "owner:317"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$attachmentOppositionByPeer.${attachmentDeathOfKosh}",
+          "as": "attachmentAutomaticOpposition"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${attachmentConflictId}]"
+            }
+          ],
+          "as": "attachmentOppositionBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$attachmentOppositionBefore.opposition",
+          "equals": {
+            "$add": [
+              "${attachmentAutomaticOpposition}",
+              {
+                "$mul": [
+                  3,
+                  {
+                    "$in": [
+                      "${attachmentMultiSide}",
+                      [
+                        false
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachmentSubjectUnit}.entryGeneration",
+          "as": "attachmentEntryGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attachment-action:${attachmentSubjectUnit}:${attachmentEntryGeneration}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${attachmentConflictId}",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${attachmentConflictId}]"
+            }
+          ],
+          "as": "attachmentOppositionAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$attachmentOppositionAfter.opposition",
+          "equals": "${attachmentAutomaticOpposition}"
+        }
+      ]
+    },
+    {
+      "id": "fd46babd8ce5f097",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:860"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attachmentSubjectUnit"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "attachmentPeerUnit",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentPeerUnit}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.marks.destiny",
+          "as": "attachmentHostDestiny",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": {
+            "$add": [
+              "${attachmentHostDestiny}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "attachmentPaidBeforeSponsor"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:860\"].printedCost",
+          "as": "attachmentSponsorCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${attachmentSubjectUnit}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${attachmentPaidBeforeSponsor}",
+              "${attachmentSponsorCost}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${conflictId}]",
+          "as": "attachmentCopiedConflict"
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.cardInstanceId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "$attachmentCopiedConflict.multiSide",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "$path": "$attachmentCopiedConflict"
+            }
+          ],
+          "as": "attachmentAddedConflict"
+        },
+        {
+          "op": "bind",
+          "path": "$attachmentAddedConflict.id",
+          "as": "attachmentConflictId"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${attachmentConflictId}].multiSide",
+          "as": "attachmentMultiSide"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${attachmentConflictId}].automaticOpposition",
+          "as": "attachmentAutomaticOpposition"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${attachmentConflictId}]"
+            }
+          ],
+          "as": "attachmentOppositionBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$attachmentOppositionBefore.opposition",
+          "equals": {
+            "$add": [
+              "${attachmentAutomaticOpposition}",
+              {
+                "$mul": [
+                  3,
+                  {
+                    "$in": [
+                      "${attachmentMultiSide}",
+                      [
+                        false
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachmentSubjectUnit}.entryGeneration",
+          "as": "attachmentEntryGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attachment-action:${attachmentSubjectUnit}:${attachmentEntryGeneration}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${attachmentConflictId}",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${attachmentConflictId}]"
+            }
+          ],
+          "as": "attachmentOppositionAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$attachmentOppositionAfter.opposition",
+          "equals": "${attachmentAutomaticOpposition}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentPeerUnit}.marks.destiny",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "1086bcad6e71d5ac",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:757"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attachmentSubjectUnit"
+        },
+        {
+          "op": "bind",
+          "path": "$ownId",
+          "as": "attachmentHostUnit"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "attachmentPaidBeforeSponsor"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:757\"].printedCost",
+          "as": "attachmentSponsorCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${attachmentSubjectUnit}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${attachmentHostUnit}",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${attachmentPaidBeforeSponsor}",
+              "${attachmentSponsorCost}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.attachedTo",
+          "equals": "${attachmentHostUnit}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachmentSubjectUnit}.entryGeneration",
+          "as": "attachmentEntryGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attachment-action:${attachmentSubjectUnit}:${attachmentEntryGeneration}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentHostUnit}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.immediateActionBurst.remaining",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "ownCopy",
+          "path": "state.instances.${attachmentHostUnit}"
+        },
+        {
+          "op": "set",
+          "path": "$ownCopy.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canRotateCard",
+          "args": [
+            {
+              "$path": "$ownCopy"
+            },
+            "seat-human"
+          ],
+          "as": "cr1"
+        },
+        {
+          "op": "expect",
+          "path": "$cr1",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.immediateActionBurst.remaining",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.immediateActionBurst",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "1086bcad6e71d5ac-psi-host",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:757"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attachmentSubjectUnit"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "attachmentPeerUnit",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$attachmentPeerUnit",
+          "as": "attachmentHostUnit"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "attachmentPaidBeforeSponsor"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:757\"].printedCost",
+          "as": "attachmentSponsorCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${attachmentSubjectUnit}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${attachmentHostUnit}",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${attachmentPaidBeforeSponsor}",
+              "${attachmentSponsorCost}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.attachedTo",
+          "equals": "${attachmentHostUnit}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachmentSubjectUnit}.entryGeneration",
+          "as": "attachmentEntryGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attachment-action:${attachmentSubjectUnit}:${attachmentEntryGeneration}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentHostUnit}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.immediateActionBurst.remaining",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "ownCopy",
+          "path": "state.instances.${attachmentHostUnit}"
+        },
+        {
+          "op": "set",
+          "path": "$ownCopy.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canRotateCard",
+          "args": [
+            {
+              "$path": "$ownCopy"
+            },
+            "seat-human"
+          ],
+          "as": "cr1"
+        },
+        {
+          "op": "expect",
+          "path": "$cr1",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.immediateActionBurst.remaining",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.immediateActionBurst",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "17569b00e79b6127",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:757"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attachmentSubjectUnit"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "attachmentPeerUnit",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${attachmentSubjectUnit}"
+            },
+            {
+              "$ref": "state.instances.${attachmentPeerUnit}"
+            }
+          ],
+          "as": "attachmentPeerLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$attachmentPeerLegal",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "$ownId",
+          "as": "attachmentHostUnit"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "attachmentPaidBeforeSponsor"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:757\"].printedCost",
+          "as": "attachmentSponsorCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${attachmentSubjectUnit}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${attachmentHostUnit}",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${attachmentPaidBeforeSponsor}",
+              "${attachmentSponsorCost}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.attachedTo",
+          "equals": "${attachmentHostUnit}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachmentSubjectUnit}.entryGeneration",
+          "as": "attachmentEntryGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attachment-action:${attachmentSubjectUnit}:${attachmentEntryGeneration}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentHostUnit}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.immediateActionBurst.remaining",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "ownCopy",
+          "path": "state.instances.${attachmentHostUnit}"
+        },
+        {
+          "op": "set",
+          "path": "$ownCopy.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canRotateCard",
+          "args": [
+            {
+              "$path": "$ownCopy"
+            },
+            "seat-human"
+          ],
+          "as": "cr1"
+        },
+        {
+          "op": "expect",
+          "path": "$cr1",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.immediateActionBurst.remaining",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.immediateActionBurst",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "4b97bffe8f84f314",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:689"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attachmentSubjectUnit"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "attachmentPeerUnit",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$attachmentPeerUnit",
+          "as": "attachmentHostUnit"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "attachmentPaidBeforeSponsor"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:689\"].printedCost",
+          "as": "attachmentSponsorCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentActionSerial"
+        },
+        {
+          "op": "bind",
+          "as": "attachmentCommandSerial",
+          "value": {
+            "$add": [
+              "${attachmentActionSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${attachmentSubjectUnit}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${attachmentHostUnit}",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "attachmentCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "attachmentVersion"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "attachmentReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${attachmentPaidBeforeSponsor}",
+              "${attachmentSponsorCost}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSubjectUnit}.attachedTo",
+          "equals": "${attachmentHostUnit}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${attachmentHostUnit}"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${attachmentHostUnit}"
+            }
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${attachmentSubjectUnit}"
+            }
+          ],
+          "as": "g1"
+        },
+        {
+          "op": "expect",
+          "path": "$g1",
+          "equals": [
+            "military"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "generatedDiscardTypes",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${attachmentSubjectUnit}"
+            }
+          ],
+          "as": "g2"
+        },
+        {
+          "op": "expect",
+          "path": "$g2",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "id": "b628dd58e326bc18",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:689",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:689"
+          ],
+          "as": "matrixRepeatedProperty"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "modifierSerial"
+            },
+            {
+              "op": "bind",
+              "as": "modifierAfter",
+              "value": {
+                "$add": [
+                  "${modifierSerial}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "modifierVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "modifierReceipts"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "sponsor:${subject}",
+              "prefix": "modifier",
+              "phase": "action",
+              "opportunitySeat": true,
+              "commandId": "transform-${modifierAfter}-${modifierVersion}-${modifierReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "modifierSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "modifierVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "modifierReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "decline",
+              "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "modifierSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "modifierVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "modifierReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "decline",
+              "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": 5
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.attachedTo",
+              "equals": "${locationId}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-human].unrest",
+              "value": 4
+            },
+            {
+              "op": "invoke",
+              "method": "hostTextBlanked",
+              "args": [
+                {
+                  "$ref": "state.instances.${locationId}"
+                }
+              ],
+              "as": "b1"
+            },
+            {
+              "op": "expect",
+              "path": "$b1",
+              "equals": true
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-human].unrest",
+              "value": 3
+            },
+            {
+              "op": "invoke",
+              "method": "hostTextBlanked",
+              "args": [
+                {
+                  "$ref": "state.instances.${locationId}"
+                }
+              ],
+              "as": "b2"
+            },
+            {
+              "op": "expect",
+              "path": "$b2",
+              "equals": false
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-human].unrest",
+              "value": 4
+            },
+            {
+              "op": "invoke",
+              "method": "generatedDiscardTypes",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${subject}"
+                }
+              ],
+              "as": "g1"
+            },
+            {
+              "op": "expect",
+              "path": "$g1",
+              "equals": [
+                "military"
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "generatedDiscardTypes",
+              "args": [
+                "seat-narn",
+                {
+                  "$ref": "state.instances.${subject}"
+                }
+              ],
+              "as": "g2"
+            },
+            {
+              "op": "expect",
+              "path": "$g2",
+              "equals": []
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "matrixRepeatRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${matrixRepeatFirst.h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${matrixRepeatFirst.n}"
+        }
+      ]
+    },
+    {
+      "id": "b628dd58e326bc18-branch-1",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1126",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:1126"
+          ],
+          "as": "matrixRepeatedProperty"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "modifierSerial"
+            },
+            {
+              "op": "bind",
+              "as": "modifierAfter",
+              "value": {
+                "$add": [
+                  "${modifierSerial}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "modifierVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "modifierReceipts"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "sponsor:${subject}",
+              "prefix": "modifier",
+              "phase": "action",
+              "opportunitySeat": true,
+              "commandId": "transform-${modifierAfter}-${modifierVersion}-${modifierReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "modifierSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "modifierVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "modifierReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "decline",
+              "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "modifierSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "modifierVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "modifierReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "decline",
+              "commandId": "transform-${modifierSerial}-${modifierVersion}-${modifierReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": 7
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.attachedTo",
+              "equals": "${agendaId}"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${agendaId}.faceDown",
+              "value": false
+            },
+            {
+              "op": "invoke",
+              "method": "behavior",
+              "args": [
+                {
+                  "$ref": "state.instances.${agendaId}"
+                }
+              ],
+              "as": "beh1"
+            },
+            {
+              "op": "expect",
+              "path": "$beh1.agenda.major",
+              "equals": true
+            },
+            {
+              "op": "invoke",
+              "method": "standardVictoryBlocked",
+              "args": [
+                {
+                  "$ref": "state.factions[seatId=seat-human]"
+                }
+              ],
+              "as": "svb"
+            },
+            {
+              "op": "expect",
+              "path": "$svb",
+              "equals": true
+            },
+            {
+              "op": "invoke",
+              "method": "preeminenceVictory",
+              "args": [
+                "seat-human"
+              ],
+              "as": "pv"
+            },
+            {
+              "op": "expect",
+              "path": "$pv",
+              "equals": true
+            },
+            {
+              "op": "invoke",
+              "method": "checkVictory",
+              "args": []
+            },
+            {
+              "op": "expect",
+              "path": "state.winners",
+              "some": {
+                "seatId": "seat-human",
+                "method": "agenda"
+              }
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "matrixRepeatRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${matrixRepeatFirst.h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${matrixRepeatFirst.n}"
+        }
+      ]
+    },
+    {
+      "id": "43f63be8439adb02",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:757",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:757"
+          ],
+          "as": "matrixRepeatedProperty"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$subject",
+              "as": "attachmentSubjectUnit"
+            },
+            {
+              "op": "bind",
+              "path": "$ownId",
+              "as": "attachmentHostUnit"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "as": "attachmentPaidBeforeSponsor"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"owner:757\"].printedCost",
+              "as": "attachmentSponsorCost"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "attachmentActionSerial"
+            },
+            {
+              "op": "bind",
+              "as": "attachmentCommandSerial",
+              "value": {
+                "$add": [
+                  "${attachmentActionSerial}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "attachmentVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "attachmentReceiptCount"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "sponsor:${attachmentSubjectUnit}",
+              "prefix": "modifier",
+              "phase": "action",
+              "opportunitySeat": true,
+              "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "attachmentCommandSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "attachmentVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "attachmentReceiptCount"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${attachmentHostUnit}",
+              "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "attachmentCommandSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "attachmentVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "attachmentReceiptCount"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "decline",
+              "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "attachmentCommandSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "attachmentVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "attachmentReceiptCount"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "decline",
+              "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${attachmentSubjectUnit}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": {
+                "$add": [
+                  "${attachmentPaidBeforeSponsor}",
+                  "${attachmentSponsorCost}"
+                ]
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${attachmentSubjectUnit}.attachedTo",
+              "equals": "${attachmentHostUnit}"
+            },
+            {
+              "op": "bind",
+              "path": "state.instances.${attachmentSubjectUnit}.entryGeneration",
+              "as": "attachmentEntryGeneration"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "attachmentActionSerial"
+            },
+            {
+              "op": "bind",
+              "as": "attachmentCommandSerial",
+              "value": {
+                "$add": [
+                  "${attachmentActionSerial}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "attachmentVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "attachmentReceiptCount"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "attachment-action:${attachmentSubjectUnit}:${attachmentEntryGeneration}",
+              "prefix": "modifier",
+              "phase": "action",
+              "opportunitySeat": true,
+              "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${attachmentSubjectUnit}.zone",
+              "equals": "discard"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${attachmentHostUnit}.rotated",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.immediateActionBurst.remaining",
+              "equals": 2
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "ownCopy",
+              "path": "state.instances.${attachmentHostUnit}"
+            },
+            {
+              "op": "set",
+              "path": "$ownCopy.rotated",
+              "value": false
+            },
+            {
+              "op": "invoke",
+              "method": "canRotateCard",
+              "args": [
+                {
+                  "$path": "$ownCopy"
+                },
+                "seat-human"
+              ],
+              "as": "cr1"
+            },
+            {
+              "op": "expect",
+              "path": "$cr1",
+              "equals": false
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "attachmentCommandSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "attachmentVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "attachmentReceiptCount"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+            },
+            {
+              "op": "expect",
+              "path": "state.immediateActionBurst.remaining",
+              "equals": 1
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "attachmentCommandSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "attachmentVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "attachmentReceiptCount"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+            },
+            {
+              "op": "expect",
+              "path": "state.immediateActionBurst",
+              "absent": true
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "matrixRepeatRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${matrixRepeatFirst.h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${matrixRepeatFirst.n}"
+        }
+      ]
+    },
+    {
+      "id": "5e58d250a98485aa",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1180",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:1180"
+          ],
+          "as": "matrixRepeatedProperty"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "sponsor:${subject}",
+              "prefix": "modifier",
+              "phase": "action",
+              "opportunitySeat": true,
+              "commandId": "transform-277-8-8"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${ownId}",
+              "commandId": "transform-281-9-9"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "decline",
+              "commandId": "transform-282-10-10"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "decline",
+              "commandId": "transform-283-11-11"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": 5
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.attachedTo",
+              "equals": "${ownId}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotDeclareAttack",
+              "args": [
+                {
+                  "$ref": "state.instances.${ownId}"
+                }
+              ],
+              "as": "c1"
+            },
+            {
+              "op": "expect",
+              "path": "$c1",
+              "equals": true
+            },
+            {
+              "op": "invoke",
+              "method": "participationTextAllows",
+              "args": [
+                {
+                  "$ref": "state.instances.${ownId}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${conflictId}]"
+                }
+              ],
+              "as": "p1"
+            },
+            {
+              "op": "expect",
+              "path": "$p1",
+              "equals": false
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "attachment-action:${subject}:2",
+              "prefix": "modifier",
+              "phase": "action",
+              "opportunitySeat": true,
+              "commandId": "transform-285-12-12"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${destinationId}",
+              "commandId": "transform-286-13-13"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.attachedTo",
+              "equals": "${destinationId}"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": 15
+            },
+            {
+              "op": "invoke",
+              "method": "cannotDeclareAttack",
+              "args": [
+                {
+                  "$ref": "state.instances.${ownId}"
+                }
+              ],
+              "as": "c2"
+            },
+            {
+              "op": "expect",
+              "path": "$c2",
+              "equals": false
+            },
+            {
+              "op": "invoke",
+              "method": "cannotDeclareAttack",
+              "args": [
+                {
+                  "$ref": "state.instances.${destinationId}"
+                }
+              ],
+              "as": "c3"
+            },
+            {
+              "op": "expect",
+              "path": "$c3",
+              "equals": true
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "matrixRepeatRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${matrixRepeatFirst.h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${matrixRepeatFirst.n}"
+        }
+      ]
+    },
+    {
+      "id": "d51e2d7daed62ad3",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:860",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+          "args": [
+            "owner:860"
+          ],
+          "as": "matrixRepeatedProperty"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$subject",
+              "as": "attachmentSubjectUnit"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "as": "attachmentPaidBeforeSponsor"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"owner:860\"].printedCost",
+              "as": "attachmentSponsorCost"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "attachmentActionSerial"
+            },
+            {
+              "op": "bind",
+              "as": "attachmentCommandSerial",
+              "value": {
+                "$add": [
+                  "${attachmentActionSerial}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "attachmentVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "attachmentReceiptCount"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "sponsor:${attachmentSubjectUnit}",
+              "prefix": "modifier",
+              "phase": "action",
+              "opportunitySeat": true,
+              "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "attachmentCommandSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "attachmentVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "attachmentReceiptCount"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "decline",
+              "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "attachmentCommandSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "attachmentVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "attachmentReceiptCount"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "decline",
+              "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${attachmentSubjectUnit}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": {
+                "$add": [
+                  "${attachmentPaidBeforeSponsor}",
+                  "${attachmentSponsorCost}"
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.conflicts[id=${conflictId}]",
+              "as": "attachmentCopiedConflict"
+            },
+            {
+              "op": "set",
+              "path": "$attachmentCopiedConflict.status",
+              "value": "initiated"
+            },
+            {
+              "op": "set",
+              "path": "$attachmentCopiedConflict.faceDown",
+              "value": false
+            },
+            {
+              "op": "set",
+              "path": "$attachmentCopiedConflict.cardInstanceId",
+              "value": null
+            },
+            {
+              "op": "set",
+              "path": "$attachmentCopiedConflict.multiSide",
+              "value": false
+            },
+            {
+              "op": "invoke",
+              "method": "addConflict",
+              "args": [
+                {
+                  "$path": "$attachmentCopiedConflict"
+                }
+              ],
+              "as": "attachmentAddedConflict"
+            },
+            {
+              "op": "bind",
+              "path": "$attachmentAddedConflict.id",
+              "as": "attachmentConflictId"
+            },
+            {
+              "op": "bind",
+              "path": "state.conflicts[id=${attachmentConflictId}].multiSide",
+              "as": "attachmentMultiSide"
+            },
+            {
+              "op": "bind",
+              "path": "state.conflicts[id=${attachmentConflictId}].automaticOpposition",
+              "as": "attachmentAutomaticOpposition"
+            },
+            {
+              "op": "invoke",
+              "method": "conflictStrength",
+              "args": [
+                {
+                  "$ref": "state.conflicts[id=${attachmentConflictId}]"
+                }
+              ],
+              "as": "attachmentOppositionBefore"
+            },
+            {
+              "op": "expect",
+              "path": "$attachmentOppositionBefore.opposition",
+              "equals": {
+                "$add": [
+                  "${attachmentAutomaticOpposition}",
+                  {
+                    "$mul": [
+                      3,
+                      {
+                        "$in": [
+                          "${attachmentMultiSide}",
+                          [
+                            false
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.instances.${attachmentSubjectUnit}.entryGeneration",
+              "as": "attachmentEntryGeneration"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "attachmentActionSerial"
+            },
+            {
+              "op": "bind",
+              "as": "attachmentCommandSerial",
+              "value": {
+                "$add": [
+                  "${attachmentActionSerial}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "attachmentVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "attachmentReceiptCount"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "attachment-action:${attachmentSubjectUnit}:${attachmentEntryGeneration}",
+              "prefix": "modifier",
+              "phase": "action",
+              "opportunitySeat": true,
+              "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "attachmentCommandSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "attachmentVersion"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "attachmentReceiptCount"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${attachmentConflictId}",
+              "commandId": "transform-${attachmentCommandSerial}-${attachmentVersion}-${attachmentReceiptCount}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${attachmentSubjectUnit}.rotated",
+              "equals": true
+            },
+            {
+              "op": "invoke",
+              "method": "conflictStrength",
+              "args": [
+                {
+                  "$ref": "state.conflicts[id=${attachmentConflictId}]"
+                }
+              ],
+              "as": "attachmentOppositionAfter"
+            },
+            {
+              "op": "expect",
+              "path": "$attachmentOppositionAfter.opposition",
+              "equals": "${attachmentAutomaticOpposition}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "matrixRepeatRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${matrixRepeatFirst.h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${matrixRepeatFirst.n}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "4e5aee698ee6818b",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "4e5aee698ee6818b",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer mechanism — behavior:enhancement.quarantine",
+      "args": {}
+    },
+    {
+      "template": "4e5aee698ee6818b-destination-peer",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4e5aee698ee6818b-destination-peer",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4e5aee698ee6818b-destination-peer",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4e5aee698ee6818b-destination-peer",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4e5aee698ee6818b-destination-peer",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "4e5aee698ee6818b-destination-peer",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "4e5aee698ee6818b-destination-peer",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "4e5aee698ee6818b-destination-peer",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "4e5aee698ee6818b-destination-peer",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "4e5aee698ee6818b-destination-peer",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "0025f96d2e7fe8f6",
+      "name": "enabled card: 'Independence' ('owner:689') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "0025f96d2e7fe8f6",
+      "name": "enabled card: 'Independence' ('owner:689') > layer mechanism — behavior:enhancement.independence",
+      "args": {}
+    },
+    {
+      "template": "0025f96d2e7fe8f6-preeminence",
+      "name": "enabled card: 'Preeminence' ('owner:1126') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "0025f96d2e7fe8f6-preeminence",
+      "name": "enabled card: 'Preeminence' ('owner:1126') > layer mechanism — behavior:enhancement.preeminence",
+      "args": {}
+    },
+    {
+      "template": "0025f96d2e7fe8f6-sampled-agenda",
+      "name": "enabled card: 'Preeminence' ('owner:1126') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "0025f96d2e7fe8f6-sampled-agenda",
+      "name": "enabled card: 'Preeminence' ('owner:1126') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "0025f96d2e7fe8f6-sampled-agenda",
+      "name": "enabled card: 'Preeminence' ('owner:1126') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "0025f96d2e7fe8f6-sampled-agenda",
+      "name": "enabled card: 'Preeminence' ('owner:1126') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "0025f96d2e7fe8f6-sampled-agenda",
+      "name": "enabled card: 'Preeminence' ('owner:1126') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "c55049cc6ca4e12c",
+      "name": "enabled card: 'Independence' ('owner:689') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "c55049cc6ca4e12c",
+      "name": "enabled card: 'Independence' ('owner:689') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "c55049cc6ca4e12c",
+      "name": "enabled card: 'Independence' ('owner:689') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "c55049cc6ca4e12c",
+      "name": "enabled card: 'Independence' ('owner:689') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "c55049cc6ca4e12c",
+      "name": "enabled card: 'Independence' ('owner:689') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "c55049cc6ca4e12c-location",
+      "name": "enabled card: 'Independence' ('owner:689') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "c55049cc6ca4e12c-location",
+      "name": "enabled card: 'Independence' ('owner:689') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "dfc0d32fb49fbad2",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "dfc0d32fb49fbad2",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer mechanism — behavior:enhancement.man-for-all-seasons",
+      "args": {}
+    },
+    {
+      "template": "dfc0d32fb49fbad2-conflict-peer",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "dfc0d32fb49fbad2-conflict-peer",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "dfc0d32fb49fbad2-conflict-peer",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "dfc0d32fb49fbad2-conflict-peer",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "dfc0d32fb49fbad2-conflict-peer",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "fd46babd8ce5f097",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "fd46babd8ce5f097",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "fd46babd8ce5f097",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "fd46babd8ce5f097",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "fd46babd8ce5f097",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "1086bcad6e71d5ac",
+      "name": "enabled card: 'Knowledge, Then Action' ('owner:757') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "1086bcad6e71d5ac",
+      "name": "enabled card: 'Knowledge, Then Action' ('owner:757') > layer mechanism — behavior:enhancement.knowledge-then-action, flag:requireHostPsiGreaterThan",
+      "args": {}
+    },
+    {
+      "template": "1086bcad6e71d5ac-psi-host",
+      "name": "enabled card: 'Knowledge, Then Action' ('owner:757') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "1086bcad6e71d5ac-psi-host",
+      "name": "enabled card: 'Knowledge, Then Action' ('owner:757') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "17569b00e79b6127",
+      "name": "enabled card: 'Knowledge, Then Action' ('owner:757') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "17569b00e79b6127",
+      "name": "enabled card: 'Knowledge, Then Action' ('owner:757') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "17569b00e79b6127",
+      "name": "enabled card: 'Knowledge, Then Action' ('owner:757') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4b97bffe8f84f314",
+      "name": "enabled card: 'Independence' ('owner:689') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "4b97bffe8f84f314",
+      "name": "enabled card: 'Independence' ('owner:689') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "4b97bffe8f84f314",
+      "name": "enabled card: 'Independence' ('owner:689') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "b628dd58e326bc18",
+      "name": "enabled card: 'Independence' ('owner:689') > layer property — zone / influence / uniqueness invariants",
+      "args": {}
+    },
+    {
+      "template": "b628dd58e326bc18-branch-1",
+      "name": "enabled card: 'Preeminence' ('owner:1126') > layer property — zone / influence / uniqueness invariants",
+      "args": {}
+    },
+    {
+      "template": "43f63be8439adb02",
+      "name": "enabled card: 'Knowledge, Then Action' ('owner:757') > layer property — zone / influence / uniqueness invariants",
+      "args": {}
+    },
+    {
+      "template": "5e58d250a98485aa",
+      "name": "enabled card: 'Quarantine' ('owner:1180') > layer property — zone / influence / uniqueness invariants",
+      "args": {}
+    },
+    {
+      "template": "d51e2d7daed62ad3",
+      "name": "enabled card: 'Man for All Seasons' ('owner:860') > layer property — zone / influence / uniqueness invariants",
+      "args": {}
+    }
+  ]
+}

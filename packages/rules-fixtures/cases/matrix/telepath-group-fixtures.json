@@ -1,0 +1,1692 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/telepath-group-fixtures.ts",
+  "templates": [
+    {
+      "id": "31fad16b610c49ab",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "groupInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "recipient"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${recipient}\"].definitionId",
+          "as": "recipientDefinition"
+        },
+        {
+          "op": "bind",
+          "as": "abilityByGroup",
+          "value": {
+            "owner:905": "leadership",
+            "owner:1294": "intrigue"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$abilityByGroup.${subject}",
+          "default": "diplomacy",
+          "as": "ability"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${recipient}\"]"
+            },
+            {
+              "$card": "${recipientDefinition}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${recipient}\"]"
+            },
+            {
+              "$card": "${recipientDefinition}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psiBefore"
+        },
+        {
+          "op": "bind",
+          "as": "fixed",
+          "value": {
+            "owner:869": 2
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$fixed.${subject}",
+          "default": {
+            "$ceilDiv": [
+              "${psiBefore}",
+              2
+            ]
+          },
+          "as": "expectedIncrease"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${groupInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${recipient}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${recipient}\"]"
+            },
+            {
+              "$card": "${recipientDefinition}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${expectedIncrease}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${groupInstance}\"].rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "31fad16b610c49ab-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "groupInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "recipient"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${recipient}\"].definitionId",
+          "as": "recipientDefinition"
+        },
+        {
+          "op": "bind",
+          "as": "abilityByGroup",
+          "value": {
+            "owner:905": "leadership",
+            "owner:1294": "intrigue"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$abilityByGroup.${subject}",
+          "default": "diplomacy",
+          "as": "ability"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${recipient}\"]"
+            },
+            {
+              "$card": "${recipientDefinition}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${recipient}\"]"
+            },
+            {
+              "$card": "${recipientDefinition}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psiBefore"
+        },
+        {
+          "op": "bind",
+          "as": "fixed",
+          "value": {
+            "owner:869": 2
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$fixed.${subject}",
+          "default": {
+            "$ceilDiv": [
+              "${psiBefore}",
+              2
+            ]
+          },
+          "as": "expectedIncrease"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${groupInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${recipient}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${recipient}\"]"
+            },
+            {
+              "$card": "${recipientDefinition}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${expectedIncrease}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${groupInstance}\"].rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "31fad16b610c49ab-aftermath",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "groupInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "recipient"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${recipient}\"].definitionId",
+          "as": "recipientDefinition"
+        },
+        {
+          "op": "bind",
+          "as": "abilityByGroup",
+          "value": {
+            "owner:905": "leadership",
+            "owner:1294": "intrigue"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$abilityByGroup.${subject}",
+          "default": "diplomacy",
+          "as": "ability"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${recipient}\"]"
+            },
+            {
+              "$card": "${recipientDefinition}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${recipient}\"]"
+            },
+            {
+              "$card": "${recipientDefinition}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psiBefore"
+        },
+        {
+          "op": "bind",
+          "as": "fixed",
+          "value": {
+            "owner:869": 2
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$fixed.${subject}",
+          "default": {
+            "$ceilDiv": [
+              "${psiBefore}",
+              2
+            ]
+          },
+          "as": "expectedIncrease"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "default": "",
+          "as": "aftermathBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${aftermathBehaviorId}"
+          ],
+          "as": "aftermathBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$aftermathBehavior.aftermath.hostCannotIncreaseAbilitiesExceptHealing",
+          "default": false,
+          "as": "blocked"
+        },
+        {
+          "op": "bind",
+          "as": "limits",
+          "value": [
+            {
+              "blocked": "${blocked}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "limiter": "$limits[*blocked=true]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "expectedIncrease",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${groupInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${recipient}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${recipient}\"]"
+            },
+            {
+              "$card": "${recipientDefinition}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${expectedIncrease}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${groupInstance}\"].rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "fddf5b40ac979080",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "groupInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "recipient"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${recipient}.definitionId",
+          "as": "recipientDefinition"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "discounted"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${groupInstance}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "ordinary"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${groupInstance}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "expectedPrice",
+          "value": "illegal"
+        },
+        {
+          "op": "bind",
+          "as": "quotes",
+          "value": [
+            {
+              "ordinary": "${ordinary}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "quote": "$quotes[*ordinary>-Infinity]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "expectedPrice",
+              "value": {
+                "$max": [
+                  0,
+                  "${ordinary}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$discounted",
+          "equals": "${expectedPrice}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${recipient}"
+            },
+            {
+              "$card": "${recipientDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${groupInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${recipient}"
+            },
+            {
+              "$card": "${recipientDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${groupInstance}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "ddd14ef22d7ebacc",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "anlaShok"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "ranger"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ranger}.definitionId",
+          "as": "rangerPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ranger}"
+            },
+            {
+              "$card": "${rangerPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rangerBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${anlaShok}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ranger}"
+            },
+            {
+              "$card": "${rangerPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rangerAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$rangerAfter",
+          "equals": {
+            "$add": [
+              "${rangerBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${anlaShok}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "ddd14ef22d7ebacc-aftermath",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "anlaShok"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "ranger"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ranger}.definitionId",
+          "as": "rangerPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "rangerAttachmentBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${rangerAttachmentBehaviorId}"
+          ],
+          "as": "rangerAttachmentBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$rangerAttachmentBehavior.aftermath.hostCannotIncreaseAbilitiesExceptHealing",
+          "as": "rangerHealingOnly",
+          "default": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ranger}"
+            },
+            {
+              "$card": "${rangerPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rangerBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${anlaShok}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ranger}"
+            },
+            {
+              "$card": "${rangerPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rangerAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$rangerAfter",
+          "equals": {
+            "$add": [
+              "${rangerBefore}",
+              {
+                "$mul": [
+                  2,
+                  {
+                    "$in": [
+                      "${rangerHealingOnly}",
+                      [
+                        false
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${anlaShok}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "ddd14ef22d7ebacc-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "anlaShok"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "ranger"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ranger}.definitionId",
+          "as": "rangerPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ranger}"
+            },
+            {
+              "$card": "${rangerPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rangerBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${anlaShok}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ranger}"
+            },
+            {
+              "$card": "${rangerPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rangerAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$rangerAfter",
+          "equals": {
+            "$add": [
+              "${rangerBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${anlaShok}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "55663e0a3288bf3a",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "anla"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "rangerCandidate"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rangerCandidate}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rankBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${anla}",
+          "allowError": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rangerCandidate}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rankAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$rankAfter",
+          "equals": "${rankBefore}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "31fad16b610c49ab",
+      "name": "enabled card: 'Commercial Telepaths' ('owner:253') > layer mechanism — behavior:group.commercial-telepaths, flag:sustainedBoost",
+      "args": {
+        "subject": "owner:253"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab",
+      "name": "enabled card: 'Secret Police' ('owner:1294') > layer mechanism — behavior:group.secret-police, flag:sustainedBoost",
+      "args": {
+        "subject": "owner:1294"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab",
+      "name": "enabled card: 'Mars Colony' ('owner:869') > layer mechanism — behavior:location.mars-colony, flag:sustainedBoost",
+      "args": {
+        "subject": "owner:869"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab",
+      "name": "enabled card: 'Military Telepaths' ('owner:905') > layer mechanism — behavior:group.military-telepaths, flag:sustainedBoost",
+      "args": {
+        "subject": "owner:905"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Commercial Telepaths' ('owner:253') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:253",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Commercial Telepaths' ('owner:253') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:253",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Commercial Telepaths' ('owner:253') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:253",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Commercial Telepaths' ('owner:253') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:253",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Commercial Telepaths' ('owner:253') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:253",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Secret Police' ('owner:1294') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1294",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Secret Police' ('owner:1294') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1294",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Secret Police' ('owner:1294') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1294",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Secret Police' ('owner:1294') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1294",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Secret Police' ('owner:1294') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1294",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Mars Colony' ('owner:869') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:869",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Mars Colony' ('owner:869') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:869",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Mars Colony' ('owner:869') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:869",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Mars Colony' ('owner:869') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:869",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Mars Colony' ('owner:869') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:869",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Military Telepaths' ('owner:905') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:905",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Military Telepaths' ('owner:905') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:905",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Military Telepaths' ('owner:905') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:905",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Military Telepaths' ('owner:905') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:905",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-peer",
+      "name": "enabled card: 'Military Telepaths' ('owner:905') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:905",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Commercial Telepaths' ('owner:253') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:253",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Commercial Telepaths' ('owner:253') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:253",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Commercial Telepaths' ('owner:253') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:253",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Commercial Telepaths' ('owner:253') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:253",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Commercial Telepaths' ('owner:253') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:253",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Secret Police' ('owner:1294') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1294",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Secret Police' ('owner:1294') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1294",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Secret Police' ('owner:1294') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1294",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Secret Police' ('owner:1294') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1294",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Secret Police' ('owner:1294') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1294",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Mars Colony' ('owner:869') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:869",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Mars Colony' ('owner:869') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:869",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Mars Colony' ('owner:869') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:869",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Mars Colony' ('owner:869') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:869",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Mars Colony' ('owner:869') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:869",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Military Telepaths' ('owner:905') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:905",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Military Telepaths' ('owner:905') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:905",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Military Telepaths' ('owner:905') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:905",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Military Telepaths' ('owner:905') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:905",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "31fad16b610c49ab-aftermath",
+      "name": "enabled card: 'Military Telepaths' ('owner:905') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:905",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "fddf5b40ac979080",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "ddd14ef22d7ebacc",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer mechanism — behavior:group.anlashok, flag:sponsorDiscountTrait, flag:sustainedBoost",
+      "args": {
+        "subject": "owner:77"
+      }
+    },
+    {
+      "template": "ddd14ef22d7ebacc-aftermath",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "ddd14ef22d7ebacc-aftermath",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "ddd14ef22d7ebacc-aftermath",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "ddd14ef22d7ebacc-aftermath",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "ddd14ef22d7ebacc-aftermath",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "ddd14ef22d7ebacc-character",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "55663e0a3288bf3a",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "55663e0a3288bf3a",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "55663e0a3288bf3a",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "55663e0a3288bf3a",
+      "name": "enabled card: 'Anla\\'Shok' ('owner:77') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:77",
+        "peer": "owner:34"
+      }
+    }
+  ]
+}

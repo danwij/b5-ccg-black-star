@@ -1,0 +1,2166 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/event-selection-fixtures.ts",
+  "templates": [
+    {
+      "id": "15015822cb36f85e",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventCard"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "secondDef",
+          "path": "state.instances.${second}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondBefore"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "selectionDecision"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-${selectionDecision}-${first}|${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstAfter",
+          "equals": {
+            "$add": [
+              "${firstBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$secondAfter",
+          "equals": {
+            "$add": [
+              "${secondBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "15015822cb36f85e-fleet",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventCard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "first"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0].instanceId",
+          "value": "${first}"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "secondDef",
+          "path": "state.instances.${second}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondBefore"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "selectionDecision"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-${selectionDecision}-${first}|${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstAfter",
+          "equals": {
+            "$add": [
+              "${firstBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$secondAfter",
+          "equals": {
+            "$add": [
+              "${secondBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "15015822cb36f85e-conflict",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventCard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "conflictPeer"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1",
+          "as": "conflictBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${conflictBehaviorId}"
+          ],
+          "as": "peerBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$peerBehavior.conflict.conflictType",
+          "default": "military",
+          "as": "conflictType"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].cardInstanceId",
+          "value": "${conflictPeer}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].behaviorId",
+          "value": "${conflictBehaviorId}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "${conflictType}"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "secondDef",
+          "path": "state.instances.${second}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondBefore"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "selectionDecision"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-${selectionDecision}-${first}|${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstAfter",
+          "equals": {
+            "$add": [
+              "${firstBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$secondAfter",
+          "equals": {
+            "$add": [
+              "${secondBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "15015822cb36f85e-out-of-loop",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventCard"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "selectionDecision"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-${selectionDecision}-${first}|${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "15015822cb36f85e-out-of-loop-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.primaryType",
+          "as": "peerType"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "agenda": "agenda"
+          },
+          "as": "specialPeerZones"
+        },
+        {
+          "op": "bind",
+          "path": "$specialPeerZones.${peerType}",
+          "default": "support",
+          "as": "peerZone"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "${peerZone}",
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${peer}"
+          ],
+          "as": "peerIds"
+        },
+        {
+          "op": "for",
+          "over": {
+            "companion": "$peerIds[*@=owner:1510]"
+          },
+          "steps": [
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "owner:1454",
+              "zone": "support"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "sponsoredTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.sponsoredAtTurn",
+          "value": "${sponsoredTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.severeDamage",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "selectionDecision"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-${selectionDecision}-${first}|${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "15015822cb36f85e-security",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventCard"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "selectionDecision"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-${selectionDecision}-${first}|${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${first}.definitionId",
+          "as": "firstDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${firstDefinition}.printedCost",
+          "as": "firstCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              {
+                "$add": [
+                  "${firstCost}",
+                  4
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "07cb53afd9e95874",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$first",
+          "as": "damaged"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${damaged}#1",
+            "${second}#1",
+            "${second}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${eventInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${damaged}\"].severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${second}\"].severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBefore}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "07cb53afd9e95874-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "damaged",
+          "set": {
+            "marks": {},
+            "sponsoredAtTurn": "${turn}",
+            "severeDamage": 1
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${damaged}#1",
+            "${second}#1",
+            "${second}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${eventInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${damaged}\"].severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${second}\"].severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBefore}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "07cb53afd9e95874-agenda",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "agenda",
+          "as": "damaged",
+          "set": {
+            "marks": {},
+            "sponsoredAtTurn": "${turn}",
+            "severeDamage": 1
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${damaged}#1",
+            "${second}#1",
+            "${second}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${eventInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${damaged}\"].severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${second}\"].severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBefore}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "55ee0f96985c985e",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "selectionEvent"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "selectionTurn"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "crackdownPeer",
+          "set": {
+            "marks": {},
+            "sponsoredAtTurn": "${selectionTurn}",
+            "severeDamage": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventSelectionCards",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${selectionEvent}"
+            }
+          ],
+          "as": "crackdownEligible"
+        },
+        {
+          "op": "expect",
+          "path": "$crackdownEligible",
+          "none": {
+            "id": "${crackdownPeer}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${crackdownPeer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforeSelection"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${first}.definitionId",
+          "as": "selectionWeapon"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${selectionWeapon}.printedCost",
+          "as": "weaponCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${selectionEvent}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "eventSelectionDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-${eventSelectionDecision}-${first}|${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${selectionEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforeSelection}",
+              "${weaponCost}",
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "e24e765ff23cbce0",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "selectionEvent"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${selectionEvent}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "eventSelectionDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "1"
+          ],
+          "commandId": "selection-${eventSelectionDecision}-1"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "eventSelectionDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "1"
+          ],
+          "commandId": "selection-${eventSelectionDecision}-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${selectionEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "15015822cb36f85e",
+      "name": "enabled card: 'Attack Formation' ('owner:106') > layer mechanism — behavior:event.attack-formation, event-selection:same-conflict-fleets",
+      "args": {
+        "subject": "owner:106"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-fleet",
+      "name": "enabled card: 'Attack Formation' ('owner:106') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:106",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-fleet",
+      "name": "enabled card: 'Attack Formation' ('owner:106') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:106",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-fleet",
+      "name": "enabled card: 'Attack Formation' ('owner:106') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:106",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-fleet",
+      "name": "enabled card: 'Attack Formation' ('owner:106') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:106",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-fleet",
+      "name": "enabled card: 'Attack Formation' ('owner:106') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:106",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-conflict",
+      "name": "enabled card: 'Attack Formation' ('owner:106') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:106",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-conflict",
+      "name": "enabled card: 'Attack Formation' ('owner:106') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:106",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-conflict",
+      "name": "enabled card: 'Attack Formation' ('owner:106') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:106",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-conflict",
+      "name": "enabled card: 'Attack Formation' ('owner:106') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:106",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-conflict",
+      "name": "enabled card: 'Attack Formation' ('owner:106') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:106",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer mechanism — behavior:event.out-of-the-loop, event-selection:newly-sponsored",
+      "args": {
+        "subject": "owner:1052"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-out-of-loop-peer",
+      "name": "enabled card: 'Out of the Loop' ('owner:1052') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1052",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "15015822cb36f85e-security",
+      "name": "enabled card: 'Security Crackdown' ('owner:1301') > layer mechanism — behavior:event.security-crackdown, event-selection:weapons",
+      "args": {
+        "subject": "owner:1301"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer mechanism — behavior:event.rally-to-the-cause, event-selection:severe-damage",
+      "args": {
+        "subject": "owner:1194"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-peer",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-agenda",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-agenda",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-agenda",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-agenda",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "07cb53afd9e95874-agenda",
+      "name": "enabled card: 'Rally to the Cause' ('owner:1194') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1194",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "55ee0f96985c985e",
+      "name": "enabled card: 'Security Crackdown' ('owner:1301') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1301",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "55ee0f96985c985e",
+      "name": "enabled card: 'Security Crackdown' ('owner:1301') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1301",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "55ee0f96985c985e",
+      "name": "enabled card: 'Security Crackdown' ('owner:1301') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1301",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "55ee0f96985c985e",
+      "name": "enabled card: 'Security Crackdown' ('owner:1301') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1301",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "55ee0f96985c985e",
+      "name": "enabled card: 'Security Crackdown' ('owner:1301') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1301",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "e24e765ff23cbce0",
+      "name": "enabled card: 'Subliminal Influence' ('owner:1417') > layer mechanism — behavior:event.subliminal-influence, event-selection:diplomatic-adjustments",
+      "args": {
+        "subject": "owner:1417"
+      }
+    }
+  ]
+}

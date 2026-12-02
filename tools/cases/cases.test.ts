@@ -2,21 +2,26 @@
 // packages/rules-fixtures/cases, one vitest test per case test, one assertion per expectation.
 // With CASES_GATES=<case file>, CASES_ORIGINAL=<capture of the original test> and CASES_REPORT,
 // it runs the four gates for that file instead (tools/cases/verify.mjs drives this).
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { Comparison } from "../kernel-parity/shadow-compare";
+import { withMatrixCaptures, type CapturedTest } from "./matrix-capture";
 import { registerEngine, renameForeignIds, renameIds, startCapture, stopCapture, type Capture } from "./capture";
-import { CASES_DIR, expectationCount, mutated, prepare, readCase, runTest, type CaseTest } from "./harness";
+import { CASES_DIR, caseFiles, expectationCount, mutated, prepare, readCase, runTest, type CaseTest } from "./harness";
 
 const gates = process.env.CASES_GATES;
+const matrixBatch = process.env.CASES_MATRIX_BATCH;
 
-if (!gates) {
-  for (const file of readdirSync(CASES_DIR).filter(name => name.endsWith(".json")).sort()) {
+if (matrixBatch) {
+  const jobs = JSON.parse(readFileSync(matrixBatch, "utf8")) as Array<{ file: string; manifest: string; report: string }>;
+  for (const job of jobs) registerGateTest(job.file, job.manifest, job.report);
+} else if (!gates) {
+  for (const file of caseFiles()) {
     const cases = readCase(join(CASES_DIR, file));
     describe(file, () => {
-      for (const test of cases.tests) it(test.name, async () => {
-        await prepare(cases);
+      beforeAll(() => prepare(cases));
+      for (const test of cases.tests) it(test.name, () => {
         const run = runTest(test);
         for (const outcome of run.expectations) expect(outcome.detail, `step ${outcome.step}`).toBeUndefined();
         expect(run.error, "a step failed").toBeUndefined();
@@ -24,28 +29,51 @@ if (!gates) {
     });
   }
 } else {
+  registerGateTest(gates, process.env.CASES_MATRIX_CAPTURE, process.env.CASES_REPORT ?? "cases-report.json");
+}
+
+function registerGateTest(gates: string, matrixCapture: string | undefined, reportPath: string): void {
   it(`gates for ${gates}`, async () => {
     const cases = readCase(gates);
     await prepare(cases);
-    // Same-named tests pair by occurrence: the case's second "x" with the original's second "x".
-    const occurrence = (seen: Map<string, number>, name: string) => { const n = (seen.get(name) ?? 0) + 1; seen.set(name, n); return n === 1 ? name : `${name}#${n}`; };
-    const originalSeen = new Map<string, number>();
-    const originals = new Map(readFileSync(process.env.CASES_ORIGINAL ?? "", "utf8").split("\n").filter(Boolean)
-      .map(line => JSON.parse(line) as Capture & { name: string; assertions: number }).map(entry => [occurrence(originalSeen, entry.name), entry]));
     const comparison = new Comparison();
     const report: Record<string, unknown>[] = [];
-    const caseSeen = new Map<string, number>();
-    const keys = cases.tests.map(test => occurrence(caseSeen, test.name));
-    const named = new Set(keys);
-    for (const [name, entry] of originals) {
-      if (!named.has(name) && !cases.outOfScope?.some(out => out.name === entry.name)) report.push({ name, gate: "coverage", ok: false, detail: "original test has no case and is not listed out of scope" });
+    if (matrixCapture) {
+      withMatrixCaptures(matrixCapture, (entries, read) => {
+        const tests = new Map(cases.tests.map(test => [test.name, test]));
+        const verified = new Set<string>();
+        for (const entry of entries) {
+          const test = tests.get(entry.name);
+          if (!test || verified.has(entry.name)) throw new Error("Missing or repeated matrix case " + entry.name);
+          verified.add(entry.name);
+          const rows = gatesFor(test, read(entry), comparison, entry.fullGates);
+          report.push(...rows.map(row => ({ ...row, shape: entry.shape })));
+        }
+        if (verified.size !== tests.size) throw new Error("Matrix gate manifest does not cover " + gates);
+      });
+    } else {
+      // Pair repeated test titles by occurrence in the original and the translated file.
+      const occurrence = (seen: Map<string, number>, name: string) => {
+        const count = (seen.get(name) ?? 0) + 1;
+        seen.set(name, count);
+        return count === 1 ? name : name + "#" + count;
+      };
+      const originalSeen = new Map<string, number>();
+      const originals = new Map(readFileSync(process.env.CASES_ORIGINAL ?? "", "utf8").split("\n").filter(Boolean)
+        .map(line => JSON.parse(line) as CapturedTest).map(entry => [occurrence(originalSeen, entry.name), entry]));
+      const caseSeen = new Map<string, number>();
+      const keys = cases.tests.map(test => occurrence(caseSeen, test.name));
+      const named = new Set(keys);
+      for (const [name, entry] of originals) {
+        if (!named.has(name) && !cases.outOfScope?.some(out => out.name === entry.name)) report.push({ name, gate: "coverage", ok: false, detail: "original test has no case and is not listed out of scope" });
+      }
+      for (const [index, test] of cases.tests.entries()) report.push(...gatesFor(test, originals.get(keys[index]), comparison));
     }
-    for (const [index, test] of cases.tests.entries()) report.push(...gatesFor(test, originals.get(keys[index]), comparison));
-    writeFileSync(process.env.CASES_REPORT ?? "cases-report.json", JSON.stringify(report, null, 1));
+    writeFileSync(reportPath, JSON.stringify(report, null, 1));
   }, 600_000);
 }
 
-function gatesFor(test: CaseTest, original: (Capture & { assertions: number }) | undefined, comparison: Comparison) {
+function gatesFor(test: CaseTest, original: CapturedTest | undefined, comparison: Comparison, fullGates = true) {
   const out: Record<string, unknown>[] = [];
   const add = (gate: string, ok: boolean, detail?: string) => out.push({ name: test.name, gate, ok, ...(detail ? { detail } : {}) });
   // Gate 1: it runs.
@@ -57,6 +85,7 @@ function gatesFor(test: CaseTest, original: (Capture & { assertions: number }) |
   // Gate 2: the same commands and states as the original test.
   if (!original) add("2-same", false, "no capture of the original test with this name");
   else add("2-same", ...sameRun(original, capture, comparison));
+  if (!fullGates) return out;
   // Gate 3: every expectation fails when its expected value changes.
   const total = expectationCount(test);
   const survivors: number[] = [];

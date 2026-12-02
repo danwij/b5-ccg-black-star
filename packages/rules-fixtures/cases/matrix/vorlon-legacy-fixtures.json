@@ -1,0 +1,2160 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/vorlon-legacy-fixtures.ts",
+  "templates": [
+    {
+      "id": "c4efd0eb729ff03c",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${peer}\"].primaryType",
+          "equals": "${interactionType}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "legacyInstance",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${legacyInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${legacyInstance}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${legacyInstance}\"].enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "casterSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${casterSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${casterSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${casterSerial}",
+          "zone": "support",
+          "as": "caster"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${caster}\"].marks",
+          "value": {
+            "vorlon": 8
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "targetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${targetSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${targetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${targetSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:426",
+          "zone": "hand",
+          "as": "warningCard"
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "sample"
+        },
+        {
+          "op": "invoke",
+          "method": "playVorlonInfluence",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${sample}\"]"
+            },
+            true
+          ],
+          "as": "measuredInfluence"
+        },
+        {
+          "op": "expect",
+          "path": "$measuredInfluence",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "prepareDarkLegacy",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${sample}\"]"
+            },
+            "play",
+            "${sample}"
+          ],
+          "as": "preparation"
+        },
+        {
+          "op": "expect",
+          "path": "$preparation",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sample}\"].vorlonPlay",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "a7d2474a4cef5f89",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "legacyInstance",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "${subject}",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.we-have-always-been-here"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${legacyInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${legacyInstance}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${legacyInstance}\"].enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "casterSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${casterSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${casterSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${casterSerial}",
+          "zone": "support",
+          "as": "caster"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${caster}\"].marks",
+          "value": {
+            "vorlon": 8
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "targetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${targetSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${targetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${targetSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:426",
+          "zone": "hand",
+          "as": "warningCard"
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "play:${warningCard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${warningCard}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${caster}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].strengthAdjustments[0].amount",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments.$size",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "501e24cc24bde161",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "legacyInstance",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "${subject}",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.we-have-always-been-here"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${legacyInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${legacyInstance}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${legacyInstance}\"].enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "casterSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${casterSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${casterSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${casterSerial}",
+          "zone": "support",
+          "as": "caster"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${caster}\"].marks",
+          "value": {
+            "vorlon": 8
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "targetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${targetSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${targetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${targetSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:426",
+          "zone": "hand",
+          "as": "warningCard"
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "owner:594",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "plainEvent"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "play:${plainEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "dark-legacy"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[0].id",
+          "as": "plainFirst"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${plainFirst}"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${legacyInstance}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "play:${warningCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${warningCard}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${caster}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].strengthAdjustments[0].amount",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 3
+        },
+        {
+          "op": "inject",
+          "definition": "owner:336",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "legacyAgenda"
+        },
+        {
+          "op": "invoke",
+          "method": "playVorlonInfluence",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${legacyAgenda}\"]"
+            },
+            true
+          ],
+          "as": "agendaInfluence"
+        },
+        {
+          "op": "expect",
+          "path": "$agendaInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "prepareDarkLegacy",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${legacyAgenda}\"]"
+            },
+            "play",
+            "${legacyAgenda}"
+          ],
+          "as": "agendaPrepared"
+        },
+        {
+          "op": "expect",
+          "path": "$agendaPrepared",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1054",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "legacyBrink"
+        },
+        {
+          "op": "invoke",
+          "method": "prepareDarkLegacy",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${legacyBrink}\"]"
+            },
+            "play",
+            "${legacyBrink}"
+          ],
+          "as": "brinkPrepared"
+        },
+        {
+          "op": "expect",
+          "path": "$brinkPrepared",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "0120dd9031d8b388",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${peer}\"].primaryType",
+          "equals": "${interactionType}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "legacyInstance",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "${subject}",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.we-have-always-been-here"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${legacyInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${legacyInstance}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${legacyInstance}\"].enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "casterSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${casterSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${casterSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${casterSerial}",
+          "zone": "support",
+          "as": "caster"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${caster}\"].marks",
+          "value": {
+            "vorlon": 8
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "targetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${targetSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${targetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${targetSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:426",
+          "zone": "hand",
+          "as": "warningCard"
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "legacyPeer"
+        },
+        {
+          "op": "invoke",
+          "method": "playVorlonInfluence",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${legacyPeer}\"]"
+            },
+            true
+          ],
+          "as": "peerInfluence"
+        },
+        {
+          "op": "expect",
+          "path": "$peerInfluence",
+          "equals": 8
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].marks.destiny",
+          "value": 5
+        },
+        {
+          "op": "inject",
+          "definition": "owner:69",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "legacyVictim"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "legacyOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$legacyOrder.$indexOf:seat-human",
+          "as": "legacyCursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${legacyCursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "declare:${legacyPeer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${legacyPeer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "vorlon"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${legacyPeer}].targetCardId",
+          "equals": "${legacyVictim}"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${legacyPeer}]"
+            }
+          ],
+          "as": "legacyStrength"
+        },
+        {
+          "op": "expect",
+          "path": "$legacyStrength.opposition",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${legacyPeer}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${legacyPeer}].automaticOpposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${legacyPeer}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "9b6386178f11ada3",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "legacyInstance",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "${subject}",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.we-have-always-been-here"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${legacyInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${legacyInstance}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${legacyInstance}\"].enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "casterSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${casterSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${casterSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${casterSerial}",
+          "zone": "support",
+          "as": "caster"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${caster}\"].marks",
+          "value": {
+            "vorlon": 8
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "targetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${targetSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${targetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${targetSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:426",
+          "zone": "hand",
+          "as": "warningCard"
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": false
+        },
+        {
+          "op": "save",
+          "name": "vorlonInitial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "play:${warningCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "dark-legacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "global",
+            "marks"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.resume",
+          "as": "warningPendingResume"
+        },
+        {
+          "op": "save",
+          "name": "vorlonPending"
+        },
+        {
+          "op": "restore",
+          "name": "vorlonPending"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume",
+          "equals": "${warningPendingResume}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${warningCard}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${caster}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].strengthAdjustments[0].amount",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${warningCard}.vorlonPlay",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "firstVorlonViewsHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "firstVorlonViewsNarn"
+        },
+        {
+          "op": "bind",
+          "as": "firstVorlonViews",
+          "value": [
+            "${firstVorlonViewsHuman}",
+            "${firstVorlonViewsNarn}"
+          ]
+        },
+        {
+          "op": "restore",
+          "name": "vorlonInitial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "play:${warningCard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${warningCard}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${caster}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "secondVorlonViewsHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "secondVorlonViewsNarn"
+        },
+        {
+          "op": "bind",
+          "as": "secondVorlonViews",
+          "value": [
+            "${secondVorlonViewsHuman}",
+            "${secondVorlonViewsNarn}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$secondVorlonViews",
+          "equals": "${firstVorlonViews}"
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "vorlonPropertyProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$vorlonPropertyProblems",
+          "equals": []
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:1",
+        "interactionType": "event"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:1104",
+        "interactionType": "event"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:1282",
+        "interactionType": "event"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:1563",
+        "interactionType": "event"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:274",
+        "interactionType": "event"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:1006",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:110",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:1265",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:1537",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:1001",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:1024",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:1232",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:1536",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "c4efd0eb729ff03c",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:315",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "a7d2474a4cef5f89",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1673"
+      }
+    },
+    {
+      "template": "501e24cc24bde161",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer mechanism — behavior:enhancement.we-have-always-been-here, flag:vorlonLegacy",
+      "args": {
+        "subject": "owner:1673"
+      }
+    },
+    {
+      "template": "0120dd9031d8b388",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1673",
+        "peer": "owner:317",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "9b6386178f11ada3",
+      "name": "enabled card: 'We Have Always Been Here' ('owner:1673') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1673"
+      }
+    }
+  ]
+}

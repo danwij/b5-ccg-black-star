@@ -1,0 +1,1113 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/utility-event-fixtures.ts",
+  "templates": [
+    {
+      "id": "f4e25f33de9577e5",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "sourceEvent"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "discard",
+          "as": "recoverable"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].name",
+          "as": "utilityName"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].name",
+          "as": "recoveredName"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${sourceEvent}",
+                "label": "${utilityName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${sourceEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+          "as": "utilityRef"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${utilityRef}"
+          ],
+          "as": "utilityBehavior"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${utilityBehavior.event.influenceCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${recoverable}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${recoverable}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pendingDiscardRetrieval",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "viewRef": "${recoverable}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "some": {
+            "summary": "Human reveals ${recoveredName} from discard."
+          }
+        }
+      ]
+    },
+    {
+      "id": "f9a5224020a32db9",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "eventEffects",
+          "value": {
+            "owner:805": {
+              "influence": "vorlonInfluence",
+              "total": 4
+            },
+            "owner:1341": {
+              "influence": "shadowInfluence",
+              "total": 3
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$eventEffects.${subject}",
+          "as": "eventEffect"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].name",
+          "as": "eventName"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+          "as": "behaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${behaviorId}"
+          ],
+          "as": "effectBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$effectBehavior.event.purgeMarkCost",
+          "as": "paidMark"
+        },
+        {
+          "op": "bind",
+          "path": "$effectBehavior.event.ops[op=purgeMark].mark",
+          "as": "purgedMark"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "sourceCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${firstSource}\"].marks.${paidMark}",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${secondSource}\"].marks.${paidMark}",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampledTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampledTarget}\"].marks.${purgedMark}",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${sourceCard}",
+                "label": "${eventName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${sourceCard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sampledTarget}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sourceCard}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${effectBehavior.event.influenceCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${firstSource}\"].marks.${paidMark}",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${secondSource}\"].marks.${paidMark}",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sampledTarget}\"].marks.${purgedMark}",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.${eventEffect.influence}",
+          "equals": "${eventEffect.total}"
+        }
+      ]
+    },
+    {
+      "id": "06d1236022b95fbb",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [],
+          "as": "mechanismOpening"
+        },
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "value": {
+            "owner:1211": "fixture.narn.diplomat",
+            "owner:203": "fixture.event.gain-one"
+          },
+          "as": "utilityRecoverableBySubject"
+        },
+        {
+          "op": "bind",
+          "path": "$utilityRecoverableBySubject[\"${subject}\"]",
+          "as": "utilityRecoveryTarget"
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "sourceEvent"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "inject",
+          "definition": "${utilityRecoveryTarget}",
+          "seat": "seat-human",
+          "zone": "discard",
+          "as": "recoverable"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].name",
+          "as": "utilityName"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${utilityRecoveryTarget}\"].name",
+          "as": "recoveredName"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${sourceEvent}",
+                "label": "${utilityName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${sourceEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+          "as": "utilityRef"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${utilityRef}"
+          ],
+          "as": "utilityBehavior"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${utilityBehavior.event.influenceCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${recoverable}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${recoverable}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pendingDiscardRetrieval",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "viewRef": "${recoverable}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "some": {
+            "summary": "Human reveals ${recoveredName} from discard."
+          }
+        }
+      ]
+    },
+    {
+      "id": "62a54d1d7f225a52",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [],
+          "as": "mechanismOpening"
+        },
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "eventEffects",
+          "value": {
+            "owner:805": {
+              "influence": "vorlonInfluence",
+              "total": 4
+            },
+            "owner:1341": {
+              "influence": "shadowInfluence",
+              "total": 3
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$eventEffects.${subject}",
+          "as": "eventEffect"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].name",
+          "as": "eventName"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+          "as": "behaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${behaviorId}"
+          ],
+          "as": "effectBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$effectBehavior.event.purgeMarkCost",
+          "as": "paidMark"
+        },
+        {
+          "op": "bind",
+          "path": "$effectBehavior.event.ops[op=purgeMark].mark",
+          "as": "purgedMark"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "sourceCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${firstSource}\"].marks.${paidMark}",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${secondSource}\"].marks.${paidMark}",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "sampledTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampledTarget}\"].marks.${purgedMark}",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${sourceCard}",
+                "label": "${eventName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${sourceCard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sampledTarget}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sourceCard}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${effectBehavior.event.influenceCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${firstSource}\"].marks.${paidMark}",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${secondSource}\"].marks.${paidMark}",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sampledTarget}\"].marks.${purgedMark}",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.${eventEffect.influence}",
+          "equals": "${eventEffect.total}"
+        }
+      ]
+    },
+    {
+      "id": "7b55cc9d0075f68b",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [],
+          "as": "mechanismOpening"
+        },
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].name",
+          "as": "eventName"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+          "as": "behaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${behaviorId}"
+          ],
+          "as": "effectBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$effectBehavior.event.purgeMarkCost",
+          "as": "paidMark"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "sourceCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${firstSource}\"].marks.${paidMark}",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${secondSource}\"].marks.${paidMark}",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "sampledTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${sourceCard}",
+                "label": "${eventName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${sourceCard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sourceCard}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${effectBehavior.event.influenceCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${firstSource}\"].marks.${paidMark}",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${secondSource}\"].marks.${paidMark}",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "babylon5InfluenceAfter"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadowInfluenceAfter"
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "vorlonInfluenceAfter"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${babylon5InfluenceAfter}",
+            "${shadowInfluenceAfter}",
+            "${vorlonInfluenceAfter}"
+          ],
+          "as": "utilityFinalInfluence"
+        },
+        {
+          "op": "expect",
+          "path": "$utilityFinalInfluence",
+          "equals": [
+            5,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "f4e25f33de9577e5",
+      "name": "enabled card: 'Recalled to Service' ('owner:1211') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1211",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "f4e25f33de9577e5",
+      "name": "enabled card: 'Recalled to Service' ('owner:1211') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1211",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "f4e25f33de9577e5",
+      "name": "enabled card: 'Recalled to Service' ('owner:1211') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1211",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "f4e25f33de9577e5",
+      "name": "enabled card: 'Recalled to Service' ('owner:1211') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1211",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "f4e25f33de9577e5",
+      "name": "enabled card: 'Recalled to Service' ('owner:1211') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1211",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "f4e25f33de9577e5",
+      "name": "enabled card: 'Carpe Diem' ('owner:203') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:203",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "f4e25f33de9577e5",
+      "name": "enabled card: 'Carpe Diem' ('owner:203') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:203",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "f4e25f33de9577e5",
+      "name": "enabled card: 'Carpe Diem' ('owner:203') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:203",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "f4e25f33de9577e5",
+      "name": "enabled card: 'Carpe Diem' ('owner:203') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:203",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "f4e25f33de9577e5",
+      "name": "enabled card: 'Carpe Diem' ('owner:203') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:203",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "f9a5224020a32db9",
+      "name": "enabled card: 'Light Shines' ('owner:805') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:805",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "f9a5224020a32db9",
+      "name": "enabled card: 'Light Shines' ('owner:805') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:805",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "f9a5224020a32db9",
+      "name": "enabled card: 'Light Shines' ('owner:805') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:805",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "f9a5224020a32db9",
+      "name": "enabled card: 'Light Shines' ('owner:805') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:805",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "f9a5224020a32db9",
+      "name": "enabled card: 'Light Shines' ('owner:805') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:805",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "f9a5224020a32db9",
+      "name": "enabled card: 'Shadows Fall' ('owner:1341') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1341",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "f9a5224020a32db9",
+      "name": "enabled card: 'Shadows Fall' ('owner:1341') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1341",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "f9a5224020a32db9",
+      "name": "enabled card: 'Shadows Fall' ('owner:1341') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1341",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "f9a5224020a32db9",
+      "name": "enabled card: 'Shadows Fall' ('owner:1341') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1341",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "f9a5224020a32db9",
+      "name": "enabled card: 'Shadows Fall' ('owner:1341') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1341",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "06d1236022b95fbb",
+      "name": "enabled card: 'Recalled to Service' ('owner:1211') > layer mechanism — behavior:event.recalled-to-service, op:retrieveDiscardToHand",
+      "args": {
+        "subject": "owner:1211"
+      }
+    },
+    {
+      "template": "06d1236022b95fbb",
+      "name": "enabled card: 'Carpe Diem' ('owner:203') > layer mechanism — behavior:event.carpe-diem, op:retrieveDiscardToHand",
+      "args": {
+        "subject": "owner:203"
+      }
+    },
+    {
+      "template": "62a54d1d7f225a52",
+      "name": "enabled card: 'Light Shines' ('owner:805') > layer mechanism — behavior:event.light-shines, op:gainVorlonInfluence, op:purgeMark",
+      "args": {
+        "subject": "owner:805"
+      }
+    },
+    {
+      "template": "62a54d1d7f225a52",
+      "name": "enabled card: 'Shadows Fall' ('owner:1341') > layer mechanism — behavior:event.shadows-fall, op:gainShadowInfluence, op:purgeMark",
+      "args": {
+        "subject": "owner:1341"
+      }
+    },
+    {
+      "template": "7b55cc9d0075f68b",
+      "name": "enabled card: 'The Greater Good' ('owner:1489') > layer mechanism — behavior:event.the-greater-good, op:gainBabylonInfluence, op:loseShadowInfluence",
+      "args": {
+        "subject": "owner:1489"
+      }
+    }
+  ]
+}

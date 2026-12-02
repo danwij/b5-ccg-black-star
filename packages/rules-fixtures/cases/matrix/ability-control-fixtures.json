@@ -1,0 +1,2221 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/ability-control-fixtures.ts",
+  "templates": [
+    {
+      "id": "a5b241059bfcf9dd",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "targetInstance"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetInstance}.rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "peerInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectInstance}"
+            }
+          ],
+          "as": "subjectBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$subjectBehavior.character.activated",
+          "as": "ability"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subjectInstance}"
+            },
+            {
+              "$path": "$ability"
+            },
+            {
+              "$ref": "state.instances.${peerInstance}"
+            }
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "allowed": "${allowed}"
+            }
+          ],
+          "as": "targetLegality"
+        },
+        {
+          "op": "for",
+          "over": {
+            "legal": "$targetLegality[*allowed=true]"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "applyOps",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${subjectInstance}"
+                },
+                {
+                  "$path": "$ability.ops"
+                },
+                [
+                  "${peerInstance}"
+                ]
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${peerInstance}.rotated",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a5b241059bfcf9dd-movekk-wrong-type",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "targetInstance"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetInstance}.rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "peerInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectInstance}"
+            }
+          ],
+          "as": "subjectBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$subjectBehavior.character.activated",
+          "as": "ability"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subjectInstance}"
+            },
+            {
+              "$path": "$ability"
+            },
+            {
+              "$ref": "state.instances.${peerInstance}"
+            }
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "a5b241059bfcf9dd-religious-festival",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "targetInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetInstance}.rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "peerInstance"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              "${peer}",
+              [
+                "owner:1010",
+                "owner:1350",
+                "owner:1619",
+                "owner:570",
+                "published.non-aligned-aide"
+              ]
+            ]
+          },
+          "as": "eligible"
+        },
+        {
+          "op": "invoke",
+          "method": "isSpeciesMember",
+          "args": [
+            {
+              "$ref": "state.instances.${peerInstance}"
+            },
+            "Gaim"
+          ],
+          "as": "isGaim"
+        },
+        {
+          "op": "expect",
+          "path": "$isGaim",
+          "equals": "${eligible}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subjectInstance}"
+            },
+            [
+              {
+                "op": "rotateSpecies"
+              }
+            ],
+            [
+              "species:Gaim"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peerInstance}.rotated",
+          "equals": "${eligible}"
+        }
+      ]
+    },
+    {
+      "id": "03c055253a8cc122",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "playerRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${playerRace}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "actorAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "subjectInstance",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "targetRaceBySource",
+          "value": {
+            "owner:667": "Non-Aligned",
+            "owner:943": "Shadow"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$targetRaceBySource[\"${subject}\"]",
+          "as": "targetRace"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "targetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${targetSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${targetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "${targetRace}",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "species": [
+              "Gaim"
+            ],
+            "boldTraits": [
+              "Gaim."
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${targetSerial}",
+          "zone": "support",
+          "as": "targetInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${targetInstance}\"].rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "03c055253a8cc122-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "playerRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${playerRace}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "actorAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${actorAmbassador}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "subjectInstance",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "targetRaceBySource",
+          "value": {
+            "owner:667": "Non-Aligned",
+            "owner:943": "Shadow"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$targetRaceBySource[\"${subject}\"]",
+          "as": "targetRace"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "targetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${targetSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${targetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "${targetRace}",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "species": [
+              "Gaim"
+            ],
+            "boldTraits": [
+              "Gaim."
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${targetSerial}",
+          "zone": "support",
+          "as": "targetInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${targetInstance}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "peerInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectInstance}"
+            }
+          ],
+          "as": "subjectBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$subjectBehavior.character.activated",
+          "as": "ability"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subjectInstance}"
+            },
+            {
+              "$path": "$ability"
+            },
+            {
+              "$ref": "state.instances.${peerInstance}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e51c31dfff615f39",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "shelah"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${shelah}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${shelah}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "controlPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${controlPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "controlDiplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$controlDiplomacy",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${controlPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "controlIntrigue"
+        },
+        {
+          "op": "expect",
+          "path": "$controlIntrigue",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "e51c31dfff615f39-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "shelah"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${shelah}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${shelah}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "controlPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${controlPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "controlDiplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$controlDiplomacy",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${controlPrinting}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "controlIntrigue"
+        },
+        {
+          "op": "expect",
+          "path": "$controlIntrigue",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "shelahPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${shelah}"
+            }
+          ],
+          "as": "shelahBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$shelahBehavior.character.activated",
+          "as": "shelahActivated"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${shelah}"
+            },
+            {
+              "$path": "$shelahActivated"
+            },
+            {
+              "$ref": "state.instances.${shelahPeer}"
+            }
+          ],
+          "as": "shelahLegal"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "legal": "${shelahLegal}"
+            }
+          ],
+          "as": "shelahBranch"
+        },
+        {
+          "op": "for",
+          "over": {
+            "legalPeer": "$shelahBranch[*legal=true]"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "applyOps",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${shelah}"
+                },
+                {
+                  "$path": "$shelahActivated.ops"
+                },
+                [
+                  "${shelahPeer}"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce46adffc3f907bc",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "psychicBlunder"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${psychicBlunder}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "blunderTargetPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${blunderTargetPrinting}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "blunderPsi"
+        },
+        {
+          "op": "expect",
+          "path": "$blunderPsi",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "blunderPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "blunderBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${blunderBehaviorId}"
+          ],
+          "as": "blunderBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$path": "$blunderBehavior.event"
+            },
+            {
+              "$ref": "state.instances.${blunderPeer}"
+            }
+          ],
+          "as": "blunderSampleLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$blunderSampleLegal",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${blunderPeer}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$path": "$blunderBehavior.event"
+            },
+            {
+              "$ref": "state.instances.${blunderPeer}"
+            }
+          ],
+          "as": "blunderRotatedLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$blunderRotatedLegal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "7c1331710dfb0e41",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "controlSource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${controlSource}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "controlTargetDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${controlTargetDefinition}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "controlResult"
+        },
+        {
+          "op": "expect",
+          "path": "$controlResult",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "85d42ada9c896e70",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "controlSource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${controlSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "dbe277e5d0568a15",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "controlSource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${controlSource}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "controlTargetDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${controlTargetDefinition}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "controlResult"
+        },
+        {
+          "op": "expect",
+          "path": "$controlResult",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "controlSample",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "controlBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${controlBehaviorId}"
+          ],
+          "as": "controlBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$path": "$controlBehavior.event"
+            },
+            {
+              "$ref": "state.instances.${controlSample}"
+            }
+          ],
+          "as": "controlLegal"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "legal": "${controlLegal}"
+            }
+          ],
+          "as": "controlBranch"
+        },
+        {
+          "op": "for",
+          "over": {
+            "available": "$controlBranch[*legal=true]"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "applyOps",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${controlSource}"
+                },
+                {
+                  "$path": "$controlBehavior.event.ops"
+                },
+                [
+                  "${controlSample}"
+                ]
+              ]
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${controlSample}"
+                },
+                {
+                  "$card": "${peer}"
+                },
+                "psi",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "controlSamplePsi"
+            },
+            {
+              "op": "expect",
+              "path": "$controlSamplePsi",
+              "equals": 1
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${controlSample}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$path": "$controlBehavior.event"
+            },
+            {
+              "$ref": "state.instances.${controlSample}"
+            }
+          ],
+          "as": "controlRotatedLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$controlRotatedLegal",
+          "equals": false
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "a5b241059bfcf9dd",
+      "name": "enabled card: 'Hyach Matriarch' ('owner:667') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:667",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd",
+      "name": "enabled card: 'Hyach Matriarch' ('owner:667') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:667",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd",
+      "name": "enabled card: 'Hyach Matriarch' ('owner:667') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:667",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-movekk-wrong-type",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "a5b241059bfcf9dd-religious-festival",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1225",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "03c055253a8cc122",
+      "name": "enabled card: 'Hyach Matriarch' ('owner:667') > layer mechanism — behavior:character.hyach-matriarch, op:rotateTargetIfReady",
+      "args": {
+        "subject": "owner:667"
+      }
+    },
+    {
+      "template": "03c055253a8cc122",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer mechanism — behavior:character.movekk, op:rotateTargetIfReady",
+      "args": {
+        "subject": "owner:943"
+      }
+    },
+    {
+      "template": "03c055253a8cc122-peer",
+      "name": "enabled card: 'Hyach Matriarch' ('owner:667') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:667",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "03c055253a8cc122-peer",
+      "name": "enabled card: 'Hyach Matriarch' ('owner:667') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:667",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "03c055253a8cc122-peer",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "03c055253a8cc122-peer",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "03c055253a8cc122-peer",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "03c055253a8cc122-peer",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "03c055253a8cc122-peer",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "03c055253a8cc122-peer",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "03c055253a8cc122-peer",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "03c055253a8cc122-peer",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "03c055253a8cc122-peer",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "03c055253a8cc122-peer",
+      "name": "enabled card: 'Movekk' ('owner:943') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:943",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "e51c31dfff615f39",
+      "name": "enabled card: 'She\\'lah' ('owner:1350') > layer mechanism — behavior:character.shelah, op:snapshotAbilityPenalty",
+      "args": {
+        "subject": "owner:1350"
+      }
+    },
+    {
+      "template": "e51c31dfff615f39-peer",
+      "name": "enabled card: 'She\\'lah' ('owner:1350') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1350",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "e51c31dfff615f39-peer",
+      "name": "enabled card: 'She\\'lah' ('owner:1350') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1350",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "e51c31dfff615f39-peer",
+      "name": "enabled card: 'She\\'lah' ('owner:1350') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1350",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e51c31dfff615f39-peer",
+      "name": "enabled card: 'She\\'lah' ('owner:1350') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1350",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "e51c31dfff615f39-peer",
+      "name": "enabled card: 'She\\'lah' ('owner:1350') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1350",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "ce46adffc3f907bc",
+      "name": "enabled card: 'Psychic Blunder' ('owner:1160') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1160",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "ce46adffc3f907bc",
+      "name": "enabled card: 'Psychic Blunder' ('owner:1160') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1160",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "ce46adffc3f907bc",
+      "name": "enabled card: 'Psychic Blunder' ('owner:1160') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1160",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "7c1331710dfb0e41",
+      "name": "enabled card: 'Psychic Blunder' ('owner:1160') > layer mechanism — behavior:event.psychic-blunder, op:setCurrentAbility",
+      "args": {
+        "subject": "owner:1160"
+      }
+    },
+    {
+      "template": "85d42ada9c896e70",
+      "name": "enabled card: 'Religious Festival' ('owner:1225') > layer mechanism — behavior:event.religious-festival, op:rotateSpecies",
+      "args": {
+        "subject": "owner:1225"
+      }
+    },
+    {
+      "template": "dbe277e5d0568a15",
+      "name": "enabled card: 'Psychic Blunder' ('owner:1160') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1160",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "dbe277e5d0568a15",
+      "name": "enabled card: 'Psychic Blunder' ('owner:1160') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1160",
+        "peer": "owner:34"
+      }
+    }
+  ]
+}

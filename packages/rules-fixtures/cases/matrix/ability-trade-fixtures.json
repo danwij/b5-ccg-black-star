@@ -1,0 +1,2826 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/ability-trade-fixtures.ts",
+  "templates": [
+    {
+      "id": "6174e299ba59cea0",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-trade-fixtures#abilityTradeSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subjectInstance}\"]"
+            }
+          ],
+          "as": "behavior"
+        },
+        {
+          "op": "bind",
+          "path": "$behavior.event.abilityTrade.ability",
+          "as": "boosted"
+        },
+        {
+          "op": "bind",
+          "path": "$behavior.event.abilityTrade.penalties",
+          "as": "penaltyAbilities"
+        },
+        {
+          "op": "bind",
+          "path": "$behavior.event.abilityTrade.teeps",
+          "as": "isTeepTrade",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "tradeModes",
+          "value": [
+            {
+              "isTeep": "${isTeepTrade}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog[*primaryType=character].$map:id",
+          "as": "printedCharacters"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle&definitionId in ${printedCharacters}||controllerSeat=seat-human&zone=support&definitionId in ${printedCharacters}].$map:id",
+          "as": "participants"
+        },
+        {
+          "op": "bind",
+          "as": "expected",
+          "value": {
+            "units": [],
+            "qualified": []
+          }
+        },
+        {
+          "op": "bind",
+          "as": "actual",
+          "value": {
+            "vector": [],
+            "preDamage": [],
+            "enemyBefore": []
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${enemy}\"].definitionId",
+          "as": "enemyDef"
+        },
+        {
+          "op": "set",
+          "path": "$actual.enemyBefore",
+          "value": []
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${enemy}\"]"
+                },
+                {
+                  "$card": "${enemyDef}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "score"
+            },
+            {
+              "op": "push",
+              "path": "$actual.enemyBefore",
+              "value": [
+                "${score}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "for",
+          "over": {
+            "unit": "$participants"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances[\"${unit}\"].definitionId",
+              "as": "unitDef"
+            },
+            {
+              "op": "bind",
+              "as": "unitData",
+              "value": {
+                "clone": null,
+                "ratings": [],
+                "qualified": false
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "ordinary": "$tradeModes[*isTeep=false]"
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.currentAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances[\"${unit}\"]"
+                    },
+                    {
+                      "$card": "${unitDef}"
+                    },
+                    "${boosted}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "qualifyingRating"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "teep": "$tradeModes[*isTeep=true]"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "state.instances[\"${unit}\"]",
+                  "as": "unitCopy"
+                },
+                {
+                  "op": "set",
+                  "path": "$unitData.clone",
+                  "value": "${unitCopy}"
+                },
+                {
+                  "op": "set",
+                  "path": "$unitData.clone.neutralized",
+                  "value": false
+                },
+                {
+                  "op": "call",
+                  "function": "stats.preDamageAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "$unitData.clone"
+                    },
+                    {
+                      "$card": "${unitDef}"
+                    },
+                    "psi",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "qualifyingRating"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "as": "qualifications",
+              "value": [
+                {
+                  "rating": "${qualifyingRating}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "qualifying": "$qualifications[*rating>0]"
+              },
+              "steps": [
+                {
+                  "op": "set",
+                  "path": "$unitData.qualified",
+                  "value": true
+                },
+                {
+                  "op": "push",
+                  "path": "$expected.qualified",
+                  "value": [
+                    "${unit}"
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "ability": [
+                  "diplomacy",
+                  "intrigue",
+                  "psi",
+                  "leadership",
+                  "military"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.currentAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances[\"${unit}\"]"
+                    },
+                    {
+                      "$card": "${unitDef}"
+                    },
+                    "${ability}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "score"
+                },
+                {
+                  "op": "bind",
+                  "as": "deltaInput",
+                  "value": [
+                    {
+                      "boost": {
+                        "$in": [
+                          "${ability}",
+                          [
+                            "${boosted}"
+                          ]
+                        ]
+                      },
+                      "qualified": {
+                        "$in": [
+                          "${unit}",
+                          "${expected.qualified}"
+                        ]
+                      },
+                      "penalty": {
+                        "$in": [
+                          "${ability}",
+                          "${penaltyAbilities}"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "$deltaInput[*boost=true&qualified=true].length",
+                  "as": "increase"
+                },
+                {
+                  "op": "bind",
+                  "path": "$deltaInput[*penalty=true].length",
+                  "as": "decrease"
+                },
+                {
+                  "op": "push",
+                  "path": "$unitData.ratings",
+                  "value": [
+                    {
+                      "$max": [
+                        0,
+                        {
+                          "$add": [
+                            "${score}",
+                            "${increase}",
+                            {
+                              "$mul": [
+                                -1,
+                                "${decrease}"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$unitData.ratings",
+              "as": "expectedVector"
+            },
+            {
+              "op": "push",
+              "path": "$expected.units",
+              "value": [
+                {
+                  "id": "${unit}",
+                  "definition": "${unitDef}",
+                  "ratings": "${expectedVector}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$expected.qualified.length",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBefore}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "entry": "$expected.units"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "$actual.vector",
+              "value": []
+            },
+            {
+              "op": "for",
+              "over": {
+                "ability": [
+                  "diplomacy",
+                  "intrigue",
+                  "psi",
+                  "leadership",
+                  "military"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.currentAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances[\"${entry.id}\"]"
+                    },
+                    {
+                      "$card": "${entry.definition}"
+                    },
+                    "${ability}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "score"
+                },
+                {
+                  "op": "push",
+                  "path": "$actual.vector",
+                  "value": [
+                    "${score}"
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$actual.vector",
+              "equals": "${entry.ratings}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$actual.vector",
+          "value": []
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${enemy}\"]"
+                },
+                {
+                  "$card": "${enemyDef}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "score"
+            },
+            {
+              "op": "push",
+              "path": "$actual.vector",
+              "value": [
+                "${score}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$actual.enemyBefore",
+          "as": "enemyBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$actual.vector",
+          "equals": "${enemyBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "id": "6174e299ba59cea0-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-trade-fixtures#abilityTradeSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subjectInstance}\"]"
+            }
+          ],
+          "as": "behavior"
+        },
+        {
+          "op": "bind",
+          "path": "$behavior.event.abilityTrade.ability",
+          "as": "boosted"
+        },
+        {
+          "op": "bind",
+          "path": "$behavior.event.abilityTrade.penalties",
+          "as": "penaltyAbilities"
+        },
+        {
+          "op": "bind",
+          "path": "$behavior.event.abilityTrade.teeps",
+          "as": "isTeepTrade",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "tradeModes",
+          "value": [
+            {
+              "isTeep": "${isTeepTrade}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog[*primaryType=character].$map:id",
+          "as": "printedCharacters"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle&definitionId in ${printedCharacters}||controllerSeat=seat-human&zone=support&definitionId in ${printedCharacters}].$map:id",
+          "as": "participants"
+        },
+        {
+          "op": "bind",
+          "as": "expected",
+          "value": {
+            "units": [],
+            "qualified": []
+          }
+        },
+        {
+          "op": "bind",
+          "as": "actual",
+          "value": {
+            "vector": [],
+            "preDamage": [],
+            "enemyBefore": []
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${enemy}\"].definitionId",
+          "as": "enemyDef"
+        },
+        {
+          "op": "set",
+          "path": "$actual.enemyBefore",
+          "value": []
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${enemy}\"]"
+                },
+                {
+                  "$card": "${enemyDef}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "score"
+            },
+            {
+              "op": "push",
+              "path": "$actual.enemyBefore",
+              "value": [
+                "${score}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "for",
+          "over": {
+            "unit": "$participants"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances[\"${unit}\"].definitionId",
+              "as": "unitDef"
+            },
+            {
+              "op": "bind",
+              "as": "unitData",
+              "value": {
+                "clone": null,
+                "ratings": [],
+                "qualified": false
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "ordinary": "$tradeModes[*isTeep=false]"
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.currentAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances[\"${unit}\"]"
+                    },
+                    {
+                      "$card": "${unitDef}"
+                    },
+                    "${boosted}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "qualifyingRating"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "teep": "$tradeModes[*isTeep=true]"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "state.instances[\"${unit}\"]",
+                  "as": "unitCopy"
+                },
+                {
+                  "op": "set",
+                  "path": "$unitData.clone",
+                  "value": "${unitCopy}"
+                },
+                {
+                  "op": "set",
+                  "path": "$unitData.clone.neutralized",
+                  "value": false
+                },
+                {
+                  "op": "call",
+                  "function": "stats.preDamageAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "$unitData.clone"
+                    },
+                    {
+                      "$card": "${unitDef}"
+                    },
+                    "psi",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "qualifyingRating"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "as": "qualifications",
+              "value": [
+                {
+                  "rating": "${qualifyingRating}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "qualifying": "$qualifications[*rating>0]"
+              },
+              "steps": [
+                {
+                  "op": "set",
+                  "path": "$unitData.qualified",
+                  "value": true
+                },
+                {
+                  "op": "push",
+                  "path": "$expected.qualified",
+                  "value": [
+                    "${unit}"
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "ability": [
+                  "diplomacy",
+                  "intrigue",
+                  "psi",
+                  "leadership",
+                  "military"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.currentAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances[\"${unit}\"]"
+                    },
+                    {
+                      "$card": "${unitDef}"
+                    },
+                    "${ability}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "score"
+                },
+                {
+                  "op": "bind",
+                  "as": "deltaInput",
+                  "value": [
+                    {
+                      "boost": {
+                        "$in": [
+                          "${ability}",
+                          [
+                            "${boosted}"
+                          ]
+                        ]
+                      },
+                      "qualified": {
+                        "$in": [
+                          "${unit}",
+                          "${expected.qualified}"
+                        ]
+                      },
+                      "penalty": {
+                        "$in": [
+                          "${ability}",
+                          "${penaltyAbilities}"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "$deltaInput[*boost=true&qualified=true].length",
+                  "as": "increase"
+                },
+                {
+                  "op": "bind",
+                  "path": "$deltaInput[*penalty=true].length",
+                  "as": "decrease"
+                },
+                {
+                  "op": "push",
+                  "path": "$unitData.ratings",
+                  "value": [
+                    {
+                      "$max": [
+                        0,
+                        {
+                          "$add": [
+                            "${score}",
+                            "${increase}",
+                            {
+                              "$mul": [
+                                -1,
+                                "${decrease}"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$unitData.ratings",
+              "as": "expectedVector"
+            },
+            {
+              "op": "push",
+              "path": "$expected.units",
+              "value": [
+                {
+                  "id": "${unit}",
+                  "definition": "${unitDef}",
+                  "ratings": "${expectedVector}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$expected.qualified.length",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBefore}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "entry": "$expected.units"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "$actual.vector",
+              "value": []
+            },
+            {
+              "op": "for",
+              "over": {
+                "ability": [
+                  "diplomacy",
+                  "intrigue",
+                  "psi",
+                  "leadership",
+                  "military"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.currentAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances[\"${entry.id}\"]"
+                    },
+                    {
+                      "$card": "${entry.definition}"
+                    },
+                    "${ability}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "score"
+                },
+                {
+                  "op": "push",
+                  "path": "$actual.vector",
+                  "value": [
+                    "${score}"
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$actual.vector",
+              "equals": "${entry.ratings}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$actual.vector",
+          "value": []
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${enemy}\"]"
+                },
+                {
+                  "$card": "${enemyDef}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "score"
+            },
+            {
+              "op": "push",
+              "path": "$actual.vector",
+              "value": [
+                "${score}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$actual.enemyBefore",
+          "as": "enemyBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$actual.vector",
+          "equals": "${enemyBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "id": "6174e299ba59cea0-noncharacter",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-trade-fixtures#abilityTradeSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subjectInstance}\"]"
+            }
+          ],
+          "as": "behavior"
+        },
+        {
+          "op": "bind",
+          "path": "$behavior.event.abilityTrade.ability",
+          "as": "boosted"
+        },
+        {
+          "op": "bind",
+          "path": "$behavior.event.abilityTrade.penalties",
+          "as": "penaltyAbilities"
+        },
+        {
+          "op": "bind",
+          "path": "$behavior.event.abilityTrade.teeps",
+          "as": "isTeepTrade",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "tradeModes",
+          "value": [
+            {
+              "isTeep": "${isTeepTrade}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog[*primaryType=character].$map:id",
+          "as": "printedCharacters"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle&definitionId in ${printedCharacters}||controllerSeat=seat-human&zone=support&definitionId in ${printedCharacters}].$map:id",
+          "as": "participants"
+        },
+        {
+          "op": "bind",
+          "as": "expected",
+          "value": {
+            "units": [],
+            "qualified": []
+          }
+        },
+        {
+          "op": "bind",
+          "as": "actual",
+          "value": {
+            "vector": [],
+            "preDamage": [],
+            "enemyBefore": []
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${enemy}\"].definitionId",
+          "as": "enemyDef"
+        },
+        {
+          "op": "set",
+          "path": "$actual.enemyBefore",
+          "value": []
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${enemy}\"]"
+                },
+                {
+                  "$card": "${enemyDef}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "score"
+            },
+            {
+              "op": "push",
+              "path": "$actual.enemyBefore",
+              "value": [
+                "${score}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "for",
+          "over": {
+            "unit": "$participants"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances[\"${unit}\"].definitionId",
+              "as": "unitDef"
+            },
+            {
+              "op": "bind",
+              "as": "unitData",
+              "value": {
+                "clone": null,
+                "ratings": [],
+                "qualified": false
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "ordinary": "$tradeModes[*isTeep=false]"
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.currentAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances[\"${unit}\"]"
+                    },
+                    {
+                      "$card": "${unitDef}"
+                    },
+                    "${boosted}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "qualifyingRating"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "teep": "$tradeModes[*isTeep=true]"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "state.instances[\"${unit}\"]",
+                  "as": "unitCopy"
+                },
+                {
+                  "op": "set",
+                  "path": "$unitData.clone",
+                  "value": "${unitCopy}"
+                },
+                {
+                  "op": "set",
+                  "path": "$unitData.clone.neutralized",
+                  "value": false
+                },
+                {
+                  "op": "call",
+                  "function": "stats.preDamageAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "$unitData.clone"
+                    },
+                    {
+                      "$card": "${unitDef}"
+                    },
+                    "psi",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "qualifyingRating"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "as": "qualifications",
+              "value": [
+                {
+                  "rating": "${qualifyingRating}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "qualifying": "$qualifications[*rating>0]"
+              },
+              "steps": [
+                {
+                  "op": "set",
+                  "path": "$unitData.qualified",
+                  "value": true
+                },
+                {
+                  "op": "push",
+                  "path": "$expected.qualified",
+                  "value": [
+                    "${unit}"
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "ability": [
+                  "diplomacy",
+                  "intrigue",
+                  "psi",
+                  "leadership",
+                  "military"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.currentAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances[\"${unit}\"]"
+                    },
+                    {
+                      "$card": "${unitDef}"
+                    },
+                    "${ability}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "score"
+                },
+                {
+                  "op": "bind",
+                  "as": "deltaInput",
+                  "value": [
+                    {
+                      "boost": {
+                        "$in": [
+                          "${ability}",
+                          [
+                            "${boosted}"
+                          ]
+                        ]
+                      },
+                      "qualified": {
+                        "$in": [
+                          "${unit}",
+                          "${expected.qualified}"
+                        ]
+                      },
+                      "penalty": {
+                        "$in": [
+                          "${ability}",
+                          "${penaltyAbilities}"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "bind",
+                  "path": "$deltaInput[*boost=true&qualified=true].length",
+                  "as": "increase"
+                },
+                {
+                  "op": "bind",
+                  "path": "$deltaInput[*penalty=true].length",
+                  "as": "decrease"
+                },
+                {
+                  "op": "push",
+                  "path": "$unitData.ratings",
+                  "value": [
+                    {
+                      "$max": [
+                        0,
+                        {
+                          "$add": [
+                            "${score}",
+                            "${increase}",
+                            {
+                              "$mul": [
+                                -1,
+                                "${decrease}"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$unitData.ratings",
+              "as": "expectedVector"
+            },
+            {
+              "op": "push",
+              "path": "$expected.units",
+              "value": [
+                {
+                  "id": "${unit}",
+                  "definition": "${unitDef}",
+                  "ratings": "${expectedVector}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$expected.qualified.length",
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBefore}",
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "entry": "$expected.units"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "$actual.vector",
+              "value": []
+            },
+            {
+              "op": "for",
+              "over": {
+                "ability": [
+                  "diplomacy",
+                  "intrigue",
+                  "psi",
+                  "leadership",
+                  "military"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.currentAbility",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances[\"${entry.id}\"]"
+                    },
+                    {
+                      "$card": "${entry.definition}"
+                    },
+                    "${ability}",
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "score"
+                },
+                {
+                  "op": "push",
+                  "path": "$actual.vector",
+                  "value": [
+                    "${score}"
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$actual.vector",
+              "equals": "${entry.ratings}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$actual.vector",
+          "value": []
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${first}\"]"
+                },
+                {
+                  "$card": "${peer}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "score"
+            },
+            {
+              "op": "push",
+              "path": "$actual.vector",
+              "value": [
+                "${score}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$actual.preDamage",
+          "value": []
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.preDamageAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${first}\"]"
+                },
+                {
+                  "$card": "${peer}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "score"
+            },
+            {
+              "op": "push",
+              "path": "$actual.preDamage",
+              "value": [
+                "${score}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$actual.preDamage",
+          "as": "expectedUnchanged"
+        },
+        {
+          "op": "expect",
+          "path": "$actual.vector",
+          "equals": "${expectedUnchanged}"
+        },
+        {
+          "op": "set",
+          "path": "$actual.vector",
+          "value": []
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${enemy}\"]"
+                },
+                {
+                  "$card": "${enemyDef}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "score"
+            },
+            {
+              "op": "push",
+              "path": "$actual.vector",
+              "value": [
+                "${score}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$actual.enemyBefore",
+          "as": "enemyBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$actual.vector",
+          "equals": "${enemyBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "id": "d19bc08811d66b83",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-trade-fixtures#abilityTradeSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subjectInstance}\"]"
+            }
+          ],
+          "as": "behavior"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$behavior.event"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            }
+          ],
+          "as": "firstLegal"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].primaryType",
+          "as": "peerType"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              false,
+              [
+                "${firstLegal}",
+                {
+                  "$in": [
+                    "${peerType}",
+                    [
+                      "character"
+                    ]
+                  ]
+                }
+              ]
+            ]
+          },
+          "as": "firstExcluded"
+        },
+        {
+          "op": "expect",
+          "path": "$firstExcluded",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "character"
+          ],
+          "as": "availableTargets"
+        },
+        {
+          "op": "bind",
+          "value": false,
+          "as": "selectedLegal"
+        },
+        {
+          "op": "for",
+          "over": {
+            "availableSample": "$availableTargets[*id=${first}]"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "eventAdditionalTargetLegal",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "$behavior.event"
+                },
+                {
+                  "$ref": "state.instances.${first}"
+                }
+              ],
+              "as": "selectedLegal"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$selectedLegal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "3b8873fbdb1eed74",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-trade-fixtures#abilityTradeSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "meetingEvent"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${first}.definitionId",
+          "as": "firstPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.definitionId",
+          "as": "enemyPrinting"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "scores": []
+          },
+          "as": "enemyBefore"
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${enemy}"
+                },
+                {
+                  "$card": "${enemyPrinting}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "meetingScore"
+            },
+            {
+              "op": "push",
+              "path": "$enemyBefore.scores",
+              "value": [
+                "${meetingScore}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "meetingPaidBefore"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "scores": []
+          },
+          "as": "expectedBoost"
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${first}"
+                },
+                {
+                  "$card": "${firstPrinting}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "meetingScore"
+            },
+            {
+              "op": "bind",
+              "value": [
+                {
+                  "rating": "${meetingScore}"
+                }
+              ],
+              "as": "meetingRating"
+            },
+            {
+              "op": "bind",
+              "path": "$meetingRating[*rating>0].length",
+              "as": "meetingEligible"
+            },
+            {
+              "op": "push",
+              "path": "$expectedBoost.scores",
+              "value": [
+                {
+                  "$add": [
+                    "${meetingScore}",
+                    {
+                      "$mul": [
+                        4,
+                        "${meetingEligible}"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${meetingEvent}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${first}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "value": {
+            "scores": []
+          },
+          "as": "boostedFirst"
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${first}"
+                },
+                {
+                  "$card": "${firstPrinting}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "meetingScore"
+            },
+            {
+              "op": "push",
+              "path": "$boostedFirst.scores",
+              "value": [
+                "${meetingScore}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$boostedFirst",
+          "equals": "${expectedBoost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${meetingPaidBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "value": {
+            "scores": []
+          },
+          "as": "enemyAfter"
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${enemy}"
+                },
+                {
+                  "$card": "${enemyPrinting}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "meetingScore"
+            },
+            {
+              "op": "push",
+              "path": "$enemyAfter.scores",
+              "value": [
+                "${meetingScore}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$enemyAfter",
+          "equals": "${enemyBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${meetingEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "id": "3b8873fbdb1eed74-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-trade-fixtures#abilityTradeSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "meetingEvent"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${first}.definitionId",
+          "as": "firstPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.definitionId",
+          "as": "enemyPrinting"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "scores": []
+          },
+          "as": "enemyBefore"
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${enemy}"
+                },
+                {
+                  "$card": "${enemyPrinting}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "meetingScore"
+            },
+            {
+              "op": "push",
+              "path": "$enemyBefore.scores",
+              "value": [
+                "${meetingScore}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "meetingPaidBefore"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "scores": []
+          },
+          "as": "expectedBoost"
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${first}"
+                },
+                {
+                  "$card": "${firstPrinting}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "meetingScore"
+            },
+            {
+              "op": "bind",
+              "value": [
+                {
+                  "rating": "${meetingScore}"
+                }
+              ],
+              "as": "meetingRating"
+            },
+            {
+              "op": "bind",
+              "path": "$meetingRating[*rating>0].length",
+              "as": "meetingEligible"
+            },
+            {
+              "op": "push",
+              "path": "$expectedBoost.scores",
+              "value": [
+                {
+                  "$add": [
+                    "${meetingScore}",
+                    {
+                      "$mul": [
+                        4,
+                        "${meetingEligible}"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${meetingEvent}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${first}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "value": {
+            "scores": []
+          },
+          "as": "boostedFirst"
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${first}"
+                },
+                {
+                  "$card": "${firstPrinting}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "meetingScore"
+            },
+            {
+              "op": "push",
+              "path": "$boostedFirst.scores",
+              "value": [
+                "${meetingScore}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$boostedFirst",
+          "equals": "${expectedBoost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${meetingPaidBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "value": {
+            "scores": []
+          },
+          "as": "enemyAfter"
+        },
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership",
+              "military"
+            ]
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${enemy}"
+                },
+                {
+                  "$card": "${enemyPrinting}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "meetingScore"
+            },
+            {
+              "op": "push",
+              "path": "$enemyAfter.scores",
+              "value": [
+                "${meetingScore}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$enemyAfter",
+          "equals": "${enemyBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${meetingEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "6174e299ba59cea0",
+      "name": "enabled card: 'Silver Tongue' ('owner:1363') > layer mechanism — behavior:event.silver-tongue, flag:abilityTrade",
+      "args": {
+        "subject": "owner:1363"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0",
+      "name": "enabled card: 'A Time for Heroes' ('owner:19') > layer mechanism — behavior:event.a-time-for-heroes, flag:abilityTrade",
+      "args": {
+        "subject": "owner:19"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0",
+      "name": "enabled card: 'Cloak and Dagger' ('owner:237') > layer mechanism — behavior:event.cloak-and-dagger, flag:abilityTrade",
+      "args": {
+        "subject": "owner:237"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0",
+      "name": "enabled card: 'War of Information' ('owner:1658') > layer mechanism — behavior:event.war-of-information, flag:abilityTrade",
+      "args": {
+        "subject": "owner:1658"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'Silver Tongue' ('owner:1363') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1363",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'Silver Tongue' ('owner:1363') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1363",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'Silver Tongue' ('owner:1363') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1363",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'Silver Tongue' ('owner:1363') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1363",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'Silver Tongue' ('owner:1363') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1363",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'A Time for Heroes' ('owner:19') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:19",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'A Time for Heroes' ('owner:19') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:19",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'A Time for Heroes' ('owner:19') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:19",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'A Time for Heroes' ('owner:19') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:19",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'A Time for Heroes' ('owner:19') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:19",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'Cloak and Dagger' ('owner:237') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:237",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'Cloak and Dagger' ('owner:237') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:237",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'Cloak and Dagger' ('owner:237') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:237",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'Cloak and Dagger' ('owner:237') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:237",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'Cloak and Dagger' ('owner:237') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:237",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'War of Information' ('owner:1658') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1658",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'War of Information' ('owner:1658') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1658",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'War of Information' ('owner:1658') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1658",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'War of Information' ('owner:1658') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1658",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-peer",
+      "name": "enabled card: 'War of Information' ('owner:1658') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1658",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'Silver Tongue' ('owner:1363') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1363",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'Silver Tongue' ('owner:1363') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1363",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'Silver Tongue' ('owner:1363') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1363",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'Silver Tongue' ('owner:1363') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1363",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'Silver Tongue' ('owner:1363') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1363",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'A Time for Heroes' ('owner:19') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:19",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'A Time for Heroes' ('owner:19') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:19",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'A Time for Heroes' ('owner:19') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:19",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'A Time for Heroes' ('owner:19') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:19",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'A Time for Heroes' ('owner:19') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:19",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'Cloak and Dagger' ('owner:237') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:237",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'Cloak and Dagger' ('owner:237') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:237",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'Cloak and Dagger' ('owner:237') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:237",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'Cloak and Dagger' ('owner:237') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:237",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'Cloak and Dagger' ('owner:237') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:237",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'War of Information' ('owner:1658') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1658",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'War of Information' ('owner:1658') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1658",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'War of Information' ('owner:1658') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1658",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'War of Information' ('owner:1658') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1658",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "6174e299ba59cea0-noncharacter",
+      "name": "enabled card: 'War of Information' ('owner:1658') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1658",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "d19bc08811d66b83",
+      "name": "enabled card: 'A Meeting of Minds' ('owner:13') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:13",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d19bc08811d66b83",
+      "name": "enabled card: 'A Meeting of Minds' ('owner:13') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:13",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d19bc08811d66b83",
+      "name": "enabled card: 'A Meeting of Minds' ('owner:13') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:13",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d19bc08811d66b83",
+      "name": "enabled card: 'A Meeting of Minds' ('owner:13') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:13",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "d19bc08811d66b83",
+      "name": "enabled card: 'A Meeting of Minds' ('owner:13') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:13",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "d19bc08811d66b83",
+      "name": "enabled card: 'A Meeting of Minds' ('owner:13') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:13",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "d19bc08811d66b83",
+      "name": "enabled card: 'A Meeting of Minds' ('owner:13') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:13",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "d19bc08811d66b83",
+      "name": "enabled card: 'A Meeting of Minds' ('owner:13') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:13",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "3b8873fbdb1eed74",
+      "name": "enabled card: 'A Meeting of Minds' ('owner:13') > layer mechanism — behavior:event.a-meeting-of-minds, op:boostNonzeroFromRotationPsi",
+      "args": {
+        "subject": "owner:13"
+      }
+    },
+    {
+      "template": "3b8873fbdb1eed74-peer",
+      "name": "enabled card: 'A Meeting of Minds' ('owner:13') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:13",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "3b8873fbdb1eed74-peer",
+      "name": "enabled card: 'A Meeting of Minds' ('owner:13') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:13",
+        "peer": "owner:34"
+      }
+    }
+  ]
+}
