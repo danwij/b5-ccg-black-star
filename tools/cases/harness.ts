@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { catalogMap, starterDeck } from "@b5/card-catalog";
 import * as kernel from "@b5/engine-kernel";
 import { Engine, type CardInstance } from "@b5/engine-kernel";
-import type { CardDefinition, CommandResult, SeatObservation, ZoneName } from "@b5/rules-api";
+import type { CardDefinition, CommandResult, MatchCommand, SeatObservation, ZoneName } from "@b5/rules-api";
 import { injectCard } from "../../packages/rules-fixtures/src/card-matrix/inject";
 
 import { expandCaseTemplates } from "./matrix-templates";
@@ -157,6 +157,10 @@ const descend = (value: unknown, segment: string): unknown => {
   if (segment.startsWith("$indexOf:")) return Array.isArray(value) ? value.findIndex(item => String(item) === segment.slice(9)) : undefined;
   // `$values`: an object's values (`Object.values(x)`).
   if (segment === "$values") return typeof value === "object" ? Object.values(value as object) : undefined;
+  // `$min` / `$max`: the least / greatest of an array's numbers or an object's values (`Math.min(...x)`).
+  if (segment === "$min" || segment === "$max") return value && typeof value === "object" ? (segment === "$min" ? Math.min : Math.max)(...(Object.values(value as object) as number[])) : undefined;
+  // `$sum`: the sum of an array's elements or an object's values (`Object.values(x).reduce((n, v) => n + v, 0)`).
+  if (segment === "$sum") return value && typeof value === "object" ? (Object.values(value as object) as number[]).reduce((n, v) => n + v, 0) : undefined;
   // `$size`: an array's length or an object's key count. `$from:<n>`: an array from index n (`slice(n)`).
   // `$values`: an object's values (`Object.values(x)`).
   if (segment === "$values") return typeof value === "object" ? Object.values(value as object) : undefined;
@@ -479,7 +483,7 @@ const spyTarget = (run: { engine: unknown }, step: Record<string, unknown>): Rec
 const show = (value: unknown) => (JSON.stringify(value) ?? "undefined").slice(0, 200);
 
 /** The expectation kinds of an `expect` step, in the order checked. Exactly one per step. */
-export const EXPECTATION_KINDS = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "atLeast", "atMost", "noKey", "every", "typeOf"] as const;
+export const EXPECTATION_KINDS = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "notMatches", "greaterThan", "lessThan", "atLeast", "atMost", "noKey", "every", "typeOf"] as const;
 
 /** True when some object at any depth of `value` has `key`. */
 const hasKeyDeep = (value: unknown, key: string): boolean => {
@@ -529,6 +533,7 @@ function check(run: Run, step: Step): string | undefined {
       const digits = typeof step.digits === "number" ? step.digits : 2;
       return typeof actual === "number" && Math.abs(actual - Number(expected)) < 10 ** -digits / 2 ? undefined : `expected ${show(expected)} to ${digits} digits, ${got}`;
     }
+    case "notMatches": return typeof actual === "string" && !new RegExp(String(expected), String(step.flags ?? "")).test(actual) ? undefined : `expected not to match /${String(expected)}/, ${got}`;
     case "matches": return typeof actual === "string" && new RegExp(String(expected), String(step.flags ?? "")).test(actual) ? undefined : `expected to match /${String(expected)}/, ${got}`;
     case "greaterThan": return typeof actual === "number" && actual > Number(expected) ? undefined : `expected > ${show(expected)}, ${got}`;
     case "lessThan": return typeof actual === "number" && actual < Number(expected) ? undefined : `expected < ${show(expected)}, ${got}`;
@@ -684,27 +689,42 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           break;
         }
         // `agent`: computer seat controllers. `create` + `kind` (legal-pass, legal-random with `seed`, scripted with
-        // `steps`) makes a named controller. `decide` asks one to answer `observation` (a path; the decision is its
+        // `steps`, heuristic) makes a named controller. `rank` asks a heuristic one for its ranking of `observation`. `decide` asks one to answer `observation` (a path; the decision is its
         // `pending.decision`). `run` drives seats ({seat: controller name}) with runSeatAgentsSync, `deadlineMs`
         // (default 1000) and `limit` (default 400). `as` binds the answer or report; `throws` expects an error.
         case "agent": {
           if (step.create !== undefined) {
             const kind = str(step.kind, "kind");
             const agent = kind === "legal-pass" ? new kernel.LegalPassAgent() : kind === "legal-random" ? new kernel.LegalRandomAgent(Number(at("seed") ?? 1))
-              : kind === "scripted" ? new kernel.ScriptedController(at("steps") as string[][]) : fail(`agent: unknown kind ${kind}`);
+              : kind === "scripted" ? new kernel.ScriptedController(at("steps") as string[][])
+              // The heuristic player reads the current engine's catalog, as `new HeuristicAgent(engine.deps.catalog.values())`.
+              : kind === "heuristic" ? new kernel.HeuristicAgent((run.engine as unknown as { deps: { catalog: Map<string, CardDefinition> } }).deps.catalog.values())
+              : fail(`agent: unknown kind ${kind}`);
             run.agents.set(str(step.create, "create"), agent);
+            break;
+          }
+          // `apply`: submit a command an agent returned, unchanged (`engine.apply(actor, decision.command)`).
+          if (step.apply !== undefined) {
+            run.result = run.engine.apply(str(at("actor"), "actor"), at("apply") as unknown as MatchCommand);
+            if (!run.result.ok && !step.allowError) fail(`agent apply failed: ${run.result.error?.message}`);
             break;
           }
           const named = (name: string) => run.agents.get(name) ?? fail(`agent: no controller ${name}`);
           try {
             let value: unknown;
-            if (step.decide !== undefined) {
+            if (step.decide !== undefined || step.rank !== undefined) {
               const observation = run.value(str(step.observation, "observation")) as SeatObservation;
-              value = named(str(step.decide, "decide")).choose({ observation, decision: observation.pending?.decision ?? null, rememberedEvents: [], budget: { maxSteps: 1, deadlineMs: 1000 } });
+              const input = { observation, decision: observation.pending?.decision ?? null, rememberedEvents: [], budget: { maxSteps: 1, deadlineMs: 1000 } };
+              if (step.decide !== undefined) value = named(str(step.decide, "decide")).choose(input);
+              else {
+                const agent = named(str(step.rank, "rank"));
+                if (!(agent instanceof kernel.HeuristicAgent)) fail("agent rank: only a heuristic controller ranks");
+                value = (agent as kernel.HeuristicAgent).rank(input);
+              }
             } else if (step.run !== undefined) {
               const seats = Object.fromEntries(Object.entries(at("run") as Record<string, string>).map(([seat, name]) => [seat, named(name)]));
               value = kernel.runSeatAgentsSync(run.engine, seats, { maxSteps: 1, deadlineMs: Number(at("deadlineMs") ?? 1000) }, Number(at("limit") ?? 400));
-            } else fail("agent: needs create, decide or run");
+            } else fail("agent: needs create, decide, rank or run");
             if (step.throws !== undefined) expectations.push({ step: index, op: "agent", ok: false, detail: `expected the agent to throw /${String(step.throws)}/, it returned` });
             else if (typeof step.as === "string") run.bindings.set(step.as, cloneOrKeep(plain(value)));
           } catch (error) {
@@ -934,6 +954,7 @@ function mutateExpectation(step: Step): void {
     else if (kind === "noKey") { delete step.noKey; step.absent = true; }
     else if (kind === "notEquals") { delete step.notEquals; step.equals = value; }
     else if (kind === "notContains") { delete step.notContains; step.contains = value; }
+    else if (kind === "notMatches") { delete step.notMatches; step.matches = value; }
     else if (typeof value === "number") step[kind] = kind === "closeTo" ? value + 1 : kind === "greaterThan" || kind === "atLeast" ? 1e15 : kind === "lessThan" || kind === "atMost" ? -1e15 : value + 1;
     else if (typeof value === "boolean") step[kind] = !value;
     else if (typeof value === "string") step[kind] = kind === "contains" ? "\u0000never" : `${value}\u0000`;

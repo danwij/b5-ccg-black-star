@@ -142,24 +142,1466 @@
           "absent": true
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "caste aura and faction ability trade policy > quotes Warrior Caste's native benefits, costs and penalties without mutating state",
-      "reason": "pairs engine quotes with HeuristicAgent decisions (agent.decide chooses the sponsorship and the prompts), so its assertions are about the agent's play as well as the engine"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1664",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Neroon].id",
+          "as": "neroon"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.definitionId",
+          "value": "${neroon}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Delenn].id",
+          "as": "delenn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${delenn}",
+          "zone": "support",
+          "as": "religious"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending.decision.options[id=sponsor:${subject}].boardDevelopment",
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.unrest",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "$q.influenceCost",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q.abilityChanges",
+          "some": {
+            "targetRef": "${hostId}",
+            "ability": "intrigue",
+            "amount": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$q.abilityChanges",
+          "some": {
+            "targetRef": "${religious}",
+            "amount": {
+              "$lt": 0
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "as": "unrestBefore",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            {
+              "$card": "${neroon}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${q.abilityChanges[0].targetRef}.definitionId",
+          "as": "d0"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[0].targetRef}"
+            },
+            {
+              "$card": "${d0}"
+            },
+            "${q.abilityChanges[0].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p0"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${q.abilityChanges[1].targetRef}.definitionId",
+          "as": "d1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[1].targetRef}"
+            },
+            {
+              "$card": "${d1}"
+            },
+            "${q.abilityChanges[1].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${q.abilityChanges[2].targetRef}.definitionId",
+          "as": "d2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[2].targetRef}"
+            },
+            {
+              "$card": "${d2}"
+            },
+            "${q.abilityChanges[2].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${q.abilityChanges[3].targetRef}.definitionId",
+          "as": "d3"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[3].targetRef}"
+            },
+            {
+              "$card": "${d3}"
+            },
+            "${q.abilityChanges[3].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p3"
+        },
+        {
+          "op": "bind",
+          "path": "$q.abilityChanges[targetRef=${hostId}&ability=intrigue].amount",
+          "as": "hostAmount"
+        },
+        {
+          "op": "choose",
+          "option": "sponsor:${subject}",
+          "actor": "seat-human",
+          "commandId": "caste"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": {
+            "$add": [
+              "${unrestBefore}",
+              "${q.unrest}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[0].targetRef}"
+            },
+            {
+              "$card": "${d0}"
+            },
+            "${q.abilityChanges[0].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "n0"
+        },
+        {
+          "op": "expect",
+          "path": "$n0",
+          "equals": {
+            "$add": [
+              "${p0}",
+              "${q.abilityChanges[0].amount}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[1].targetRef}"
+            },
+            {
+              "$card": "${d1}"
+            },
+            "${q.abilityChanges[1].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "n1"
+        },
+        {
+          "op": "expect",
+          "path": "$n1",
+          "equals": {
+            "$add": [
+              "${p1}",
+              "${q.abilityChanges[1].amount}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[2].targetRef}"
+            },
+            {
+              "$card": "${d2}"
+            },
+            "${q.abilityChanges[2].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "n2"
+        },
+        {
+          "op": "expect",
+          "path": "$n2",
+          "equals": {
+            "$add": [
+              "${p2}",
+              "${q.abilityChanges[2].amount}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[3].targetRef}"
+            },
+            {
+              "$card": "${d3}"
+            },
+            "${q.abilityChanges[3].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "n3"
+        },
+        {
+          "op": "expect",
+          "path": "$n3",
+          "equals": {
+            "$add": [
+              "${p3}",
+              "${q.abilityChanges[3].amount}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            {
+              "$card": "${neroon}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "nowHost"
+        },
+        {
+          "op": "expect",
+          "path": "$nowHost",
+          "equals": {
+            "$add": [
+              "${old}",
+              "${hostAmount}"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "caste aura and faction ability trade policy > prefers a developed Warrior board but declines a Religious board or no recipients",
-      "reason": "asserts only HeuristicAgent scores (agent.rank via score), not engine behaviour"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1664",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hostId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Neroon].id",
+          "as": "neroon"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.definitionId",
+          "value": "${neroon}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Coplann].id",
+          "as": "coplann"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${coplann}",
+          "zone": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Deeron].id",
+          "as": "deeron"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${deeron}",
+          "zone": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Hedronn].id",
+          "as": "hedronn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${hedronn}",
+          "zone": "support"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=sponsor:${subject}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Delenn].id",
+          "as": "delenn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.definitionId",
+          "value": "${delenn}"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "rankedDelenn"
+        },
+        {
+          "op": "expect",
+          "path": "$rankedDelenn[id=sponsor:${subject}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Jeffrey Sinclair].id",
+          "as": "sinclair"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.definitionId",
+          "value": "${sinclair}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "rankedSinclair"
+        },
+        {
+          "op": "expect",
+          "path": "$rankedSinclair[id=sponsor:${subject}].score",
+          "lessThan": 0
+        }
+      ]
     },
     {
       "name": "caste aura and faction ability trade policy > plays Silver Tongue only to cross a committed reward margin and pays for every qualifying character",
-      "reason": "drives the choice with HeuristicAgent decide and ranks a later play with score, so it pairs engine reads with agent decisions"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1363",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostId}.definitionId",
+          "as": "hostDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostId}.controllerSeat",
+          "as": "hostSeat"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "behaviorId": "conflict.diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 1,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${hostId}",
+                  "seatId": "${hostSeat}",
+                  "sideSeat": "${hostSeat}",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "opp"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].automaticOpposition",
+          "value": "${opp}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.rotated",
+          "value": true
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending.decision.options[id=play:${subject}].boardDevelopment",
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.conflicts[0]",
+          "partial": {
+            "beforeMargin": 0,
+            "afterMargin": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            null
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$q.influenceCost",
+          "equals": "${cost}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${q.abilityChanges[0].targetRef}.definitionId",
+          "as": "d0"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[0].targetRef}"
+            },
+            {
+              "$card": "${d0}"
+            },
+            "${q.abilityChanges[0].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p0"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${q.abilityChanges[1].targetRef}.definitionId",
+          "as": "d1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[1].targetRef}"
+            },
+            {
+              "$card": "${d1}"
+            },
+            "${q.abilityChanges[1].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${q.abilityChanges[2].targetRef}.definitionId",
+          "as": "d2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[2].targetRef}"
+            },
+            {
+              "$card": "${d2}"
+            },
+            "${q.abilityChanges[2].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.options[*id=play:${subject}||id=pass]",
+          "as": "opts"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options",
+          "value": "${opts}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1.command.args.optionIds",
+          "equals": [
+            "play:${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "applied"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r2"
+        },
+        {
+          "op": "choose",
+          "options": "${r2.command.args.optionIds}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${applied}",
+              "${q.influenceCost}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[0].targetRef}"
+            },
+            {
+              "$card": "${d0}"
+            },
+            "${q.abilityChanges[0].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "n0"
+        },
+        {
+          "op": "expect",
+          "path": "$n0",
+          "equals": {
+            "$add": [
+              "${p0}",
+              "${q.abilityChanges[0].amount}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[1].targetRef}"
+            },
+            {
+              "$card": "${d1}"
+            },
+            "${q.abilityChanges[1].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "n1"
+        },
+        {
+          "op": "expect",
+          "path": "$n1",
+          "equals": {
+            "$add": [
+              "${p1}",
+              "${q.abilityChanges[1].amount}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${q.abilityChanges[2].targetRef}"
+            },
+            {
+              "$card": "${d2}"
+            },
+            "${q.abilityChanges[2].ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "n2"
+        },
+        {
+          "op": "expect",
+          "path": "$n2",
+          "equals": {
+            "$add": [
+              "${p2}",
+              "${q.abilityChanges[2].amount}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].automaticOpposition",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1363",
+          "zone": "hand",
+          "as": "next"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${next}].score",
+          "lessThan": 0
+        }
+      ]
     },
     {
       "name": "caste aura and faction ability trade policy > counts lost Intrigue rewards, blocked increases and neutralization risk",
-      "reason": "Rule 1: the subject includes HeuristicAgent score factors (lostReward, neutralizationRisk), so it is a computer-player test out of scope regardless of stubs. Rule 2 also applies: it replaces engine[\"deps\"].catalog with a copied Map holding a patched definition, a stub body the case vocabulary cannot express."
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1363",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostId}.definitionId",
+          "as": "hostDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostId}.controllerSeat",
+          "as": "hostSeat"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "behaviorId": "conflict.intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 1,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${hostId}",
+                  "seatId": "${hostSeat}",
+                  "sideSeat": "${hostSeat}",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostIntrigue"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].automaticOpposition",
+          "value": {
+            "$add": [
+              "${hostIntrigue}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${subject}].factors.lostReward",
+          "lessThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Nowhere But Down].id",
+          "as": "nbd"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${nbd}",
+          "zone": "support",
+          "as": "block"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${block}.attachedTo",
+          "value": "${hostId}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending.decision.options[id=play:${subject}].boardDevelopment",
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2.abilityChanges",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$q2.abilityChanges",
+          "none": {
+            "targetRef": "${hostId}",
+            "ability": "diplomacy",
+            "amount": {
+              "$gt": 0
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "${hostDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 0,
+              "intrigue": 4,
+              "leadership": 0,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "create": "h2",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${subject}].boardDevelopment.neutralizationRisk",
+          "greaterThan": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h2",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${subject}].score",
+          "equals": -1000
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

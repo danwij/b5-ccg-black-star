@@ -3,6 +3,617 @@
   "source": "packages/rules-fixtures/src/heuristic-ability-payment.test.ts",
   "tests": [
     {
+      "name": "Shared ability-payment planning and Rise strategy > preserves the versatile conflict participant when another complete group is available",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rise-republic-fixtures#setup",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer1}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before1"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd1}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${before1}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer2}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before2"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd2}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before2}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer3"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer3}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before3"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd3}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before3}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.abilityPayment",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.abilityPayment.candidates[0]",
+          "as": "expensive"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.abilityPayment.candidates[cardRef=${item}].ability",
+          "value": 15,
+          "each": "$view.pending.decision.abilityPayment.candidates.$map:cardRef"
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.abilityPayment.candidates.$map:cardRef",
+          "as": "candRefs"
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=${item}].abilities",
+          "value": {
+            "diplomacy": 15,
+            "intrigue": 0
+          },
+          "each": "$view.cards[*viewRef in ${candRefs}].$map:viewRef"
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=${expensive.cardRef}].abilities.intrigue",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts",
+          "value": [
+            {
+              "id": "intrigue",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "currentStrength": {
+                "basis": "current-phase",
+                "support": 0,
+                "opposition": 0,
+                "requiredMargin": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "answer"
+        },
+        {
+          "op": "expect",
+          "path": "$answer.command.args.optionIds",
+          "notContains": "${expensive.cardRef}"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.abilityPayment.candidates.$map:cardRef",
+          "contains": "${answer.command.args.optionIds[0]}"
+        }
+      ]
+    },
+    {
+      "name": "Shared ability-payment planning and Rise strategy > retains activated-ability opportunity value after the action menu disappears",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rise-republic-fixtures#setup",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer1}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before1"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd1}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${before1}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer2}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before2"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd2}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before2}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer3"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer3}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before3"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd3}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before3}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.abilityPayment",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.abilityPayment.candidates.$slice:0,2",
+          "as": "pair"
+        },
+        {
+          "op": "bind",
+          "path": "$pair[0]",
+          "as": "active"
+        },
+        {
+          "op": "bind",
+          "path": "$pair[1]",
+          "as": "ordinary"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.abilityPayment.candidates",
+          "value": "${pair}"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.abilityPayment.candidates[0].ability",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.abilityPayment.candidates[1].ability",
+          "value": 16
+        },
+        {
+          "op": "bind",
+          "path": "$pair.$map:cardRef",
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.options[*id in ${ids}]",
+          "as": "keptOptions"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options",
+          "value": "${keptOptions}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.jeffrey-sinclair].id",
+          "as": "sinclairId"
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=${active.cardRef}].definitionId",
+          "value": "${sinclairId}"
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=${active.cardRef}].abilities",
+          "value": {
+            "diplomacy": 15
+          }
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=${ordinary.cardRef}].definitionId",
+          "value": "owner:826"
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=${ordinary.cardRef}].abilities",
+          "value": {
+            "diplomacy": 16
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "answer"
+        },
+        {
+          "op": "expect",
+          "path": "$answer.command.args.optionIds",
+          "equals": [
+            "${ordinary.cardRef}"
+          ]
+        }
+      ]
+    },
+    {
       "name": "Shared ability-payment planning and Rise strategy > quotes current abilities and taxes, and exposes staged payment details only to the chooser",
       "steps": [
         {
@@ -31,11 +642,19 @@
           "op": "call",
           "function": "stats.currentAbility",
           "args": [
-            { "$ref": "state" },
-            { "$ref": "state.instances.${payer1}" },
-            { "$card": "fixture.human.diplomat" },
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer1}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
             "diplomacy",
-            { "$catalog": true }
+            {
+              "$catalog": true
+            }
           ],
           "as": "before1"
         },
@@ -48,7 +667,22 @@
         {
           "op": "set",
           "path": "state.instances.${payer1}.printedDelta.diplomacy",
-          "value": { "$add": [ { "$add": ["${pd1}", 8] }, { "$mul": ["${before1}", -1] } ] }
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd1}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${before1}",
+                  -1
+                ]
+              }
+            ]
+          }
         },
         {
           "op": "set",
@@ -66,11 +700,19 @@
           "op": "call",
           "function": "stats.currentAbility",
           "args": [
-            { "$ref": "state" },
-            { "$ref": "state.instances.${payer2}" },
-            { "$card": "fixture.human.diplomat" },
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer2}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
             "diplomacy",
-            { "$catalog": true }
+            {
+              "$catalog": true
+            }
           ],
           "as": "before2"
         },
@@ -83,7 +725,22 @@
         {
           "op": "set",
           "path": "state.instances.${payer2}.printedDelta.diplomacy",
-          "value": { "$add": [ { "$add": ["${pd2}", 7] }, { "$mul": ["${before2}", -1] } ] }
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd2}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before2}",
+                  -1
+                ]
+              }
+            ]
+          }
         },
         {
           "op": "set",
@@ -101,11 +758,19 @@
           "op": "call",
           "function": "stats.currentAbility",
           "args": [
-            { "$ref": "state" },
-            { "$ref": "state.instances.${payer3}" },
-            { "$card": "fixture.human.diplomat" },
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer3}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
             "diplomacy",
-            { "$catalog": true }
+            {
+              "$catalog": true
+            }
           ],
           "as": "before3"
         },
@@ -118,7 +783,22 @@
         {
           "op": "set",
           "path": "state.instances.${payer3}.printedDelta.diplomacy",
-          "value": { "$add": [ { "$add": ["${pd3}", 7] }, { "$mul": ["${before3}", -1] } ] }
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd3}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before3}",
+                  -1
+                ]
+              }
+            ]
+          }
         },
         {
           "op": "set",
@@ -128,7 +808,9 @@
         {
           "op": "invoke",
           "method": "promptAction",
-          "args": [false]
+          "args": [
+            false
+          ]
         },
         {
           "op": "bind",
@@ -145,13 +827,17 @@
           "seat": "seat-human",
           "definition": "${taxId}",
           "zone": "support",
-          "set": { "attachedTo": "${candidate}" },
+          "set": {
+            "attachedTo": "${candidate}"
+          },
           "as": "tax"
         },
         {
           "op": "invoke",
           "method": "promptAction",
-          "args": [false]
+          "args": [
+            false
+          ]
         },
         {
           "op": "expect",
@@ -191,7 +877,9 @@
         {
           "op": "expect",
           "path": "view.seat-human.pending.decision.abilityPayment.selectedRefs",
-          "equals": ["${candidate}"]
+          "equals": [
+            "${candidate}"
+          ]
         },
         {
           "op": "expect",
@@ -248,6 +936,1312 @@
           "equals": "${humanView}"
         }
       ]
+    },
+    {
+      "name": "Shared ability-payment planning and Rise strategy > values an affordable lasting power gain and refuses a capped or non-highest increase",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rise-republic-fixtures#setup",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer1}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before1"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd1}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${before1}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer2}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before2"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd2}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before2}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer3"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer3}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before3"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd3}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before3}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v1"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v1",
+          "as": "ranked1"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked1[id=activate:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$ranked1[id=activate:${subject}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v1",
+          "as": "ranked2"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked2[id=activate:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$ranked2[id=activate:${subject}].factors.tensionPower",
+          "equals": 24
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v2"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v2",
+          "as": "ranked3"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked3[id=activate:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$ranked3[id=activate:${subject}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v3"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v3",
+          "as": "ranked4"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked4[id=activate:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$ranked4[id=activate:${subject}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Shared ability-payment planning and Rise strategy > reserves live conflict participants unless the increase offers a plausible finish",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rise-republic-fixtures#setup",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer1}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before1"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd1}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${before1}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer2}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before2"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd2}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before2}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer3"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer3}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before3"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd3}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before3}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts",
+          "value": [
+            {
+              "id": "diplomacy",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "currentStrength": {
+                "basis": "current-phase",
+                "support": 0,
+                "opposition": 0,
+                "requiredMargin": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1[id=activate:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$r1[id=activate:${subject}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "$view.manifest.victoryPower",
+          "as": "vp"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=${item}].power",
+          "value": {
+            "$add": [
+              "${vp}",
+              -2
+            ]
+          },
+          "each": "$view.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].power",
+          "value": {
+            "$add": [
+              "${vp}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2[id=activate:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$r2[id=activate:${subject}].factors.plausibleStandardFinish",
+          "equals": 260
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3[id=activate:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$r3[id=activate:${subject}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "set",
+          "path": "$view.globals.shadowWar",
+          "value": true
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r4"
+        },
+        {
+          "op": "expect",
+          "path": "$r4[id=activate:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$r4[id=activate:${subject}].factors.plausibleStandardFinish",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Shared ability-payment planning and Rise strategy > weighs rotation taxes against power rather than treating affordability as value",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rise-republic-fixtures#setup",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer1}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before1"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd1}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${before1}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer2}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before2"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd2}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before2}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer3"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer3}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before3"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd3}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before3}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=activate:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1[id=activate:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$r1[id=activate:${subject}].score",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options[id=activate:${subject}].abilityPayment.candidates[cardRef=${item}].influenceCost",
+          "value": 4,
+          "each": "state.pending.options[id=activate:${subject}].abilityPayment.candidates.$map:cardRef"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view2",
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2[id=activate:${subject}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$r2[id=activate:${subject}].score",
+          "lessThan": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r2[id=activate:${subject}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Shared ability-payment planning and Rise strategy > selects the highest outgoing destination and completes real commands after snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rise-republic-fixtures#setup",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer1}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before1"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd1}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${before1}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer1}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer2}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before2"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd2}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before2}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer3"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer3}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before3"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pd3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${pd3}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${before3}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer3}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "dest"
+        },
+        {
+          "op": "expect",
+          "path": "$dest.command.args.optionIds",
+          "equals": [
+            "race:Non-Aligned"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${dest.command.args}",
+          "commandId": "${dest.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "humanSnap"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "narnSnap"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-league",
+          "as": "leagueSnap"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "spectatorSnap"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${humanSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${narnSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${leagueSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${spectatorSnap}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v1"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v1",
+          "as": "r1"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r1.command.args}",
+          "commandId": "${r1.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v2"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v2",
+          "as": "r2"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r2.command.args}",
+          "commandId": "${r2.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "equals": 4
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v3"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v3",
+          "as": "r3"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r3.command.args}",
+          "commandId": "${r3.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v4"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v4",
+          "as": "r4"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r4.command.args}",
+          "commandId": "${r4.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredView"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredView}"
+        }
+      ]
     }
   ],
   "outOfScope": [
@@ -258,30 +2252,6 @@
     {
       "name": "Shared ability-payment planning and Rise strategy > matches exhaustive affordable payment costs on small groups",
       "reason": "Calls the pure planAbilityPayment function against a brute-force oracle; never builds an engine."
-    },
-    {
-      "name": "Shared ability-payment planning and Rise strategy > preserves the versatile conflict participant when another complete group is available",
-      "reason": "Its assertions are on HeuristicAgent.decide's chosen command (computer-player decision), not on engine behaviour."
-    },
-    {
-      "name": "Shared ability-payment planning and Rise strategy > retains activated-ability opportunity value after the action menu disappears",
-      "reason": "Its assertion is on HeuristicAgent.decide's chosen command (computer-player decision), not on engine behaviour."
-    },
-    {
-      "name": "Shared ability-payment planning and Rise strategy > values an affordable lasting power gain and refuses a capped or non-highest increase",
-      "reason": "Its assertions are on HeuristicAgent.rank scores (computer-player evaluation), not on engine behaviour."
-    },
-    {
-      "name": "Shared ability-payment planning and Rise strategy > reserves live conflict participants unless the increase offers a plausible finish",
-      "reason": "Its assertions are on HeuristicAgent.rank scores and factors (computer-player evaluation), not on engine behaviour."
-    },
-    {
-      "name": "Shared ability-payment planning and Rise strategy > weighs rotation taxes against power rather than treating affordability as value",
-      "reason": "Its assertions are on HeuristicAgent.rank scores (computer-player evaluation), not on engine behaviour."
-    },
-    {
-      "name": "Shared ability-payment planning and Rise strategy > selects the highest outgoing destination and completes real commands after snapshot",
-      "reason": "The commands applied are chosen by HeuristicAgent.decide (computer-player decisions); the case format cannot express an agent op."
     }
   ]
 }

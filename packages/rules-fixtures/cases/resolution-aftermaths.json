@@ -4845,24 +4845,656 @@
           }
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "computer aftermath decisions > pays four Media for a held ten-point payoff",
-      "reason": "Computer-player test: its decisions come from HeuristicAgent (botInput), so it pairs an engine read with an agent decision and is not an engine case."
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "serial",
+          "as": "m1Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m1Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m1Serial}",
+            "personalityKey": "fixture.media-${m1Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m1Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m1"
+        },
+        {
+          "op": "serial",
+          "as": "m2Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m2Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m2Serial}",
+            "personalityKey": "fixture.media-${m2Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m2Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m2"
+        },
+        {
+          "op": "serial",
+          "as": "m3Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m3Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m3Serial}",
+            "personalityKey": "fixture.media-${m3Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m3Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m3"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}",
+            "${m1}",
+            "${m2}",
+            "${m3}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:362",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "draw"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view1"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view1",
+          "as": "choice"
+        },
+        {
+          "op": "expect",
+          "path": "$choice.command.args.optionIds",
+          "equals": [
+            "aftermath:${source}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${choice.command.args}",
+          "commandId": "${choice.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view2",
+          "as": "payment"
+        },
+        {
+          "op": "expect",
+          "path": "$payment.command.args.optionIds",
+          "length": 4
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${payment.command.args}",
+          "commandId": "${payment.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${mediaIds}]",
+          "every": {
+            "rotated": true
+          }
+        }
+      ]
     },
     {
       "name": "computer aftermath decisions > does not spend Media without a newly useful held payoff",
-      "reason": "Computer-player test: its decisions come from HeuristicAgent (botInput), so it pairs an engine read with an agent decision and is not an engine case."
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:1169",
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "serial",
+          "as": "m0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m0Serial}",
+            "personalityKey": "fixture.media-${m0Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m0"
+        },
+        {
+          "op": "serial",
+          "as": "m1Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m1Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m1Serial}",
+            "personalityKey": "fixture.media-${m1Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m1Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m1"
+        },
+        {
+          "op": "serial",
+          "as": "m2Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m2Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m2Serial}",
+            "personalityKey": "fixture.media-${m2Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m2Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m2"
+        },
+        {
+          "op": "serial",
+          "as": "m3Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media-${m3Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media-${m3Serial}",
+            "personalityKey": "fixture.media-${m3Serial}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${m3Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "m3"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${m0}",
+            "${m1}",
+            "${m2}",
+            "${m3}"
+          ],
+          "as": "mediaIds"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view1"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view1",
+          "as": "choice"
+        },
+        {
+          "op": "expect",
+          "path": "$choice.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
     },
     {
       "name": "computer aftermath decisions > declines damaging its own losing participants",
-      "reason": "Computer-player test: its decisions come from HeuristicAgent (botInput), so it pairs an engine read with an agent decision and is not an engine case."
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:58"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "serial",
+          "as": "pSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${pSerial}",
+            "personalityKey": "fixture.resolution-peer-${pSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.resolution-peer-${pSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "p"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p}.entryGeneration",
+          "as": "pGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${p}",
+            "entryGeneration": "${pGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view1"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view1",
+          "as": "choice"
+        },
+        {
+          "op": "expect",
+          "path": "$choice.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
     },
     {
       "name": "computer aftermath decisions > plays useful rival damage through the actual command path",
-      "reason": "Computer-player test: its decisions come from HeuristicAgent (botInput), so it pairs an engine read with an agent decision and is not an engine case."
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "owner:58"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "serial",
+          "as": "pSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.resolution-peer-${pSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${pSerial}",
+            "personalityKey": "fixture.resolution-peer-${pSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-peer-${pSerial}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "p"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p}.entryGeneration",
+          "as": "pGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": {
+            "instanceId": "${p}",
+            "entryGeneration": "${pGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view1"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view1",
+          "as": "choice"
+        },
+        {
+          "op": "expect",
+          "path": "$choice.command.args.optionIds",
+          "equals": [
+            "aftermath:${source}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${choice.command.args}",
+          "commandId": "${choice.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${p}.normalDamage",
+          "equals": 3
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

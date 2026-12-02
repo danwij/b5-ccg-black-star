@@ -3,76 +3,2368 @@
   "source": "packages/rules-fixtures/src/heuristic-hate-crime.test.ts",
   "tests": [
     {
-      "name": "Hate Crime native outcome scoring > prices the native Babylon-loss prohibition as zero loss",
+      "name": "Hate Crime native outcome scoring > quotes both thresholds without mutation and executes ten-point target removal",
       "steps": [
-        { "op": "base", "base": "action/human-narn" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 15 },
-        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
-        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 15 },
-        { "op": "set", "each": "state.instances[*zone=support||zone=innerCircle].$map:id", "path": "state.instances.${item}.rotated", "value": true },
-        { "op": "inject", "seat": "seat-human", "definition": "owner:622", "zone": "hand", "as": "source" },
-        { "op": "inject", "seat": "seat-human", "definition": "fixture.human.diplomat", "zone": "support", "as": "body" },
-        { "op": "inject", "seat": "seat-narn", "definition": "fixture.narn.diplomat", "zone": "support", "as": "target" },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:622",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
         {
           "op": "call",
           "function": "stats.currentAbility",
-          "args": [{ "$ref": "state" }, { "$ref": "state.instances.${body}" }, { "$card": "fixture.human.diplomat" }, "intrigue", { "$catalog": true }],
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${body}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
           "as": "current"
         },
-        { "op": "set", "path": "state.instances.${body}.printedDelta.intrigue", "value": { "$add": [15, { "$mul": ["${current}", -1] }] } },
-        { "op": "set", "path": "state.instances.${target}.rotated", "value": true },
-        { "op": "set", "path": "state.phase", "value": "conflict" },
-        { "op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false },
-        { "op": "invoke", "method": "turnOrder", "args": [], "as": "order" },
-        { "op": "bind", "as": "cursor", "path": "$order.$indexOf:seat-human" },
-        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
-        { "op": "invoke", "method": "promptConflict", "args": [] },
-        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${source}" }, [{ "op": "turnRule", "kind": "protect-babylon-loss" }], []] },
-        { "op": "invoke", "method": "promptConflict", "args": [] },
-        { "op": "expect", "path": "view.seat-human.pending.decision.options[id=declare:${source}].hateCrime", "every": { "outcomes": { "$every": { "babylonLoss": 0 } } } }
+        {
+          "op": "set",
+          "path": "state.instances.${body}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              10,
+              {
+                "$mul": [
+                  "${current}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v0"
+        },
+        {
+          "op": "bind",
+          "path": "$v0.pending.decision.options[*id=declare:${source}||id=decline]",
+          "as": "o0"
+        },
+        {
+          "op": "set",
+          "path": "$v0.pending.decision.options",
+          "value": "${o0}"
+        },
+        {
+          "op": "expect",
+          "path": "$v0.pending.decision.options[id=declare:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$v0.pending.decision.options[id=declare:${source}].hateCrime[targetRef=${target}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$v0.pending.decision.options[id=declare:${source}].hateCrime[targetRef=${target}].outcomes[margin=5]",
+          "partial": {
+            "babylonLoss": 1,
+            "discardTarget": false
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$v0.pending.decision.options[id=declare:${source}].hateCrime[targetRef=${target}].outcomes[margin=10]",
+          "partial": {
+            "babylonLoss": 2,
+            "discardTarget": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v1"
+        },
+        {
+          "op": "bind",
+          "path": "$v1.pending.decision.options[*id=declare:${source}||id=decline]",
+          "as": "o1"
+        },
+        {
+          "op": "set",
+          "path": "$v1.pending.decision.options",
+          "value": "${o1}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v1",
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1.command.args.optionIds",
+          "equals": [
+            "declare:${source}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$d1.command.args.optionIds",
+          "as": "ids1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${ids1}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v2"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v2",
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2.command.args.optionIds",
+          "equals": [
+            "support:${body}:${cid}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$c2.command.args.optionIds",
+          "as": "cIds2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${cIds2}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${source}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${source}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        }
       ]
-    }
-  ],
-  "outOfScope": [
-    {
-      "name": "Hate Crime native outcome scoring > quotes both thresholds without mutation and executes ten-point target removal",
-      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide, through the declare helper): a computer-player test; the case vocabulary has no agent op"
     },
     {
       "name": "Hate Crime native outcome scoring > declares and pursues a useful five-point Babylon loss when ten is unreachable",
-      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide, through the declare helper): a computer-player test; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:622",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${body}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "current"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${body}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              7,
+              {
+                "$mul": [
+                  "${current}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=The Hope of Peace].id",
+          "as": "hope"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${hope}",
+          "zone": "agenda"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v1"
+        },
+        {
+          "op": "bind",
+          "path": "$v1.pending.decision.options[*id=declare:${source}||id=decline]",
+          "as": "o1"
+        },
+        {
+          "op": "set",
+          "path": "$v1.pending.decision.options",
+          "value": "${o1}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v1",
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1.command.args.optionIds",
+          "equals": [
+            "declare:${source}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$d1.command.args.optionIds",
+          "as": "ids1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${ids1}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v2"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v2",
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2.command.args.optionIds",
+          "equals": [
+            "support:${body}:${cid}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$c2.command.args.optionIds",
+          "as": "cIds2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${cIds2}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${source}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        }
+      ]
     },
     {
       "name": "Hate Crime native outcome scoring > declines sacrificing more of its own Babylon-dependent power than removal is worth",
-      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide): a computer-player test; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:622",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${body}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "current"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${body}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              10,
+              {
+                "$mul": [
+                  "${current}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=The Hope of Peace].id",
+          "as": "hope"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${hope}",
+          "zone": "agenda"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v1"
+        },
+        {
+          "op": "bind",
+          "path": "$v1.pending.decision.options[*id=declare:${source}||id=decline]",
+          "as": "o1"
+        },
+        {
+          "op": "set",
+          "path": "$v1.pending.decision.options",
+          "value": "${o1}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v1",
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1.command.args.optionIds",
+          "equals": [
+            "decline"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hate Crime native outcome scoring > prices the native Babylon-loss prohibition as zero loss",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:622",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${body}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "current"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${body}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              15,
+              {
+                "$mul": [
+                  "${current}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "turnRule",
+                "kind": "protect-babylon-loss"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=declare:${source}].hateCrime",
+          "every": {
+            "outcomes": {
+              "$every": {
+                "babylonLoss": 0
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "name": "Hate Crime native outcome scoring > does not overcommit once its chosen threshold is reached",
-      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide, through the declare helper): a computer-player test; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:622",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${body}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "current"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${body}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              10,
+              {
+                "$mul": [
+                  "${current}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v1"
+        },
+        {
+          "op": "bind",
+          "path": "$v1.pending.decision.options[*id=declare:${source}||id=decline]",
+          "as": "o1"
+        },
+        {
+          "op": "set",
+          "path": "$v1.pending.decision.options",
+          "value": "${o1}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v1",
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1.command.args.optionIds",
+          "equals": [
+            "declare:${source}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$d1.command.args.optionIds",
+          "as": "ids1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${ids1}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${body}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[cardInstanceId=${source}].commitments",
+          "value": {
+            "instanceId": "${body}",
+            "entryGeneration": "${gen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "intrigue",
+            "asAbility": "intrigue"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${body}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "extra"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v3"
+        },
+        {
+          "op": "bind",
+          "path": "$v3.pending.decision.options[*id=pass||id=support:${extra}:${cid}]",
+          "as": "o3"
+        },
+        {
+          "op": "set",
+          "path": "$v3.pending.decision.options",
+          "value": "${o3}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v3",
+          "as": "d3"
+        },
+        {
+          "op": "expect",
+          "path": "$d3.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
     },
     {
       "name": "Hate Crime native outcome scoring > withholds previews on concealed boards and is independent of hidden identities",
-      "reason": "pairs engine reads with a HeuristicAgent rank (agent.rank): a computer-player test; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:622",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${body}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "current"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${body}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              15,
+              {
+                "$mul": [
+                  "${current}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Warrior Caste].id",
+          "as": "warrior"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${warrior}",
+          "zone": "support",
+          "as": "hidden"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hidden}.faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vA"
+        },
+        {
+          "op": "bind",
+          "path": "$vA.pending.decision.options[*id=declare:${source}||id=decline]",
+          "as": "oA"
+        },
+        {
+          "op": "set",
+          "path": "$vA.pending.decision.options",
+          "value": "${oA}"
+        },
+        {
+          "op": "expect",
+          "path": "$vA.pending.decision.options[id=declare:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$vA.pending.decision.options[id=declare:${source}].hateCrime",
+          "absent": true
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$vA",
+          "as": "rankA"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Servants of Order].id",
+          "as": "servants"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hidden}.definitionId",
+          "value": "${servants}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vB"
+        },
+        {
+          "op": "bind",
+          "path": "$vB.pending.decision.options[*id=declare:${source}||id=decline]",
+          "as": "oB"
+        },
+        {
+          "op": "set",
+          "path": "$vB.pending.decision.options",
+          "value": "${oB}"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$vB",
+          "as": "rankB"
+        },
+        {
+          "op": "expect",
+          "path": "$rankB",
+          "equals": "${rankA}"
+        }
+      ]
     },
     {
       "name": "Hate Crime native outcome scoring > retains the target choice through snapshot restart",
-      "reason": "pairs engine reads with HeuristicAgent decisions on a live and a restarted engine (agent.decide): a computer-player test; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:622",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${body}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "current"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${body}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              15,
+              {
+                "$mul": [
+                  "${current}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "set": {
+            "rotated": true
+          },
+          "as": "other"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vC"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$vC",
+          "as": "rc"
+        },
+        {
+          "op": "bind",
+          "path": "$rc.command.args.optionIds",
+          "as": "rcIds"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vM"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$vM",
+          "as": "rm"
+        },
+        {
+          "op": "expect",
+          "path": "$rm.command.args.optionIds",
+          "equals": "${rcIds}"
+        }
+      ]
     },
     {
       "name": "Hate Crime native outcome scoring > ignores fleets without legal Intrigue strength",
-      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide): a computer-player test; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:622",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${body}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "current"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${body}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              2,
+              {
+                "$mul": [
+                  "${current}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v8"
+        },
+        {
+          "op": "bind",
+          "path": "$v8.pending.decision.options[*id=declare:${source}||id=decline]",
+          "as": "o8"
+        },
+        {
+          "op": "set",
+          "path": "$v8.pending.decision.options",
+          "value": "${o8}"
+        },
+        {
+          "op": "expect",
+          "path": "$v8.pending.decision.options[id=declare:${source}].hateCrime[targetRef=${target}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$v8.pending.decision.options[id=declare:${source}].hateCrime[targetRef=${target}].supportCapacity",
+          "equals": 2
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v8",
+          "as": "d8"
+        },
+        {
+          "op": "expect",
+          "path": "$d8.command.args.optionIds",
+          "equals": [
+            "decline"
+          ]
+        }
+      ]
     },
     {
       "name": "Hate Crime native outcome scoring > opposes a hostile Hate Crime to avert ten-point removal",
-      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide, through the declare helper and a Narn decision): a computer-player test; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:622",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${body}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "current"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${body}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              10,
+              {
+                "$mul": [
+                  "${current}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v1"
+        },
+        {
+          "op": "bind",
+          "path": "$v1.pending.decision.options[*id=declare:${source}||id=decline]",
+          "as": "o1"
+        },
+        {
+          "op": "set",
+          "path": "$v1.pending.decision.options",
+          "value": "${o1}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v1",
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1.command.args.optionIds",
+          "equals": [
+            "declare:${source}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$d1.command.args.optionIds",
+          "as": "ids1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${ids1}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${body}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[cardInstanceId=${source}].commitments",
+          "value": {
+            "instanceId": "${body}",
+            "entryGeneration": "${gen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "intrigue",
+            "asAbility": "intrigue"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${body}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.intrigue",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order2"
+        },
+        {
+          "op": "bind",
+          "as": "cursorN",
+          "path": "$order2.$indexOf:seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorN}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "$vN.pending.decision.options[*id=pass||id=oppose:${target}:${cid}]",
+          "as": "oN"
+        },
+        {
+          "op": "set",
+          "path": "$vN.pending.decision.options",
+          "value": "${oN}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$vN",
+          "as": "rN"
+        },
+        {
+          "op": "expect",
+          "path": "$rN.command.args.optionIds",
+          "equals": [
+            "oppose:${target}:${cid}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$rN.command.args.optionIds",
+          "as": "rNIds"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": "${rNIds}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${source}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        }
+      ]
     },
     {
       "name": "Hate Crime native outcome scoring > withholds Hate Crime rewards after its revealed text is blanked",
-      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide, through the declare helper): a computer-player test; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:622",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${body}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "current"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${body}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              15,
+              {
+                "$mul": [
+                  "${current}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v1"
+        },
+        {
+          "op": "bind",
+          "path": "$v1.pending.decision.options[*id=declare:${source}||id=decline]",
+          "as": "o1"
+        },
+        {
+          "op": "set",
+          "path": "$v1.pending.decision.options",
+          "value": "${o1}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v1",
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1.command.args.optionIds",
+          "equals": [
+            "declare:${source}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$d1.command.args.optionIds",
+          "as": "ids1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${ids1}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${source}].declarationBlankedAtReveal",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vP"
+        },
+        {
+          "op": "expect",
+          "path": "$vP.conflicts[id=${cid}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$vP.conflicts[id=${cid}].hateCrime",
+          "absent": true
+        }
+      ]
     },
     {
       "name": "Hate Crime native outcome scoring > does not quote removal of a target that has already left play",
-      "reason": "pairs engine reads with a HeuristicAgent decision (agent.decide, through the declare helper): a computer-player test; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:622",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${body}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "current"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${body}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              15,
+              {
+                "$mul": [
+                  "${current}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v1"
+        },
+        {
+          "op": "bind",
+          "path": "$v1.pending.decision.options[*id=declare:${source}||id=decline]",
+          "as": "o1"
+        },
+        {
+          "op": "set",
+          "path": "$v1.pending.decision.options",
+          "value": "${o1}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v1",
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1.command.args.optionIds",
+          "equals": [
+            "declare:${source}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$d1.command.args.optionIds",
+          "as": "ids1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${ids1}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${source}].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vQ"
+        },
+        {
+          "op": "expect",
+          "path": "$vQ.conflicts[id=${cid}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$vQ.conflicts[id=${cid}].hateCrime",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$vQ.conflicts[id=${cid}].hateCrime.outcomes",
+          "every": {
+            "discardTarget": false
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

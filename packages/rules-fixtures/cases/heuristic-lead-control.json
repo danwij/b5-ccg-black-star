@@ -2106,37 +2106,1355 @@
           "absent": true
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "native fleet leadership / R1 Lead a Fleet and printed leader benefits > leads a committed fleet when native strength reaches a winning income margin",
-      "reason": "pairs an engine read with HeuristicAgent rank and score; the agent ranking is not an engine assertion"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "native-leader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "native-leader",
+            "personalityKey": "native-leader",
+            "printedAbilities": {
+              "diplomacy": 1,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "native-leader",
+          "zone": "innerCircle",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "native-led-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "native-led-fleet",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "native-led-fleet",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${ser}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": [
+            {
+              "instanceId": "${fleet}",
+              "seatId": "seat-human",
+              "sideSeat": "seat-human",
+              "role": "support",
+              "sourceAbility": "military",
+              "asAbility": "military"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].strengthAdjustments",
+          "value": [
+            {
+              "id": "opposition",
+              "sourceInstanceId": "${card}",
+              "role": "oppose",
+              "sideSeat": "seat-narn",
+              "amount": 6
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=lead:${source}:${fleet}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "leadRef": "${fleet}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].fleet.after.abilities.military",
+          "equals": 8
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "lead:${source}:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.leaderOf",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "publicConflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "ps"
+        },
+        {
+          "op": "bind",
+          "path": "$ps.opposition",
+          "as": "opp"
+        },
+        {
+          "op": "expect",
+          "path": "$ps.support",
+          "atLeast": {
+            "$add": [
+              "${opp}",
+              1
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "native fleet leadership / R1 Lead a Fleet and printed leader benefits > declines a native leadership action whose fleet ignores the military contribution",
-      "reason": "pairs an engine read with HeuristicAgent rank and score"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "native-leader",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "native-leader",
+            "personalityKey": "native-leader",
+            "printedAbilities": {
+              "diplomacy": 1,
+              "leadership": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "native-leader",
+          "zone": "innerCircle",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "native-led-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "native-led-fleet",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "native-led-fleet",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.combatRestrictions",
+          "value": [
+            {
+              "id": "ignore-leader",
+              "kind": "ignore-leader-military",
+              "generation": "${gen}",
+              "untilTurn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "leadRef": "${fleet}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q.plans[0].fleet.after.abilities.military",
+          "as": "aft"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].fleet.before.abilities.military",
+          "equals": "${aft}"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=lead:${source}:${fleet}].score",
+          "lessThan": 0
+        }
+      ]
     },
     {
       "name": "native fleet leadership / R1 Lead a Fleet and printed leader benefits > quotes Alyt Neroon recruitment prices after his actual leading state",
-      "reason": "pairs an engine read with HeuristicAgent rank and coverage"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:67",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "native-led-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "native-led-fleet",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "native-led-fleet",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.combatRestrictions",
+          "value": [
+            {
+              "id": "ignore-leader",
+              "kind": "ignore-leader-military",
+              "generation": "${gen}",
+              "untilTurn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "discount-fleet",
+          "from": "native-led-fleet",
+          "set": {
+            "identityKey": "discount-fleet",
+            "printedRace": "Minbari",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 15
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "discount-fleet",
+          "zone": "hand",
+          "as": "held"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "leadRef": "${fleet}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q.plans[0].recruits[card.viewRef=${held}]",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.beforeCost",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "$r.afterCost",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=lead:${source}:${fleet}].coverage",
+          "equals": "modeled"
+        }
+      ]
     },
     {
       "name": "Hedronn native legal rotation targets > denies a rival's native reachable income and selects that target",
-      "reason": "pairs an engine read with HeuristicAgent rank and score"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:628",
+          "zone": "innerCircle",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "native-led-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "native-led-fleet",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "native-led-fleet",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "serial",
+          "as": "ta"
+        },
+        {
+          "op": "serial",
+          "as": "tb"
+        },
+        {
+          "op": "serial",
+          "as": "tc"
+        },
+        {
+          "op": "defineCard",
+          "id": "rotation-target-${ta}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "rotation-target-${tb}",
+            "personalityKey": "rotation-target-${tc}",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "intrigue": 8
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "rotation-target-${ta}",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "serial",
+          "as": "td"
+        },
+        {
+          "op": "serial",
+          "as": "te"
+        },
+        {
+          "op": "serial",
+          "as": "tf"
+        },
+        {
+          "op": "defineCard",
+          "id": "rotation-target-${td}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "rotation-target-${te}",
+            "personalityKey": "rotation-target-${tf}",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "intrigue": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "rotation-target-${td}",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${ser}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "intrigue",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.int-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view2",
+          "as": "ranked2"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked2[0].id",
+          "equals": "${victim}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*actionOpportunity]",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options[*actionOpportunity]",
+          "length": 0
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "mainObs"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "copyObs"
+        },
+        {
+          "op": "expect",
+          "path": "$copyObs.pending.decision.options",
+          "equals": "${mainObs.pending.decision.options}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${victim}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${victim}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": true
+        }
+      ]
     },
     {
       "name": "Rathenn native directed signed tension choices > values a native own-power increase and executes the matching target/sign",
-      "reason": "pairs an engine read with HeuristicAgent rank and score"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1206",
+          "zone": "innerCircle",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "native-led-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "native-led-fleet",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "native-led-fleet",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1253",
+          "zone": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "seat:seat-narn",
+              "signedAmount": 1
+            }
+          ],
+          "as": "plus"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "seat:seat-narn",
+              "signedAmount": -1
+            }
+          ],
+          "as": "minus"
+        },
+        {
+          "op": "expect",
+          "path": "$plus.plans[0].outcome.power[seatId=seat-human].after",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "$minus.plans[0].outcome.power[seatId=seat-human].after",
+          "lessThan": 20
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "signed-delta"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view2",
+          "as": "ranked2"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked2[0].id",
+          "equals": "delta:+1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "delta:+1"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 2
+        }
+      ]
     },
     {
       "name": "Rathenn native directed signed tension choices > declines a tension adjustment without a current demonstrated benefit",
-      "reason": "pairs an engine read with HeuristicAgent rank and score"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1206",
+          "zone": "innerCircle",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "native-led-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "native-led-fleet",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "native-led-fleet",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
     },
     {
       "name": "Rathenn native directed signed tension choices > chooses a legal signed option even when all mandatory outcomes are negative",
-      "reason": "uses HeuristicAgent decide and rank; agent decisions are not engine assertions"
-    },
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1206",
+          "zone": "innerCircle",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "native-led-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "native-led-fleet",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "native-led-fleet",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view3"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view3",
+          "as": "ranked3"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked3[*score>0]",
+          "length": 0
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view3",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
     {
       "name": "native action forecast boundaries > withholds an unknown meaningful native continuation instead of auto-passing it",
       "reason": "rule 2: the Engine.prototype.afterAction stub body writes state (this.state.pending = this.choice(...)), which spy's options cannot reproduce"

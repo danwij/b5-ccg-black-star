@@ -654,6 +654,264 @@
       ]
     },
     {
+      "name": "owner:1681 public negation after ambassador choices > preserves native agenda benefits while pricing the rival's option to negate",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.preferences.${item}",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1681",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:ambassadorInstanceId",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:ambassadorInstanceId",
+          "path": "state.instances.${item}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:608",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r1"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "$r1[id=play:${source}].score"
+        },
+        {
+          "op": "expect",
+          "path": "$before",
+          "greaterThan": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:725",
+          "zone": "support",
+          "as": "counter",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r2"
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "path": "$r2[id=play:${source}].score"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "lessThan": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3[id=play:${source}].coverage",
+          "notEquals": "unmodeled"
+        }
+      ]
+    },
+    {
       "name": "owner:1681 public negation after ambassador choices > does not charge an ambassador rotation surcharge when the event is negated",
       "steps": [
         {
@@ -794,6 +1052,178 @@
           "op": "expect",
           "path": "$negated.rotationRef",
           "absent": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1681 public negation after ambassador choices > keeps our own negator decision under our control",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.preferences.${item}",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1681",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:ambassadorInstanceId",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:ambassadorInstanceId",
+          "path": "state.instances.${item}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "rival",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:725",
+          "zone": "support",
+          "as": "counter",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "ambassadorOfferPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.cases",
+          "every": {
+            "responses": {
+              "chooserSeat": "seat-human"
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${source}].reason",
+          "notMatches": "unmodeled",
+          "flags": "i"
         }
       ]
     },
@@ -2523,6 +2953,264 @@
       ]
     },
     {
+      "name": "owner:1686 public negation after ambassador choices > preserves native agenda benefits while pricing the rival's option to negate",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.preferences.${item}",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1686",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:ambassadorInstanceId",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:ambassadorInstanceId",
+          "path": "state.instances.${item}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1322",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r1"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "$r1[id=play:${source}].score"
+        },
+        {
+          "op": "expect",
+          "path": "$before",
+          "greaterThan": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:725",
+          "zone": "support",
+          "as": "counter",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r2"
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "path": "$r2[id=play:${source}].score"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "lessThan": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3[id=play:${source}].coverage",
+          "notEquals": "unmodeled"
+        }
+      ]
+    },
+    {
       "name": "owner:1686 public negation after ambassador choices > does not charge an ambassador rotation surcharge when the event is negated",
       "steps": [
         {
@@ -2663,6 +3351,178 @@
           "op": "expect",
           "path": "$negated.rotationRef",
           "absent": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1686 public negation after ambassador choices > keeps our own negator decision under our control",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.preferences.${item}",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1686",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:ambassadorInstanceId",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:ambassadorInstanceId",
+          "path": "state.instances.${item}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "rival",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:725",
+          "zone": "support",
+          "as": "counter",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "ambassadorOfferPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.cases",
+          "every": {
+            "responses": {
+              "chooserSeat": "seat-human"
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${source}].reason",
+          "notMatches": "unmodeled",
+          "flags": "i"
         }
       ]
     },
@@ -4405,22 +5265,5 @@
       ]
     }
   ],
-  "outOfScope": [
-    {
-      "name": "owner:1681 public negation after ambassador choices > preserves native agenda benefits while pricing the rival's option to negate",
-      "reason": "pairs an engine read with a HeuristicAgent score (score(s) before and after the rival's counter); the assertions are about the agent's ranking"
-    },
-    {
-      "name": "owner:1681 public negation after ambassador choices > keeps our own negator decision under our control",
-      "reason": "pairs an engine read with a HeuristicAgent score (score(s).reason); the last assertion is about the agent"
-    },
-    {
-      "name": "owner:1686 public negation after ambassador choices > preserves native agenda benefits while pricing the rival's option to negate",
-      "reason": "pairs an engine read with a HeuristicAgent score (score(s) before and after the rival's counter); the assertions are about the agent's ranking"
-    },
-    {
-      "name": "owner:1686 public negation after ambassador choices > keeps our own negator decision under our control",
-      "reason": "pairs an engine read with a HeuristicAgent score (score(s).reason); the last assertion is about the agent"
-    }
-  ]
+  "outOfScope": []
 }

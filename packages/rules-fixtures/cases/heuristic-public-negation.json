@@ -663,6 +663,500 @@
       ]
     },
     {
+      "name": "Conscription public native negation > conservatively prices the rival's ability to negate rather than assuming consent",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:267",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.deckOrder.seat-human",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "defineCard",
+          "id": "good-entry",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "good-entry",
+            "personalityKey": "good-entry",
+            "printedAbilities": {
+              "diplomacy": 8
+            },
+            "printedRace": "Human",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "good-entry",
+          "zone": "deck",
+          "as": "good",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "bad-entry",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "bad-entry",
+            "personalityKey": "bad-entry",
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "printedRace": "Human",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "bad-entry",
+          "zone": "deck",
+          "as": "bad",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${good}"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "held-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "held-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "held-income",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.submittedDeckLists.seat-human",
+          "value": {
+            "factionRace": "Human",
+            "cards": [
+              {
+                "definitionId": "fixture.human.ambassador",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.diplomat",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.cruiser",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.officer",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.veteran",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.zero-cost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ability-four",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.outpost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ministry",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.aide",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.training",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.gain-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.spend-three",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.lose-two",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.transfer-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage-five",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.boost",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.double",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.strife",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-gain",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-build",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.power",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.babylon",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.shadow-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.trade",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.vote",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.isa",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.end-civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.force-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.replace",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.cancel",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.diplomacy",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.military",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.first",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.aftermath.won",
+                "count": 1
+              },
+              {
+                "definitionId": "owner:267",
+                "count": 1
+              },
+              {
+                "definitionId": "good-entry",
+                "count": 1
+              },
+              {
+                "definitionId": "bad-entry",
+                "count": 1
+              },
+              {
+                "definitionId": "held-income",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view1"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view1",
+          "as": "ranked1"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked1[id=play:${source}].score",
+          "as": "without"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.preferences.${item}",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:725",
+          "zone": "support",
+          "as": "counter",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view2",
+          "as": "ranked2"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked2[id=play:${source}].score",
+          "lessThan": "${without}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view3"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view3",
+          "as": "ranked3"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked3[id=play:${source}].reason",
+          "notMatches": "unmodeled",
+          "flags": "i"
+        }
+      ]
+    },
+    {
       "name": "Conscription public native negation > matches the native full command's decline influence and power",
       "steps": [
         {
@@ -3608,6 +4102,316 @@
       ]
     },
     {
+      "name": "Block Progress public native negation > conservatively prices the rival's ability to negate rather than assuming consent",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "bodySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "opportunity-${bodySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "opportunity-${bodySerial}",
+            "personalityKey": "opportunity-${bodySerial}",
+            "printedAbilities": {
+              "diplomacy": 10
+            },
+            "printedRace": "Human",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "opportunity-${bodySerial}",
+          "zone": "support",
+          "as": "body",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1241",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "confSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${confSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.resist-control",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "hAmb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view1"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view1",
+          "as": "ranked1"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked1[id=play:${source}].score",
+          "as": "without"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.preferences.${item}",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:725",
+          "zone": "support",
+          "as": "counter",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view2",
+          "as": "ranked2"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked2[id=play:${source}].score",
+          "lessThan": "${without}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view3"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view3",
+          "as": "ranked3"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked3[id=play:${source}].reason",
+          "notMatches": "unmodeled",
+          "flags": "i"
+        }
+      ]
+    },
+    {
       "name": "Block Progress public native negation > matches the native full command's decline influence and power",
       "steps": [
         {
@@ -5279,6 +6083,290 @@
       ]
     },
     {
+      "name": "News of Galactic Import public native negation > conservatively prices the rival's ability to negate rather than assuming consent",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:993",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "response-public-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "response-public-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "response-public-income",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {},
+            "revealedHandKey": ""
+          }
+        },
+        {
+          "op": "bind",
+          "as": "heldSecret",
+          "path": "state.instances.${held}.secretKey"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${held}.revealedHandKey",
+          "value": "${heldSecret}"
+        },
+        {
+          "op": "serial",
+          "as": "bodySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "opportunity-${bodySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "opportunity-${bodySerial}",
+            "personalityKey": "opportunity-${bodySerial}",
+            "printedAbilities": {
+              "diplomacy": 10
+            },
+            "printedRace": "Human",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "opportunity-${bodySerial}",
+          "zone": "support",
+          "as": "body",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view1"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view1",
+          "as": "ranked1"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked1[id=play:${source}].score",
+          "as": "without"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.preferences.${item}",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:725",
+          "zone": "support",
+          "as": "counter",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view2",
+          "as": "ranked2"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked2[id=play:${source}].score",
+          "lessThan": "${without}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view3"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view3",
+          "as": "ranked3"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked3[id=play:${source}].reason",
+          "notMatches": "unmodeled",
+          "flags": "i"
+        }
+      ]
+    },
+    {
       "name": "News of Galactic Import public native negation > matches the native full command's decline influence and power",
       "steps": [
         {
@@ -6606,6 +7694,635 @@
           "op": "expect",
           "path": "$q",
           "absent": true
+        }
+      ]
+    },
+    {
+      "name": "uses our own favorable choice when we own the public negator",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:267",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.deckOrder.seat-human",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "defineCard",
+          "id": "good-entry",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "good-entry",
+            "personalityKey": "good-entry",
+            "printedAbilities": {
+              "diplomacy": 8
+            },
+            "printedRace": "Human",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "good-entry",
+          "zone": "deck",
+          "as": "good",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "bad-entry",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "bad-entry",
+            "personalityKey": "bad-entry",
+            "printedAbilities": {
+              "diplomacy": 0
+            },
+            "printedRace": "Human",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "bad-entry",
+          "zone": "deck",
+          "as": "bad",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${good}"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "held-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "held-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "held-income",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.submittedDeckLists.seat-human",
+          "value": {
+            "factionRace": "Human",
+            "cards": [
+              {
+                "definitionId": "fixture.human.ambassador",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.diplomat",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.cruiser",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.officer",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.veteran",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.zero-cost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ability-four",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.outpost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ministry",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.aide",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.training",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.gain-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.spend-three",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.lose-two",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.transfer-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage-five",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.boost",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.double",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.strife",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-gain",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-build",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.power",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.babylon",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.shadow-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.trade",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.vote",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.isa",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.end-civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.force-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.replace",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.cancel",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.diplomacy",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.military",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.first",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.aftermath.won",
+                "count": 1
+              },
+              {
+                "definitionId": "owner:267",
+                "count": 1
+              },
+              {
+                "definitionId": "good-entry",
+                "count": 1
+              },
+              {
+                "definitionId": "bad-entry",
+                "count": 1
+              },
+              {
+                "definitionId": "held-income",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.preferences.${item}",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:725",
+          "zone": "support",
+          "as": "counterH",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.submittedDeckLists.seat-human",
+          "value": {
+            "factionRace": "Human",
+            "cards": [
+              {
+                "definitionId": "fixture.human.ambassador",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.diplomat",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.cruiser",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.officer",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.veteran",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.zero-cost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ability-four",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.outpost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ministry",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.aide",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.training",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.gain-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.spend-three",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.lose-two",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.transfer-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage-five",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.boost",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.double",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.strife",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-gain",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-build",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.power",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.babylon",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.shadow-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.trade",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.vote",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.isa",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.end-civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.force-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.replace",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.cancel",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.diplomacy",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.military",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.first",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.aftermath.won",
+                "count": 1
+              },
+              {
+                "definitionId": "owner:267",
+                "count": 1
+              },
+              {
+                "definitionId": "good-entry",
+                "count": 1
+              },
+              {
+                "definitionId": "bad-entry",
+                "count": 1
+              },
+              {
+                "definitionId": "held-income",
+                "count": 1
+              },
+              {
+                "definitionId": "owner:725",
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursorIx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked0"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked0[id=play:${source}].score",
+          "as": "actual"
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.options[id=play:${source}].eventOpportunity",
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.responses.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "list": []
+          },
+          "as": "bag"
+        },
+        {
+          "op": "for",
+          "over": {
+            "o": "$q.responses.options"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "$view.pending.decision.options[id=play:${source}].eventOpportunity",
+              "value": "${o.quote}"
+            },
+            {
+              "op": "agent",
+              "rank": "h",
+              "observation": "$view",
+              "as": "rk"
+            },
+            {
+              "op": "bind",
+              "path": "$rk[id=play:${source}].score",
+              "as": "sc"
+            },
+            {
+              "op": "push",
+              "path": "$bag.list",
+              "value": "${sc}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options[id=play:${source}].eventOpportunity",
+          "value": "${q}"
+        },
+        {
+          "op": "expect",
+          "path": "$bag.list",
+          "contains": "${actual}"
+        },
+        {
+          "op": "expect",
+          "path": "$bag.list[*@>${actual}]",
+          "length": 0
         }
       ]
     },
@@ -7973,22 +9690,5 @@
       ]
     }
   ],
-  "outOfScope": [
-    {
-      "name": "Conscription public native negation > conservatively prices the rival's ability to negate rather than assuming consent",
-      "reason": "Computer-player test: pairs an engine preview with HeuristicAgent.rank scores, not an engine read alone."
-    },
-    {
-      "name": "Block Progress public native negation > conservatively prices the rival's ability to negate rather than assuming consent",
-      "reason": "Computer-player test: pairs an engine preview with HeuristicAgent.rank scores, not an engine read alone."
-    },
-    {
-      "name": "News of Galactic Import public native negation > conservatively prices the rival's ability to negate rather than assuming consent",
-      "reason": "Computer-player test: pairs an engine preview with HeuristicAgent.rank scores, not an engine read alone."
-    },
-    {
-      "name": "uses our own favorable choice when we own the public negator",
-      "reason": "Computer-player test: ranks options with HeuristicAgent.rank and compares scores."
-    }
-  ]
+  "outOfScope": []
 }

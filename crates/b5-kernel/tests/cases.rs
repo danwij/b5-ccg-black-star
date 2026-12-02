@@ -586,6 +586,36 @@ impl Run<'_> {
                 });
                 continue;
             }
+            // `$sum`: the sum of an array's elements or an object's values, from 0 in order.
+            // `$min` / `$max`: the least / greatest of an array's numbers or an object's values.
+            if segment == "$min" || segment == "$max" {
+                let least = segment == "$min";
+                current = current.and_then(|value| {
+                    let items = match value {
+                        Value::Object(fields) => object_values(fields),
+                        Value::Array(items) => items,
+                        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => return None,
+                    };
+                    let start = if least { f64::INFINITY } else { f64::NEG_INFINITY };
+                    let extreme = items.iter().map(|item| item.as_f64().unwrap_or(f64::NAN)).fold(start, |best, next| {
+                        if best.is_nan() || next.is_nan() { f64::NAN } else if least { best.min(next) } else { best.max(next) }
+                    });
+                    serde_json::Number::from_f64(extreme).map(Value::Number)
+                });
+                continue;
+            }
+            if segment == "$sum" {
+                current = current.and_then(|value| {
+                    let items = match value {
+                        Value::Object(fields) => object_values(fields),
+                        Value::Array(items) => items,
+                        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => return None,
+                    };
+                    let total = items.iter().fold(0.0, |sum, item| sum + item.as_f64().unwrap_or(f64::NAN));
+                    serde_json::Number::from_f64(total).map(Value::Number)
+                });
+                continue;
+            }
             // `$keys`: an object's keys (`Object.keys(x)`).
             if segment == "$keys" {
                 current = current.and_then(|value| match value {
@@ -817,15 +847,42 @@ impl Run<'_> {
                     Box::new(agent::LegalRandomAgent::new(seed.as_u64().and_then(|seed| u32::try_from(seed).ok()).unwrap_or(1)))
                 }
                 Some("scripted") => Box::new(agent::ScriptedController::new(serde_json::from_value(self.substitute(&step.get("steps").cloned().unwrap_or(json!([])))?)?)),
+                Some("heuristic") => Box::new(agent::heuristic::HeuristicAgent::new(self.content()?)),
                 other => return failed(format!("agent: unknown kind {other:?}")),
             };
             self.agents.insert(name, agent);
             return Ok(());
         }
+        // `apply`: submit a command an agent returned, unchanged.
+        if step.get("apply").is_some() {
+            let command: MatchCommand = serde_json::from_value(self.substitute(&step.get("apply").cloned().unwrap_or(Value::Null))?)?;
+            let actor = text("actor").unwrap_or_default();
+            let mut engine = self.engine()?;
+            return match engine.apply(&actor, &command) {
+                Ok(result) => {
+                    self.result = serde_json::to_value(&result)?;
+                    self.store(&engine)?;
+                    if step.get("allowError") != Some(&Value::Bool(true)) && self.result.get("ok") != Some(&Value::Bool(true)) {
+                        return failed(format!("agent apply failed: {}", self.result));
+                    }
+                    Ok(())
+                }
+                Err(error @ EngineError::Unsupported(_)) => unsupported(error.to_string()),
+                Err(error) => failed(format!("agent apply: {error}")),
+            };
+        }
         let outcome: Step<Result<Value, AgentError>> = if let Some(name) = text("decide") {
             let observation = self.value(&text("observation").unwrap_or_default())?;
             let Some(controller) = self.agents.get_mut(&name) else { return failed(format!("agent: no controller {name}")) };
             Ok(controller.decide(&AgentInput::new(observation)).map(|command| json!({"command": command})))
+        } else if let Some(name) = text("rank") {
+            let observation = self.value(&text("observation").unwrap_or_default())?;
+            let Some(controller) = self.agents.get(&name) else { return failed(format!("agent: no controller {name}")) };
+            match controller.rank_json(&AgentInput::new(observation)) {
+                Ok(Some(ranked)) => Ok(Ok(ranked)),
+                Ok(None) => return failed("agent rank: only a heuristic controller ranks"),
+                Err(error) => Ok(Err(error)),
+            }
         } else if let Some(seats) = step.get("run") {
             let seats = self.substitute(seats)?;
             let mut chosen = Vec::new();
@@ -851,7 +908,7 @@ impl Run<'_> {
             self.store(&engine)?;
             Ok(report.map(|report| report.to_json()))
         } else {
-            return failed("agent: needs create, decide or run");
+            return failed("agent: needs create, decide, rank or run");
         };
         let throws = step.get("throws").map(|pattern| self.substitute(pattern)).transpose()?;
         match (outcome?, throws) {
@@ -1360,7 +1417,7 @@ impl Run<'_> {
             _ => found,
         };
         let absent = actual.get("$undefined").is_some();
-        let kinds = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "atLeast", "atMost", "noKey", "every", "typeOf"];
+        let kinds = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "notMatches", "greaterThan", "lessThan", "atLeast", "atMost", "noKey", "every", "typeOf"];
         let present: Vec<&str> = kinds.into_iter().filter(|kind| step.get(*kind).is_some()).collect();
         let [kind] = present.as_slice() else { return failed("expect needs exactly one kind") };
         let expected = self.substitute(&step.get(*kind).cloned().unwrap_or(Value::Null))?;
@@ -1412,6 +1469,10 @@ impl Run<'_> {
                     (Some(a), Some(b)) => (a - b).abs() < 10_f64.powi(-digits) / 2.0,
                     _ => false,
                 }
+            }
+            "notMatches" => {
+                let flags = step.get("flags").map(as_text).unwrap_or_default();
+                actual.as_str().map(|text| text_matches(&as_text(&expected), text, flags.contains('i'))).transpose()?.is_some_and(|hit| !hit)
             }
             "matches" => {
                 let flags = step.get("flags").map(as_text).unwrap_or_default();

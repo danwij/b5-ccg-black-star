@@ -3008,36 +3008,795 @@
           "method": "participationTextAllowsUncached"
         }
       ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > uses the defender's least favorable public return rather than the attacker's best return",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order1"
+        },
+        {
+          "op": "bind",
+          "path": "$order1.$indexOf:seat-human",
+          "as": "cursor1"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor1}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.options[id=play:${event}]",
+          "as": "option"
+        },
+        {
+          "op": "bind",
+          "path": "$option.coordinatedFire[0]",
+          "as": "plan"
+        },
+        {
+          "op": "bind",
+          "path": "$view",
+          "as": "c0"
+        },
+        {
+          "op": "bind",
+          "path": "$option",
+          "as": "o0"
+        },
+        {
+          "op": "bind",
+          "path": "$plan",
+          "as": "p0"
+        },
+        {
+          "op": "set",
+          "path": "$o0.coordinatedFire",
+          "value": [
+            "${p0}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$c0.pending.decision.options",
+          "value": [
+            "${o0}"
+          ]
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$c0",
+          "as": "r0"
+        },
+        {
+          "op": "bind",
+          "path": "$r0[0].score",
+          "as": "v0"
+        },
+        {
+          "op": "bind",
+          "path": "$plan.outcome.responses.options[0].quote",
+          "as": "q1"
+        },
+        {
+          "op": "bind",
+          "path": "$view",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "path": "$option",
+          "as": "o1"
+        },
+        {
+          "op": "bind",
+          "path": "$plan",
+          "as": "p1"
+        },
+        {
+          "op": "set",
+          "path": "$p1.outcome",
+          "value": "${q1}"
+        },
+        {
+          "op": "set",
+          "path": "$o1.coordinatedFire",
+          "value": [
+            "${p1}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$c1.pending.decision.options",
+          "value": [
+            "${o1}"
+          ]
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$c1",
+          "as": "r1"
+        },
+        {
+          "op": "bind",
+          "path": "$r1[0].score",
+          "as": "v1"
+        },
+        {
+          "op": "bind",
+          "path": "$plan.outcome.responses.options[1].quote",
+          "as": "q2"
+        },
+        {
+          "op": "bind",
+          "path": "$view",
+          "as": "c2"
+        },
+        {
+          "op": "bind",
+          "path": "$option",
+          "as": "o2"
+        },
+        {
+          "op": "bind",
+          "path": "$plan",
+          "as": "p2"
+        },
+        {
+          "op": "set",
+          "path": "$p2.outcome",
+          "value": "${q2}"
+        },
+        {
+          "op": "set",
+          "path": "$o2.coordinatedFire",
+          "value": [
+            "${p2}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$c2.pending.decision.options",
+          "value": [
+            "${o2}"
+          ]
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$c2",
+          "as": "r2"
+        },
+        {
+          "op": "bind",
+          "path": "$r2[0].score",
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v0",
+          "equals": {
+            "$min": [
+              "${v1}",
+              "${v2}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > recomputes context after damage, resistance and suppression change",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": [
+            [
+              4,
+              3,
+              10
+            ]
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order1"
+        },
+        {
+          "op": "bind",
+          "path": "$order1.$indexOf:seat-human",
+          "as": "cursor1"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor1}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view1"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view1",
+          "as": "ranked1"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked1[id=play:${event}].score",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order2"
+        },
+        {
+          "op": "bind",
+          "path": "$order2.$indexOf:seat-human",
+          "as": "cursor2"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor2}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view2",
+          "as": "ranked2"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked2[id=play:${event}].score",
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "greaterThan": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "value": 20
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order3"
+        },
+        {
+          "op": "bind",
+          "path": "$order3.$indexOf:seat-human",
+          "as": "cursor3"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor3}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view3"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view3",
+          "as": "ranked3"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked3[id=play:${event}].score",
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "lessThan": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > selects one legal pair atomically and carries native scores into target and return decisions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order1"
+        },
+        {
+          "op": "bind",
+          "path": "$order1.$indexOf:seat-human",
+          "as": "cursor1"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor1}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view2",
+          "as": "chosen"
+        },
+        {
+          "op": "expect",
+          "path": "$chosen.command.args.optionIds",
+          "contains": "${a}"
+        },
+        {
+          "op": "expect",
+          "path": "$chosen.command.args.optionIds",
+          "contains": "${b}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${chosen.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "coordinated-return"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "viewN"
+        },
+        {
+          "op": "expect",
+          "path": "$viewN.pending.decision.options",
+          "every": {
+            "coordinatedFire": {
+              "$some": {}
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "viewN2"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$viewN2",
+          "as": "chosenN"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": "${chosenN.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.coordinatedAttack",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > withholds forecasts on concealed boards",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order1"
+        },
+        {
+          "op": "bind",
+          "path": "$order1.$indexOf:seat-human",
+          "as": "cursor1"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor1}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view1"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view1",
+          "as": "ranked1"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked1[id=play:${event}].coverage",
+          "equals": "unmodeled"
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > can favor a useful first-strike attack and decline a resisted exchange",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": [
+            [
+              4,
+              3,
+              6
+            ],
+            [
+              true,
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order1"
+        },
+        {
+          "op": "bind",
+          "path": "$order1.$indexOf:seat-human",
+          "as": "cursor1"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor1}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view1"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view1",
+          "as": "ranked1"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked1[id=play:${event}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "value": 20
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order2"
+        },
+        {
+          "op": "bind",
+          "path": "$order2.$indexOf:seat-human",
+          "as": "cursor2"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor2}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view2",
+          "as": "ranked2"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked2[id=play:${event}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > still charges readiness needed by a different conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": [
+            [
+              4,
+              3,
+              6
+            ],
+            [
+              true,
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order1"
+        },
+        {
+          "op": "bind",
+          "path": "$order1.$indexOf:seat-human",
+          "as": "cursor1"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor1}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view1"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view1",
+          "as": "ranked1"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked1[id=play:${event}].score",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0]",
+          "as": "cc"
+        },
+        {
+          "op": "set",
+          "path": "$cc.id",
+          "value": "other-conflict"
+        },
+        {
+          "op": "set",
+          "path": "$cc.commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "$cc.automaticOpposition",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${cc}"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order2"
+        },
+        {
+          "op": "bind",
+          "path": "$order2.$indexOf:seat-human",
+          "as": "cursor2"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor2}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view2",
+          "as": "ranked2"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked2[id=play:${event}].score",
+          "lessThan": "${before}"
+        }
+      ]
     }
   ],
   "outOfScope": [
     {
-      "name": "native contextual Coordinated Fire scoring > uses the defender's least favorable public return rather than the attacker's best return",
-      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
-    },
-    {
-      "name": "native contextual Coordinated Fire scoring > recomputes context after damage, resistance and suppression change",
-      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
-    },
-    {
-      "name": "native contextual Coordinated Fire scoring > selects one legal pair atomically and carries native scores into target and return decisions",
-      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
-    },
-    {
-      "name": "native contextual Coordinated Fire scoring > withholds forecasts on concealed boards",
-      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
-    },
-    {
-      "name": "native contextual Coordinated Fire scoring > can favor a useful first-strike attack and decline a resisted exchange",
-      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
-    },
-    {
       "name": "native contextual Coordinated Fire scoring > chooses an entire supported pair when three fleets offer overlapping alternatives",
-      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
-    },
-    {
-      "name": "native contextual Coordinated Fire scoring > still charges readiness needed by a different conflict",
-      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
+      "reason": "needs a nested predicate: some plan whose selectionRefs are all in the decided optionIds, over the flattened coordinatedFire lists of the options (no flatten form, no membership test on a nested list)"
     }
   ]
 }

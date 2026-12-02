@@ -635,48 +635,1913 @@
      "greaterThan": 0
     }
    ]
+  },
+  {
+   "name": "complex native replacement planning > models optional transfer plans without mutating authority and preserves useful marks",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=G'Kar Enlightened].id",
+     "as": "oldDef"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=G'Kar Enlightened].printedRace",
+     "as": "oldRace"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "${oldDef}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "${oldRace}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=G'Kar the Prophet].id",
+     "as": "newDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${newDef}",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order1"
+    },
+    {
+     "op": "bind",
+     "path": "$order1.$indexOf:seat-human",
+     "as": "cursor1"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor1}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view1"
+    },
+    {
+     "op": "bind",
+     "path": "$view1.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept1"
+    },
+    {
+     "op": "set",
+     "path": "$view1.pending.decision.options",
+     "value": "${kept1}"
+    },
+    {
+     "op": "bind",
+     "path": "$view1.pending.decision.options[id=replace:${target}:${source}].replacement",
+     "as": "quote2"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snapBefore"
+    },
+    {
+     "op": "bind",
+     "path": "$snapBefore.$json",
+     "as": "before"
+    },
+    {
+     "op": "expect",
+     "path": "$quote2.fullyModeled",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "$quote2.plans",
+     "some": {
+      "selection": {
+       "$some": "mark:destiny:0"
+      }
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snapAfter"
+    },
+    {
+     "op": "bind",
+     "path": "$snapAfter.$json",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order3"
+    },
+    {
+     "op": "bind",
+     "path": "$order3.$indexOf:seat-human",
+     "as": "cursor3"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor3}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view3"
+    },
+    {
+     "op": "bind",
+     "path": "$view3.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept3"
+    },
+    {
+     "op": "set",
+     "path": "$view3.pending.decision.options",
+     "value": "${kept3}"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view3",
+     "as": "r4"
+    },
+    {
+     "op": "expect",
+     "path": "$r4.command.args.optionIds",
+     "equals": [
+      "replace:${target}:${source}"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$r4.command.args.optionIds",
+     "as": "ids5"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": "${ids5}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "replacement-transfer"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "fresh6"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$fresh6",
+     "as": "r7"
+    },
+    {
+     "op": "expect",
+     "path": "$r7.command.args.optionIds",
+     "contains": "mark:destiny:0"
+    },
+    {
+     "op": "bind",
+     "path": "$r7.command.args.optionIds",
+     "as": "ids8"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": "${ids8}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "destiny"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > can discard harmful Doom while retaining Destiny instead of transferring everything",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=G'Kar Enlightened].id",
+     "as": "oldDef"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=G'Kar Enlightened].printedRace",
+     "as": "oldRace"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "${oldDef}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "${oldRace}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=G'Kar the Prophet].id",
+     "as": "newDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${newDef}",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.doom",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order9"
+    },
+    {
+     "op": "bind",
+     "path": "$order9.$indexOf:seat-human",
+     "as": "cursor9"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor9}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view9"
+    },
+    {
+     "op": "bind",
+     "path": "$view9.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept9"
+    },
+    {
+     "op": "set",
+     "path": "$view9.pending.decision.options",
+     "value": "${kept9}"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view9",
+     "as": "r10"
+    },
+    {
+     "op": "expect",
+     "path": "$r10.command.args.optionIds",
+     "equals": [
+      "replace:${target}:${source}"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$r10.command.args.optionIds",
+     "as": "ids11"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": "${ids11}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "fresh12"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$fresh12",
+     "as": "r13"
+    },
+    {
+     "op": "expect",
+     "path": "$r13.command.args.optionIds",
+     "contains": "mark:destiny:0"
+    },
+    {
+     "op": "expect",
+     "path": "$r13.command.args.optionIds.$json",
+     "notContains": "\"mark:doom:"
+    },
+    {
+     "op": "bind",
+     "path": "$r13.command.args.optionIds",
+     "as": "ids14"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": "${ids14}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "doom"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > does not buy a stronger body for an opponent merely because its printed abilities improve",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Jeffrey Sinclair].id",
+     "as": "oldDef"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Jeffrey Sinclair].printedRace",
+     "as": "oldRace"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "${oldDef}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "${oldRace}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=John Sheridan].id",
+     "as": "newDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${newDef}",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order23"
+    },
+    {
+     "op": "bind",
+     "path": "$order23.$indexOf:seat-human",
+     "as": "cursor23"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor23}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view23"
+    },
+    {
+     "op": "bind",
+     "path": "$view23.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept23"
+    },
+    {
+     "op": "set",
+     "path": "$view23.pending.decision.options",
+     "value": "${kept23}"
+    },
+    {
+     "op": "bind",
+     "path": "$view23.pending.decision.options[id=replace:${target}:${source}].replacement",
+     "as": "quote24"
+    },
+    {
+     "op": "expect",
+     "path": "$quote24.fullyModeled",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "$quote24.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "$quote24.plans[0].controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order25"
+    },
+    {
+     "op": "bind",
+     "path": "$order25.$indexOf:seat-human",
+     "as": "cursor25"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor25}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view25"
+    },
+    {
+     "op": "bind",
+     "path": "$view25.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept25"
+    },
+    {
+     "op": "set",
+     "path": "$view25.pending.decision.options",
+     "value": "${kept25}"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view25",
+     "as": "r26"
+    },
+    {
+     "op": "expect",
+     "path": "$r26.command.args.optionIds",
+     "equals": [
+      "pass"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > can replace a foreign target when stripping its large public bonuses outweighs the incoming gift",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Jeffrey Sinclair].id",
+     "as": "oldDef"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Jeffrey Sinclair].printedRace",
+     "as": "oldRace"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "${oldDef}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "${oldRace}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=John Sheridan].id",
+     "as": "newDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${newDef}",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${target}.continuous",
+     "value": {
+      "sourceId": "${target}",
+      "ability": "intrigue",
+      "amount": 40,
+      "until": "endOfTurn",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order27"
+    },
+    {
+     "op": "bind",
+     "path": "$order27.$indexOf:seat-human",
+     "as": "cursor27"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor27}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view27"
+    },
+    {
+     "op": "bind",
+     "path": "$view27.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept27"
+    },
+    {
+     "op": "set",
+     "path": "$view27.pending.decision.options",
+     "value": "${kept27}"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view27",
+     "as": "r28"
+    },
+    {
+     "op": "expect",
+     "path": "$r28.command.args.optionIds",
+     "equals": [
+      "replace:${target}:${source}"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$r28.command.args.optionIds",
+     "as": "ids29"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": "${ids29}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "removed"
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > prices the loss of current participation instead of abandoning a winning conflict",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=G'Kar Enlightened].id",
+     "as": "oldDef"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=G'Kar Enlightened].printedRace",
+     "as": "oldRace"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "${oldDef}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "${oldRace}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=G'Kar the Prophet].id",
+     "as": "newDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${newDef}",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order30"
+    },
+    {
+     "op": "bind",
+     "path": "$order30.$indexOf:seat-human",
+     "as": "cursor30"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor30}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view30"
+    },
+    {
+     "op": "bind",
+     "path": "$view30.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept30"
+    },
+    {
+     "op": "set",
+     "path": "$view30.pending.decision.options",
+     "value": "${kept30}"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view30",
+     "as": "r31"
+    },
+    {
+     "op": "expect",
+     "path": "$r31.command.args.optionIds",
+     "equals": [
+      "pass"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > resumes identical transfer choices from a snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=G'Kar Enlightened].id",
+     "as": "oldDef"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=G'Kar Enlightened].printedRace",
+     "as": "oldRace"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "${oldDef}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "${oldRace}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=G'Kar the Prophet].id",
+     "as": "newDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${newDef}",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.doom",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order32"
+    },
+    {
+     "op": "bind",
+     "path": "$order32.$indexOf:seat-human",
+     "as": "cursor32"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor32}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view32"
+    },
+    {
+     "op": "bind",
+     "path": "$view32.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept32"
+    },
+    {
+     "op": "set",
+     "path": "$view32.pending.decision.options",
+     "value": "${kept32}"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view32",
+     "as": "r33"
+    },
+    {
+     "op": "expect",
+     "path": "$r33.command.args.optionIds",
+     "equals": [
+      "replace:${target}:${source}"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$r33.command.args.optionIds",
+     "as": "ids34"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": "${ids34}"
+    },
+    {
+     "op": "restart",
+     "as": "copy"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "fresh35"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$fresh35",
+     "as": "r36"
+    },
+    {
+     "op": "use",
+     "engine": "copy"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "fresh37"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$fresh37",
+     "as": "r38"
+    },
+    {
+     "op": "expect",
+     "path": "$r36.command.args.optionIds",
+     "equals": "${r38.command.args.optionIds}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "path": "$r36.command.args.optionIds",
+     "as": "ids39"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": "${ids39}"
+    },
+    {
+     "op": "use",
+     "engine": "copy"
+    },
+    {
+     "op": "bind",
+     "path": "$r38.command.args.optionIds",
+     "as": "ids40"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": "${ids40}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "copyView"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${copyView}"
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > matches native foreign mark disposal rather than granting the opponent transferred marks",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Jeffrey Sinclair].id",
+     "as": "oldDef"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Jeffrey Sinclair].printedRace",
+     "as": "oldRace"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "${oldDef}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "${oldRace}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=John Sheridan].id",
+     "as": "newDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${newDef}",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.destiny",
+     "value": 4
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${target}.continuous",
+     "value": {
+      "sourceId": "${target}",
+      "ability": "intrigue",
+      "amount": 40,
+      "until": "endOfTurn",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order41"
+    },
+    {
+     "op": "bind",
+     "path": "$order41.$indexOf:seat-human",
+     "as": "cursor41"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor41}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view41"
+    },
+    {
+     "op": "bind",
+     "path": "$view41.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept41"
+    },
+    {
+     "op": "set",
+     "path": "$view41.pending.decision.options",
+     "value": "${kept41}"
+    },
+    {
+     "op": "bind",
+     "path": "$view41.pending.decision.options[id=replace:${target}:${source}].replacement",
+     "as": "quote42"
+    },
+    {
+     "op": "bind",
+     "path": "$quote42.plans[0].marks[seatId=seat-narn].after.destiny",
+     "as": "predAfter"
+    },
+    {
+     "op": "expect",
+     "path": "$quote42.plans[0].marks[seatId=seat-narn].before.destiny",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "$quote42.plans[0].marks[seatId=seat-narn].after.destiny",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order43"
+    },
+    {
+     "op": "bind",
+     "path": "$order43.$indexOf:seat-human",
+     "as": "cursor43"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor43}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view43"
+    },
+    {
+     "op": "bind",
+     "path": "$view43.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept43"
+    },
+    {
+     "op": "set",
+     "path": "$view43.pending.decision.options",
+     "value": "${kept43}"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view43",
+     "as": "r44"
+    },
+    {
+     "op": "expect",
+     "path": "$r44.command.args.optionIds",
+     "equals": [
+      "replace:${target}:${source}"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$r44.command.args.optionIds",
+     "as": "ids45"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": "${ids45}"
+    },
+    {
+     "op": "invoke",
+     "method": "factionMarkTotal",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      "destiny"
+     ],
+     "as": "fm"
+    },
+    {
+     "op": "expect",
+     "path": "$fm",
+     "equals": "${predAfter}"
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > evaluates choice-dependent aftermath transfers and drops a harmful attachment",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Delenn Transformed].id",
+     "as": "oldDef"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Delenn Transformed].printedRace",
+     "as": "oldRace"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "${oldDef}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "${oldRace}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Entil'zha Delenn].id",
+     "as": "newDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${newDef}",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Crisis of Self].id",
+     "as": "badDef"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=War Hero].id",
+     "as": "goodDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${badDef}",
+     "zone": "support",
+     "as": "bad",
+     "set": {
+      "attachedTo": "${target}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${goodDef}",
+     "zone": "support",
+     "as": "good",
+     "set": {
+      "attachedTo": "${target}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order1"
+    },
+    {
+     "op": "bind",
+     "path": "$order1.$indexOf:seat-human",
+     "as": "cursor1"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor1}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view1"
+    },
+    {
+     "op": "bind",
+     "path": "$view1.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept1"
+    },
+    {
+     "op": "set",
+     "path": "$view1.pending.decision.options",
+     "value": "${kept1}"
+    },
+    {
+     "op": "bind",
+     "path": "$view1.pending.decision.options[id=replace:${target}:${source}].replacement",
+     "as": "quote"
+    },
+    {
+     "op": "expect",
+     "path": "$quote.fullyModeled",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order2"
+    },
+    {
+     "op": "bind",
+     "path": "$order2.$indexOf:seat-human",
+     "as": "cursor2"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor2}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view2"
+    },
+    {
+     "op": "bind",
+     "path": "$view2.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept2"
+    },
+    {
+     "op": "set",
+     "path": "$view2.pending.decision.options",
+     "value": "${kept2}"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view2",
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2.command.args.optionIds",
+     "equals": [
+      "replace:${target}:${source}"
+     ]
+    },
+    {
+     "op": "agent",
+     "apply": "${r2.command}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "fresh"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$fresh",
+     "as": "r3"
+    },
+    {
+     "op": "expect",
+     "path": "$r3.command.args.optionIds",
+     "notContains": "${bad}"
+    },
+    {
+     "op": "agent",
+     "apply": "${r3.command}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bad}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "complex native replacement planning > resumes public discard ordering when a replacement drops multiple attachments",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 40
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Delenn Transformed].id",
+     "as": "oldDef"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Delenn Transformed].printedRace",
+     "as": "oldRace"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "${oldDef}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "${oldRace}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Entil'zha Delenn].id",
+     "as": "newDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${newDef}",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Crisis of Self].id",
+     "as": "badDef"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=War Hero].id",
+     "as": "goodDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${badDef}",
+     "zone": "support",
+     "as": "a",
+     "set": {
+      "attachedTo": "${target}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${goodDef}",
+     "zone": "support",
+     "as": "b",
+     "set": {
+      "attachedTo": "${target}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order1"
+    },
+    {
+     "op": "bind",
+     "path": "$order1.$indexOf:seat-human",
+     "as": "cursor1"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor1}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view1"
+    },
+    {
+     "op": "bind",
+     "path": "$view1.pending.decision.options[*id=pass||id=replace:${target}:${source}]",
+     "as": "kept1"
+    },
+    {
+     "op": "set",
+     "path": "$view1.pending.decision.options",
+     "value": "${kept1}"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view1",
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1.command.args.optionIds",
+     "equals": [
+      "replace:${target}:${source}"
+     ]
+    },
+    {
+     "op": "agent",
+     "apply": "${r1.command}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "fresh"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$fresh",
+     "as": "r2"
+    },
+    {
+     "op": "set",
+     "path": "$r2.command.args.optionIds",
+     "value": []
+    },
+    {
+     "op": "agent",
+     "apply": "${r2.command}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-command-order"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "loopView"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$loopView",
+     "as": "loopR"
+    },
+    {
+     "op": "agent",
+     "apply": "${loopR.command}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.zone",
+     "equals": "discard"
+    }
+   ]
   }
  ],
  "outOfScope": [
   {
-   "name": "complex native replacement planning > models optional transfer plans without mutating authority and preserves useful marks",
-   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
-  },
-  {
-   "name": "complex native replacement planning > can discard harmful Doom while retaining Destiny instead of transferring everything",
-   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
-  },
-  {
-   "name": "complex native replacement planning > evaluates choice-dependent aftermath transfers and drops a harmful attachment",
-   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
-  },
-  {
-   "name": "complex native replacement planning > does not buy a stronger body for an opponent merely because its printed abilities improve",
-   "reason": "asserts HeuristicAgent.decide returns pass, a computer-player decision"
-  },
-  {
-   "name": "complex native replacement planning > can replace a foreign target when stripping its large public bonuses outweighs the incoming gift",
-   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
-  },
-  {
-   "name": "complex native replacement planning > prices the loss of current participation instead of abandoning a winning conflict",
-   "reason": "asserts HeuristicAgent.decide returns pass, a computer-player decision"
-  },
-  {
-   "name": "complex native replacement planning > resumes identical transfer choices from a snapshot",
-   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test on two engines"
-  },
-  {
-   "name": "complex native replacement planning > matches native foreign mark disposal rather than granting the opponent transferred marks",
-   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
-  },
-  {
    "name": "complex native replacement planning > predicts the settled native power, abilities and marks of the selected transfer plan",
-   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
-  },
-  {
-   "name": "complex native replacement planning > resumes public discard ordering when a replacement drops multiple attachments",
-   "reason": "chooses its replacement option with HeuristicAgent.decide (a computer-player decision), so it is not an engine test"
+   "reason": "needs a plan lookup by order-insensitive selection: the original finds the plan whose sorted selection equals the sorted chosen option IDs (`plans.find(p => JSON.stringify([...selection].sort()) === JSON.stringify([...ids].sort()))`); no path form selects one array element by a sorted-array comparison (see requests.md)"
   }
  ]
 }

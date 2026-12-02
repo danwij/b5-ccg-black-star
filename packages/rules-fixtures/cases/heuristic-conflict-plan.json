@@ -1,27 +1,987 @@
 {
   "schema": "b5.engine-case.v1",
   "source": "packages/rules-fixtures/src/heuristic-conflict-plan.test.ts",
-  "tests": [],
-  "outOfScope": [
+  "tests": [
     {
       "name": "conflict reward and recruitment plan > does not treat ten influence as sufficient when the reward margin is unreachable",
-      "reason": "computer-player test: asserts HeuristicAgent decisions (decide) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
-    },
-    {
-      "name": "conflict reward and recruitment plan > follows a declared reward plan before recruiting with its only supporter",
-      "reason": "computer-player test: asserts HeuristicAgent decisions (decide) and the baseline computer player's decision on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].availableInfluence",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].power",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.manifest.rulesetId",
+          "as": "rs"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:39.behaviorRefsByRuleset.${rs}",
+          "as": "ref"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "path": "$beh.conflict",
+          "as": "rule"
+        },
+        {
+          "op": "bind",
+          "path": "$rule.conflictType",
+          "as": "ct"
+        },
+        {
+          "op": "bind",
+          "path": "$rule.automaticOpposition",
+          "as": "auto"
+        },
+        {
+          "op": "bind",
+          "path": "$rule.rewardMargin",
+          "default": 1,
+          "as": "margin"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              1,
+              "${margin}"
+            ]
+          },
+          "as": "reqMargin"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${auto}",
+              "${reqMargin}"
+            ]
+          },
+          "as": "required"
+        },
+        {
+          "op": "bind",
+          "path": "$view.cards[0]",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.viewRef",
+          "value": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.primaryType",
+          "value": "character"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$supporter.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$supporter.hidden",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$supporter.abilities",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "$supporter.abilities.${ct}",
+          "value": "${required}"
+        },
+        {
+          "op": "bind",
+          "value": "${supporter}",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "$recruit.viewRef",
+          "value": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "$recruit.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "$recruit.printedCost",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "$recruit.abilities",
+          "value": {
+            "diplomacy": 20,
+            "intrigue": 20
+          }
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            "${supporter}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$view.hand[0]",
+          "as": "income"
+        },
+        {
+          "op": "set",
+          "path": "$income.viewRef",
+          "value": "income"
+        },
+        {
+          "op": "set",
+          "path": "$income.definitionId",
+          "value": "owner:39"
+        },
+        {
+          "op": "set",
+          "path": "$income.primaryType",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "$view.hand",
+          "value": [
+            "${income}",
+            "${recruit}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=supporter].abilities.${ct}",
+          "value": {
+            "$add": [
+              "${required}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "plan-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "plan-test",
+              "chooserSeat": "seat-human",
+              "kind": "declare",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "id": "declare:income",
+                  "label": "declare:income"
+                },
+                {
+                  "id": "decline",
+                  "label": "decline"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "decline"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=supporter].abilities.${ct}",
+          "value": "${required}"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "plan-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "plan-test",
+              "chooserSeat": "seat-human",
+              "kind": "declare",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "id": "declare:income",
+                  "label": "declare:income"
+                },
+                {
+                  "id": "decline",
+                  "label": "decline"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "declare:income"
+          ]
+        }
+      ]
     },
     {
       "name": "conflict reward and recruitment plan > can recruit first when faction sponsorship preserves all planned support",
-      "reason": "computer-player test: asserts HeuristicAgent decisions (decide) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].availableInfluence",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].power",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.manifest.rulesetId",
+          "as": "rs"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:39.behaviorRefsByRuleset.${rs}",
+          "as": "ref"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "path": "$beh.conflict",
+          "as": "rule"
+        },
+        {
+          "op": "bind",
+          "path": "$rule.conflictType",
+          "as": "ct"
+        },
+        {
+          "op": "bind",
+          "path": "$rule.automaticOpposition",
+          "as": "auto"
+        },
+        {
+          "op": "bind",
+          "path": "$rule.rewardMargin",
+          "default": 1,
+          "as": "margin"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              1,
+              "${margin}"
+            ]
+          },
+          "as": "reqMargin"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${auto}",
+              "${reqMargin}"
+            ]
+          },
+          "as": "required"
+        },
+        {
+          "op": "bind",
+          "path": "$view.cards[0]",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.viewRef",
+          "value": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.primaryType",
+          "value": "character"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$supporter.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$supporter.hidden",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$supporter.abilities",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "$supporter.abilities.${ct}",
+          "value": "${required}"
+        },
+        {
+          "op": "bind",
+          "value": "${supporter}",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "$recruit.viewRef",
+          "value": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "$recruit.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "$recruit.printedCost",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "$recruit.abilities",
+          "value": {
+            "diplomacy": 20,
+            "intrigue": 20
+          }
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            "${supporter}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$view.hand[0]",
+          "as": "income"
+        },
+        {
+          "op": "set",
+          "path": "$income.viewRef",
+          "value": "income"
+        },
+        {
+          "op": "set",
+          "path": "$income.definitionId",
+          "value": "owner:39"
+        },
+        {
+          "op": "set",
+          "path": "$income.primaryType",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "$view.hand",
+          "value": [
+            "${income}",
+            "${recruit}"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "$view.hand[viewRef=income]"
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts",
+          "value": [
+            {
+              "id": "planned",
+              "initiatorSeat": "seat-human",
+              "type": "${ct}",
+              "status": "initiated",
+              "faceDown": false,
+              "resolveFirst": false,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "currentStrength": {
+                "basis": "current-phase",
+                "support": 0,
+                "opposition": "${auto}",
+                "requiredMargin": "${reqMargin}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "plan-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "plan-test",
+              "chooserSeat": "seat-human",
+              "kind": "action",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "id": "sponsor:recruit",
+                  "label": "sponsor:recruit",
+                  "sponsorshipQuotes": [
+                    {
+                      "sponsorRef": "supporter",
+                      "cost": 1
+                    },
+                    {
+                      "sponsorRef": "faction",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "support:supporter:planned",
+                  "label": "support:supporter:planned",
+                  "participationStrength": "${required}"
+                },
+                {
+                  "id": "pass",
+                  "label": "pass"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "sponsor:recruit"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "plan-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "plan-test",
+              "chooserSeat": "seat-human",
+              "kind": "sponsor-pick",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "id": "supporter",
+                  "label": "supporter",
+                  "influenceCost": 1
+                },
+                {
+                  "id": "faction",
+                  "label": "faction",
+                  "influenceCost": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "faction"
+          ]
+        }
+      ]
     },
     {
       "name": "conflict reward and recruitment plan > pays a small extra sponsorship cost to preserve a live supporter",
-      "reason": "computer-player test: asserts HeuristicAgent decisions (decide) on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].availableInfluence",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].power",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.manifest.rulesetId",
+          "as": "rs"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:39.behaviorRefsByRuleset.${rs}",
+          "as": "ref"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${ref}"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "path": "$beh.conflict",
+          "as": "rule"
+        },
+        {
+          "op": "bind",
+          "path": "$rule.conflictType",
+          "as": "ct"
+        },
+        {
+          "op": "bind",
+          "path": "$rule.automaticOpposition",
+          "as": "auto"
+        },
+        {
+          "op": "bind",
+          "path": "$rule.rewardMargin",
+          "default": 1,
+          "as": "margin"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              1,
+              "${margin}"
+            ]
+          },
+          "as": "reqMargin"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${auto}",
+              "${reqMargin}"
+            ]
+          },
+          "as": "required"
+        },
+        {
+          "op": "bind",
+          "path": "$view.cards[0]",
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.viewRef",
+          "value": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.primaryType",
+          "value": "character"
+        },
+        {
+          "op": "set",
+          "path": "$supporter.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$supporter.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$supporter.hidden",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$supporter.abilities",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "$supporter.abilities.${ct}",
+          "value": "${required}"
+        },
+        {
+          "op": "bind",
+          "value": "${supporter}",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "$recruit.viewRef",
+          "value": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "$recruit.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "$recruit.printedCost",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "$recruit.abilities",
+          "value": {
+            "diplomacy": 20,
+            "intrigue": 20
+          }
+        },
+        {
+          "op": "set",
+          "path": "$view.cards",
+          "value": [
+            "${supporter}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$view.hand[0]",
+          "as": "income"
+        },
+        {
+          "op": "set",
+          "path": "$income.viewRef",
+          "value": "income"
+        },
+        {
+          "op": "set",
+          "path": "$income.definitionId",
+          "value": "owner:39"
+        },
+        {
+          "op": "set",
+          "path": "$income.primaryType",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "$view.hand",
+          "value": [
+            "${income}",
+            "${recruit}"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "$view.hand[viewRef=income]"
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts",
+          "value": [
+            {
+              "id": "planned",
+              "initiatorSeat": "seat-human",
+              "type": "${ct}",
+              "status": "initiated",
+              "faceDown": false,
+              "resolveFirst": false,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "currentStrength": {
+                "basis": "current-phase",
+                "support": 0,
+                "opposition": "${auto}",
+                "requiredMargin": "${reqMargin}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "plan-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "plan-test",
+              "chooserSeat": "seat-human",
+              "kind": "sponsor-pick",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "id": "supporter",
+                  "label": "supporter",
+                  "influenceCost": 1
+                },
+                {
+                  "id": "faction",
+                  "label": "faction",
+                  "influenceCost": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "faction"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[0].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "plan-test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "plan-test",
+              "chooserSeat": "seat-human",
+              "kind": "sponsor-pick",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "id": "supporter",
+                  "label": "supporter",
+                  "influenceCost": 1
+                },
+                {
+                  "id": "faction",
+                  "label": "faction",
+                  "influenceCost": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "supporter"
+          ]
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "conflict reward and recruitment plan > follows a declared reward plan before recruiting with its only supporter",
+      "reason": "computer-player test: compares HeuristicAgent decide with the baseline computer player built by createComputerPlayer(BASELINE_PLAYER_ID) (class Baseline, a profile-built controller). The agent op has no baseline kind; see requests.md."
     },
     {
       "name": "conflict reward and recruitment plan > registers the new policy while retaining the original version",
-      "reason": "computer-player test: checks the agentVersion of createComputerPlayer for the built-in players and never builds an engine; that is not an engine rule. No agent op exists and none is requested."
+      "reason": "computer-player test: checks the agentVersion of createComputerPlayer for the built-in profiles (heuristic-0.66.0 and the baseline) and never builds an engine; a profile-built controller the agent op does not run."
     }
   ]
 }

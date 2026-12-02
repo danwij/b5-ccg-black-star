@@ -3,6 +3,252 @@
   "source": "packages/rules-fixtures/src/heuristic-lennan-sheridan.test.ts",
   "tests": [
     {
+      "name": "Lennan native repair tradeoffs > chooses a repair that crosses a live military reward threshold",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:791",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "lennan-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "lennan-fleet",
+            "printedAbilities": {
+              "military": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "lennan-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "normalDamage": 5
+          },
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${ser}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 18,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "activate:${source}"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked[0].id",
+          "as": "pick"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${pick}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 1
+        }
+      ],
+      "notes": []
+    },
+    {
       "name": "Lennan native repair tradeoffs > measures repaired normal damage and lost leadership without changing state",
       "steps": [
         {
@@ -168,6 +414,525 @@
           "equals": "${before}"
         }
       ]
+    },
+    {
+      "name": "Lennan native repair tradeoffs > does not discard a useful leader for 0 normal damage",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:791",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "lennan-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "lennan-fleet",
+            "printedAbilities": {
+              "military": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "lennan-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "normalDamage": 0
+          },
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Lennan native repair tradeoffs > does not discard a useful leader for 1 normal damage",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:791",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "lennan-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "lennan-fleet",
+            "printedAbilities": {
+              "military": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "lennan-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "normalDamage": 1
+          },
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Lennan native repair tradeoffs > does not discard a useful leader for 2 normal damage",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:791",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "lennan-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "lennan-fleet",
+            "printedAbilities": {
+              "military": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "lennan-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "normalDamage": 2
+          },
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ],
+      "notes": []
     },
     {
       "name": "Lennan native repair tradeoffs > uses current Leadership, allows a rotated source and leaves severe damage",
@@ -1053,6 +1818,273 @@
       ]
     },
     {
+      "name": "Lennan native repair tradeoffs > preserves fleet targets as explicit mandatory native choices",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:791",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "lennan-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "lennan-fleet",
+            "printedAbilities": {
+              "military": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "lennan-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "normalDamage": 6
+          },
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "defineCard",
+          "id": "lennan-second",
+          "from": "lennan-fleet",
+          "set": {
+            "identityKey": "lennan-second"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "lennan-second",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "normalDamage": 1
+          },
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.additionalLeaderOf",
+          "value": [
+            "${other}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans.length",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-led-fleet"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options",
+          "every": {
+            "actionOpportunity": {
+              "plans": {
+                "$length": 1
+              }
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked[0].id",
+          "as": "pick"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${pick}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${other}.normalDamage",
+          "equals": 1
+        }
+      ],
+      "notes": []
+    },
+    {
       "name": "Lennan native repair tradeoffs > recomputes after damage changes",
       "steps": [
         {
@@ -1918,6 +2950,235 @@
       ]
     },
     {
+      "name": "John Sheridan native extra-conflict scoring > includes Affirmation of Power's native loss penalty",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.definitionId",
+          "value": "owner:39"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${supporter}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additional.margin",
+          "atMost": 0
+        },
+        {
+          "op": "bind",
+          "path": "$q.plans[0].additional.rating[seatId=seat-human].before",
+          "as": "hb"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additional.rating[seatId=seat-human].after",
+          "equals": {
+            "$add": [
+              "${hb}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "pass"
+        }
+      ],
+      "notes": []
+    },
+    {
       "name": "John Sheridan native extra-conflict scoring > includes Affirmation of Power's native ten-margin bonus",
       "steps": [
         {
@@ -2497,6 +3758,1391 @@
           "equals": 1
         }
       ]
+    },
+    {
+      "name": "John Sheridan native extra-conflict scoring > selects a supported useful conflict with real ready support and initiates it",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.kind",
+          "equals": "extra-conflict"
+        },
+        {
+          "op": "bind",
+          "path": "$q.plans[0].additional.requiredMargin",
+          "as": "rm"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additional.margin",
+          "atLeast": "${rm}"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "activate:${source}"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked[0].id",
+          "as": "pick"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${pick}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}]",
+          "partial": {
+            "status": "initiated",
+            "additionalDeclaration": true,
+            "faceDown": false
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "John Sheridan native extra-conflict scoring > declines when rotating Sheridan removes the only sufficient supporter",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${supporter}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "John Sheridan native extra-conflict scoring > does not spend existing conflicts' ready support a second time",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "existing"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${ser}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": "${existing}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q.plans[0].additional.requiredMargin",
+          "as": "rm"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].additional.margin",
+          "lessThan": "${rm}"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "John Sheridan native extra-conflict scoring > pays native action-chance tax and prices it in the decision",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {
+            "seat-human": {
+              "turn": "${turn}",
+              "count": 4
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].outcome.influenceCost",
+          "equals": 12
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "John Sheridan native extra-conflict scoring > enumerates supported hand choices and scores the mandatory source menu",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.military",
+          "from": "fixture.conflict.military",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.mil-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "mil"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans.length",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "immediate-declaration-source"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "declare:${card}"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked[0].score",
+          "as": "best"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=declare:${mil}].score",
+          "lessThan": "${best}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "John Sheridan native extra-conflict scoring > keeps mandatory choices legal when every supported plan is unfavorable",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${supporter}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.military",
+          "from": "fixture.conflict.military",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.mil-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "mil"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "some": {
+            "additionalDeclaration": true
+          }
+        }
+      ],
+      "notes": []
     },
     {
       "name": "John Sheridan native extra-conflict scoring > strictly reconstructs Sheridan's reveal boolean at the public target boundary: undefined",
@@ -5986,61 +8632,308 @@
           ]
         }
       ]
-    }
-  ],
-  "outOfScope": [
-    {
-      "name": "Lennan native repair tradeoffs > chooses a repair that crosses a live military reward threshold",
-      "reason": "pairs the engine's repair state with HeuristicAgent.rank (the agent's chosen option and its effects); the agent decision is out of scope"
-    },
-    {
-      "name": "Lennan native repair tradeoffs > does not discard a useful leader for 0 normal damage",
-      "reason": "scores the activate option with HeuristicAgent.rank (a computer-player score); no engine state is asserted apart from the agent's score"
-    },
-    {
-      "name": "Lennan native repair tradeoffs > does not discard a useful leader for 1 normal damage",
-      "reason": "scores the activate option with HeuristicAgent.rank (a computer-player score); no engine state is asserted apart from the agent's score"
-    },
-    {
-      "name": "Lennan native repair tradeoffs > does not discard a useful leader for 2 normal damage",
-      "reason": "scores the activate option with HeuristicAgent.rank (a computer-player score); no engine state is asserted apart from the agent's score"
-    },
-    {
-      "name": "Lennan native repair tradeoffs > preserves fleet targets as explicit mandatory native choices",
-      "reason": "uses HeuristicAgent.rank to pick the fleet target and asserts the agent's choice; the agent decision is out of scope"
-    },
-    {
-      "name": "John Sheridan native extra-conflict scoring > includes Affirmation of Power's native loss penalty",
-      "reason": "ends with HeuristicAgent.rank choosing 'pass'; the agent decision is out of scope"
     },
     {
       "name": "John Sheridan native extra-conflict scoring > enumerates a public faction target and quotes that mandatory boundary",
-      "reason": "ends with HeuristicAgent.rank picking the faction option; the agent decision is out of scope"
-    },
-    {
-      "name": "John Sheridan native extra-conflict scoring > selects a supported useful conflict with real ready support and initiates it",
-      "reason": "takes HeuristicAgent.rank's first option and expects the agent's choice; the agent decision is out of scope"
-    },
-    {
-      "name": "John Sheridan native extra-conflict scoring > declines when rotating Sheridan removes the only sufficient supporter",
-      "reason": "scores the activate option with HeuristicAgent.rank; the agent decision is out of scope"
-    },
-    {
-      "name": "John Sheridan native extra-conflict scoring > does not spend existing conflicts' ready support a second time",
-      "reason": "scores the activate option with HeuristicAgent.rank; the agent decision is out of scope"
-    },
-    {
-      "name": "John Sheridan native extra-conflict scoring > pays native action-chance tax and prices it in the decision",
-      "reason": "scores the activate option with HeuristicAgent.rank; the agent decision is out of scope"
-    },
-    {
-      "name": "John Sheridan native extra-conflict scoring > enumerates supported hand choices and scores the mandatory source menu",
-      "reason": "uses HeuristicAgent.rank to pick and check the source menu; the agent decision is out of scope"
-    },
-    {
-      "name": "John Sheridan native extra-conflict scoring > keeps mandatory choices legal when every supported plan is unfavorable",
-      "reason": "plays HeuristicAgent.decide's command; the agent decision is out of scope"
-    },
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#newPhase3Engine",
+          "args": [
+            [
+              {
+                "seatId": "seat-human",
+                "factionId": "faction-0",
+                "race": "Human",
+                "displayName": "seat-human",
+                "designations": []
+              },
+              {
+                "seatId": "seat-narn",
+                "factionId": "faction-1",
+                "race": "Narn",
+                "displayName": "seat-narn",
+                "designations": []
+              },
+              {
+                "seatId": "seat-minbari",
+                "factionId": "faction-2",
+                "race": "Minbari",
+                "displayName": "seat-minbari",
+                "designations": []
+              }
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "conflict.dip-win-inf-1"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$beh.conflict.targetFaction",
+          "value": {
+            "otherFaction": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.actionChances",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": false
+          },
+          "as": "source"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.conflict.diplomacy",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "sheridan-support",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "sheridan-support",
+            "printedAbilities": {
+              "diplomacy": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "sheridan-support",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "supporter"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "activate:${source}"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${ids}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "faction-conflict-target"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[*!actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options[*actionOpportunity].length",
+          "equals": 0
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending",
+          "as": "copyPending"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending",
+          "as": "mainPending"
+        },
+        {
+          "op": "expect",
+          "path": "$copyPending",
+          "equals": "${mainPending}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked[0].id",
+          "as": "pick"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${pick}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].targetFactionSeat",
+          "matches": "."
+        },
+        {
+          "op": "delete",
+          "path": "$beh.conflict.targetFaction"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "outOfScope": [
     {
       "name": "Lennan forecast boundaries > withholds RNG-consuming outcomes",
       "reason": "rule 2: the stub's custom body writes game state (this.state.pending / state.randomState++) on every Engine.prototype.afterAction call, a stub shape the spy vocabulary (returns, returnsSequence, throws, throwOnce, callsArg, pass-through) cannot reproduce; the wrapper also sees afterAction calls on engines built inside the helper (rule 3)"

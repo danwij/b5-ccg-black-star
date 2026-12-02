@@ -845,44 +845,1088 @@
           "throws": "opposing hand"
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "native replacement followup scoring > quotes Coplann's actual mandatory purge without changing authority",
-      "reason": "Pairs engine reads with a HeuristicAgent decision (agent.decide chooses the followup plan that is then compared)."
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "targetId",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${targetId}.definitionId",
+          "value": "owner:628"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:281",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${targetId}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "q",
+          "path": "view.seat-human.pending.decision.options[id^=replace:].replacement"
+        },
+        {
+          "op": "expect",
+          "path": "$q.fullyModeled",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans",
+          "every": {
+            "followups": {
+              "$some": {
+                "flow": "entry-mark-purge"
+              }
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapBefore"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "$snapBefore.$json"
+        },
+        {
+          "op": "expect",
+          "path": "$snapBefore.$json",
+          "equals": "${before}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${targetId}:${source}"
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "choice"
+        },
+        {
+          "op": "bind",
+          "as": "ids",
+          "path": "$choice.command.args.optionIds"
+        },
+        {
+          "op": "bind",
+          "as": "optId",
+          "path": "$ids[0]"
+        },
+        {
+          "op": "bind",
+          "as": "plan",
+          "path": "$view.pending.decision.replacementFollowup.plans[followups.0.optionId=${optId}]"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${ids}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "x": "$plan.power"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "seat",
+              "path": "$x.seatId"
+            },
+            {
+              "op": "expect",
+              "path": "view.seat-human.factions[seatId=${seat}].power",
+              "equals": "${x.after}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "x": "$plan.marks",
+            "mark": [
+              "destiny",
+              "doom",
+              "strife",
+              "conspiracy",
+              "shadow",
+              "vorlon"
+            ]
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "seat",
+              "path": "$x.seatId"
+            },
+            {
+              "op": "invoke",
+              "method": "factionMarkTotal",
+              "args": [
+                {
+                  "$ref": "state.factions[seatId=${seat}]"
+                },
+                "${mark}"
+              ],
+              "as": "t"
+            },
+            {
+              "op": "bind",
+              "as": "exp",
+              "path": "$x.after.${mark}"
+            },
+            {
+              "op": "expect",
+              "path": "$t",
+              "equals": "${exp}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "vorlon"
+          ],
+          "as": "vt"
+        },
+        {
+          "op": "expect",
+          "path": "$vt",
+          "equals": 1
+        }
+      ]
     },
     {
       "name": "native replacement followup scoring > values both optional return outcomes and charges the native three-influence payment",
-      "reason": "Asserts the HeuristicAgent decision (choice.command.args.optionIds toEqual pay) alongside engine reads."
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "option",
+          "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$option.replacement.plans",
+          "some": {
+            "additionalInfluenceCost": 3,
+            "returnedCards": {
+              "$some": {
+                "ref": "${prior}"
+              }
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$option.replacement.plans[followups.0.optionId=decline]",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "choice"
+        },
+        {
+          "op": "expect",
+          "path": "$choice.command.args.optionIds",
+          "equals": [
+            "pay"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "ids",
+          "path": "$choice.command.args.optionIds"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${ids}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
     },
     {
       "name": "native replacement followup scoring > quotes and resumes a Destiny transfer after the return choice",
-      "reason": "Compares two engines' HeuristicAgent decisions (a and b) and their projections; a computer-player decision test."
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "q",
+          "path": "view.seat-human.pending.decision.options[id=replace:${prior}:${subject}].replacement"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans",
+          "some": {
+            "followups": {
+              "$some": {
+                "flow": "zathras-entry-transfer",
+                "optionId": "${host}"
+              }
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "a"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "bind",
+          "as": "view2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view2",
+          "as": "b"
+        },
+        {
+          "op": "bind",
+          "as": "aIds",
+          "path": "$a.command.args.optionIds"
+        },
+        {
+          "op": "bind",
+          "as": "bIds",
+          "path": "$b.command.args.optionIds"
+        },
+        {
+          "op": "expect",
+          "path": "$a.command.args.optionIds",
+          "equals": "${bIds}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${aIds}"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${bIds}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "v1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "bind",
+          "as": "v2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": "${v2}"
+        }
+      ]
     },
     {
       "name": "native replacement followup scoring > purges a mark from the holder with the smaller native ability loss",
-      "reason": "Asserts the HeuristicAgent decision (choice.command.args.optionIds toEqual source id)."
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "targetId",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${targetId}.definitionId",
+          "value": "owner:628"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:281",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "donor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${targetId}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${donor}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${donor}"
+            },
+            [
+              {
+                "op": "continuousAbility",
+                "ability": "intrigue",
+                "amount": 0,
+                "perMark": "vorlon",
+                "perMarkAmount": 10,
+                "until": "endOfTurn"
+              }
+            ],
+            [
+              "${donor}"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${targetId}:${source}"
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "choice"
+        },
+        {
+          "op": "expect",
+          "path": "$choice.command.args.optionIds",
+          "equals": [
+            "${source}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "ids",
+          "path": "$choice.command.args.optionIds"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${ids}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${donor}"
+            },
+            "vorlon"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        }
+      ]
     },
     {
       "name": "native replacement followup scoring > declines to spend influence returning a captured Zathras to an opponent",
-      "reason": "Asserts the HeuristicAgent decision (optionIds toEqual decline)."
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.ownerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "choice"
+        },
+        {
+          "op": "expect",
+          "path": "$choice.command.args.optionIds",
+          "equals": [
+            "decline"
+          ]
+        }
+      ]
     },
     {
       "name": "native replacement followup scoring > takes a Destiny transfer when its native recipient bonus improves the board",
-      "reason": "Asserts the HeuristicAgent decision (optionIds toEqual host id)."
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "continuousAbility",
+                "ability": "intrigue",
+                "amount": 0,
+                "perMark": "destiny",
+                "perMarkAmount": 6,
+                "until": "endOfTurn"
+              }
+            ],
+            [
+              "${subject}"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "choice"
+        },
+        {
+          "op": "expect",
+          "path": "$choice.command.args.optionIds",
+          "equals": [
+            "${host}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "ids",
+          "path": "$choice.command.args.optionIds"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${ids}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "destiny"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        }
+      ]
     },
     {
       "name": "native replacement followup scoring > declines a Destiny transfer that would erase a donor's ability bonus",
-      "reason": "Asserts the HeuristicAgent decision (optionIds toEqual decline)."
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1721"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${host}"
+            },
+            [
+              {
+                "op": "continuousAbility",
+                "ability": "intrigue",
+                "amount": 0,
+                "perMark": "destiny",
+                "perMarkAmount": 6,
+                "until": "endOfTurn"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "choice"
+        },
+        {
+          "op": "expect",
+          "path": "$choice.command.args.optionIds",
+          "equals": [
+            "decline"
+          ]
+        }
+      ]
     },
     {
       "name": "native replacement followup scoring > withholds continuation metadata from other seats and ignores their private identities",
-      "reason": "Compares HeuristicAgent decisions before and after hidden-state changes; computer-player observation fairness test."
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "aView",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "aFollow",
+          "path": "$aView.pending.decision.replacementFollowup"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$aView",
+          "as": "choice"
+        },
+        {
+          "op": "bind",
+          "as": "choiceIds",
+          "path": "$choice.command.args.optionIds"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id",
+          "path": "state.instances.${item}.definitionId",
+          "value": "owner:940"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id",
+          "path": "state.instances.${item}.secretKey",
+          "value": "other-private"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.deckOrder.seat-narn.$reversed"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${rev}"
+        },
+        {
+          "op": "bind",
+          "as": "bView",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "$bView.pending.decision.replacementFollowup",
+          "equals": "${aFollow}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$bView",
+          "as": "bChoice"
+        },
+        {
+          "op": "expect",
+          "path": "$bChoice.command.args.optionIds",
+          "equals": "${choiceIds}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.replacementFollowup",
+          "absent": true
+        }
+      ]
     },
     {
       "name": "native replacement followup scoring > rejects a stale paid return in the quote without changing the real pending choice",
-      "reason": "Asserts the HeuristicAgent decision (optionIds toEqual decline) on a quote."
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "zathras-family-five-fixtures#setup",
+          "args": [
+            "owner:1726"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.zathrasRemovedByEffect",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapBefore"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "$snapBefore.$json"
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.replacementFollowup.plans",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "planCount",
+          "path": "$view.pending.decision.replacementFollowup.plans.length"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.replacementFollowup.plans[*followups.0.optionId=decline].length",
+          "equals": "${planCount}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "choice"
+        },
+        {
+          "op": "expect",
+          "path": "$choice.command.args.optionIds",
+          "equals": [
+            "decline"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$snapAfter.$json",
+          "equals": "${before}"
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

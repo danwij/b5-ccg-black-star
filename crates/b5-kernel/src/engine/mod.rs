@@ -71,6 +71,7 @@ mod play_rotation;
 mod post_dispatch;
 mod promotion;
 mod projection;
+pub(crate) use projection::num;
 mod proj_briefing;
 mod proj_conflicts;
 mod proj_decision;

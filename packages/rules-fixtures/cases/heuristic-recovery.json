@@ -3,6 +3,938 @@
   "source": "packages/rules-fixtures/src/heuristic-recovery.test.ts",
   "tests": [
     {
+      "name": "weighted ordinary recovery > heals meaningful damage through the native action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "heal:${target}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices[0].normalRemoved",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "heal:${target}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > preserves a ready character needed in a live conflict",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 20,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.diplomacy"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "heal:${target}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > distinguishes unneutralizing from severe damage progress: 0",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "heal:${target}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices[0].unneutralizes",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices[0].severeRemoved",
+          "equals": 0
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > distinguishes unneutralizing from severe damage progress: 2",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "heal:${target}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices[0].unneutralizes",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices[0].severeRemoved",
+          "equals": 1
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > repairs a damaged fleet using the offered full cost",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "fleetDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "repair:${fleet}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices",
+          "equals": [
+            {
+              "sourceRef": "${fleet}",
+              "targetRef": "${fleet}",
+              "normalRemoved": 4,
+              "severeRemoved": 0,
+              "unneutralizes": false,
+              "influenceCost": 4
+            }
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "repair:${fleet}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > ranks affordable repair amounts consistently after snapshot restore",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "fleetDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 9
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "repair:${fleet}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices.$map:normalRemoved",
+          "equals": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "repair-amount"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "default": [],
+          "equals": []
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restored"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "view"
+            },
+            {
+              "op": "agent",
+              "decide": "h",
+              "observation": "$view",
+              "as": "r"
+            },
+            {
+              "op": "expect",
+              "path": "$r.command.args.optionIds",
+              "equals": [
+                "3"
+              ]
+            },
+            {
+              "op": "command",
+              "actor": "seat-human",
+              "kind": "submitChoice",
+              "args": "${r.command.args}",
+              "commandId": "${r.command.commandId}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rv"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "mv"
+        },
+        {
+          "op": "expect",
+          "path": "$rv",
+          "equals": "${mv}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
       "name": "weighted ordinary recovery > uses native repair caps and does not offer unaffordable repairs",
       "steps": [
         {
@@ -329,6 +1261,2832 @@
       ]
     },
     {
+      "name": "weighted ordinary recovery > chooses a doctor's useful healing mode and own injured target",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:400",
+          "zone": "support",
+          "as": "doctor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${doctor}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "activate:${doctor}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "normal"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${doctor}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > removes severe damage with a doctor without claiming unneutralization",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:400",
+          "zone": "support",
+          "as": "doctor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${doctor}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "activate:${doctor}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > plays Rapid Recovery on a rotated character and chooses a useful payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1205",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "play:${event}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "play:${event}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "4"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > quotes Emergency Repairs but preserves influence when its price outweighs recovery",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "fleetDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:443",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "play:${event}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices.$pick:paymentAmount,normalRemoved",
+          "equals": [
+            {
+              "paymentAmount": 0,
+              "normalRemoved": 0
+            },
+            {
+              "paymentAmount": 2,
+              "normalRemoved": 1
+            },
+            {
+              "paymentAmount": 4,
+              "normalRemoved": 2
+            },
+            {
+              "paymentAmount": 6,
+              "normalRemoved": 3
+            }
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > restores event payment previews without exposing choices to other seats",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1205",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "variable-influence"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "default": [],
+          "equals": []
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-narn&zone=hand][0].id",
+          "as": "hidden"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hidden}.definitionId",
+          "value": "fixture.event.power"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view",
+          "as": "vMain"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$vMain",
+          "as": "rankMain"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view",
+          "as": "vRest"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$vRest",
+          "as": "rankRest"
+        },
+        {
+          "op": "expect",
+          "path": "$rankMain",
+          "equals": "${rankRest}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restored"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "view"
+            },
+            {
+              "op": "agent",
+              "decide": "h",
+              "observation": "$view",
+              "as": "r"
+            },
+            {
+              "op": "expect",
+              "path": "$r.command.args.optionIds",
+              "equals": [
+                "4"
+              ]
+            },
+            {
+              "op": "command",
+              "actor": "seat-human",
+              "kind": "submitChoice",
+              "args": "${r.command.args}",
+              "commandId": "${r.command.commandId}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${target}.normalDamage",
+              "equals": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > revives an undamaged neutralized character through Sarah's native mode",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:400",
+          "zone": "support",
+          "as": "doctor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${doctor}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "activate:${doctor}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "unneutralize"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${doctor}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > plans Stephen's severe healing and resumes its quantity choice from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1401",
+          "zone": "support",
+          "as": "doctor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${doctor}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "activate:${doctor}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "state.pending.resume.flow",
+              "equals": "activated-healing-amount"
+            },
+            {
+              "path": "state.pending.resume.flow",
+              "equals": "activated-paid-healing"
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "default": [],
+          "equals": []
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restored"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "view"
+            },
+            {
+              "op": "agent",
+              "decide": "h",
+              "observation": "$view",
+              "as": "r"
+            },
+            {
+              "op": "expect",
+              "path": "$r.command.args.optionIds",
+              "equals": [
+                "2"
+              ]
+            },
+            {
+              "op": "command",
+              "actor": "seat-human",
+              "kind": "submitChoice",
+              "args": "${r.command.args}",
+              "commandId": "${r.command.commandId}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${target}.severeDamage",
+              "equals": 1
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${target}.neutralized",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > pays for a committed fleet only as far as a reachable threshold, denial=false",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "fleetDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:443",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.military"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.conflicts[0].currentStrength.support",
+          "as": "sup"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.conflicts[0].currentStrength.opposition",
+          "as": "opp"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${sup}",
+                  {
+                    "$mul": [
+                      "${opp}",
+                      -1
+                    ]
+                  }
+                ]
+              },
+              1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "play:${event}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "play:${event}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "2"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:443",
+          "zone": "hand",
+          "as": "nextEvent"
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "play:${nextEvent}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > pays for a committed fleet only as far as a reachable threshold, denial=true",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "fleetDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:443",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.military",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                },
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.military"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.conflicts[0].currentStrength.support",
+          "as": "sup"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.conflicts[0].currentStrength.opposition",
+          "as": "opp"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": {
+            "$add": [
+              "${sup}",
+              {
+                "$mul": [
+                  "${opp}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "play:${event}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "play:${event}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "2"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:443",
+          "zone": "hand",
+          "as": "nextEvent"
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "play:${nextEvent}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > uses standard Doctor Franklin healing for normal recovery",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Doctor Franklin].id",
+          "as": "drDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${drDef}",
+          "zone": "support",
+          "as": "doctor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${doctor}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices[targetRef=${target}].unneutralizes",
+          "equals": false
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "activate:${doctor}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${doctor}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > uses standard Doctor Franklin healing for severe recovery",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Doctor Franklin].id",
+          "as": "drDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${drDef}",
+          "zone": "support",
+          "as": "doctor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${doctor}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices[targetRef=${target}].unneutralizes",
+          "equals": false
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "activate:${doctor}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${doctor}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > uses standard Doctor Franklin healing for revival recovery",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Doctor Franklin].id",
+          "as": "drDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${drDef}",
+          "zone": "support",
+          "as": "doctor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${doctor}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices[targetRef=${target}].unneutralizes",
+          "equals": true
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "activate:${doctor}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${doctor}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > weighs free fortress repairs against a live conflict: false",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "fleetDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:527",
+          "zone": "support",
+          "as": "P"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fleetDefId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${fleetDefId}",
+          "set": {
+            "printedRace": "Drakh"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${P}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "value": "free-repair:${fleet}:${P}",
+          "as": "freeId"
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${freeId}",
+            "repair:${fleet}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=${freeId}].recoveryChoices[0].sourceRef",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=${freeId}].recoveryChoices[0].normalRemoved",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=${freeId}].recoveryChoices[0].influenceCost",
+          "equals": 0
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "${freeId}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > weighs free fortress repairs against a live conflict: true",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "fleetDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:527",
+          "zone": "support",
+          "as": "P"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fleetDefId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${fleetDefId}",
+          "set": {
+            "printedRace": "Drakh"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${P}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "value": "free-repair:${fleet}:${P}",
+          "as": "freeId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${fleetDefId}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 20,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.military"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${freeId}",
+            "repair:${fleet}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=${freeId}].recoveryChoices[0].sourceRef",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=${freeId}].recoveryChoices[0].normalRemoved",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=${freeId}].recoveryChoices[0].influenceCost",
+          "equals": 0
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
+    },
+    {
       "name": "weighted ordinary recovery > quotes the remaining shared repair cap for free fortress repairs",
       "steps": [
         {
@@ -496,116 +4254,1570 @@
           "equals": []
         }
       ]
-    }
-  ],
-  "outOfScope": [
-    {
-      "name": "weighted ordinary recovery > heals meaningful damage through the native action",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > preserves a ready character needed in a live conflict",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > distinguishes unneutralizing from severe damage progress: 0",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > distinguishes unneutralizing from severe damage progress: 2",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > repairs a damaged fleet using the offered full cost",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > ranks affordable repair amounts consistently after snapshot restore",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > chooses a doctor's useful healing mode and own injured target",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > removes severe damage with a doctor without claiming unneutralization",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > plays Rapid Recovery on a rotated character and chooses a useful payment",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > quotes Emergency Repairs but preserves influence when its price outweighs recovery",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > restores event payment previews without exposing choices to other seats",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > revives an undamaged neutralized character through Sarah's native mode",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > plans Stephen's severe healing and resumes its quantity choice from a snapshot",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > pays for a committed fleet only as far as a reachable threshold, denial=false",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > pays for a committed fleet only as far as a reachable threshold, denial=true",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > uses standard Doctor Franklin healing for normal recovery",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > uses standard Doctor Franklin healing for severe recovery",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > uses standard Doctor Franklin healing for revival recovery",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > weighs free fortress repairs against a live conflict: false",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
-    },
-    {
-      "name": "weighted ordinary recovery > weighs free fortress repairs against a live conflict: true",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
     },
     {
       "name": "weighted ordinary recovery > partially repairs a committed fleet to survive a visible ordinary attack",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "leakedFleet"
+        },
+        {
+          "op": "patchCard",
+          "id": "${leakedFleet}",
+          "set": {
+            "printedRace": "Drakh"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "fleetDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:443",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 100,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.military"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "play:${event}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices",
+          "some": {
+            "survivalThreatsAvoided": {
+              "$gt": 0
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "play:${event}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "2"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${enemy}:${fleet}:wave-conflict-${cn}"
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "state.attackContext",
+              "absent": true
+            },
+            {
+              "path": "state.attackContext",
+              "equals": null
+            },
+            {
+              "path": "state.attackContext",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        }
+      ]
     },
     {
       "name": "weighted ordinary recovery > heals a supporting character enough to survive a visible ordinary attack",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "leakedFleet"
+        },
+        {
+          "op": "patchCard",
+          "id": "${leakedFleet}",
+          "set": {
+            "printedRace": "Drakh"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "tdef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${tdef}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1205",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.diplomacy",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 100,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.diplomacy"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "play:${event}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*recoveryChoices][0].recoveryChoices",
+          "some": {
+            "survivalThreatsAvoided": {
+              "$gt": 0
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "2"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${enemy}:${target}:wave-conflict-${cn}"
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "state.attackContext",
+              "absent": true
+            },
+            {
+              "path": "state.attackContext",
+              "equals": null
+            },
+            {
+              "path": "state.attackContext",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        }
+      ]
     },
     {
       "name": "weighted ordinary recovery > weighs sustaining a leader when the fleet depends on it: false",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "leakedFleet"
+        },
+        {
+          "op": "patchCard",
+          "id": "${leakedFleet}",
+          "set": {
+            "printedRace": "Drakh"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "fleetDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "sustain"
+        },
+        {
+          "op": "invoke",
+          "method": "promptSustainSources",
+          "args": [
+            [
+              "${target}"
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*leadershipSustain][0].leadershipSustain.fleets[0].atRiskWithoutLeadership",
+          "equals": false
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "sustain:none"
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "restored",
+          "state": "${before}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restored"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "view"
+            },
+            {
+              "op": "agent",
+              "decide": "h",
+              "observation": "$view",
+              "as": "r"
+            },
+            {
+              "op": "command",
+              "actor": "seat-human",
+              "kind": "submitChoice",
+              "args": "${r.command.args}",
+              "commandId": "${r.command.commandId}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${fleet}.neutralized",
+              "equals": false
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${fleet}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${target}.rotated",
+              "equals": false
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "weighted ordinary recovery > weighs sustaining a leader when the fleet depends on it: true",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "leakedFleet"
+        },
+        {
+          "op": "patchCard",
+          "id": "${leakedFleet}",
+          "set": {
+            "printedRace": "Drakh"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "fleetDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[id=${fleetDef}].printedAbilities.military",
+          "as": "mil"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": "${mil}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "sustain"
+        },
+        {
+          "op": "invoke",
+          "method": "promptSustainSources",
+          "args": [
+            [
+              "${target}"
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*leadershipSustain][0].leadershipSustain.fleets[0].atRiskWithoutLeadership",
+          "equals": true
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "sustain:${target}"
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "released",
+          "state": "${before}"
+        },
+        {
+          "op": "use",
+          "engine": "released"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${r.command.args.decisionId}",
+            "optionIds": [
+              "sustain:none"
+            ]
+          },
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "state.instances.${fleet}.neutralized",
+              "equals": true
+            },
+            {
+              "path": "state.instances.${fleet}.zone",
+              "equals": "discard"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "restored",
+          "state": "${before}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restored"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "view"
+            },
+            {
+              "op": "agent",
+              "decide": "h",
+              "observation": "$view",
+              "as": "r"
+            },
+            {
+              "op": "command",
+              "actor": "seat-human",
+              "kind": "submitChoice",
+              "args": "${r.command.args}",
+              "commandId": "${r.command.commandId}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${fleet}.neutralized",
+              "equals": false
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${fleet}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${target}.rotated",
+              "equals": true
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "weighted ordinary recovery > plans healing then native participation and re-evaluates the second action",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "leakedFleet"
+        },
+        {
+          "op": "patchCard",
+          "id": "${leakedFleet}",
+          "set": {
+            "printedRace": "Drakh"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1205",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 4,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.diplomacy"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "play:${event}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].factors.reachableRecoveryReward",
+          "equals": 162
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "support:${target}:wave-conflict-${cn}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "support:${target}:wave-conflict-${cn}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}",
+          "commandId": "${r.command.commandId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength.support",
+          "atLeast": 4
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "support:${target}:wave-conflict-${cn}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
     },
     {
       "name": "weighted ordinary recovery > does not begin doctor healing without recoverable damage",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "leakedFleet"
+        },
+        {
+          "op": "patchCard",
+          "id": "${leakedFleet}",
+          "set": {
+            "printedRace": "Drakh"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1401",
+          "zone": "support",
+          "as": "doctor"
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${doctor}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
     },
     {
       "name": "weighted ordinary recovery > keeps recovery decisions invariant under hidden opponent changes",
-      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&id^=fixture.].id",
+          "as": "leakedFleet"
+        },
+        {
+          "op": "patchCard",
+          "id": "${leakedFleet}",
+          "set": {
+            "printedRace": "Drakh"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "serial",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "heal:${target}",
+            "pass"
+          ],
+          "as": "ids"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[*id in ${ids}]",
+          "as": "picked"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${n}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view",
+          "as": "beforeView"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-narn&zone=hand][0].id",
+          "as": "hidden"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hidden}.definitionId",
+          "value": "fixture.event.power"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-narn.$reversed",
+          "as": "rev"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${rev}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "afterView"
+        },
+        {
+          "op": "expect",
+          "path": "$afterView.pending.decision",
+          "equals": "${beforeView.pending.decision}"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$afterView",
+          "as": "rankAfter"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$beforeView",
+          "as": "rankBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$rankAfter",
+          "equals": "${rankBefore}"
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

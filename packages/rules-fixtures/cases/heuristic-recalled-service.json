@@ -78,32 +78,250 @@
           "equals": "${a}"
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "Recalled to Service scoring > recovers a useful recruit through native event and target commands",
-      "reason": "pairs engine reads with HeuristicAgent decisions (agent.decide chooses the commands and the restart comparison)"
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 30 },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 40 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1211", "zone": "hand", "set": { "marks": {} }, "as": "source" },
+        {
+          "op": "defineCard",
+          "id": "fixture.recalled-body",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.recalled-body",
+            "personalityKey": "fixture.recalled-body",
+            "printedCost": 4,
+            "printedAbilities": { "diplomacy": 8, "intrigue": 6, "psi": 3, "leadership": 4 }
+          }
+        },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.recalled-body", "zone": "discard", "set": { "marks": {} }, "as": "target" },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.human.diplomat", "zone": "discard", "set": { "marks": {} } },
+        { "op": "set", "path": "state.phase", "value": "action" },
+        { "op": "set", "path": "state.cursor", "value": 0 },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "bind", "path": "view.seat-human", "as": "view" },
+        { "op": "bind", "value": ["play:${source}", "pass"], "as": "allowed" },
+        { "op": "bind", "path": "$view.pending.decision.options[*id in ${allowed}]", "as": "filtered" },
+        { "op": "set", "path": "$view.pending.decision.options", "value": "${filtered}" },
+        { "op": "invoke", "method": "snapshot", "as": "before" },
+        { "op": "bind", "path": "$before.$json", "as": "beforeJson" },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=play:${source}].retrievalChoices",
+          "some": { "targetRef": "${target}", "requirementsMet": true }
+        },
+        { "op": "invoke", "method": "snapshot", "as": "after" },
+        { "op": "expect", "path": "$after.$json", "equals": "${beforeJson}" },
+        { "op": "agent", "create": "h", "kind": "heuristic" },
+        { "op": "agent", "decide": "h", "observation": "$view", "as": "r1" },
+        { "op": "expect", "path": "$r1.command.args.optionIds", "equals": ["play:${source}"] },
+        { "op": "agent", "decide": "h", "observation": "$view", "as": "r2" },
+        { "op": "choose", "options": "${r2.command.args.optionIds}", "actor": "seat-human" },
+        { "op": "restart", "as": "copy" },
+        { "op": "use", "engine": "main" },
+        { "op": "bind", "path": "view.seat-human", "as": "viewMain" },
+        { "op": "agent", "decide": "h", "observation": "$viewMain", "as": "r3" },
+        { "op": "use", "engine": "copy" },
+        { "op": "bind", "path": "view.seat-human", "as": "viewCopy" },
+        { "op": "agent", "decide": "h", "observation": "$viewCopy", "as": "r4" },
+        { "op": "expect", "path": "$r3.command.args.optionIds", "equals": ["${target}"] },
+        { "op": "expect", "path": "$r3.command.args.optionIds", "equals": "${r4.command.args.optionIds}" },
+        { "op": "use", "engine": "main" },
+        { "op": "choose", "options": "${r3.command.args.optionIds}", "actor": "seat-human" },
+        { "op": "expect", "path": "state.instances.${target}.zone", "equals": "hand" },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 5 }
+      ]
     },
     {
       "name": "Recalled to Service scoring > declines a character blocked by an existing personality",
-      "reason": "decision is the HeuristicAgent's pass choice (agent.decide), not an engine read"
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 30 },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 40 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1211", "zone": "hand", "set": { "marks": {} }, "as": "source" },
+        {
+          "op": "defineCard",
+          "id": "fixture.recalled-body",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.recalled-body",
+            "personalityKey": "fixture.recalled-body",
+            "printedCost": 4,
+            "printedAbilities": { "diplomacy": 8, "intrigue": 6, "psi": 3, "leadership": 4 }
+          }
+        },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.recalled-body", "zone": "discard", "set": { "marks": {} }, "as": "target" },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.recalled-body", "zone": "support", "set": { "marks": {} } },
+        { "op": "set", "path": "state.phase", "value": "action" },
+        { "op": "set", "path": "state.cursor", "value": 0 },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "bind", "path": "view.seat-human", "as": "view" },
+        { "op": "bind", "value": ["play:${source}", "pass"], "as": "allowed" },
+        { "op": "bind", "path": "$view.pending.decision.options[*id in ${allowed}]", "as": "filtered" },
+        { "op": "set", "path": "$view.pending.decision.options", "value": "${filtered}" },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=play:${source}].retrievalChoices[targetRef=${target}].requirementsMet",
+          "equals": false
+        },
+        { "op": "agent", "create": "h", "kind": "heuristic" },
+        { "op": "agent", "decide": "h", "observation": "$view", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["pass"] }
+      ]
     },
     {
       "name": "Recalled to Service scoring > prices both recovery and recruitment against remaining influence",
-      "reason": "decision is the HeuristicAgent's pass choice (agent.decide), not an engine read"
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 30 },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 40 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1211", "zone": "hand", "set": { "marks": {} }, "as": "source" },
+        {
+          "op": "defineCard",
+          "id": "fixture.recalled-body",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.recalled-body",
+            "personalityKey": "fixture.recalled-body",
+            "printedCost": 4,
+            "printedAbilities": { "diplomacy": 8, "intrigue": 6, "psi": 3, "leadership": 4 }
+          }
+        },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.recalled-body", "zone": "discard", "set": { "marks": {} }, "as": "target" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 24 },
+        { "op": "set", "path": "state.phase", "value": "action" },
+        { "op": "set", "path": "state.cursor", "value": 0 },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "bind", "path": "view.seat-human", "as": "view" },
+        { "op": "bind", "value": ["play:${source}", "pass"], "as": "allowed" },
+        { "op": "bind", "path": "$view.pending.decision.options[*id in ${allowed}]", "as": "filtered" },
+        { "op": "set", "path": "$view.pending.decision.options", "value": "${filtered}" },
+        { "op": "agent", "create": "h", "kind": "heuristic" },
+        { "op": "agent", "decide": "h", "observation": "$view", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["pass"] }
+      ]
     },
     {
       "name": "Recalled to Service scoring > does not pay to duplicate an adequate held recruit",
-      "reason": "decision is the HeuristicAgent's pass choice (agent.decide), not an engine read"
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 30 },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 40 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1211", "zone": "hand", "set": { "marks": {} }, "as": "source" },
+        {
+          "op": "defineCard",
+          "id": "fixture.recalled-body",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.recalled-body",
+            "personalityKey": "fixture.recalled-body",
+            "printedCost": 4,
+            "printedAbilities": { "diplomacy": 8, "intrigue": 6, "psi": 3, "leadership": 4 }
+          }
+        },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.recalled-body", "zone": "discard", "set": { "marks": {} }, "as": "target" },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.recalled-body", "zone": "hand", "set": { "marks": {} } },
+        { "op": "set", "path": "state.phase", "value": "action" },
+        { "op": "set", "path": "state.cursor", "value": 0 },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "bind", "path": "view.seat-human", "as": "view" },
+        { "op": "bind", "value": ["play:${source}", "pass"], "as": "allowed" },
+        { "op": "bind", "path": "$view.pending.decision.options[*id in ${allowed}]", "as": "filtered" },
+        { "op": "set", "path": "$view.pending.decision.options", "value": "${filtered}" },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=play:${source}].retrievalChoices",
+          "some": { "heldAlternative": true }
+        },
+        { "op": "agent", "create": "h", "kind": "heuristic" },
+        { "op": "agent", "decide": "h", "observation": "$view", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["pass"] }
+      ]
     },
     {
       "name": "Recalled to Service scoring > declines an otherwise valuable recruit whose required marks are missing",
-      "reason": "decision is the HeuristicAgent's pass choice (agent.decide), not an engine read"
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 30 },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 40 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1211", "zone": "hand", "set": { "marks": {} }, "as": "source" },
+        {
+          "op": "defineCard",
+          "id": "fixture.recalled-body",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.recalled-body",
+            "personalityKey": "fixture.recalled-body",
+            "printedCost": 4,
+            "printedAbilities": { "diplomacy": 8, "intrigue": 6, "psi": 3, "leadership": 4 }
+          }
+        },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.recalled-body", "zone": "discard", "set": { "marks": {} }, "as": "target" },
+        { "op": "set", "path": "state.instances.${target}.zone", "value": "removed" },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:940", "zone": "discard", "set": { "marks": {} }, "as": "morden" },
+        { "op": "set", "path": "state.phase", "value": "action" },
+        { "op": "set", "path": "state.cursor", "value": 0 },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "bind", "path": "view.seat-human", "as": "view" },
+        { "op": "bind", "value": ["play:${source}", "pass"], "as": "allowed" },
+        { "op": "bind", "path": "$view.pending.decision.options[*id in ${allowed}]", "as": "filtered" },
+        { "op": "set", "path": "$view.pending.decision.options", "value": "${filtered}" },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=play:${source}].retrievalChoices[targetRef=${morden}].requirementsMet",
+          "equals": false
+        },
+        { "op": "agent", "create": "h", "kind": "heuristic" },
+        { "op": "agent", "decide": "h", "observation": "$view", "as": "r" },
+        { "op": "expect", "path": "$r.command.args.optionIds", "equals": ["pass"] }
+      ]
     },
     {
       "name": "Recalled to Service scoring > prices native recruitment discounts after recovery",
-      "reason": "the sponsor-pick loop is driven by HeuristicAgent decisions (agent.decide); the discount read alone is not separable from them"
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 30 },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 40 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 0 },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:1211", "zone": "hand", "set": { "marks": {} }, "as": "source" },
+        {
+          "op": "defineCard",
+          "id": "fixture.recalled-body",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.recalled-body",
+            "personalityKey": "fixture.recalled-body",
+            "printedCost": 4,
+            "printedAbilities": { "diplomacy": 8, "intrigue": 6, "psi": 3, "leadership": 4 }
+          }
+        },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.recalled-body", "zone": "discard", "set": { "marks": {} }, "as": "target" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].sponsorDiscount", "value": 1 },
+        { "op": "set", "path": "state.phase", "value": "action" },
+        { "op": "set", "path": "state.cursor", "value": 0 },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=play:${source}].retrievalChoices[targetRef=${target}].recruitCost",
+          "equals": 3
+        },
+        { "op": "choose", "option": "play:${source}", "actor": "seat-human" },
+        { "op": "set", "path": "state.phase", "value": "action" },
+        { "op": "set", "path": "state.cursor", "value": 0 },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "choose", "option": "sponsor:${target}", "actor": "seat-human" },
+        { "op": "expect", "path": "state.instances.${target}.zone", "equals": "support" },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 8 }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

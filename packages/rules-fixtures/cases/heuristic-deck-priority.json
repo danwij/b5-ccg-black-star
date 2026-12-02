@@ -3,6 +3,447 @@
   "source": "packages/rules-fixtures/src/heuristic-deck-priority.test.ts",
   "tests": [
     {
+      "name": "deck-priority native computer scoring > values a real free species promotion and chooses the native promotion branch",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1263"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Non-Aligned",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 6,
+              "psi": 6,
+              "leadership": 6
+            },
+            "boldTraits": [
+              "Drazi Ambassador"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "promote"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > spends Goods and Services restorations on a native promotion rather than treating them as ordinary income",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:594"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 6
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${subject}].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${subject}].score",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > keeps large Goods and Services amount ranges within the native forecast budget",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:594"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 20
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${subject}].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${subject}].score",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > rejects Goods and Services with no eligible current development expenditure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:594"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*controllerSeat=seat-human&zone=support].$map:id"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${subject}].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${subject}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
       "name": "deck-priority native computer scoring > counts Something in the Air's draw without touching hidden identities or order",
       "steps": [
         {
@@ -75,6 +516,1111 @@
           "op": "expect",
           "path": "state",
           "equals": "${snapshot}"
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > ranks free Air restoration over declining and executes it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1377"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "air",
+            "chooserSeat": "seat-human",
+            "kind": "list",
+            "optional": true,
+            "visibility": "public",
+            "prompt": "Restore?",
+            "publicPrompt": "Restore?",
+            "options": [
+              {
+                "id": "restore",
+                "label": "Restore"
+              },
+              {
+                "id": "decline",
+                "label": "Decline"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "air-restore",
+              "turn": "${turn}",
+              "actionActor": "seat-human",
+              "substantive": true
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked[id=decline].score",
+          "as": "declineScore"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=restore].score",
+          "greaterThan": "${declineScore}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${r.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > does not buy a permanent promotion merely to recover an expensive aftermath",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1022"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 6,
+              "psi": 6,
+              "leadership": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cs}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1022.name",
+          "as": "subjName"
+        },
+        {
+          "op": "serial",
+          "as": "ps"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "priority-after-${ps}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${subjName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > values Now He's Ready's actual free promotion in the aftermath window",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1022"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 6,
+              "psi": 6,
+              "leadership": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cs}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "openAftermath",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=aftermath:${subject}].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=aftermath:${subject}].score",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > quotes a retained United We Stand as actual opposition and contests",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1594"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cs}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1594.name",
+          "as": "subjName"
+        },
+        {
+          "op": "serial",
+          "as": "ps"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "priority-after-${ps}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${subjName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "cs2"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs2}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=activate:${subject}].deckPriority.modeled",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=activate:${subject}].deckPriority.plans",
+          "some": {
+            "outcome": {
+              "impact": {
+                "conflicts": {
+                  "$some": {
+                    "afterMargin": {
+                      "$ltField": "beforeMargin"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > prices Power Brokers' influence loss and declines with no useful conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1116"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 6,
+              "psi": 6,
+              "leadership": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].factors.outcomes",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > uses League Spokesbeing's native designation and host bonuses",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:783"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Non-Aligned",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 6,
+              "psi": 6,
+              "leadership": 6
+            },
+            "boldTraits": [
+              "Vree Ambassador"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=sponsor:${subject}].deckPriority.modeled",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=sponsor:${subject}].deckPriority.plans",
+          "some": {
+            "assets": {
+              "$some": {
+                "before": {
+                  "viewRef": "${host}"
+                },
+                "after": {
+                  "abilities": {
+                    "intrigue": 8
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > keeps forecasts and decisions independent of actual enemy hands and own draw order",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1377"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "first"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$first",
+          "as": "ranked"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$first",
+          "as": "decision"
+        },
+        {
+          "op": "bind",
+          "path": "$first.pending.decision.options.$map:deckPriority",
+          "as": "firstQuotes"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.definitionId",
+          "value": "owner:1377",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human.$reversed",
+          "as": "rev"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": "${rev}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "next"
+        },
+        {
+          "op": "expect",
+          "path": "$next.pending.decision.options.$map:deckPriority",
+          "equals": "${firstQuotes}"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$next",
+          "as": "rankedNext"
+        },
+        {
+          "op": "expect",
+          "path": "$rankedNext",
+          "equals": "${ranked}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$next",
+          "as": "decisionNext"
+        },
+        {
+          "op": "expect",
+          "path": "$decisionNext",
+          "equals": "${decision}"
         }
       ]
     },
@@ -315,6 +1861,1156 @@
       ]
     },
     {
+      "name": "deck-priority native computer scoring > explicitly withholds native estimates when a concealed in-play card could alter the rules",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1116"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 7,
+              "intrigue": 7,
+              "psi": 7,
+              "leadership": 7
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "foeSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${foeSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${foeSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${foeSerial}",
+          "zone": "support",
+          "as": "foe"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${foe}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].coverage",
+          "equals": "unmodeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > chooses Dark Legacy's larger faction mark value for a stronger native Shadow Strike",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:311"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.shadow",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1336",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${fleetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked[id=global].score",
+          "as": "globalScore"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=marks].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=marks].score",
+          "greaterThan": "${globalScore}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "marks"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > uses the global Shadow value when faction marks would weaken the play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:311"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1336",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${fleetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "global"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > values Team Player's real discount when other characters can win without the ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1452"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:758",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "p30Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p30Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p30Serial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 30,
+              "intrigue": 30,
+              "psi": 30,
+              "leadership": 30
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${p30Serial}",
+          "zone": "support",
+          "as": "p30"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id^=team-player:]",
+          "as": "teamOpt"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=${teamOpt.id}].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=${teamOpt.id}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${teamOpt.id}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.options[id^=declare-table-agenda:]",
+          "as": "decl"
+        },
+        {
+          "op": "expect",
+          "path": "$decl.influenceCost",
+          "lessThan": 7
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=${decl.id}].score",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > declines Team Player when rotating the ambassador destroys its only credible winning margin",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1452"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:758",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle]",
+          "as": "owned",
+          "param": "c",
+          "where": {
+            "$and": [
+              {
+                "$not": {
+                  "$in": [
+                    "${c.id}",
+                    [
+                      "${sponsor}"
+                    ]
+                  ]
+                }
+              },
+              {
+                "$in": [
+                  {
+                    "$invoke": {
+                      "method": "def",
+                      "args": [
+                        {
+                          "$ref": "state.instances.${c.id}"
+                        }
+                      ],
+                      "path": "primaryType"
+                    }
+                  },
+                  [
+                    "character"
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "$owned.$map:id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.printedDelta.intrigue",
+          "value": 30
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id^=team-player:]",
+          "as": "teamOpt"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=${teamOpt.id}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > uses the existing Intrigue guardian quotes for Security Training",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1309"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "victimSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${victimSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${victimSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 6,
+              "psi": 6,
+              "leadership": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${victimSerial}",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "enemySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${enemySerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${enemySerial}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${victim}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked[id=sponsor:${subject}].score",
+          "as": "firstScore"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=sponsor:${subject}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=sponsor:${subject}].score",
+          "lessThan": "${firstScore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > sustains Drop Your Barriers for a known held Psi conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:415"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.psi",
+          "zone": "hand",
+          "as": "psiConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptSustainSources",
+          "args": [
+            [
+              "${subject}"
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=sustain:${subject}].sustainedSupport.targets[0]",
+          "partial": {
+            "ability": "psi",
+            "amount": 4,
+            "incomingPsiPenalty": 2
+          }
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=sustain:${subject}].score",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > declines sustained Psi exposure without known Psi demand",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:415"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handCards"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ],
+          "each": "$handCards.$map:id"
+        },
+        {
+          "op": "set",
+          "path": "state.submittedDeckLists.seat-human",
+          "value": {
+            "factionRace": "Human",
+            "cards": []
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptSustainSources",
+          "args": [
+            [
+              "${subject}"
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=sustain:${subject}].score",
+          "atMost": 0
+        }
+      ]
+    },
+    {
       "name": "deck-priority native computer scoring > uses native remaining damage capacity without subtracting normal damage twice",
       "steps": [
         {
@@ -415,116 +3111,534 @@
           "equals": 7
         }
       ]
+    },
+    {
+      "name": "deck-priority native computer scoring > quotes League Spokesbeing's optional end-Ready move without advancing the real turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:783"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "oldSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${oldSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${oldSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Non-Aligned",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 6,
+              "psi": 6,
+              "leadership": 6
+            },
+            "boldTraits": [
+              "Drazi Ambassador"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${oldSerial}",
+          "zone": "support",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${nextSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${nextSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Non-Aligned",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 6,
+              "psi": 6,
+              "leadership": 6
+            },
+            "boldTraits": [
+              "Drazi Ambassador"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${nextSerial}",
+          "zone": "support",
+          "as": "next"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${next}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${old}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "endReady",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "snapshot"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.options.$size",
+          "as": "optionCount"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[*deckPriority.modeled=true].length",
+          "equals": "${optionCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snapshot}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "done"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > does not value Rule By the Masses draws when its public deck is empty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:1263"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Non-Aligned",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": [
+              "Drazi Ambassador"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=draw].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=draw].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > marks incomplete native continuations unmodeled rather than a known empty result",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:415"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${hostSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${hostSerial}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "spy",
+          "method": "resolveOption",
+          "object": "prototype",
+          "as": "forecastCalls",
+          "throws": "unavailable forecast"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].coverage",
+          "equals": "unmodeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "unspy",
+          "method": "resolveOption",
+          "object": "prototype"
+        }
+      ]
+    },
+    {
+      "name": "deck-priority native computer scoring > bounds native branch enumeration on an oversized target set",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-priority-fixtures#prioritySetup",
+          "args": [
+            "owner:415"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "n": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29
+            ]
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "peerSerial"
+            },
+            {
+              "op": "defineCard",
+              "id": "fixture.faction-stat-${peerSerial}",
+              "from": "fixture.human.diplomat",
+              "set": {
+                "identityKey": "fixture.faction-stat-${peerSerial}",
+                "personalityKey": null,
+                "printedCost": 3,
+                "printedRace": "Human",
+                "printedAbilities": {
+                  "diplomacy": 8,
+                  "intrigue": 8,
+                  "psi": 8,
+                  "leadership": 8
+                },
+                "boldTraits": []
+              }
+            },
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "fixture.faction-stat-${peerSerial}",
+              "zone": "support",
+              "as": "peer"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].coverage",
+          "equals": "unmodeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${subject}].score",
+          "lessThan": 0
+        }
+      ]
     }
   ],
   "outOfScope": [
     {
-      "name": "deck-priority native computer scoring > values a real free species promotion and chooses the native promotion branch",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
       "name": "deck-priority native computer scoring > quotes Drop Your Barriers as contribution, without increasing the target Psi rating",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > spends Goods and Services restorations on a native promotion rather than treating them as ordinary income",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > keeps large Goods and Services amount ranges within the native forecast budget",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > rejects Goods and Services with no eligible current development expenditure",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > ranks free Air restoration over declining and executes it",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > does not buy a permanent promotion merely to recover an expensive aftermath",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > values Now He's Ready's actual free promotion in the aftermath window",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > quotes a retained United We Stand as actual opposition and contests",
-      "reason": "reads a quote nested in another array (plans[].assets[] or plans[].outcome.impact.conflicts[]) and compares fields per element; no nested existence matcher exists, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > prices Power Brokers' influence loss and declines with no useful conflict",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
+      "reason": "the original asserts afterMargin - beforeMargin === 4 on a nested conflict quote; no matcher expresses an arithmetic field difference, see requests.md"
     },
     {
       "name": "deck-priority native computer scoring > models Reprogramming Team's full transfer price and both old/new promotion hosts",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > uses League Spokesbeing's native designation and host bonuses",
-      "reason": "reads a quote nested in another array (plans[].assets[] or plans[].outcome.impact.conflicts[]) and compares fields per element; no nested existence matcher exists, see requests.md"
+      "reason": "one quoted plan must hold two assets (old host to support, new host to innerCircle) at once; a some/$some matcher checks one element, so the conjunction across two assets cannot be stated, see requests.md"
     },
     {
       "name": "deck-priority native computer scoring > quotes Alyt's additional half leadership through its real action",
-      "reason": "reads a quote nested in another array (plans[].assets[] or plans[].outcome.impact.conflicts[]) and compares fields per element; no nested existence matcher exists, see requests.md"
+      "reason": "the original asserts after.military - before.military === 3 on a nested asset quote; no matcher expresses an arithmetic field difference, see requests.md"
     },
     {
       "name": "deck-priority native computer scoring > prices Presidential Coup's public changes and native Clark bonus",
-      "reason": "reads a quote nested in another array (plans[].assets[] or plans[].outcome.impact.conflicts[]) and compares fields per element; no nested existence matcher exists, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > keeps forecasts and decisions independent of actual enemy hands and own draw order",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > explicitly withholds native estimates when a concealed in-play card could alter the rules",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > chooses Dark Legacy's larger faction mark value for a stronger native Shadow Strike",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > uses the global Shadow value when faction marks would weaken the play",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > values Team Player's real discount when other characters can win without the ambassador",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > declines Team Player when rotating the ambassador destroys its only credible winning margin",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > uses the existing Intrigue guardian quotes for Security Training",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > sustains Drop Your Barriers for a known held Psi conflict",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > declines sustained Psi exposure without known Psi demand",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > quotes League Spokesbeing's optional end-Ready move without advancing the real turn",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > does not value Rule By the Masses draws when its public deck is empty",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
-    },
-    {
-      "name": "deck-priority native computer scoring > marks incomplete native continuations unmodeled rather than a known empty result",
-      "reason": "rule 1 (computer-player subject): the test asserts HeuristicAgent.rank coverage and a negative score for an incomplete continuation. Rule 3 also applies: its Engine.prototype.resolveOption vi.spyOn is a prototype spy that forces the forecast to fail for engines the agent creates, which a case spy (current engine only) cannot reach. Out of scope regardless of the spy; no agent op exists and none is requested."
-    },
-    {
-      "name": "deck-priority native computer scoring > bounds native branch enumeration on an oversized target set",
-      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision (computer player); the case vocabulary has no agent op, see requests.md"
+      "reason": "the original asserts after.diplomacy - before.diplomacy === 5 on a nested asset quote; no matcher expresses an arithmetic field difference, see requests.md"
     }
   ]
 }

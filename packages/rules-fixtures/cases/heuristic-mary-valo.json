@@ -3643,45 +3643,1913 @@
           "absent": true
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "Mary Ann Cramer native directed tension scoring > models both players directions/signs and chooses an own-power threshold",
-      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans",
+          "length": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "ambN"
+        },
+        {
+          "op": "bind",
+          "path": "$q.plans.$map:targetRef",
+          "as": "refs"
+        },
+        {
+          "op": "expect",
+          "path": "$refs[*@=${amb}||@=${ambN}]",
+          "length": 4
+        },
+        {
+          "op": "expect",
+          "path": "$refs[*@=${amb}].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "$refs[*@=${ambN}].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${source}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "activate:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "${amb}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "none": {
+            "actionOpportunity": {
+              "$absent": false
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options",
+          "none": {
+            "actionOpportunity": {
+              "$absent": false
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${amb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "signed-delta"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "delta:+1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "none": {
+            "actionOpportunity": {
+              "$absent": false
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options",
+          "none": {
+            "actionOpportunity": {
+              "$absent": false
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "delta:+1"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.human-faction->narn-faction",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": true
+        }
+      ]
     },
     {
       "name": "Mary Ann Cramer native directed tension scoring > keeps all 24 four-player leaves and scores target, destination and sign consistently",
-      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#newPhase3Engine",
+          "args": [
+            [
+              {
+                "seatId": "seat-human",
+                "factionId": "faction-0",
+                "race": "Human",
+                "displayName": "Player 0",
+                "designations": []
+              },
+              {
+                "seatId": "seat-narn",
+                "factionId": "faction-1",
+                "race": "Narn",
+                "displayName": "Player 1",
+                "designations": []
+              },
+              {
+                "seatId": "seat-extra-2",
+                "factionId": "faction-2",
+                "race": "Minbari",
+                "displayName": "Player 2",
+                "designations": []
+              },
+              {
+                "seatId": "seat-extra-3",
+                "factionId": "faction-3",
+                "race": "Centauri",
+                "displayName": "Player 3",
+                "designations": []
+              }
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans",
+          "length": 24
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${source}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "tension-destination"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=seat:seat-narn].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "none": {
+            "actionOpportunity": {
+              "$absent": false
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options",
+          "none": {
+            "actionOpportunity": {
+              "$absent": false
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.rotated",
+          "as": "srcBefore"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending",
+          "as": "copyPending"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending",
+          "as": "mainPending"
+        },
+        {
+          "op": "expect",
+          "path": "$copyPending",
+          "equals": "${mainPending}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=delta:+1].actionOpportunity.plans",
+          "every": {
+            "destinationFactionSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "delta:+1"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "$srcBefore",
+          "equals": false
+        }
+      ]
     },
     {
       "name": "Mary Ann Cramer native directed tension scoring > can lower another player's tension to deny current rival power",
-      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "ambN"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${source}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "${ambN}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambN}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "delta:-1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "delta:-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 2
+        }
+      ]
     },
     {
       "name": "Mary Ann Cramer native directed tension scoring > declines a tension change with no current payoff",
-      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${source}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
     },
     {
       "name": "Mary Ann Cramer native directed tension scoring > withholds a five-seat forest over 32 outcomes without partial scoring",
-      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#newPhase3Engine",
+          "args": [
+            [
+              {
+                "seatId": "seat-human",
+                "factionId": "faction-0",
+                "race": "Human",
+                "displayName": "Player 0",
+                "designations": []
+              },
+              {
+                "seatId": "seat-narn",
+                "factionId": "faction-1",
+                "race": "Narn",
+                "displayName": "Player 1",
+                "designations": []
+              },
+              {
+                "seatId": "seat-extra-2",
+                "factionId": "faction-2",
+                "race": "Minbari",
+                "displayName": "Player 2",
+                "designations": []
+              },
+              {
+                "seatId": "seat-extra-3",
+                "factionId": "faction-3",
+                "race": "Centauri",
+                "displayName": "Player 3",
+                "designations": []
+              },
+              {
+                "seatId": "seat-extra-4",
+                "factionId": "faction-4",
+                "race": "Vorlon",
+                "displayName": "Player 4",
+                "designations": []
+              }
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${source}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].coverage",
+          "equals": "unmodeled"
+        }
+      ]
     },
     {
       "name": "Mary Ann Cramer native directed tension scoring > chooses a legal signed option even when every mandatory outcome is negative",
-      "reason": "computer-player test: asserts the HeuristicAgent decision (decide) on the same observation as the engine read; no agent op exists, so the test is out of scope"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${source}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${amb}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${r.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": true
+        }
+      ]
     },
     {
       "name": "Lord Valo native two-character mark removal > values removing the mark that unlocks native fleet support and executes both rotations",
-      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1002",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "shadow": 1,
+            "destiny": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "valo-vorlon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "valo-vorlon-fleet",
+            "printedRace": "Vorlon",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "valo-vorlon-fleet",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "other",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans",
+          "some": {
+            "mark": "shadow"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${source}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "activate:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "none": {
+            "actionOpportunity": {
+              "$absent": false
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options",
+          "none": {
+            "actionOpportunity": {
+              "$absent": false
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-purge-mark"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[0].id",
+          "equals": "shadow"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "none": {
+            "actionOpportunity": {
+              "$absent": false
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options",
+          "none": {
+            "actionOpportunity": {
+              "$absent": false
+            }
+          }
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending",
+          "as": "copyPending"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending",
+          "as": "mainPending"
+        },
+        {
+          "op": "expect",
+          "path": "$copyPending",
+          "equals": "${mainPending}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "invoke",
+          "method": "participationOptions",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${fleet}:${cid}"
+          }
+        }
+      ]
     },
     {
       "name": "Lord Valo native two-character mark removal > declines spending two rotations for a mark with no demonstrated benefit",
-      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${source}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
     },
     {
       "name": "Lord Valo native two-character mark removal > preserves a useful mark when every mandatory purge is costly",
-      "reason": "computer-player test: asserts the HeuristicAgent decision (decide) on the same observation as the engine read; no agent op exists, so the test is out of scope"
-    },
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "destiny": 1,
+            "shadow": 1
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.as-it-was-meant-to-be].id",
+          "as": "agendaDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${agendaDef}",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${source}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${r.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
     {
       "name": "Mary Ann Cramer action forecast boundaries > withholds an unsupported meaningful continuation",
       "reason": "rule 2: the stub's custom body writes game state (this.state.pending / state.randomState++) on every Engine.prototype.afterAction call, a stub shape the spy vocabulary (returns, returnsSequence, throws, throwOnce, callsArg, pass-through) cannot reproduce; the wrapper also sees afterAction calls on engines built inside the helper (rule 3)"

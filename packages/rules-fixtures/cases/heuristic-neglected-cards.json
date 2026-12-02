@@ -1,43 +1,1384 @@
 {
   "schema": "b5.engine-case.v1",
   "source": "packages/rules-fixtures/src/heuristic-neglected-cards.test.ts",
-  "tests": [],
-  "outOfScope": [
+  "tests": [
     {
       "name": "recruits Diplomatic Corps for the submitted diplomacy plan, not just held conflicts",
-      "reason": "computer-player test: the command is chosen by HeuristicAgent.decide and the test asserts that decision before applying it; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:365",
+          "zone": "hand",
+          "as": "corps"
+        },
+        {
+          "op": "set",
+          "path": "state.submittedDeckLists.seat-human.cards",
+          "value": [
+            {
+              "definitionId": "fixture.conflict.diplomacy",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "pass",
+            "sponsor:${corps}"
+          ],
+          "as": "keep"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${keep}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "conflict"
+          ],
+          "as": "types"
+        },
+        {
+          "op": "bind",
+          "path": "$view.hand[*primaryType !in ${types}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "$view.hand",
+          "value": "${kept}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "sponsor:${corps}"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": "${r.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${corps}.zone",
+          "equals": "support"
+        }
+      ]
     },
     {
       "name": "does not buy an expensive diplomacy group for an unrelated deck",
-      "reason": "computer-player test: asserts a HeuristicAgent.rank score for a sponsor option; the agent's valuation is the subject, not an engine behaviour"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:365",
+          "zone": "hand",
+          "as": "corps"
+        },
+        {
+          "op": "set",
+          "path": "state.submittedDeckLists.seat-human.cards",
+          "value": [
+            {
+              "definitionId": "fixture.conflict.military",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "pass",
+            "sponsor:${corps}"
+          ],
+          "as": "keep"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${keep}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=sponsor:${corps}].score",
+          "lessThan": 0
+        }
+      ]
     },
     {
       "name": "plays Contact with Shadows for Growth in Chaos and completes legal target selection",
-      "reason": "computer-player test: the play and the target choice are made by HeuristicAgent.decide, and the test asserts those decisions; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:273",
+          "zone": "hand",
+          "as": "contact"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:608",
+          "zone": "agenda",
+          "as": "growth"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "play:${contact}"
+          ],
+          "as": "keep"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${keep}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.options[id=play:${contact}].markDevelopmentChoices",
+          "as": "quote"
+        },
+        {
+          "op": "expect",
+          "path": "$quote",
+          "some": {
+            "amount": {
+              "$gt": 0
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "choose",
+          "options": "${r.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contact}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "greaterThan": 0
+        }
+      ]
     },
     {
       "name": "uses the deck's future mark plan, but declines Contact without a payoff or a legal mark gain",
-      "reason": "computer-player test: asserts HeuristicAgent.rank scores on hand-edited observations; the agent's valuation is the subject, not an engine behaviour"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:273",
+          "zone": "hand",
+          "as": "contact"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "play:${contact}"
+          ],
+          "as": "keep"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${keep}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${contact}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "push",
+          "path": "$view.ownDeckList.cards",
+          "value": {
+            "definitionId": "owner:608",
+            "count": 1
+          }
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked2"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked2[id=play:${contact}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "set",
+          "path": "$view.globals.shadowInfluence",
+          "value": 19
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked3"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked3[id=play:${contact}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "set",
+          "path": "$view.globals.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options[id=play:${contact}].markDevelopmentChoices[0].amount",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options[id=play:${contact}].markDevelopmentChoices[0].amount",
+          "value": 0
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked4"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked4[id=play:${contact}].score",
+          "lessThan": 0
+        }
+      ]
     },
     {
       "name": "reverses a rival's influence gain using the native public receipt and legal command",
-      "reason": "computer-player test: the reversal command and target are chosen by HeuristicAgent.decide, and the test asserts that decision; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "windfall"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${windfall}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "play:${reversal}"
+          ],
+          "as": "keep"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${keep}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=play:${reversal}].reversalChoices",
+          "some": {
+            "fullyModeled": true,
+            "effects": {
+              "$some": {
+                "kind": "influence",
+                "seatId": "seat-narn",
+                "amount": -1
+              }
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "play:${reversal}"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": "${r.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${reversal}.zone",
+          "equals": "discard"
+        }
+      ]
     },
     {
       "name": "does not reverse our benefit, unknown effects, or an unaffordable event",
-      "reason": "computer-player test: edits reversalChoices on an observation and asserts HeuristicAgent.rank scores; the agent's valuation is the subject, not an engine behaviour"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "windfall"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${windfall}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "play:${reversal}"
+          ],
+          "as": "keep"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${keep}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options[id=play:${reversal}].reversalChoices[0].effects[0].seatId",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options[id=play:${reversal}].reversalChoices[0].effects[0].seatId",
+          "value": "seat-human"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${reversal}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options[id=play:${reversal}].reversalChoices[0].effects[0].seatId",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options[id=play:${reversal}].reversalChoices[0].effects[0].seatId",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options[id=play:${reversal}].reversalChoices[0].fullyModeled",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options[id=play:${reversal}].reversalChoices[0].fullyModeled",
+          "value": false
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked2"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked2[id=play:${reversal}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options[id=play:${reversal}].reversalChoices[0].fullyModeled",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options[id=play:${reversal}].reversalChoices[0].fullyModeled",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options[id=play:${reversal}].reversalChoices[0].influenceCost",
+          "value": 100
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options[id=play:${reversal}].reversalChoices[0].influenceCost",
+          "value": 100
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked3"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked3[id=play:${reversal}].score",
+          "lessThan": 0
+        }
+      ]
     },
     {
       "name": "understands reversing Contact with Shadows without treating shared elder influence as rival power",
-      "reason": "computer-player test: the reversal command is chosen by HeuristicAgent.decide and the test asserts that decision alongside engine state; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:608",
+          "zone": "agenda",
+          "as": "growth"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:273",
+          "zone": "hand",
+          "as": "contact"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "beforeShadow"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${contact}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "play:${reversal}"
+          ],
+          "as": "keep"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${keep}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.options[id=play:${reversal}].reversalChoices[0]",
+          "as": "preview"
+        },
+        {
+          "op": "expect",
+          "path": "$preview.fullyModeled",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "$preview.effects.$map:kind",
+          "equals": [
+            "elder",
+            "mark"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "play:${reversal}"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": "${r.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": "${beforeShadow}"
+        }
+      ]
     },
     {
       "name": "selects a recorded reversible effect instead of an empty receipt, then respects expiry",
-      "reason": "computer-player test: the reversal and the target choice are made by HeuristicAgent.decide, and the test asserts those decisions; the case vocabulary has no agent op"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 18
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.power",
+          "zone": "hand",
+          "as": "surge"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "windfall"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${surge}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${windfall}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "play:${reversal}"
+          ],
+          "as": "keep"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${keep}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "choose",
+          "options": "${r.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "target"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.event.gain-one",
+          "as": "gainDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[definitionId=${gainDef}]",
+          "as": "gainPlay"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "pview"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$pview",
+          "as": "tc"
+        },
+        {
+          "op": "expect",
+          "path": "$tc.command.args.optionIds",
+          "equals": [
+            "${gainPlay.id}"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": "${tc.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].powerBonus",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 18
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ns"
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-human",
+          "value": {
+            "$add": [
+              "${ns}",
+              10000
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "finalView"
+        },
+        {
+          "op": "expect",
+          "path": "$finalView.pending.decision.options",
+          "none": {
+            "id": "play:${second}"
+          }
+        }
+      ]
     },
     {
       "name": "keeps reversal previews and policy invariant under private opponent hand/deck changes",
-      "reason": "computer-player test: compares HeuristicAgent.rank output across two observations, so the agent's policy invariance is the subject, not an engine behaviour"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "windfall"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${windfall}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "play:${reversal}"
+          ],
+          "as": "keep"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${keep}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "beforeView"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-narn&zone=hand][0].id",
+          "as": "hid"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hid}.definitionId",
+          "value": "fixture.event.power"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-narn.$reversed",
+          "as": "rev"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${rev}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            "pass",
+            "play:${reversal}"
+          ],
+          "as": "keep"
+        },
+        {
+          "op": "delete",
+          "each": "state.pending.options[*id !in ${keep}].$map:id",
+          "path": "state.pending.options[id=${item}]"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "afterView"
+        },
+        {
+          "op": "bind",
+          "path": "$beforeView.pending.decision.options",
+          "as": "beforeOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$afterView.pending.decision.options",
+          "equals": "${beforeOpts}"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$beforeView",
+          "as": "rb"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$afterView",
+          "as": "ra"
+        },
+        {
+          "op": "expect",
+          "path": "$ra",
+          "equals": "${rb}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options",
+          "equals": []
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

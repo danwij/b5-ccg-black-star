@@ -776,64 +776,4589 @@
           "equals": "${beforeJson}"
         }
       ]
-    }
-  ],
-  "outOfScope": [
+    },
     {
       "name": "native support-asset scoring > recruits and uses Commercial Telepaths for a reachable payoff",
-      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:253",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "own1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${own1}",
+                  2
+                ]
+              },
+              {
+                "$mul": [
+                  "${cur2}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs3"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs3}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v4"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "sponsor:${source}",
+            "pass"
+          ],
+          "as": "v4ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v4.pending.decision.options[*id in ${v4ids}]",
+          "as": "v4f"
+        },
+        {
+          "op": "set",
+          "path": "$v4.pending.decision.options",
+          "value": "${v4f}"
+        },
+        {
+          "op": "expect",
+          "path": "$v4.pending.decision.options[id=sponsor:${source}].supportAssets",
+          "some": {
+            "development": {
+              "targets": {
+                "$some": {
+                  "amount": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v4",
+          "as": "r5"
+        },
+        {
+          "op": "expect",
+          "path": "$r5.command.args.optionIds",
+          "equals": [
+            "sponsor:${source}"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v4",
+          "as": "r6"
+        },
+        {
+          "op": "bind",
+          "path": "$r6.command.args",
+          "as": "r6a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r6a}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v7"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${source}",
+            "pass"
+          ],
+          "as": "v7ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v7.pending.decision.options[*id in ${v7ids}]",
+          "as": "v7f"
+        },
+        {
+          "op": "set",
+          "path": "$v7.pending.decision.options",
+          "value": "${v7f}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v7",
+          "as": "r8"
+        },
+        {
+          "op": "expect",
+          "path": "$r8.command.args.optionIds",
+          "equals": [
+            "activate:${source}"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v7",
+          "as": "r9"
+        },
+        {
+          "op": "bind",
+          "path": "$r9.command.args",
+          "as": "r9a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r9a}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before10"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v11"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v11",
+          "as": "r12"
+        },
+        {
+          "op": "bind",
+          "path": "$r12.command.args",
+          "as": "r12a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r12a}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after13"
+        },
+        {
+          "op": "expect",
+          "path": "$after13",
+          "equals": {
+            "$add": [
+              "${before10}",
+              4
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > recruits and uses Secret Police for a reachable payoff",
-      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1294",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "own14"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur15"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${own14}",
+                  2
+                ]
+              },
+              {
+                "$mul": [
+                  "${cur15}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs16"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs16}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v17"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "sponsor:${source}",
+            "pass"
+          ],
+          "as": "v17ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v17.pending.decision.options[*id in ${v17ids}]",
+          "as": "v17f"
+        },
+        {
+          "op": "set",
+          "path": "$v17.pending.decision.options",
+          "value": "${v17f}"
+        },
+        {
+          "op": "expect",
+          "path": "$v17.pending.decision.options[id=sponsor:${source}].supportAssets",
+          "some": {
+            "development": {
+              "targets": {
+                "$some": {
+                  "amount": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v17",
+          "as": "r18"
+        },
+        {
+          "op": "expect",
+          "path": "$r18.command.args.optionIds",
+          "equals": [
+            "sponsor:${source}"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v17",
+          "as": "r19"
+        },
+        {
+          "op": "bind",
+          "path": "$r19.command.args",
+          "as": "r19a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r19a}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v20"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${source}",
+            "pass"
+          ],
+          "as": "v20ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v20.pending.decision.options[*id in ${v20ids}]",
+          "as": "v20f"
+        },
+        {
+          "op": "set",
+          "path": "$v20.pending.decision.options",
+          "value": "${v20f}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v20",
+          "as": "r21"
+        },
+        {
+          "op": "expect",
+          "path": "$r21.command.args.optionIds",
+          "equals": [
+            "activate:${source}"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v20",
+          "as": "r22"
+        },
+        {
+          "op": "bind",
+          "path": "$r22.command.args",
+          "as": "r22a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r22a}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before23"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v24"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v24",
+          "as": "r25"
+        },
+        {
+          "op": "bind",
+          "path": "$r25.command.args",
+          "as": "r25a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r25a}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after26"
+        },
+        {
+          "op": "expect",
+          "path": "$after26",
+          "equals": {
+            "$add": [
+              "${before23}",
+              4
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > does not recruit without a useful legal receiver",
-      "reason": "tests the HeuristicAgent decision over sponsor options; no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1294",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": -8
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v27"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "sponsor:${source}",
+            "pass"
+          ],
+          "as": "v27ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v27.pending.decision.options[*id in ${v27ids}]",
+          "as": "v27f"
+        },
+        {
+          "op": "set",
+          "path": "$v27.pending.decision.options",
+          "value": "${v27f}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v27",
+          "as": "r28"
+        },
+        {
+          "op": "expect",
+          "path": "$r28.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > withholds previews on concealed boards and ignores private identities",
-      "reason": "compares HeuristicAgent rank output; no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:253",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "as": "hidden"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hidden}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v29"
+        },
+        {
+          "op": "expect",
+          "path": "$v29.pending.decision.options[id=sponsor:${source}].supportAssets",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hidden}.definitionId",
+          "value": "owner:459"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v30"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v30",
+          "as": "rankNew"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v29",
+          "as": "rankOld"
+        },
+        {
+          "op": "expect",
+          "path": "$rankNew",
+          "equals": "${rankOld}"
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > chooses an owned useful host for Covert Allies and matches native entry",
-      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:293",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "own31"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur32"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${own31}",
+                  2
+                ]
+              },
+              {
+                "$mul": [
+                  "${cur32}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs33"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs33}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v34"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "sponsor:${source}",
+            "pass"
+          ],
+          "as": "v34ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v34.pending.decision.options[*id in ${v34ids}]",
+          "as": "v34f"
+        },
+        {
+          "op": "set",
+          "path": "$v34.pending.decision.options",
+          "value": "${v34f}"
+        },
+        {
+          "op": "bind",
+          "path": "$v34.pending.decision.options[id=sponsor:${source}].supportAssets[targetRef=${target}]",
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q.development.targets[0].ability",
+          "as": "qab"
+        },
+        {
+          "op": "bind",
+          "path": "$q.development.targets[0].amount",
+          "as": "qamt"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "${qab}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before35"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v34",
+          "as": "r36"
+        },
+        {
+          "op": "expect",
+          "path": "$r36.command.args.optionIds",
+          "equals": [
+            "sponsor:${source}"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v34",
+          "as": "r37"
+        },
+        {
+          "op": "bind",
+          "path": "$r37.command.args",
+          "as": "r37a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r37a}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v38"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v38",
+          "as": "r39"
+        },
+        {
+          "op": "bind",
+          "path": "$r39.command.args",
+          "as": "r39a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r39a}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "${qab}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after40"
+        },
+        {
+          "op": "expect",
+          "path": "$after40",
+          "equals": {
+            "$add": [
+              "${before35}",
+              "${qamt}"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > chooses an owned useful host for Power Posturing and matches native entry",
-      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1119",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.intrigue",
+          "value": 10
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "own41"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur42"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${own41}",
+                  2
+                ]
+              },
+              {
+                "$mul": [
+                  "${cur42}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs43"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs43}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v44"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "sponsor:${source}",
+            "pass"
+          ],
+          "as": "v44ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v44.pending.decision.options[*id in ${v44ids}]",
+          "as": "v44f"
+        },
+        {
+          "op": "set",
+          "path": "$v44.pending.decision.options",
+          "value": "${v44f}"
+        },
+        {
+          "op": "bind",
+          "path": "$v44.pending.decision.options[id=sponsor:${source}].supportAssets[targetRef=${target}]",
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q.development.targets[0].ability",
+          "as": "qab"
+        },
+        {
+          "op": "bind",
+          "path": "$q.development.targets[0].amount",
+          "as": "qamt"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "${qab}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before45"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v44",
+          "as": "r46"
+        },
+        {
+          "op": "expect",
+          "path": "$r46.command.args.optionIds",
+          "equals": [
+            "sponsor:${source}"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v44",
+          "as": "r47"
+        },
+        {
+          "op": "bind",
+          "path": "$r47.command.args",
+          "as": "r47a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r47a}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v48"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v48",
+          "as": "r49"
+        },
+        {
+          "op": "bind",
+          "path": "$r49.command.args",
+          "as": "r49a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r49a}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "${qab}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after50"
+        },
+        {
+          "op": "expect",
+          "path": "$after50",
+          "equals": {
+            "$add": [
+              "${before45}",
+              "${qamt}"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > quotes Espers' Drakh benefit and declines a dangerous non-Drakh board",
-      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:459",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.definitionId",
+          "value": "fixture.human.diplomat"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-aura",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.drakh-aura",
+            "personalityKey": "fixture.drakh-aura",
+            "printedRace": "Drakh",
+            "boldTraits": [
+              "Drakh Ambassador"
+            ],
+            "printedAbilities": {
+              "psi": 1
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.drakh-aura",
+          "zone": "support",
+          "as": "drakh"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${drakh}.marks.shadow",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v51"
+        },
+        {
+          "op": "expect",
+          "path": "$v51.pending.decision.options[id=sponsor:${source}].boardDevelopment.abilityChanges",
+          "some": {
+            "ability": "psi",
+            "amount": 7
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$v51.pending.decision.options[id=sponsor:${source}].boardDevelopment.unrest",
+          "equals": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.human-risk",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.human-risk",
+            "personalityKey": "fixture.human-risk",
+            "printedRace": "Human",
+            "boldTraits": [],
+            "printedAbilities": {
+              "psi": 6
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human-risk",
+          "zone": "support",
+          "as": "teep"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${teep}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v52"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "sponsor:${source}",
+            "pass"
+          ],
+          "as": "v52ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v52.pending.decision.options[*id in ${v52ids}]",
+          "as": "v52f"
+        },
+        {
+          "op": "set",
+          "path": "$v52.pending.decision.options",
+          "value": "${v52f}"
+        },
+        {
+          "op": "expect",
+          "path": "$v52.pending.decision.options[id^=sponsor:].boardDevelopment.readyDamage",
+          "some": {
+            "targetRef": "${teep}",
+            "amount": 4
+          }
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v52",
+          "as": "r53"
+        },
+        {
+          "op": "expect",
+          "path": "$r53.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > sustains a useful supported ability and survives snapshot restart",
-      "reason": "pairs engine reads with HeuristicAgent decisions on an original and a restarted engine; no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1294",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "own54"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur55"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${own54}",
+                  2
+                ]
+              },
+              {
+                "$mul": [
+                  "${cur55}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs56"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs56}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptSustainSources",
+          "args": [
+            [
+              "${source}"
+            ],
+            []
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v57"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v57",
+          "as": "ra58"
+        },
+        {
+          "op": "expect",
+          "path": "$ra58.command.args.optionIds",
+          "equals": [
+            "sustain:${source}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$ra58.command.args.optionIds",
+          "as": "aIds"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v59"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v59",
+          "as": "rb60"
+        },
+        {
+          "op": "expect",
+          "path": "$rb60.command.args.optionIds",
+          "equals": "${aIds}"
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > does not buy Security Detail without affected participant Weapons",
-      "reason": "tests the HeuristicAgent decision over sponsor options; no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "own61"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur62"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${own61}",
+                  2
+                ]
+              },
+              {
+                "$mul": [
+                  "${cur62}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs63"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs63}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v64"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "sponsor:${source}",
+            "pass"
+          ],
+          "as": "v64ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v64.pending.decision.options[*id in ${v64ids}]",
+          "as": "v64f"
+        },
+        {
+          "op": "set",
+          "path": "$v64.pending.decision.options",
+          "value": "${v64f}"
+        },
+        {
+          "op": "expect",
+          "path": "$v64.pending.decision.options[id^=sponsor:].weaponSuppression",
+          "equals": []
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v64",
+          "as": "r65"
+        },
+        {
+          "op": "expect",
+          "path": "$r65.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > uses Security Detail from hand to avoid a native return-damage neutralization",
-      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": -14
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": -8
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.intrigue",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur66"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              7,
+              {
+                "$mul": [
+                  "${cur66}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "cs67"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs67}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1059",
+          "zone": "support",
+          "as": "weapon",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${weapon}.attachedTo",
+          "value": "${enemy}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "fixture.other-conflict",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "intrigue",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.intrigue",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": []
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v68"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "sponsor:${source}",
+            "pass"
+          ],
+          "as": "v68ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v68.pending.decision.options[*id in ${v68ids}]",
+          "as": "v68f"
+        },
+        {
+          "op": "set",
+          "path": "$v68.pending.decision.options",
+          "value": "${v68f}"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v68",
+          "as": "r69"
+        },
+        {
+          "op": "expect",
+          "path": "$r69.command.args.optionIds",
+          "equals": [
+            "sponsor:${source}"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v68",
+          "as": "r70"
+        },
+        {
+          "op": "bind",
+          "path": "$r70.command.args",
+          "as": "r70a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r70a}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v71"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${source}",
+            "pass"
+          ],
+          "as": "v71ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v71.pending.decision.options[*id in ${v71ids}]",
+          "as": "v71f"
+        },
+        {
+          "op": "set",
+          "path": "$v71.pending.decision.options",
+          "value": "${v71f}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "$v71.pending.decision.options[id=activate:${source}].weaponSuppression",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$v71.pending.decision.options[id=activate:${source}].weaponSuppression[conflictId=${cid}]",
+          "as": "wq"
+        },
+        {
+          "op": "expect",
+          "path": "$wq.ownNeutralizationsAvoided",
+          "equals": 1
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v71",
+          "as": "r72"
+        },
+        {
+          "op": "expect",
+          "path": "$r72.command.args.optionIds",
+          "equals": [
+            "activate:${source}"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v71",
+          "as": "r73"
+        },
+        {
+          "op": "bind",
+          "path": "$r73.command.args",
+          "as": "r73a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r73a}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v74"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v74",
+          "as": "r75"
+        },
+        {
+          "op": "bind",
+          "path": "$r75.command.args",
+          "as": "r75a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r75a}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "blank"
+        },
+        {
+          "op": "expect",
+          "path": "$blank",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v76"
+        },
+        {
+          "op": "expect",
+          "path": "$v76.pending.decision.options[id=activate:${source}].weaponSuppression",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "value": "attack:${target}:${enemy}:${cid}",
+          "as": "attack"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${attack}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${attack}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.neutralized",
+          "equals": true
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > uses Security Detail from support to avoid a native return-damage neutralization",
-      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": -14
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": -8
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.intrigue",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur77"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              7,
+              {
+                "$mul": [
+                  "${cur77}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "cs78"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs78}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1059",
+          "zone": "support",
+          "as": "weapon",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${weapon}.attachedTo",
+          "value": "${enemy}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "fixture.other-conflict",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "intrigue",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.intrigue",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": []
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v79"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${source}",
+            "pass"
+          ],
+          "as": "v79ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v79.pending.decision.options[*id in ${v79ids}]",
+          "as": "v79f"
+        },
+        {
+          "op": "set",
+          "path": "$v79.pending.decision.options",
+          "value": "${v79f}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "$v79.pending.decision.options[id=activate:${source}].weaponSuppression",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$v79.pending.decision.options[id=activate:${source}].weaponSuppression[conflictId=${cid}]",
+          "as": "wq"
+        },
+        {
+          "op": "expect",
+          "path": "$wq.ownNeutralizationsAvoided",
+          "equals": 1
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v79",
+          "as": "r80"
+        },
+        {
+          "op": "expect",
+          "path": "$r80.command.args.optionIds",
+          "equals": [
+            "activate:${source}"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v79",
+          "as": "r81"
+        },
+        {
+          "op": "bind",
+          "path": "$r81.command.args",
+          "as": "r81a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r81a}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v82"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v82",
+          "as": "r83"
+        },
+        {
+          "op": "bind",
+          "path": "$r83.command.args",
+          "as": "r83a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r83a}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "blank"
+        },
+        {
+          "op": "expect",
+          "path": "$blank",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v84"
+        },
+        {
+          "op": "expect",
+          "path": "$v84.pending.decision.options[id=activate:${source}].weaponSuppression",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "value": "attack:${target}:${enemy}:${cid}",
+          "as": "attack"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${attack}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${attack}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.neutralized",
+          "equals": true
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > prices friendly participant Weapons as collateral rather than enemy denial",
-      "reason": "tests the HeuristicAgent decision over activation options; no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": -14
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": -8
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.intrigue",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur85"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              8,
+              {
+                "$mul": [
+                  "${cur85}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs86"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs86}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1059",
+          "zone": "support",
+          "as": "weapon",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${weapon}.attachedTo",
+          "value": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v87"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "activate:${source}",
+            "pass"
+          ],
+          "as": "v87ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v87.pending.decision.options[*id in ${v87ids}]",
+          "as": "v87f"
+        },
+        {
+          "op": "set",
+          "path": "$v87.pending.decision.options",
+          "value": "${v87f}"
+        },
+        {
+          "op": "expect",
+          "path": "$v87.pending.decision.options[id^=activate:].weaponSuppression[0].enemyNeutralizationsAvoided",
+          "equals": 1
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v87",
+          "as": "r88"
+        },
+        {
+          "op": "expect",
+          "path": "$r88.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > does not invent an attack after rotating its only attacker to sponsor Security Detail",
-      "reason": "pairs engine reads with HeuristicAgent decisions (computer-player choices); no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": -14
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": -8
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.intrigue",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur89"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              7,
+              {
+                "$mul": [
+                  "${cur89}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "cs90"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs90}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1059",
+          "zone": "support",
+          "as": "weapon",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${weapon}.attachedTo",
+          "value": "${enemy}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v91"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "sponsor:${source}",
+            "pass"
+          ],
+          "as": "v91ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v91.pending.decision.options[*id in ${v91ids}]",
+          "as": "v91f"
+        },
+        {
+          "op": "set",
+          "path": "$v91.pending.decision.options",
+          "value": "${v91f}"
+        },
+        {
+          "op": "expect",
+          "path": "$v91.pending.decision.options[id^=sponsor:].weaponSuppression",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$v91.pending.decision.options[id^=sponsor:].weaponSuppression.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "$v91.pending.decision.options[id^=sponsor:].weaponSuppression",
+          "every": {
+            "ownNeutralizationsAvoided": 0
+          }
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v91",
+          "as": "r92"
+        },
+        {
+          "op": "expect",
+          "path": "$r92.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
     },
     {
       "name": "native support-asset scoring > includes the native Personal Enemies rotation fee after sponsorship discounts",
-      "reason": "drives the sponsor step with a HeuristicAgent decision after engine reads; no engine case"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1294",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "teepSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.teep-${teepSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.teep-${teepSerial}",
+            "personalityKey": "fixture.teep-${teepSerial}",
+            "name": "Fixture support teep",
+            "printedAbilities": {
+              "diplomacy": 14,
+              "intrigue": 4,
+              "psi": 8
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.teep-${teepSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.teep-${teepSerial}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "own93"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur94"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.intrigue",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${own93}",
+                  2
+                ]
+              },
+              {
+                "$mul": [
+                  "${cur94}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs95"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs95}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].sponsorDiscount",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v96"
+        },
+        {
+          "op": "expect",
+          "path": "$v96.pending.decision.options[id=sponsor:${source}].supportAssets",
+          "every": {
+            "influenceCost": 5
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipSponsors",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "sps"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1084",
+          "zone": "support",
+          "as": "att"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att}.attachedTo",
+          "value": "${sps[0].id}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInstanceCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$undefined": true
+            },
+            "${sps[0].id}"
+          ],
+          "as": "quoted"
+        },
+        {
+          "op": "expect",
+          "path": "$quoted",
+          "equals": 6
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorPayable",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1294"
+            },
+            "${quoted}"
+          ],
+          "as": "payable"
+        },
+        {
+          "op": "expect",
+          "path": "$payable",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "hostRotateInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${sps[0].id}"
+            }
+          ],
+          "as": "hrc"
+        },
+        {
+          "op": "expect",
+          "path": "$hrc",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v97"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "sponsor:${source}",
+            "pass"
+          ],
+          "as": "v97ids"
+        },
+        {
+          "op": "bind",
+          "path": "$v97.pending.decision.options[*id in ${v97ids}]",
+          "as": "v97f"
+        },
+        {
+          "op": "set",
+          "path": "$v97.pending.decision.options",
+          "value": "${v97f}"
+        },
+        {
+          "op": "expect",
+          "path": "$v97.pending.decision.options[id=sponsor:${source}].supportAssets",
+          "every": {
+            "influenceCost": 6
+          }
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v97",
+          "as": "r98"
+        },
+        {
+          "op": "expect",
+          "path": "$r98.command.args.optionIds",
+          "equals": [
+            "sponsor:${source}"
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v97",
+          "as": "r99"
+        },
+        {
+          "op": "bind",
+          "path": "$r99.command.args",
+          "as": "r99a"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r99a}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        }
+      ]
     }
-  ]
+  ],
+  "outOfScope": []
 }

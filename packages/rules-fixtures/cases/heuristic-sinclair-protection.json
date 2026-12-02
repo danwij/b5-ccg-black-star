@@ -3,6 +3,1687 @@
   "source": "packages/rules-fixtures/src/heuristic-sinclair-protection.test.ts",
   "tests": [
     {
+      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > recognizes no current public war exposure without preparing a speculative baseline",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Human",
+          "value": 2
+        },
+        {
+          "op": "spy",
+          "method": "characterOpportunityContext",
+          "as": "calls"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreviews",
+          "args": [
+            "seat-human",
+            [
+              {
+                "$ref": "state.instances.${source}"
+              }
+            ]
+          ],
+          "as": "preview"
+        },
+        {
+          "op": "bind",
+          "path": "$preview.${source}",
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "equals": {
+            "kind": "no-war-tension",
+            "sourceRef": "${source}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$calls",
+          "length": 0
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}]",
+          "partial": {
+            "score": -20,
+            "coverage": "modeled"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > protects against a native tension increase that would give a rival winning power",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Human",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cserial1}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "military",
+            "cardInstanceId": "${card1}",
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-narn",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "strengthAdjustments": [
+              {
+                "id": "war-strength",
+                "sourceInstanceId": "${card1}",
+                "role": "support",
+                "sideSeat": "seat-human",
+                "amount": 5
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreviews",
+          "args": [
+            "seat-human",
+            [
+              {
+                "$ref": "state.instances.${source}"
+              }
+            ]
+          ],
+          "as": "preview"
+        },
+        {
+          "op": "bind",
+          "path": "$preview.${source}",
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.kind",
+          "equals": "tension-protection"
+        },
+        {
+          "op": "expect",
+          "path": "$q.tensionProtection.conditional",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "$q.tensionProtection.before.power[seatId=seat-narn]",
+          "partial": {
+            "before": 19,
+            "after": 20
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$q.tensionProtection.after.power[seatId=seat-narn]",
+          "partial": {
+            "before": 19,
+            "after": 19
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not invent relevant war exposure for resolved",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Human",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cserial1}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "military",
+            "cardInstanceId": "${card1}",
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-narn",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "strengthAdjustments": [
+              {
+                "id": "war-strength",
+                "sourceInstanceId": "${card1}",
+                "role": "support",
+                "sideSeat": "seat-human",
+                "amount": 5
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cserial1}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreviews",
+          "args": [
+            "seat-human",
+            [
+              {
+                "$ref": "state.instances.${source}"
+              }
+            ]
+          ],
+          "as": "preview"
+        },
+        {
+          "op": "bind",
+          "path": "$preview.${source}",
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.kind",
+          "equals": "no-war-tension"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not invent relevant war exposure for opposite-direction",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Human",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cserial1}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "military",
+            "cardInstanceId": "${card1}",
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-narn",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "strengthAdjustments": [
+              {
+                "id": "war-strength",
+                "sourceInstanceId": "${card1}",
+                "role": "support",
+                "sideSeat": "seat-human",
+                "amount": 5
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cserial1}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cserial1}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreviews",
+          "args": [
+            "seat-human",
+            [
+              {
+                "$ref": "state.instances.${source}"
+              }
+            ]
+          ],
+          "as": "preview"
+        },
+        {
+          "op": "bind",
+          "path": "$preview.${source}",
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.kind",
+          "equals": "no-war-tension"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not invent relevant war exposure for ordinary-conflict",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Human",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cserial1}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "military",
+            "cardInstanceId": "${card1}",
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-narn",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "strengthAdjustments": [
+              {
+                "id": "war-strength",
+                "sourceInstanceId": "${card1}",
+                "role": "support",
+                "sideSeat": "seat-human",
+                "amount": 5
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cserial1}].war",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreviews",
+          "args": [
+            "seat-human",
+            [
+              {
+                "$ref": "state.instances.${source}"
+              }
+            ]
+          ],
+          "as": "preview"
+        },
+        {
+          "op": "bind",
+          "path": "$preview.${source}",
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.kind",
+          "equals": "no-war-tension"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not invent relevant war exposure for no-target",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Human",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cserial1}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "military",
+            "cardInstanceId": "${card1}",
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-narn",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "strengthAdjustments": [
+              {
+                "id": "war-strength",
+                "sourceInstanceId": "${card1}",
+                "role": "support",
+                "sideSeat": "seat-human",
+                "amount": 5
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cserial1}].targetFactionSeat",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreviews",
+          "args": [
+            "seat-human",
+            [
+              {
+                "$ref": "state.instances.${source}"
+              }
+            ]
+          ],
+          "as": "preview"
+        },
+        {
+          "op": "bind",
+          "path": "$preview.${source}",
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.kind",
+          "equals": "no-war-tension"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not award protection value when tension is already at its native cap",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Human",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cserial1}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "military",
+            "cardInstanceId": "${card1}",
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-narn",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "strengthAdjustments": [
+              {
+                "id": "war-strength",
+                "sourceInstanceId": "${card1}",
+                "role": "support",
+                "sideSeat": "seat-human",
+                "amount": 5
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Human",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not award protection value when another tension already determines rival power",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Human",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cserial1}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "military",
+            "cardInstanceId": "${card1}",
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-narn",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "strengthAdjustments": [
+              {
+                "id": "war-strength",
+                "sourceInstanceId": "${card1}",
+                "role": "support",
+                "sideSeat": "seat-human",
+                "amount": 5
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Centauri",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not stack an existing native current-turn protection",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Human",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cserial1}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "military",
+            "cardInstanceId": "${card1}",
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-narn",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "strengthAdjustments": [
+              {
+                "id": "war-strength",
+                "sourceInstanceId": "${card1}",
+                "role": "support",
+                "sideSeat": "seat-human",
+                "amount": 5
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "turnRule",
+                "kind": "avert-tension",
+                "race": "Human",
+                "fromRace": "Minbari"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
       "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > accumulates declared war components through native tension clamping",
       "steps": [
         {
@@ -341,6 +2022,210 @@
           "op": "expect",
           "path": "$q.tensionProtection.after.power[seatId=seat-narn].after",
           "equals": 19
+        }
+      ]
+    },
+    {
+      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > keeps a greater-than-eight-war forest unsupported instead of truncating it",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Human",
+          "value": 2
+        },
+        {
+          "op": "for",
+          "over": {
+            "n": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ]
+          },
+          "steps": [
+            {
+              "op": "inject",
+              "seat": "seat-narn",
+              "definition": "fixture.conflict.military",
+              "zone": "support",
+              "as": "card1",
+              "set": {
+                "marks": {}
+              }
+            },
+            {
+              "op": "serial",
+              "as": "cserial1"
+            },
+            {
+              "op": "push",
+              "path": "state.conflicts",
+              "value": {
+                "id": "wave-conflict-${cserial1}",
+                "origin": "card",
+                "initiatorSeat": "seat-human",
+                "type": "military",
+                "cardInstanceId": "${card1}",
+                "revealedCardId": null,
+                "behaviorId": "conflict.military",
+                "faceDown": false,
+                "status": "initiated",
+                "resolveFirst": false,
+                "rewardMargin": null,
+                "multiSide": false,
+                "war": true,
+                "automaticOpposition": 0,
+                "targetLocationId": null,
+                "targetFactionSeat": "seat-narn",
+                "targetCardId": null,
+                "alternateParticipationAbilities": [],
+                "participantHalfDamageSeats": [],
+                "commitments": [],
+                "won": null,
+                "rewardThresholdMet": null,
+                "contested": null,
+                "support": 0,
+                "opposition": 0,
+                "sides": {},
+                "declarationOrder": 0,
+                "immediateAftermaths": [],
+                "selectedFilter": null,
+                "locationsCapturedIds": [],
+                "locationsNeutralizedIds": [],
+                "strengthAdjustments": [
+                  {
+                    "id": "war-strength",
+                    "sourceInstanceId": "${card1}",
+                    "role": "support",
+                    "sideSeat": "seat-human",
+                    "amount": 5
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreviews",
+          "args": [
+            "seat-human",
+            [
+              {
+                "$ref": "state.instances.${source}"
+              }
+            ]
+          ],
+          "as": "preview"
+        },
+        {
+          "op": "expect",
+          "path": "$preview.${source}",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].coverage",
+          "equals": "unmodeled"
         }
       ]
     },
@@ -1780,52 +3665,202 @@
           "equals": "${q}"
         }
       ]
-    }
-  ],
-  "outOfScope": [
-    {
-      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > recognizes no current public war exposure without preparing a speculative baseline",
-      "reason": "Rule 1: the subject includes HeuristicAgent.rank score assertions (computer player), so it is out of scope regardless of spies. Its vi.spyOn(engine, \"characterOpportunityContext\") only observes the same test's quote, and the case must keep the agent score it asserts."
-    },
-    {
-      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > protects against a native tension increase that would give a rival winning power",
-      "reason": "pairs an engine read with a HeuristicAgent score (computer-player valuation, not an engine assertion)"
-    },
-    {
-      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not invent relevant war exposure for resolved",
-      "reason": "pairs an engine read with a HeuristicAgent score (computer-player valuation, not an engine assertion)"
-    },
-    {
-      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not invent relevant war exposure for opposite-direction",
-      "reason": "pairs an engine read with a HeuristicAgent score (computer-player valuation, not an engine assertion)"
-    },
-    {
-      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not invent relevant war exposure for ordinary-conflict",
-      "reason": "pairs an engine read with a HeuristicAgent score (computer-player valuation, not an engine assertion)"
-    },
-    {
-      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not invent relevant war exposure for no-target",
-      "reason": "pairs an engine read with a HeuristicAgent score (computer-player valuation, not an engine assertion)"
-    },
-    {
-      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not award protection value when tension is already at its native cap",
-      "reason": "pairs an engine read with a HeuristicAgent score (computer-player valuation, not an engine assertion)"
-    },
-    {
-      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not award protection value when another tension already determines rival power",
-      "reason": "pairs an engine read with a HeuristicAgent score (computer-player valuation, not an engine assertion)"
-    },
-    {
-      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > does not stack an existing native current-turn protection",
-      "reason": "pairs an engine read with a HeuristicAgent score (computer-player valuation, not an engine assertion)"
-    },
-    {
-      "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > keeps a greater-than-eight-war forest unsupported instead of truncating it",
-      "reason": "pairs an engine read with a HeuristicAgent score (computer-player valuation, not an engine assertion)"
     },
     {
       "name": "Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability > retains the fallback on concealed boards",
-      "reason": "pairs an engine read with a HeuristicAgent score (computer-player valuation, not an engine assertion)"
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Minbari->Human",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cserial1}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "military",
+            "cardInstanceId": "${card1}",
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-narn",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "strengthAdjustments": [
+              {
+                "id": "war-strength",
+                "sourceInstanceId": "${card1}",
+                "role": "support",
+                "sideSeat": "seat-human",
+                "amount": 5
+              }
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "faceDown": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreviews",
+          "args": [
+            "seat-human",
+            [
+              {
+                "$ref": "state.instances.${source}"
+              }
+            ]
+          ],
+          "as": "preview"
+        },
+        {
+          "op": "expect",
+          "path": "$preview.${source}",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].coverage",
+          "equals": "unmodeled"
+        }
+      ]
     }
   ]
 }
