@@ -1,5 +1,5 @@
 //! Plain conflict scoring (gameplay spine, milestone 5): `resolveNextConflict` for the queued
-//! conflicts, `scoreConflict` for a two-sided conflict that is not a war, the checks of
+//! conflicts, two-sided conflict scoring and ordinary war outcomes, the checks of
 //! `continueResolvedConflict` and the first prompt of the aftermath round. Card mechanisms,
 //! special conflicts and playable aftermaths are sound guards.
 
@@ -7,7 +7,8 @@ use super::{
     Engine,
     content::get_behavior,
     error::{EngineError, EngineResult},
-    helpers::{action_active, active_factions, literal, safe_integer},
+    helpers::{action_active, active_factions, controlled, faction, literal, safe_integer},
+    sponsor_costs::tension_key,
 };
 use crate::model::{
     AbilityName, AgendaBehaviorFactionService, CardInstance, CardType, Commitment, CommitmentRole,
@@ -339,17 +340,15 @@ impl Engine {
         let contested = self.conflict_is_contested(self.conflict(id)?, opposing)?;
         let conflict = self.conflict_mut(id)?;
         conflict.contested = Some(contested);
-        guard(conflict.war, "scoreConflict: a war")?;
-        let won = support > opposition;
-        let margin = support - opposition;
-        let threshold_met = won
-            && conflict
-                .reward_margin
-                .is_none_or(|needed| margin >= needed as f64);
+        let uncontested_war = conflict.war && !contested;
+        let won = uncontested_war || support > opposition;
+        let threshold_met = uncontested_war
+            || won && conflict.reward_margin.is_none_or(|needed| support - opposition >= needed as f64);
         conflict.won = Some(won);
         conflict.reward_threshold_met = Some(threshold_met);
         self.score_outcome_rules(id)?;
         self.record_agenda_conflict_outcomes(id)?;
+        self.settle_won_war(id)?;
         self.settle_pre_reward_obligations(id)?;
         self.apply_conflict_card_rewards(id)?;
         self.after_reward_guards(id)?;
@@ -752,6 +751,31 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: Engine.forcedCommitmentLoss. Refuse an actively protected war target.
+    fn forced_commitment_guard(&self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        for source in self.state.instances.values() {
+            if !self.in_play(source)
+                || self.host_text_blanked(source)?
+                || !self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref().is_some_and(|effect| {
+                        truthy(effect.war_needs_two_supporting_fleets)
+                    })
+                })
+            {
+                continue;
+            }
+            let targets = self.faction_enhancement_targets(source)?;
+            for seat in targets {
+                guard(
+                    self.conflict_targets_controller(conflict, &seat)?,
+                    "forcedCommitmentLoss",
+                )?;
+            }
+        }
+        Ok(())
+    }
+
     /// The council, Psi-support and search rules that can overturn a plain outcome.
     fn score_outcome_rules(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
@@ -779,6 +803,9 @@ impl Engine {
             }
         }
 
+        if self.conflict(id)?.war {
+            self.forced_commitment_guard(id)?;
+        }
         self.score_psi_support(id)?;
 
         if !blanked
@@ -892,6 +919,95 @@ impl Engine {
     }
 
     /// Settle pre-reward obligations and remove the live source of a won challenge.
+    // ts: the war agenda reward and territorial outcome before council penalties.
+    fn settle_won_war(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if !conflict.war || !truthy(conflict.won) {
+            return Ok(());
+        }
+        let actor = conflict.initiator_seat.clone();
+        let contested = truthy(conflict.contested);
+        let margin = conflict.support - conflict.opposition;
+        for agenda in controlled(&self.state.instances, &actor).filter(|card| card.zone == ZoneName::Agenda) {
+            if !agenda.face_down && !self.host_text_blanked(agenda)?
+                && self.behavior(agenda)?.is_some_and(|behavior| {
+                    behavior.agenda.as_ref().is_some_and(|agenda| {
+                        contested && truthy(agenda.total_war)
+                            || agenda.war_win_margin_influence.as_ref()
+                                .is_some_and(|reward| margin as f64 >= reward.minimum.0)
+                    })
+                })
+            {
+                return unsupported("applyWarAgendaRewards");
+            }
+        }
+        guard(
+            conflict.target_location_id.as_deref().is_some_and(|location| !location.is_empty()),
+            "capture: a war location",
+        )?;
+        let target = conflict.target_faction_seat.clone();
+        let defender = conflict.war_defender_seat.clone().or_else(|| {
+            target.clone().or_else(|| {
+                conflict.target_location_id.as_deref().or(conflict.target_card_id.as_deref())
+                    .and_then(|card_id| self.state.instances.get(card_id))
+                    .map(|card| card.controller_seat.clone())
+            })
+        });
+        let race = conflict.target_race.clone();
+        self.conflict_mut(id)?.war_defender_seat = defender.clone();
+        let seats: Vec<_> = active_factions(&self.state)
+            .filter(|seat| match defender.as_deref().filter(|seat| !seat.is_empty()) {
+                Some(defender) => defender == seat.seat_id,
+                None => race.as_deref().is_some_and(|race| {
+                    !race.is_empty() && (race == seat.race || race == self.political_race(seat))
+                }),
+            })
+            .map(|seat| seat.seat_id.clone())
+            .collect();
+        let turn = self.state.turn;
+        for seat in seats {
+            self.faction_mut(&seat)?.last_target_of_won_war_turn = Some(turn);
+        }
+
+        if let Some(target) = target.filter(|seat| !contested && !seat.is_empty()) {
+            let loser = faction(&self.state, &target)?;
+            let lost = (loser.influence_rating - 3).clamp(0, 1);
+            if lost > 0 {
+                guard(
+                    loser.influence_rating - lost <= 4 && !loser.eliminated
+                        && self.politics_sources(ContinuityCardPolicy::PathConquest)?
+                            .iter().any(|source| source.controller_seat == actor),
+                    "politicsForcedSurrender",
+                )?;
+                self.lose_rating_from(&target, lost as f64, 3.0, Some(Some(id.to_owned())))?;
+                self.gain_under_policies(&actor, lost as f64, Some(id), None)?;
+                self.log(
+                    "public",
+                    &format!("{} gains {lost} influence from the uncontested war.", self.name(&actor)),
+                    None,
+                )?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.bumpWarTension
+    fn bump_war_tension(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if let Some(target) = conflict.target_faction_seat.as_deref()
+            .filter(|target| conflict.war && !target.is_empty())
+        {
+            let from = self.political_race(faction(&self.state, target)?);
+            let to = self.political_race(faction(&self.state, &conflict.initiator_seat)?);
+            let key = tension_key(&from, &to);
+            let before = self.state.tensions.get(&key).copied().unwrap_or(2);
+            self.set_tension(&key, before as f64 + 1.0, None)?;
+            let after = self.state.tensions.get(&key).copied().unwrap_or(2);
+            self.record_tension_change(&key, (after - before) as f64)?;
+        }
+        Ok(())
+    }
+
     fn settle_pre_reward_obligations(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         let turn = self.state.turn;
@@ -915,6 +1031,8 @@ impl Engine {
             }),
             "settleLeadershipRisk",
         )?;
+        self.bump_war_tension(id)?;
+        let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
         if won {
             for card in self.state.instances.values() {

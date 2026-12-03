@@ -1801,10 +1801,39 @@ impl Run<'_> {
             {
                 return self.definition_argument(arg);
             }
+            if method == "reverseBenefit" && index == 0 {
+                let Some(path) = arg.get("$ref").and_then(Value::as_str)
+                    .filter(|_| arg.as_object().is_some_and(|fields| fields.len() == 1))
+                else {
+                    return unsupported("reverseBenefit: operation outside the current state");
+                };
+                if !matches!(
+                    self.segments(path)?.as_slice(),
+                    [root, key, selector] if root == "state" && key == "operations"
+                        && selector.starts_with('[') && selector.ends_with(']')
+                ) {
+                    return unsupported("reverseBenefit: operation outside the current state");
+                }
+            }
             if method == "contribution" && let Some(path) = arg.get("$ref").and_then(Value::as_str) {
                 return self.value(path);
             }
-            let value = self.argument(arg)?;
+            let mut value = self.argument(arg)?;
+            if method == "contribution" && index == 0
+                && let Some(fields) = value.as_object_mut()
+                && let Some(generation) = fields.get("entryGeneration").cloned()
+            {
+                let generation = self.argument(&generation)?;
+                let undefined = generation.as_object().is_some_and(|fields| {
+                    fields.len() == 1
+                        && fields.get("$undefined") == Some(&Value::Bool(true))
+                });
+                if undefined {
+                    fields.shift_remove("entryGeneration");
+                } else {
+                    fields.insert("entryGeneration".to_owned(), generation);
+                }
+            }
             if method == "psiCorpsCard" && index == 1 {
                 return Ok(value.get("seatId").cloned().unwrap_or(value));
             }

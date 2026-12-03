@@ -16,7 +16,6 @@ const REWARD_KIND: &str = "first-psi-hand-discard";
 #[serde(rename_all = "camelCase")]
 struct ScanDiscard {
     kind: String,
-    reward_kind: String,
     conflict_id: String,
     seat_id: String,
     source_id: String,

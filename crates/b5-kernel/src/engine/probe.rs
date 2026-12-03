@@ -57,6 +57,7 @@ pub const METHODS: &[&str] = &[
     "assistAnswer",
     "assistantSponsorshipDiscount",
     "assumeSinclairReplacement",
+    "attachmentActionOptions",
     "attack",
     "attackMonitored",
     "attackOutside",
@@ -176,6 +177,8 @@ pub const METHODS: &[&str] = &[
     "loyalTo",
     "markNeutralized",
     "markRequiredPlayDiscount",
+    "markCompatible",
+    "markGainAllowed",
     "markTotal",
     "monitoredAcceptanceOpen",
     "monitoredClosingAction",
@@ -249,6 +252,7 @@ pub const METHODS: &[&str] = &[
     "reconcileServiceAttachments",
     "recordBabylonMilestone",
     "recordConflictTurnObligations",
+    "reverseBenefit",
     "removeInstance",
     "replaceAnswer",
     "replacementInfluenceCost",
@@ -1142,6 +1146,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let seat = arguments.text(0)?;
             mutate(engine, |copy| copy.action_options(seat))
         }
+        "attachmentActionOptions" if args.len() == 1 => {
+            json(engine.attachment_action_options(arguments.text(0)?)?)
+        }
         "promptAction" => {
             let mercenary = arguments.parsed(0)?;
             mutate(engine, |copy| copy.prompt_action(mercenary))
@@ -1333,6 +1340,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "reconcileDiscardLedger" => mutate(engine, Engine::reconcile_discard_ledger),
         "reconcileFiniteInfluence" => mutate(engine, Engine::reconcile_finite_influence),
         "recordBabylonMilestone" => mutate(engine, Engine::record_babylon_milestone),
+        "reverseBenefit" if args.len() == 1 => {
+            let id = arguments.text(0)?;
+            if !engine.state.operations.iter().find(|op| op.id == id).is_some_and(|op| {
+                op.kind == crate::model::OperationKind::RestrictedRestoration
+            }) {
+                return Err(EngineError::Unsupported("reverseBenefit: another operation").into());
+            }
+            mutate(engine, |copy| copy.reverse_benefit(id))
+        }
         "recordConflictTurnObligations" if args.len() == 1 => {
             let id = &arguments.conflict(0)?.id;
             mutate(engine, |copy| copy.record_conflict_turn_obligations(id))
@@ -1805,6 +1821,26 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             arguments.optional_text(4)?.map(|_| arguments.card(4)).transpose()?,
             arguments.parsed(5)?,
         )?)),
+        "markCompatible" => {
+            use crate::model::MarkName;
+            let seat = arguments.seat_value(0)?;
+            let mark = arguments.parsed(1)?;
+            if engine.faction_mark_gain_blocked(&seat.seat_id, mark)? {
+                return json(false);
+            }
+            let compatible = match mark {
+                MarkName::Shadow => !engine.faction_has_mark(&seat, MarkName::Vorlon)?,
+                MarkName::Vorlon => !engine.faction_has_mark(&seat, MarkName::Shadow)?,
+                _ => true,
+            };
+            json(compatible)
+        }
+        "markGainAllowed" => {
+            if arguments.optional_text(2)?.is_some_and(|id| !id.is_empty()) {
+                return Err(EngineError::Unsupported("markGainAllowed: an excluded source").into());
+            }
+            json(engine.mark_gain_allowed(arguments.card(0)?, arguments.parsed(1)?)?)
+        }
         "markTotal" => json(JsNumber(
             engine.mark_total(arguments.card(0)?, arguments.parsed(1)?)?,
         )),

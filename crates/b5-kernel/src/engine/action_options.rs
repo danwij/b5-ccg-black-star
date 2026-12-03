@@ -529,6 +529,7 @@ impl Engine {
         }
         self.entry_and_special_actions_guard(actor)?;
         self.board_action_guards(actor)?;
+        collected.options.extend(self.attachment_action_options(actor)?);
         self.zone_actions(actor, &mut collected)?;
         self.character_retrieval_options(actor, &mut collected)?;
         self.character_recovery_plans_guard(actor)?;
@@ -932,22 +933,53 @@ impl Engine {
             })?,
             "oblivionActions",
         )?;
-        // attachmentActionOptions
-        guard(
-            self.any_live_behavior(|_, behavior| {
-                behavior.enhancement.as_ref().is_some_and(|e| {
-                    matches!(
-                        e.attachment_policy,
-                        Some(
-                            EnhancementBehaviorAttachmentPolicy::Knowledge
-                                | EnhancementBehaviorAttachmentPolicy::Quarantine
-                                | EnhancementBehaviorAttachmentPolicy::Seasons
-                        )
-                    )
-                })
-            })?,
-            "attachmentActionOptions",
-        )
+        Ok(())
+    }
+
+    // ts: Engine.attachmentActionOptions and Engine.attachmentActionLegal (Quarantine)
+    pub(crate) fn attachment_action_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        use EnhancementBehaviorAttachmentPolicy::{Knowledge, Quarantine, Seasons};
+
+        let mut options = Vec::new();
+        for source in self.state.instances.values() {
+            if !self.in_play(source) || source.neutralized {
+                continue;
+            }
+            let kind = self.behavior(source)?.and_then(|behavior| {
+                behavior.enhancement.as_ref()?.attachment_policy
+            });
+            if !matches!(kind, Some(Knowledge | Quarantine | Seasons))
+                || self.host_text_blanked(source)?
+                || self.action_banned(source, "attachment-action")?
+            {
+                continue;
+            }
+            guard(kind != Some(Quarantine), "attachmentActionOptions")?;
+            let Some(host) = source
+                .attached_to
+                .as_deref()
+                .and_then(|id| self.state.instances.get(id))
+            else {
+                continue;
+            };
+            if !self.in_play(host) || host.controller_seat != actor {
+                continue;
+            }
+            let cost = js::max(0.0, 13.0 - self.def(host)?.printed_cost.unwrap_or(0) as f64);
+            if self.payment_spendable(faction(&self.state, actor)?)? < cost {
+                continue;
+            }
+            for target in self.state.instances.values() {
+                if target.id != host.id && self.enhancement_attachment_legal(source, target)? {
+                    options.push(json!({
+                        "id": format!("attachment-action:{}:{}", source.id, source.entry_generation),
+                        "label": format!("Use {}", self.def(source)?.name),
+                    }));
+                    break;
+                }
+            }
+        }
+        Ok(options)
     }
 
     /// The sortie, command and anti-Psi toggles, which are guarded, then the per-source toggles.

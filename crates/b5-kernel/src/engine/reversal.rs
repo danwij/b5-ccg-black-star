@@ -401,7 +401,7 @@ impl Engine {
         clippy::wildcard_enum_match_arm,
         reason = "every other kind is refused"
     )]
-    fn reverse_benefit(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn reverse_benefit(&mut self, id: &str) -> EngineResult<()> {
         let Some(op) = self.operation(id).cloned() else {
             return Ok(());
         };
@@ -618,6 +618,19 @@ impl Engine {
                     .filter(|effect| Some(effect.id.as_str()) != rule)
                     .collect();
                 self.state.turn_rules = Some(kept);
+            }
+            OperationKind::RestrictedRestoration => {
+                let seat = self.faction_mut(&op.seat_id)?;
+                if let Some(grant) = seat
+                    .restricted_restorations
+                    .iter_mut()
+                    .flatten()
+                    .find(|grant| Some(grant.id.as_str()) == op.rule_effect_id.as_deref())
+                {
+                    let unapplied = (seat.influence_rating - seat.applied_influence).max(0);
+                    seat.applied_influence += grant.remaining.min(unapplied);
+                    grant.remaining = 0;
+                }
             }
             OperationKind::ForcedApplication | OperationKind::EffectTextApplication => {
                 self.refund_effect_application(&op)?;
