@@ -70,8 +70,8 @@ After the in-flight activation and discard gates, gather the independently revie
 into one integration candidate before compiling. Keep one commit per change and record each
 change’s fixed witnesses. Compile each candidate once and run the union of focused selectors.
 Every tenth batch, use that same binary for the complete 39,873-case inventory and run the
-periodic shadow sample. Accumulate mutation patches and run them together at that checkpoint.
-Run a narrower selector when a mismatch needs isolation.
+periodic shadow sample. Keep mutation patches for investigating a mismatch or checking an uncertain
+witness. Run a narrower selector when a failure needs isolation.
 
 Each integration fast-forward gets one progress line with the merge SHA, included changes,
 passing, unsupported, and failed by the scope actually run. Focused batches carry forward the
@@ -82,12 +82,12 @@ at the next complete run. Per-change evidence comes from its focused witnesses.
 |---|---|---|
 | While translating | prepare the selectors and fixed witnesses for each lane | lane agent |
 | Before a batch merge | the union of focused cases on one clean build | integrator |
-| Every tenth batch | all native cases on the clean build, one accumulated planted build, and the 54-file shadow sample | integrator, under the lock |
+| Every tenth batch | all native cases on the same clean build, plus the 54-file shadow sample using its addon | integrator, under the lock |
 | Weekly / phase end | full shadow and footprint refresh | integrator |
 
-Each lane saves its planted changes as a small patch file. At the tenth-batch checkpoint the
-integrator applies the compatible patches in one build, checks the fixed witnesses, and restores
-the clean source. Keep a separate record of any mutations masked by another failed check.
+Each lane saves its planted changes as a small patch file. If mutation testing is needed, run the
+compatible patches together in one isolated build and restore the clean source afterward. Keep
+a separate record of mutations masked by another failed check.
 
 ## 6. Who does what
 
@@ -100,6 +100,21 @@ the clean source. Keep a separate record of any mutations masked by another fail
 
 ### Models (Codex, suggested 2026-12-03)
 
+Current trial order is **Luna low → Luna medium → Sol low → Sol medium**. Start with a bounded
+fixture review. Escalate when checking and correcting the output repeatedly outweighs the savings.
+Record incorrect claims and corrections against the fixtures. This trial has no per-agent cost
+readings, so compare correctness and rework before drawing a cost conclusion.
+
+Luna low identified useful fixture locations in two reviews. Both needed correction. Above-minimum
+event targets are eligible and receive a reduction, and the `stats.characterMarkCount` frontier
+has 16 first stops across three files. The Rust probe takes a card ID and a mark. The TypeScript
+helper takes the state, card, mark, and catalog. Luna medium separated the two contracts, confirmed
+the exact frontier count, and prepared the
+[unapplied case binding](../.b5-experiments/rust-port-lanes/lane-3-evidence/character-mark-count-implementation/).
+It also prepared the faction mark and Shadow War threshold adapters. I normalized the patch line
+endings before applying them. Batch 3 passed all three intended assertion paths. Continue with
+Luna medium for similarly bounded bindings and keep the remaining escalation levels available.
+
 The extra limit is on Codex, with GPT-6.1 Luna and GPT-6.2 Sol available. OpenAI positions Sol for
 demanding coding and agent work and Luna for focused, high-volume tasks.
 
@@ -111,14 +126,9 @@ demanding coding and agent work and Luna for focused, high-volume tasks.
 | Hard guards (`continuityRuleDecision`, `canNamedReplace`, negation and replay) | 6.2 Sol | high |
 | Integrator (merges, full suite, planted errors) | 6.2 Sol, or Claude | medium |
 
-To stretch the limit:
-- Start a lane on Luna; move a task to Sol only after it fails its target files twice. Escalate the
-  task, not the lane. A larger tier (Astra) only for a hard guard that Sol at high fails twice.
-- Sol at medium by default; high only for the hard-guard list. Effort costs about as much as the model.
-- Luna lanes are safe because of the reviewer: its job is catching drift from the TypeScript method,
-  the likeliest mistake of a cheaper model.
-- Short briefs that point at this file plus one task line; keep lane sessions running between tasks
-  so they do not relearn the harness and the `// ts:` conventions.
+Apply the current trial order to each bounded task. Use the fixed cases and an independent review
+to detect drift from TypeScript. Keep the escalation decision with the task and retain the evidence
+when reassigning it. Use short briefs with the relevant claim and reuse a lane between tasks.
 
 Not verified: the price gap between the two models on this account, and how Luna copes with this
 repository's long Rust files. A one-day trial with two Luna lanes would show both.
@@ -519,9 +529,20 @@ counts above are read from the report only; no test was rerun.
   cases reached the intended quote assertions and stopped later during replacement resolution.
   Star Chamber reached the marked and unmarked target checks, and the influence-rating binding
   reached the Eye and Popular Tariffs rating assertions. The batch merged at `03997020`.
-- **Batch 2 of 10** — Prepared the Centauri Beta I ability threshold, a ready-target event check,
-  and the `stats.cardTextBlanked` case binding. Establish the exact focused baseline with the
-  batch 1 binary, then compile and test the three changes together.
+- **Batch 2 of 10** — Centauri Beta I’s ability threshold, event target readiness, and the
+  `stats.cardTextBlanked` case binding. The
+  [four-file focused comparison](../.b5-experiments/rust-port-lanes/focused-batch-02-20261203/candidate/frontier.json)
+  used the existing batch 1 binary for its exact baseline. The three changes shared one build
+  (3m 50s) and one focused run (4.07s). The run caught the intended rotation, neutralization, and
+  ability threshold boundaries, confirmed the Beta positive and negative checks, and confirmed
+  both blanked and unblanked results. The complete event effects and Beta reentry reached later
+  guards. The batch merged at `5e797fbc`.
+- **Batch 3 of 10** — Character-mark count, faction-mark count, and Shadow War
+  threshold case bindings. The [eight-file baseline](../.b5-experiments/rust-port-lanes/focused-batch-03-20261203/baseline/)
+  reused the batch 2 binary. The shared build took 4.65 seconds. Across 254 cases, 80 passed (+16),
+  174 were unsupported (−16), and zero failed or regressed. The Eye and both Higher Calling
+  cases confirmed mark counts. Growing Conspiracy confirmed the threshold with and without the
+  source active. The batch merged at `27ecfbc1`.
 
 ## 10. Merge coverage ledger
 
@@ -574,6 +595,12 @@ merge with its full-suite report and keep failed candidate runs separate.
 - **`03997020`, batch 1 of 10** — Five files, 219 cases. **85 passing (+7), 134 unsupported (−7),
   zero failures or regressions**. Last full-suite coverage **22.44%** at `ab435927`.
   [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-01-20261203/rust-cases-only.json)
+- **`5e797fbc`, batch 2 of 10** — Four files, 186 cases. **85 passing (+30), 101 unsupported (−30),
+  zero failures or regressions**. Last full-suite coverage **22.44%** at `ab435927`.
+  [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-02-20261203/candidate/rust-cases-only.json)
+- **`27ecfbc1`, batch 3 of 10** — Eight files, 254 cases. **80 passing (+16), 174 unsupported (−16),
+  zero failures or regressions**. Last full-suite coverage **22.44%** at `ab435927`.
+  [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-03-20261203/candidate/rust-cases-only.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
