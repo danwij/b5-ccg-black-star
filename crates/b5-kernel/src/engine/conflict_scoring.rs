@@ -11,8 +11,9 @@ use super::{
 };
 use crate::model::{
     AbilityName, AgendaBehaviorFactionService, CardType, Commitment, CommitmentRole,
-    ConflictBehaviorResolutionPackage, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
-    JsRecord, OngoingCardPolicy, ProlongedTalksStage, ResponseCardPolicy, ZoneName,
+    ConflictBehaviorResolutionPackage, ConflictBehaviorSearchOutcome, ConflictState,
+    ConflictStateStatus, ContinuityCardPolicy, EffectOpObject70Kind, JsRecord, OngoingCardPolicy,
+    ProlongedTalksStage, ResponseCardPolicy, ZoneName,
 };
 use serde_json::{Value, json};
 
@@ -638,20 +639,54 @@ impl Engine {
     fn score_outcome_rules(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
-        guard(
-            !blanked
-                && self.printed_conflict_is(id, |c| {
-                    serde_json::to_value(c.council_policy).is_ok_and(|v| v == "expelled")
-                })?,
-            "scoreConflict: an expulsion",
-        )?;
-        guard(
-            !blanked
-                && self.printed_conflict_is(id, |c| {
-                    serde_json::to_value(c.search_outcome).is_ok_and(|v| v == "raid")
-                })?,
-            "scoreConflict: a raid",
-        )?;
+        if !blanked
+            && self.printed_conflict_is(id, |c| c.council_policy == Some(EffectOpObject70Kind::Expelled))?
+        {
+            let members = self.active_isa_members();
+            let has_support = conflict.commitments.iter().any(|entry| {
+                entry.role == CommitmentRole::Support
+                    && entry.seat_id != conflict.initiator_seat
+                    && members.contains(&entry.seat_id)
+                    && entry.card_action_id.as_ref().is_some_and(|action| {
+                        !action.is_empty()
+                            && conflict.action_round_support_actions.iter().flatten().any(|id| id == action)
+                            && action_active(&self.state, Some(action.as_str()))
+                    })
+                    && self.state.instances.get(&entry.instance_id).map(|card| card.entry_generation)
+                        == entry.entry_generation
+            });
+            if !has_support {
+                let conflict = self.conflict_mut(id)?;
+                conflict.won = Some(false);
+                conflict.reward_threshold_met = Some(false);
+            }
+        }
+
+        self.score_psi_support(id)?;
+
+        if !blanked
+            && self.printed_conflict_is(id, |c| c.search_outcome == Some(ConflictBehaviorSearchOutcome::Raid))?
+        {
+            let conflict = self.conflict(id)?;
+            for entry in self.resolution_participant_entries(conflict) {
+                if entry.role == CommitmentRole::Support
+                    && entry.seat_id == conflict.initiator_seat
+                    && entry.source_ability == AbilityName::Military
+                    && let Some(card) = self.state.instances.get(&entry.instance_id)
+                    && self.def(card)?.primary_type == CardType::Fleet
+                {
+                    return Ok(());
+                }
+            }
+            let conflict = self.conflict_mut(id)?;
+            conflict.won = Some(false);
+            conflict.reward_threshold_met = Some(false);
+        }
+        Ok(())
+    }
+
+    fn score_psi_support(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
         let card = conflict
             .card_instance_id
             .as_deref()

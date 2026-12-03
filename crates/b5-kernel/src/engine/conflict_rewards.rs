@@ -514,17 +514,37 @@ impl Engine {
                 None,
             )?;
         }
-        guard(
-            rule.babylon_loss_if_fleet_attack.is_some()
-                && won.is_some()
-                && self
-                    .state
-                    .attack_history
-                    .iter()
-                    .flatten()
-                    .any(|attack| attack.conflict_id.as_deref() == Some(id)),
-            "applyConflictCardRewards: a fleet attack penalty",
-        )?;
+        if let Some(amount) = rule
+            .babylon_loss_if_fleet_attack
+            .filter(|amount| js::truthy_number(amount.0))
+            && won.is_some()
+            && !self
+                .instance(card_id)?
+                .effect_counters
+                .as_ref()
+                .and_then(|counters| counters.get("fleetAttackBabylon"))
+                .is_some_and(|count| *count != 0)
+        {
+            let mut fleet_attacked = false;
+            for attack in self.state.attack_history.iter().flatten() {
+                if attack.completed
+                    && attack.conflict_id.as_deref() == Some(id)
+                    && let Some(attacker) = self.state.instances.get(&attack.attacker_id)
+                    && self.def(attacker)?.primary_type == CardType::Fleet
+                {
+                    fleet_attacked = true;
+                    break;
+                }
+            }
+            if fleet_attacked {
+                self.instance_mut(card_id)?
+                    .effect_counters
+                    .get_or_insert_with(Default::default)
+                    .insert("fleetAttackBabylon".to_owned(), 1)?;
+                let loss = literal(json!({"op":"loseBabylonInfluence", "amount":amount}))?;
+                self.apply_ops(actor, card_id, &[loss], &[])?;
+            }
+        }
         if is_won
             && rule
                 .forbid_events_if_won_by

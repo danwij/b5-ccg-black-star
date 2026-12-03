@@ -197,6 +197,7 @@ pub const METHODS: &[&str] = &[
     "participateFulfilling",
     "participationOptions",
     "participationTextAllows",
+    "payShadowCardSurcharge",
     "paymentSpendable",
     "permanentElder",
     "placeAnswer",
@@ -1568,6 +1569,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "freeDrawCounts" => {
             let (minimum, maximum) = engine.free_draw_counts(arguments.text(0)?)?;
             Ok(serde_json::json!({ "minimum": minimum, "maximum": maximum }).into())
+        }
+        "payShadowCardSurcharge" if args.len() == 2 => {
+            let actor = arguments.text(0)?;
+            let card = arguments.card(1)?;
+            mutate(engine, |copy| copy.pay_shadow_card_surcharge(actor, &card.id, None))
         }
         "paidDrawCost" => json(engine.paid_draw_cost(arguments.text(0)?)?),
         "discardHand" => {
