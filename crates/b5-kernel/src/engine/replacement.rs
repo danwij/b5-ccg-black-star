@@ -108,12 +108,22 @@ impl Engine {
     }
 
     // ts: Engine.replacementInfluenceCost
-    /// For a replacement paid by the target's controller; a foreign payer is refused earlier.
+    /// For a replacement paid by the target's controller. TypeScript charges the replacement's
+    /// owner for a `replaceForeignNamed` card; that payer is not translated, so it is refused here
+    /// as well as by the callers (`canNamedReplace`, `finishReplace: a foreign replacement`).
     fn replacement_influence_cost(
         &self,
         target: &CardInstance,
         replacement: &CardInstance,
     ) -> EngineResult<f64> {
+        guard(
+            self.behavior(replacement)?.is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| c.replace_foreign_named.is_some())
+            }),
+            "replacementInfluenceCost: a foreign named replacement",
+        )?;
         let payer = target.controller_seat.as_str();
         let definition = self.def(replacement)?;
         let zathras = self.zathras_next_card_cost(payer, Some(&definition));

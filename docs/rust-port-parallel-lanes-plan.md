@@ -131,7 +131,7 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
     | Whole, no guards, call fits | `turnOrder`, `hand`, `race`, `psiCorpsCard`, `canBecomeAmbassador` | a registry entry |
     | Whole, result differs in shape | `deck` (Rust IDs, TypeScript cards) | registry entry plus a `CARD_ID_RESULTS` row |
     | Partial, named guards inside | `promptAction` (5), `moveZone` (2), `addConflict` (4), `scoreConflict` (2), `resolveNextConflict` (3), `promptAftermath` (3), `beginDraw` (4), `applyOps` (1, plus its per-op guards) | a registry entry; tests then stop at those guards, so fewer pass than the stop counts suggest |
-    | Narrower than TypeScript, unguarded | `replacementInfluenceCost` (always charges the target's controller; TypeScript charges the replacement's owner for `replaceForeignNamed`) | a guard first, or a direct call silently differs |
+    | Narrower than TypeScript, now guarded | `replacementInfluenceCost` (charges the target's controller; TypeScript charges the replacement's owner for `replaceForeignNamed`, which now stops at `replacementInfluenceCost: a foreign named replacement`) | a registry entry |
 
     So one registry entry unblocks up to 2,131 tests (`turnOrder`), but for the partial group it
     mostly reveals the next guard rather than a pass. The helper calls (`stats.currentAbility`, `getBehavior`, `powerOf`)
