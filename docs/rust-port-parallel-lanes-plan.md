@@ -359,8 +359,9 @@ counts above are read from the report only; no test was rerun.
   lookup. The [focused retry](../.b5-experiments/rust-port-lanes/lane-2-evidence/snapshot-retry-targeted-5590828c/)
   recorded 33 passes, 18 unsupported, zero failures or lost passes, and six new passes. All three
   previously failing cases passed. The [merge candidate](../.b5-experiments/rust-port-lanes/lane-2-evidence/snapshot-retry-after-treaty/)
-  compiled with the resting-ability and treaty changes. Its full gate is running against the
-  7,288-pass treaty report. The integration checkout matches the gate's source fingerprints.
+  compiled with the resting-ability and treaty changes. Its full gate passed against the
+  7,288-pass treaty report with all source fingerprints matching the integration checkout.
+  It landed in `4fcaa035`, and the lane 2 worktree fast-forwarded to the merge.
 - **Combined lane 1 and lane 3 mutations** — One
   [native build](../.b5-experiments/rust-port-lanes/lane-1-evidence/combined-plants-62768c90/)
   checks the three [treaty thresholds](../.b5-experiments/rust-port-lanes/lane-1-evidence/threshold-mutation-witnesses.md)
@@ -388,8 +389,11 @@ counts above are read from the report only; no test was rerun.
   [shadow run directory](../.b5-experiments/rust-lanes-shadow-20261203/) records treaty source
   `2b591100`. The workspace helper initially hit a Windows sandbox junction denial. The fresh
   `validation-retry/` workspace was created with the sealed dependency tree. An offline
-  `test:batch` for `owner:931` and the probe addon build are in progress. Both must pass before
-  the 54-file sample runs under the same heavy-run lock as the full native gate.
+  `test:batch` for `owner:931` passed all 103 tests. The probe addon built in the fixed lane 1
+  worktree and its path and SHA-256 are in the run directory. The
+  [54-file runner](../.b5-experiments/rust-lanes-shadow-20261203/run-shadow-gate.ps1) started
+  after the snapshot native gate released the heavy-run lock. The sample is against treaty
+  checkpoint `2b591100`, which is the recorded addon and TypeScript workspace source.
 
 ## 10. Merge coverage ledger
 
@@ -416,13 +420,16 @@ merge with its full-suite report and keep failed candidate runs separate.
 - **`2b591100` racial treaty admission** — 7,288 passed, 32,585 unsupported, zero failures.
   **+13 passes, −13 unsupported, +0.03 percentage points, 18.28% coverage**.
   [Full case report](../.b5-experiments/rust-port-lanes/lane-1-evidence/integration-with-resting-no-snapshot/full/rust-cases.json)
+- **`4fcaa035` snapshots and attack-target probe filters** — 8,193 passed, 31,680 unsupported,
+  zero failures. **+905 passes, −905 unsupported, +2.27 percentage points, 20.55% coverage**.
+  [Full case report](../.b5-experiments/rust-port-lanes/lane-2-evidence/snapshot-retry-after-treaty/full/rust-cases.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
 
-### Pending candidate
+### Earlier candidate
 
-- **Snapshot probe on `5590828c`** — 8,169 passed, 31,701 unsupported, and three failures in the
+- **First snapshot trial on `5590828c`** — 8,169 passed, 31,701 unsupported, and three failures in the
   full run. **+901 passes, −904 unsupported, +3 failures, +2.26 percentage points, 20.49%
   candidate coverage**. The baseline for this trial was 18.23%.
   [Full case report](../.b5-experiments/rust-port-lanes/prerequisites-20261203/snapshot-5590828c/rust-cases.json)
