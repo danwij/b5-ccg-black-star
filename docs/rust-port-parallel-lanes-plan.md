@@ -612,9 +612,16 @@ counts above are read from the report only; no test was rerun.
   unsupported (−666), zero failures, and zero regressions. The user moved TypeScript verification
   to the end of the migration. The [interrupted shadow run](../.b5-experiments/rust-lanes-shadow-checkpoint-10-20261203/interrupted.txt)
   is retained as partial evidence. The native gate passed and the batch merged at `5741c5f6`.
-- **Next cycle** — [Vital Interests reward settlement](../.b5-experiments/rust-port-lanes/lane-3-evidence/full-checkpoint-probes/vital-interests.md)
-  has five prepared fixed witnesses. The patch can use the existing rating-loss hook and the stored
-  defender. Expose the reward probe only after the resulting guarded path passes the focused gate.
+- **Cycle 2, batch 1 of 10** — The [first Rust-only gate](../.b5-experiments/rust-port-lanes/cycle-02-batch-01-20261203/)
+  combines [Vital Interests reward settlement](../.b5-experiments/rust-port-lanes/lane-3-evidence/full-checkpoint-probes/vital-interests.md),
+  promotion pricing, and the [guarded Action-round contribution probe](../.b5-experiments/rust-port-lanes/lane-3-evidence/contribution-probe-implementation/).
+  Vital Interests uses the stored defender and independent rating-loss hook. Contribution keeps
+  Resolution guarded because the order of its bonus and doubling operations still differs from
+  TypeScript. The reused-binary baseline measured 114 passing, 299 unsupported, and zero failures
+  across nine files. One shared build took 40.78 seconds. The Rust-only run took 24.28 seconds
+  and gained 36 passes with zero failures or regressions. Vital Interests and both Altruism cases
+  reached the intended assertions. The passive economy promotion case passed. The batch merged
+  at `8fd8580a`.
 
 ## 10. Merge coverage ledger
 
@@ -711,6 +718,9 @@ reasons and retired 25. These counts describe the next known frontier.
 - **`5741c5f6`, batch 10 of 10** — Five files, 159 cases. **47 passing (+13), 112 unsupported (−13),
   zero failures or regressions**. The full checkpoint above measured **24.11%**.
   [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-10-20261203/candidate/focused/rust-cases-only.json)
+- **`8fd8580a`, cycle 2 batch 1 of 10** — Nine files, 413 cases. **150 passing (+36), 263 unsupported (−36),
+  zero failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-01-20261203/candidate/rust-cases-only.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
