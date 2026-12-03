@@ -66,17 +66,28 @@ Cold builds cost 1,000-1,800 s, and today every milestone starts from a new, emp
 
 ## 5. Running tests only where needed
 
+After the in-flight activation and discard gates, gather the independently reviewed lane patches
+into one integration candidate before compiling. Keep one commit per change and record each
+change’s fixed witnesses. Compile each candidate once and run the union of focused selectors.
+Every tenth batch, use that same binary for the complete 39,873-case inventory and run the
+periodic shadow sample. Accumulate mutation patches and run them together at that checkpoint.
+Run a narrower selector when a mismatch needs isolation.
+
+Each integration fast-forward gets one progress line with the merge SHA, included changes,
+passing, unsupported, and failed by the scope actually run. Focused batches carry forward the
+last measured full-suite percentage with its checkpoint SHA. The full-suite change is measured
+at the next complete run. Per-change evidence comes from its focused witnesses.
+
 | When | What runs | Who |
 |---|---|---|
-| While translating | only the cases that hit the lane's guards (selector filter) | lane agent |
-| Before handing in | all cases, once (fast if native) | lane agent |
-| Each merge | all cases on the merged code, plus one build with all lanes' planted errors | integrator |
-| Every 3-5 merges | the 54-file shadow gate, every 10th state probed | integrator, under the lock |
+| While translating | prepare the selectors and fixed witnesses for each lane | lane agent |
+| Before a batch merge | the union of focused cases on one clean build | integrator |
+| Every tenth batch | all native cases on the clean build, one accumulated planted build, and the 54-file shadow sample | integrator, under the lock |
 | Weekly / phase end | full shadow and footprint refresh | integrator |
 
-Planted errors move to the merge: each lane writes its 3-5 planted lines as a small patch file. The
-integrator applies them all in one build and checks that each is reported. That one build replaces
-about 2-3 builds per lane.
+Each lane saves its planted changes as a small patch file. At the tenth-batch checkpoint the
+integrator applies the compatible patches in one build, checks the fixed witnesses, and restores
+the clean source. Keep a separate record of any mutations masked by another failed check.
 
 ## 6. Who does what
 
@@ -173,8 +184,8 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
   (`B5_CASES_THREADS` defaults to the cores, at most 16). So:
   - a lane runs only its own files (`B5_CASES_ONLY`) with `B5_CASES_THREADS=3`, so 4-5 lanes share the
     cores;
-  - the full suite runs at each merge, at full width, under the heavy-run lock;
-  - this replaces "all cases before handing in" in section 5 while lanes run in parallel.
+  - the full suite runs at full width under the heavy-run lock on the tenth-batch cadence in section 5;
+  - the intermediate batches run the selected files while lanes prepare the next patches.
 - **`cargo clippy --all-targets --all-features -D warnings` passes** again since `6eb783bb` (the case
   harness had 7 errors after the engine-cases merge), so it can be every lane's lint check.
 
@@ -428,16 +439,89 @@ counts above are read from the report only; no test was rerun.
   `canNamedReplace` group has 1,562 first stops. The narrow claim records two exact menu
   assertions and three defensive predicate mutations. The clean and planted patches are in the
   [lane 1 evidence folder](../.b5-experiments/rust-port-lanes/lane-1-evidence/named-replacement-implementation/).
-  The clean patch is applied in lane 1 for the focused native build.
+  Lane commit `578bf365` passed Clippy and the [165-case focused comparison](../.b5-experiments/rust-port-lanes/lane-1-evidence/named-replacement-implementation/clean-71eebad0/frontier.json).
+  Of those cases, 28 passed (+7), 137 stopped at unsupported paths, and none failed or regressed.
+  Both action-menu witnesses reached the intended assertions. The literal label and relative menu
+  order were checked against TypeScript source. The [merged-source gate](../.b5-experiments/rust-port-lanes/lane-1-evidence/named-replacement-implementation/integration-3eb3c8c1/)
+  gained 28 full-suite passes and confirmed zero regressions. The change landed in `2cf187fc`.
+  The [next quote claim](../.b5-experiments/rust-port-lanes/lane-1-evidence/automatic-replacement-quote-next-claim.md)
+  narrows the public preview to the automatic quotes for Alyt Neroon and Prime Minister Refa,
+  with fixed chooser-projection witnesses and an
+  [unapplied candidate](../.b5-experiments/rust-port-lanes/lane-1-evidence/automatic-replacement-quote-implementation/).
 - **Activation target eligibility** — [Lane 2 claim](../.b5-experiments/rust-port-lanes/lane-2-evidence/activation-next-claim.md).
   Start with `requireTeep` and `requireNeutralTeep` for Psi Academy and Underground Railroad,
   within the 2,377-stop ability-field group. The implementation and separate probe bridge are
   staged in the [lane 2 evidence folder](../.b5-experiments/rust-port-lanes/lane-2-evidence/activation-implementation/)
-  and applied in lane 2 for the focused native build.
+  and applied in lane 2. The focused case binary built and all-target, all-feature Clippy passed.
+  The [99-case focused comparison](../.b5-experiments/rust-port-lanes/lane-2-evidence/activation-implementation/focused-clean-71eebad0/comparison.json)
+  finished with 18 passing (+6), 81 unsupported, zero failures, and zero regressions. All three
+  Railroad legality assertions passed. The separate printed-Psi menu mutation still needs a fixed
+  assertion. The clean lane commits are `823fc476` and `27ec1b80`. The composed candidate
+  `50dfddc0` on `2cf187fc` passed its
+  [merged-source gate](../.b5-experiments/rust-port-lanes/lane-2-evidence/activation-implementation/integration-2cf187fc/full/)
+  with 8,909 passing (+30), 30,964 unsupported, zero failures, and zero regressions. Clippy passed
+  on the composed source. Both activation commits landed together at `50dfddc0`.
+  The [next activation claim](../.b5-experiments/rust-port-lanes/lane-2-evidence/activation-next-claim-require-target-mark.md)
+  covers the Star Chamber target mark threshold and has fixed positive and negative witnesses.
+  The [candidate and two plants](../.b5-experiments/rust-port-lanes/lane-2-evidence/require-target-mark-implementation/)
+  passed apply checks and need runtime verification.
 - **Remaining helper signatures** — [Lane 3 claim](../.b5-experiments/rust-port-lanes/lane-3-evidence/harness-contracts-next-claim.md).
   Start with `sponsorCost` (728 first stops) and `factionMarkTotal` (288 first stops).
-  The helper patch is applied in lane 3 and the focused case binary is building. The
-  discard-ledger injection has 859 stops and its own mutation contract.
+  The [lane 3 evidence folder](../.b5-experiments/rust-port-lanes/lane-3-evidence/harness-contracts-71eebad0/)
+  contains the isolated sponsor and mark reports. The overlapping selections gained 245 and 44
+  passes respectively, or 288 distinct new passes, with zero failures or regressions. Clippy passed.
+  A standalone probe on an existing fixture observed a quote of 3 for both the legacy shorthand and
+  typed call, and 2 when the typed call added one assistant discount. Rebased candidate `3eb3c8c1`
+  passed its [merged-source native gate](../.b5-experiments/rust-port-lanes/lane-3-evidence/integration-cc715fdb/).
+  The full case comparison finished with 8,851 passing (+658), 31,022 unsupported, zero failures,
+  and zero regressions. All three contract mutations were detected. The change landed in `3eb3c8c1`.
+  The separate [discard-ledger injection claim](../.b5-experiments/rust-port-lanes/lane-3-evidence/discard-ledger-next-claim.md)
+  covers 859 first stops and records the fixed witnesses and unknown-tail proof.
+  The [isolated adapter and smoke fixtures](../.b5-experiments/rust-port-lanes/lane-3-evidence/discard-ledger-implementation/)
+  preserve other raw state fields. Five foundation files gained six passes with no regressions.
+  Across both selectors, 415 cases advanced beyond discard setup. The temporary native smokes
+  passed, covering legacy unknown-tail order, raw numeric representation, final overlay binding,
+  and typed save/restore. Removing reconciliation triggered the expected rejection. Clippy passed.
+  Lane commit `4d031f46` was rebased unchanged to `ab435927`. Its
+  [integration gate](../.b5-experiments/rust-port-lanes/lane-3-evidence/discard-ledger-implementation/integration-50dfddc0/)
+  finished with 8,947 passing (+38), 30,926 unsupported, zero failures, and zero regressions. Typed
+  entry continues to report invalid legacy shapes such as explicit null discard ledgers as
+  unsupported. The change landed in `ab435927`.
+  The [next harness claim](../.b5-experiments/rust-port-lanes/lane-3-evidence/effective-influence-rating-next-claim.md)
+  covers 151 `stats.effectiveInfluenceRating` first stops. The
+  [one-file candidate and plant](../.b5-experiments/rust-port-lanes/lane-3-evidence/effective-influence-rating-implementation/)
+  passed apply checks and are ready for a focused run after integration.
+- The lane 1 and lane 3 planted errors shared [one isolated validation build](../.b5-experiments/rust-port-lanes/lane-1-evidence/named-replacement-implementation/combined-plants-578bf365/).
+  Host selection, sponsor selection, faction marks, ambassador eligibility, and Destiny threshold
+  each failed the intended assertions. The Shai mark mutation was masked by a separate Ranger
+  entry guard and is excluded from the verified witnesses. The mutation worktree was restored to
+  its original file hashes before lane 1 was rebased.
+- The [second combined mutation build](../.b5-experiments/rust-port-lanes/lane-2-evidence/activation-implementation/combined-railroad-menu-plants-27ec1b80/)
+  detected all three Railroad predicate changes. Inverting the named-menu match caused the two
+  fixed commands to reject their replacement choice at step 19. The worktree was restored and
+  all four mutations have distinct verified causes.
+- The [second 54-file checkpoint](../.b5-experiments/rust-lanes-shadow-next-20261203/) used
+  the verified named replacement source `2cf187fc`, a fresh sealed validation workspace,
+  and a separately archived native addon. Workspace creation passed and the dependency smoke
+  passed all 103 tests. The [archived addon](../.b5-experiments/rust-lanes-shadow-next-20261203/shadow-candidate-addon.node)
+  passed its recorded SHA-256 check. The [shadow summary](../.b5-experiments/rust-lanes-shadow-next-20261203/shadow/summary.json)
+  records 2,118 TypeScript tests passing, 9,351 of 9,351 setup matches, and 7,489 of 7,698 structural
+  gameplay matches. All 7,489 matched gameplay states also matched their seat projections. The
+  other 209 gameplay commands reached named unsupported paths. Across 8,922,650 query calls the
+  run recorded zero divergences and zero Rust errors. The earlier projection and ranking
+  discrepancies cleared. The run produced 54 CPU profiles and recorded zero injection failures.
+- **Batch 1 of 10** — Automatic Alyt Neroon and Prime Minister Refa quotes, the Star
+  Chamber target-mark threshold, and the `stats.effectiveInfluenceRating` case binding. The patches
+  came from three separate lanes and are recorded as `11fad145`, `c7988af0`, and `03997020`.
+  The [five-file focused gate](../.b5-experiments/rust-port-lanes/focused-batch-01-20261203/)
+  compiled the batch once in 5m 21s and ran in 4.07s. Across 219 cases, 85 passed (+7), 134 were
+  unsupported (−7), and zero failed or regressed against the discard baseline. Both automatic quote
+  cases reached the intended quote assertions and stopped later during replacement resolution.
+  Star Chamber reached the marked and unmarked target checks, and the influence-rating binding
+  reached the Eye and Popular Tariffs rating assertions. The batch merged at `03997020`.
+- **Batch 2 of 10** — Prepared the Centauri Beta I ability threshold, a ready-target event check,
+  and the `stats.cardTextBlanked` case binding. Establish the exact focused baseline with the
+  batch 1 binary, then compile and test the three changes together.
 
 ## 10. Merge coverage ledger
 
@@ -471,6 +555,25 @@ merge with its full-suite report and keep failed candidate runs separate.
   zero failures. **No case-count change, 20.55% coverage**.
   [Full case report](../.b5-experiments/rust-lanes-shadow-fixes-20261203/full/rust-cases.json) and
   [focused shadow summary](../.b5-experiments/rust-lanes-shadow-fixes-20261203/shadow/summary.json)
+- **`3eb3c8c1` sponsorship cost and faction mark probe bindings** — 8,851 passed, 31,022 unsupported,
+  zero failures. **+658 passes, −658 unsupported, +1.65 percentage points, 22.20% coverage**.
+  [Full case report](../.b5-experiments/rust-port-lanes/lane-3-evidence/integration-cc715fdb/rust-cases.json)
+- **`2cf187fc` ordinary same-seat named replacement offers** — 8,879 passed, 30,994 unsupported,
+  zero failures. **+28 passes, −28 unsupported, +0.07 percentage points, 22.27% coverage**.
+  [Full case report](../.b5-experiments/rust-port-lanes/lane-1-evidence/named-replacement-implementation/integration-3eb3c8c1/rust-cases.json)
+- **`50dfddc0` Psi Academy and Underground Railroad eligibility** — 8,909 passed, 30,964 unsupported,
+  zero failures. **+30 passes, −30 unsupported, +0.08 percentage points, 22.34% coverage**.
+  [Full case report](../.b5-experiments/rust-port-lanes/lane-2-evidence/activation-implementation/integration-2cf187fc/full/rust-cases.json)
+- **`ab435927` discard-ledger fixtures** — 8,947 passed, 30,926 unsupported, zero failures.
+  **+38 passes, −38 unsupported, +0.10 percentage points, 22.44% coverage**. This is the full-suite
+  baseline entering the ten-batch cadence.
+  [Full case report](../.b5-experiments/rust-port-lanes/lane-3-evidence/discard-ledger-implementation/integration-50dfddc0/rust-cases.json)
+
+### Focused batch ledger
+
+- **`03997020`, batch 1 of 10** — Five files, 219 cases. **85 passing (+7), 134 unsupported (−7),
+  zero failures or regressions**. Last full-suite coverage **22.44%** at `ab435927`.
+  [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-01-20261203/rust-cases-only.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
