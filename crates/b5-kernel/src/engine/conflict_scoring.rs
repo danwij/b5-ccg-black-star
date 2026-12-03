@@ -1030,7 +1030,9 @@ impl Engine {
 
     // ts: Engine.continueResolvedConflict
     pub(crate) fn continue_resolved_conflict(&mut self, id: &str) -> EngineResult<()> {
-        self.post_score_prompt_guards(id)?;
+        if self.post_score_prompt_guards(id)? {
+            return Ok(());
+        }
         self.capture_timing_offers(id)?;
         self.post_score_outcome_guards(id)?;
         if !truthy(self.conflict(id)?.contingency_responses_done) {
@@ -1064,7 +1066,7 @@ impl Engine {
     }
 
     /// The prompts between scoring and `promptTimingResolution`.
-    fn post_score_prompt_guards(&mut self, id: &str) -> EngineResult<()> {
+    fn post_score_prompt_guards(&mut self, id: &str) -> EngineResult<bool> {
         let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
@@ -1104,14 +1106,21 @@ impl Engine {
                 && self.printed_conflict_is(id, |c| c.conference.is_some())?,
             "beginConferenceOutcome",
         )?;
-        guard(
-            has_card
-                && won
-                && !blanked
-                && !truthy(conflict.search_outcome_done)
-                && self.printed_conflict_is(id, |c| c.search_outcome.is_some())?,
-            "beginSearchOutcome",
-        )?;
+        if has_card
+            && won
+            && !blanked
+            && !truthy(conflict.search_outcome_done)
+            && self.printed_conflict_is(id, |c| c.search_outcome.is_some())?
+        {
+            guard(
+                !self.printed_conflict_is(id, |c| c.search_outcome == Some(ConflictBehaviorSearchOutcome::Raid))?,
+                "beginSearchOutcome",
+            )?;
+            if conflict.status == ConflictStateStatus::Resolved && self.begin_raid_outcome(id)? {
+                return Ok(true);
+            }
+        }
+        let conflict = self.conflict(id)?;
         guard(
             !truthy(conflict.civic_reward_done)
                 && !blanked
@@ -1123,7 +1132,8 @@ impl Engine {
                 && !truthy(conflict.settlement_done)
                 && self.printed_conflict_is(id, |c| c.settlement.is_some())?,
             "beginSettlementResolution",
-        )
+        )?;
+        Ok(false)
     }
 
     /// The first half of `promptTimingResolution`: the offers it captures once. A card that

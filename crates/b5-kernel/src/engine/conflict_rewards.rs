@@ -882,6 +882,7 @@ impl Engine {
                         | "promoteReversibly"
                         | "conflictStrength"
                         | "conditionConflict"
+                        | "councilOutcome"
                         | "playerIntervention"
                         | "scheduleTemporaryInfluence"
                         | "casualtyAftermath"
@@ -1816,6 +1817,9 @@ impl Engine {
                 }
                 Ok(())
             }
+            "councilOutcome" if op.get("kind").and_then(Value::as_str) == Some("expelled") => {
+                self.apply_expelled_outcome(source_id)
+            }
             "conditionConflict" if op.get("kind").and_then(Value::as_str) == Some("blockade") => {
                 let Some(target_id) = self
                     .current_resolving()?
@@ -1921,6 +1925,63 @@ impl Engine {
                 }
             }
         }
+    }
+
+    // ts: Engine.applyCouncilOutcome, the Expelled branch
+    fn apply_expelled_outcome(&mut self, source_id: &str) -> EngineResult<()> {
+        self.record_babylon_milestone()?;
+        let Some(conflict) = self
+            .current_resolving()?
+            .filter(|conflict| conflict.card_instance_id.as_deref() == Some(source_id))
+        else {
+            return Ok(());
+        };
+        let target = conflict
+            .target_faction_seat
+            .clone()
+            .ok_or(EngineError::Unsupported(
+                "councilOutcome: Expelled without a target faction",
+            ))?;
+        let actor = conflict.initiator_seat.clone();
+        let conflict_id = conflict.id.clone();
+        let target_race = faction(&self.state, &target)?.race.clone();
+        let causer = self.instance(source_id)?.controller_seat.clone();
+        self.state.isa.members.retain(|seat| seat != &target);
+        let mut seen = Vec::new();
+        for seat in self.active_isa_members() {
+            let member = faction(&self.state, &seat)?;
+            let endpoint = self.political_race(member);
+            if seen.contains(&endpoint) {
+                continue;
+            }
+            seen.push(endpoint);
+            // Expelled deduplicates political endpoints, and adjustTension uses printed races.
+            let key = super::sponsor_costs::tension_key(&member.race, &target_race);
+            let before = self.state.tensions.get(&key).copied().unwrap_or(2);
+            self.record_babylon_milestone()?;
+            let after = self.set_tension(&key, before as f64 + 2.0, Some(&causer))?;
+            self.record_tension_change(&key, (after - before) as f64)?;
+            self.check_shadow_war_threshold()?;
+            self.record_babylon_milestone()?;
+        }
+        let Some(ambassador) = self
+            .ambassador_card(faction(&self.state, &target)?)
+            .filter(|card| self.in_play(card))
+        else {
+            return Ok(());
+        };
+        let generation = ambassador.entry_generation;
+        let ambassador_id = ambassador.id.clone();
+        let conflict = self.conflict_mut(&conflict_id)?;
+        conflict.target_card_id = Some(ambassador_id.clone());
+        conflict.target_card_generation = Some(generation);
+        let convert = literal(json!({
+            "op": "convertConflict",
+            "cardType": "aftermath",
+            "target": "conflict-target",
+            "subtypes": [],
+        }))?;
+        self.apply_ops(&actor, source_id, &[convert], &[ambassador_id])
     }
 
     // ts: the repairPerBaseMilitary op of Engine.applyApplicableOps, with repairBaseMilitary

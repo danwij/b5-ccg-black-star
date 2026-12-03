@@ -794,6 +794,7 @@ impl Engine {
                     | "war-target"
                     | "faction-pair-conflict-target"
                     | "motive-payment"
+                    | "search-outcome"
                     | "time-jump-target"
                     | "sponsor-pick"
                     | "sponsor-destination"
@@ -881,6 +882,9 @@ impl Engine {
             return self.finish_attack_reveal_choice(actor, pending, option_ids);
         }
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
+        if flow == Some("search-outcome") {
+            return self.finish_raid_outcome(actor, &option, pending);
+        }
         if flow == Some("location-draw-keep") {
             return self.finish_draw_keep(actor, option_ids, pending);
         }

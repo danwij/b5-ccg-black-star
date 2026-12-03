@@ -2110,7 +2110,9 @@ impl Engine {
                 if !self.can_named_replace(target, replacement)? {
                     continue;
                 }
-                let preview_behavior = if self.public_development_quote_safe() {
+                let preview_behavior = if !self.context.offers_only
+                    && self.public_development_quote_safe()
+                {
                     let Some(behavior) = behavior.as_ref().filter(|behavior| {
                         matches!(behavior.id.as_str(), "character.alyt-neroon" | "character.prime-minister-refa")
                     }) else {

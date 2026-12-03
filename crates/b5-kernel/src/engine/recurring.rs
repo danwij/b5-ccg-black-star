@@ -158,7 +158,7 @@ impl Engine {
 
     // ts: Engine.withConflictBenefit
     /// Run `operation` as the conflict's reward, restoring the previous context afterwards.
-    fn with_conflict_benefit<T>(
+    pub(super) fn with_conflict_benefit<T>(
         &mut self,
         id: &str,
         operation: impl FnOnce(&mut Self) -> EngineResult<T>,

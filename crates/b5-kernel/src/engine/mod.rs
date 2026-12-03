@@ -95,6 +95,7 @@ pub mod probe;
 mod special_attack;
 mod pump;
 mod queries;
+mod raid_search;
 mod random;
 mod ratings;
 mod ready;

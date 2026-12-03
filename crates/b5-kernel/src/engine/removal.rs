@@ -188,7 +188,7 @@ impl Engine {
     }
 
     // ts: Engine.markConflictIrreversible
-    fn mark_conflict_irreversible(&mut self, context: &str, reason: &str) {
+    pub(super) fn mark_conflict_irreversible(&mut self, context: &str, reason: &str) {
         if let Some(conflict) = self
             .state
             .conflicts
