@@ -228,10 +228,11 @@ fn filter_conjunction(item: &Value, conditions: &str) -> bool {
             return listed_here != negated;
         }
         // `key>n` / `key<n`: a number field compared with a number (`row.sequence > accepted`).
-        if !condition.contains('=') {
-            if let Some(at) = condition.find(['>', '<']) {
+        if !condition.contains('=')
+            && let Some(at) = condition.find(['>', '<'])
+        {
                 let (key, rest) = condition.split_at(at);
-                let wanted = rest[1..].parse::<f64>().ok();
+                let wanted = rest.get(1..).and_then(|number| number.parse::<f64>().ok());
                 let mut found = Some(item);
                 if key != "@" {
                     for part in key.split('.') {
@@ -244,7 +245,6 @@ fn filter_conjunction(item: &Value, conditions: &str) -> bool {
                     (Some(number), Some(wanted)) => if rest.starts_with('>') { number > wanted } else { number < wanted },
                     _ => false,
                 };
-            }
         }
         let Some((key, wanted)) = condition.split_once('=') else {
             // A bare key: that field is truthy in JavaScript's sense (`find(a => a.boost)`);
@@ -270,7 +270,7 @@ fn filter_conjunction(item: &Value, conditions: &str) -> bool {
         };
         // `~=` contains, `^=` starts with, `$=` ends with.
         let (key, mode) = match key.chars().last().filter(|mark| "~^$".contains(*mark)) {
-            Some(mark) => (&key[..key.len() - 1], Some(mark)),
+            Some(mark) => (key.strip_suffix(mark).unwrap_or(key), Some(mark)),
             None => (key, None),
         };
         let mut found = Some(item);
@@ -1331,11 +1331,14 @@ impl Run<'_> {
                                 return Ok(());
                             }
                             depth -= 1;
-                            positions[depth] += 1;
-                            if positions[depth] < lists[depth].1.len() {
+                            let (Some(position), Some((_, values))) = (positions.get_mut(depth), lists.get(depth)) else {
+                                return failed("`for`: a position without its list");
+                            };
+                            *position += 1;
+                            if *position < values.len() {
                                 break;
                             }
-                            positions[depth] = 0;
+                            *position = 0;
                         }
                     }
                 }
