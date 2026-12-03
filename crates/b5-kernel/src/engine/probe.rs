@@ -238,6 +238,7 @@ pub const METHODS: &[&str] = &[
     "setDeckOrder",
     "setTension",
     "sharedActivationAvailable",
+    "snapshot",
     "sponsorActionTargets",
     "sponsorAffordable",
     "sponsorAnswer",
@@ -1118,6 +1119,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             };
             mutate(engine, |copy| copy.set_tension(key, proposed.0, causer))
         }
+        "snapshot" => json(&engine.state),
         "setDeckOrder" => {
             let (seat, order) = (arguments.text(0)?, arguments.parsed(1)?);
             mutate(engine, |copy| copy.set_deck_order(seat, order))
@@ -1453,9 +1455,27 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         )?),
         "attackTargets" => {
             let attacker = arguments.card(0)?;
+            let payer = if args.get(2).is_some() {
+                arguments.text(2)?
+            } else {
+                &attacker.controller_seat
+            };
+            let paid_rotation = args
+                .get(3)
+                .map(|_| arguments.parsed(3))
+                .transpose()?
+                .unwrap_or(false);
+            let candidate_ids: Option<Vec<String>> =
+                args.get(4).map(|_| arguments.parsed(4)).transpose()?;
             let targets: Vec<&str> = engine
-                .attack_targets(attacker, arguments.conflict(1)?, &attacker.controller_seat)?
-                .iter()
+                .calculate_attack_targets(
+                    attacker,
+                    arguments.conflict(1)?,
+                    payer,
+                    paid_rotation,
+                    candidate_ids.as_deref(),
+                )?
+                .into_iter()
                 .map(|target| target.id.as_str())
                 .collect();
             json(targets)

@@ -198,6 +198,9 @@ fn position(value: &Value, segment: &str) -> Option<Position> {
         // `[k=v&k2=v2]` with nested keys; `[*…]` (all matches) is handled in `Run::value`.
         return items.iter().position(|item| filter_matches(item, inner)).map(Position::Index);
     }
+    if value.is_array() && b5_kernel::model::js::is_array_index(segment) {
+        return segment.parse::<usize>().ok().map(Position::Index);
+    }
     Some(Position::Key(segment.to_owned()))
 }
 
@@ -307,6 +310,17 @@ fn descend_mut<'a>(value: &'a mut Value, segment: &str) -> Option<&'a mut Value>
         Position::Key(key) => value.get_mut(key),
         Position::Index(index) => value.get_mut(index),
     }
+}
+
+#[test]
+fn dot_array_indices_use_javascript_property_keys() {
+    let entries = json!(["shadow", "shadowInfluence"]);
+    assert_eq!(descend(&entries, "0"), Some(&json!("shadow")));
+    assert_eq!(descend(&entries, "1"), Some(&json!("shadowInfluence")));
+    assert_eq!(descend(&entries, "01"), None);
+    assert_eq!(descend(&entries, "-1"), None);
+    assert_eq!(descend(&entries, "[-1]"), Some(&json!("shadowInfluence")));
+    assert_eq!(descend(&json!({"1": "key"}), "1"), Some(&json!("key")));
 }
 
 /// JavaScript-style deep equality on JSON: numbers by value, object keys in any order.

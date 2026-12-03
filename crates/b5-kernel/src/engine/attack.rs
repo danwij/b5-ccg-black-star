@@ -54,15 +54,17 @@ impl Engine {
         conflict: &ConflictState,
         rotation_payer: &str,
     ) -> EngineResult<Vec<&CardInstance>> {
-        self.calculate_attack_targets(attacker, conflict, rotation_payer)
+        self.calculate_attack_targets(attacker, conflict, rotation_payer, false, None)
     }
 
-    // ts: Engine.calculateAttackTargets, without a paid rotation or a candidate set
-    fn calculate_attack_targets(
+    // ts: Engine.calculateAttackTargets
+    pub(crate) fn calculate_attack_targets(
         &self,
         attacker: &CardInstance,
         conflict: &ConflictState,
         rotation_payer: &str,
+        paid_rotation: bool,
+        candidate_ids: Option<&[String]>,
     ) -> EngineResult<Vec<&CardInstance>> {
         // ts: Engine.characterActionSeat
         let treaty = self.defense_treaty_authority(rotation_payer, attacker)?;
@@ -72,11 +74,11 @@ impl Engine {
             self.character_action_seat(attacker)?
         };
         if !on_table(attacker)
-            || self.character_action_rotated(attacker)?
+            || (!paid_rotation && self.character_action_rotated(attacker)?)
             || attacker.neutralized
             || attacker.neutralized_at_turn == Some(self.state.turn)
             || conflict.status != ConflictStateStatus::Initiated
-            || !self.can_rotate_to_attack(attacker, conflict, rotation_payer)?
+            || (!paid_rotation && !self.can_rotate_to_attack(attacker, conflict, rotation_payer)?)
             || self.cannot_declare_attack(attacker, Some(conflict))?
         {
             return Ok(Vec::new());
@@ -90,6 +92,9 @@ impl Engine {
             !blanked_at_reveal && rule.is_some_and(|r| r.attacks_only_by_war_fleets == Some(true));
         let mut targets = Vec::new();
         for commitment in &conflict.commitments {
+            if candidate_ids.is_some_and(|ids| !ids.contains(&commitment.instance_id)) {
+                continue;
+            }
             guard(skirmish, "attackTargets: a racial fleet skirmish")?;
             let instance = self.state.instances.get(&commitment.instance_id);
             if commitment.role == CommitmentRole::Leader
