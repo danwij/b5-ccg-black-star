@@ -1697,6 +1697,14 @@ impl Run<'_> {
             if method == "psiCorpsCard" && index == 0 && let Some(id) = arg.get("$card") {
                 return self.substitute(id);
             }
+            if method == "cleanupConflict"
+                && index == 0
+                && !arg.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.conflicts[") && path.ends_with(']')
+                })
+            {
+                return unsupported("cleanupConflict: conflict outside the current state");
+            }
             if method == "sponsorCost" && index == 1 {
                 return self.definition_argument(arg);
             }

@@ -93,6 +93,7 @@ pub const METHODS: &[&str] = &[
     "checkShadowWarThreshold",
     "checkVictory",
     "chrysalisWaiver",
+    "cleanupConflict",
     "completeVerdictReveal",
     "conflictStrength",
     "contingencyRevealAnswer",
@@ -151,6 +152,7 @@ pub const METHODS: &[&str] = &[
     "hostTextBlanked",
     "identityAllows",
     "inPlay",
+    "instancePsiCorps",
     "isTeep",
     "lead",
     "leadCommitted",
@@ -236,6 +238,7 @@ pub const METHODS: &[&str] = &[
     "resolveNextConflict",
     "responseEventLegal",
     "restingAbility",
+    "revealConflicts",
     "roundControlAllowed",
     "roundDefinitionAllowed",
     "roundEventLegal",
@@ -1071,6 +1074,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "promptConflict" => mutate(engine, Engine::prompt_conflict),
         "beginReady" => mutate(engine, Engine::begin_ready),
         "expireEndOfTurn" => mutate(engine, Engine::expire_end_of_turn),
+        "revealConflicts" => mutate(engine, Engine::reveal_conflicts),
+        "cleanupConflict" => {
+            let conflict = arguments.text(0)?;
+            mutate(engine, |copy| copy.cleanup_conflict(conflict))
+        }
+        "instancePsiCorps" => json(engine.instance_psi_corps(arguments.card(0)?)?),
         "beginDraw" => mutate(engine, Engine::begin_draw),
         "resolveNextConflict" => mutate(engine, Engine::resolve_next_conflict),
         "addConflict" => {
