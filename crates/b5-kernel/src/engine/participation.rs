@@ -128,7 +128,7 @@ pub(crate) fn conflict_part(
 impl Engine {
     /// The state and conflict mechanisms the participation path does not translate. Each one
     /// leaves TypeScript's answer unchanged when its list is empty.
-    fn participation_scope_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
+    pub(crate) fn participation_scope_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
         let state = &self.state;
         guard(
             state
@@ -149,7 +149,11 @@ impl Engine {
             "participation: admissions",
         )?;
         guard(
-            conflict.modifiers.iter().flatten().any(|modifier| !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost)),
+            conflict.modifiers.iter().flatten().any(|modifier| {
+                !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost
+                    | ConflictModifierKind::Accommodations | ConflictModifierKind::Right
+                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons)
+            }),
             "participation: conflict modifiers",
         )?;
         guard(

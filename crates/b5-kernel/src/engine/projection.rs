@@ -100,7 +100,7 @@ impl Access<'_> {
             }
             _ => {}
         }
-        if card.face_down && card.attached_to.is_some() {
+        if card.face_down && card.attached_to.as_deref().is_some_and(|id| !id.is_empty()) {
             return self.controlled_by_you(card) || self.inspected(card);
         }
         if card.face_down && zone != "discard" {
@@ -185,6 +185,55 @@ impl Engine {
             self.zone_seat(card) == you && zone_of(card) == "submitted" && event != Some(card.id.as_str())
         }));
         Ok(cards)
+    }
+
+    // ts: Engine.projectReconstructionVisibility
+    pub(crate) fn project_reconstruction_visibility(&self, recipient: &str) -> EngineResult<Value> {
+        if self.state.pending.is_some() {
+            return Err(EngineError::Rejected(
+                "Reconstruction visibility requires a quiet state.".to_owned(),
+            ));
+        }
+        if !self.state.factions.iter().any(|seat| seat.seat_id == recipient) {
+            return Err(EngineError::Rejected("Unknown reconstruction recipient.".to_owned()));
+        }
+
+        let access = self.projection_access(recipient, false);
+        let card_ref = |card: &CardInstance, known: bool| {
+            if known {
+                json!({"viewRef": card.id, "definitionId": card.definition_id, "hidden": false})
+            } else {
+                json!({"viewRef": card.secret_key, "hidden": true})
+            }
+        };
+        let cards: Vec<_> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| access.table_visible(card))
+            .map(|card| card_ref(card, access.reveal(card)))
+            .collect();
+        let hand: Vec<_> = self
+            .projected_hand(access.you)?
+            .into_iter()
+            .map(|card| card_ref(card, true))
+            .collect();
+        let mut hand_counts = Map::new();
+        let mut deck_counts = Map::new();
+        for seat in &self.state.factions {
+            hand_counts.insert(seat.seat_id.clone(), json!(self.hand(&seat.seat_id)?.len()));
+            deck_counts.insert(seat.seat_id.clone(), json!(self.deck(&seat.seat_id).len()));
+        }
+        Ok(json!({
+            "recipient": recipient,
+            "manifest": to_json(&self.state.manifest)?,
+            "version": self.state.version,
+            "pending": null,
+            "cards": cards,
+            "hand": hand,
+            "opponentHandCounts": hand_counts,
+            "deckCounts": deck_counts,
+        }))
     }
 
     // ts: Engine.projectEvents

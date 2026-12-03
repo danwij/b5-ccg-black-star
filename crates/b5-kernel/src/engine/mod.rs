@@ -38,6 +38,7 @@ mod casualty_probes;
 mod command;
 pub mod content;
 mod continuity;
+mod consumed_by_shadows;
 mod conflict_rewards;
 mod council_vote;
 mod conflict_scoring;

@@ -825,6 +825,41 @@ impl Engine {
             self.note_group_service_targets(source_id, targets)?;
         }
         for op in ops {
+            if let EffectOp::Object17(inspection) = op
+                && targets.is_empty()
+                && inspection.who == crate::model::ActorOrTarget::Actor
+                && inspection.amount.0 == 2.0
+                && self.is_psi_intelligence_inspection(source_id)?
+            {
+                self.begin_psi_intelligence_inspection(actor, source_id)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
+            if let EffectOp::Object120(inspection) = op
+                && targets.is_empty()
+                && inspection.zone == crate::model::DeckOrHand::Deck
+                && inspection.amount.is_some_and(|amount| amount.0 == 10.0)
+                && inspection.optional_other_player.is_none()
+                && inspection.deck_end.is_none()
+                && inspection.deck_owner.is_none()
+                && self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "event.things-to-come")
+            {
+                self.begin_event_inspection(actor, source_id, actor, crate::model::DeckOrHand::Deck)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
+            if matches!(op, EffectOp::Object220(_))
+                && targets.is_empty()
+                && self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "event.portents")
+            {
+                let remaining = self.instance_mut(source_id)?.inspection_rotation_costs
+                    .take().map_or(0, |costs| costs.len());
+                self.prompt_portents_hand(actor, source_id, remaining)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
             let minds_eye = if let EffectOp::Object120(inspection) = op {
                 inspection.zone == crate::model::DeckOrHand::Hand
                     && inspection.amount.is_none()
@@ -836,6 +871,20 @@ impl Engine {
             } else {
                 false
             };
+            let reduces = op.op() == "reduceDuplicateEvents"
+                && self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "event.reducing-risk");
+            let conspiracy = if let EffectOp::Object120(inspection) = op {
+                inspection.zone == crate::model::DeckOrHand::Hand
+                    && inspection.amount.is_some_and(|amount| amount.0 == 1.0)
+                    && inspection.optional_other_player == Some(true)
+                    && inspection.deck_end.is_none()
+                    && inspection.deck_owner.is_none()
+                    && self.behavior(self.instance(source_id)?)?
+                        .is_some_and(|behavior| behavior.id == "event.conspiracy")
+            } else {
+                false
+            };
             let value = serde_json::to_value(op).map_err(|error| {
                 EngineError::Unrepresentable(format!("an effect op did not serialize: {error}"))
             })?;
@@ -843,7 +892,7 @@ impl Engine {
             // the effect applies to each of them.
             if !card_targets.is_empty() {
                 guard(
-                    !minds_eye && !value
+                    !minds_eye && !conspiracy && !reduces && !value
                         .get("op")
                         .is_some_and(|kind| {
                             kind == "convertConflict"
@@ -919,9 +968,20 @@ impl Engine {
                 )?;
                 self.card_targets_accept(actor, source_id, &card_targets, targets)?;
             }
+            if reduces {
+                let seat = self.target_seat(&borrowed(targets), actor);
+                self.begin_duplicate_event_inspection(actor, source_id, &seat)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
+            if conspiracy {
+                self.prompt_conspiracy_inspection(actor, source_id)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
             if minds_eye {
                 let seat = self.target_seat(&borrowed(targets), actor);
-                self.begin_minds_eye_inspection(actor, source_id, &seat)?;
+                self.begin_event_inspection(actor, source_id, &seat, crate::model::DeckOrHand::Hand)?;
                 self.check_shadow_war_threshold()?;
                 continue;
             }
@@ -938,6 +998,9 @@ impl Engine {
             }
             if let EffectOp::Object2(reveal) = op {
                 self.reveal_selected_card_type(actor, reveal, targets)?;
+            } else if let EffectOp::Object32(draw) = op {
+                guard(!targets.is_empty(), "drawThenDiscardDrawn: a targeted draw")?;
+                self.draw_then_discard_drawn(actor, source_id, draw.draw.0, draw.discard.0)?;
             } else if let EffectOp::Object33(filter) = op {
                 self.draw_then_bottom_hand(actor, source_id, filter.draw.0, filter.bottom.0)?;
             } else if let EffectOp::Object126(repair) = op {
@@ -1644,43 +1707,50 @@ impl Engine {
         Ok(())
     }
 
-    fn add_strange_conflict_modifier(
+    fn add_native_conflict_modifier(
         &mut self,
         actor: &str,
         source_id: &str,
         target_id: &str,
+        kind: ConflictModifierKind,
     ) -> EngineResult<()> {
         let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == target_id);
         let Some(conflict) = conflict else {
             return Err(EngineError::Rejected("That conflict modifier is no longer legal.".to_owned()));
         };
-        if !self.modifier_target_legal(actor, ConflictModifierKind::Strange, conflict)? {
+        if !self.modifier_target_legal(actor, kind, conflict)? {
             return Err(EngineError::Rejected("That conflict modifier is no longer legal.".to_owned()));
         }
-        let next = match ability_named(&conflict.r#type) {
-            Some(AbilityName::Diplomacy) => AbilityName::Intrigue,
-            Some(AbilityName::Intrigue) => AbilityName::Psi,
-            Some(AbilityName::Psi) => AbilityName::Leadership,
-            Some(AbilityName::Leadership) => AbilityName::Military,
-            Some(AbilityName::Military) => AbilityName::Diplomacy,
-            None => return Err(EngineError::Invariant("Strange Happenings: target ability")),
+        let next = if kind == ConflictModifierKind::Strange {
+            Some(match ability_named(&conflict.r#type) {
+                Some(AbilityName::Diplomacy) => AbilityName::Intrigue,
+                Some(AbilityName::Intrigue) => AbilityName::Psi,
+                Some(AbilityName::Psi) => AbilityName::Leadership,
+                Some(AbilityName::Leadership) => AbilityName::Military,
+                Some(AbilityName::Military) => AbilityName::Diplomacy,
+                None => return Err(EngineError::Invariant("Strange Happenings: target ability")),
+            })
+        } else {
+            None
         };
         let generation = self.instance(source_id)?.entry_generation;
         let turn = self.state.turn;
         let id = format!("conflict-modifier-{}", self.state.next_serial);
         self.state.next_serial += 1;
         let modifier = literal(json!({
-            "id": id, "kind": "strange", "actor": actor, "turn": turn,
+            "id": id, "kind": kind, "actor": actor, "turn": turn,
             "sourceId": source_id, "sourceGeneration": generation,
         }))?;
         self.conflict_mut(target_id)?.modifiers.get_or_insert_default().push(modifier);
-        let loss = literal(json!({"op": "loseInfluence", "amount": 1, "who": "actor"}))?;
-        self.apply_ops(actor, source_id, &[loss], &[])?;
-        let conflict = self.conflict_mut(target_id)?;
-        ability_text(next).clone_into(&mut conflict.r#type);
-        let modifier = conflict.modifiers.iter_mut().flatten().find(|modifier| modifier.id == id)
-            .ok_or(EngineError::Invariant("Strange Happenings: missing modifier after influence loss"))?;
-        modifier.new_type = Some(next);
+        if let Some(next) = next {
+            let loss = literal(json!({"op": "loseInfluence", "amount": 1, "who": "actor"}))?;
+            self.apply_ops(actor, source_id, &[loss], &[])?;
+            let conflict = self.conflict_mut(target_id)?;
+            ability_text(next).clone_into(&mut conflict.r#type);
+            let modifier = conflict.modifiers.iter_mut().flatten().find(|modifier| modifier.id == id)
+                .ok_or(EngineError::Invariant("Strange Happenings: missing modifier after influence loss"))?;
+            modifier.new_type = Some(next);
+        }
         self.record_benefit(json!({
             "kind": "conflictModifier", "seatId": actor, "amount": 1,
             "ruleEffectId": id, "targetConflictId": target_id, "sourceInstanceId": source_id,
@@ -1723,9 +1793,17 @@ impl Engine {
             "recoveryEvent" if op.get("kind").and_then(Value::as_str) == Some("heroic") => {
                 self.apply_heroic_aid(actor, source_id)
             }
-            "conflictModifier" if op.get("kind").and_then(Value::as_str) == Some("strange") => {
+            "conflictModifier" => {
+                let modifier = match op.get("kind").and_then(Value::as_str) {
+                    Some("strange") => ConflictModifierKind::Strange,
+                    Some("accommodations") => ConflictModifierKind::Accommodations,
+                    Some("right") => ConflictModifierKind::Right,
+                    Some("momentum") => ConflictModifierKind::Momentum,
+                    Some("demons") => ConflictModifierKind::Demons,
+                    _ => return Err(EngineError::Unsupported("addConflictModifier")),
+                };
                 let target = targets.first().map_or("", String::as_str);
-                self.add_strange_conflict_modifier(actor, source_id, target)
+                self.add_native_conflict_modifier(actor, source_id, target, modifier)
             }
             "retrieveTopNamedDiscard" => self.retrieve_top_named(actor, source_id, op),
             "responseCard" => self.apply_response_card(actor, source_id, op),
@@ -1764,7 +1842,7 @@ impl Engine {
                 let target = targets
                     .first()
                     .ok_or(EngineError::Unsupported("readyAction: no target"))?;
-                self.begin_ready_action(actor, target, &literal(spec)?)
+                self.begin_ready_action(actor, source_id, target, &literal(spec)?)
             }
             "monitoredDealContext" => self.begin_monitored_opening(
                 actor,
@@ -2010,6 +2088,9 @@ impl Engine {
             }
             "councilOutcome" if op.get("kind").and_then(Value::as_str) == Some("expelled") => {
                 self.apply_expelled_outcome(source_id)
+            }
+            "conditionAftermath" if op.get("kind").and_then(Value::as_str) == Some("consumed") => {
+                self.apply_consumed_by_shadows(actor, source_id, targets)
             }
             "conditionAftermath" if op.get("kind").and_then(Value::as_str) == Some("trap") => {
                 self.apply_trap_aftermath(actor)

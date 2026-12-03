@@ -13,6 +13,7 @@ use crate::model::{
     Behavior, CardInstance, ConflictStateContinuityCompensationTarget, ConflictStateStatus,
     ContinuityCardPolicy, FactionState, FactionStateContinuityApplication, IdGeneration, JsNumber,
     JsRecord, TurnRuleKind, ZoneName,
+    js,
 };
 
 /// `b?.agenda?.continuityPolicy ?? b?.fleet?.continuityPolicy ?? …`, the `stats.ts` order, which
@@ -129,8 +130,8 @@ impl Engine {
     }
 
     // ts: refreshContinuityApplications (stats.ts)
-    /// Each seat's Balance allowance starts afresh each turn; its limit is set while Balance is
-    /// active (from the effective influence ratings, not translated yet).
+    /// Each seat's Balance allowance starts afresh each turn; its limit is the lowest effective
+    /// influence rating among non-eliminated factions while Balance is active.
     pub(crate) fn refresh_continuity_applications(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         let active = self.state.turn_rules.iter().flatten().any(|rule| {
@@ -139,9 +140,24 @@ impl Engine {
                 && rule.end_turn >= turn
                 && action_active(&self.state, rule.card_action_id.as_deref())
         });
-        if active {
-            return Err(EngineError::Unsupported("effectiveInfluenceRating"));
-        }
+        let limit = if active {
+            let ratings = self
+                .state
+                .factions
+                .iter()
+                .filter(|entry| !entry.eliminated)
+                .map(|entry| self.reader().effective_influence_rating(entry))
+                .collect::<EngineResult<Vec<_>>>()?;
+            let limit = js::min_of(ratings);
+            if !limit.is_finite() {
+                return Err(EngineError::Unsupported(
+                    "effectiveInfluenceRating: non-finite Balance limit",
+                ));
+            }
+            Some(safe_integer(limit, "Balance continuity limit")?)
+        } else {
+            None
+        };
         for entry in &mut self.state.factions {
             let current = entry
                 .continuity_application
@@ -155,7 +171,7 @@ impl Engine {
                 });
             }
             if let Some(application) = entry.continuity_application.as_mut() {
-                application.limit = None;
+                application.limit = limit;
             }
         }
         Ok(())

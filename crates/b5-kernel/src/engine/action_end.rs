@@ -6,7 +6,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, literal},
+    helpers::{active_factions, faction, literal},
 };
 use crate::model::{
     Behavior, CardInstance, ContinuityCardPolicy, DrawRoundStart, FreeDrawForfeits,
@@ -49,6 +49,7 @@ impl Engine {
     // ts: Engine.endAction
     pub(crate) fn end_action(&mut self) -> EngineResult<()> {
         self.round_end_healing_guards()?;
+        self.collective_organelle_heal()?;
         let (winner, tie) = self.highest_bid()?;
         if tie {
             self.state.mercenary_tie = true;
@@ -93,14 +94,6 @@ impl Engine {
                 .any(|rule| rule.turn == turn && rule.done != Some(true)),
             "settleOngoingDuties",
         )?;
-        guard(
-            self.state
-                .organelle_healing
-                .iter()
-                .flatten()
-                .any(|grant| grant.turn == turn && named(grant.mode, "ambassador")),
-            "collectiveHeal: organelle healing",
-        )?;
         for seat in &self.state.factions {
             let mut others = super::helpers::controlled(&self.state.instances, &seat.seat_id)
                 .filter(|card| {
@@ -115,6 +108,49 @@ impl Engine {
             )?;
         }
         self.prompt_ngrath_guard()
+    }
+
+    // ts: Engine.collectiveHeal, the Organelle Transfer grant.
+    fn collective_organelle_heal(&mut self) -> EngineResult<()> {
+        let grants = self.state.organelle_healing.clone().unwrap_or_default();
+        for grant in grants {
+            if grant.turn != self.state.turn || !named(grant.mode, "ambassador") {
+                continue;
+            }
+            let Some(card) = self.state.instances.get(&grant.id).filter(|card| {
+                card.zone == ZoneName::InnerCircle && card.entry_generation == grant.generation
+            }) else {
+                continue;
+            };
+            let seat = faction(&self.state, &card.controller_seat)?;
+            let mut others = super::helpers::controlled(&self.state.instances, &seat.seat_id)
+                .filter(|other| other.zone == ZoneName::InnerCircle && other.id != grant.id)
+                .peekable();
+            if others.peek().is_none() || !others.all(|other| seat.heal_rotations.contains(&other.id)) {
+                continue;
+            }
+            let floor = self.normal_damage_floor(card)?;
+            let amount = (card.normal_damage as f64 - floor).max(0.0) + card.severe_damage as f64;
+            let cost = self.healing_influence_cost(card, amount)?;
+            if self.payment_spendable(seat)? < cost {
+                continue;
+            }
+            let actor = self.character_action_seat(card)?.to_owned();
+            if cost != 0.0
+                && let Some(error) = self.pay_influence(&actor, cost)?
+            {
+                return Err(EngineError::Rejected(error));
+            }
+            let floor = super::helpers::safe_integer(
+                self.normal_damage_floor(self.instance(&grant.id)?)?, "a normal damage floor",
+            )?;
+            let card = self.instance_mut(&grant.id)?;
+            card.normal_damage = floor;
+            card.severe_damage = 0;
+            card.neutralized = false;
+            card.face_down = false;
+        }
+        Ok(())
     }
 
     // ts: Engine.highestBid

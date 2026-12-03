@@ -18,7 +18,7 @@ use crate::model::{
     AgendaBehaviorAgendaRoundPolicy, CardDefinition, CardInstance, CardType,
     CharacterBehaviorLeadersWorldCharacter, CharacterBehaviorRoundCharacter,
     CoincidenceOrPremonition, CombatSearchPolicy, ConflictModifierKind, ConflictState,
-    ConflictStateStatus, EventBehavior,
+    ConflictStateStatus, CommitmentRole, EventBehavior,
     EventBehaviorChooseInfluence, EventBehaviorConditionEvent, EventBehaviorEffectTextCost,
     EventBehaviorEntryEconomy, EventBehaviorModes, EventBehaviorParticipationEvent, EventBehaviorPoliticalIntervention,
     EventBehaviorRacialChoice, EventBehaviorRecoveryService, EventBehaviorRoundEvent,
@@ -59,6 +59,93 @@ impl Engine {
             .as_deref()
             .filter(|id| !id.is_empty())?;
         self.state.instances.get(id)
+    }
+
+    // ts: Engine.eventSelectionCards
+    pub(crate) fn event_selection_cards(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        let Some(behavior) = self.behavior(source)? else {
+            return Ok(Vec::new());
+        };
+        let Some(event) = behavior.event.as_ref() else {
+            return Ok(Vec::new());
+        };
+        let Some(selection) = event.selection else {
+            return Ok(Vec::new());
+        };
+        let mut cards = Vec::new();
+        for target in self.state.instances.values() {
+            if !self.in_play(target) {
+                continue;
+            }
+            if selection == EventBehaviorSelection::CoordinatedFire {
+                return unsupported("coordinatedOptions");
+            }
+            if selection == EventBehaviorSelection::SevereDamage {
+                if target.controller_seat == actor && target.severe_damage > 0 {
+                    cards.push(target);
+                }
+                continue;
+            }
+            if self.event_host_protected(actor, Some(&target.id), Some("any-in-play"), None)? {
+                continue;
+            }
+            let eligible = match selection {
+                EventBehaviorSelection::ThreeAreOne => {
+                    target.controller_seat == actor
+                        && self.def(target)?.primary_type == CardType::Character
+                }
+                EventBehaviorSelection::AboveItAll => {
+                    target.controller_seat == actor
+                        && self.def(target)?.primary_type == CardType::Character
+                        && self.state.conflicts.iter().any(|conflict| {
+                            conflict.status == ConflictStateStatus::Initiated
+                                && conflict.multi_side
+                                && self
+                                    .resolution_participant_entries(conflict)
+                                    .iter()
+                                    .any(|entry| {
+                                        entry.instance_id == target.id
+                                            && entry.role == CommitmentRole::Support
+                                            && entry.side_seat == actor
+                                    })
+                        })
+                }
+                EventBehaviorSelection::Weapons => {
+                    let definition = self.def(target)?;
+                    definition.primary_type == CardType::Enhancement
+                        && definition.printed_cost.is_some()
+                        && !definition.undefined_influence_cost.unwrap_or(false)
+                        && self.effective_bold_traits(target)?.iter().any(|trait_text| {
+                            trait_text.split(|character: char| {
+                                !character.is_ascii_alphanumeric() && character != '_'
+                            }).any(|word| word.eq_ignore_ascii_case("weapon"))
+                        })
+                }
+                EventBehaviorSelection::NewlySponsored => {
+                    target.sponsored_at_turn == Some(self.state.turn)
+                }
+                EventBehaviorSelection::SameConflictFleets => {
+                    target.controller_seat == actor
+                        && self.def(target)?.primary_type == CardType::Fleet
+                        && self.state.conflicts.iter().any(|conflict| {
+                            conflict.status == ConflictStateStatus::Initiated
+                                && conflict.commitments.iter().any(|entry| {
+                                    entry.instance_id == target.id
+                                        && matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
+                                })
+                        })
+                }
+                _ => false,
+            };
+            if eligible {
+                cards.push(target);
+            }
+        }
+        Ok(cards)
     }
 
     // ts: Engine.crusadeProtected
@@ -1450,6 +1537,16 @@ impl Engine {
                     return Ok(false);
                 }
             }
+            Some(crate::model::RecoveryEventKind::Ideals) => {
+                if self.return_to_ideals_plans(actor)?.is_empty() {
+                    return Ok(false);
+                }
+            }
+            Some(crate::model::RecoveryEventKind::Triple) => {
+                if self.triple_cross_plans(actor)?.is_empty() {
+                    return Ok(false);
+                }
+            }
             Some(_) => return unsupported("recoveryEventPlans"),
             None => {}
         }
@@ -1697,10 +1794,17 @@ impl Engine {
             return Ok(false);
         }
         if behavior.rotate_ambassador_cost.unwrap_or(false) {
-            if self.ambassador_card(seat).is_none() {
+            let Some(ambassador) = self.ambassador_card(seat) else {
+                return Ok(false);
+            };
+            if !self.search_cost_character_ready(actor, ambassador)?
+                || !self.can_rotate_card_for_cost(ambassador)?
+                || self.actor_spendable(actor)?
+                    < self.event_influence_cost(actor, card, None)?
+                        + self.host_rotate_influence_cost(ambassador)?
+            {
                 return Ok(false);
             }
-            return unsupported("searchCostCharacterReady");
         }
         if behavior.fleet_sponsor_by_race.unwrap_or(false) {
             return unsupported("armsRaceOptions");
@@ -1717,7 +1821,22 @@ impl Engine {
             {
                 return Ok(false);
             }
-            return unsupported("eventSelectionCards");
+            let cards = self.event_selection_cards(actor, card)?;
+            if !self.state.conflicts.iter().any(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && cards
+                        .iter()
+                        .filter(|target| {
+                            conflict.commitments.iter().any(|entry| {
+                                entry.instance_id == target.id
+                                    && matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
+                            })
+                        })
+                        .count()
+                        >= 2
+            }) {
+                return Ok(false);
+            }
         }
         if behavior.ability_trade.is_some()
             && self.actor_spendable(actor)? < self.event_influence_cost(actor, card, None)?

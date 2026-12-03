@@ -1105,7 +1105,7 @@ impl Engine {
     }
 
     // ts: Engine.allFactionHomeworlds
-    fn all_faction_homeworlds(&self, actor: &str) -> EngineResult<bool> {
+    pub(crate) fn all_faction_homeworlds(&self, actor: &str) -> EngineResult<bool> {
         let mut races = Vec::new();
         for card in controlled(&self.state.instances, actor) {
             if self.in_play(card) && self.is_homeworld(card)? {

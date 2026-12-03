@@ -160,7 +160,7 @@ impl Engine {
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
                 ));
             }
-            return self.begin_past_victories(actor, hosted);
+            return self.begin_host_tool(actor, hosted);
         }
         if let Some(id) = option.strip_prefix("activate:") {
             self.next_action_duties_guard(actor)?;

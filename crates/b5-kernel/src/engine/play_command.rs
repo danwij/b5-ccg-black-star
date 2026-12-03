@@ -768,10 +768,45 @@ impl Engine {
         }
         let card = self.instance(card_id)?;
         guard(set(event.reorder_conflicts), "promptConflictOrder")?;
-        guard(
-            event.rotation_inspection_trait.is_some(),
-            "inspectionRotationCandidates",
-        )?;
+        if let Some(trait_name) = event.rotation_inspection_trait.as_deref() {
+            guard(
+                trait_name != "Seeress"
+                    || !full.as_ref().is_some_and(|behavior| behavior.id == "event.portents"),
+                "inspectionRotationCandidates",
+            )?;
+            let candidates = self.portents_rotation_candidates(actor)?;
+            let Some(costs) = card.inspection_rotation_costs.as_ref() else {
+                let mut entries = Map::new();
+                let mut options = Vec::new();
+                for candidate in candidates {
+                    entries.insert(candidate.id.clone(), json!(candidate.entry_generation));
+                    options.push(json!({"id":candidate.id,"label":self.def(candidate)?.name}));
+                }
+                let mut resume = Map::new();
+                resume.insert("flow".to_owned(), json!("inspection-rotation-costs"));
+                resume.insert("sourceId".to_owned(), json!(card_id));
+                resume.insert("generation".to_owned(), json!(card.entry_generation));
+                resume.insert("entries".to_owned(), Value::Object(entries));
+                let prompt = self.choice(json!({
+                    "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                    "prompt":"Choose any number of Seeresses to rotate, or submit no selections.",
+                    "publicPrompt":format!("{} is choosing rotation costs.",self.name(actor)),
+                    "options":options,"min":0,"max":options.len()
+                }),resume)?;
+                self.prompt(prompt);
+                return Ok(None);
+            };
+            let mut cost = self.event_influence_cost(actor, card, None)?;
+            for selection in costs {
+                let candidate = candidates.iter().find(|candidate|
+                    candidate.id == selection.id && candidate.entry_generation == selection.generation
+                ).ok_or_else(|| EngineError::Rejected("A selected rotation cost changed.".to_owned()))?;
+                cost += self.host_rotate_influence_cost(candidate)?;
+            }
+            if self.payment_spendable(faction(&self.state, actor)?)? < cost {
+                return rejected("The event and rotation costs are unaffordable.");
+            }
+        }
         guard(set(event.find_focus), "findFocusLegal")?;
         guard(event.selection.is_some(), "finishPlay: an event selection")?;
         // ts: Engine.damageEventTargetLegal
@@ -831,7 +866,14 @@ impl Engine {
             if !self.modifier_target_legal(actor, kind, conflict)? {
                 return rejected("Choose a legal conflict for this event.");
             }
-            guard(kind != crate::model::ConflictModifierKind::Strange, "addConflictModifier")?;
+            guard(
+                !matches!(kind, crate::model::ConflictModifierKind::Strange
+                    | crate::model::ConflictModifierKind::Accommodations
+                    | crate::model::ConflictModifierKind::Right
+                    | crate::model::ConflictModifierKind::Momentum
+                    | crate::model::ConflictModifierKind::Demons),
+                "addConflictModifier",
+            )?;
         }
         guard(set(event.require_war_or_shadow_military), "eyesConflictLegal")?;
         guard(event.select_own_fleets_up_to.is_some(), "finishPlay: fleet selection")?;
@@ -2135,6 +2177,43 @@ impl Engine {
         Ok(true)
     }
 
+    fn portents_rotation_candidates(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut candidates = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.def(card)?.primary_type == CardType::Character
+                && self.search_cost_character_ready(actor, card)?
+                && self.effective_bold_traits(card)?.iter()
+                    .any(|value| value.to_lowercase().contains("seeress"))
+            {
+                candidates.push(card);
+            }
+        }
+        Ok(candidates)
+    }
+
+    pub(super) fn answer_portents_costs(
+        &mut self, actor: &str, pending: &crate::model::PendingChoice, selected: &[String],
+    ) -> EngineResult<()> {
+        let source = pending.resume.get("sourceId").and_then(Value::as_str)
+            .ok_or_else(|| EngineError::Rejected("That event source changed.".to_owned()))?;
+        let card = self.must_control_hand(actor, source)?;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(card.entry_generation)
+            || !self.behavior(card)?.is_some_and(|behavior| behavior.id == "event.portents")
+        {
+            return rejected("That event source changed.");
+        }
+        let entries = pending.resume.get("entries").and_then(Value::as_object)
+            .ok_or(EngineError::Invariant("Portents choices are missing"))?;
+        let mut costs = Vec::new();
+        for id in selected {
+            let generation = entries.get(id).and_then(Value::as_i64)
+                .ok_or_else(|| EngineError::Rejected("A selected rotation cost changed.".to_owned()))?;
+            costs.push(crate::model::IdGeneration { id: id.clone(), generation });
+        }
+        self.instance_mut(source)?.inspection_rotation_costs = Some(costs);
+        self.finish_play(actor, source, None)
+    }
+
     // ts: Engine.finishPlay
     pub(crate) fn finish_play(
         &mut self,
@@ -2341,6 +2420,13 @@ impl Engine {
                 .any(|entry| !entry.eliminated && entry.psi_corps)
         {
             return rejected("Cannot play while a Psi Corps faction is in the game.");
+        }
+        if event.rotation_inspection_trait.as_deref() == Some("Seeress")
+            && full.as_ref().is_some_and(|behavior| behavior.id == "event.portents")
+        {
+            for cost in self.instance(card_id)?.inspection_rotation_costs.clone().unwrap_or_default() {
+                self.rotate_for_cost(&cost.id, actor)?;
+            }
         }
         let rotation = choices
             .rotation_cost_id
@@ -2556,6 +2642,25 @@ impl Engine {
         (strength, choices): (Option<&StrengthChoice>, &PlayChoices),
         repair: Option<EffectOp>,
     ) -> EngineResult<()> {
+        if event.conflict_modifier == Some(crate::model::ConflictModifierKind::Demons)
+            && let Some(id) = choices.rotation_cost_id.as_deref().filter(|id| !id.is_empty())
+        {
+            let payer = self.instance(id)?;
+            let mut receipt = Map::from_iter([
+                ("kind".into(), json!("eventRotation")),
+                ("rotationBefore".into(), json!(false)),
+                ("seatId".into(), json!(actor)),
+                ("amount".into(), json!(1)),
+                ("targetInstanceId".into(), json!(id)),
+                ("targetEntryGeneration".into(), json!(payer.entry_generation)),
+                ("effectTurn".into(), json!(self.state.turn)),
+                ("sourceInstanceId".into(), json!(card_id)),
+            ]);
+            if let Some(sequence) = payer.rotation_sequence {
+                receipt.insert("effectSequence".into(), json!(sequence));
+            }
+            self.record_benefit(Value::Object(receipt))?;
+        }
         let control = event.conflict_control.map(wire).transpose()?;
         let records_application = is_reversal(event)
             || event.ongoing_policy == Some(OngoingCardPolicy::Taunts)

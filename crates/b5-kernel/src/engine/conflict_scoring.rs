@@ -6,6 +6,7 @@
 use super::{
     Engine,
     content::get_behavior,
+    draw::DrawKind,
     error::{EngineError, EngineResult},
     helpers::{action_active, active_factions, controlled, faction, literal, safe_integer},
     sponsor_costs::tension_key,
@@ -15,7 +16,7 @@ use crate::model::{
     ConflictBehaviorRankedResolution, ConflictBehaviorResolutionPackage, ConflictBehaviorSearchOutcome,
     ConflictModifierKind, ConflictState, ConflictStateSelectedFilter, ConflictStateStatus, ContinuityCardPolicy,
     DiscardOrderBatchOwnersCards,
-    EffectOpObject70Kind, JsRecord, OngoingCardPolicy, OperationKind, PendingChoice,
+    DrawRecordKind, EffectOpObject70Kind, JsRecord, OngoingCardPolicy, OperationKind, PendingChoice,
     ProlongedTalksStage, ResponseCardPolicy, ZoneName,
 };
 use serde_json::{Value, json};
@@ -1424,13 +1425,20 @@ impl Engine {
         if self.homeworld_bonus_offers(id)? {
             return Ok(());
         }
-        // `promptAccommodationReward`, `promptAllowTension` and `promptDuelReturn`
+        if self.prompt_accommodation_reward(id)? {
+            return Ok(());
+        }
+        // `promptAllowTension` and `promptDuelReturn`
         guard(
             self.conflict(id)?
                 .modifiers
                 .iter()
                 .flatten()
-                .any(|modifier| !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost)),
+                .any(|modifier| !matches!(modifier.kind,
+                    ConflictModifierKind::Strange | ConflictModifierKind::Cost
+                    | ConflictModifierKind::Accommodations | ConflictModifierKind::Right
+                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons
+                )),
             "openAftermath: conflict modifiers",
         )?;
         // ts: Engine.discardAftermathsFlaggedForNextRound; a flagged card is not translated.
@@ -1448,6 +1456,117 @@ impl Engine {
         self.state.aftermath_marks = Vec::new();
         self.state.cursor = 0;
         self.prompt_aftermath()
+    }
+
+    pub(super) fn probe_accommodation_aftermath(&mut self) -> EngineResult<()> {
+        let id = self.state.resolving_conflict_id.as_deref()
+            .and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id))
+            .filter(|conflict| {
+            conflict.modifiers.iter().flatten().any(|modifier| {
+                modifier.kind == ConflictModifierKind::Accommodations
+                    && modifier.canceled != Some(true) && modifier.turn == self.state.turn
+            })
+        }).map(|conflict| conflict.id.clone())
+            .ok_or(EngineError::Unsupported("openAftermath: no active Accommodations"))?;
+        self.open_aftermath(&id)
+    }
+
+    // ts: Engine.promptAccommodationReward
+    fn prompt_accommodation_reward(&mut self, id: &str) -> EngineResult<bool> {
+        if self.state.resolving_conflict_id.as_deref() != Some(id) {
+            return Ok(false);
+        }
+        let turn = self.state.turn;
+        let conflict = self.conflict(id)?;
+        let modifiers: Vec<_> = conflict.modifiers.iter().flatten().enumerate()
+            .filter(|(_, modifier)| modifier.kind == ConflictModifierKind::Accommodations
+                && modifier.turn == turn && modifier.canceled != Some(true)
+                && modifier.reward_offered != Some(true))
+            .map(|(index, modifier)| (index, modifier.id.clone(), modifier.actor.clone(), modifier.source_id.clone()))
+            .collect();
+        if modifiers.is_empty() {
+            return Ok(false);
+        }
+        let providers = match &conflict.resolved_support_by_seat {
+            Some(providers) => providers.clone(),
+            None => self.support_providers(conflict)?,
+        };
+        let initiator = conflict.initiator_seat.clone();
+        for (index, modifier_id, actor, source_id) in modifiers {
+            let modifier = self.conflict_mut(id)?.modifiers.as_mut()
+                .and_then(|modifiers| modifiers.get_mut(index))
+                .ok_or(EngineError::Invariant("Accommodations: missing modifier"))?;
+            modifier.reward_offered = Some(true);
+            let support = providers.get(&actor).copied().unwrap_or_default();
+            if support <= 0 || providers.iter().any(|(seat, other)| seat != &actor && *other >= support) {
+                continue;
+            }
+            modifier.draw_ban = Some(true);
+            let gained = self.state.operations.iter().filter(|op| {
+                op.kind == OperationKind::GainInfluence && op.conflict_id.as_deref() == Some(id)
+                    && op.seat_id == initiator && !op.reversed
+            }).map(|op| op.amount).sum::<i64>();
+            let amount = gained.checked_mul(3).ok_or(EngineError::Invariant("Accommodations: draw amount"))?;
+            if amount == 0 {
+                continue;
+            }
+            let choice = self.choice(json!({
+                "questionSourceId": source_id, "chooserSeat": actor, "kind": "list",
+                "optional": true, "visibility": "public",
+                "prompt": format!("Draw {amount} cards for Accommodations?"),
+                "publicPrompt": format!("{} may draw for Accommodations.", self.name(&actor)),
+                "options": [
+                    {"id": "decline", "label": "Decline"},
+                    {"id": "draw", "label": format!("Draw {amount} cards")},
+                ],
+                "min": 1, "max": 1,
+            }), literal(json!({
+                "flow": "accommodation-reward", "conflictId": id, "modifierId": modifier_id, "amount": amount,
+            }))?)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    pub(super) fn finish_accommodation_reward(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let conflict_id = pending.resume.get("conflictId").and_then(Value::as_str);
+        let modifier_id = pending.resume.get("modifierId").and_then(Value::as_str);
+        let modifier = self.state.conflicts.iter().find(|conflict| Some(conflict.id.as_str()) == conflict_id)
+            .and_then(|conflict| conflict.modifiers.iter().flatten().find(|modifier| {
+                Some(modifier.id.as_str()) == modifier_id && modifier.actor == actor
+                    && modifier.kind == ConflictModifierKind::Accommodations
+                    && modifier.canceled != Some(true) && modifier.turn == self.state.turn
+            }));
+        let Some(modifier) = modifier else {
+            return Err(EngineError::Rejected("That reward changed.".to_owned()));
+        };
+        if option == "draw" {
+            let source_id = modifier.source_id.clone();
+            let turn = modifier.turn;
+            let amount = pending.resume.get("amount").and_then(Value::as_i64)
+                .ok_or(EngineError::Invariant("Accommodations: pending draw amount"))?;
+            let context = DrawKind { kind: DrawRecordKind::CardEffect, influence_paid: None };
+            let before = self.state.draw_history.as_ref().map_or(0, Vec::len);
+            for _ in 0..amount {
+                self.draw_one(actor, &self.deck(actor), context)?;
+            }
+            if self.state.draw_history.as_ref().map_or(0, Vec::len) > before
+                && let Some(play) = self.state.event_plays.iter_mut().find(|play| {
+                    play.source_instance_id.as_deref() == Some(source_id.as_str()) && play.turn == Some(turn)
+                })
+            {
+                play.irreversible_reason = Some("Private cards were drawn for Accommodations (REV03).".to_owned());
+            }
+        }
+        let current = self.state.resolving_conflict_id.clone()
+            .ok_or(EngineError::Invariant("Accommodations: current resolution"))?;
+        self.open_aftermath(&current)
     }
 
     // ts: Engine.conflictIncomeBonus and Engine.homeworldBonusLegal

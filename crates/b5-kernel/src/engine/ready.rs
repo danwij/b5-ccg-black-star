@@ -20,6 +20,14 @@ use crate::model::{
 
 use serde_json::json;
 
+#[derive(serde::Serialize, serde::Deserialize)]
+struct FameReadyFee {
+    id: String,
+    generation: i64,
+    controller: String,
+    cost: crate::model::JsNumber,
+}
+
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
 }
@@ -444,6 +452,7 @@ impl Engine {
     pub(crate) fn apply_ready_effects(&mut self) -> EngineResult<()> {
         self.ready_control_guard()?;
         self.ready_counters()?;
+        let mut group_damage = Vec::new();
         for source in self.state.instances.values() {
             if self.reaction_card_ready_skip(source) {
                 continue;
@@ -463,14 +472,24 @@ impl Engine {
             {
                 return unsupported("applyReadyEffects: ready damage");
             }
-            if behavior
-                .group
-                .as_ref()
-                .is_some_and(|g| g.ready_damage_other_race_with_base_psi.is_some())
+            if let Some(effect) = behavior.group.as_ref()
+                .and_then(|group| group.ready_damage_other_race_with_base_psi.as_ref())
                 && self.in_play(source)
                 && !self.host_text_blanked(source)?
             {
-                return unsupported("groupReadyDamage");
+                guard(
+                    behavior.id != "group.espers" || effect.except_race != "Drakh" || effect.amount.0 != 4.0,
+                    "groupReadyDamage: a different effect",
+                )?;
+                for target in controlled(&self.state.instances, &source.controller_seat) {
+                    if self.in_play(target)
+                        && self.def(target)?.primary_type == CardType::Character
+                        && !self.loyal_to(target, Some(effect.except_race.as_str()))?
+                        && self.resting_ability(target, AbilityName::Psi)? > 0.0
+                    {
+                        group_damage.push((source.id.clone(), target.id.clone()));
+                    }
+                }
             }
             if behavior
                 .location
@@ -483,6 +502,15 @@ impl Engine {
                 && counter(source, "readyElder") != Some(self.state.ready_rounds)
             {
                 return unsupported("applyReadyEffects: grantElderInfluence");
+            }
+        }
+        // The oracle collects all recipients before applying any group damage.
+        for (source, target) in group_damage {
+            if self.effect_application_allows(&target)?
+                && self.effect_source_applies(self.instance(&source)?, self.instance(&target)?, None, &[])?
+            {
+                self.add_direct_damage(&target, 4.0)?;
+                self.check_neutralization(&target)?;
             }
         }
         self.state.ready_rounds += 1;
@@ -788,6 +816,30 @@ impl Engine {
 
     // ts: Engine.finishReady, with an optional single preserved assistant.
     fn finish_ready(&mut self, kept_actions: bool, assistant: Option<(&str, &str)>) -> EngineResult<()> {
+        let mut fees = Vec::new();
+        for host in self.state.instances.values() {
+            if host.rotated && self.in_play(host) && !host.neutralized
+                && let Some(cost) = self.fame_ready_fee(host)?.filter(|cost| *cost > 0.0)
+                && !self.host_readying_blocked(host)?
+            {
+                guard(assistant.is_some(), "promptReadyRoundFees: a concurrent sustained assistant")?;
+                fees.push(FameReadyFee {
+                    id: host.id.clone(),
+                    generation: host.entry_generation,
+                    controller: host.controller_seat.clone(),
+                    cost: crate::model::JsNumber(cost),
+                });
+            }
+        }
+        if !fees.is_empty() {
+            return self.prompt_fame_ready_fee(&fees, &[], kept_actions);
+        }
+        self.finish_ready_after_fees(kept_actions, assistant, &[])
+    }
+
+    fn finish_ready_after_fees(
+        &mut self, kept_actions: bool, assistant: Option<(&str, &str)>, kept_fame: &[String],
+    ) -> EngineResult<()> {
         let turn = self.state.turn;
         self.finish_ready_guards()?;
         if kept_actions {
@@ -841,7 +893,7 @@ impl Engine {
         }
         self.collect_ready_payments(ReadyOrEndReady::Ready)?;
         for id in self.instance_ids() {
-            let keep = assistant.is_some_and(|(source, _)| id == source);
+            let keep = assistant.is_some_and(|(source, _)| id == source) || kept_fame.contains(&id);
             self.ready_one_card(&id, turn, keep)?;
         }
         if let Some((source, _)) = assistant {
@@ -858,7 +910,7 @@ impl Engine {
             }),
             "finishReady: a sustained ability",
         )?;
-        self.ready_healing_guard()?;
+        self.apply_automatic_ready_healing()?;
         for id in self.instance_ids() {
             self.check_neutralization(&id)?;
         }
@@ -892,8 +944,8 @@ impl Engine {
                                 .as_ref()
                                 .is_some_and(|e| e.host_ready_round_cost.is_some())
                                 || b.aftermath.as_ref().is_some_and(|a| {
-                                    a.recovery_constraint
-                                        == Some(AftermathBehaviorRecoveryConstraint::Fame)
+                                    a.recovery_constraint == Some(AftermathBehaviorRecoveryConstraint::Fame)
+                                        && b.id != "aftermath.the-price-of-fame"
                                 })
                         }),
                         "promptReadyRoundFees",
@@ -967,8 +1019,21 @@ impl Engine {
             .flatten()
             .any(|skip| skip.generation == card.entry_generation && skip.turn == turn);
         if card.rotated && !card.neutralized && !skips_ready && !self.host_readying_blocked(card)? {
-            self.ready_cost_guard(card)?;
-            self.ready_card_mut(id)?.rotated = false;
+            if let Some(cost) = self.fame_ready_fee(card)? {
+                let controller = card.controller_seat.clone();
+                let name = self.def(card)?.name.clone();
+                if self.payment_spendable(faction(&self.state, &controller)?)? < cost {
+                    self.log("public", &format!("{name} remains rotated (cannot pay ready cost)."), None)?;
+                } else if cost == 0.0 || self.pay_influence(&controller, cost)?.is_none() {
+                    self.ready_card_mut(id)?.rotated = false;
+                    if cost > 0.0 {
+                        self.log("public", &format!("{} pays {cost} to ready {name}.", self.name(&controller)), None)?;
+                    }
+                }
+            } else {
+                self.ready_cost_guard(card)?;
+                self.ready_card_mut(id)?.rotated = false;
+            }
         }
         let card = self.ready_card_mut(id)?;
         let generation = card.entry_generation;
@@ -977,6 +1042,94 @@ impl Engine {
         }
         card.sustain_leadership = false;
         Ok(())
+    }
+
+    fn fame_ready_fee(&self, host: &CardInstance) -> EngineResult<Option<f64>> {
+        let mut sources = 0;
+        let mut other_cost = false;
+        for attached in self.reader().attached_cards(&host.id) {
+            if attached.neutralized || !in_play_zone(attached.zone) {
+                continue;
+            }
+            let Some(behavior) = self.behavior(attached)? else {
+                continue;
+            };
+            if let Some(aftermath) = behavior.aftermath.as_ref() {
+                if aftermath.recovery_constraint == Some(AftermathBehaviorRecoveryConstraint::Fame)
+                    && !self.host_text_blanked(attached)?
+                {
+                    guard(behavior.id != "aftermath.the-price-of-fame", "finishReady: another Fame source")?;
+                    sources += 1;
+                }
+                other_cost |= aftermath.host_ready_influence_cost.is_some()
+                    || aftermath.host_ready_double_printed_cost_and_discard == Some(true);
+            }
+            other_cost |= behavior.enhancement.as_ref().is_some_and(|e| e.host_ready_round_cost.is_some());
+        }
+        if sources == 0 {
+            return Ok(None);
+        }
+        guard(other_cost || self.reader().has_active_group_suppression(host), "finishReady: combined Ready fees")?;
+        Ok(Some(self.mark_total(host, crate::model::MarkName::Destiny)? * f64::from(sources)))
+    }
+
+    fn prompt_fame_ready_fee(
+        &mut self,
+        remaining: &[FameReadyFee],
+        keep: &[String],
+        kept_actions: bool,
+    ) -> EngineResult<()> {
+        let Some(entry) = remaining.first() else {
+            return self.finish_ready_after_fees(kept_actions, None, keep);
+        };
+        let mut seat = faction(&self.state, &entry.controller)?.clone();
+        seat.applied_influence = 0;
+        let mut options = Vec::new();
+        if self.payment_spendable(&seat)? >= entry.cost.0 {
+            options.push(json!({"id": "pay", "label": format!("Apply {} and ready", entry.cost.0)}));
+        }
+        options.push(json!({"id": "decline", "label": "Do not pay; leave rotated"}));
+        let mut resume: serde_json::Map<String, serde_json::Value> = literal(json!({
+            "flow": "ready-round-fee", "remaining": remaining, "keep": keep,
+        }))?;
+        if kept_actions {
+            resume.insert("keptActions".to_owned(), json!([]));
+        }
+        let choice = self.choice(json!({
+            "questionSourceId": entry.id, "chooserSeat": entry.controller, "kind": "list",
+            "optional": false, "visibility": "public", "options": options, "min": 1, "max": 1,
+            "prompt": format!("Apply {} influence to ready {}?", entry.cost.0, self.def(self.instance(&entry.id)?)?.name),
+            "publicPrompt": "A player is choosing whether to pay a Ready-round cost.",
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn answer_fame_ready_fee(
+        &mut self, actor: &str, pending: &PendingChoice, option: &str,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let changed = || EngineError::Rejected("That Ready payment changed.".to_owned());
+        let remaining: Vec<FameReadyFee> = literal(resume.get("remaining").cloned().ok_or_else(changed)?)?;
+        let (entry, rest) = remaining.split_first().ok_or_else(changed)?;
+        let host = self.instance(&entry.id)?;
+        if entry.controller != actor || host.controller_seat != actor
+            || host.entry_generation != entry.generation
+            || self.fame_ready_fee(host)? != Some(entry.cost.0)
+        {
+            return Err(changed());
+        }
+        let mut keep: Vec<String> = literal(resume.get("keep").cloned().ok_or_else(changed)?)?;
+        if option == "decline" {
+            keep.push(entry.id.clone());
+        } else if option != "pay" {
+            return Err(EngineError::Rejected("Choose whether to pay.".to_owned()));
+        }
+        guard(
+            resume.get("keptActions").is_some_and(|ids| ids.as_array().is_none_or(|ids| !ids.is_empty())),
+            "ready-round-fee: sustained actions",
+        )?;
+        self.prompt_fame_ready_fee(rest, &keep, resume.get("keptActions").is_some())
     }
 
     // ts: Engine.hostReadyingBlocked
@@ -1082,9 +1235,10 @@ impl Engine {
         Ok(())
     }
 
-    /// Healing that readying cards receive is not translated.
-    fn ready_healing_guard(&self) -> EngineResult<()> {
-        for card in self.state.instances.values() {
+    // ts: the ordinary automatic normal healing in Engine.finishReady, for Drazi War Fleet.
+    fn apply_automatic_ready_healing(&mut self) -> EngineResult<()> {
+        for id in self.instance_ids() {
+            let card = self.instance(&id)?;
             if card.neutralized
                 || self.reaction_card_ready_skip(card)
                 || !in_play_zone(card.zone)
@@ -1110,7 +1264,24 @@ impl Engine {
                 .iter()
                 .map(|e| e.host_ready_heal.map_or(0.0, |heal| heal.0))
                 .sum();
-            guard(own + attached > 0.0, "finishReady: ready healing")?;
+            if own + attached <= 0.0 {
+                continue;
+            }
+            guard(
+                attached != 0.0 || own != 1.0
+                    || !self.behavior(card)?.is_some_and(|behavior| behavior.id == "fleet.ready-heal-1"),
+                "finishReady: ready healing",
+            )?;
+            if self.fleet_damage_removal_blocked(card)? {
+                continue;
+            }
+            let removed = (card.normal_damage as f64 - self.normal_damage_floor(card)?).clamp(0.0, own);
+            guard(
+                self.healing_influence_cost(card, removed)? != 0.0,
+                "finishReady: paid ready healing",
+            )?;
+            let removed = safe_integer(removed, "Ready healing amount")?;
+            self.instance_mut(&id)?.normal_damage -= removed;
         }
         Ok(())
     }
@@ -1482,7 +1653,7 @@ impl Engine {
     // ts: Engine.leaveReady
     /// Agenda qualification at the end of the Ready Round is guarded; otherwise the Conflict
     /// Round opens.
-    fn leave_ready(&mut self) -> EngineResult<()> {
+    pub(crate) fn leave_ready(&mut self) -> EngineResult<()> {
         self.agenda_qualification_guard()?;
         self.state.phase = PhaseName::Conflict;
         self.state.ready_resources_open = None;

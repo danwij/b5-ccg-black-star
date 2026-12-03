@@ -326,7 +326,7 @@ impl Engine {
     }
 
     // ts: Engine.racesAtWar
-    fn races_at_war(&self, first: Option<&str>, second: Option<&str>) -> bool {
+    pub(super) fn races_at_war(&self, first: Option<&str>, second: Option<&str>) -> bool {
         let (Some(first), Some(second)) = (first, second) else {
             return false;
         };

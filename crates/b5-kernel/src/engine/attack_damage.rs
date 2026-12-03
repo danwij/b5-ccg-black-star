@@ -1,6 +1,6 @@
 //! How much an attack deals: the damage proposal, resistance and the attacker's modifiers. A lead
 //! preview's threats and the attack command's damage batch read them. Gestalt shares, shield nets,
-//! Weakness aids, Right of Command bonuses, support affinities and agenda teep resistance are
+//! Weakness aids, support affinities and agenda teep resistance are
 //! reported as untranslated.
 
 use std::collections::HashSet;
@@ -16,7 +16,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, ActionGrantKind, CardInstance, CardType, CombatRestriction, CommitmentRole,
-    ConflictPolicyKind, ConflictState, ConflictStateStatus, ContinuousModUntil, DamageProposal,
+    ConflictModifierKind, ConflictPolicyKind, ConflictState, ConflictStateStatus, ContinuousModUntil, DamageProposal,
     EnhancementBehaviorFleetPolicy, EnhancementBehaviorMagePolicy, JsNumber, MarkName,
     PublicCardMarks, ResponseCardPolicy, SevereOrNormal, TurnRuleKind, ZoneName,
 };
@@ -1248,7 +1248,7 @@ impl Engine {
     }
 
     // ts: Engine.dynamicAttackResistance
-    fn dynamic_attack_resistance(
+    pub(crate) fn dynamic_attack_resistance(
         &self,
         card: &CardInstance,
         was_attacked: bool,
@@ -1888,24 +1888,33 @@ impl Engine {
             } else {
                 0.0
             };
-        // `conflictAttackEventBonus`: Right of Command modifiers are not translated.
+        // ts: Engine.conflictAttackEventBonus
         if outgoing
             && attacking
             && let Some(opponent) = opponent
             && self.def(card)?.primary_type == CardType::Character
             && self.def(opponent)?.primary_type == CardType::Character
         {
-            guard(
-                self.state.conflicts.iter().any(|conflict| {
-                    conflict.status != ConflictStateStatus::Canceled
-                        && conflict.initiator_seat == opponent.controller_seat
-                        && self.commits(conflict, opponent)
-                        && conflict.modifiers.iter().flatten().any(|modifier| {
-                            js_name(&modifier.kind).as_deref() == Some("right")
-                        })
-                }),
-                "conflictAttackEventBonus",
-            )?;
+            let turn = self.state.turn;
+            let right = self.state.conflicts.iter()
+                .filter(|conflict| conflict.status != ConflictStateStatus::Canceled
+                    && conflict.initiator_seat == opponent.controller_seat
+                    && self.commits(conflict, opponent))
+                .flat_map(|conflict| conflict.modifiers.iter().flatten())
+                .filter(|modifier| modifier.kind == ConflictModifierKind::Right
+                    && modifier.actor == card.controller_seat
+                    && modifier.turn == turn && modifier.canceled != Some(true))
+                .count();
+            if right > 0 {
+                guard(
+                    self.state.abandoned_sources.as_ref().is_some_and(|sources| !sources.is_empty()),
+                    "conflictAttackEventBonus: recipient-scoped source",
+                )?;
+                let seat = faction(&self.state, &card.controller_seat)?;
+                let marks = self.faction_mark_total(seat, MarkName::Destiny)?
+                    + self.faction_mark_total(seat, MarkName::Vorlon)?;
+                granted += right as f64 * marks;
+            }
         }
         let Some(effect) = character
             .filter(|_| !blanked)

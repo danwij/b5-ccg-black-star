@@ -1,50 +1,87 @@
-//! Past Victories: the host may sacrifice the enhancement to discard an attached penalty.
+//! Native hosted actions for Past Victories, Planetary Defenses and Fifth Column.
 
 use super::{
     Engine,
     action_options::Collected,
     error::{EngineError, EngineResult},
-    helpers::literal,
+    helpers::{action_active, controlled, faction, literal},
     participation::ABILITIES,
 };
 use crate::model::{
-    CardInstance, CardType, EffectOp, EffectOpObject320, EffectOpObject320Op,
-    EnhancementBehaviorHostTool, NativeCharacterActionKind, PendingChoice, ZoneName,
+    AbilityName, CardInstance, CardType, CommitmentRole, ConflictStateStatus, EffectOp, EffectOpObject320, EffectOpObject320Op,
+    EnhancementBehaviorHostTool, MarkName, NativeCharacterActionKind, OrganelleHealing, OrganelleHealingMode, PendingChoice, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
-const KIND: EnhancementBehaviorHostTool = EnhancementBehaviorHostTool::PastVictories;
+use EnhancementBehaviorHostTool::{Doomsday, Organelle, PairedPurge, PastVictories, PlanetaryDefenses};
+
+pub(super) fn native_host_tool(kind: EnhancementBehaviorHostTool) -> bool {
+    matches!(kind, Doomsday | Organelle | PairedPurge | PastVictories | PlanetaryDefenses)
+}
+
+struct HostToolTarget<'a> {
+    card: &'a CardInstance,
+    option: String,
+    label: String,
+    mark: Option<MarkName>,
+}
 
 impl Engine {
     fn host_tool_kind(&self, source: &CardInstance) -> EngineResult<Option<EnhancementBehaviorHostTool>> {
         Ok(self.behavior(source)?.and_then(|b| b.enhancement.as_ref()?.host_tool))
     }
 
-    fn past_victories_host<'a>(
+    fn host_tool_host<'a>(
         &'a self,
         actor: &str,
         source: &CardInstance,
+        kind: EnhancementBehaviorHostTool,
     ) -> EngineResult<Option<&'a CardInstance>> {
         let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
         else {
             return Ok(None);
         };
-        if self.host_tool_kind(source)? != Some(KIND)
-            || !self.in_play(source)
+        let performer = if kind == PairedPurge { source } else { host };
+        if !self.in_play(source)
             || !self.in_play(host)
             || self.host_text_blanked(source)?
-            || self.action_banned(host, &format!("activate:host-tool-{}", source.id))?
+            || self.action_banned(performer, &format!("activate:host-tool-{}", source.id))?
             || !self.character_action_authority(actor, host)?
-            || host.neutralized
-            || host.neutralized_at_turn == Some(self.state.turn)
         {
             return Ok(None);
+        }
+        match kind {
+            PairedPurge if source.controller_seat == actor => {}
+            Organelle | PastVictories if !host.neutralized && host.neutralized_at_turn != Some(self.state.turn) => {}
+            Doomsday if !host.neutralized && host.neutralized_at_turn != Some(self.state.turn) => {
+                if host.controller_seat != actor {
+                    return Err(EngineError::Unsupported("Doomsday Weapon: foreign host rotation"));
+                }
+                if self.character_action_rotated(host)? || !self.can_rotate_card_for_cost(host)?
+                    || self.payment_spendable(faction(&self.state, actor)?)? < self.host_rotate_influence_cost(host)?
+                {
+                    return Ok(None);
+                }
+            }
+            PlanetaryDefenses if source.controller_seat == actor => {
+                if host.controller_seat != actor {
+                    return Err(EngineError::Unsupported("Planetary Defenses: foreign rotation"));
+                }
+                if host.neutralized || self.character_action_rotated(host)?
+                    || !self.can_rotate_card_for_cost(host)?
+                    || self.payment_spendable(faction(&self.state, actor)?)? < self.host_rotate_influence_cost(host)?
+                    || self.host_military(host)? <= 0.0
+                {
+                    return Ok(None);
+                }
+            }
+            _ => return Ok(None),
         }
         Ok(Some(host))
     }
 
     // ts: Engine.attachmentLowersAbility
-    fn attachment_lowers_ability(&self, host: &CardInstance, source: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn attachment_lowers_ability(&self, host: &CardInstance, source: &CardInstance) -> EngineResult<bool> {
         if source.attached_to.as_deref() != Some(host.id.as_str())
             || !self.in_play(source)
             || !matches!(self.def(source)?.primary_type, CardType::Enhancement | CardType::Aftermath)
@@ -84,44 +121,227 @@ impl Engine {
         Ok(false)
     }
 
-    pub(super) fn past_victories_options(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+    pub(super) fn probe_host_tool_plans(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let mut plans = Vec::new();
         for source in self.state.instances.values() {
-            if self.host_tool_kind(source)? != Some(KIND) {
-                continue;
-            }
-            let Some(host) = self.past_victories_host(actor, source)? else {
+            let Some(kind) = self.host_tool_kind(source)? else {
                 continue;
             };
-            for target in self.reader().attached_cards(&host.id) {
-                if target.id != source.id && self.attachment_lowers_ability(host, target)? {
-                    self.character_action_offer(collected, host, json!({
-                        "id": format!("host-tool:{}:{}", source.id, source.entry_generation),
-                        "label": format!("Use {}.", self.def(source)?.name),
-                    }), NativeCharacterActionKind::Effect, None)?;
-                    break;
+            if !native_host_tool(kind) {
+                if self.in_play(source)
+                    && source.attached_to.as_deref().is_some_and(|id| {
+                        self.state.instances.get(id).is_some_and(|host| self.in_play(host))
+                    })
+                {
+                    return Err(EngineError::Unsupported("hostToolPlans: an untranslated kind"));
+                }
+                continue;
+            }
+            if let Some(host) = self.host_tool_host(actor, source, kind)? {
+                plans.push(json!({"source": source, "host": host, "kind": kind}));
+            }
+        }
+        Ok(plans)
+    }
+
+    pub(super) fn probe_host_tool_targets(
+        &self,
+        source: &CardInstance,
+        host: &CardInstance,
+        kind: EnhancementBehaviorHostTool,
+    ) -> EngineResult<Vec<Value>> {
+        if !native_host_tool(kind) {
+            return Err(EngineError::Unsupported("hostToolTargets: an untranslated kind"));
+        }
+        let changed = || EngineError::Rejected("That hosted action plan changed.".to_owned());
+        let live_source = self.state.instances.get(&source.id).filter(|card| {
+            card.entry_generation == source.entry_generation && self.in_play(card)
+                && card.attached_to.as_deref() == Some(host.id.as_str())
+        }).ok_or_else(changed)?;
+        let live_host = self.state.instances.get(&host.id).filter(|card| {
+            card.entry_generation == host.entry_generation && self.in_play(card)
+        }).ok_or_else(changed)?;
+        if self.host_tool_kind(live_source)? != Some(kind) {
+            return Err(changed());
+        }
+        self.host_tool_targets(live_source, live_host, kind)?.into_iter().map(|row| {
+            let mut value: Map<String, Value> = literal(json!({
+                "id": row.option, "label": row.label, "targetId": row.card.id,
+            }))?;
+            if let Some(mark) = row.mark {
+                value.insert("mark".to_owned(), json!(mark));
+            }
+            Ok(Value::Object(value))
+        }).collect()
+    }
+
+    fn host_military(&self, host: &CardInstance) -> EngineResult<f64> {
+        self.reader().current_ability(host, self.def(host)?.as_ref(), AbilityName::Military)
+    }
+
+    fn host_tool_targets<'a>(
+        &'a self,
+        source: &CardInstance,
+        host: &'a CardInstance,
+        kind: EnhancementBehaviorHostTool,
+    ) -> EngineResult<Vec<HostToolTarget<'a>>> {
+        let mut targets = Vec::new();
+        if kind == PastVictories {
+            for card in self.reader().attached_cards(&host.id) {
+                if card.id != source.id && self.attachment_lowers_ability(host, card)? {
+                    targets.push(HostToolTarget {
+                        card,
+                        option: card.id.clone(),
+                        label: format!("Discard {}", self.def(card)?.name),
+                        mark: None,
+                    });
                 }
             }
+            return Ok(targets);
+        }
+        if kind == Doomsday {
+            return Ok(vec![HostToolTarget {
+                card: host,
+                option: host.id.clone(),
+                label: "Rotate the host to rotate unprotected characters with base Psi zero".to_owned(),
+                mark: None,
+            }]);
+        }
+        if kind == Organelle {
+            for card in controlled(&self.state.instances, &host.controller_seat) {
+                if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character
+                    || self.effect_untargetable(card)?
+                {
+                    continue;
+                }
+                let definition = self.def(card)?;
+                let name = &definition.name;
+                let (mode, label) = match card.zone {
+                    ZoneName::Support if card.neutralized && !host.rotated
+                        && self.can_rotate_card_for_cost(host)?
+                        && self.payment_spendable(faction(&self.state, &host.controller_seat)?)?
+                            >= self.host_rotate_influence_cost(host)? => (
+                        "inner", format!("Rotate the host: {name} heals as Inner Circle this turn"),
+                    ),
+                    ZoneName::InnerCircle => (
+                        "ambassador", format!("Discard Organelle Transfer: {name} heals as ambassador this turn"),
+                    ),
+                    _ => continue,
+                };
+                targets.push(HostToolTarget {
+                    card, option: format!("{mode}|{}", card.id), label, mark: None,
+                });
+            }
+            return Ok(targets);
+        }
+        if kind == PairedPurge {
+            self.fate_awaits_guard()?;
+            for (mark, label) in [
+                (MarkName::Destiny, "destiny"),
+                (MarkName::Strife, "strife"),
+                (MarkName::Shadow, "shadow"),
+                (MarkName::Vorlon, "vorlon"),
+                (MarkName::Conspiracy, "conspiracy"),
+            ] {
+                if self.purge_mark_blocked(mark)? || self.mark_total(host, mark)? < 1.0
+                    || self.simple_purgeable_total(host, mark)? < 1.0
+                {
+                    continue;
+                }
+                for card in self.state.instances.values() {
+                    let required = if card.id == host.id { 2.0 } else { 1.0 };
+                    if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character
+                        || self.mark_total(card, mark)? < required
+                        || self.simple_purgeable_total(card, mark)? < required
+                    {
+                        continue;
+                    }
+                    targets.push(HostToolTarget {
+                        card,
+                        option: format!("{label}|{}", card.id),
+                        label: format!("Purge {label} from {}, then {}", self.def(host)?.name, self.def(card)?.name),
+                        mark: Some(mark),
+                    });
+                }
+            }
+            return Ok(targets);
+        }
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated || conflict.r#type != "military"
+                || !self.conflict_targets_controller(conflict, &source.controller_seat)?
+            {
+                continue;
+            }
+            let historical = conflict.fleet_role_entries.iter().flatten()
+                .map(|entry| (entry.id.as_str(), Some(entry.generation), entry.card_action_id.as_deref()));
+            let current = conflict.commitments.iter()
+                .filter(|entry| matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose))
+                .map(|entry| (entry.instance_id.as_str(), entry.entry_generation, entry.card_action_id.as_deref()));
+            for (id, generation, action) in historical.chain(current) {
+                let Some(card) = self.state.instances.get(id) else {
+                    continue;
+                };
+                if !self.in_play(card) || self.def(card)?.primary_type != CardType::Fleet
+                    || generation.is_some_and(|generation| generation != card.entry_generation)
+                    || !action_active(&self.state, action)
+                    || targets.iter().any(|target| target.card.id == card.id)
+                {
+                    continue;
+                }
+                targets.push(HostToolTarget {
+                    card,
+                    option: card.id.clone(),
+                    label: format!("Give {} half the location's Military", self.def(card)?.name),
+                    mark: None,
+                });
+            }
+        }
+        Ok(targets)
+    }
+
+    pub(super) fn host_tool_options(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+        for source in self.state.instances.values() {
+            let Some(kind) = self.host_tool_kind(source)?.filter(|kind| native_host_tool(*kind)) else {
+                continue;
+            };
+            let Some(host) = self.host_tool_host(actor, source, kind)? else {
+                continue;
+            };
+            if self.host_tool_targets(source, host, kind)?.is_empty() {
+                continue;
+            }
+            let name = self.def(source)?.name.clone();
+            let label = if kind == PlanetaryDefenses {
+                format!("Use {name}: rotate {}.", self.def(host)?.name)
+            } else {
+                format!("Use {name}.")
+            };
+            let performer = if kind == PairedPurge { source } else { host };
+            self.character_action_offer(collected, performer, json!({
+                "id": format!("host-tool:{}:{}", source.id, source.entry_generation),
+                "label": label,
+            }), NativeCharacterActionKind::Effect, None)?;
         }
         Ok(())
     }
 
-    pub(super) fn begin_past_victories(&mut self, actor: &str, hosted: &str) -> EngineResult<()> {
+    pub(super) fn begin_host_tool(&mut self, actor: &str, hosted: &str) -> EngineResult<()> {
         let unavailable = || EngineError::Rejected("That hosted action is unavailable.".to_owned());
         let (source_id, generation) = hosted.split_once(':').ok_or_else(unavailable)?;
         let source = self.state.instances.get(source_id)
             .filter(|card| generation.parse::<i64>().ok() == Some(card.entry_generation))
             .ok_or_else(unavailable)?;
-        if self.host_tool_kind(source)?.is_some_and(|kind| kind != KIND) {
+        let kind = self.host_tool_kind(source)?.ok_or_else(unavailable)?;
+        if !native_host_tool(kind) {
             return Err(EngineError::Unsupported("host plans"));
         }
-        let host = self.past_victories_host(actor, source)?.ok_or_else(unavailable)?;
+        let host = self.host_tool_host(actor, source, kind)?.ok_or_else(unavailable)?;
+        let targets = self.host_tool_targets(source, host, kind)?;
         let mut entries = Map::new();
         let mut options = Vec::new();
-        for target in self.reader().attached_cards(&host.id) {
-            if target.id != source.id && self.attachment_lowers_ability(host, target)? {
-                entries.insert(target.id.clone(), json!(target.entry_generation));
-                options.push(json!({"id": target.id, "label": format!("Discard {}", self.def(target)?.name)}));
-            }
+        for target in targets {
+            entries.insert(target.card.id.clone(), json!(target.card.entry_generation));
+            options.push(json!({"id": target.option, "label": target.label}));
         }
         if options.is_empty() {
             return Err(EngineError::Rejected("No legal target for this hosted action.".to_owned()));
@@ -141,7 +361,7 @@ impl Engine {
         Ok(())
     }
 
-    pub(super) fn finish_past_victories(
+    pub(super) fn finish_host_tool(
         &mut self,
         actor: &str,
         pending: &PendingChoice,
@@ -159,28 +379,71 @@ impl Engine {
             resume.get("hostGeneration").and_then(Value::as_i64) == Some(card.entry_generation)
                 && self.in_play(card)
         }).ok_or_else(changed)?;
-        if self.host_tool_kind(source)?.is_some_and(|kind| kind != KIND) {
+        let invalid = || EngineError::Rejected("That hosted action target is no longer legal.".to_owned());
+        let kind = self.host_tool_kind(source)?.ok_or_else(invalid)?;
+        if !native_host_tool(kind) {
             return Err(EngineError::Unsupported("host plans"));
         }
-        let invalid = || EngineError::Rejected("That hosted action target is no longer legal.".to_owned());
-        let target = self.state.instances.get(selected).filter(|card| {
-            resume.get("entries").and_then(|entries| entries.get(selected)).and_then(Value::as_i64)
-                == Some(card.entry_generation) && card.id != source_id
-        }).ok_or_else(invalid)?;
         if resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
-            || self.past_victories_host(actor, source)?.is_none()
-            || !self.attachment_lowers_ability(host, target)?
+            || self.host_tool_host(actor, source, kind)?.is_none()
         {
             return Err(invalid());
         }
-        let action = self.begin_card_action(host_id, &format!("activate:host-tool-{source_id}"))?;
+        let row = self.host_tool_targets(source, host, kind)?.into_iter()
+            .find(|row| row.option == selected
+                && resume.get("entries").and_then(|entries| entries.get(&row.card.id)).and_then(Value::as_i64)
+                    == Some(row.card.entry_generation))
+            .ok_or_else(invalid)?;
+        let target = row.card.id.clone();
+        let mark = row.mark;
+        let organelle = (kind == Organelle).then(|| OrganelleHealing {
+            id: target.clone(),
+            generation: row.card.entry_generation,
+            turn: self.state.turn,
+            mode: if row.option.starts_with("ambassador|") {
+                OrganelleHealingMode::Ambassador
+            } else {
+                OrganelleHealingMode::Inner
+            },
+        });
+        let discard_organelle = organelle.as_ref().is_some_and(|grant| grant.mode == OrganelleHealingMode::Ambassador);
+        if matches!(kind, Doomsday | PlanetaryDefenses) || (organelle.is_some() && !discard_organelle) {
+            self.rotate_for_cost(host_id, actor)?;
+        }
+        let performer = if kind == PairedPurge || discard_organelle { source_id } else { host_id };
+        let action = self.begin_card_action(performer, &format!("activate:host-tool-{source_id}"))?;
         let previous = self.context.current_source_action_id.replace(action);
         let result: EngineResult<()> = (|| {
-            self.remove_instance(source_id, ZoneName::Discard)?;
-            if self.effect_source_applies(self.instance(source_id)?, self.instance(selected)?, Some(actor), &[])? {
-                self.apply_ops(actor, source_id, &[EffectOp::Object320(EffectOpObject320 {
-                    op: EffectOpObject320Op::DiscardTarget,
-                })], &[selected.to_owned()])?;
+            if let Some(mark) = mark {
+                let purge = literal(json!({"op": "purgeMark", "mark": mark, "amount": 1}))?;
+                for id in [host_id, target.as_str()] {
+                    if self.effect_source_applies(self.instance(source_id)?, self.instance(id)?, Some(actor), &[])? {
+                        self.apply_ops(actor, source_id, std::slice::from_ref(&purge), &[id.to_owned()])?;
+                    }
+                }
+            } else if let Some(grant) = organelle {
+                self.state.organelle_healing.get_or_insert_default().push(grant);
+                if discard_organelle {
+                    self.remove_instance(source_id, ZoneName::Discard)?;
+                }
+            } else if kind == Doomsday {
+                self.apply_doomsday_weapon(actor, host_id)?;
+            } else if kind == PlanetaryDefenses {
+                let amount = (self.host_military(self.instance(host_id)?)? / 2.0).ceil();
+                if self.effect_source_applies(self.instance(host_id)?, self.instance(&target)?, Some(actor), &[])? {
+                    let boost = literal(json!({
+                        "op": "continuousAbility", "ability": "military", "amount": amount,
+                        "until": "endOfTurn",
+                    }))?;
+                    self.apply_ops(actor, host_id, &[boost], std::slice::from_ref(&target))?;
+                }
+            } else {
+                self.remove_instance(source_id, ZoneName::Discard)?;
+                if self.effect_source_applies(self.instance(source_id)?, self.instance(&target)?, Some(actor), &[])? {
+                    self.apply_ops(actor, source_id, &[EffectOp::Object320(EffectOpObject320 {
+                        op: EffectOpObject320Op::DiscardTarget,
+                    })], std::slice::from_ref(&target))?;
+                }
             }
             Ok(())
         })();
@@ -188,5 +451,48 @@ impl Engine {
         result?;
         self.note_chance(actor, true)?;
         self.after_action(actor, true)
+    }
+
+    // ts: Engine.finishHostTool, Doomsday Weapon's rotateTarget effects.
+    fn apply_doomsday_weapon(&mut self, actor: &str, host_id: &str) -> EngineResult<()> {
+        let ids: Vec<_> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let card = self.instance(&id)?;
+            let definition = self.def(card)?;
+            if !self.in_play(card) || definition.primary_type != CardType::Character
+                || self.reader().base_ability(card, &definition, AbilityName::Psi)? != 0.0
+                || self.state.factions.iter().any(|seat| seat.ambassador_instance_id.as_deref() == Some(id.as_str()))
+                || self.effective_bold_traits(card)?.iter().any(|trait_text| {
+                    let text = trait_text.to_lowercase();
+                    text.match_indices("ambassador").any(|(index, prefix)| {
+                        let after = &text[index + prefix.len()..];
+                        after.char_indices().nth(1).is_some_and(|(next, _)| {
+                            after[next..].starts_with("s assistant")
+                                && !after[..next].contains(['\r', '\n', '\u{2028}', '\u{2029}'])
+                        })
+                    })
+                })
+                || self.mark_total(card, MarkName::Destiny)? != 0.0
+                || !self.effect_source_applies(self.instance(host_id)?, card, Some(actor), &[])?
+            {
+                continue;
+            }
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
+                return Err(EngineError::Rejected("Target must be in play.".to_owned()));
+            }
+            if card.rotated || card.neutralized {
+                return Err(EngineError::Rejected("That character cannot be rotated.".to_owned()));
+            }
+            if !self.can_rotate_card_for_cost(card)? {
+                return Err(EngineError::Rejected("That card cannot rotate for this action.".to_owned()));
+            }
+            let cost = self.host_rotate_influence_cost(card)?;
+            if cost > 0.0 && let Some(error) = self.pay_influence(actor, cost)? {
+                return Err(EngineError::Rejected(error));
+            }
+            self.mark_rotated_for_cost(&id)?;
+            self.check_shadow_war_threshold()?;
+        }
+        Ok(())
     }
 }

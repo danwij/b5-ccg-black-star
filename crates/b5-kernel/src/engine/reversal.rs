@@ -454,6 +454,34 @@ impl Engine {
                     self.instance_mut(id)?.rotated = false;
                 }
             }
+            OperationKind::ConflictModifier => {
+                use crate::model::ConflictModifierKind;
+                let play = self.state.event_plays.iter().find(|play| {
+                    play.player_seat == op.seat_id && play.source_instance_id.is_some()
+                        && play.source_instance_id == op.source_instance_id
+                        && play.operation_ids.iter().any(|id| id == &op.id)
+                });
+                let kind = match play.map(|play| play.definition_id.as_str()) {
+                    Some("owner:28") => ConflictModifierKind::Accommodations,
+                    Some("owner:1251") => ConflictModifierKind::Right,
+                    Some("owner:123") => ConflictModifierKind::Momentum,
+                    Some("owner:647") => ConflictModifierKind::Demons,
+                    _ => return Err(EngineError::Unsupported("reverseBenefit: another operation")),
+                };
+                if let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| {
+                    Some(conflict.id.as_str()) == op.target_conflict_id.as_deref()
+                }) && let Some(modifier) = conflict.modifiers.iter_mut().flatten().find(|modifier| {
+                    Some(modifier.id.as_str()) == op.rule_effect_id.as_deref()
+                        && modifier.kind == kind
+                        && Some(modifier.source_id.as_str()) == op.source_instance_id.as_deref()
+                }) {
+                    modifier.canceled = Some(op.amount > 0);
+                    self.record_benefit(json!({
+                        "kind": "conflictModifier", "seatId": op.seat_id, "amount": -op.amount,
+                        "ruleEffectId": op.rule_effect_id, "targetConflictId": op.target_conflict_id,
+                    }))?;
+                }
+            }
             OperationKind::ConflictStrength => {
                 if let Some(conflict) = self.state.conflicts.iter_mut().find(|c| {
                     Some(c.id.as_str()) == op.target_conflict_id.as_deref()
@@ -684,6 +712,36 @@ impl Engine {
                     "kind": "conflictModifier", "seatId": op.seat_id, "amount": -op.amount,
                     "ruleEffectId": op.rule_effect_id, "targetConflictId": op.target_conflict_id,
                 }))?;
+            }
+            OperationKind::EventRotation
+                if op.source_instance_id.as_deref().is_some_and(|id| {
+                    self.state.instances.get(id).is_some_and(|source| {
+                        source.definition_id == "owner:647"
+                    })
+                }) =>
+            {
+                if let Some(card) = live.filter(|card| {
+                    self.in_play(card) && op.target_entry_generation == Some(card.entry_generation)
+                        && op.effect_sequence == card.rotation_sequence && op.effect_turn == Some(turn)
+                        && Some(card.rotated) != op.rotation_before
+                }) {
+                    let mut receipt = serde_json::Map::from_iter([
+                        ("kind".into(), json!("eventRotation")),
+                        ("rotationBefore".into(), json!(card.rotated)),
+                        ("seatId".into(), json!(op.seat_id)),
+                        ("amount".into(), json!(1)),
+                        ("targetInstanceId".into(), json!(card.id)),
+                        ("targetEntryGeneration".into(), json!(card.entry_generation)),
+                        ("effectTurn".into(), json!(turn)),
+                        ("sourceInstanceId".into(), json!(op.source_instance_id)),
+                    ]);
+                    if let Some(sequence) = card.rotation_sequence {
+                        receipt.insert("effectSequence".into(), json!(sequence));
+                    }
+                    let id = card.id.clone();
+                    self.instance_mut(&id)?.rotated = op.rotation_before.unwrap_or(false);
+                    self.record_benefit(Value::Object(receipt))?;
+                }
             }
             OperationKind::ForcedApplication | OperationKind::EffectTextApplication => {
                 self.refund_effect_application(&op)?;

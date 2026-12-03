@@ -767,27 +767,41 @@ impl Engine {
             Some(
                 "declare"
                     | "participant-tactic-target"
+                    | "conflict-modifier-payment"
                     | "crusade-pile"
                     | "action"
                     | "aftermath"
                     | "aftermath-target"
                     | "drakh-pawn-target"
                     | "repair-amount"
+                    | "ready-action-cost"
                     | "recovery-plan"
+                    | "discard-recovery-payment"
                     | "variable-influence"
                     | "homeworld-bonus"
+                    | "accommodation-reward"
                     | "zathras-replacement-return"
                     | "casualty-aftermath"
                     | "casualty-selection"
+                    | "host-tool-elder-loss"
                     | "target"
                     | "event-chosen-influence"
                     | "hand-inspection"
+                    | "inspection-rotation-costs"
+                    | "inspection-hand-target"
+                    | "inspection-bottom"
                     | "sustain"
                     | "draw-bottom-exhaustion"
+                    | "ready-round-fee"
+                    | "drawn-discard"
+                    | "event-draw-exhaustion"
                     | "bottom-hand-card"
                     | "follow-discard"
+                    | "optional-hand-inspection"
+                    | "inspection-keep-event"
                     | "host-tool-choice"
                     | "filter"
+                    | "consumed-choice"
                     | "attachment-action"
                     | "participation-ability"
                     | "event-strength-choice"
@@ -820,6 +834,7 @@ impl Engine {
                     | "attach-contingency"
                     | "sponsor-enhancement-host"
                     | "attach-enhancement"
+                    | "enhancement-highest-ability"
                     | "acolyte-use"
                     | "acolyte-discard"
                     | "sponsor-action-target"
@@ -857,6 +872,9 @@ impl Engine {
                 _ => "resolveOptionNative: an untranslated flow",
             });
         }
+        if flow == Some("inspection-rotation-costs") {
+            return self.answer_portents_costs(actor, pending, option_ids);
+        }
         if flow == Some("vote") {
             return self.finish_ordinary_council_vote(actor, pending, option_ids);
         }
@@ -866,7 +884,19 @@ impl Engine {
         }
         if flow == Some("host-tool-choice") {
             let option = option_ids.first().map_or("", String::as_str);
-            return self.finish_past_victories(actor, pending, option);
+            // Hosted effects can discover an unsupported interaction after paying or moving cards.
+            // Keep the accepted control-flow continuations, but restore the authoritative
+            // command snapshot if an interaction is not translated.
+            let mut candidate = self.clone();
+            let result = candidate.finish_host_tool(actor, pending, option);
+            if matches!(&result, Err(EngineError::Unsupported(_))) {
+                if let Some(checkpoint) = self.context.command_checkpoint.as_deref() {
+                    self.state = checkpoint.clone();
+                }
+            } else {
+                *self = candidate;
+            }
+            return result;
         }
         if flow == Some("conscript-entry") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -959,17 +989,44 @@ impl Engine {
                 return self.finish_participation_ability(actor, &option, pending);
             }
             Some("filter") => return self.answer_aftermath_filter(pending, &option),
+            Some("enhancement-highest-ability") => {
+                return self.answer_personal_quest_ability(actor, pending, &option);
+            }
+            Some("drawn-discard" | "event-draw-exhaustion") => {
+                return self.answer_drawn_discard(actor, pending, &option);
+            }
             Some("draw-bottom-exhaustion" | "bottom-hand-card") => {
                 return self.answer_bottom_hand(actor, pending, &option);
+            }
+            Some("ready-round-fee") => {
+                return self.answer_fame_ready_fee(actor, pending, &option);
             }
             Some("sustain") => {
                 return self.answer_assistant_sustain(actor, pending, option_ids);
             }
+            Some("inspection-keep-event") => {
+                return self.answer_duplicate_event_keep(actor, pending, &option);
+            }
+            Some("optional-hand-inspection") => {
+                return self.answer_conspiracy_inspection(actor, pending, &option);
+            }
+            Some("inspection-bottom") => {
+                return self.finish_psi_inspected_bottom(actor, pending, &option);
+            }
+            Some("inspection-hand-target") => {
+                return self.answer_portents_hand(actor, pending, &option);
+            }
             Some("hand-inspection" | "follow-discard") => {
                 return self.answer_telepathic_scan(actor, pending, &option);
             }
+            Some("ready-action-cost") => {
+                return self.answer_hunted_ready_cost(actor, pending, &option);
+            }
             Some("event-chosen-influence") => {
                 return self.finish_event_chosen_influence(actor, &option, pending);
+            }
+            Some("host-tool-elder-loss") => {
+                return self.answer_growing_conspiracy(actor, pending, &option);
             }
             Some("event-strength-choice" | "event-rotation-cost") => {
                 return self.finish_event_strength_choice(actor, &option, pending);
@@ -997,15 +1054,34 @@ impl Engine {
         if flow == Some("recovery-plan") {
             return self.finish_heroic_aid_plan(actor, &option, pending);
         }
+        if flow == Some("discard-recovery-payment") {
+            if pending.resume.get("actionId").and_then(Value::as_str) == Some("grow") {
+                return self.finish_mother_ship_growth(actor, option_ids, pending);
+            }
+            if pending.resume.get("actionId").and_then(Value::as_str) == Some("recover") {
+                return self.finish_mark_discard_recovery(actor, &option, pending);
+            }
+            return self.finish_empire_builder_war(actor, &option, pending);
+        }
         if flow == Some("variable-influence") {
             return self.finish_variable_repair(actor, &option, pending);
         }
         if flow == Some("homeworld-bonus") {
             return self.finish_homeworld_bonus(actor, &option, pending);
         }
+        if flow == Some("accommodation-reward") {
+            return self.finish_accommodation_reward(actor, &option, pending);
+        }
+        if flow == Some("conflict-modifier-payment") {
+            return self.finish_holo_payment(actor, &option, pending);
+        }
         if flow == Some("participant-tactic-target") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_at_any_cost(actor, pending, option);
+        }
+        if flow == Some("consumed-choice") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.answer_consumed_by_shadows(actor, pending, option);
         }
         if flow == Some("casualty-aftermath") {
             return self.finish_casualty_aftermath_choice(actor, option_ids, pending);

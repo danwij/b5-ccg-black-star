@@ -6,11 +6,11 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::faction,
+    helpers::{faction, literal},
     sponsor_costs::{Price, js_name},
 };
 use crate::model::{
-    CardInstance, CardType, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy,
+    AbilityName, CardInstance, CardInstanceHostAbilitySelection, CardType, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy,
     OngoingCardPolicy, PendingChoice, js,
     js::contains_word_ignore_ascii_case,
 };
@@ -503,6 +503,17 @@ impl Engine {
         host_id: &str,
         open_responses: bool,
     ) -> EngineResult<()> {
+        self.apply_attach_with_ability(actor, instance_id, host_id, open_responses, None)
+    }
+
+    fn apply_attach_with_ability(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        host_id: &str,
+        open_responses: bool,
+        chosen: Option<AbilityName>,
+    ) -> EngineResult<()> {
         let (Some(card), Some(host)) = (
             self.state.instances.get(instance_id),
             self.state.instances.get(host_id),
@@ -564,11 +575,45 @@ impl Engine {
                 }
             }
         }
+        let nonzero = effect.host_chosen_nonzero_ability_bonus.is_some_and(|n| js::truthy_number(n.0));
         guard(
-            effect.host_chosen_nonzero_ability_bonus.is_some_and(|n| js::truthy_number(n.0))
-                || effect.host_highest_ability_bonus.is_some(),
+            effect.host_highest_ability_bonus.is_some()
+                || (nonzero && behavior.as_ref().is_none_or(|b| b.id != "enhancement.personal-quest")),
             "applyAttachEnhancement: an ability choice",
         )?;
+        let selection = if nonzero {
+            let definition = self.def(host)?;
+            let mut abilities = Vec::new();
+            for ability in super::participation::ABILITIES {
+                if self.reader().current_ability(host, &definition, ability)? > 0.0 {
+                    abilities.push(ability);
+                }
+            }
+            if let Some(ability) = chosen {
+                if !abilities.contains(&ability) {
+                    return rejected("Choose a current nonzero ability.");
+                }
+                Some(CardInstanceHostAbilitySelection { ability, host_generation: host.entry_generation })
+            } else {
+                let options = abilities.iter().map(|ability| json!({"id": ability, "label": ability}))
+                    .collect::<Vec<_>>();
+                let resume = literal(json!({
+                    "flow": "enhancement-highest-ability", "instanceId": instance_id, "hostId": host_id,
+                    "sourceGeneration": card.entry_generation, "hostGeneration": host.entry_generation,
+                    "openResponses": open_responses,
+                }))?;
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": "Choose a nonzero ability to gain +2.",
+                    "publicPrompt": format!("{} is choosing an enhanced ability.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }), resume)?;
+                self.prompt(choice);
+                return Ok(());
+            }
+        } else {
+            None
+        };
         guard(
             !self.host_text_blanked(host)?
                 && self.behavior(host)?.is_some_and(|b| {
@@ -594,6 +639,9 @@ impl Engine {
         let linked = yes(effect.require_linked_location);
         let council = effect.council_host_penalty.is_some();
         let elder = yes(effect.sponsored_elder_loss_choice);
+        if let Some(selection) = selection {
+            self.instance_mut(instance_id)?.host_ability_selection = Some(Box::new(selection));
+        }
         self.attach_with_mark_gain(instance_id, host_id)?;
         let card = self.instance(instance_id)?;
         let generation = card.entry_generation;
@@ -618,8 +666,9 @@ impl Engine {
             open_responses && council && !counted("councilEntry"),
             "applyAttachEnhancement: a council vote",
         )?;
+        let elder_loss = open_responses && elder && !counted("elderLossEntry");
         guard(
-            open_responses && elder && !counted("elderLossEntry"),
+            elder_loss && !behavior.as_ref().is_some_and(|b| b.id == "enhancement.the-growing-conspiracy"),
             "applyAttachEnhancement: an elder loss choice",
         )?;
         guard(
@@ -648,9 +697,92 @@ impl Engine {
         );
         self.log("public", &summary, None)?;
         guard(linked, "promptAttachLinkedLocation")?;
+        if elder_loss {
+            self.instance_mut(instance_id)?.effect_counters.get_or_insert_default()
+                .insert("elderLossEntry".to_owned(), generation)?;
+            let host_generation = self.instance(host_id)?.entry_generation;
+            let resume = literal(json!({
+                "flow": "host-tool-elder-loss", "sourceId": instance_id, "generation": generation,
+                "hostId": host_id, "hostGeneration": host_generation,
+            }))?;
+            let choice = self.choice(json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Choose which influence loses 1.",
+                "publicPrompt": format!("{} chooses a consequence of The Growing Conspiracy.", self.name(actor)),
+                "options": [
+                    {"id": "babylon", "label": "Babylon 5 loses 1 influence"},
+                    {"id": "shadow", "label": "The Shadows lose 1 influence"},
+                    {"id": "vorlon", "label": "The Vorlons lose 1 influence"}
+                ],
+                "min": 1, "max": 1,
+            }), resume)?;
+            self.prompt(choice);
+            return Ok(());
+        }
         if open_responses {
             self.open_character_sponsored_responses()?;
         }
         Ok(())
+    }
+
+    pub(super) fn answer_personal_quest_ability(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let changed = || EngineError::Rejected("That enhancement or host has left play.".to_owned());
+        let source = resume.get("instanceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let host = resume.get("hostId").and_then(Value::as_str).ok_or_else(changed)?;
+        let source_card = self.state.instances.get(source)
+            .filter(|card| resume.get("sourceGeneration").and_then(Value::as_i64) == Some(card.entry_generation))
+            .ok_or_else(changed)?;
+        self.state.instances.get(host)
+            .filter(|card| resume.get("hostGeneration").and_then(Value::as_i64) == Some(card.entry_generation))
+            .ok_or_else(changed)?;
+        if !self.behavior(source_card)?.is_some_and(|b| b.id == "enhancement.personal-quest") {
+            return Err(EngineError::Unsupported("enhancement-highest-ability: a different source"));
+        }
+        let ability: AbilityName = serde_json::from_value(json!(option))
+            .map_err(|_| EngineError::Rejected("Choose a current nonzero ability.".to_owned()))?;
+        let responses = resume.get("openResponses").and_then(Value::as_bool) == Some(true);
+        self.apply_attach_with_ability(actor, source, host, responses, Some(ability))
+    }
+
+    pub(super) fn answer_growing_conspiracy(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let changed = || EngineError::Rejected("That enhancement or host entry changed.".to_owned());
+        let source_id = resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let host_id = resume.get("hostId").and_then(Value::as_str).ok_or_else(changed)?;
+        let source = self.state.instances.get(source_id)
+            .filter(|card| self.in_play(card) && card.attached_to.as_deref() == Some(host_id)
+                && resume.get("generation").and_then(Value::as_i64) == Some(card.entry_generation))
+            .ok_or_else(changed)?;
+        self.state.instances.get(host_id)
+            .filter(|card| self.in_play(card)
+                && resume.get("hostGeneration").and_then(Value::as_i64) == Some(card.entry_generation))
+            .ok_or_else(changed)?;
+        if !self.definition_behavior(self.def(source)?.as_ref())?
+            .is_some_and(|b| b.id == "enhancement.the-growing-conspiracy")
+        {
+            return Err(EngineError::Unsupported("host-tool-elder-loss: a different source"));
+        }
+        let name = match option {
+            "babylon" => "loseBabylonInfluence",
+            "shadow" => "loseShadowInfluence",
+            "vorlon" => "loseVorlonInfluence",
+            _ => return rejected("Choose which influence loses 1."),
+        };
+        if source.controller_seat != actor {
+            return rejected("Choose which influence loses 1.");
+        }
+        self.apply_ops(actor, source_id, &[literal(json!({"op": name, "amount": 1}))?], &[])?;
+        self.open_character_sponsored_responses()
     }
 }

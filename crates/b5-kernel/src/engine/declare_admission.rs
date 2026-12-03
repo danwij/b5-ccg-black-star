@@ -526,14 +526,8 @@ impl Engine {
         let seat = faction(&self.state, seat_id)?;
         if let Some(against) = against.filter(|a| !a.is_empty()) {
             let other_race = faction(&self.state, against)?.race.clone();
-            if seat.race != other_race
-                && self
-                    .state
-                    .relations
-                    .iter()
-                    .any(|r| r.kind == "non-aggression")
-            {
-                return unsupported("blockedMilitary: non-aggression");
+            if self.non_aggression_between_races(&seat.race, &other_race) {
+                return Ok(true);
             }
             if self
                 .state

@@ -533,9 +533,18 @@ impl Engine {
         collected.options.extend(self.attachment_action_options(actor)?);
         self.zone_actions(actor, &mut collected)?;
         self.character_retrieval_options(actor, &mut collected)?;
-        self.past_victories_options(actor, &mut collected)?;
+        self.host_tool_options(actor, &mut collected)?;
         self.character_recovery_plans_guard(actor)?;
+        let recovery_start = collected.options.len();
         collected.options.extend(self.self_discard_recovery_options(actor)?);
+        collected.options.extend(self.empire_builder_options(actor)?);
+        collected.options.extend(self.mother_ship_options(actor)?);
+        collected.options.extend(self.mark_discard_recovery_options(actor)?);
+        collected.options[recovery_start..].sort_by_key(|option| {
+            option_id(option).split(':').nth(1)
+                .and_then(|id| self.state.instances.get_index_of(id))
+                .unwrap_or(usize::MAX)
+        });
         self.hand_options(actor, seat, &mut collected)?;
         self.duty_options(actor, &mut collected)?;
         self.build_options(seat, &mut collected)?;
@@ -1290,7 +1299,7 @@ impl Engine {
                         && (behavior.enhancement.as_ref().is_some_and(|e| {
                             e.host_boost.is_some()
                                 || e.host_tool.is_some_and(|kind| {
-                                    kind != crate::model::EnhancementBehaviorHostTool::PastVictories
+                                    !super::host_tools::native_host_tool(kind)
                                 })
                                 || e.host_ability_action.is_some()
                         }) || behavior
@@ -1331,7 +1340,11 @@ impl Engine {
                     .iter()
                     .flatten()
                     .any(|action| {
-                        if super::discard_recovery::self_discard_recovery(&behavior.id, action) {
+                        if super::discard_recovery::self_discard_recovery(&behavior.id, action)
+                            || super::discard_recovery::empire_builder_action(&behavior.id, action)
+                            || super::discard_recovery::mother_ship_action(&behavior.id, action)
+                            || super::discard_recovery::mark_discard_recovery_action(&behavior.id, action)
+                        {
                             return false;
                         }
                         if action.from_discard.unwrap_or(false) {
@@ -1669,7 +1682,7 @@ impl Engine {
     }
 
     // ts: Engine.canBuild
-    fn can_build(&self, seat: &FactionState) -> EngineResult<bool> {
+    pub(crate) fn can_build(&self, seat: &FactionState) -> EngineResult<bool> {
         for source in self.state.instances.values() {
             if self.in_play(source)
                 && self.behaves(source, |b| {

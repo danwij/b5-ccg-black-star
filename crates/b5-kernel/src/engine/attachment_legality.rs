@@ -287,7 +287,7 @@ impl Engine {
         if host.neutralized && !flag(effect.allow_neutralized_host) {
             return Ok(false);
         }
-        if !self.enhancement_host_legal(effect, host, &source.controller_seat)? {
+        if !self.enhancement_host_legal(effect, host, Some(&source.controller_seat))? {
             return Ok(false);
         }
         let race = if source_definition.race_restricted {
@@ -335,11 +335,11 @@ impl Engine {
     }
 
     // ts: Engine.enhancementHostLegal, past its absent-enhancement case
-    fn enhancement_host_legal(
+    pub(crate) fn enhancement_host_legal(
         &self,
         effect: &EnhancementBehavior,
         host: &CardInstance,
-        actor: &str,
+        actor: Option<&str>,
     ) -> EngineResult<bool> {
         let foreign = js_name(&effect.foreign_action);
         if foreign.as_deref() == Some("racial")
@@ -498,12 +498,12 @@ impl Engine {
             return Ok(false);
         }
         if flag(effect.require_host_sponsored_and_captured)
-            && (host.sponsored_by_seat.as_deref() != Some(actor)
+            && (host.sponsored_by_seat.as_deref() != actor
                 || host
                     .captured_from_seat
                     .as_deref()
                     .is_none_or(str::is_empty)
-                || host.controller_seat == actor)
+                || actor.is_some_and(|actor| host.controller_seat == actor))
         {
             return Ok(false);
         }
@@ -530,7 +530,10 @@ impl Engine {
             }
         }
         if flag(effect.require_own_assistant)
-            && !self.assistant_for(faction(&self.state, actor)?, host)?
+            && match actor {
+                Some(actor) => !self.assistant_for(faction(&self.state, actor)?, host)?,
+                None => true,
+            }
         {
             return Ok(false);
         }

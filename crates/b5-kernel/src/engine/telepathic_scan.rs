@@ -3,10 +3,10 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{literal, safe_integer},
+    helpers::{active_factions, literal, safe_integer},
     random::random_shuffle,
 };
-use crate::model::{AbilityName, IdGenerationKey, PendingChoice, PhaseName, ZoneName};
+use crate::model::{AbilityName, DeckOrHand, IdGenerationKey, PendingChoice, PhaseName, ZoneName};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
@@ -105,19 +105,28 @@ impl Engine {
             "kind":"follow-reward","rewardKind":REWARD_KIND,"conflictId":id,"seatId":seat,
             "sourceId":source,"zone":"hand","entries":entry_refs(&entries),"remaining":1
         });
-        self.prompt_hand_review(&actor, &source, &entries, 0, Some(next))
+        self.prompt_inspection_review(&actor, &source, &entries, 0, DeckOrHand::Hand, Some(next))
     }
 
-    // ts: Engine.beginCardInspection, the compulsory Mind's Eye review
-    pub(super) fn begin_minds_eye_inspection(
+    // ts: Engine.beginCardInspection, the two compulsory printed event reviews.
+    pub(super) fn begin_event_inspection(
         &mut self,
         actor: &str,
         source: &str,
         target_seat: &str,
+        zone: DeckOrHand,
     ) -> EngineResult<()> {
+        let inspected = match zone {
+            DeckOrHand::Hand => self.hand(target_seat)?.into_iter().filter(|card| card.id != source).collect(),
+            DeckOrHand::Deck => self.state.deck_order.get(actor).into_iter().flatten()
+                .filter_map(|id| self.state.instances.get(id))
+                .filter(|card| card.zone == ZoneName::Deck && card.owner_seat == actor)
+                .take(10)
+                .collect::<Vec<_>>(),
+        };
         let mut cards = Vec::new();
         let mut names = Vec::new();
-        for card in self.hand(target_seat)?.into_iter().filter(|card| card.id != source) {
+        for card in inspected {
             cards.push(IdGenerationKey {
                 id: card.id.clone(),
                 key: card.secret_key.clone(),
@@ -125,6 +134,17 @@ impl Engine {
             });
             names.push(self.def(card)?.name.clone());
         }
+        self.begin_inspection_review(actor, source, &cards, &names, zone)
+    }
+
+    fn begin_inspection_review(
+        &mut self,
+        actor: &str,
+        source: &str,
+        cards: &[IdGenerationKey],
+        names: &[String],
+        zone: DeckOrHand,
+    ) -> EngineResult<()> {
         if cards.is_empty() {
             return Ok(());
         }
@@ -134,16 +154,167 @@ impl Engine {
             play.irreversible_reason = Some("Private information cannot be unrevealed (REV03).".to_owned());
         }
         self.log("chooser", &format!("Shown cards: {}.", names.join(", ")), Some(actor))?;
-        self.prompt_hand_review(actor, source, &cards, 0, None)
+        self.prompt_inspection_review(actor, source, cards, 0, zone, None)
     }
 
-    // ts: Engine.promptHandInspection, hand-only review
-    fn prompt_hand_review(
+    // ts: Engine.applyApplicableOps, Conspiracy's optional inspection.
+    pub(super) fn prompt_conspiracy_inspection(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let mut options = vec![json!({"id": "decline", "label": "Decline inspection"})];
+        for seat in active_factions(&self.state).filter(|seat| seat.seat_id != actor) {
+            options.push(json!({"id": seat.seat_id, "label": self.name(&seat.seat_id)}));
+        }
+        let choice = self.choice(json!({
+            "questionSourceId": source, "chooserSeat": actor, "kind": "list",
+            "optional": true, "visibility": "chooser", "options": options, "min": 1, "max": 1,
+            "prompt": "You may inspect a random card in another player's hand.",
+            "publicPrompt": format!("{} may inspect a hand.", self.name(actor)),
+        }), object(json!({
+            "flow": "optional-hand-inspection", "sourceId": source, "amount": 1,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn answer_conspiracy_inspection(
+        &mut self, actor: &str, pending: &PendingChoice, option: &str,
+    ) -> EngineResult<()> {
+        let source = pending.resume.get("sourceId").and_then(Value::as_str)
+            .ok_or(EngineError::Unsupported("optional-hand-inspection: missing source"))?;
+        if pending.resume.get("amount").and_then(Value::as_i64) != Some(1)
+            || !self.definition_behavior(self.def(self.instance(source)?)?.as_ref())?
+                .is_some_and(|behavior| behavior.id == "event.conspiracy")
+        {
+            return Err(EngineError::Unsupported("optional-hand-inspection: a different effect"));
+        }
+        if option == "decline" {
+            return Ok(());
+        }
+        if option == actor || !active_factions(&self.state).any(|seat| seat.seat_id == option) {
+            return Err(EngineError::Rejected("Choose another active player.".to_owned()));
+        }
+        let ids: Vec<_> = self.hand(option)?.iter().map(|card| card.id.clone()).collect();
+        let label = format!("inspect-random:{}", self.state.sequence);
+        let picked = random_shuffle(&mut self.state, ids, &label)?;
+        let Some(id) = picked.first() else {
+            return Ok(());
+        };
+        let card = self.instance(id)?;
+        let entry = IdGenerationKey {
+            id: card.id.clone(), key: card.secret_key.clone(), generation: card.entry_generation,
+        };
+        let name = self.def(card)?.name.clone();
+        self.begin_inspection_review(actor, source, &[entry], &[name], DeckOrHand::Hand)
+    }
+
+    // ts: Engine.beginDuplicateEventInspection
+    pub(super) fn begin_duplicate_event_inspection(
+        &mut self, actor: &str, source: &str, seat: &str,
+    ) -> EngineResult<()> {
+        let entries: Vec<_> = self.hand(seat)?.into_iter().map(|card| IdGenerationKey {
+            id: card.id.clone(), key: card.secret_key.clone(), generation: card.entry_generation,
+        }).collect();
+        if entries.is_empty() {
+            return Ok(());
+        }
+        let next = json!({"kind": "reduce-events", "seatId": seat, "entries": entry_refs(&entries)});
+        self.prompt_inspection_review(actor, source, &entries, 0, DeckOrHand::Hand, Some(next))
+    }
+
+    fn prompt_duplicate_event_keep(
+        &mut self, actor: &str, source: &str, seat: &str, entries: &[IdGenerationKey],
+    ) -> EngineResult<()> {
+        let mut live = Vec::new();
+        let mut groups: Vec<(String, Vec<&crate::model::CardInstance>)> = Vec::new();
+        for entry in entries.iter().filter(|entry| self.scan_entry_live(seat, entry)) {
+            let card = self.instance(&entry.id)?;
+            let definition = self.def(card)?;
+            if definition.primary_type != crate::model::CardType::Event {
+                continue;
+            }
+            live.push(entry.clone());
+            if let Some((_, cards)) = groups.iter_mut().find(|(key, _)| *key == definition.identity_key) {
+                cards.push(card);
+            } else {
+                groups.push((definition.identity_key.clone(), vec![card]));
+            }
+        }
+        let Some((identity, group)) = groups.into_iter().find(|(_, cards)| cards.len() > 1) else {
+            return Ok(());
+        };
+        let mut options = Vec::new();
+        for (index, card) in group.into_iter().enumerate() {
+            options.push(json!({"id": card.id, "label": format!("{} (copy {})", self.def(card)?.name, index + 1)}));
+        }
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "chooser",
+            "options": options, "min": 1, "max": 1,
+            "prompt": "Choose the one copy of this Event to retain.",
+            "publicPrompt": format!("{} is resolving duplicate events.", self.name(actor)),
+        }), object(json!({
+            "flow": "inspection-keep-event", "sourceId": source, "seatId": seat,
+            "identity": identity, "entries": entry_refs(&live),
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn answer_duplicate_event_keep(
+        &mut self, actor: &str, pending: &PendingChoice, selected: &str,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let field = |key| resume.get(key).and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("a duplicate event choice is incomplete"));
+        let source = field("sourceId")?;
+        let seat = field("seatId")?;
+        let identity = field("identity")?;
+        let entries: Vec<IdGenerationKey> = literal(resume.get("entries").cloned().unwrap_or(Value::Null))?;
+        let live: Vec<_> = entries.into_iter().filter(|entry| self.scan_entry_live(seat, entry)).collect();
+        if !live.iter().any(|entry| entry.id == selected)
+            || self.def(self.instance(selected)?)?.identity_key != identity
+        {
+            return Err(EngineError::Rejected("That retained event changed.".to_owned()));
+        }
+        let play = self.state.event_plays.iter().rposition(|play| {
+            play.source_instance_id.as_deref() == Some(source) && !play.reversed
+                && play.hand_reduction_seat.as_deref() == Some(seat) && play.player_seat == actor
+        }).ok_or_else(|| EngineError::Rejected("That hand reduction changed.".to_owned()))?;
+        let before = self.state.operations.len();
+        let prior = self.context.recording_event_effects;
+        self.context.recording_event_effects = true;
+        let result = (|| {
+            let mut remaining = Vec::new();
+            for entry in live {
+                let def = self.def(self.instance(&entry.id)?)?;
+                if def.identity_key != identity {
+                    remaining.push(entry);
+                } else if entry.id != selected && def.primary_type == crate::model::CardType::Event {
+                    self.remove_instance(&entry.id, ZoneName::Discard)?;
+                    self.instance_mut(&entry.id)?.face_down = false;
+                    self.record_benefit(json!({
+                        "kind": "handDiscard", "seatId": seat, "amount": 1,
+                        "targetInstanceId": entry.id, "targetEntryGeneration": self.instance(&entry.id)?.entry_generation,
+                        "sourceInstanceId": source,
+                    }))?;
+                }
+            }
+            Ok::<_, EngineError>(remaining)
+        })();
+        self.context.recording_event_effects = prior;
+        let remaining = result?;
+        let ids: Vec<_> = self.state.operations.iter().skip(before).map(|op| op.id.clone()).collect();
+        self.state.event_plays.get_mut(play).ok_or(EngineError::Invariant("a hand reduction play"))?
+            .operation_ids.extend(ids);
+        self.prompt_duplicate_event_keep(actor, source, seat, &remaining)
+    }
+
+    // ts: Engine.promptHandInspection, hand and deck review
+    fn prompt_inspection_review(
         &mut self,
         actor: &str,
         source: &str,
         cards: &[IdGenerationKey],
         page: usize,
+        zone: DeckOrHand,
         next: Option<Value>,
     ) -> EngineResult<()> {
         if let Some(conflict) = self.current_resolving()?
@@ -166,14 +337,15 @@ impl Engine {
             options.push(json!({"id":format!("page:{}", page+1),"label":"Next cards"}));
         }
         options.push(json!({"id":"done","label":"Finished reviewing"}));
+        let zone_name = match zone { DeckOrHand::Hand => "hand", DeckOrHand::Deck => "deck" };
         let mut choice = self.choice(
             json!({
                 "chooserSeat":actor,"kind":"hand-inspection","optional":false,"visibility":"chooser",
-                "prompt":format!("Review the shown hand (page {} of {pages}). Tap a card to inspect it.", page+1),
+                "prompt":format!("Review the shown {zone_name} (page {} of {pages}). Tap a card to inspect it.", page+1),
                 "publicPrompt":format!("{} is reviewing shown cards.", self.name(actor)),
                 "options":options,"min":1,"max":1
             }),
-            object(json!({"flow":"hand-inspection","sourceId":source,"cards":entry_refs(cards),"page":page,"zone":"hand"}))?,
+            object(json!({"flow":"hand-inspection","sourceId":source,"cards":entry_refs(cards),"page":page,"zone":zone}))?,
         )?;
         if let Some(next) = next {
             choice.resume.insert("inspectionNext".to_owned(), next)?;
@@ -199,6 +371,164 @@ impl Engine {
         Ok(())
     }
 
+    pub(super) fn is_psi_intelligence_inspection(&self, source: &str) -> EngineResult<bool> {
+        Ok(self.state.instances.get(source)
+            .map(|card| self.behavior(card))
+            .transpose()?
+            .flatten()
+            .is_some_and(|behavior| matches!(behavior.id.as_str(),
+                "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original")))
+    }
+
+    pub(super) fn begin_psi_intelligence_inspection(
+        &mut self, actor: &str, source: &str,
+    ) -> EngineResult<()> {
+        let mut entries = Vec::new();
+        let mut names = Vec::new();
+        let mut known = Vec::new();
+        for (position, id) in self.deck(actor).into_iter().take(2).enumerate() {
+            let card = self.instance(&id)?;
+            known.push((i64::try_from(position).map_err(|_| EngineError::Invariant("invalid deck position"))?,
+                card.definition_id.clone()));
+            names.push(self.def(card)?.name.clone());
+            entries.push(IdGenerationKey { id, key: card.secret_key.clone(), generation: card.entry_generation });
+        }
+        if entries.is_empty() {
+            return Ok(());
+        }
+        self.remember_deck_positions(actor, actor, &known)?;
+        self.begin_inspection_review(actor, source, &entries, &names, DeckOrHand::Deck)?;
+        let pending = self.state.pending.as_mut().ok_or(EngineError::Invariant("inspection review is missing"))?;
+        pending.resume.insert("inspectionNext".to_owned(), json!({
+            "kind":"bottom","deckSeat":actor,"entries":entry_refs(&entries)
+        }))?;
+        Ok(())
+    }
+
+    fn deck_inspection_entry_live(&self, actor: &str, entry: &IdGenerationKey) -> bool {
+        self.state.instances.get(&entry.id).is_some_and(|card| {
+            card.zone == ZoneName::Deck && self.zone_seat(card) == actor
+                && card.secret_key == entry.key && card.entry_generation == entry.generation
+                && self.state.deck_order.get(actor).is_some_and(|order| order.contains(&entry.id))
+        })
+    }
+
+    fn prompt_psi_inspected_bottom(
+        &mut self, actor: &str, source: &str, entries: &[IdGenerationKey],
+    ) -> EngineResult<()> {
+        let live: Vec<_> = entries.iter()
+            .filter(|entry| self.deck_inspection_entry_live(actor, entry)).cloned().collect();
+        if live.is_empty() {
+            return Ok(());
+        }
+        let mut options = vec![json!({"id":"decline","label":"Leave the deck in its original order"})];
+        for entry in &live {
+            options.push(json!({"id":entry.id,"label":self.def(self.instance(&entry.id)?)?.name}));
+        }
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
+            "prompt":"You may place one inspected card at the bottom of that deck.",
+            "publicPrompt":format!("{} is finishing a deck inspection.",self.name(actor)),
+            "options":options,"min":1,"max":1
+        }),object(json!({"flow":"inspection-bottom","sourceId":source,"deckSeat":actor,
+            "entries":entry_refs(&live)}))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn finish_psi_inspected_bottom(
+        &mut self, actor: &str, pending: &PendingChoice, selected: &str,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source = resume.get("sourceId").and_then(Value::as_str)
+            .ok_or(EngineError::Unsupported("inspection-bottom: missing source"))?;
+        if resume.get("deckSeat").and_then(Value::as_str) != Some(actor)
+            || resume.get("afterConflictId").is_some()
+            || !self.is_psi_intelligence_inspection(source)?
+        {
+            return Err(EngineError::Unsupported("inspection-bottom: a different deck inspection"));
+        }
+        if selected == "decline" {
+            return Ok(());
+        }
+        let entries: Vec<IdGenerationKey> = literal(resume.get("entries").cloned().unwrap_or(Value::Null))?;
+        if !entries.iter().any(|entry| entry.id == selected && self.deck_inspection_entry_live(actor, entry)) {
+            return Err(EngineError::Rejected("That inspected card changed.".to_owned()));
+        }
+        let mut order = self.state.deck_order.get(actor).cloned().unwrap_or_default();
+        order.retain(|id| id != selected);
+        order.push(selected.to_owned());
+        let mut known = Vec::new();
+        for (position, entry) in entries.iter().filter(|entry| entry.id != selected).enumerate() {
+            known.push((i64::try_from(position).map_err(|_| EngineError::Invariant("invalid deck position"))?,
+                self.instance(&entry.id)?.definition_id.clone()));
+        }
+        let last = i64::try_from(order.len()).map_err(|_| EngineError::Invariant("invalid deck position"))? - 1;
+        known.push((last, self.instance(selected)?.definition_id.clone()));
+        self.set_deck_order(actor, order)?;
+        self.remember_deck_positions(actor, actor, &known)
+    }
+
+    pub(super) fn prompt_portents_hand(
+        &mut self, actor: &str, source: &str, remaining: usize,
+    ) -> EngineResult<()> {
+        if remaining == 0 {
+            return Ok(());
+        }
+        let mut options = vec![json!({"id":"decline","label":"Decline remaining inspections"})];
+        for seat in active_factions(&self.state) {
+            options.push(json!({
+                "id":format!("seat:{}",seat.seat_id),"label":self.name(&seat.seat_id)
+            }));
+        }
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
+            "prompt":format!("Choose a hand to inspect ({remaining} opportunities remain), or decline."),
+            "publicPrompt":format!("{} may inspect a hand.",self.name(actor)),
+            "options":options,"min":1,"max":1
+        }),object(json!({
+            "flow":"inspection-hand-target","sourceId":source,"remaining":remaining
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn answer_portents_hand(
+        &mut self, actor: &str, pending: &PendingChoice, option: &str,
+    ) -> EngineResult<()> {
+        let source = pending.resume.get("sourceId").and_then(Value::as_str)
+            .ok_or(EngineError::Unsupported("inspection-hand-target: missing source"))?;
+        if !self.behavior(self.instance(source)?)?.is_some_and(|behavior| behavior.id == "event.portents") {
+            return Err(EngineError::Unsupported("inspection-hand-target: a different effect"));
+        }
+        if option == "decline" {
+            return Ok(());
+        }
+        let target = option.strip_prefix("seat:").filter(|target|
+            active_factions(&self.state).any(|seat| seat.seat_id == *target)
+        ).ok_or_else(|| EngineError::Rejected("Choose an active player.".to_owned()))?;
+        let remaining = pending.resume.get("remaining").and_then(Value::as_u64)
+            .and_then(|amount| usize::try_from(amount).ok()).and_then(|amount| amount.checked_sub(1))
+            .ok_or(EngineError::Invariant("Portents inspections are missing"))?;
+        let mut entries = Vec::new();
+        let mut names = Vec::new();
+        for card in self.hand(target)? {
+            entries.push(IdGenerationKey {
+                id: card.id.clone(), key: card.secret_key.clone(), generation: card.entry_generation,
+            });
+            names.push(self.def(card)?.name.clone());
+        }
+        if entries.is_empty() {
+            return self.prompt_portents_hand(actor, source, remaining);
+        }
+        self.begin_inspection_review(actor, source, &entries, &names, DeckOrHand::Hand)?;
+        let pending = self.state.pending.as_mut().ok_or(EngineError::Invariant("inspection review is missing"))?;
+        pending.resume.insert("inspectionNext".to_owned(), json!({
+            "kind":"hands","remaining":remaining,"sourceId":source
+        }))?;
+        Ok(())
+    }
+
     pub(super) fn answer_telepathic_scan(
         &mut self,
         actor: &str,
@@ -207,26 +537,80 @@ impl Engine {
     ) -> EngineResult<()> {
         let resume = &pending.resume;
         let review = pending.flow() == Some("hand-inspection");
+        let zone = match resume.get("zone").and_then(Value::as_str) {
+            Some("hand") => Some(DeckOrHand::Hand),
+            Some("deck") => Some(DeckOrHand::Deck),
+            _ => None,
+        };
         if review
             && resume.get("inspectionNext").is_none()
-            && resume.get("zone").and_then(Value::as_str) == Some("hand")
+            && let Some(zone) = zone
             && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
             && let Some(card) = self.state.instances.get(source)
             && self.definition_behavior(self.def(card)?.as_ref())?
-                .is_some_and(|behavior| behavior.id == "event.minds-eye")
+                .is_some_and(|behavior| matches!(
+                    (behavior.id.as_str(), zone),
+                    ("event.minds-eye" | "event.conspiracy", DeckOrHand::Hand) | ("event.things-to-come", DeckOrHand::Deck)
+                ))
         {
             if option == "done" {
                 return Ok(());
             }
             let page = inspection_page(option)?;
             let cards: Vec<IdGenerationKey> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
-            return self.prompt_hand_review(actor, source, &cards, page, None);
+            return self.prompt_inspection_review(actor, source, &cards, page, zone, None);
         }
         let context = if review {
             resume.get("inspectionNext").cloned().unwrap_or(Value::Null)
         } else {
             serde_json::to_value(resume).map_err(|error| EngineError::Unrepresentable(error.to_string()))?
         };
+        if review && context.get("kind").and_then(Value::as_str) == Some("reduce-events")
+            && zone == Some(DeckOrHand::Hand)
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+            && let Some(seat) = context.get("seatId").and_then(Value::as_str)
+            && self.definition_behavior(self.def(self.instance(source)?)?.as_ref())?
+                .is_some_and(|behavior| behavior.id == "event.reducing-risk")
+        {
+            if option == "done" {
+                let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(Value::Null))?;
+                return self.prompt_duplicate_event_keep(actor, source, seat, &entries);
+            }
+            let page = inspection_page(option)?;
+            let cards: Vec<IdGenerationKey> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
+            return self.prompt_inspection_review(actor, source, &cards, page, DeckOrHand::Hand, Some(context));
+        }
+        if review
+            && zone == Some(DeckOrHand::Deck)
+            && context.get("kind").and_then(Value::as_str) == Some("bottom")
+            && context.get("deckSeat").and_then(Value::as_str) == Some(actor)
+            && context.get("afterConflictId").is_none()
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+            && self.is_psi_intelligence_inspection(source)?
+        {
+            if option != "done" {
+                let page = inspection_page(option)?;
+                let cards: Vec<IdGenerationKey> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
+                return self.prompt_inspection_review(actor, source, &cards, page, DeckOrHand::Deck, Some(context));
+            }
+            let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(Value::Null))?;
+            return self.prompt_psi_inspected_bottom(actor, source, &entries);
+        }
+        if review
+            && zone == Some(DeckOrHand::Hand)
+            && context.get("kind").and_then(Value::as_str) == Some("hands")
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+            && context.get("sourceId").and_then(Value::as_str) == Some(source)
+            && self.behavior(self.instance(source)?)?.is_some_and(|behavior| behavior.id == "event.portents")
+        {
+            if option != "done" {
+                let page = inspection_page(option)?;
+                let cards: Vec<IdGenerationKey> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
+                return self.prompt_inspection_review(actor, source, &cards, page, DeckOrHand::Hand, Some(context));
+            }
+            let remaining: usize = literal(context.get("remaining").cloned().unwrap_or(Value::Null))?;
+            return self.prompt_portents_hand(actor, source, remaining);
+        }
         if context.get("rewardKind").and_then(Value::as_str) != Some(REWARD_KIND) {
             return Err(EngineError::Unsupported("resolveOptionNative: an untranslated flow"));
         }
@@ -240,7 +624,7 @@ impl Engine {
             if option != "done" {
                 let page = inspection_page(option)?;
                 let cards: Vec<IdGenerationKey> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
-                return self.prompt_hand_review(actor, &scan.source_id, &cards, page, Some(context));
+                return self.prompt_inspection_review(actor, &scan.source_id, &cards, page, DeckOrHand::Hand, Some(context));
             }
             scan.entries.retain(|entry| self.scan_entry_live(&scan.seat_id, entry));
             if scan.entries.is_empty() {

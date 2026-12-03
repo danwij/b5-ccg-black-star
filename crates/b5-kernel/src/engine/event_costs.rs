@@ -962,8 +962,13 @@ impl Engine {
             let target = target_id
                 .filter(|id| !id.is_empty())
                 .and_then(|id| self.state.instances.get(id));
-            if event.target_current_ability_payment.is_some() && target.is_some() {
-                return Err(EngineError::Unsupported("currentAbility"));
+            if let (Some(ability), Some(target)) =
+                (event.target_current_ability_payment, target)
+            {
+                let definition = self.def(target)?;
+                return self
+                    .reader()
+                    .current_ability(target, definition.as_ref(), ability);
             }
             if event.ability_trade.is_some() {
                 return Err(EngineError::Unsupported("abilityTradeCharacters"));

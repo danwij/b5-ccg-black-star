@@ -1040,7 +1040,20 @@ impl Engine {
             .latest_card_action(id, generation)
             .map(|action| action.id.clone());
         let conflict_id = conflict.id.clone();
+        let turn = self.state.turn;
         let conflict = self.conflict_at_mut(index)?;
+        if role == Some(CommitmentRole::Oppose) && fleet {
+            for modifier in conflict.modifiers.iter_mut().flatten().filter(|modifier| {
+                modifier.kind == crate::model::ConflictModifierKind::Momentum
+                    && modifier.canceled != Some(true) && modifier.turn == turn
+                    && modifier.used != Some(true)
+            }) {
+                modifier.used = Some(true);
+                modifier.recipient = Some(crate::model::ConflictStateModifiersRecipient {
+                    id: id.to_owned(), generation, action_id: action.clone(),
+                });
+            }
+        }
         if let Some(action) = round_support {
             conflict
                 .action_round_support_actions

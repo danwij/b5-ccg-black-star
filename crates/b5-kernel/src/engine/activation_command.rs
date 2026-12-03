@@ -129,8 +129,12 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
     })?;
     for op in value.as_array().into_iter().flatten() {
         let name = op.get("op").and_then(Value::as_str).unwrap_or("");
+        let psi_bottom = name == "inspectDeckAndBottom"
+            && ability.target == ActivatedBehaviorTarget::NoneValue
+            && op.get("who").and_then(Value::as_str) == Some("actor")
+            && op.get("amount").and_then(Value::as_f64) == Some(2.0);
         guard(
-            !COMMAND_OPS.contains(&name)
+            (!COMMAND_OPS.contains(&name) && !psi_bottom)
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activate: an untranslated effect op",
         )?;

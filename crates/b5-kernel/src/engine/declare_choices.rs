@@ -400,7 +400,7 @@ impl Engine {
     /// `Engine.markTotal` is read through `characterMarkCount`, which agrees with it only for a
     /// character without attachments, bestowed or diverted marks, protected agenda marks or a
     /// disagreeing blanking. Every other card is refused.
-    fn simple_purgeable_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
+    pub(super) fn simple_purgeable_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
         if unstuck_placeholder(Some(card)) {
             return Ok(0.0);
         }
@@ -426,11 +426,6 @@ impl Engine {
         let mut plain = !inactive_character_body(card)
             && card.purged_attached_marks.is_none()
             && self.host_text_blanked(card)? == self.reader().card_text_blanked(card)?
-            && !self
-                .state
-                .instances
-                .values()
-                .any(|other| other.attached_to.as_deref() == Some(card.id.as_str()))
             && !self.behavior(card)?.is_some_and(|b| {
                 b.enhancement
                     .as_ref()
@@ -444,6 +439,13 @@ impl Engine {
                             || g.entry_character_marks.is_some()
                     })
             });
+        for attached in self.reader().attached_cards(&card.id) {
+            // Fifth Column itself is an inert attachment for the host's mark count.
+            if !self.behavior(attached)?.is_some_and(|behavior| behavior.id == "enhancement.fifth-column") {
+                plain = false;
+                break;
+            }
+        }
         if let Some(seat) = seat {
             for source in controlled(&self.state.instances, &seat.seat_id) {
                 plain &= !self.behavior(source)?.is_some_and(|b| {
@@ -796,7 +798,7 @@ impl Engine {
     }
 
     /// `requiredPurgeAmount` doubles for each Fate Awaits.
-    fn fate_awaits_guard(&self) -> EngineResult<()> {
+    pub(super) fn fate_awaits_guard(&self) -> EngineResult<()> {
         for card in self.state.instances.values() {
             if self.in_play(card)
                 && !card.face_down

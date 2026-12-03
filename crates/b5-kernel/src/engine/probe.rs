@@ -14,8 +14,8 @@ use super::minor_action_probes::ActionAnswerProbe;
 use super::{Engine, error::EngineError, participation};
 use crate::model::{
     ActivatedBehavior, CardDefinition, CardInstance, CardInstanceSponsorActionMode, CardType,
-    ConflictState, ConflictStateStatus, EffectOp, FactionState, JsNumber, PhaseName, SponsorOrPromote,
-    ZoneName,
+    ConflictState, ConflictStateStatus, EffectOp, EnhancementBehavior, FactionState, JsNumber,
+    PhaseName, SponsorOrPromote, ZoneName,
 };
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -25,17 +25,20 @@ use std::{borrow::Cow, error::Error, fmt};
 pub const METHODS: &[&str] = &[
     "abilityDevelopmentPreview",
     "abilityDevelopmentPreviewBoard",
+    "actionBanned",
     "actionDutyAnswer",
     "actionOpportunityOptions",
     "actionOptions",
     "actionOptionsReadied",
     "activatedTargetLegal",
     "activationAnswer",
+    "activationChoices",
     "activeAgenda",
     "activeIsaMembers",
     "activeParticipantPolicies",
     "addConflict",
     "aftermathLegal",
+    "aftermathTargets",
     "agendaRevealAnswer",
     "agendaRoundControlAllowed",
     "agendaRoundEnter",
@@ -43,6 +46,7 @@ pub const METHODS: &[&str] = &[
     "agendaRoundSeedsOccurrence",
     "agendaRoundSources",
     "agendaVictoryHomeAllowances",
+    "allFactionHomeworlds",
     "alternatePricingPlans",
     "alytLegal",
     "ambassadorAbility",
@@ -56,9 +60,13 @@ pub const METHODS: &[&str] = &[
     "applyReadyEffects",
     "applyTableDrawLosses",
     "assistAnswer",
+    "assignAmbassador",
     "assistantSponsorshipDiscount",
     "assumeSinclairReplacement",
     "attachmentActionOptions",
+    "attachmentLowersAbility",
+    "hostToolPlans",
+    "hostToolTargets",
     "attack",
     "attackMonitored",
     "attackOutside",
@@ -76,13 +84,16 @@ pub const METHODS: &[&str] = &[
     "beginSponsor",
     "beginSponsorReadied",
     "behavior",
+    "blockedMilitary",
     "bluffRevealBanned",
     "bumpWarTension",
     "calculateInitiative",
     "calculateSponsorCost",
     "canAssist",
     "canBecomeAmbassador",
+    "canBuild",
     "canHeal",
+    "cannotBeAttacked",
     "cannotDeclareAttack",
     "canNamedReplace",
     "canParticipate",
@@ -90,6 +101,7 @@ pub const METHODS: &[&str] = &[
     "canPromoteRequirements",
     "canRepair",
     "canRepairHarmed",
+    "canRotateCard",
     "canSponsor",
     "canSponsorRequirements",
     "cardConflictOfferLegal",
@@ -108,8 +120,10 @@ pub const METHODS: &[&str] = &[
     "completeVerdictReveal",
     "conflictStrength",
     "conditionOutsideAbility",
+    "contingencyHosts",
     "contingencyRevealAnswer",
     "contribution",
+    "commitmentContests",
     "continuityKind",
     "continuitySources",
     "conversionDeclarationAllowed",
@@ -120,6 +134,7 @@ pub const METHODS: &[&str] = &[
     "damage",
     "deck",
     "declareThrough",
+    "declareWar",
     "def",
     "defenseTreatyAuthority",
     "definitionPlayedMark",
@@ -129,14 +144,18 @@ pub const METHODS: &[&str] = &[
     "drakhSponsorshipPlan",
     "drawRound",
     "drawsForbidden",
+    "dynamicAttackResistance",
     "effectiveBabylonInfluence",
     "effectiveBoldTraits",
     "elderRotation",
     "enhancementAttachmentLegal",
+    "enhancementHostLegal",
     "enhancementSponsorLegal",
+    "entryMarkGainProhibited",
     "entryPolicies",
     "enterPlay",
     "eventActionLegal",
+    "eventAdditionalTargetLegal",
     "eventEffectTextCost",
     "eventGlobalCostSurcharge",
     "eventHostProtected",
@@ -145,7 +164,10 @@ pub const METHODS: &[&str] = &[
     "eventPlayLegal",
     "recoveryEventPlans",
     "eventPlayLegalWithBudgetQuote",
+    "eventRotationCandidates",
+    "eventSelectionCards",
     "expireEndOfTurn",
+    "extraCardConflictAvailable",
     "factionConflictTargetLegal",
     "factionCostDelta",
     "factionMarkTotal",
@@ -181,10 +203,12 @@ pub const METHODS: &[&str] = &[
     "leadCommitted",
     "leadReadied",
     "leadersWorldTheoAllowed",
+    "leaveReady",
     "legalFactionEnhancementTargets",
     "legalSponsors",
     "log",
     "loyalTo",
+    "makeInstance",
     "markNeutralized",
     "markRequiredPlayDiscount",
     "markCompatible",
@@ -210,11 +234,13 @@ pub const METHODS: &[&str] = &[
     "omenPrimeDirectProviders",
     "ongoingKind",
     "optionalSponsorSavings",
+    "ordinaryEventTargets",
     "outgoingDamage",
     "outsideAttackTargets",
     "paidDrawCost",
     "participate",
     "participateFulfilling",
+    "participationAbility",
     "participationOptions",
     "participationTextAllows",
     "payShadowCardSurcharge",
@@ -232,6 +258,7 @@ pub const METHODS: &[&str] = &[
     "politicsReconcile",
     "project",
     "projectEvents",
+    "projectReconstructionVisibility",
     "promoteAnswer",
     "promotionCost",
     "promotionPermission",
@@ -245,6 +272,7 @@ pub const METHODS: &[&str] = &[
     "pump",
     "purgeMark",
     "race",
+    "racialHomeworldRace",
     "reactionReconcile",
     "reconcileAmbassadorCharacterRequirements",
     "reconcileAttachedMarkPurges",
@@ -265,6 +293,7 @@ pub const METHODS: &[&str] = &[
     "recordConflictTurnObligations",
     "reverseBenefit",
     "reverseEventPlay",
+    "recurringLocationTargets",
     "removeInstance",
     "repairInfluenceCost",
     "replaceAnswer",
@@ -273,6 +302,7 @@ pub const METHODS: &[&str] = &[
     "resist",
     "resolveDeclare",
     "resolveNextConflict",
+    "openAftermath",
     "responseEventLegal",
     "restingAbility",
     "restore",
@@ -297,6 +327,7 @@ pub const METHODS: &[&str] = &[
     "sponsorAnswerHost",
     "sponsorBaseCost",
     "sponsorCost",
+    "sponsorDiscountLocations",
     "sponsorEventAnswer",
     "sponsorInstanceCost",
     "sponsorPayable",
@@ -321,6 +352,7 @@ pub const METHODS: &[&str] = &[
     "stats.developmentSpendable",
     "stats.spendable",
     "stats.tableEnhancements",
+    "standardVictoryBlocked",
     "strifeAttackDamage",
     "sustainedActions",
     "takeOverBlocks",
@@ -654,6 +686,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             &arguments.card(1)?.id,
             arguments.parsed(2)?,
         )?),
+        "activationChoices" => match engine.behavior(arguments.card(0)?)? {
+            Some(behavior) => json(super::action_options::activation_choices(&behavior)),
+            None => json(Vec::<ActivatedBehavior>::new()),
+        },
         "activationAnswer" => {
             let seat = arguments.text(0)?;
             let id = arguments.card(1)?.id.clone();
@@ -687,6 +723,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| {
                 copy.probe_lead(actor, leader, fleet, true, true)
             })
+        }
+        "leaveReady" => {
+            if !args.is_empty() {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            mutate(engine, |copy| copy.leave_ready())
         }
         "beginActivate" => {
             let seat = arguments.text(0)?;
@@ -849,9 +891,18 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 copy.apply_attach_enhancement(&actor, &id, &host, true)
             })
         }
+        "actionBanned" => json(engine.action_banned(arguments.card(0)?, arguments.text(1)?)?),
         "actionDutyAnswer" => action_answer(engine, &arguments),
         "agendaRevealAnswer" => action_answer(engine, &arguments),
         "assistAnswer" => action_answer(engine, &arguments),
+        "assignAmbassador" => {
+            if args.len() != 2 {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            let actor = arguments.text(0)?;
+            let card_id = arguments.card(1)?.id.clone();
+            mutate(engine, |copy| copy.assign_ambassador(actor, &card_id))
+        }
         "assistantSponsorshipDiscount" if (1..=2).contains(&args.len()) => {
             let seat = arguments.seat_value(0)?;
             let sponsor = arguments.optional_text(1)?;
@@ -879,6 +930,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "enhancementAttachmentLegal" => {
             json(engine.enhancement_attachment_legal(arguments.card(0)?, arguments.card(1)?)?)
+        }
+        "enhancementHostLegal" => {
+            let effect: EnhancementBehavior = arguments.parsed(0)?;
+            json(engine.enhancement_host_legal(
+                &effect,
+                arguments.card(1)?,
+                arguments.optional_text(2)?,
+            )?)
         }
         "homeworldReplacementLegal" => {
             let replacement = arguments.card(0)?.id.clone();
@@ -921,6 +980,19 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 "opposition": participation::number(opposition)?,
             })
             .into())
+        }
+        "commitmentContests" if args.len() == 1 => {
+            let reference = arguments.parsed::<Value>(0)?;
+            let id = reference.get("conflictId").and_then(Value::as_str)
+                .ok_or(EngineError::Unsupported("commitmentContests: no conflict ID"))?;
+            let conflict = engine.state.conflicts.iter().find(|conflict| conflict.id == id)
+                .ok_or(EngineError::Unsupported("commitmentContests: no current conflict"))?;
+            let index = reference.get("position").and_then(Value::as_u64)
+                .and_then(|index| usize::try_from(index).ok())
+                .ok_or(EngineError::Unsupported("commitmentContests: no commitment index"))?;
+            let entry = conflict.commitments.get(index)
+                .ok_or(EngineError::Unsupported("commitmentContests: no current commitment"))?;
+            json(engine.commitment_contests(entry)?)
         }
         "contribution" => json(JsNumber(
             engine.contribution_probe(&arguments.parsed(0)?, &arguments.parsed(1)?)?,
@@ -1027,6 +1099,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 additional_discount,
             )?)
         }
+        "sponsorDiscountLocations" => json(engine.sponsor_discount_locations(
+            arguments.text(0)?,
+            arguments.card(1)?,
+            arguments.card(2)?,
+        )?),
         "sponsorInstanceCost" => json(engine.sponsor_instance_cost(
             arguments.seat(0)?,
             arguments.card(1)?,
@@ -1058,6 +1135,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         )?)),
         "activeIsaMembers" => json(engine.active_isa_members()),
         "activeAgenda" => json(engine.active_agenda(arguments.seat(0)?)?.as_deref()),
+        "allFactionHomeworlds" => json(engine.all_faction_homeworlds(arguments.text(0)?)?),
         "activeParticipantPolicies" => json(engine.active_participant_policies()),
         "agendaRoundControlAllowed" => {
             json(engine.agenda_round_control_allowed(arguments.text(0)?, arguments.card(1)?)?)
@@ -1099,6 +1177,23 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.probe_pre_attack_response(&attacker.id, &target.id)?)
         }
         "canRepair" => json(engine.can_repair(arguments.seat(0)?, arguments.card(1)?)?),
+        "canRotateCard" if args.len() == 2 => {
+            let card: CardInstance = arguments.parsed(0)?;
+            if arguments.text(1)? != card.controller_seat {
+                return Err(EngineError::Unsupported(
+                    "canRotateCard: a non-controller cost rotation",
+                )
+                .into());
+            }
+            json(engine.can_rotate_card_for_cost(&card)?)
+        }
+        "canBuild" => json(engine.can_build(arguments.seat(0)?)?),
+        "blockedMilitary" => {
+            if args.len() != 2 {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            json(engine.blocked_military(arguments.text(0)?, arguments.optional_text(1)?)?)
+        }
         "repairInfluenceCost" => {
             let card = arguments.card(0)?;
             let amount = match arguments.values.get(1) {
@@ -1176,6 +1271,25 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let seat = arguments.text(0)?;
             mutate(engine, |copy| copy.action_options(seat))
         }
+        "attachmentLowersAbility" if args.len() == 2 => {
+            json(engine.attachment_lowers_ability(arguments.card(0)?, arguments.card(1)?)?)
+        }
+        "hostToolPlans" if args.len() == 1 => {
+            json(engine.probe_host_tool_plans(arguments.text(0)?)?)
+        }
+        "hostToolTargets" if args.len() == 1 => {
+            let plan: Value = arguments.parsed(0)?;
+            let field = |key| plan.get(key).cloned().ok_or_else(|| {
+                arguments.error(0, format!("expected a host tool plan with {key}"))
+            });
+            let parse = |key| serde_json::from_value::<CardInstance>(field(key)?)
+                .map_err(|error| arguments.error(0, format!("invalid {key}: {error}")));
+            let source = parse("source")?;
+            let host = parse("host")?;
+            let kind = serde_json::from_value(field("kind")?)
+                .map_err(|error| arguments.error(0, format!("invalid kind: {error}")))?;
+            json(engine.probe_host_tool_targets(&source, &host, kind)?)
+        }
         "attachmentActionOptions" if args.len() == 1 => {
             json(engine.attachment_action_options(arguments.text(0)?)?)
         }
@@ -1250,6 +1364,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "beginDraw" => mutate(engine, Engine::begin_draw),
         "resolveNextConflict" => mutate(engine, Engine::resolve_next_conflict),
+        "openAftermath" if args.is_empty() => mutate(engine, Engine::probe_accommodation_aftermath),
         "bumpWarTension" if args.len() == 1 => {
             let conflict = arguments.conflict(0)?;
             if !conflict.war {
@@ -1378,6 +1493,19 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let id = &arguments.card(0)?.id;
             let zone = arguments.parsed(1)?;
             mutate(engine, |copy| copy.move_zone(id, zone))
+        }
+        "makeInstance" => {
+            let owner = arguments.text(0)?.to_owned();
+            let definition_id = arguments.text(1)?.to_owned();
+            let zone = arguments.parsed(2)?;
+            mutate(engine, move |copy| {
+                let id = copy.make_instance(&owner, &definition_id, zone)?;
+                copy.state
+                    .instances
+                    .get(&id)
+                    .cloned()
+                    .ok_or(EngineError::Invariant("makeInstance: the created card"))
+            })
         }
         "replacementInfluenceCost" => json(JsNumber(
             engine.replacement_influence_cost(arguments.card(0)?, arguments.card(1)?)?,
@@ -1521,6 +1649,139 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     .collect::<Vec<_>>(),
             )
         }
+        "cannotBeAttacked" => {
+            if !(2..=3).contains(&args.len()) {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            let conflict = arguments.optional_text(2)?.map(|_| arguments.conflict(2)).transpose()?;
+            json(engine.cannot_be_attacked(arguments.card(0)?, arguments.card(1)?, conflict)?)
+        }
+        "dynamicAttackResistance" => {
+            if !(2..=4).contains(&args.len()) {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            let opponent = arguments.optional_text(2)?.map(|_| arguments.card(2)).transpose()?;
+            let ability = arguments.optional_text(3)?.map(|_| arguments.parsed(3)).transpose()?;
+            json(JsNumber(engine.dynamic_attack_resistance(
+                arguments.card(0)?,
+                arguments.parsed(1)?,
+                opponent,
+                ability,
+                None,
+            )?))
+        }
+        "contingencyHosts" => {
+            if args.len() != 3 {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            let actor = arguments.seat(0)?;
+            let card = arguments.card(1)?;
+            let passed: crate::model::ContingencyBehavior = arguments.parsed(2)?;
+            let behavior = engine.behavior(card)?;
+            let contingency = behavior
+                .as_ref()
+                .and_then(|behavior| behavior.contingency.as_ref())
+                .filter(|effective| **effective == passed)
+                .ok_or_else(|| arguments.error(2, "expected the source's native contingency behavior"))?;
+            json(engine.contingency_hosts(&actor.seat_id, card, contingency)?
+                .iter().map(|card| &card.id).collect::<Vec<_>>())
+        }
+        "racialHomeworldRace" => {
+            if args.len() != 1 {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            match engine.racial_homeworld_race(arguments.card(0)?)? {
+                Some(race) => json(race),
+                None => json(serde_json::json!({ "$undefined": true })),
+            }
+        }
+        "recurringLocationTargets" => {
+            if !(2..=3).contains(&args.len()) {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            let kind = match arguments.text(1)? {
+                "cloud" => crate::model::ConflictStateRecurringKind::Cloud,
+                "killer" => crate::model::ConflictStateRecurringKind::Killer,
+                _ => return Err(arguments.error(1, "expected cloud or killer")),
+            };
+            if args.get(2).is_some_and(|value| {
+                value != &Value::Bool(false) && value != &serde_json::json!({ "$undefined": true })
+            }) {
+                return Err(arguments.error(2, "only the ordinary recurring admission is translated"));
+            }
+            json(engine.recurring_location_targets(&arguments.seat(0)?.seat_id, kind)?)
+        }
+        "participationAbility" => {
+            if !(2..=3).contains(&args.len()) {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            let role = match args.get(2) {
+                None => crate::model::SupportOrOppose::Support,
+                Some(value) if value == &serde_json::json!({ "$undefined": true }) => {
+                    crate::model::SupportOrOppose::Support
+                }
+                Some(_) => arguments.parsed(2)?,
+            };
+            let conflict = arguments.conflict(1)?;
+            engine.participation_scope_guard(conflict)?;
+            let chosen = engine.participation_ability(arguments.card(0)?, conflict, role)?;
+            if chosen.half {
+                json(serde_json::json!({ "source": chosen.source, "as": chosen.counts_as, "half": true }))
+            } else {
+                json(serde_json::json!({ "source": chosen.source, "as": chosen.counts_as }))
+            }
+        }
+        "eventAdditionalTargetLegal" => {
+            if !(3..=4).contains(&args.len()) {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            let actor = arguments.seat(0)?;
+            let event: crate::model::EventBehavior = arguments.parsed(1)?;
+            json(engine.event_additional_target_legal(
+                &actor.seat_id,
+                &event,
+                arguments.card(2)?,
+                arguments.optional_text(3)?,
+            )?)
+        }
+        "entryMarkGainProhibited" => {
+            if args.len() != 2 {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            let definition_id = arguments.text(0)?;
+            let definition = engine.content.definition(definition_id)
+                .ok_or_else(|| arguments.error(0, format!("no definition {definition_id}")))?;
+            json(engine.entry_mark_gain_prohibited(definition, &arguments.seat(1)?.seat_id)?)
+        }
+        "aftermathTargets" => {
+            if !(3..=5).contains(&args.len()) {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            let effect: Option<crate::model::AftermathBehavior> = match args.get(4) {
+                None | Some(Value::Null) => None,
+                Some(value) if value == &serde_json::json!({ "$undefined": true }) => None,
+                Some(_) => Some(arguments.parsed(4)?),
+            };
+            json(engine.aftermath_targets(
+                &arguments.seat(0)?.seat_id,
+                arguments.conflict(1)?,
+                arguments.text(2)?,
+                arguments.optional_text(3)?,
+                effect.as_ref(),
+            )?)
+        }
+        "ordinaryEventTargets" => {
+            if args.len() != 2 {
+                return Err(arguments.error(args.len(), "unsupported argument count"));
+            }
+            let actor = arguments.seat(0)?;
+            let card = arguments.card(1)?;
+            let behavior = engine.behavior(card)?;
+            let event = behavior.as_ref().and_then(|behavior| behavior.event.as_ref())
+                .ok_or_else(|| arguments.error(1, "expected a card with native event behavior"))?;
+            json(engine.ordinary_event_targets(&actor.seat_id, card, event)?
+                .iter().map(|card| &card.id).collect::<Vec<_>>())
+        }
         "behavior" => json(engine.behavior(arguments.card(0)?)?.as_deref()),
         "continuityKind" => json(engine.continuity_kind(arguments.card(0)?)?),
         "continuitySources" => {
@@ -1547,6 +1808,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "projectEvents" => {
             let recipient: Option<String> = arguments.parsed(0)?;
             Ok(ProbeValue::Plain(engine.project_events(recipient.as_deref())?))
+        }
+        "projectReconstructionVisibility" => {
+            let recipient = arguments.text(0)?;
+            Ok(ProbeValue::Plain(engine.project_reconstruction_visibility(recipient)?))
         }
         "loyalTo" => {
             let race: Option<String> = arguments.parsed(1)?;
@@ -1728,6 +1993,13 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "eventActionLegal" => {
             json(engine.event_action_legal(arguments.text(0)?, arguments.card(1)?)?)
         }
+        "eventRotationCandidates" => {
+            let event: crate::model::EventBehavior = arguments.parsed(1)?;
+            json(engine.event_rotation_candidates(arguments.text(0)?, &event)?)
+        }
+        "extraCardConflictAvailable" => {
+            json(engine.extra_card_conflict_available(arguments.text(0)?)?)
+        }
         "eventEffectTextCost" => {
             let target: Option<String> = arguments.parsed(1)?;
             let source = arguments.card(0)?;
@@ -1768,6 +2040,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.heroic_aid_plans(arguments.text(0)?, source)?)
         }
         "eventPlayLegal" => json(engine.event_play_legal(arguments.text(0)?, arguments.card(1)?)?),
+        "eventSelectionCards" => {
+            json(engine.event_selection_cards(arguments.text(0)?, arguments.card(1)?)?)
+        }
         "eventPlayLegalWithBudgetQuote" => json(
             engine.event_play_legal_with_budget_quote(arguments.text(0)?, arguments.card(1)?)?,
         ),
@@ -2091,7 +2366,21 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let (actor, option) = (arguments.text(0)?, arguments.text(1)?);
             mutate(engine, |copy| copy.probe_declare_through(actor, option))
         }
+        "declareWar" => {
+            let (from, to, cause) = (arguments.text(0)?, arguments.text(1)?, arguments.text(2)?);
+            if args.len() > 3 {
+                return Err(EngineError::Unsupported("declareWar: semantic attribution").into());
+            }
+            if cause != "self" {
+                return Err(EngineError::Unsupported("declareWar: forced").into());
+            }
+            mutate(engine, |copy| copy.declare_own_war(from, to))
+        }
         "currentVictoryCandidates" => json(engine.current_victory_candidates()?),
+        "standardVictoryBlocked" => {
+            let seat = arguments.seat_value(0)?;
+            json(engine.standard_victory_blocked(&seat)?)
+        }
         "victoryCheckBlocked" if args.len() == 1 => {
             let seat = arguments.seat_value(0)?;
             json(engine.victory_check_blocked(&seat)?)

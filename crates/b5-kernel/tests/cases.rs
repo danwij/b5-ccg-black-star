@@ -52,7 +52,10 @@ fn unsupported<T>(message: impl Into<String>) -> Step<T> {
 /// Probe methods that answer with card IDs where the TypeScript method returns the cards, as
 /// `tools/kernel-parity/shadow-probes.ts` maps them: (method, field). An empty field means the
 /// list's elements are the cards; otherwise that field of each element (or of the one object) is.
-const CARD_ID_RESULTS: [(&str, &str); 10] = [
+const CARD_ID_RESULTS: [(&str, &str); 13] = [
+    ("ordinaryEventTargets", ""),
+    ("recurringLocationTargets", ""),
+    ("contingencyHosts", ""),
     ("attackTargets", ""),
     ("outsideAttackTargets", ""),
     ("agendaRoundSources", ""),
@@ -1756,6 +1759,41 @@ impl Run<'_> {
         }
         let method = as_text(&step.get("method").cloned().unwrap_or(Value::Null));
         let args = step.get("args").and_then(Value::as_array).into_iter().flatten().enumerate().map(|(index, arg)| {
+            if method == "eventAdditionalTargetLegal" && index == 1 {
+                let Some(path) = arg.get("$ref").and_then(Value::as_str)
+                    .filter(|path| path.starts_with('$') && path.ends_with(".event"))
+                else {
+                    return unsupported("eventAdditionalTargetLegal: expected a native event behavior binding");
+                };
+                return self.value(path);
+            }
+            if method == "entryMarkGainProhibited" && index == 0 {
+                let Some(id) = arg.get("$card") else {
+                    return unsupported("entryMarkGainProhibited: expected a catalog printing");
+                };
+                return self.substitute(id);
+            }
+            if method == "aftermathTargets" && index == 4 {
+                if let Some(nested) = arg.get("$invoke") {
+                    let Some([source]) = nested.get("args").and_then(Value::as_array).map(Vec::as_slice)
+                        .filter(|_| nested.get("method").and_then(Value::as_str) == Some("behavior")
+                            && nested.get("path").and_then(Value::as_str) == Some("aftermath"))
+                    else {
+                        return unsupported("aftermathTargets: unsupported behavior invocation");
+                    };
+                    let behavior = Self::read_helper_probe(&self.engine_now()?, "behavior", &[self.argument(source)?])?;
+                    return Ok(behavior.get("aftermath").cloned().unwrap_or_else(|| json!({"$undefined": true})));
+                }
+                if let Some(path) = arg.get("$ref").and_then(Value::as_str) {
+                    if path.starts_with('$') && path.ends_with(".aftermath") {
+                        return self.value(path);
+                    }
+                    return unsupported("aftermathTargets: expected a native aftermath behavior binding");
+                }
+                if !arg.is_null() && arg.get("$undefined") != Some(&Value::Bool(true)) {
+                    return unsupported("aftermathTargets: expected a native aftermath behavior binding");
+                }
+            }
             if method == "promptOrderedDiscardEndReady"
                 && index == 0
                 && let Some(entries) = arg.as_array()
@@ -1841,6 +1879,25 @@ impl Run<'_> {
                 ) && path != "state.operations[*kind=effectTextApplication][-1]" {
                     return unsupported("reverseBenefit: operation outside the current state");
                 }
+            }
+            if method == "commitmentContests" && index == 0 {
+                let Some(path) = arg.get("$ref").and_then(Value::as_str) else {
+                    return unsupported("commitmentContests: expected a state commitment");
+                };
+                let segments = self.segments(path)?;
+                let [root, key, conflict_selector, commitments_key, commitment_selector] = segments.as_slice() else {
+                    return unsupported("commitmentContests: expected a state commitment");
+                };
+                if root != "state" || key != "conflicts" || commitments_key != "commitments" {
+                    return unsupported("commitmentContests: expected a state commitment");
+                }
+                let state = &self.slot()?.state;
+                let conflict = descend(&state["conflicts"], conflict_selector)
+                    .ok_or_else(|| Stop::Failed("commitmentContests: missing conflict".to_owned()))?;
+                let Some(Position::Index(position)) = position(&conflict["commitments"], commitment_selector) else {
+                    return unsupported("commitmentContests: expected a current commitment index");
+                };
+                return Ok(json!({"conflictId": conflict["id"], "position": position}));
             }
             if method == "contribution" && let Some(path) = arg.get("$ref").and_then(Value::as_str) {
                 return self.value(path);
@@ -2028,6 +2085,97 @@ impl Run<'_> {
         let shown: String = actual.to_string().chars().take(200).collect();
         Ok((!ok).then(|| format!("{kind} {expected}: got {shown}")))
     }
+}
+
+#[test]
+fn structural_reconstruction_visibility_preserves_quiet_owner_and_secret_key_boundaries() -> Fallible<()> {
+    use b5_kernel::model::ZoneName;
+
+    let base: Value = serde_json::from_str(&std::fs::read_to_string(
+        cases_dir().join("bases/action/human-narn.json"),
+    )?)?;
+    let snapshot = base.get("state").ok_or_else(|| "action base missing state".to_owned())?;
+    let before = MatchState::from_value(snapshot.clone())?;
+    let owner = before.factions.first().map(|seat| seat.seat_id.clone())
+        .ok_or_else(|| "action base has no owner seat".to_owned())?;
+    let peer = before.factions.iter().find(|seat| seat.seat_id != owner).map(|seat| seat.seat_id.clone())
+        .ok_or_else(|| "action base has no peer seat".to_owned())?;
+    let pending_engine = Engine::new(before.clone(), Arc::new(Content::default()));
+    let pending_error = match probe::call(&pending_engine, "projectReconstructionVisibility", &[json!(owner)]) {
+        Err(error) => error,
+        Ok(_) => return Err("reconstruction visibility accepted a pending action state".into()),
+    };
+    assert_eq!(pending_error.rejection(), Some("Reconstruction visibility requires a quiet state."));
+
+    let source_id = before.factions.first().and_then(|seat| seat.ambassador_instance_id.as_deref())
+        .ok_or_else(|| "action base missing ambassador".to_owned())?;
+    let source = before.instances.get(source_id).cloned()
+        .ok_or_else(|| "action base missing ambassador instance".to_owned())?;
+    let mut quiet = before;
+    quiet.pending = None;
+
+    let private_id = "rust-visibility-private-hand";
+    let private_secret = "secret-rust-visibility-private-hand";
+    let mut private_hand = source.clone();
+    private_hand.id = private_id.to_owned();
+    private_hand.secret_key = private_secret.to_owned();
+    private_hand.zone = ZoneName::Hand;
+    private_hand.face_down = true;
+    quiet.instances.insert(private_hand.id.clone(), private_hand.clone())?;
+
+    let visible_id = "rust-visibility-hidden-support";
+    let visible_secret = "secret-rust-visibility-hidden-support";
+    let mut hidden_support = source.clone();
+    hidden_support.id = visible_id.to_owned();
+    hidden_support.secret_key = visible_secret.to_owned();
+    hidden_support.zone = ZoneName::Support;
+    hidden_support.face_down = true;
+    quiet.instances.insert(hidden_support.id.clone(), hidden_support.clone())?;
+
+    let engine = Engine::new(quiet, Arc::new(Content::default()));
+    let view = |recipient: &str| -> Fallible<Value> {
+        Ok(serde_json::to_value(probe::call(
+            &engine,
+            "projectReconstructionVisibility",
+            &[json!(recipient)],
+        )?)?)
+    };
+    let owner_view = view(&owner)?;
+    let peer_view = view(&peer)?;
+    let unknown = match probe::call(&engine, "projectReconstructionVisibility", &[json!("spectator")]) {
+        Err(error) => error,
+        Ok(_) => return Err("reconstruction visibility accepted a spectator recipient".into()),
+    };
+    assert_eq!(unknown.rejection(), Some("Unknown reconstruction recipient."));
+
+    let contains_ref = |view: &Value, field: &str, reference: &str| {
+        view.get(field).and_then(Value::as_array).is_some_and(|cards| {
+            cards.iter().any(|card| card.get("viewRef").and_then(Value::as_str) == Some(reference))
+        })
+    };
+    assert_eq!(owner_view.get("recipient").and_then(Value::as_str), Some(owner.as_str()));
+    assert_eq!(peer_view.get("recipient").and_then(Value::as_str), Some(peer.as_str()));
+    assert!(owner_view.get("pending").is_some_and(Value::is_null));
+    assert!(peer_view.get("pending").is_some_and(Value::is_null));
+    assert!(contains_ref(&owner_view, "hand", private_id));
+    assert!(!contains_ref(&peer_view, "cards", private_id));
+    assert!(!contains_ref(&peer_view, "hand", private_id));
+    assert!(!contains_ref(&peer_view, "cards", private_secret));
+    assert!(!contains_ref(&peer_view, "hand", private_secret));
+
+    let peer_hidden = peer_view.get("cards").and_then(Value::as_array)
+        .and_then(|cards| cards.iter().find(|card| card.get("viewRef").and_then(Value::as_str) == Some(visible_secret)))
+        .ok_or_else(|| "peer view omitted the opaque hidden support reference".to_owned())?;
+    assert_eq!(peer_hidden, &json!({"viewRef": visible_secret, "hidden": true}));
+    let owner_visible = owner_view.get("cards").and_then(Value::as_array)
+        .and_then(|cards| cards.iter().find(|card| card.get("viewRef").and_then(Value::as_str) == Some(visible_id)))
+        .ok_or_else(|| "owner view omitted the visible support card".to_owned())?;
+    assert_eq!(owner_visible, &json!({
+        "viewRef": visible_id,
+        "definitionId": source.definition_id,
+        "hidden": false,
+    }));
+    Ok(())
 }
 
 #[test]

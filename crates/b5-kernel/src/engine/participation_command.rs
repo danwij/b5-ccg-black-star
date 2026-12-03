@@ -11,7 +11,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, literal, safe_integer},
+    helpers::{controlled, faction, literal, safe_integer},
     monitored_contracts::{Action, wire},
     participation::{
         Chosen, ability_named, ability_text, conflict_part, printed_conflict, role_text,
@@ -20,7 +20,7 @@ use super::{
 };
 use crate::model::{
     AftermathBehaviorRecoveryService, CardInstance, CardType, CombatSearchPolicy, Commitment,
-    CommitmentRole, ConflictBehaviorInspectionReward, ConflictState,
+    CommitmentRole, ConflictBehaviorInspectionReward, ConflictModifierKind, ConflictState, ConflictStateModifiers,
     ConflictStateFirstRotatedSupporter,
     ContingencyBehaviorRecoveryService, ContinuityCardPolicy, EventBehaviorRoundEvent, IdGeneration,
     MonitoredPsi, MonitoredPsiEntries, NativeCharacterActionKind, PendingActiveSeat, PendingChoice, PhaseName,
@@ -62,7 +62,7 @@ impl Engine {
     // resolution reaction or a silent join
     /// The option is `role:instance:conflict`.
     pub(crate) fn participate(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        self.participate_with(actor, option, None)
+        self.participate_with(actor, option, None, &Map::new())
     }
 
     /// `participate`, with the ability a `participation-ability` answer selected.
@@ -71,6 +71,7 @@ impl Engine {
         actor: &str,
         option: &str,
         selected: Option<Chosen>,
+        holo_payments: &Map<String, Value>,
     ) -> EngineResult<()> {
         let mut parts = option.split(':');
         let role = match parts.next() {
@@ -113,7 +114,7 @@ impl Engine {
                 payment_key: None,
             };
             return self.with_native_character_actor(performer, None, |engine| {
-                engine.participate_with(actor, option, selected)
+                engine.participate_with(actor, option, selected, holo_payments)
             });
         }
         let card = self.state.instances.get(&id);
@@ -191,6 +192,63 @@ impl Engine {
         // `canParticipate` refused.
         self.bind_participant_policies(&card, &conflict, role, ability)?;
         self.round_sneak_guard(actor, &card, role)?;
+        let mut unpaid = Vec::new();
+        if role == SupportOrOppose::Oppose && matches!(self.def(&card)?.primary_type, CardType::Character | CardType::Fleet) {
+            let demons: Vec<_> = conflict.modifiers.iter().flatten().filter(|modifier| {
+                modifier.kind == ConflictModifierKind::Demons && modifier.turn == self.state.turn
+                    && modifier.canceled != Some(true)
+            }).collect();
+            if !demons.is_empty() {
+                for source in self.state.instances.values() {
+                    guard(
+                        source.attached_to.as_deref() == Some(card.id.as_str())
+                            && self.in_play(source) && !source.neutralized
+                            && !self.host_text_blanked(source)?
+                            && self.behavior(source)?.and_then(|b| {
+                                b.aftermath.as_ref().and_then(|a| a.recovery_constraint)
+                            })
+                                == Some(crate::model::AftermathBehaviorRecoveryConstraint::Futility),
+                        "Holo-Demons: Futility participation cost",
+                    )?;
+                    guard(
+                        self.state.vorlon_influence > 0 && self.in_play(source)
+                            && self.ongoing_kind(source)? == Some(crate::model::OngoingCardPolicy::Irrelevant),
+                        "Holo-Demons: ongoing participation fee",
+                    )?;
+                }
+            }
+            for modifier in &demons {
+                if !holo_payments.contains_key(&modifier.id) {
+                    let reserved = 2.0 * holo_payments.values().filter(|answer| answer.as_bool() == Some(true)).count() as f64;
+                    let mut options = vec![json!({"id":"decline", "label":"Do not apply opposition at resolution"})];
+                    if self.actor_spendable(actor)? >= 2.0 + reserved + self.host_rotate_influence_cost(&card)? {
+                        options.push(json!({"id":"pay", "label":"Apply 2 influence"}));
+                    }
+                    let mut permission = Map::from_iter([("source".into(), json!(ability_text(ability.source))), ("as".into(), json!(ability_text(ability.counts_as)))]);
+                    if ability.half { permission.insert("half".into(), Value::Bool(true)); }
+                    let pending = self.choice(json!({
+                        "questionSourceId":modifier.source_id,"chooserSeat":actor,"kind":"list",
+                        "optional":false,"visibility":"public",
+                        "prompt":"Apply 2 influence for Holo-Demons, or supply no opposition at resolution?",
+                        "publicPrompt":format!("{} is choosing whether to pay for opposition.", self.name(actor)),
+                        "options":options,"min":1,"max":1,
+                    }), literal(json!({
+                        "flow":"conflict-modifier-payment","action":option,
+                        "instanceId":card.id,"generation":card.entry_generation,"permission":permission,
+                        "resolutionReaction":false,"silent":false,"holoPayments":holo_payments,"modifierId":modifier.id,
+                    }))?)?;
+                    self.prompt(pending);
+                    return Ok(());
+                }
+            }
+            for modifier in demons {
+                if holo_payments.get(&modifier.id).and_then(Value::as_bool) == Some(true) {
+                    self.pay_holo_modifier(actor, modifier)?;
+                } else {
+                    unpaid.push(modifier.id.clone());
+                }
+            }
+        }
         if ability.half && self.snapshot_half_psi(&card.id, ability.counts_as)? {
             ability = Chosen {
                 source: ability.counts_as,
@@ -205,7 +263,7 @@ impl Engine {
             self.note_chance(actor, true)?;
             return self.after_action(actor, true);
         }
-        self.commit_participant(actor, &card, &conflict, role, ability)?;
+        self.commit_participant(actor, &card, &conflict, role, ability, &unpaid)?;
         // `psychedelicParticipation`
         for source in self.state.instances.values() {
             guard(
@@ -237,6 +295,69 @@ impl Engine {
         )?;
         self.join_fleet_leaders(index, &card.id)?;
         self.after_participation(actor, &card.id, index, role, ability)
+    }
+
+    pub(super) fn finish_holo_payment(&mut self, actor: &str, answer: &str, pending: &PendingChoice)
+        -> EngineResult<()>
+    {
+        let action = pending.resume.get("action").and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("Holo-Demons: action"))?;
+        let conflict = action.split(':').nth(2)
+            .and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id));
+        let card = pending.resume.get("instanceId").and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id));
+        let modifier = pending.resume.get("modifierId").and_then(Value::as_str);
+        if !card.is_some_and(|card| {
+            Some(card.entry_generation) == pending.resume.get("generation").and_then(Value::as_i64)
+        }) || !conflict.is_some_and(|conflict| conflict.modifiers.iter().flatten().any(|record| {
+            Some(record.id.as_str()) == modifier && record.kind == ConflictModifierKind::Demons
+                && record.turn == self.state.turn && record.canceled != Some(true)
+        })) {
+            return rejected("That opposition payment changed.");
+        }
+        let permission = pending.resume.get("permission")
+            .ok_or(EngineError::Invariant("Holo-Demons: selected permission"))?;
+        let selected = Chosen {
+            source: permission.get("source").and_then(Value::as_str).and_then(ability_named)
+                .ok_or(EngineError::Invariant("Holo-Demons: source ability"))?,
+            counts_as: permission.get("as").and_then(Value::as_str).and_then(ability_named)
+                .ok_or(EngineError::Invariant("Holo-Demons: effective ability"))?,
+            half: permission.get("half").and_then(Value::as_bool).unwrap_or(false),
+        };
+        let mut payments = pending.resume.get("holoPayments").and_then(Value::as_object).cloned().unwrap_or_default();
+        let modifier = modifier.ok_or(EngineError::Invariant("Holo-Demons: modifier"))?;
+        payments.insert(modifier.to_owned(), Value::Bool(answer == "pay"));
+        self.participate_with(actor, action, Some(selected), &payments)
+    }
+
+    fn pay_holo_modifier(&mut self, actor: &str, modifier: &ConflictStateModifiers) -> EngineResult<()> {
+        let seat = faction(&self.state, actor)?;
+        let (ordinary, temporary) = (seat.applied_influence, seat.temporary_influence);
+        if let Some(error) = self.pay_influence(actor, 2.0)? {
+            return rejected(&error);
+        }
+        let seat = faction(&self.state, actor)?;
+        let mut benefit = json!({
+            "kind":"effectTextApplication","seatId":actor,"amount":2,
+            "ordinaryApplied":seat.applied_influence - ordinary,
+            "temporaryApplied":temporary - seat.temporary_influence,
+            "effectTurn":self.state.turn,"sourceInstanceId":modifier.source_id,
+        });
+        let start = self.state.operations.len();
+        let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
+        let result = self.record_benefit(benefit.take());
+        self.context.recording_event_effects = recording;
+        result?;
+        let receipts: Vec<_> = self.state.operations.iter().skip(start)
+            .filter(|op| op.causal_rule_id.as_ref().is_none_or(String::is_empty))
+            .map(|op| op.id.clone()).collect();
+        if let Some(play) = self.state.event_plays.iter_mut().find(|play| {
+            play.source_instance_id.as_deref() == Some(modifier.source_id.as_str())
+                && play.turn == Some(modifier.turn)
+        }) {
+            play.operation_ids.extend(receipts);
+        }
+        Ok(())
     }
 
     /// `requestMediaPermission`: only a source that grants it asks the initiator.
@@ -415,7 +536,7 @@ impl Engine {
             counts_as,
             half,
         };
-        self.participate_with(actor, &action, Some(selected))
+        self.participate_with(actor, &action, Some(selected), &Map::new())
     }
 
     /// `roundSneakInterrupt`: a supporting fleet's own seat may answer with Sneak Attack.
@@ -585,6 +706,7 @@ impl Engine {
         conflict: &ConflictState,
         role: SupportOrOppose,
         ability: Chosen,
+        unpaid: &[String],
     ) -> EngineResult<()> {
         let action = self.begin_card_action(&card.id, role_text(role))?;
         let card = self.joiner(&card.id)?;
@@ -593,7 +715,7 @@ impl Engine {
                 "actor": self.monitored_responsible_actor(actor, Some(card)),
                 "origin": "voluntary",
             },
-            "unpaidConflictModifiers": [],
+            "unpaidConflictModifiers": unpaid,
             "entryGeneration": card.entry_generation,
             "cardActionId": action,
             "instanceId": card.id,

@@ -346,10 +346,30 @@ impl Engine {
                 "Finish the pending rule decision before changing preferences.",
             )));
         }
-        if let Some(error) = self.execute_command_body(actor, command)? {
-            return Ok(Err(error));
+        // An untranslated recovery operation may fail after taking the choice or applying
+        // part of its cost. Keep the current decision intact for a retry.
+        let recovery_checkpoint = (discard_recovery_choice(command, self.state.pending.as_ref())
+            || (command.kind == "submitChoice"
+                && self.state.pending.as_ref().and_then(|pending| pending.flow())
+                    == Some("discard-command-order")
+                && self.state.discard_command_continuation.as_ref().is_some_and(|frame| {
+                    discard_recovery_choice(&frame.command, frame.checkpoint.pending.as_ref())
+                })))
+        .then(|| self.clone());
+        let outcome = self.execute_command_body(actor, command).and_then(|error| {
+            match error {
+                Some(error) => Ok(Err(error)),
+                None => self.succeed(command).map(Ok),
+            }
+        });
+        if let Some(checkpoint) = recovery_checkpoint
+            && outcome.as_ref().is_err_and(|error| {
+                !matches!(error, EngineError::Rejected(_) | EngineError::Paused | EngineError::Settled)
+            })
+        {
+            *self = checkpoint;
         }
-        self.succeed(command).map(Ok)
+        outcome
     }
 
     /// `apply`'s `fail()`: restore the checkpoint and record the failure receipt.
@@ -377,6 +397,19 @@ impl Engine {
             .receipts
             .insert(command.command_id.clone(), result.clone())?;
         Ok(result)
+    }
+}
+
+fn discard_recovery_choice(command: &MatchCommand, pending: Option<&crate::model::PendingChoice>) -> bool {
+    if command.kind != "submitChoice" {
+        return false;
+    }
+    match pending.and_then(|pending| pending.flow()) {
+        Some("discard-recovery-payment") => true,
+        Some("action") => command.args.get("optionIds").and_then(Value::as_array)
+            .and_then(|ids| ids.first()).and_then(Value::as_str)
+            .is_some_and(|id| id.starts_with("recovery:")),
+        _ => false,
     }
 }
 

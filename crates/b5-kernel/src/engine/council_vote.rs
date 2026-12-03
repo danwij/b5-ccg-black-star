@@ -6,7 +6,7 @@ use super::{
     helpers::{active_factions, faction, literal},
     sponsor_costs::js_name,
 };
-use crate::model::{CardType, JsRecord, PendingChoice, PhaseName, VoteRoundKind, VoteRoundPhase, VoteRoundYesAmbassadors};
+use crate::model::{CardType, JsRecord, PendingChoice, PhaseName, VoteRoundKind, VoteRoundPhase, VoteRoundYesAmbassadors, ZoneName};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
@@ -54,10 +54,8 @@ impl Engine {
                 }) || behavior.enhancement.as_ref().is_some_and(|value| {
                     value.leaders_world_backroom == Some(true)
                         || value.vorlon_proxy == Some(true)
-                        || value.host_diplomacy_per_council_no == Some(true)
                 }) || behavior.aftermath.as_ref().is_some_and(|value| {
                     value.next_council_race_abstention == Some(true)
-                        || value.cancel_council_vote_on_ballot == Some(true)
                 })
             }) {
                 return Err(SPECIAL);
@@ -114,6 +112,23 @@ impl Engine {
         self.ask_ordinary_council_vote(&id, &order, 0, &JsRecord::new())
     }
 
+    fn political_pull_sources(&self, actor: &str) -> EngineResult<Vec<&crate::model::CardInstance>> {
+        let mut sources = Vec::new();
+        for card in self.state.instances.values() {
+            if card.controller_seat == actor && self.in_play(card) && !card.face_down
+                && self.behavior(card)?.is_some_and(|behavior| {
+                    behavior.aftermath.as_ref()
+                        .is_some_and(|effect| effect.cancel_council_vote_on_ballot == Some(true))
+                })
+                && !self.host_text_blanked(card)?
+                && self.faction_enhancement_targets(card)?.iter().any(|target| target == actor)
+            {
+                sources.push(card);
+            }
+        }
+        Ok(sources)
+    }
+
     fn ask_ordinary_council_vote(
         &mut self,
         round: &str,
@@ -146,20 +161,29 @@ impl Engine {
             self.state.vote_round = None;
             return Ok(());
         };
+        let mut options = vec![
+            json!({"id": "yes", "label": "Yes"}),
+            json!({"id": "no", "label": "No"}),
+            json!({"id": "abstain", "label": "Abstain"}),
+        ];
+        let mut cancel_entries = Map::new();
+        for source in self.political_pull_sources(seat)? {
+            options.push(json!({
+                "id": format!("cancel-vote:{}", source.id),
+                "label": format!("Discard {} to cancel the vote", self.def(source)?.name),
+            }));
+            cancel_entries.insert(source.id.clone(), json!(source.entry_generation));
+        }
         let resume = literal(json!({
             "flow": "vote", "order": order, "index": index, "votes": votes,
             "isa": false, "league": false, "playerVote": false,
-            "voteRoundId": round, "ballotSeat": seat, "cancelEntries": {},
+            "voteRoundId": round, "ballotSeat": seat, "cancelEntries": cancel_entries,
         }))?;
         let choice = self.choice(json!({
             "chooserSeat": seat, "kind": "vote", "optional": false, "visibility": "public",
             "prompt": "Council vote: yes, no, or abstain.",
             "publicPrompt": format!("{} is casting the vote of {}.", self.name(seat), self.name(seat)),
-            "options": [
-                {"id": "yes", "label": "Yes"},
-                {"id": "no", "label": "No"},
-                {"id": "abstain", "label": "Abstain"}
-            ],
+            "options": options,
             "min": 1, "max": 1,
         }), resume)?;
         self.prompt(choice);
@@ -181,8 +205,14 @@ impl Engine {
                 races.push(race);
             }
         }
-        // The ordinary guard excludes No passives.
+        let no_races = races.clone();
+        let award_no = round.no_passives_applied != Some(true);
         round.no_passives_applied = Some(true);
+        if award_no {
+            self.award_council_no(&no_races)?;
+        }
+        let round = self.state.vote_round.as_mut()
+            .ok_or(EngineError::Invariant("a Council vote round"))?;
         if !passed || round.passives_applied == Some(true) {
             return Ok(());
         }
@@ -220,14 +250,51 @@ impl Engine {
                 continue;
             }
             let host_id = host.id.clone();
-            let counters = self.instance_mut(&source_id)?.effect_counters.get_or_insert_default();
-            let previous = counters.get("councilYes").copied().unwrap_or(0);
-            let next = previous.checked_add(1)
-                .ok_or(EngineError::Invariant("a Council Yes counter overflowed"))?;
-            counters.insert("councilYes".to_owned(), next)?;
-            self.check_neutralization(&host_id)?;
+            self.award_council_counter(&source_id, &host_id, "councilYes")?;
         }
         Ok(())
+    }
+
+    fn award_council_no(&mut self, races: &[String]) -> EngineResult<()> {
+        if races.is_empty() {
+            return Ok(());
+        }
+        let sources: Vec<_> = self.state.instances.keys().cloned().collect();
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            if !self.in_play(source) || source.face_down || source.neutralized
+                || !self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref()
+                        .is_some_and(|effect| effect.host_diplomacy_per_council_no == Some(true))
+                })
+                || self.host_text_blanked(source)?
+            {
+                continue;
+            }
+            let Some(host) = source.attached_to.as_deref()
+                .and_then(|id| self.state.instances.get(id))
+                .filter(|host| self.in_play(host))
+            else {
+                continue;
+            };
+            let definition = self.def(host)?;
+            let loyalties = self.reader().effective_loyalties(host, &definition)?;
+            if !loyalties.iter().flatten().any(|race| races.contains(race)) {
+                continue;
+            }
+            let host_id = host.id.clone();
+            self.award_council_counter(&source_id, &host_id, "councilNo")?;
+        }
+        Ok(())
+    }
+
+    fn award_council_counter(&mut self, source: &str, host: &str, key: &str) -> EngineResult<()> {
+        let counters = self.instance_mut(source)?.effect_counters.get_or_insert_default();
+        let previous = counters.get(key).copied().unwrap_or(0);
+        let next = previous.checked_add(1)
+            .ok_or(EngineError::Invariant("a Council counter overflowed"))?;
+        counters.insert(key.to_owned(), next)?;
+        self.check_neutralization(host)
     }
 
     pub(crate) fn finish_ordinary_council_vote(
@@ -258,7 +325,6 @@ impl Engine {
             })
             || round.backroom_virtual_votes.iter().any(|votes| votes.iter().next().is_some())
             || round.league_ballot_seats.iter().any(|seats| seats.iter().next().is_some())
-            || !ballot.cancel_entries.is_empty()
         {
             return Err(SPECIAL);
         }
@@ -267,8 +333,26 @@ impl Engine {
         };
         if ballot.order.get(ballot.index).map(String::as_str) != Some(actor)
             || ballot.ballot_seat != actor
-            || !matches!(option.as_str(), "yes" | "no" | "abstain")
         {
+            return Err(EngineError::Rejected("That Council ballot changed.".to_owned()));
+        }
+        if let Some(id) = option.strip_prefix("cancel-vote:") {
+            let generation = ballot.cancel_entries.get(id).and_then(Value::as_i64);
+            if !self.political_pull_sources(actor)?.iter().any(|source| {
+                source.id == id && Some(source.entry_generation) == generation
+            }) {
+                return Err(EngineError::Rejected("That vote cancellation is no longer legal.".to_owned()));
+            }
+            self.remove_instance(id, ZoneName::Discard)?;
+            self.state.response_queue.clear();
+            self.state.response_index = 0;
+            self.log("public", &format!(
+                "{} cancels the Babylon 5 vote; its results are not applied.", self.name(actor)
+            ), None)?;
+            self.state.vote_round = None;
+            return Ok(());
+        }
+        if !matches!(option.as_str(), "yes" | "no" | "abstain") {
             return Err(EngineError::Rejected("That Council ballot changed.".to_owned()));
         }
         let seat = faction(&self.state, actor)?;

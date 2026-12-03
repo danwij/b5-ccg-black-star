@@ -595,16 +595,10 @@ impl Engine {
                 card.location_healing_grants = None;
             }
         }
-        // ts: promptConsumed, promptConditionPayment, promptFleetCopyReturn
-        if self.pending_flow() != Some("consumed-choice")
-            && self
-                .state
-                .consumed_choices
-                .as_ref()
-                .is_some_and(|q| !q.is_empty())
-        {
-            return unsupported("promptConsumed");
+        if self.prompt_consumed_by_shadows()? {
+            return Ok(true);
         }
+        // ts: promptConditionPayment, promptFleetCopyReturn
         if self.pending_flow() != Some("condition-choice")
             && self
                 .state
@@ -1183,7 +1177,23 @@ impl Engine {
 
     /// The board discard checks and allowance reconciles at the end of the pump loop.
     fn pump_discard_reconciles(&mut self) -> EngineResult<()> {
-        for source in self.state.instances.values() {
+        let sources: Vec<_> = self.state.instances.keys().cloned().collect();
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            if self.in_play(source)
+                && self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref()
+                        .is_some_and(|effect| effect.host_diplomacy_per_council_no == Some(true))
+                })
+                && !self.host_text_blanked(source)?
+                && let Some(host) = source.attached_to.as_deref()
+                    .and_then(|id| self.state.instances.get(id))
+                    .filter(|host| self.in_play(host))
+            {
+                let host_id = host.id.clone();
+                self.check_neutralization(&host_id)?;
+            }
+            let source = self.instance(&source_id)?;
             if !self.in_play(source) {
                 continue;
             }
@@ -1201,7 +1211,6 @@ impl Engine {
                     || e.mage_policy.is_some()
                     || e.discard_when_host_inner_circle == Some(true)
                     || e.discard_at_unrest_at_most.is_some()
-                    || e.host_diplomacy_per_council_no.is_some()
                     || e.discard_unless_host_mark.is_some()
                     || e.discard_at_target_unrest_at_most.is_some()
                     || e.block_fleet_repair.is_some()

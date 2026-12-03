@@ -183,8 +183,12 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
         let galen_storage = name == "ongoingCard"
             && op.get("kind").and_then(Value::as_str) == Some("galen")
             && ability.target == ActivatedBehaviorTarget::NoneValue;
+        let psi_bottom = name == "inspectDeckAndBottom"
+            && ability.target == ActivatedBehaviorTarget::NoneValue
+            && op.get("who").and_then(Value::as_str) == Some("actor")
+            && op.get("amount").and_then(Value::as_f64) == Some(2.0);
         guard(
-            (!SUPPORTED_OPS.contains(&name) && !galen_storage)
+            (!SUPPORTED_OPS.contains(&name) && !galen_storage && !psi_bottom)
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activation options: an untranslated effect op",
         )?;
@@ -1235,7 +1239,8 @@ impl Engine {
             "activation preview: fixed support or mark search",
         )?;
         guard(
-            behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection.is_some()),
+            behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection.is_some())
+                && !matches!(id, "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original"),
             "activation preview: an additional Psi inspection",
         )?;
         guard(
@@ -1656,6 +1661,17 @@ impl Engine {
         let name = self.def(card)?.name.clone();
         let mut option =
             json!({ "id": format!("activate:{}", card.id), "label": format!("Use ability on {name}.") });
+        if !self.context.offers_only
+            && matches!(behavior.id.as_str(),
+                "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original")
+            && let Some(ability) = activated_of(behavior)
+        {
+            let cost = self.activation_cost(card, supported(ability)?)?
+                + self.host_rotate_influence_cost(card)?;
+            if let Some(fields) = option.as_object_mut() {
+                fields.insert("influenceCost".to_owned(), json!(number(cost)?));
+            }
+        }
         if !self.context.offers_only
             && let Some(development) = self.ability_development_preview(actor, card, None)?
             && let Some(fields) = option.as_object_mut()

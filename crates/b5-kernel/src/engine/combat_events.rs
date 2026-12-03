@@ -418,7 +418,7 @@ impl Engine {
     }
 
     // ts: Engine.declareWar with the cause "self", and Engine.addRelation for a war
-    fn declare_own_war(&mut self, from: &str, to: &str) -> EngineResult<()> {
+    pub(crate) fn declare_own_war(&mut self, from: &str, to: &str) -> EngineResult<()> {
         let parties = [from.to_owned(), to.to_owned()];
         let mut ended = Vec::new();
         for relation in &self.state.relations {

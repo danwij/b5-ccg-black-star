@@ -10,7 +10,7 @@ use super::{
     helpers::{controlled, faction, length_i64, literal},
 };
 use crate::model::{
-    CardInstance, CardType, DrawRecord, DrawRecordKind, DrawRecordPile, EnhancementBehaviorPaidDrawCost, JsNumber,
+    CardInstance, CardType, ConflictModifierKind, DrawRecord, DrawRecordKind, DrawRecordPile, EnhancementBehaviorPaidDrawCost, JsNumber,
     JsRecord, PaymentReceipts, PendingChoice, PhaseName, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
@@ -213,17 +213,14 @@ impl Engine {
             return Ok(false);
         }
         let turn = self.state.turn;
-        guard(
-            self.state.conflicts.iter().any(|conflict| {
-                conflict.initiator_seat == actor
-                    && conflict.modifiers.iter().flatten().any(|modifier| {
-                        modifier.canceled != Some(true)
-                            && modifier.turn == turn
-                            && modifier.draw_ban == Some(true)
-                    })
-            }),
-            "drawsForbidden: a conflict draw ban",
-        )?;
+        for conflict in self.state.conflicts.iter().filter(|conflict| conflict.initiator_seat == actor) {
+            for modifier in conflict.modifiers.iter().flatten() {
+                if modifier.canceled != Some(true) && modifier.turn == turn && modifier.draw_ban == Some(true) {
+                    guard(modifier.kind != ConflictModifierKind::Accommodations, "drawsForbidden: a conflict draw ban")?;
+                    return Ok(true);
+                }
+            }
+        }
         Ok(self
             .active_turn_rules(TurnRuleKind::NoDraws)
             .iter()
@@ -595,6 +592,136 @@ impl Engine {
         self.remember_deck_positions(actor, actor, &known)?;
         self.log("public", &format!("{} places a hand card on the bottom of their deck.", self.name(actor)), None)?;
         self.prompt_bottom_hand(actor, source, remaining - 1, placed + 1, &original)
+    }
+
+    // ts: Engine.applyApplicableOps, the printed Buy New Resources draw.
+    pub(super) fn draw_then_discard_drawn(
+        &mut self, actor: &str, source: &str, draw: f64, discard: f64,
+    ) -> EngineResult<()> {
+        guard(
+            draw != 5.0 || discard != 2.0
+                || !self.behavior(self.instance(source)?)?.is_some_and(|b| b.id == "event.buy-new-resources"),
+            "drawThenDiscardDrawn: a different effect",
+        )?;
+        let ids: Vec<_> = self.deck(actor).into_iter().take(5).collect();
+        for _ in &ids {
+            let deck = self.deck(actor);
+            self.draw_one(actor, &deck, DrawKind {
+                kind: DrawRecordKind::CardEffect,
+                influence_paid: None,
+            })?;
+        }
+        let mut entries = Vec::new();
+        for id in &ids {
+            let card = self.instance(id)?;
+            entries.push(crate::model::IdGenerationKey {
+                id: card.id.clone(),
+                key: card.secret_key.clone(),
+                generation: card.entry_generation,
+            });
+        }
+        if ids.len() == 5 {
+            return self.prompt_drawn_discard(actor, source, &ids, &entries, 2);
+        }
+        let mut options = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.bottom_draw_sacrifice(actor, card)? {
+                options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            }
+        }
+        if options.is_empty() {
+            let seat = self.faction_mut(actor)?;
+            seat.eliminated = true;
+            seat.forfeit_cause = Some("deck-exhaustion".to_owned());
+            return self.log("public", &format!("{} forfeits after failing to draw.", self.name(actor)), None);
+        }
+        let resume = literal(json!({
+            "flow": "event-draw-exhaustion", "sourceId": source, "ids": ids, "entries": entries, "remaining": 2,
+        }))?;
+        let choice = self.choice(json!({
+            "questionSourceId": source,
+            "chooserSeat": actor, "kind": "forfeit-pick", "optional": false,
+            "visibility": "public", "options": options, "min": 1, "max": 1,
+            "prompt": "Your deck is empty, so you could not draw. Discard an Inner Circle character other than your ambassador.",
+            "publicPrompt": format!("{} could not draw because their deck is empty and must discard an Inner Circle character other than their ambassador.", self.name(actor)),
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    fn drawn_entry_live(&self, actor: &str, card: &CardInstance, entries: &[crate::model::IdGenerationKey]) -> bool {
+        card.zone == ZoneName::Hand
+            && self.zone_seat(card) == actor
+            && entries.iter().any(|entry| {
+                entry.id == card.id && entry.key == card.secret_key && entry.generation == card.entry_generation
+            })
+    }
+
+    fn prompt_drawn_discard(
+        &mut self,
+        actor: &str,
+        source: &str,
+        ids: &[String],
+        entries: &[crate::model::IdGenerationKey],
+        remaining: i64,
+    ) -> EngineResult<()> {
+        if remaining <= 0 {
+            return Ok(());
+        }
+        let mut options = Vec::new();
+        for id in ids {
+            if let Some(card) = self.state.instances.get(id).filter(|card| self.drawn_entry_live(actor, card, entries)) {
+                options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            }
+        }
+        if options.is_empty() {
+            return Ok(());
+        }
+        let resume = literal(json!({
+            "flow": "drawn-discard", "sourceId": source, "ids": ids, "entries": entries, "remaining": remaining,
+        }))?;
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "hand-discard", "optional": false,
+            "visibility": "chooser", "options": options, "min": 1, "max": 1,
+            "prompt": format!("Discard a card just drawn ({remaining} remaining)."),
+            "publicPrompt": format!("{} is choosing from drawn cards.", self.name(actor)),
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn answer_drawn_discard(
+        &mut self, actor: &str, pending: &PendingChoice, selected: &str,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let malformed = || EngineError::Invariant("a drawn-discard resume is incomplete");
+        let source = resume.get("sourceId").and_then(Value::as_str).ok_or_else(malformed)?;
+        let mut ids: Vec<String> = literal(resume.get("ids").cloned().ok_or_else(malformed)?)?;
+        let entries: Vec<crate::model::IdGenerationKey> = literal(
+            resume.get("entries").cloned().ok_or_else(malformed)?,
+        )?;
+        let remaining = resume.get("remaining").and_then(Value::as_i64).ok_or_else(malformed)?;
+        if pending.flow() == Some("event-draw-exhaustion") {
+            if !self.state.instances.get(selected).is_some_and(|card| {
+                card.controller_seat == actor && card.zone == ZoneName::InnerCircle
+            }) || faction(&self.state, actor)?.ambassador_instance_id.as_deref() == Some(selected)
+            {
+                return Err(EngineError::Rejected("Choose an Inner Circle character other than your ambassador.".to_owned()));
+            }
+            self.remove_instance(selected, ZoneName::Discard)?;
+            return self.prompt_drawn_discard(actor, source, &ids, &entries, remaining);
+        }
+        let Some(card) = self.state.instances.get(selected).filter(|card| {
+            ids.iter().any(|id| id == selected) && self.drawn_entry_live(actor, card, &entries)
+        }) else {
+            return Err(EngineError::Rejected("Choose one of the cards just drawn.".to_owned()));
+        };
+        let name = self.def(card)?.name.clone();
+        self.move_zone(selected, ZoneName::Discard)?;
+        self.instance_mut(selected)?.face_down = false;
+        self.log("public", &format!("{} discards {name}.", self.name(actor)), None)?;
+        ids.retain(|id| id != selected);
+        self.prompt_drawn_discard(actor, source, &ids, &entries, remaining - 1)
     }
 
     // ts: Engine.deck

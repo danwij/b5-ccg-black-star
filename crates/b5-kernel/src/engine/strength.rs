@@ -150,7 +150,11 @@ impl Engine {
     /// The mechanisms that only change strength in the Resolution round.
     fn resolution_strength_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
         guard(
-            conflict.modifiers.iter().flatten().any(|modifier| !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost)),
+            conflict.modifiers.iter().flatten().any(|modifier| {
+                !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost
+                    | ConflictModifierKind::Accommodations | ConflictModifierKind::Right
+                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons)
+            }),
             "conflictStrength: conflict modifiers",
         )?;
         guard(
@@ -225,9 +229,28 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.commitmentContests, with no momentum modifier (guarded)
+    fn momentum_suppresses(&self, conflict: &ConflictState, commitment: &Commitment) -> bool {
+        conflict.modifiers.iter().flatten().any(|modifier| {
+            modifier.kind == ConflictModifierKind::Momentum
+                && modifier.canceled != Some(true) && modifier.turn == self.state.turn
+                && modifier.recipient.as_ref().is_some_and(|recipient| {
+                    recipient.id == commitment.instance_id
+                        && recipient.action_id == commitment.card_action_id
+                        && self.state.instances.get(&recipient.id).is_some_and(|card| {
+                            card.entry_generation == recipient.generation
+                        })
+                })
+        })
+    }
+
+    // ts: Engine.commitmentContests
     pub(crate) fn commitment_contests(&self, commitment: &Commitment) -> EngineResult<bool> {
-        if filled(&commitment.contest_suppressed_by) {
+        if filled(&commitment.contest_suppressed_by)
+            || self.state.conflicts.iter().any(|conflict| {
+                conflict.commitments.iter().any(|entry| std::ptr::eq(entry, commitment))
+                    && self.momentum_suppresses(conflict, commitment)
+            })
+        {
             return Ok(false);
         }
         let Some(card) = self.state.instances.get(&commitment.instance_id) else {
@@ -462,6 +485,24 @@ impl Engine {
             commitment.role,
             CommitmentRole::Support | CommitmentRole::Oppose
         ) || !action_active(&self.state, commitment.card_action_id.as_deref())
+        {
+            return Ok(0.0);
+        }
+        guard(
+            self.state.phase == PhaseName::Resolution
+                && self.state.abandoned_sources.iter().flatten().next().is_some()
+                && conflict.modifiers.iter().flatten().any(|modifier| {
+                    modifier.kind == ConflictModifierKind::Demons
+                }),
+            "conflictStrength: a scoped Holo-Demons modifier",
+        )?;
+        if self.state.phase == PhaseName::Resolution
+            && (self.momentum_suppresses(conflict, commitment)
+                || conflict.modifiers.iter().flatten().any(|modifier| {
+                    modifier.kind == ConflictModifierKind::Demons && modifier.turn == self.state.turn
+                        && modifier.canceled != Some(true)
+                        && commitment.unpaid_conflict_modifiers.iter().flatten().any(|id| id == &modifier.id)
+                }))
         {
             return Ok(0.0);
         }

@@ -17,6 +17,95 @@ fn rejected<T>(message: &str) -> EngineResult<T> {
 }
 
 impl Engine {
+    // ts: Engine.recoveryEventPlans, Return to Ideals.
+    pub(super) fn return_to_ideals_plans(&self, actor: &str) -> EngineResult<Vec<RecoveryEventPlan>> {
+        use crate::model::ZoneName;
+        let mut agendas = controlled(&self.state.instances, actor).filter(|card| card.zone == ZoneName::Agenda);
+        let occupied = agendas.next();
+        let major = |card: &CardInstance| -> EngineResult<bool> {
+            Ok(self.behavior(card)?.is_some_and(|behavior| {
+                behavior.agenda.as_ref().is_some_and(|agenda| agenda.major)
+            }))
+        };
+        if let Some(agenda) = occupied
+            && (agendas.next().is_some() || !major(agenda)?)
+        {
+            return Ok(Vec::new());
+        }
+        let seat = faction(&self.state, actor)?;
+        let mut plans = Vec::new();
+        for card in controlled(&self.state.instances, actor).filter(|card| card.zone == ZoneName::Discard) {
+            if self.def(card)?.primary_type != CardType::Agenda || (occupied.is_some() && !major(card)?) {
+                continue;
+            }
+            let mut hand = card.clone();
+            hand.zone = ZoneName::Hand;
+            if self.can_sponsor(seat, &hand, false, true)?
+                && !self.event_host_protected(actor, Some(&card.id), Some("any-in-play"), None)?
+            {
+                plans.push(RecoveryEventPlan {
+                    kind: RecoveryEventKind::Ideals, mode: "agenda".to_owned(),
+                    target_id: card.id.clone(), target_generation: card.entry_generation,
+                    payer_id: None, payer_generation: None, marks: 0, conflict_id: None,
+                });
+            }
+        }
+        Ok(plans)
+    }
+
+    // ts: Engine.recoveryEventPlans, Triple-cross.
+    pub(super) fn triple_cross_plans(&self, actor: &str) -> EngineResult<Vec<RecoveryEventPlan>> {
+        use crate::model::{CommitmentRole, MarkName};
+        let mark = MarkName::Conspiracy;
+        let mut plans = Vec::new();
+        let mut capacity = None;
+        for conflict in self.state.conflicts.iter().filter(|conflict| {
+            conflict.initiator_seat == actor && conflict.status == ConflictStateStatus::Initiated
+        }) {
+            for entry in conflict.commitments.iter().filter(|entry| entry.role == CommitmentRole::Oppose) {
+                let Some(card) = self.state.instances.get(&entry.instance_id) else {
+                    continue;
+                };
+                if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character
+                    || entry.entry_generation.is_some_and(|generation| generation != card.entry_generation)
+                    || !super::helpers::action_active(&self.state, entry.card_action_id.as_deref())
+                {
+                    continue;
+                }
+                let marks = safe_integer((self.contribution_probe(entry, conflict)? / 3.0).ceil(),
+                    "Triple-cross mark cost")?;
+                let available = match capacity {
+                    Some(value) => value,
+                    None => {
+                        self.fate_awaits_guard()?;
+                        let mut value = 0.0;
+                        if !self.purge_mark_blocked(mark)? {
+                            for holder in controlled(&self.state.instances, actor).filter(|card| self.in_play(card)) {
+                                let kind = self.def(holder)?.primary_type;
+                                if matches!(kind, CardType::Character | CardType::Fleet | CardType::Location) {
+                                    value += self.simple_purgeable_total(holder, mark)?;
+                                }
+                            }
+                        }
+                        capacity = Some(value.floor());
+                        value.floor()
+                    }
+                };
+                if marks as f64 <= available
+                    && !self.event_host_protected(actor, Some(&card.id), Some("any-in-play"), None)?
+                {
+                    plans.push(RecoveryEventPlan {
+                        kind: RecoveryEventKind::Triple, mode: "support".to_owned(),
+                        target_id: card.id.clone(), target_generation: card.entry_generation,
+                        payer_id: None, payer_generation: None, marks,
+                        conflict_id: Some(conflict.id.clone()),
+                    });
+                }
+            }
+        }
+        Ok(plans)
+    }
+
     // ts: Engine.recoveryEventPlans, Heroic Aid only.
     pub(super) fn heroic_aid_plans(
         &self,
