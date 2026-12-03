@@ -11,7 +11,7 @@ use super::{
     CharacterPaymentContext, Engine,
     action_options::{Collected, activation_choices, activated_of, character_activated_choices},
     blanking::unstuck_placeholder,
-    stat_reads::{conflict_can_change_babylon, conflict_targets_seat},
+    stat_reads::{conflict_can_change_babylon, conflict_targets_seat, led_fleet_ids},
     error::{EngineError, EngineResult},
     helpers::{action_active, active_factions, controlled, faction},
 };
@@ -20,7 +20,7 @@ use crate::model::{
     AbilityName, ActivatedBehavior, ActivatedBehaviorOrderedDiscard, CardActionRecordBoost,
     ConflictState, ConflictStateStatus, EnhancementOrContingencyOrAftermath,
     SustainedBoostSpec, ActivatedBehaviorTarget, Behavior, CardInstance, CardType,
-    NativeCharacterActionKind, SustainedBoostSpecKind, TurnRuleKind, ZoneName, js,
+    MarkName, NativeCharacterActionKind, SustainedBoostSpecKind, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Value, json};
 
@@ -1350,7 +1350,7 @@ impl Engine {
 
     // ts: Engine.abilityDevelopmentPreview without a leader target
     /// What the cards a rotating boost may target would gain in each initiated conflict. A
-    /// Leadership gain for some target plans leading a fleet, which is refused.
+    /// Leadership gains without an eligible fleet have no development target.
     pub(super) fn ability_development_preview(
         &self,
         actor: &str,
@@ -1494,10 +1494,38 @@ impl Engine {
             {
                 continue;
             }
-            guard(
-                ability == AbilityName::Leadership,
-                "abilityDevelopmentPreview: a Leadership gain",
-            )?;
+            if ability == AbilityName::Leadership {
+                let led = led_fleet_ids(&self.state, target);
+                let mut has_fleet = led.iter().any(|id| {
+                    self.state.instances.get(*id).is_some_and(|fleet| {
+                        fleet.controller_seat == actor && !fleet.neutralized
+                    })
+                });
+                if !has_fleet
+                    && led.is_empty()
+                    && behavior.id == "agenda.growth-in-chaos"
+                    && !target.rotated
+                    && target.neutralized_at_turn != Some(self.state.turn)
+                    && !(self.mark_total(target, MarkName::Doom)? > 0.0
+                        && !self.active_turn_rules(TurnRuleKind::DoomRotationDamage).is_empty())
+                    && self.state.conflicts.iter().any(|conflict| {
+                        conflict.status == ConflictStateStatus::Initiated
+                            && !conflict.face_down && !conflict.multi_side && conflict.r#type == "military"
+                    })
+                {
+                    for fleet in controlled(&self.state.instances, actor) {
+                        if fleet.zone == ZoneName::Support
+                            && !fleet.neutralized
+                            && self.def(fleet)?.primary_type == CardType::Fleet
+                        {
+                            has_fleet = true;
+                            break;
+                        }
+                    }
+                }
+                guard(has_fleet, "abilityDevelopmentPreview: a Leadership gain")?;
+                continue;
+            }
             let gain = if half {
                 let definition = self.def(target)?;
                 // `roundUpFraction(psi, 2)`

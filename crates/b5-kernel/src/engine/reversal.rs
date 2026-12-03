@@ -478,6 +478,17 @@ impl Engine {
                     }
                 }
             }
+            OperationKind::TextSuppression => {
+                if let Some(id) = target.filter(|id| !id.is_empty())
+                    && live.is_some_and(same_entry)
+                {
+                    let receipt_id = op.combat_restriction_id.as_deref();
+                    self.instance_mut(id)?
+                        .text_suppressions
+                        .get_or_insert_default()
+                        .retain(|effect| Some(effect.id.as_str()) != receipt_id);
+                }
+            }
             OperationKind::DamageRemoval if target.is_some() => {
                 if live.is_some_and(|card| self.in_play(card) && same_entry(card))
                     && let Some(id) = target
@@ -587,6 +598,16 @@ impl Engine {
                     .filter(|grant| Some(grant.id.as_str()) != rule)
                     .collect();
                 seat.scheduled_influence = Some(kept);
+            }
+            OperationKind::ReadySkip => {
+                if let Some(target) = live.filter(|card| same_entry(card)) {
+                    let target_id = target.id.clone();
+                    let receipt_id = op.combat_restriction_id.as_deref();
+                    self.instance_mut(&target_id)?
+                        .ready_skips
+                        .get_or_insert_default()
+                        .retain(|skip| Some(skip.id.as_str()) != receipt_id);
+                }
             }
             OperationKind::DrawObligation => {
                 let rule = op.rule_effect_id.as_deref();

@@ -19,7 +19,7 @@ use crate::model::{
     EventBehaviorChooseInfluence, EventBehaviorDamageEvent, EventBehaviorTarget, EventPlayRecord,
     FactionStateRestrictedRestorations, IdentityClass, MarkName, OngoingCardPolicy, SupportOrOppose,
     PremonitionReplaysResumeStackType,
-    ResponseCardPolicy, ZoneName, js,
+    ResponseCardPolicy, VariableInfluenceSpec, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 
@@ -1709,7 +1709,20 @@ impl Engine {
             }
         }
         guard(event.ops.iter().any(|op| op.op() == "raceDrink"), "raceDrink")?;
-        guard(event.variable_influence.is_some(), "variableTargetLegal")?;
+        match event.variable_influence.as_ref() {
+            Some(VariableInfluenceSpec::Repair(_)) => {
+                if !self.in_play(target)
+                    || kind != CardType::Fleet
+                    || !own
+                    || target.neutralized
+                    || self.fleet_repair_blocked(target)?
+                {
+                    return Ok(false);
+                }
+            }
+            Some(_) => return Err(EngineError::Unsupported("variableTargetLegal")),
+            None => {}
+        }
         if set(event.require_target_ambassador) && !ambassador {
             return Ok(false);
         }

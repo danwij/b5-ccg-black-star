@@ -29,6 +29,14 @@ function readReport(path) {
   return { tests, byCase, totals };
 }
 
+function unsupportedStep(test) {
+  const match = /^step (\d+): /.exec(test.detail);
+  if (!match) return null;
+  const step = Number(match[1]);
+  if (!Number.isSafeInteger(step)) return null;
+  return { step, reason: test.detail.slice(match[0].length) };
+}
+
 const current = readReport(currentPath);
 const failures = current.tests.filter(({ outcome }) => outcome === "fail");
 const byReason = new Map();
@@ -49,12 +57,35 @@ const groups = [...byReason.values()]
 const report = { totals: current.totals, failures, groups };
 if (baselinePath) {
   const baseline = readReport(baselinePath);
-  const comparison = { totals: baseline.totals, newlyPassing: 0, regressions: [], added: [], removed: [] };
+  const unsupportedToUnsupported = {
+    laterStep: 0,
+    earlierStep: 0,
+    changedGuardAtSameStep: 0,
+    unchangedAtSameStep: 0,
+    missingStepIndex: 0,
+  };
+  const comparison = {
+    totals: baseline.totals,
+    newlyPassing: 0,
+    unsupportedToUnsupported,
+    regressions: [],
+    added: [],
+    removed: [],
+  };
   for (const [identity, test] of current.byCase) {
     const previous = baseline.byCase.get(identity);
     if (!previous) comparison.added.push(JSON.parse(identity));
     else if (previous.outcome === "pass" && test.outcome !== "pass") comparison.regressions.push(test);
     else if (previous.outcome !== "pass" && test.outcome === "pass") comparison.newlyPassing++;
+    else if (previous.outcome === "unsupported" && test.outcome === "unsupported") {
+      const before = unsupportedStep(previous);
+      const after = unsupportedStep(test);
+      if (!before || !after) unsupportedToUnsupported.missingStepIndex++;
+      else if (after.step > before.step) unsupportedToUnsupported.laterStep++;
+      else if (after.step < before.step) unsupportedToUnsupported.earlierStep++;
+      else if (after.reason !== before.reason) unsupportedToUnsupported.changedGuardAtSameStep++;
+      else unsupportedToUnsupported.unchangedAtSameStep++;
+    }
   }
   for (const identity of baseline.byCase.keys()) {
     if (!current.byCase.has(identity)) comparison.removed.push(JSON.parse(identity));

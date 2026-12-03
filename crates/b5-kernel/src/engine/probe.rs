@@ -1420,7 +1420,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             use crate::model::OperationKind;
 
             if !engine.state.operations.iter().find(|op| op.id == id).is_some_and(|op| {
-                if op.kind == OperationKind::RestrictedRestoration {
+                if matches!(op.kind, OperationKind::RestrictedRestoration | OperationKind::ReadySkip) {
                     return true;
                 }
                 // The Scan receipt already has a native reversal. Admit only its recorded
