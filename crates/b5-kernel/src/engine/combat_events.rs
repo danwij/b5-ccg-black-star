@@ -4,7 +4,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{faction, literal, safe_integer},
+    helpers::{active_factions, faction, literal, safe_integer},
     sponsor_costs::tension_key,
     stat_reads::{led_fleet_ids, unique_strings},
 };
@@ -432,6 +432,33 @@ impl Engine {
         self.state
             .relations
             .retain(|relation| !ended.contains(&relation.id));
+        self.add_native_war(from, to)?;
+        let race = faction(&self.state, from)?.race.clone();
+        if self.state.isa.exists
+            && self.state.isa.members.iter().any(|seat| seat == from)
+            && self.state.isa.members.iter().any(|seat| seat == to)
+        {
+            self.expel_isa_race(&race);
+            let name = self.name(from);
+            self.log(
+                "public",
+                &format!("{name} is expelled from the ISA for starting a prohibited war."),
+                None,
+            )?;
+        }
+        let (from, to) = (self.name(from), self.name(to));
+        self.log("public", &format!("{from} is at war with {to} (self)."), None)
+    }
+
+    fn expel_isa_race(&mut self, race: &str) {
+        let factions = &self.state.factions;
+        self.state.isa.members.retain(|member| {
+            factions.iter().any(|seat| seat.seat_id == *member && seat.race != race)
+        });
+    }
+
+    fn add_native_war(&mut self, from: &str, to: &str) -> EngineResult<()> {
+        let parties = [from.to_owned(), to.to_owned()];
         let at_war = self.state.relations.iter().any(|relation| {
             relation.kind == "war"
                 && relation.parties.len() == parties.len()
@@ -463,26 +490,65 @@ impl Engine {
             "civilWarRacesAtCreation": in_civil_war,
         }))?;
         self.state.relations.push(relation);
-        if self.state.isa.exists
-            && self.state.isa.members.iter().any(|seat| seat == from)
-            && self.state.isa.members.iter().any(|seat| seat == to)
+        Ok(())
+    }
+
+    pub(super) fn apply_popular_war(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let card = self.instance(source)?;
+        if !self.behavior(card)?.is_some_and(|behavior| behavior.id == "event.war-by-popular-decree")
+            || self.state.monitored_deals.is_some()
         {
-            let state = &mut self.state;
-            let factions = &state.factions;
-            state.isa.members.retain(|member| {
-                factions
-                    .iter()
-                    .any(|seat| seat.seat_id == *member && seat.race != race)
-            });
-            let name = self.name(from);
-            self.log(
-                "public",
-                &format!("{name} is expelled from the ISA for starting a prohibited war."),
-                None,
-            )?;
+            return unsupported("politicalEvent: a monitored or distinct popular war");
         }
-        let (from, to) = (self.name(from), self.name(to));
-        self.log("public", &format!("{from} is at war with {to} (self)."), None)
+        let pair = card.political_event_choice.as_ref()
+            .ok_or(EngineError::Invariant("Popular War: missing pair"))?.pair.clone();
+        if !self.popular_war_pairs()?.contains(&pair) {
+            return rejected("That political pair is no longer legal.");
+        }
+        let (from, to) = (pair.0.as_str(), pair.1.as_str());
+        let target_race = self.political_race(faction(&self.state, to)?);
+        let source_race = self.political_race(faction(&self.state, from)?);
+        let both_isa = self.state.isa.exists && [from, to].iter().all(|id| {
+            self.state.isa.members.iter().any(|member| member.as_str() == *id)
+        });
+        let mut next = self.clone();
+        let before: Vec<_> = next.state.relations.iter().map(|relation| relation.id.clone()).collect();
+        let mut free_trade = Vec::new();
+        for relation in &next.state.relations {
+            if relation.kind == "free-trade" && next.reader().diplomatic_state_active(relation)
+                && next.relation_matches_pair(relation, [from, to])?
+            {
+                free_trade.push(relation.id.clone());
+            }
+        }
+        next.state.relations.retain(|relation| !free_trade.contains(&relation.id));
+        next.declare_own_war(from, to)?;
+        let seats: Vec<_> = active_factions(&next.state).map(|seat| {
+            (seat.seat_id.clone(), next.political_race(seat))
+        }).collect();
+        for (a, _) in seats.iter().filter(|(_, race)| race == &source_race) {
+            for (b, _) in seats.iter().filter(|(_, race)| race == &target_race) {
+                if !next.state.relations.iter().any(|relation| {
+                    relation.kind == "war" && relation.parties.contains(a) && relation.parties.contains(b)
+                }) {
+                    next.add_native_war(a, b)?;
+                }
+            }
+        }
+        let actor_faction = faction(&next.state, actor)?;
+        if both_isa && next.political_race(actor_faction) == target_race {
+            let race = actor_faction.race.clone();
+            next.expel_isa_race(&race);
+        }
+        let created: Vec<_> = next.state.relations.iter().filter(|relation| !before.contains(&relation.id))
+            .map(|relation| relation.id.clone()).collect();
+        for id in created {
+            next.record_benefit(json!({
+                "kind": "relationCreation", "seatId": actor, "amount": 1, "ruleEffectId": id,
+            }))?;
+        }
+        *self = next;
+        Ok(())
     }
 
     // ts: Engine.endTreatiesForWar
@@ -621,7 +687,7 @@ impl Engine {
     }
 
     // ts: Engine.neutralizeFleetLeaders
-    /// A Starkiller leader's retaliation in a fleet-to-fleet attack is not translated.
+    /// Neutralize leaders after a fleet is neutralized, including a Starkiller leader's retaliation.
     pub(crate) fn neutralize_fleet_leaders(&mut self, fleet_id: &str) -> EngineResult<()> {
         let fleet = self.instance(fleet_id)?;
         let opponent = self.state.attack_context.as_ref().and_then(|context| {
@@ -648,22 +714,33 @@ impl Engine {
             .filter(|card| led_fleet_ids(&self.state, card).contains(&fleet_id))
             .map(|card| card.id.clone())
             .collect();
-        if combat {
+        let retaliation_target = opponent
+            .filter(|opponent| !opponent.neutralized)
+            .map(|opponent| opponent.id.clone());
+        if combat && let Some(opponent_id) = retaliation_target {
+            let mut retaliates = false;
             for id in &leaders {
                 let leader = self.instance(id)?;
-                if !self.host_text_blanked(leader)?
-                    && self.behavior(leader)?.is_some_and(|b| {
-                        b.character
-                            .as_ref()
-                            .is_some_and(|c| c.starkiller_retaliation == Some(true))
+                if self.in_play(leader)
+                    && !self.host_text_blanked(leader)?
+                    && self.behavior(leader)?.is_some_and(|behavior| {
+                        behavior.character.as_ref()
+                            .is_some_and(|character| character.starkiller_retaliation == Some(true))
                     })
                 {
-                    return unsupported("neutralizeFleetLeaders: a Starkiller retaliation");
+                    retaliates = true;
+                    break;
                 }
+            }
+            if retaliates {
+                self.mark_neutralized(&opponent_id)?;
+                let turn = self.state.turn;
+                self.instance_mut(&opponent_id)?.neutralized_at_turn = Some(turn);
+                self.neutralize_fleet_leaders(&opponent_id)?;
             }
         }
         if self
-            .active_host_enhancements(fleet)?
+            .active_host_enhancements(self.instance(fleet_id)?)?
             .iter()
             .any(|effect| effect.protects_fleet_leaders == Some(true))
         {

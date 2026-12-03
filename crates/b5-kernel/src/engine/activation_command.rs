@@ -140,6 +140,8 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !super::activation_options::lennan_repair(ability)
                 && !super::activation_options::looking_ahead_inspection(ability)
                 && !super::activation_options::quest_activation_op(ability, op)
+                && !(name == "temporaryMark" && super::activation_options::thug_mark_activation(ability))
+                && !(name == "readyAction" && super::activation_options::sector_90_ready(ability).is_some())
                 && !super::activation_options::abbut_inspection(ability))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activate: an untranslated effect op",
@@ -471,6 +473,19 @@ impl Engine {
                 .keys()
                 .any(|key| !(COMMAND_KEYS.contains(&key.as_str())
                     || (key == "conditionAction" && super::activation_options::quest_activation(ability))
+                    || (matches!(key.as_str(), "requireSourceTrait" | "targetRaceDiscount")
+                        && super::activation_options::sniper_activation(ability))
+                    || (matches!(key.as_str(), "requireSourceTrait" | "targetLoyalToActor")
+                        && super::activation_options::thug_mark_activation(ability))
+                    || (key == "brakiriStrength" && ability.brakiri_strength == Some(true)
+                        && ability.target == ActivatedBehaviorTarget::NoneValue && ability.ops.is_empty())
+                    || (key == "readyAction" && super::activation_options::sector_90_ready(ability).is_some())
+                    || (key == "targetParticipantInInfluenceTransfer"
+                        && ability.target_participant_in_influence_transfer == Some(true)
+                        && ability.target == ActivatedBehaviorTarget::ControlledCharacter)
+                    || (matches!(key.as_str(), "healing" | "chooseNormalHealing")
+                        && super::activation_options::matheson_healing(ability))
+                    || (key == "healing" && super::activation_options::doctor_standard_healing(ability))
                     || (key == "requireLeadingFleet" && super::activation_options::lennan_repair(ability))
                     || (key == "requireFactionEnhancement"
                         && super::activation_options::looking_ahead_inspection(ability))
@@ -550,6 +565,9 @@ impl Engine {
             self.prompt(choice);
             return Ok(());
         }
+        if activated.brakiri_strength == Some(true) {
+            return self.begin_brakiri_activation(actor, instance_id);
+        }
         if activated.target == ActivatedBehaviorTarget::NoneValue {
             return self.finish_activate(actor, instance_id, None, &activated, None);
         }
@@ -579,6 +597,11 @@ impl Engine {
         )?;
         let mut listed = Vec::with_capacity(options.len());
         for (id, label) in &options {
+            let label = if super::activation_options::sniper_activation(&activated) {
+                format!("{label} ({} influence)", self.sniper_target_cost(actor, self.instance(id)?)?)
+            } else {
+                label.clone()
+            };
             let mut option = json!({ "id": id, "label": label });
             if activated.target == ActivatedBehaviorTarget::Conflict
                 && let Some(fields) = option.as_object_mut()
@@ -589,6 +612,11 @@ impl Engine {
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("development".to_owned(), development);
+            }
+            if let Some(recovery) = self.doctor_standard_recovery_choices(actor, card, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("recoveryChoices".to_owned(), recovery);
             }
             listed.push(option);
         }
@@ -908,6 +936,47 @@ impl Engine {
         {
             self.quest_trait_benefit_guard(self.instance(target_id)?)?;
         }
+        let doctor_target = if super::activation_options::doctor_standard_healing(activated) {
+            if !behavior.as_deref().is_some_and(|behavior| behavior.id == "character.doctor-franklin") {
+                return Err(EngineError::Unsupported("standard healing: a different source"));
+            }
+            let id = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
+            Some((id, self.instance(id)?.entry_generation))
+        } else {
+            None
+        };
+        let matheson_target = if super::activation_options::matheson_healing(activated) {
+            if !behavior.as_deref().is_some_and(|behavior| behavior.id == "character.john-matheson") {
+                return Err(EngineError::Unsupported("normal-heal-amount: a different source"));
+            }
+            let target = self.instance(target_id.ok_or_else(|| EngineError::Rejected("Choose a character to heal.".to_owned()))?)?;
+            let maximum = super::helpers::safe_integer(
+                (target.normal_damage as f64 - self.normal_damage_floor(target)?).clamp(0.0, 3.0),
+                "Matheson normal healing amount",
+            )?;
+            guard(self.healing_influence_cost(target, 1.0)? != 0.0, "Matheson: a paid healing target")?;
+            let Some(amount) = variable_amount else {
+                let options: Vec<_> = (0..=maximum).map(|amount| json!({
+                    "id":amount.to_string(),"label":format!("Remove {amount} normal damage"),
+                })).collect();
+                let choice = self.choice(json!({
+                    "chooserSeat":actor,"kind":"amount","optional":false,"visibility":"public",
+                    "prompt":"Choose how much normal damage to remove.","publicPrompt":"A player is choosing a healing amount.",
+                    "options":options,"min":1,"max":1,
+                }),super::helpers::literal(json!({
+                    "flow":"normal-heal-amount","sourceId":instance_id,"sourceGeneration":card.entry_generation,
+                    "targetId":target.id,"targetGeneration":target.entry_generation,"choiceId":activated.choice_id,
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            if amount.fract() != 0.0 || amount < 0.0 || amount > maximum as f64 {
+                return rejected("That healing amount is no longer legal.");
+            }
+            Some((target.id.clone(), target.entry_generation, amount))
+        } else {
+            None
+        };
         if let Some(cost) = activated.current_ability_cost.as_ref() {
             if !super::activation_options::abbut_conversion(activated)
                 || !behavior.as_deref().is_some_and(|behavior| behavior.id == "character.abbut")
@@ -921,9 +990,20 @@ impl Engine {
             }
         }
         let influence = activated.influence_cost.map_or(0.0, |cost| cost.0);
-        if js::truthy_number(influence) {
-            let cost = self.activation_cost(self.instance(instance_id)?, supported)?;
-            if let Some(error) = self.pay_activation_influence(actor, cost)? {
+        if js::truthy_number(influence) || super::activation_options::sector_90_ready(activated).is_some() {
+            let cost = if super::activation_options::sniper_activation(activated) {
+                let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
+                self.sniper_target_cost(actor, self.instance(target)?)?
+            } else {
+                self.activation_cost(self.instance(instance_id)?, supported)?
+            };
+            let ready_cost = if let Some(spec) = super::activation_options::sector_90_ready(activated) {
+                let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
+                self.ready_action_cost(spec, self.instance(target)?)?
+            } else {
+                0.0
+            };
+            if let Some(error) = self.pay_activation_influence(actor, cost + ready_cost)? {
                 return Err(EngineError::Rejected(error));
             }
         }
@@ -960,7 +1040,22 @@ impl Engine {
             activated,
             variable_amount,
             strength,
-        );
+        ).and_then(|()| {
+            if let Some((id, generation)) = doctor_target {
+                self.finish_doctor_standard_healing(actor, instance_id, id, generation)?;
+            }
+            if let Some((id, generation, amount)) = matheson_target
+                && self.state.instances.get(&id).is_some_and(|card| {
+                    card.entry_generation == generation && self.in_play(card)
+                })
+            {
+                let op = super::helpers::literal(json!({
+                    "op":"removeDamage","kind":"normal","amount":crate::model::JsNumber(amount),
+                }))?;
+                self.apply_ops(actor, instance_id, &[op], &[id])?;
+            }
+            Ok(())
+        });
         self.context.current_source_action_id = previous;
         applied?;
         let card = self
@@ -986,6 +1081,27 @@ impl Engine {
         } else {
             self.after_action(actor, true)
         }
+    }
+
+    fn finish_doctor_standard_healing(
+        &mut self, actor: &str, source: &str, id: &str, generation: i64,
+    ) -> EngineResult<()> {
+        let Some(card) = self.state.instances.get(id) else { return Ok(()); };
+        if card.entry_generation != generation || !self.in_play(card) {
+            return Ok(());
+        }
+        let severe = card.neutralized && card.severe_damage > 0;
+        let revive = card.neutralized && !severe;
+        let op = super::helpers::literal(json!({
+            "op": "removeDamage", "kind": if severe { "severe" } else { "normal" },
+            "amount": if severe { 1_i64 } else { 9_007_199_254_740_991_i64 },
+        }))?;
+        self.apply_ops(actor, source, &[op], &[id.to_owned()])?;
+        if revive {
+            self.instance_mut(id)?.neutralized = false;
+            self.check_neutralization(id)?;
+        }
+        Ok(())
     }
 
     /// The effects inside the ability's card action.
@@ -1784,7 +1900,7 @@ impl Engine {
     }
 
     // ts: Engine.rotateCard and Engine.markRotated, for an ability's cost rotation
-    fn rotate_for_activation(&mut self, id: &str, actor: &str) -> EngineResult<()> {
+    pub(super) fn rotate_for_activation(&mut self, id: &str, actor: &str) -> EngineResult<()> {
         let card = self
             .state
             .instances

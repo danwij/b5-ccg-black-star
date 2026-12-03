@@ -1125,8 +1125,11 @@ impl Engine {
                             || kind == "combatHistoryEvent"
                             || kind == "neutralizeTarget"
                             || (kind == "grantTrait"
-                                && value.get("trait").and_then(Value::as_str) == Some("Techno-mage")
+                                && matches!(value.get("trait").and_then(Value::as_str), Some("Techno-mage" | "Nightwatch"))
                                 && value.get("allowFleet").is_none())
+                            || (kind == "temporaryMark"
+                                && value.get("mark").and_then(Value::as_str) == Some("strife")
+                                && value.get("amount").and_then(Value::as_f64) == Some(1.0))
                             || kind == "neutralizeReversibly"
                             || kind == "agendaRoundNeutralize"
                             || kind == "rescueNeutralizedFleetLeader"
@@ -2283,6 +2286,65 @@ impl Engine {
                             }))?;
                         }
                     }
+                }
+                Ok(())
+            }
+            "politicalEvent" if matches!(op.get("kind").and_then(Value::as_str), Some("armistice" | "skip-ready")) => {
+                let armistice = op.get("kind").and_then(Value::as_str) == Some("armistice");
+                let behavior_id = if armistice { "event.armistice" } else { "event.fray-at-the-edges" };
+                let source = self.instance(source_id)?;
+                if !self.behavior(source)?.is_some_and(|behavior| behavior.id == behavior_id) {
+                    return Err(EngineError::Unsupported("applyOps: another scheduled political event"));
+                }
+                if armistice && let Some(ambassador) = self.ambassador_card(faction(&self.state, actor)?) {
+                    self.record_benefit(json!({
+                        "kind": "forcedRotation", "seatId": actor, "amount": 1,
+                        "targetInstanceId": ambassador.id, "targetEntryGeneration": ambassador.entry_generation,
+                        "effectSequence": ambassador.rotation_sequence, "effectTurn": self.state.turn,
+                    }))?;
+                }
+                let id = format!("politics-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                self.state.deferred_political_rules.get_or_insert_with(Vec::new).push(
+                    crate::model::DeferredPoliticalRules {
+                        id: id.clone(),
+                        kind: if armistice { crate::model::DeferredPoliticalRulesKind::Armistice }
+                            else { crate::model::DeferredPoliticalRulesKind::SkipReady },
+                        source_id: source_id.to_owned(),
+                        actor: actor.to_owned(),
+                        turn: self.state.turn + i64::from(!armistice),
+                        settled: None,
+                        event_play_id: None,
+                    },
+                );
+                self.record_benefit(json!({
+                    "kind": "politicalSchedule", "seatId": actor, "amount": 1, "ruleEffectId": id,
+                }))
+            }
+            "politicalEvent" if op.get("kind").and_then(Value::as_str) == Some("popular-war") => {
+                self.apply_popular_war(actor, source_id)
+            }
+            "politicalEvent" if op.get("kind").and_then(Value::as_str) == Some("truce") => {
+                let source = self.instance(source_id)?;
+                if !self.behavior(source)?.is_some_and(|behavior| behavior.id == "event.truce") {
+                    return unsupported("politicalEvent: another Truce source");
+                }
+                let choice = source.political_event_choice.as_ref().ok_or_else(|| {
+                    EngineError::Rejected("Choose political targets first.".to_owned())
+                })?;
+                let duration = safe_integer((choice.amount.map_or(0.0, |amount| amount.0) / 5.0).floor(), "Truce duration")?;
+                if duration > 0 {
+                    let pair = choice.pair.clone();
+                    let id = format!("truce-{}", self.state.next_serial);
+                    self.state.next_serial += 1;
+                    self.state.pair_conflict_rules.get_or_insert_default().push(crate::model::PairConflictRules {
+                        id: id.clone(), kind: crate::model::PairConflictRulesKind::CeaseFire,
+                        war_only: Some(true), pair, start_turn: self.state.turn - 1,
+                        until_turn: Some(self.state.turn + duration - 1), war_ids: None,
+                    });
+                    self.record_benefit(json!({
+                        "kind":"pairRule","seatId":actor,"amount":duration,"ruleEffectId":id,
+                    }))?;
                 }
                 Ok(())
             }

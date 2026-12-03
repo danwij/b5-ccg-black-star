@@ -253,6 +253,74 @@ impl Engine {
     }
 
     // ts: Engine.beginDraw
+    fn settle_ordinary_armistices(&mut self, turn: i64) -> EngineResult<()> {
+        let due: Vec<_> = self.state.deferred_political_rules.iter().flatten()
+            .filter(|rule| rule.kind == crate::model::DeferredPoliticalRulesKind::Armistice
+                && rule.settled != Some(true) && rule.turn <= turn)
+            .cloned().collect();
+        if due.is_empty() {
+            return Ok(());
+        }
+        // Keep the schedule settlement intact if a due effect needs civil-war handling.
+        let mut next = self.clone();
+        for effect in due {
+            let record = next.state.event_plays.iter().position(|play| {
+                Some(play.id.as_str()) == effect.event_play_id.as_deref()
+            });
+            if let Some(rule) = next.state.deferred_political_rules.iter_mut().flatten()
+                .find(|rule| rule.id == effect.id)
+            {
+                rule.settled = Some(true);
+            }
+            if record.and_then(|index| next.state.event_plays.get(index)).is_some_and(|play| play.reversed) {
+                continue;
+            }
+            let start = next.state.operations.len();
+            let previous = std::mem::replace(&mut next.context.recording_event_effects, true);
+            next.end_armistice_wars()?;
+            next.context.recording_event_effects = previous;
+            if let Some(index) = record {
+                let play = next.state.event_plays.get_mut(index)
+                    .ok_or(EngineError::Invariant("an Armistice event record disappeared"))?;
+                play.operation_ids.extend(
+                    next.state.operations.iter().skip(start).map(|operation| operation.id.clone())
+                );
+            }
+        }
+        *self = next;
+        Ok(())
+    }
+
+    fn end_armistice_wars(&mut self) -> EngineResult<()> {
+        for relation in self.state.relations.clone() {
+            let [first, second] = relation.parties.as_slice() else { continue };
+            if relation.kind != "war" || !self.state.relations.iter().any(|live| live.id == relation.id)
+                || self.tension_toward_seat(first, second)? >= 4.0
+                || self.tension_toward_seat(second, first)? >= 4.0
+            {
+                continue;
+            }
+            let race = &faction(&self.state, first)?.race;
+            if race == &faction(&self.state, second)?.race
+                && self.state.civil_war_races.contains(race)
+            {
+                return Err(EngineError::Unsupported("settleArmistices: civil-war settlement"));
+            }
+            for removed in self.state.relations.clone() {
+                if removed.kind == "war" && self.relation_matches_pair(&removed, [first, second])? {
+                    let seat = removed.parties.first()
+                        .ok_or(EngineError::Invariant("a settled Armistice war has no party"))?;
+                    self.state.relations.retain(|live| live.id != removed.id);
+                    self.record_benefit(json!({
+                        "kind": "relationRemoval", "seatId": seat,
+                        "amount": 1, "removedRelation": removed,
+                    }))?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub(crate) fn begin_draw(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         if self.state.phase == PhaseName::Resolution
@@ -273,18 +341,7 @@ impl Engine {
                 "beginDraw: character searches",
             )?;
         }
-        guard(
-            self.state
-                .deferred_political_rules
-                .iter()
-                .flatten()
-                .any(|effect| {
-                    named(effect.kind, "armistice")
-                        && effect.settled != Some(true)
-                        && effect.turn <= turn
-                }),
-            "settleArmistices",
-        )?;
+        self.settle_ordinary_armistices(turn)?;
         let seats: Vec<String> = active_factions(&self.state)
             .map(|seat| seat.seat_id.clone())
             .collect();

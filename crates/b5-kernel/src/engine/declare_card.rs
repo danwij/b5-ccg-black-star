@@ -1467,11 +1467,32 @@ impl Engine {
             .pair_conflict_rules
             .iter()
             .flatten()
-            .any(|rule| rule.kind == crate::model::PairConflictRulesKind::CeaseFire)
+            .any(|rule| rule.kind == crate::model::PairConflictRulesKind::CeaseFire
+                && rule.war_only != Some(true))
         {
             return unsupported("ceaseFireBlocks");
         }
         Ok(())
+    }
+
+    // ts: Engine.warTruceBlocks
+    fn war_truce_blocks(&self, actor: &str, target: &str, race_wide: bool) -> EngineResult<bool> {
+        for rule in self.state.pair_conflict_rules.iter().flatten() {
+            if rule.kind != crate::model::PairConflictRulesKind::CeaseFire || rule.war_only != Some(true)
+                || self.state.turn <= rule.start_turn || rule.until_turn.is_none_or(|last| self.state.turn > last)
+            {
+                continue;
+            }
+            let opponent = if rule.pair.0 == actor { &rule.pair.1 }
+                else if rule.pair.1 == actor { &rule.pair.0 } else { continue };
+            if opponent == target && actor != target
+                || race_wide && self.political_race(faction(&self.state, opponent)?)
+                    == self.political_race(faction(&self.state, target)?)
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     // ts: Engine.warTargetCosts
@@ -1484,7 +1505,7 @@ impl Engine {
                 continue;
             }
             self.cease_fire_guard()?;
-            if !self.corporate_protection(&enemy, true)? {
+            if !self.corporate_protection(&enemy, true)? && !self.war_truce_blocks(actor,&enemy,true)? {
                 costs.push(self.war_initiation_payment(actor, Some(&enemy), true)?);
             }
             let mut location = false;
@@ -1497,7 +1518,7 @@ impl Engine {
                     break;
                 }
             }
-            if location {
+            if location && !self.war_truce_blocks(actor,&enemy,false)? {
                 costs.push(self.war_initiation_payment(actor, Some(&enemy), false)?);
             }
         }
@@ -1555,7 +1576,9 @@ impl Engine {
             } else {
                 0.0
             };
-            if !self.corporate_protection(&enemy, war)? && spendable >= seat_cost {
+            if !self.corporate_protection(&enemy, war)? && spendable >= seat_cost
+                && (!war || !self.war_truce_blocks(actor,&enemy,true)?)
+            {
                 let paid = if war && seat_cost > 0.0 {
                     format!(
                         " (apply {} influence)",
@@ -1582,7 +1605,7 @@ impl Engine {
                 } else {
                     0.0
                 };
-                if spendable >= cost {
+                if spendable >= cost && (!war || !self.war_truce_blocks(actor,&enemy,false)?) {
                     let paid = if war && cost > 0.0 {
                         format!(
                             " (apply {} influence)",
@@ -1684,8 +1707,11 @@ impl Engine {
         {
             return rejected("Non-aggression prevents that Military conflict.");
         }
-        if war && target.is_some() {
+        if war && let Some(target) = target {
             self.cease_fire_guard()?;
+            if self.war_truce_blocks(actor,target,location_id.is_none())? {
+                return rejected("Truce prevents that war conflict.");
+            }
         }
         match target_seat.as_ref() {
             Some(seat) => {

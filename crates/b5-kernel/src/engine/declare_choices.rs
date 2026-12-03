@@ -624,7 +624,8 @@ impl Engine {
             .get("amount")
             .and_then(Value::as_i64)
             .ok_or(EngineError::Unsupported("applyOps: a purge without an amount"))?;
-        if self.purge_mark_blocked(mark)? {
+        let purge = op.get("op").and_then(Value::as_str) != Some("removeMark");
+        if purge && self.purge_mark_blocked(mark)? {
             return rejected(&format!(
                 "{} marks cannot be purged while Ulkesh Kosh is in play.",
                 mark_text(mark)
@@ -640,14 +641,18 @@ impl Engine {
                     != self.reader().raw_character_mark_count(host, mark)?,
             "applyOps: purging converted Doom",
         )?;
-        self.fate_awaits_guard()?;
+        if purge {
+            self.fate_awaits_guard()?;
+        }
         let definition = self.def(host)?.into_owned();
         guard(
             definition.primary_type != CardType::Character,
             "applyOps: purging a card that is not a character",
         )?;
         // Refuses every card whose marks are not its own and printed ones.
-        self.simple_purgeable_total(host, mark)?;
+        if purge {
+            self.simple_purgeable_total(host, mark)?;
+        }
         let symbolic = self.behavior(host)?.is_some_and(|b| {
             b.symbolic_marks == Some(true)
                 || b.group
@@ -688,7 +693,7 @@ impl Engine {
         let seat_id = host.controller_seat.clone();
         let host_id = host.id.clone();
         let generation = host.entry_generation;
-        if purged > 0 {
+        if purge && purged > 0 {
             guard(
                 matches!(mark, MarkName::Shadow | MarkName::Vorlon)
                     && self

@@ -461,6 +461,10 @@ fn has_key_deep(value: &Value, key: &str) -> bool {
 
 /// Case-insensitive match for patterns without regex syntax; others are not supported in Rust yet.
 fn text_matches(pattern: &str, text: &str, ignore_case: bool) -> Step<bool> {
+    // The fixed `/.+/` witness asks only whether a rendered label is nonempty.
+    if pattern == ".+" {
+        return Ok(text.chars().any(|ch| !matches!(ch, '\n' | '\r' | '\u{2028}' | '\u{2029}')));
+    }
     if pattern.chars().any(|ch| "\\^$.|?*+()[]{}".contains(ch)) {
         return unsupported(format!("regex pattern /{pattern}/"));
     }
@@ -1121,6 +1125,38 @@ impl Run<'_> {
         }
         if let Some(path) = arg.get("$jsonCopy").and_then(Value::as_str) {
             return self.value(path);
+        }
+        // This fixture expression is intentionally limited to the pure behavior lookup
+        // used by authored legality cases; arbitrary mutating engine invocations remain guarded.
+        if let Some(spec) = arg.get("$invoke") {
+            let Some(fields) = spec.as_object() else {
+                return unsupported("nested `$invoke`: expected an object");
+            };
+            if fields.keys().any(|key| !["method", "args", "path"].contains(&key.as_str())) {
+                return unsupported("nested `$invoke`: unsupported fields");
+            }
+            let Some(method) = spec.get("method").and_then(Value::as_str)
+                .filter(|method| *method == "behavior")
+            else {
+                return unsupported("nested `$invoke`: expected the pure `behavior` helper");
+            };
+            let Some(args) = spec.get("args").and_then(Value::as_array).filter(|args| args.len() == 1) else {
+                return unsupported("nested `behavior` invocation: expected one argument");
+            };
+            let args = args.iter().map(|arg| self.argument(arg)).collect::<Step<Vec<_>>>()?;
+            let mut value = Self::read_helper_probe(&self.engine_now()?, method, &args)?;
+            let path = match spec.get("path") {
+                Some(Value::String(path)) => Some(path.as_str()),
+                Some(_) => return unsupported("nested `behavior` path must be a string"),
+                None => None,
+            };
+            if let Some(path) = path {
+                for segment in path.split('.') {
+                    value = descend(&value, segment).cloned()
+                        .unwrap_or_else(|| json!({"$undefined": true}));
+                }
+            }
+            return Ok(value);
         }
         if ["$invoke", "$catalogValues", "$out", "$fn", "$newMap", "$and", "$or", "$record", "$catalogCopy", "$partial"].iter().any(|key| arg.get(key).is_some()) {
             return unsupported("`$invoke`, `$catalogValues`, `$out`, `$fn`, `$newMap`, `$and`, `$or`, `$record`, `$catalogCopy` and `$partial` arguments");
@@ -1831,6 +1867,20 @@ impl Run<'_> {
         }
         let method = as_text(&step.get("method").cloned().unwrap_or(Value::Null));
         let mut args = step.get("args").and_then(Value::as_array).into_iter().flatten().enumerate().map(|(index, arg)| {
+            if method == "activatedInfluenceCost" && index == 2
+                && let Some(nested) = arg.get("$invoke")
+            {
+                let Some([source]) = nested.get("args").and_then(Value::as_array).map(Vec::as_slice)
+                    .filter(|_| nested.get("method").and_then(Value::as_str) == Some("behavior")
+                        && nested.get("path").and_then(Value::as_str) == Some("character.activated"))
+                else {
+                    return unsupported("activatedInfluenceCost: unsupported behavior invocation");
+                };
+                let behavior = Self::read_helper_probe(&self.engine_now()?, "behavior", &[self.argument(source)?])?;
+                return behavior.pointer("/character/activated").cloned().ok_or_else(|| {
+                    Stop::Unsupported("activatedInfluenceCost: no printed character activation".to_owned())
+                });
+            }
             if method == "eventAdditionalTargetLegal" && index == 1 {
                 if let Some(nested) = arg.get("$invoke") {
                     let Some([source]) = nested.get("args").and_then(Value::as_array).map(Vec::as_slice)
@@ -1926,7 +1976,10 @@ impl Run<'_> {
             {
                 return unsupported("continuityEntry: card outside the current state");
             }
-            if matches!(method.as_str(), "cleanupConflict" | "applyConflictCardRewards")
+            if matches!(
+                method.as_str(),
+                "cleanupConflict" | "applyConflictCardRewards" | "discardEnhancementsOnConflictLoss"
+            )
                 && index == 0
                 && !arg.get("$ref").and_then(Value::as_str).is_some_and(|path| {
                     path.starts_with("state.conflicts[") && path.ends_with(']')

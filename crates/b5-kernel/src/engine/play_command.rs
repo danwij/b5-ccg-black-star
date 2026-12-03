@@ -25,6 +25,13 @@ use crate::model::{
 };
 use serde_json::{Map, Value, json};
 
+fn political_rule_event(kind: crate::model::DeferredPoliticalRulesKind) -> &'static str {
+    match kind {
+        crate::model::DeferredPoliticalRulesKind::SkipReady => "owner:548",
+        crate::model::DeferredPoliticalRulesKind::Armistice => "owner:87",
+    }
+}
+
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
     if condition {
         Err(EngineError::Unsupported(path))
@@ -929,7 +936,23 @@ impl Engine {
                 return Ok(None);
             }
         }
-        guard(event.political_intervention.is_some(), "preparePoliticalEvent")?;
+        let popular_war = full.as_ref().is_some_and(|behavior| behavior.id == "event.war-by-popular-decree")
+            && event.political_intervention == Some(crate::model::EventBehaviorPoliticalIntervention::PopularWar);
+        if popular_war || (event.political_intervention == Some(crate::model::EventBehaviorPoliticalIntervention::Truce)
+            && full.as_ref().is_some_and(|behavior| behavior.id == "event.truce"))
+        {
+            if self.prepare_political_pair(actor, card_id, popular_war)? {
+                return Ok(None);
+            }
+        } else {
+            guard(
+                event.political_intervention.is_some()
+                    && !full.as_ref().is_some_and(|behavior| {
+                        matches!(behavior.id.as_str(), "event.fray-at-the-edges" | "event.armistice")
+                    }),
+                "preparePoliticalEvent",
+            )?;
+        }
         guard(event.assembly.is_some(), "prepareAssembly")?;
         guard(event.entry_economy.is_some(), "prepareEntryEconomy")?;
         guard(set(event.chrysalis), "prepareChrysalis")?;
@@ -2421,6 +2444,93 @@ impl Engine {
         self.finish_play(actor, source, None)
     }
 
+    fn prepare_political_pair(&mut self, actor: &str, id: &str, popular_war: bool) -> EngineResult<bool> {
+        let source = self.instance(id)?;
+        let generation = source.entry_generation;
+        let pairs = if popular_war { self.popular_war_pairs()? } else { self.truce_pairs()? };
+        let (prompt, public, options, resume) = if let Some(choice) = source.political_event_choice.as_ref() {
+            if !pairs.contains(&choice.pair) {
+                return rejected("That political pair is no longer legal.");
+            }
+            if popular_war {
+                return Ok(false);
+            }
+            if let Some(amount) = choice.amount {
+                if amount.0 < 0.0 || amount.0.fract() != 0.0 || !amount.0.is_finite() {
+                    return rejected("Choose a nonnegative whole influence amount.");
+                }
+                return Ok(false);
+            }
+            let maximum = (self.actor_spendable(actor)? - self.event_influence_cost(actor, source, None)?).floor();
+            if maximum < 0.0 {
+                return rejected("The event is unaffordable.");
+            }
+            let maximum = super::helpers::safe_integer(maximum, "Truce payment maximum")?;
+            let options: Vec<_> = (0..=maximum).map(|amount| json!({
+                "id":format!("apply:{amount}"),
+                "label":format!("Apply {amount} influence ({} turns)", amount / 5),
+            })).collect();
+            ("Choose influence to apply: one turn per complete five influence.",
+             format!("{} is choosing a Truce payment.",self.name(actor)),
+             options,
+             json!({"flow":"political-event-amount","sourceId":id,"generation":generation,"maximum":maximum}))
+        } else {
+            if pairs.is_empty() {
+                return rejected("No legal political pair.");
+            }
+            let mut entries = Map::new();
+            let mut options = Vec::new();
+            for pair in pairs {
+                let key = format!("pair:{}|{}", pair.0, pair.1);
+                let join = if popular_war { " declares war on " } else { " and " };
+                options.push(json!({"id":key,"label":format!("{}{join}{}",self.name(&pair.0),self.name(&pair.1))}));
+                entries.insert(key,json!(pair));
+            }
+            (if popular_war { "Choose the declaring player and the race to declare war against." }
+               else { "Choose the two factions at war." }, format!("{} is choosing war parties.",self.name(actor)),
+             options, json!({"flow":"political-event-pair","sourceId":id,"generation":generation,"pairs":entries}))
+        };
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,
+            "visibility":"public","prompt":prompt,"publicPrompt":public,"options":options,"min":1,"max":1,
+        }),literal(resume)?)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    pub(super) fn answer_political_pair(&mut self, actor: &str, pending: &crate::model::PendingChoice, options: &[String]) -> EngineResult<()> {
+        let [answer] = options else { return rejected("Choose one political reply.") };
+        let source_id = pending.resume.get("sourceId").and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("Truce: missing source"))?;
+        let source = self.must_control_hand(actor, source_id)?;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation) {
+            return rejected("That political event entry changed.");
+        }
+        if !self.behavior(source)?.is_some_and(|behavior| {
+            behavior.id == "event.truce" || (behavior.id == "event.war-by-popular-decree"
+                && pending.flow() == Some("political-event-pair"))
+        }) {
+            return Err(EngineError::Unsupported("political reply: another event"));
+        }
+        if pending.flow() == Some("political-event-pair") {
+            let pair = pending.resume.get("pairs").and_then(|pairs| pairs.get(answer))
+                .cloned().ok_or_else(|| EngineError::Rejected("Choose an offered pair.".to_owned()))?;
+            self.instance_mut(source_id)?.political_event_choice = Some(Box::new(crate::model::CardInstancePoliticalEventChoice {
+                pair: literal(pair)?, amount: None,
+            }));
+        } else {
+            let maximum = pending.resume.get("maximum").and_then(Value::as_i64)
+                .ok_or(EngineError::Invariant("Truce: missing offered maximum"))?;
+            let amount = answer.strip_prefix("apply:").and_then(|amount| amount.parse::<i64>().ok())
+                .filter(|amount| (0..=maximum).contains(amount))
+                .ok_or_else(|| EngineError::Rejected("Choose an offered influence amount.".to_owned()))?;
+            let current = self.instance_mut(source_id)?.political_event_choice.as_mut()
+                .ok_or_else(|| EngineError::Rejected("Choose an offered influence amount.".to_owned()))?;
+            current.amount = Some(crate::model::JsNumber(amount as f64));
+        }
+        self.finish_play(actor, source_id, None)
+    }
+
     // ts: Engine.finishPlay
     pub(crate) fn finish_play(
         &mut self,
@@ -2506,8 +2616,25 @@ impl Engine {
         let card = self.instance_mut(card_id)?;
         card.event_definition_snapshot = Some(Box::new(definition.clone()));
         card.event_application_draft = Some(Box::new(draft));
-        // Declared rotations are only an ambassador's, whose cost the guards above refuse.
-        guard(set(event.rotate_ambassador_cost), "rotateAmbassadorCost")?;
+        let armistice = full.as_ref().is_some_and(|behavior| behavior.id == "event.armistice")
+            && set(event.rotate_ambassador_cost);
+        guard(set(event.rotate_ambassador_cost) && !armistice, "rotateAmbassadorCost")?;
+        let ambassador_rotation = if armistice {
+            let seat = faction(&self.state, actor)?;
+            let ambassador = self.ambassador_card(seat)
+                .ok_or_else(|| EngineError::Rejected("A ready ambassador is required.".to_owned()))?;
+            if !self.search_cost_character_ready(actor, ambassador)?
+                || !self.can_rotate_card_for_cost(ambassador)?
+            {
+                return rejected("A ready ambassador is required.");
+            }
+            if self.payment_spendable(seat)? < influence + self.host_rotate_influence_cost(ambassador)? {
+                return rejected("The event is unaffordable.");
+            }
+            Some(ambassador.id.clone())
+        } else {
+            None
+        };
         guard(
             set(event.call_for_help) || set(event.hidden_pressures),
             "finishPlay: a directed participation",
@@ -2542,6 +2669,7 @@ impl Engine {
             let costs = self.instance(card_id)?.inspection_rotation_costs.iter();
             rotations.extend(costs.flatten().map(|cost| cost.id.clone()));
         }
+        rotations.extend(ambassador_rotation.iter().cloned());
         let declared = Declaration {
             actor,
             card_id,
@@ -2632,6 +2760,9 @@ impl Engine {
                 .any(|entry| !entry.eliminated && entry.psi_corps)
         {
             return rejected("Cannot play while a Psi Corps faction is in the game.");
+        }
+        if let Some(ambassador) = ambassador_rotation {
+            self.rotate_for_cost(&ambassador, actor)?;
         }
         if event.rotation_inspection_trait.as_deref() == Some("Seeress")
             && full.as_ref().is_some_and(|behavior| behavior.id == "event.portents")
@@ -3464,6 +3595,15 @@ impl Engine {
         {
             effect.event_play_id = Some(play.id.clone());
         }
+        if matches!(play.definition_id.as_str(), "owner:548" | "owner:87") {
+            for rule in self.state.deferred_political_rules.iter_mut().flatten() {
+                if rule.source_id == card_id && rule.event_play_id.is_none()
+                    && political_rule_event(rule.kind) == play.definition_id
+                {
+                    rule.event_play_id = Some(play.id.clone());
+                }
+            }
+        }
         self.state.event_plays.push(play);
         Ok(())
     }
@@ -3491,7 +3631,14 @@ impl Engine {
                     .deferred_political_rules
                     .iter()
                     .flatten()
-                    .any(|rule| rule.source_id == card_id)
+                    .any(|rule| {
+                        rule.source_id == card_id
+                            && !rule.event_play_id.as_ref().is_some_and(|id| {
+                                state.event_plays.iter().any(|play| play.id == *id
+                                    && play.definition_id == political_rule_event(rule.kind)
+                                    && play.source_instance_id.as_deref() == Some(card_id))
+                            })
+                    })
                 || state
                     .recovery_recycle
                     .as_ref()

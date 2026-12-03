@@ -578,7 +578,12 @@ impl Engine {
         let generation = card.entry_generation;
         let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
         let rule = behavior.as_ref().and_then(|b| b.conflict.as_ref());
-        if rule.is_some_and(|r| r.late_conflict_kind.is_some() || r.dual_conflict_type.is_some()) {
+        let tyranny = behavior_id == "conflict.tyranny-enthroned"
+            && rule.is_some_and(|rule| {
+                rule.late_conflict_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny)
+                    && rule.dual_conflict_type.is_none()
+            });
+        if !tyranny && rule.is_some_and(|r| r.late_conflict_kind.is_some() || r.dual_conflict_type.is_some()) {
             return unsupported("determineDeclarationConflict: a late conflict");
         }
         let blanked = self.reader().declaration_blanks(card)?;
@@ -588,6 +593,16 @@ impl Engine {
         let vorlon = self.play_vorlon_influence(card)?;
         let conflict = self.conflict_mut(id)?;
         conflict.declaration_source_generation = Some(generation);
+        if tyranny {
+            let abilities = vec![
+                crate::model::AbilityName::Diplomacy,
+                crate::model::AbilityName::Intrigue,
+                crate::model::AbilityName::Military,
+            ];
+            conflict.chosen_participation_abilities = Some(abilities.clone());
+            conflict.alternate_participation_abilities = abilities.clone();
+            conflict.alternate_opposition_abilities = Some(abilities);
+        }
         conflict.declaration_blanked_at_reveal = Some(blanked);
         let Some(effect) = effect else {
             return Ok(());

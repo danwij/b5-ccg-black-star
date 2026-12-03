@@ -490,6 +490,9 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
             })
         }
         ("submitChoice", Some("duel-return")) => pending.question_source_id.as_deref(),
+        ("submitChoice", Some("political-event-pair" | "political-event-amount")) => {
+            pending.resume.get("sourceId").and_then(Value::as_str)
+        }
         ("submitChoice", Some("card-play-negation")) => {
             state.card_play_window.as_ref().map(|frame| frame.source_id.as_str())
         }
@@ -510,7 +513,7 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
         _ => None,
     };
     source.and_then(|id| state.instances.get(id))
-        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418" | "owner:991" | "owner:1085" | "owner:1"))
+        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418" | "owner:1566" | "owner:548" | "owner:87" | "owner:1657" | "owner:991" | "owner:1085" | "owner:1"))
 }
 
 fn discard_recovery_choice(command: &MatchCommand, pending: Option<&crate::model::PendingChoice>) -> bool {
@@ -521,7 +524,8 @@ fn discard_recovery_choice(command: &MatchCommand, pending: Option<&crate::model
         Some("discard-recovery-payment") => true,
         Some("action") => command.args.get("optionIds").and_then(Value::as_array)
             .and_then(|ids| ids.first()).and_then(Value::as_str)
-            .is_some_and(|id| id.starts_with("recovery:") || id.starts_with("host-boost:")),
+            .is_some_and(|id| id.starts_with("recovery:") || id.starts_with("host-boost:")
+                || id.starts_with("release-recovery:")),
         _ => false,
     }
 }

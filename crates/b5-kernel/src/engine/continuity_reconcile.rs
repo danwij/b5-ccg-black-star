@@ -103,6 +103,33 @@ impl<'a> Reader<'a> {
 }
 
 impl Engine {
+    // ts: Engine.reconcileContinuityCards, after the last Injury stops suppressing marks.
+    fn reconcile_released_injury_marks(&mut self, id: &str) -> EngineResult<()> {
+        use crate::model::MarkName::{Shadow, Vorlon};
+
+        for (mark, opposite) in [(Shadow, Vorlon), (Vorlon, Shadow)] {
+            let card = self.instance(id)?;
+            let actor = &card.controller_seat;
+            let mut opposed = false;
+            for other in super::helpers::controlled(&self.state.instances, actor) {
+                if other.id != id && self.in_play(other) && self.mark_total(other, opposite)? > 0.0 {
+                    opposed = true;
+                    break;
+                }
+            }
+            if opposed {
+                let amount = self.raw_mark_total(card, mark)?;
+                if amount > 0.0 && self.effect_source_applies(card, card, Some(actor), &[])? {
+                    let amount = safe_integer(amount, "Injury suppressed marks")?;
+                    self.purge_mark(id, &serde_json::json!({
+                        "op": "removeMark", "mark": mark, "amount": amount,
+                    }), &[id.to_owned()])?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub(crate) fn instance(&self, id: &str) -> EngineResult<&CardInstance> {
         self.state
             .instances
@@ -571,7 +598,9 @@ impl Engine {
             let card = self.instance(id)?;
             let covered = self.reader().continuity_marks_suppressed(card)?;
             if card.continuity_injury_covered == Some(true) && !covered && self.in_play(card) {
-                return Err(EngineError::Unsupported("continuity injury mark removal"));
+                let mut next = self.clone();
+                next.reconcile_released_injury_marks(id)?;
+                *self = next;
             }
             // `covered || undefined`: false leaves no key.
             self.instance_mut_by_id(id)?.continuity_injury_covered = covered.then_some(true);

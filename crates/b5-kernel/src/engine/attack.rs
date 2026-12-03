@@ -248,7 +248,7 @@ impl Engine {
     }
 
     // ts: Engine.canRotateCard, for an attack
-    fn can_rotate_to_attack(
+    pub(crate) fn can_rotate_to_attack(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,

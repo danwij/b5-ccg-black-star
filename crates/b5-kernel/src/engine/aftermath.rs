@@ -41,6 +41,29 @@ fn text_is(value: &Option<String>) -> Option<&str> {
 }
 
 impl Engine {
+    // ts: Engine.continuityCultureEligible and conflictParticipationUnrestricted
+    fn continuity_culture_eligible(&self, conflict: &ConflictState) -> EngineResult<bool> {
+        let behavior = get_behavior(Some(&conflict.behavior_id))?;
+        let unrestricted = behavior.as_ref().and_then(|b| b.conflict.as_ref()).is_some_and(|effect| {
+            effect.support_only_trait.as_ref().is_none_or(String::is_empty)
+                && effect.participant_any_traits.as_ref().is_none_or(Vec::is_empty)
+                && effect.participation_require_bold_trait.as_ref().is_none_or(String::is_empty)
+                && !truthy(effect.participation_require_actor_race_fleets)
+                && !truthy(effect.oppose_only_target_race)
+                && !truthy(effect.single_highest_participation)
+                && !truthy(effect.participation_require_initiator_race)
+                && !truthy(effect.original_race_characters_only)
+                && !truthy(effect.attacks_only_by_war_fleets)
+                && !truthy(effect.racial_fleet_skirmish)
+                && !truthy(effect.limited_strike)
+        });
+        Ok(!unrestricted && self.state.operations.iter().any(|receipt| {
+            receipt.conflict_id.as_deref() == Some(conflict.id.as_str())
+                && receipt.seat_id == conflict.initiator_seat && !receipt.reversed && receipt.amount > 0
+                && matches!(receipt.kind, crate::model::OperationKind::GainInfluence | crate::model::OperationKind::PowerBonus)
+        }))
+    }
+
     // ts: Engine.currentResolving, outside an aftermath play
     pub(crate) fn current_resolving(&self) -> EngineResult<Option<&ConflictState>> {
         let id = match self.state.resolving_conflict_id.as_deref() {
@@ -647,10 +670,9 @@ impl Engine {
             policy == Some(ContinuityCardPolicy::TakingSides),
             "politicsSideOptions",
         )?;
-        guard(
-            policy == Some(ContinuityCardPolicy::Culture),
-            "continuityCultureEligible",
-        )?;
+        if policy == Some(ContinuityCardPolicy::Culture) && !self.continuity_culture_eligible(conflict)? {
+            return Ok(false);
+        }
         if policy == Some(ContinuityCardPolicy::Stops)
             && (text_is(&conflict.card_instance_id).is_none()
                 || self

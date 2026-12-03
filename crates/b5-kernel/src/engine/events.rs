@@ -1481,51 +1481,62 @@ impl Engine {
         }
     }
 
-    /// Whether `politicalEventPairs` would offer at least one pair to this event.
-    fn has_political_event_pair(
-        &self,
-        kind: EventBehaviorPoliticalIntervention,
-    ) -> EngineResult<bool> {
-        let popular_war = match kind {
-            EventBehaviorPoliticalIntervention::Truce => false,
-            EventBehaviorPoliticalIntervention::PopularWar => true,
-            _ => return Ok(false),
-        };
-        let seats: Vec<_> = active_factions(&self.state).collect();
-        for (index, first) in seats.iter().enumerate() {
-            for (other_index, second) in seats.iter().enumerate() {
-                if (popular_war && index == other_index)
-                    || (!popular_war && other_index <= index)
+    pub(super) fn popular_war_pairs(&self) -> EngineResult<Vec<(String, String)>> {
+        let mut pairs = Vec::new();
+        let mut seen = Vec::new();
+        for first in active_factions(&self.state).filter(|seat| seat.unrest >= 3) {
+            for second in active_factions(&self.state) {
+                let race = self.political_race(second);
+                if self.political_race(first) == race
+                    || self.tension_toward_seat(&first.seat_id, &second.seat_id)? != 5.0
                 {
                     continue;
                 }
                 let mut at_war = false;
                 for relation in &self.state.relations {
-                    if relation.kind == "war"
-                        && self.relation_matches_pair(
-                            relation,
-                            [first.seat_id.as_str(), second.seat_id.as_str()],
-                        )?
-                    {
+                    if relation.kind == "war" && self.relation_matches_pair(relation, [&first.seat_id, &second.seat_id])? {
                         at_war = true;
                         break;
                     }
                 }
-                if popular_war {
-                    if first.unrest >= 3
-                        && self.political_race(first) != self.political_race(second)
-                        && self.tension_toward_seat(&first.seat_id, &second.seat_id)? == 5.0
-                        && !at_war
-                    {
-                        // The TypeScript seen-set only deduplicates results; this call needs only nonempty.
-                        return Ok(true);
-                    }
-                } else if at_war {
-                    return Ok(true);
+                let key = (first.seat_id.clone(), race);
+                if !at_war && !seen.contains(&key) {
+                    seen.push(key);
+                    pairs.push((first.seat_id.clone(), second.seat_id.clone()));
                 }
             }
         }
-        Ok(false)
+        Ok(pairs)
+    }
+
+    pub(super) fn truce_pairs(&self) -> EngineResult<Vec<(String, String)>> {
+        let seats: Vec<_> = active_factions(&self.state).collect();
+        let mut pairs = Vec::new();
+        for (index, first) in seats.iter().enumerate() {
+            for second in seats.iter().skip(index + 1) {
+                for relation in &self.state.relations {
+                    if relation.kind == "war" && self.relation_matches_pair(relation, [
+                        first.seat_id.as_str(), second.seat_id.as_str()
+                    ])? {
+                        pairs.push((first.seat_id.clone(), second.seat_id.clone()));
+                        break;
+                    }
+                }
+            }
+        }
+        Ok(pairs)
+    }
+
+    /// Whether `politicalEventPairs` would offer at least one pair to this event.
+    fn has_political_event_pair(
+        &self,
+        kind: EventBehaviorPoliticalIntervention,
+    ) -> EngineResult<bool> {
+        match kind {
+            EventBehaviorPoliticalIntervention::Truce => Ok(!self.truce_pairs()?.is_empty()),
+            EventBehaviorPoliticalIntervention::PopularWar => Ok(!self.popular_war_pairs()?.is_empty()),
+            _ => Ok(false),
+        }
     }
 
     fn early_racial_cancel_target_legal(&self, conflict: &ConflictState) -> EngineResult<bool> {

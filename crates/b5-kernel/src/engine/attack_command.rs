@@ -19,12 +19,14 @@ use super::{
 };
 use crate::model::{
     AbilityName, AttackDamageBatch, AttackDamageStage, CardInstance, CardType, CommitmentRole,
+    ContingencyBehaviorDamageResponse, DamageProposal,
     EnhancementBehaviorFleetPolicy,
     ContinuityCardPolicy, ForeignCharacterActionKind, NativeCharacterActionKind, OngoingCardPolicy,
+    SevereOrNormal,
     IdGeneration, SpecialAttackSpecRetaliation, TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
 };
 use serde::de::DeserializeOwned;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -57,6 +59,15 @@ struct Attack {
     attacker: String,
     target: String,
     conflict: String,
+}
+
+#[derive(Debug, Clone)]
+struct DamageContingencyOption {
+    id: String,
+    source_id: String,
+    recipient_id: String,
+    source_generation: i64,
+    recipient_generation: i64,
 }
 
 impl Attack {
@@ -2035,8 +2046,9 @@ impl Engine {
         self.continue_attack_damage_batch(attack, next)
     }
 
-    /// `damageProtectionOptions` and the allocations, which are not translated: nothing that could
-    /// offer one may be present for a packet that would deal damage.
+    /// `damageProtectionOptions` besides the Direct Link branch and the allocations, which are not
+    /// translated: nothing else that could offer one may be present for a packet that would deal
+    /// damage.
     fn damage_protection_guard(&self, proposal: &crate::model::DamageProposal) -> EngineResult<()> {
         let Some(recipient) = self.state.instances.get(&proposal.recipient_id) else {
             return Ok(());
@@ -2047,7 +2059,7 @@ impl Engine {
             .and_then(|id| self.state.instances.get(id));
         if recipient.entry_generation != proposal.recipient_generation
             || !self.in_play(recipient)
-            || recipient.neutralized
+            || (recipient.neutralized && proposal.kind == SevereOrNormal::Normal)
             || proposal.amount <= 0
         {
             return Ok(());
@@ -2074,11 +2086,32 @@ impl Engine {
             })?,
             "damageProtectionOptions: a protector",
         )?;
-        // A damage contingency is face down while it can answer.
-        guard(
-            self.face_down_contingency(),
-            "damageContingencyOptions",
-        )?;
+        // Direct Link is built below. Other damage-response contingencies still need the complete
+        // TypeScript option builder before this packet can safely continue.
+        for card in self.state.instances.values() {
+            if !card.face_down
+                || proposal.declined_seats.contains(&card.controller_seat)
+            {
+                continue;
+            }
+            let behavior = self.behavior(card)?;
+            let Some(response) = behavior.as_ref()
+                .and_then(|behavior| behavior.contingency.as_ref())
+                .and_then(|contingency| contingency.damage_response)
+            else {
+                continue;
+            };
+            if response != ContingencyBehaviorDamageResponse::DirectLink
+                && self.contingency_host_live(card).is_some()
+                && !self.host_text_blanked(card)?
+                && self.reveal_affordable(card)?
+                && !proposal.revealed_contingencies.as_ref().is_some_and(|revealed| {
+                    revealed.contains(&card.definition_id)
+                })
+            {
+                return unsupported("damageContingencyOptions: a non-Direct Link response");
+            }
+        }
         guard(
             self.state
                 .tactics_three
@@ -2092,6 +2125,138 @@ impl Engine {
         )
     }
 
+    fn damage_contingency_options(
+        &self,
+        proposal: &DamageProposal,
+    ) -> EngineResult<Vec<DamageContingencyOption>> {
+        let Some(victim) = self.state.instances.get(&proposal.recipient_id) else {
+            return Ok(Vec::new());
+        };
+        if proposal.allocated_amount.is_some()
+            || victim.entry_generation != proposal.recipient_generation
+            || !self.in_play(victim)
+            || (victim.neutralized && proposal.kind == SevereOrNormal::Normal)
+            || proposal.amount <= 0
+        {
+            return Ok(Vec::new());
+        }
+        let source = proposal.source_id.as_deref().and_then(|id| self.state.instances.get(id));
+        if proposal.source_id.is_some()
+            && source.is_none_or(|source| Some(source.entry_generation) != proposal.source_generation)
+        {
+            return Ok(Vec::new());
+        }
+        let mut options = Vec::new();
+        for contingency in self.state.instances.values() {
+            let behavior = self.behavior(contingency)?;
+            let Some(response) = behavior.as_ref()
+                .and_then(|behavior| behavior.contingency.as_ref())
+                .and_then(|spec| spec.damage_response)
+            else {
+                continue;
+            };
+            if response != ContingencyBehaviorDamageResponse::DirectLink
+                || !contingency.face_down
+                || !self.in_play(contingency)
+                || self.host_text_blanked(contingency)?
+                || proposal.declined_seats.contains(&contingency.controller_seat)
+                || proposal.revealed_contingencies.as_ref().is_some_and(|revealed| {
+                    revealed.contains(&contingency.definition_id)
+                })
+                || !self.reveal_affordable(contingency)?
+            {
+                continue;
+            }
+            let Some(host) = self.contingency_host_live(contingency) else {
+                continue;
+            };
+            if host.id != victim.id {
+                continue;
+            }
+            for recipient in controlled(&self.state.instances, &contingency.controller_seat) {
+                if recipient.id == victim.id
+                    || !self.in_play(recipient)
+                    || recipient.neutralized
+                    || !self.is_teep(recipient)?
+                {
+                    continue;
+                }
+                options.push(DamageContingencyOption {
+                    id: format!("reveal:{}|{}", contingency.id, recipient.id),
+                    source_id: contingency.id.clone(),
+                    recipient_id: recipient.id.clone(),
+                    source_generation: contingency.entry_generation,
+                    recipient_generation: recipient.entry_generation,
+                });
+            }
+        }
+        if options.is_empty()
+            || (proposal.attack == Some(true) && self.ignores_attack_damage_reductions(victim)?)
+            || self.attack_packet_amount(Packet::of(proposal), victim, source)? <= 0.0
+        {
+            return Ok(Vec::new());
+        }
+        Ok(options)
+    }
+
+    fn prompt_damage_contingency(
+        &mut self,
+        proposal: &DamageProposal,
+        options: &[DamageContingencyOption],
+        chooser: &str,
+    ) -> EngineResult<()> {
+        let choices: Vec<_> = options
+            .iter()
+            .filter(|option| {
+                self.state.instances.get(&option.source_id)
+                    .is_some_and(|source| source.controller_seat == chooser)
+            })
+            .collect();
+        let mut prompt_options = vec![json!({"id":"decline","label":"Do not use protection"})];
+        for option in &choices {
+            let source_name = self.def(self.instance(&option.source_id)?)?.name.clone();
+            let recipient_name = self.def(self.instance(&option.recipient_id)?)?.name.clone();
+            prompt_options.push(json!({
+                "id": option.id,
+                "label": format!("Reveal {source_name}: {recipient_name} takes the damage")
+            }));
+        }
+        let source_ids: Vec<_> = choices.iter().map(|option| option.source_id.as_str()).collect();
+        let question_source = source_ids.first().copied()
+            .filter(|first| source_ids.iter().all(|id| id == first));
+        let mut partial = json!({
+            "chooserSeat": chooser,
+            "kind": "list",
+            "optional": true,
+            "visibility": "chooser",
+            "prompt": format!("Protect {} from damage?", self.def(self.instance(&proposal.recipient_id)?)?.name),
+            "publicPrompt": format!("{} may protect a damage recipient.", self.name(chooser)),
+            "options": prompt_options,
+            "min": 1,
+            "max": 1
+        });
+        if let Some(source_id) = question_source
+            && let Some(fields) = partial.as_object_mut()
+        {
+            fields.insert("questionSourceId".to_owned(), Value::from(source_id));
+        }
+        let mut guards = Vec::new();
+        for option in choices {
+            guards.push(json!({
+                "id": option.id,
+                "sourceGeneration": option.source_generation,
+                "recipientGeneration": option.recipient_generation
+            }));
+        }
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("damage-protection"));
+        resume.insert("proposalId".to_owned(), Value::from(proposal.id.as_str()));
+        resume.insert("guards".to_owned(), Value::Array(guards));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
     // ts: Engine.continueAttackDamageBatch
     fn continue_attack_damage_batch(
         &mut self,
@@ -2103,11 +2268,27 @@ impl Engine {
             .attack_damage_batch
             .clone()
             .ok_or(EngineError::Invariant("No attack damage is waiting."))?;
-        for proposal in &batch.proposals {
+        let mut index = usize::try_from(batch.index)
+            .map_err(|_| EngineError::Invariant("The attack damage index is negative."))?;
+        while index < batch.proposals.len() {
+            let proposal = batch.proposals.get(index)
+                .ok_or(EngineError::Invariant("The current attack damage proposal is missing."))?;
             self.damage_protection_guard(proposal)?;
-        }
-        if let Some(waiting) = self.state.attack_damage_batch.as_mut() {
-            waiting.index = super::helpers::length_i64(batch.proposals.len(), "damage batch")?;
+            let options = self.damage_contingency_options(proposal)?;
+            if !options.is_empty() {
+                let chooser = self.turn_order().into_iter().find(|seat| {
+                    options.iter().any(|option| {
+                        self.state.instances.get(&option.source_id)
+                            .is_some_and(|source| source.controller_seat == *seat)
+                    })
+                }).ok_or(EngineError::Invariant("A damage-contingency chooser is missing."))?;
+                self.prompt_damage_contingency(proposal, &options, &chooser)?;
+                return Ok(());
+            }
+            index += 1;
+            if let Some(waiting) = self.state.attack_damage_batch.as_mut() {
+                waiting.index = super::helpers::length_i64(index, "damage batch")?;
+            }
         }
         // Every packet is computed before any is applied.
         let mut amounts = Vec::new();
@@ -2174,6 +2355,74 @@ impl Engine {
             return self.after_action(&batch.actor, true);
         }
         self.resolve_attack_damage(attack, next)
+    }
+
+    pub(super) fn finish_damage_contingency(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option_ids: &[String],
+    ) -> EngineResult<()> {
+        let [option_id] = option_ids else {
+            return unsupported("damage-protection: answer shape");
+        };
+        let batch = self.state.attack_damage_batch.clone()
+            .ok_or(EngineError::Rejected("That damage proposal is no longer current.".to_owned()))?;
+        let index = usize::try_from(batch.index)
+            .map_err(|_| EngineError::Invariant("The attack damage index is negative."))?;
+        let proposal = batch.proposals.get(index)
+            .filter(|proposal| pending.resume.get("proposalId").and_then(Value::as_str) == Some(proposal.id.as_str()))
+            .cloned()
+            .ok_or(EngineError::Rejected("That damage proposal is no longer current.".to_owned()))?;
+        self.damage_protection_guard(&proposal)?;
+        if option_id == "decline" {
+            self.state.attack_damage_batch.as_mut()
+                .and_then(|batch| batch.proposals.get_mut(index))
+                .ok_or(EngineError::Invariant("The current damage proposal is missing."))?
+                .declined_seats.push(actor.to_owned());
+            return self.continue_attack_damage_batch(
+                &Attack::parse(&batch.actor, &batch.option),
+                AttackStage::from_record(batch.next_stage)?,
+            );
+        }
+        let guards = pending.resume.get("guards").and_then(Value::as_array)
+            .ok_or_else(|| EngineError::Unrepresentable("damage-protection guards are missing".to_owned()))?;
+        let guard = guards.iter().find(|entry| entry.get("id").and_then(Value::as_str) == Some(option_id.as_str()))
+            .ok_or_else(|| EngineError::Rejected("That protection is no longer legal.".to_owned()))?;
+        let source_generation = guard.get("sourceGeneration").and_then(Value::as_i64)
+            .ok_or_else(|| EngineError::Unrepresentable("damage source generation is missing".to_owned()))?;
+        let recipient_generation = guard.get("recipientGeneration").and_then(Value::as_i64)
+            .ok_or_else(|| EngineError::Unrepresentable("damage recipient generation is missing".to_owned()))?;
+        let current = self.damage_contingency_options(&proposal)?.into_iter().find(|entry| {
+            entry.id == *option_id
+                && entry.source_generation == source_generation
+                && entry.recipient_generation == recipient_generation
+                && self.state.instances.get(&entry.source_id)
+                    .is_some_and(|source| source.controller_seat == actor)
+        }).ok_or_else(|| EngineError::Rejected("That protection is no longer legal.".to_owned()))?;
+        let definition_id = self.instance(&current.source_id)?.definition_id.clone();
+        let current_proposal = self.state.attack_damage_batch.as_mut()
+            .and_then(|batch| batch.proposals.get_mut(index))
+            .ok_or(EngineError::Invariant("The current damage proposal is missing."))?;
+        current_proposal.revealed_contingencies.get_or_insert_with(Vec::new).push(definition_id);
+        current_proposal.used_protections.push(format!("{}:{}", current.source_id, source_generation));
+
+        self.agenda_round_reveal(&current.source_id, actor)?;
+        self.instance_mut(&current.source_id)?.face_down = false;
+        self.remove_instance(&current.source_id, ZoneName::Discard)?;
+        self.instance_mut(&current.source_id)?.attached_to = None;
+        let source_name = self.def(self.instance(&current.source_id)?)?.name.clone();
+        self.log("public", &format!("{} reveals {source_name}.", self.name(actor)), None)?;
+        let current_proposal = self.state.attack_damage_batch.as_mut()
+            .and_then(|batch| batch.proposals.get_mut(index))
+            .ok_or(EngineError::Invariant("The current damage proposal is missing."))?;
+        current_proposal.recipient_id = current.recipient_id;
+        current_proposal.recipient_generation = recipient_generation;
+        current_proposal.redirected = true;
+        self.continue_attack_damage_batch(
+            &Attack::parse(&batch.actor, &batch.option),
+            AttackStage::from_record(batch.next_stage)?,
+        )
     }
 
     // ts: Engine.addNormalDamage outside an attack and an effect, from no damage source
@@ -3032,6 +3281,17 @@ enum AttackStage {
 }
 
 impl AttackStage {
+    fn from_record(stage: AttackDamageStage) -> EngineResult<Self> {
+        match stage {
+            AttackDamageStage::Initial => Ok(Self::Initial),
+            AttackDamageStage::Exchange => Ok(Self::Exchange),
+            AttackDamageStage::ReturnFromTarget => Ok(Self::ReturnFromTarget),
+            AttackDamageStage::ReturnFromAttacker => Ok(Self::ReturnFromAttacker),
+            AttackDamageStage::Finish => Ok(Self::Finish),
+            AttackDamageStage::Coordinated => unsupported("damage-protection: coordinated batch"),
+        }
+    }
+
     fn record(self) -> EngineResult<AttackDamageStage> {
         record(
             "an attack stage",

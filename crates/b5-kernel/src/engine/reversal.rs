@@ -745,6 +745,30 @@ impl Engine {
                     rules.retain(|rule| Some(rule.id.as_str()) != op.rule_effect_id.as_deref());
                 }
             }
+            OperationKind::RelationCreation => {
+                self.state.relations.retain(|relation| Some(&relation.id) != op.rule_effect_id.as_ref());
+            }
+            OperationKind::RelationRemoval => {
+                if let Some(relation) = op.removed_relation.as_ref()
+                    && !self.state.relations.iter().any(|current| {
+                        current.id == relation.id || current.kind == relation.kind
+                            && current.parties.len() == relation.parties.len()
+                            && current.parties.iter().all(|id| relation.parties.contains(id))
+                    })
+                {
+                    self.state.relations.push(relation.clone());
+                }
+            }
+            OperationKind::PoliticalSchedule => {
+                if let Some(rules) = self.state.deferred_political_rules.as_mut() {
+                    rules.retain(|rule| Some(&rule.id) != op.rule_effect_id.as_ref());
+                }
+            }
+            OperationKind::PairRule => {
+                if let Some(rules) = self.state.pair_conflict_rules.as_mut() {
+                    rules.retain(|rule| Some(rule.id.as_str()) != op.rule_effect_id.as_deref());
+                }
+            }
             OperationKind::CouncilVoteControl => {
                 if let Some(rules) = self.state.council_vote_controls.as_mut() {
                     rules.retain(|rule| Some(rule.id.as_str()) != op.rule_effect_id.as_deref());

@@ -131,18 +131,12 @@ impl Engine {
         self.ready_opening_guards()?;
         self.check_penalized_characters()?;
         self.refresh_scheduled_influence()?;
-        guard(
-            self.state
-                .deferred_political_rules
-                .iter()
-                .flatten()
-                .any(|rule| {
-                    rule.kind == DeferredPoliticalRulesKind::SkipReady
-                        && rule.settled != Some(true)
-                        && rule.turn == turn
-                }),
-            "skipPoliticalReadyRound",
-        )?;
+        if self.state.deferred_political_rules.iter().flatten().any(|rule| {
+            rule.kind == DeferredPoliticalRulesKind::SkipReady
+                && rule.settled != Some(true) && rule.turn == turn
+        }) {
+            return self.skip_political_ready_round(turn);
+        }
         self.continuity_ready()?;
         let skipping: Vec<bool> = self
             .state
@@ -169,6 +163,32 @@ impl Engine {
         self.state.substep = "sustain".to_owned();
         let seats = self.seat_ids();
         self.prompt_flagship_transfers(TransferTiming::ReadyStart, &seats)
+    }
+
+    fn skip_political_ready_round(&mut self, turn: i64) -> EngineResult<()> {
+        guard(
+            self.state.instances.values().any(|card| card.sustained_ability.is_some() || card.sustain_leadership)
+                || self.state.source_actions.iter().flatten().any(|action| {
+                    (action.boost.is_some() || action.leading_fleet_id.is_some())
+                        && action.stopped != Some(true)
+                }),
+            "skipPoliticalReadyRound: active sustain records",
+        )?;
+        for rule in self.state.deferred_political_rules.iter_mut().flatten() {
+            if rule.kind == DeferredPoliticalRulesKind::SkipReady
+                && rule.settled != Some(true) && rule.turn == turn
+            {
+                rule.settled = Some(true);
+            }
+        }
+        self.reset_ready_turn_state();
+        self.log("public", "Fray at the Edges skips this Ready round; eligible actions remain sustained.", None)?;
+        self.state.phase = PhaseName::Conflict;
+        self.state.ready_resources_open = None;
+        self.state.substep = "declare".to_owned();
+        self.state.cursor = 0;
+        self.state.pass_marks.clear();
+        self.prompt_conflict()
     }
 
     fn seat_ids(&self) -> Vec<String> {
@@ -954,7 +974,7 @@ impl Engine {
             {
                 record.boost_until_turn = Some(self.state.turn);
             }
-            return self.finish_ready_with_leadership(true, None, Some((&source, &selected)));
+            return self.finish_ready_with_leadership(true, None, Some((&source, &selected)), false);
         }
         let [option] = options else {
             return Err(EngineError::Rejected("Choose actions or sustain nothing.".to_owned()));
@@ -980,12 +1000,45 @@ impl Engine {
 
     // ts: Engine.finishReady, with an optional single preserved assistant.
     fn finish_ready(&mut self, kept_actions: bool, assistant: Option<(&str, &str)>) -> EngineResult<()> {
-        self.finish_ready_with_leadership(kept_actions, assistant, None)
+        if assistant.is_none() {
+            let mut special = None;
+            let mut keep = None;
+            for source in self.state.instances.values() {
+                if source.rotated && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|behavior| {
+                        behavior.character.as_ref().is_some_and(|character| {
+                            character.cannot_ready_if_led_fleet_would_neutralize == Some(true)
+                        })
+                    })
+                {
+                    guard(special.is_some(), "finishReady: multiple restricted leaders")?;
+                    special = Some(source.id.as_str());
+                    if self.led_fleet_ready_risk(source, true)? {
+                        let records: Vec<_> = self.state.source_actions.iter().flatten()
+                            .filter(|action| action.source_id == source.id && action.generation == source.entry_generation
+                                && action.leading_fleet_id.as_deref().is_some_and(|id| !id.is_empty())
+                                && !action.canceled && action.stopped != Some(true))
+                            .map(|action| action.id.clone()).collect();
+                        keep = Some((source.id.clone(), records));
+                    }
+                }
+            }
+            if special.is_some() {
+                return self.finish_ready_with_leadership(
+                    kept_actions, None, keep.as_ref().map(|(id, records)| (id.as_str(), records.as_slice())), true,
+                );
+            }
+        }
+        self.finish_ready_with_leadership(kept_actions, assistant, None, false)
+    }
+
+    pub(super) fn probe_finish_ordinary_ready(&mut self, kept_actions: bool) -> EngineResult<()> {
+        self.finish_ready(kept_actions, None)
     }
 
     fn finish_ready_with_leadership(
         &mut self, kept_actions: bool, assistant: Option<(&str, &str)>,
-        leadership: Option<(&str, &[String])>,
+        leadership: Option<(&str, &[String])>, restricted_leadership_checked: bool,
     ) -> EngineResult<()> {
         let mut fees = Vec::new();
         for host in self.state.instances.values() {
@@ -1006,17 +1059,18 @@ impl Engine {
             }
         }
         if !fees.is_empty() {
+            guard(restricted_leadership_checked, "finishReady: a restricted leader with Ready fees")?;
             return self.prompt_fame_ready_fee(&fees, &[], kept_actions);
         }
-        self.finish_ready_after_fees(kept_actions, assistant, &[], leadership)
+        self.finish_ready_after_fees(kept_actions, assistant, &[], leadership, restricted_leadership_checked)
     }
 
     fn finish_ready_after_fees(
         &mut self, kept_actions: bool, assistant: Option<(&str, &str)>, kept_fame: &[String],
-        leadership: Option<(&str, &[String])>,
+        leadership: Option<(&str, &[String])>, restricted_leadership_checked: bool,
     ) -> EngineResult<()> {
         let turn = self.state.turn;
-        self.finish_ready_guards()?;
+        self.finish_ready_guards(restricted_leadership_checked)?;
         if kept_actions {
             let stopped: Vec<usize> = self
                 .state
@@ -1097,9 +1151,9 @@ impl Engine {
 
     /// A led fleet that would be neutralized keeps its leader rotated, and some cards charge to
     /// ready; neither is translated.
-    fn finish_ready_guards(&self) -> EngineResult<()> {
+    fn finish_ready_guards(&self, restricted_leadership_checked: bool) -> EngineResult<()> {
         for source in self.state.instances.values() {
-            if source.rotated
+            if !restricted_leadership_checked && source.rotated
                 && self.behavior(source)?.is_some_and(|b| {
                     b.character
                         .as_ref()
@@ -1257,7 +1311,7 @@ impl Engine {
         kept_actions: bool,
     ) -> EngineResult<()> {
         let Some(entry) = remaining.first() else {
-            return self.finish_ready_after_fees(kept_actions, None, keep, None);
+            return self.finish_ready_after_fees(kept_actions, None, keep, None, false);
         };
         let mut seat = faction(&self.state, &entry.controller)?.clone();
         seat.applied_influence = 0;
@@ -1311,6 +1365,10 @@ impl Engine {
 
     /// `Engine.ledFleetWouldNeutralizeOnReady` for the one Ready target query.
     pub(crate) fn led_fleet_would_neutralize_on_ready(&self, host: &CardInstance) -> EngineResult<bool> {
+        self.led_fleet_ready_risk(host, false)
+    }
+
+    fn led_fleet_ready_risk(&self, host: &CardInstance, normal_ready: bool) -> EngineResult<bool> {
         if self.host_text_blanked(host)?
             || !self.behavior(host)?.is_some_and(|behavior| {
                 behavior.character.as_ref().is_some_and(|character| {
@@ -1323,17 +1381,19 @@ impl Engine {
 
         let fleet_ids = led_fleet_ids(&self.state, host);
         let mut simulated = self.state.clone();
-        let simulated_host = simulated
-            .instances
-            .get_mut(&host.id)
-            .ok_or(EngineError::Invariant("a ready target instance"))?;
-        simulated_host.rotated = false;
-        simulated_host.leader_of = None;
-        simulated_host.additional_leader_of = None;
+        for card in simulated.instances.values_mut() {
+            if normal_ready || card.id == host.id {
+                card.rotated = false;
+                card.leader_of = None;
+                card.additional_leader_of = None;
+            }
+        }
         for action in simulated.source_actions.iter_mut().flatten() {
-            if action.source_id == host.id
+            if (action.source_id == host.id
                 && action.generation == host.entry_generation
-                && action.leading_fleet_id.as_deref().is_some_and(|id| !id.is_empty())
+                && action.leading_fleet_id.as_deref().is_some_and(|id| !id.is_empty()))
+                || normal_ready && (action.boost.is_some()
+                    || action.leading_fleet_id.as_deref().is_some_and(|id| !id.is_empty()))
             {
                 action.stopped = Some(true);
             }
@@ -1439,18 +1499,7 @@ impl Engine {
                 "walkaboutRestriction",
             )?;
         }
-        if reject_led_fleet_rule {
-            guard(
-                !self.host_text_blanked(host)?
-                    && self.behavior(host)?.is_some_and(|b| {
-                        b.character.as_ref().is_some_and(|c| {
-                            c.cannot_ready_if_led_fleet_would_neutralize == Some(true)
-                        })
-                    }),
-                "ledFleetWouldNeutralizeOnReady",
-            )?;
-        }
-        Ok(attached_cannot)
+        Ok(attached_cannot || reject_led_fleet_rule && self.led_fleet_would_neutralize_on_ready(host)?)
     }
 
     // ts: Engine.hostReadyInfluenceCost
@@ -1552,14 +1601,14 @@ impl Engine {
                 continue;
             }
             guard(
-                attached != 0.0 || own != 1.0
-                    || !self.behavior(card)?.is_some_and(|behavior| behavior.id == "fleet.ready-heal-1"),
+                self.def(card)?.primary_type != CardType::Fleet,
                 "finishReady: ready healing",
             )?;
-            if self.fleet_damage_removal_blocked(card)? {
+            if card.normal_damage <= 0 || self.fleet_damage_removal_blocked(card)? {
                 continue;
             }
-            let removed = (card.normal_damage as f64 - self.normal_damage_floor(card)?).clamp(0.0, own);
+            let removed = (card.normal_damage as f64 - self.normal_damage_floor(card)?)
+                .clamp(0.0, own + attached);
             guard(
                 self.healing_influence_cost(card, removed)? != 0.0,
                 "finishReady: paid ready healing",

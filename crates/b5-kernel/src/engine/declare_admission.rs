@@ -33,6 +33,20 @@ pub(crate) struct DeclaredKind<'a> {
 }
 
 impl Engine {
+    // ts: Engine.continuityAgendaPower
+    pub(crate) fn continuity_agenda_power(&self, source: &CardInstance) -> EngineResult<f64> {
+        if source.zone != ZoneName::Agenda || source.face_down {
+            return Ok(0.0);
+        }
+        let mut breakdown = Vec::new();
+        let seat = faction(&self.state, &source.controller_seat)?;
+        self.reader().power_of_with(seat, false, Some(&mut breakdown))?;
+        Ok(breakdown.iter()
+            .filter(|value| value.get("sourceId").and_then(serde_json::Value::as_str) == Some(source.id.as_str()))
+            .filter_map(|value| value.get("amount").and_then(serde_json::Value::as_f64))
+            .sum())
+    }
+
     // ts: Engine.openConflictDeclarations
     pub(crate) fn open_conflict_declarations(&self) -> bool {
         !self
@@ -561,7 +575,8 @@ impl Engine {
                 .pair_conflict_rules
                 .iter()
                 .flatten()
-                .any(|rule| rule.kind == crate::model::PairConflictRulesKind::CeaseFire)
+                .any(|rule| rule.kind == crate::model::PairConflictRulesKind::CeaseFire
+                    && rule.war_only != Some(true))
             {
                 return unsupported("blockedMilitary: cease-fire");
             }
@@ -964,8 +979,10 @@ impl Engine {
             return unsupported("reviewedConflictTargetLegal: mind-wipe");
         }
         if let Some(gate) = spec.target_agenda.as_ref() {
-            if spec.continuity_policy == Some(ContinuityCardPolicy::Compensation) {
-                return unsupported("continuityAgendaPower");
+            if spec.continuity_policy == Some(ContinuityCardPolicy::Compensation)
+                && self.continuity_agenda_power(target)? <= 0.0
+            {
+                return Ok(false);
             }
             let behavior = self.behavior(target)?;
             return Ok(kind == CardType::Agenda
@@ -1177,6 +1194,38 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: Engine.lateConflictTarget
+    pub(crate) fn late_conflict_target(
+        &self,
+        spec: &ConflictBehavior,
+        target_id: &str,
+    ) -> EngineResult<bool> {
+        if spec.late_conflict_kind != Some(crate::model::ConflictBehaviorLateConflictKind::Legitimacy) {
+            return Ok(true);
+        }
+        let Some(target) = self.state.instances.get(target_id) else {
+            return Ok(false);
+        };
+        let Some(race) = self.race(target)? else {
+            return Ok(false);
+        };
+        if !matches!(race.as_str(), "Centauri" | "Human" | "Minbari" | "Narn")
+            || self
+                .state
+                .late_conflict_council_used_races
+                .as_ref()
+                .is_some_and(|used| used.contains(&race))
+        {
+            return Ok(false);
+        }
+        for seat in active_factions(&self.state) {
+            if seat.race == race && self.council_voter(seat)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     // ts: Engine.lateConflictAdmission
     pub(crate) fn late_conflict_admission(
         &self,
@@ -1227,6 +1276,10 @@ impl Engine {
         }
     }
 
+    pub(crate) fn out_sky_declaration_allowed(&self) -> bool {
+        self.state.phase == PhaseName::Conflict && self.state.immediate_declaration.is_none()
+    }
+
     // ts: Engine.conditionConflictAdmission
     pub(crate) fn condition_conflict_admission(
         &self,
@@ -1236,10 +1289,7 @@ impl Engine {
         spec: Option<&ConflictBehavior>,
     ) -> EngineResult<bool> {
         Ok(match kind {
-            Some(ConflictBehaviorConditionConflict::OutSky) => {
-                self.state.phase == PhaseName::Conflict
-                    && self.state.immediate_declaration.is_none()
-            }
+            Some(ConflictBehaviorConditionConflict::OutSky) => self.out_sky_declaration_allowed(),
             Some(ConflictBehaviorConditionConflict::Virus) => {
                 return unsupported("shadowMarksInPlay");
             }

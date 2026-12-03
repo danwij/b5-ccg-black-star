@@ -10,8 +10,11 @@ use super::{
     error::{EngineError, EngineResult},
     zones::{js_string, js_truthy},
 };
-use crate::model::{ActivatedBehavior, PendingChoice, PremonitionReplaysResumeStackType, ZoneName};
-use serde_json::Value;
+use crate::model::{
+    AbilityName, ActivatedBehavior, CardDefinition, CardInstance, CardType, ConflictState,
+    ConflictStateStatus, PendingChoice, PremonitionReplaysResumeStackType, ZoneName,
+};
+use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
 /// The prompts this module answers.
@@ -193,6 +196,237 @@ impl Engine {
         };
         let activated = activated.clone();
         self.finish_activate(actor, &instance_id, Some(option), &activated, None)
+    }
+
+    // ts: the normal-heal-amount branch of Engine.resolveOptionNative
+    pub(super) fn finish_matheson_healing(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source = js_string(pending.resume.get("sourceId"))?;
+        let target = js_string(pending.resume.get("targetId"))?;
+        if !self.entry_is(&source, pending.resume.get("sourceGeneration"))
+            || !self.entry_is(&target, pending.resume.get("targetGeneration"))
+        {
+            return rejected("That healing entry changed.");
+        }
+        let behavior = self.behavior(self.instance(&source)?)?;
+        let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "character.john-matheson")
+            .and_then(|behavior| character_activated_choices(behavior).into_iter().find(|ability| {
+                ability.choice_id.as_deref() == pending.resume.get("choiceId").and_then(Value::as_str)
+                    && super::activation_options::matheson_healing(ability)
+            })).cloned()
+        else {
+            return rejected("That healing ability changed.");
+        };
+        let amount = option.parse::<i64>()
+            .map_err(|_| EngineError::Rejected("That healing amount is no longer legal.".to_owned()))?;
+        self.finish_activate(actor, &source, Some(&target), &ability, Some(amount as f64))
+    }
+
+    fn brakiri_abilities(
+        &self, definition: &CardDefinition, conflict: &ConflictState,
+    ) -> EngineResult<Vec<AbilityName>> {
+        let mut abilities = Vec::new();
+        for ability in super::participation::ability_named(&conflict.r#type).into_iter()
+            .chain(conflict.alternate_participation_abilities.iter().copied())
+            .chain(self.opposition_abilities(conflict)?)
+        {
+            if matches!(ability, AbilityName::Diplomacy | AbilityName::Intrigue | AbilityName::Psi | AbilityName::Leadership)
+                && definition.printed_abilities.get(ability).unwrap_or(0) > 0
+                && !abilities.contains(&ability)
+            {
+                abilities.push(ability);
+            }
+        }
+        Ok(abilities)
+    }
+
+    pub(super) fn brakiri_hand_candidates(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut cards = Vec::new();
+        for card in self.hand(actor)? {
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Character || definition.printed_race.as_deref() != Some("Non-Aligned") {
+                continue;
+            }
+            let mut in_play = false;
+            if let Some(personality) = definition.personality_key.as_ref() {
+                for other in self.state.instances.values() {
+                    if other.id != card.id && self.in_play(other) {
+                        let other_def = self.def(other)?;
+                        if other_def.primary_type == CardType::Character
+                            && other_def.personality_key.as_ref() == Some(personality)
+                        {
+                            in_play = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if in_play {
+                continue;
+            }
+            if !self.brakiri_conflicts(&definition)?.is_empty() {
+                cards.push(card);
+            }
+        }
+        Ok(cards)
+    }
+
+    fn brakiri_conflicts(&self, definition: &CardDefinition) -> EngineResult<Vec<&ConflictState>> {
+        let mut conflicts = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.status == ConflictStateStatus::Initiated
+                && !self.brakiri_abilities(definition, conflict)?.is_empty()
+            {
+                if conflict.multi_side {
+                    return Err(EngineError::Unsupported("Brakiri Priest: a multilateral side"));
+                }
+                conflicts.push(conflict);
+            }
+        }
+        Ok(conflicts)
+    }
+
+    pub(super) fn begin_brakiri_activation(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let source = self.instance(id)?;
+        let cards = self.brakiri_hand_candidates(actor)?;
+        if cards.is_empty() {
+            return rejected("No Non-Aligned character card can be discarded.");
+        }
+        let mut entries = serde_json::Map::new();
+        let mut options = Vec::new();
+        for card in cards {
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+            options.push(json!({"id":card.id,"label":self.def(card)?.name}));
+        }
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
+            "prompt":"Discard a Non-Aligned character card.","publicPrompt":format!("{} is discarding a character card.",self.name(actor)),
+            "options":options,"min":1,"max":1,
+        }),super::helpers::literal(json!({
+            "flow":"brakiri-card","instanceId":id,"sourceGeneration":source.entry_generation,"entries":entries,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn finish_brakiri_activation(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let flow = pending.flow();
+        let resume = &pending.resume;
+        let source = js_string(resume.get("instanceId"))?;
+        let card = self.instance(&source)?;
+        if !self.entry_is(&source, resume.get("sourceGeneration")) || card.controller_seat != actor
+            || !self.in_play(card) || card.rotated || card.neutralized
+            || !self.behavior(card)?.is_some_and(|behavior| behavior.id == "character.brakiri-priest")
+        {
+            return rejected("Brakiri Priest can no longer act.");
+        }
+        let source_generation = card.entry_generation;
+        let first = flow == Some("brakiri-card");
+        let discarded = if first { option.to_owned() } else { js_string(resume.get("discardedId"))? };
+        let printed = self.instance(&discarded)?;
+        let reference = if first { resume.get("entries").and_then(|entries| entries.get(&discarded)) }
+            else { resume.get("discardedGeneration") };
+        if !self.entry_is(&discarded, reference) || printed.zone != ZoneName::Hand
+            || (first && !self.brakiri_hand_candidates(actor)?.iter().any(|entry| entry.id == discarded))
+        {
+            return rejected("That character card changed.");
+        }
+        let generation = printed.entry_generation;
+        let definition = self.def(printed)?;
+        let mut options = Vec::new();
+        let mut next = serde_json::Map::new();
+        next.insert("instanceId".to_owned(), json!(source));
+        next.insert("sourceGeneration".to_owned(), json!(source_generation));
+        next.insert("discardedId".to_owned(), json!(discarded));
+        next.insert("discardedGeneration".to_owned(), json!(generation));
+        let (next_flow, prompt, activity) = if first {
+            for conflict in self.brakiri_conflicts(&definition)? {
+                options.push(json!({"id":conflict.id,"label":self.conflict_title(conflict,actor)?}));
+            }
+            ("brakiri-conflict","Choose the conflict that receives the printed ability.","a conflict")
+        } else {
+            let conflict_id = if flow == Some("brakiri-conflict") { option.to_owned() }
+                else { js_string(resume.get("conflictId"))? };
+            let conflict = self.conflict(&conflict_id)?;
+            if conflict.multi_side {
+                return Err(EngineError::Unsupported("Brakiri Priest: a multilateral side"));
+            }
+            let abilities = self.brakiri_abilities(&definition, conflict)?;
+            if abilities.is_empty() {
+                return rejected("That Brakiri Priest choice changed.");
+            }
+            next.insert("conflictId".to_owned(), json!(conflict_id));
+            if flow == Some("brakiri-conflict") {
+                for ability in abilities {
+                    let name = super::sponsor_costs::js_name(&ability)
+                        .ok_or(EngineError::Invariant("a Brakiri printed ability"))?;
+                    let mut chars = name.chars();
+                    let lead = chars.next().ok_or(EngineError::Invariant("an empty Brakiri ability"))?;
+                    options.push(json!({
+                        "id":name,
+                        "label":format!("{}{} ({})",lead.to_ascii_uppercase(),chars.as_str(),definition.printed_abilities.get(ability).unwrap_or(0)),
+                    }));
+                }
+                ("brakiri-ability","Choose a printed ability the discarded character could have used.","a printed ability")
+            } else {
+                let key = if flow == Some("brakiri-ability") { option.to_owned() } else { js_string(resume.get("ability"))? };
+                let ability = super::participation::ability_named(&key)
+                    .filter(|ability| abilities.contains(ability))
+                    .ok_or_else(|| EngineError::Rejected("That ability could not have been used.".to_owned()))?;
+                if flow == Some("brakiri-role") {
+                    let (role, side) = match option {
+                        "support" => ("support", Some(conflict.initiator_seat.clone())),
+                        "oppose" => ("oppose", None),
+                        _ => return rejected("Choose support or opposition."),
+                    };
+                    let amount = definition.printed_abilities.get(ability).unwrap_or(0);
+                    self.rotate_for_activation(&source, actor)?;
+                    let action = self.begin_card_action(&source, "activate:default")?;
+                    let previous = self.context.current_source_action_id.replace(action);
+                    let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
+                    let applied = (|| {
+                        self.move_zone(&discarded, ZoneName::Discard)?;
+                        let card = self.instance_mut(&discarded)?;
+                        card.face_down = false;
+                        card.controller_seat.clone_from(&card.owner_seat);
+                        let generation = card.entry_generation;
+                        self.record_benefit(json!({
+                            "kind":"handDiscard","seatId":actor,"amount":1,"targetInstanceId":discarded,
+                            "targetEntryGeneration":generation,"conflictId":conflict_id,
+                        }))?;
+                        let mut op = json!({"op":"conflictStrength","role":role,"amount":amount});
+                        if let Some(side) = side
+                            && let Some(fields) = op.as_object_mut()
+                        {
+                            fields.insert("sideSeat".to_owned(),json!(side));
+                        }
+                        self.apply_ops(actor, &source, &[super::helpers::literal(op)?], &[conflict_id])
+                    })();
+                    self.context.recording_event_effects = recording;
+                    self.context.current_source_action_id = previous;
+                    applied?;
+                    self.note_chance(actor,true)?;
+                    return self.after_action(actor,true);
+                }
+                next.insert("ability".to_owned(), json!(ability));
+                for (id, label) in self.event_strength_options(actor, conflict, false)? {
+                    options.push(json!({"id":if id.starts_with("support:") { "support" } else { &id },
+                        "label":label,"conflictId":conflict_id}));
+                }
+                ("brakiri-role","Choose support or opposition.","a side")
+            }
+        };
+        next.insert("flow".to_owned(), json!(next_flow));
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+            "prompt":prompt,"publicPrompt":format!("{} is choosing {activity}.", self.name(actor)),
+            "options":options,"min":1,"max":1,
+        }),super::helpers::literal(Value::Object(next))?)?;
+        self.prompt(choice);
+        Ok(())
     }
 
     // ts: the activated-conflict-strength branch of Engine.resolveOptionNative

@@ -2487,32 +2487,74 @@ impl Engine {
     }
 
     // ts: Engine.recoveryReleaseOptions
-    /// Only whether a recovery constraint can offer a release.
-    pub(crate) fn recovery_release_options_guard(&self, actor: &str) -> EngineResult<()> {
+    pub(crate) fn recovery_release_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        use crate::model::AftermathBehaviorRecoveryConstraint::{Fame, Incantation};
+
+        let mut options = Vec::new();
         if self.state.phase != PhaseName::Action {
-            return Ok(());
+            return Ok(options);
         }
         for source in self.state.instances.values() {
-            let host = source
-                .attached_to
-                .as_deref()
-                .and_then(|id| self.state.instances.get(id));
-            let Some(host) = host else {
+            let Some(host) = source.attached_to.as_deref()
+                .and_then(|id| self.state.instances.get(id))
+            else {
                 continue;
             };
-            if !self.in_play(source) || !self.in_play(host) || host.controller_seat != actor {
+            if !self.in_play(source) || !self.in_play(host) || host.controller_seat != actor
+                || self.host_text_blanked(source)?
+            {
                 continue;
             }
-            guard(
-                self.behaves(source, |b| {
-                    b.aftermath
-                        .as_ref()
-                        .is_some_and(|a| a.recovery_constraint.is_some())
-                })?,
-                "recoveryReleaseOptions",
-            )?;
+            let kind = self.behavior(source)?.and_then(|b| {
+                b.aftermath.as_ref().and_then(|aftermath| aftermath.recovery_constraint)
+            });
+            if kind == Some(Incantation) {
+                let Some(printed_cost) = self.def(host)?.printed_cost else {
+                    continue;
+                };
+                let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+                let definition = self.def(source)?;
+                let name = &definition.name;
+                let cost = printed_cost as f64;
+                for (method, price) in [("return", (cost / 2.0).ceil()), ("discard", cost + 3.0)] {
+                    if spendable >= price {
+                        let price = number_to_string(price);
+                        options.push(json!({
+                            "id": format!("release-recovery:{}:{}:{}:{}:{price}:{method}",
+                                source.id, source.entry_generation, host.id, host.entry_generation),
+                            "label": format!("Apply {price}: {method} {name}"),
+                        }));
+                    }
+                }
+            } else if kind == Some(Fame) {
+                use crate::model::MarkName::Destiny;
+                use super::sponsor_sources::AftermathFlag::HostCannotAct;
+
+                if host.neutralized || host.neutralized_at_turn == Some(self.state.turn)
+                    || self.host_has_aftermath_flag(host, HostCannotAct)?
+                    || self.purge_mark_blocked(Destiny)?
+                {
+                    continue;
+                }
+                let marks = self.mark_total(host, Destiny)?;
+                if marks <= 0.0 {
+                    continue;
+                }
+                self.fate_awaits_guard()?;
+                let price = (marks / 2.0).ceil();
+                if self.simple_purgeable_total(host, Destiny)? >= price {
+                    let price = number_to_string(price);
+                    let definition = self.def(source)?;
+                    let name = &definition.name;
+                    options.push(json!({
+                        "id": format!("release-recovery:{}:{}:{}:{}:{price}:purge",
+                            source.id, source.entry_generation, host.id, host.entry_generation),
+                        "label": format!("Purge {price} Destiny to discard {name}"),
+                    }));
+                }
+            }
         }
-        Ok(())
+        Ok(options)
     }
 
     // ts: Engine.promptAction, past the pass check: the action prompt itself
@@ -2521,8 +2563,8 @@ impl Engine {
             self.state.status != Status::Playing,
             "promptAction: not playing",
         )?;
-        let options = self.action_options(seat_id)?;
-        self.recovery_release_options_guard(seat_id)?;
+        let mut options = self.action_options(seat_id)?;
+        options.extend(self.recovery_release_options(seat_id)?);
         let partial = json!({
             "chooserSeat": seat_id,
             "kind": "action",

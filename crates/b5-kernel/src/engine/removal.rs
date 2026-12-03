@@ -320,16 +320,31 @@ impl Engine {
                 .push(entry);
         }
         let generation = self.removal_card(id)?.entry_generation;
-        for stored in self.state.instances.values() {
+        for stored_id in self.instance_ids() {
+            let stored = self.removal_card(&stored_id)?;
             let Some(link) = &stored.continuity_stops else {
                 continue;
             };
-            guard(
-                link.generation == stored.entry_generation
-                    && ((link.host_id == id && link.host_generation == generation)
-                        || stored.attached_to.as_deref() == Some(id)),
-                "removeInstance: Continuity Stops",
-            )?;
+            if link.generation != stored.entry_generation {
+                continue;
+            }
+            let attached = stored.attached_to.as_deref() == Some(id);
+            if link.host_id == id && link.host_generation == generation {
+                self.removal_card_mut(&stored_id)?.continuity_stops = None;
+                if attached {
+                    self.move_zone(&stored_id, ZoneName::Discard)?;
+                }
+            } else if attached && self.state.instances.get(&link.host_id).is_some_and(|stop| {
+                self.in_play(stop) && stop.entry_generation == link.host_generation
+            }) {
+                let stop_id = link.host_id.clone();
+                let stored = self.removal_card_mut(&stored_id)?;
+                stored.attached_to = Some(stop_id);
+                stored.converted_card_type = Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement);
+                let link = stored.continuity_stops.as_mut()
+                    .ok_or_else(|| EngineError::Invariant("Continuity Stops storage link changed"))?;
+                link.converted_here = true;
+            }
         }
         for attached in self.attached_descendants(id)? {
             self.move_zone(&attached, ZoneName::Discard)?;

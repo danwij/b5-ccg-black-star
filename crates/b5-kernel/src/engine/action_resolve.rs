@@ -10,7 +10,7 @@ use super::{
 };
 use crate::model::{
     ActionChancesValue, ConflictStateStatus, OngoingCardPolicy, PhaseName, js,
-    PremonitionReplaysResumeStack, PremonitionReplaysResumeStackType, Status, TurnRuleKind,
+    PremonitionReplaysResumeStack, PremonitionReplaysResumeStackType, Status, TurnRuleKind, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -42,7 +42,7 @@ impl Engine {
             option.starts_with("unstuck-replace:"),
             "finishUnstuckReplacement",
         )?;
-        if option.starts_with("play:") {
+        if option.starts_with("play:") || option.starts_with("release-recovery:") {
             return self.resolve_action_native(actor, option);
         }
         let key = format!("{actor}|{option}");
@@ -178,6 +178,10 @@ impl Engine {
             }
             return self.start_foreign_character_action(actor, option);
         }
+        if option.starts_with("release-recovery:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.release_recovery_constraint(actor, option);
+        }
         if option.starts_with("host-boost:") {
             self.next_action_duties_guard(actor)?;
             self.participation_bans_guard(actor)?;
@@ -299,6 +303,52 @@ impl Engine {
     }
 
     // ts: Engine.resolveActionNative, the smaller answers
+    // ts: Engine.releaseRecoveryConstraint
+    fn release_recovery_constraint(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if !self.recovery_release_options(actor)?.iter()
+            .any(|entry| entry.get("id").and_then(Value::as_str) == Some(option))
+        {
+            return Err(EngineError::Rejected("That recovery release is no longer legal.".to_owned()));
+        }
+        let mut fields = option.split(':').skip(1);
+        let source = fields.next().ok_or_else(|| EngineError::Invariant("recovery release source"))?;
+        let _source_generation = fields.next();
+        let host = fields.next().ok_or_else(|| EngineError::Invariant("recovery release host"))?;
+        let _host_generation = fields.next();
+        let quoted = fields.next().ok_or_else(|| EngineError::Invariant("recovery release price"))?;
+        let method = fields.next().ok_or_else(|| EngineError::Invariant("recovery release method"))?;
+        let price = quoted.parse::<f64>()
+            .map_err(|_| EngineError::Invariant("nonnumeric recovery release price"))?;
+        match method {
+            "return" | "discard" => {
+                if let Some(error) = self.pay_influence(actor, price)? {
+                    return Err(EngineError::Rejected(error));
+                }
+            }
+            "purge" => {
+                let amount = quoted.parse::<i64>()
+                    .map_err(|_| EngineError::Invariant("noninteger recovery release purge"))?;
+                self.begin_card_action(host, "release-recovery")?;
+                let op = serde_json::from_value(serde_json::json!({
+                    "op": "purgeMark", "mark": "destiny", "amount": amount,
+                })).map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+                if self.effect_source_applies(self.instance(source)?, self.instance(host)?, Some(actor), &[])? {
+                    self.apply_ops(actor, source, &[op], &[host.to_owned()])?;
+                }
+            }
+            _ => return Err(EngineError::Invariant("unknown recovery release method")),
+        }
+        self.remove_instance(source, ZoneName::Discard)?;
+        if method == "return" {
+            self.move_zone(source, ZoneName::Hand)?;
+            let card = self.instance_mut(source)?;
+            card.face_down = true;
+            card.controller_seat.clone_from(&card.owner_seat);
+        }
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
     fn resolve_minor_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         type Answer = fn(&mut Engine, &str, &str) -> EngineResult<()>;
         // `true` hands the answer the whole option, otherwise what follows the prefix.

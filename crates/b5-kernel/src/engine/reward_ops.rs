@@ -49,32 +49,39 @@ fn number(op: &Value, name: &str) -> EngineResult<f64> {
 impl Engine {
     // ts: Engine.applyApplicableOps grantTrait, for the Techno-mage grant.
     pub(super) fn quest_trait_benefit_guard(&self, target: &crate::model::CardInstance) -> EngineResult<()> {
-        if self.def(target)?.bold_traits.iter().any(|text| text.to_lowercase().contains("techno-mage")) {
+        self.acquired_trait_benefit_guard(target, "Techno-mage")
+    }
+
+    fn acquired_trait_benefit_guard(
+        &self, target: &crate::model::CardInstance, acquired: &str,
+    ) -> EngineResult<()> {
+        if self.def(target)?.bold_traits.iter().any(|text| text.to_lowercase().contains(&acquired.to_lowercase())) {
             return Ok(());
         }
         for group in controlled(&self.state.instances, &target.controller_seat) {
             if self.in_play(group) && !self.host_text_blanked(group)?
                 && self.behavior(group)?.is_some_and(|behavior| {
                     behavior.group.as_ref().and_then(|group| group.acquired_trait_benefit.as_deref())
-                        .is_some_and(|text| text.eq_ignore_ascii_case("Techno-mage"))
+                        .is_some_and(|text| text.eq_ignore_ascii_case(acquired))
                 })
             {
-                return Err(EngineError::Unsupported("applyOps: a Techno-mage trait benefit"));
+                return Err(EngineError::Unsupported("applyOps: an acquired trait benefit"));
             }
         }
         Ok(())
     }
 
-    fn grant_quest_trait(&mut self, source_id: &str, targets: &[String]) -> EngineResult<()> {
+    fn grant_acquired_trait(&mut self, source_id: &str, targets: &[String], acquired: &str) -> EngineResult<()> {
         let target_id = self.damage_target(targets, "Choose an in-play eligible card to acquire bold text.")?;
         let target = self.instance(&target_id)?;
         if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {
             return rejected("Choose an in-play eligible card to acquire bold text.");
         }
-        if self.effective_bold_traits(target)?.iter().any(|text| text.to_lowercase().contains("techno-mage")) {
+        let wanted = acquired.to_lowercase();
+        if self.effective_bold_traits(target)?.iter().any(|text| text.to_lowercase().contains(&wanted)) {
             return Ok(());
         }
-        self.quest_trait_benefit_guard(target)?;
+        self.acquired_trait_benefit_guard(target, acquired)?;
         let generation = target.entry_generation;
         let seat = target.controller_seat.clone();
         let source_generation = self.instance(source_id)?.entry_generation;
@@ -83,13 +90,39 @@ impl Engine {
         let id = format!("trait-{serial}");
         self.instance_mut(&target_id)?.acquired_traits.get_or_insert_default().push(
             crate::model::CardInstanceAcquiredTraits {
-                id: id.clone(), r#trait: "Techno-mage".to_owned(), generation,
+                id: id.clone(), r#trait: acquired.to_owned(), generation,
                 source_id: source_id.to_owned(), source_generation,
             },
         );
         self.record_benefit(json!({
             "kind": "traitGrant", "seatId": seat, "amount": 1, "targetInstanceId": target_id,
             "targetEntryGeneration": generation, "sourceInstanceId": source_id, "ruleEffectId": id,
+        }))
+    }
+
+    // ts: Engine.applyApplicableOps temporaryMark, one Strife mark.
+    fn grant_temporary_strife(&mut self, targets: &[String]) -> EngineResult<()> {
+        let target_id = self.damage_target(targets, "Choose a mark recipient.")?;
+        let target = self.instance(&target_id)?;
+        if !self.mark_gain_allowed(target, MarkName::Strife)? {
+            return Ok(());
+        }
+        if self.continuity_sources(crate::model::ContinuityCardPolicy::Unsung, true)?
+            .iter().any(|source| source.attached_to.as_deref() == Some(target_id.as_str()))
+        {
+            return Err(EngineError::Unsupported("temporaryMark: Unsung Hero"));
+        }
+        let generation = target.entry_generation;
+        let seat = target.controller_seat.clone();
+        let turn = self.state.turn;
+        let id = format!("temporary-mark-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        self.instance_mut(&target_id)?.temporary_mark_grants.get_or_insert_default().push(
+            crate::model::CardInstanceTemporaryMarkGrants { id: id.clone(), mark: MarkName::Strife, amount: 1, turn },
+        );
+        self.record_benefit(json!({
+            "kind":"temporaryMarkGrant","seatId":seat,"amount":1,"mark":MarkName::Strife,
+            "targetInstanceId":target_id,"targetEntryGeneration":generation,"combatRestrictionId":id,
         }))
     }
 
@@ -181,10 +214,15 @@ impl Engine {
             }
             "declareWarState" => self.declare_war_state(actor, source_id, targets)?,
             "neutralizeTarget" => self.neutralize_target(targets)?,
-            "grantTrait" if op.get("trait").and_then(Value::as_str) == Some("Techno-mage")
+            "grantTrait" if matches!(op.get("trait").and_then(Value::as_str), Some("Techno-mage" | "Nightwatch"))
                 && op.get("allowFleet").is_none() =>
             {
-                self.grant_quest_trait(source_id, targets)?;
+                self.grant_acquired_trait(source_id, targets, text(op, "trait")?)?;
+            }
+            "temporaryMark" if op.get("mark").and_then(Value::as_str) == Some("strife")
+                && op.get("amount").and_then(Value::as_f64) == Some(1.0) =>
+            {
+                self.grant_temporary_strife(targets)?;
             }
             "neutralizeReversibly" => {
                 for id in targets {

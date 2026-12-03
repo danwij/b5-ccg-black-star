@@ -1468,7 +1468,7 @@ impl Engine {
     }
 
     // ts: Engine.restrictedCount
-    fn restricted_count(&self, seat: &FactionState) -> EngineResult<f64> {
+    pub(crate) fn restricted_count(&self, seat: &FactionState) -> EngineResult<f64> {
         let mut count = 0.0;
         for card in controlled(&self.state.instances, &seat.seat_id) {
             let Some(race) = self.race(card)? else {

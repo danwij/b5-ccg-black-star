@@ -100,7 +100,7 @@ impl Engine {
     }
 
     // ts: Engine.ambassadorAftermathRedirects
-    fn ambassador_aftermath_redirects(
+    pub(super) fn ambassador_aftermath_redirects(
         &self,
         actor: &str,
         effect: Option<&AftermathBehavior>,

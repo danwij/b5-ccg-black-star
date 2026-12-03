@@ -602,7 +602,13 @@ impl Engine {
         source_id: &str,
         op: &Value,
     ) -> EngineResult<()> {
-        if op.get("kind").and_then(Value::as_str) != Some("legend") {
+        let kind = op.get("kind").and_then(Value::as_str);
+        if kind == Some("balance") {
+            let rule = literal(json!({ "op": "turnRule", "kind": "balance" }))?;
+            self.apply_ops(actor, source_id, &[rule], &[])?;
+            return self.refresh_continuity_applications();
+        }
+        if kind != Some("legend") {
             return unsupported("applyContinuityCard: another kind");
         }
         let mut cards = Vec::new();

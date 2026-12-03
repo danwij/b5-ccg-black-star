@@ -383,6 +383,7 @@ impl Engine {
         self.settle_pre_reward_obligations(id)?;
         self.apply_conflict_card_rewards(id)?;
         self.after_reward_guards(id)?;
+        self.discard_enhancements_on_conflict_loss(id)?;
         self.apply_outcome_unrest(id)
     }
 
@@ -1234,18 +1235,34 @@ impl Engine {
                 .is_some_and(|host| host.controller_seat == initiator);
             guard(discards && hosted, "discardAftermathsOnHostFactionWin")?;
         }
-        guard(
-            conflict.won == Some(false)
-                && conflict.status != ConflictStateStatus::Canceled
-                && self.any_enhancement_on(initiator, |card, behavior| {
-                    !card.face_down
-                        && behavior
-                            .enhancement
-                            .as_ref()
-                            .is_some_and(|e| truthy(e.discard_when_target_loses_conflict))
-                })?,
-            "discardEnhancementsOnConflictLoss",
-        )
+        Ok(())
+    }
+
+    // ts: Engine.discardEnhancementsOnConflictLoss
+    pub(crate) fn discard_enhancements_on_conflict_loss(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if conflict.won != Some(false) || conflict.status == ConflictStateStatus::Canceled {
+            return Ok(());
+        }
+        let initiator = conflict.initiator_seat.clone();
+        let sources: Vec<String> = self.state.instances.values().map(|card| card.id.clone()).collect();
+        for source_id in sources {
+            let Some(card) = self.state.instances.get(&source_id) else {
+                continue;
+            };
+            if self.in_play(card)
+                && !card.face_down
+                && !self.host_text_blanked(card)?
+                && self.behavior(card)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref()
+                        .is_some_and(|e| truthy(e.discard_when_target_loses_conflict))
+                })
+                && self.faction_enhancement_targets(card)?.contains(&initiator)
+            {
+                self.remove_instance(&source_id, ZoneName::Discard)?;
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.applyOutcomeUnrest

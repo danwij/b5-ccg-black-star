@@ -951,8 +951,8 @@ impl Engine {
         {
             return Err(EngineError::Rejected("That declaration source changed.".to_owned()));
         }
-        if option != "decline" {
-            return unsupported("requiredDraw: first free type reveal");
+        if option != "decline" && super::draw::first_free_draw_type(option).is_none() {
+            return Err(EngineError::Rejected("That card type is not available.".to_owned()));
         }
         let remaining = pending
             .resume
@@ -965,7 +965,7 @@ impl Engine {
         self.faction_mut(actor)?.first_free_draw_declaration =
             Some(FactionStateFirstFreeDrawDeclaration {
                 turn: JsNumber(turn as f64),
-                r#type: "decline".to_owned(),
+                r#type: option.clone(),
                 source_id: Some(source_id),
                 generation: Some(JsNumber(generation as f64)),
             });
@@ -1051,8 +1051,11 @@ impl Engine {
                     | "league-support-vote"
                     | "leaders-backroom"
                     | "council-discard"
+                    | "political-event-pair"
+                    | "political-event-amount"
                     | "forfeit-pick"
                     | "first-free-type"
+                    | "damage-protection"
                     | "discard-command-order"
                     | "guarded-discard"
                     | "ordered-discard-ready"
@@ -1090,6 +1093,8 @@ impl Engine {
                     | "location-draw-keep"
                     | "location-damage-restore"
                     | "activated-conflict-strength"
+                    | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
+                    | "normal-heal-amount"
                     | "foreign-character-action"
                     | "response-card"
                     | "continuity-card"
@@ -1124,6 +1129,11 @@ impl Engine {
             return self.finish_pci_declaration(actor, option, pending);
         }
         if flow == Some("vote") {
+            if pending.resume.get("playerVote").and_then(Value::as_bool) == Some(true)
+                || pending.resume.get("isa").and_then(Value::as_bool) == Some(true)
+            {
+                return self.answer_native_seat_vote(actor, pending, option_ids);
+            }
             return self.finish_ordinary_council_vote(actor, pending, option_ids);
         }
         if flow == Some("leaders-kosh-vote") {
@@ -1138,6 +1148,9 @@ impl Engine {
         }
         if flow == Some("council-vote-order") {
             return self.answer_ordinary_council_order(actor, pending, option_ids);
+        }
+        if matches!(flow, Some("political-event-pair" | "political-event-amount")) {
+            return self.answer_political_pair(actor, pending, option_ids);
         }
         if flow == Some("council-discard") {
             return self.answer_spirit_discard(actor, pending, option_ids);
@@ -1170,8 +1183,19 @@ impl Engine {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_zathras_return(actor, pending, option);
         }
-        if flow == Some("first-free-type") {
-            return self.finish_first_free_type(actor, pending, option_ids);
+        if matches!(flow, Some("first-free-type" | "damage-protection")) {
+            let mut candidate = self.clone();
+            let result = if flow == Some("first-free-type") {
+                candidate.finish_first_free_type(actor, pending, option_ids)
+            } else {
+                candidate.finish_damage_contingency(actor, pending, option_ids)
+            };
+            if matches!(result, Ok(()) | Err(EngineError::Paused | EngineError::Settled)) {
+                *self = candidate;
+            } else {
+                self.state.pending = Some(pending.clone());
+            }
+            return result;
         }
         if flow == Some("event-mode") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -1235,6 +1259,12 @@ impl Engine {
         }
         if flow == Some("location-damage-restore") {
             return self.finish_damage_restore(actor, &option, pending);
+        }
+        if flow == Some("normal-heal-amount") {
+            return self.finish_matheson_healing(actor, &option, pending);
+        }
+        if matches!(flow, Some("brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role")) {
+            return self.finish_brakiri_activation(actor, &option, pending);
         }
         if flow == Some("activated-conflict-strength") {
             return self.finish_conflict_strength(actor, &option, pending);

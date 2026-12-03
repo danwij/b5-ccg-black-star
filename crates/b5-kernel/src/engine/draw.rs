@@ -30,6 +30,37 @@ fn whole(value: f64) -> EngineResult<i64> {
         .ok_or_else(|| EngineError::Unrepresentable(format!("a draw number {value}")))
 }
 
+pub(super) fn first_free_draw_type(name: &str) -> Option<CardType> {
+    match name {
+        "character" => Some(CardType::Character),
+        "fleet" => Some(CardType::Fleet),
+        "location" => Some(CardType::Location),
+        "group" => Some(CardType::Group),
+        "enhancement" => Some(CardType::Enhancement),
+        "event" => Some(CardType::Event),
+        "conflict" => Some(CardType::Conflict),
+        "aftermath" => Some(CardType::Aftermath),
+        "agenda" => Some(CardType::Agenda),
+        "contingency" => Some(CardType::Contingency),
+        _ => None,
+    }
+}
+
+fn card_type_name(card_type: CardType) -> &'static str {
+    match card_type {
+        CardType::Character => "character",
+        CardType::Fleet => "fleet",
+        CardType::Location => "location",
+        CardType::Group => "group",
+        CardType::Enhancement => "enhancement",
+        CardType::Event => "event",
+        CardType::Conflict => "conflict",
+        CardType::Aftermath => "aftermath",
+        CardType::Agenda => "agenda",
+        CardType::Contingency => "contingency",
+    }
+}
+
 /// ts: the data of `DrawContext` that the translated draws set.
 #[derive(Clone, Copy)]
 pub(crate) struct DrawKind {
@@ -403,20 +434,26 @@ impl Engine {
                 return Ok(());
             }
         }
-        // Typed answers need the private reveal bonus; the decline branch has no reveal.
-        guard(
-            first
-                && guessed_now
-                && faction(&self.state, actor)?
-                    .first_free_draw_declaration
-                    .as_ref()
-                    .is_some_and(|guess| guess.r#type != "decline"),
-            "requiredDraw: a named card type",
-        )?;
+        let guess = if first && guessed_now {
+            faction(&self.state, actor)?
+                .first_free_draw_declaration
+                .as_ref()
+                .filter(|guess| guess.r#type != "decline")
+                .map(|guess| {
+                    first_free_draw_type(&guess.r#type)
+                        .map(|card_type| (guess.r#type.clone(), card_type))
+                        .ok_or(EngineError::Unsupported("requiredDraw: an unknown card type"))
+                })
+                .transpose()?
+        } else {
+            None
+        };
         let deck = self.deck(actor);
         if deck.is_empty() {
             return self.fail_draw(actor, count);
         }
+        let drawn_id = deck.first().cloned()
+            .ok_or(EngineError::Invariant("The top card of a nonempty deck is missing."))?;
         let drawn = self.draw_one(
             actor,
             &deck,
@@ -428,7 +465,31 @@ impl Engine {
         if !drawn {
             return self.offer_buy(actor);
         }
-        self.required_draw(actor, Some(count - 1.0))
+        let mut bonus = 0.0;
+        if let Some((guess_name, guess_type)) = guess {
+            let fee = self.agenda_round_fee(actor)?;
+            if fee == 0.0 || self.pay_influence(actor, fee)?.is_none() {
+                let (drawn_name, drawn_type) = {
+                    let card = self.instance(&drawn_id)?;
+                    (self.def(card)?.name.clone(), self.def(card)?.primary_type)
+                };
+                let card = self.instance_mut(&drawn_id)?;
+                card.revealed_hand_key = Some(card.secret_key.clone());
+                self.log(
+                    "public",
+                    &format!(
+                        "{} reveals {drawn_name} ({}) for {guess_name}.",
+                        self.name(actor),
+                        card_type_name(drawn_type)
+                    ),
+                    None,
+                )?;
+                if drawn_type == guess_type {
+                    bonus = 1.0;
+                }
+            }
+        }
+        self.required_draw(actor, Some(count - 1.0 + bonus))
     }
 
     /// `requiredDraw` with an empty deck: forfeit with no Inner Circle character to give up, or
@@ -1005,26 +1066,38 @@ impl Engine {
             faction(&self.state, actor)?.round_gambler.is_some(),
             "roundDraw",
         )?;
-        // Information Overload discards the draws of the seats with the most cards.
+        // Information Overload discards each draw by a seat tied for the largest hand at the
+        // start of this Draw round. Its receipt follows the draw, so purchases still pay first.
         let turn = self.state.turn;
         if self.state.phase == PhaseName::Draw
-            && self
-                .state
-                .draw_round_start
-                .as_ref()
-                .is_some_and(|start| start.turn == turn)
+            && let Some(start) = self.state.draw_round_start.as_ref().filter(|start| start.turn == turn)
+            && let Some(actor_size) = start.hand_sizes.get(actor).copied()
+            && start.hand_sizes.values().copied().max() == Some(actor_size)
         {
+            let mut active = false;
             for source in self.state.instances.values() {
-                if self.in_play(source)
-                    && self.behavior(source)?.is_some_and(|behavior| {
-                        behavior
-                            .enhancement
-                            .as_ref()
-                            .is_some_and(|e| e.information_overload == Some(true))
+                if !self.in_play(source)
+                    || !self.behavior(source)?.as_ref().is_some_and(|behavior| {
+                        behavior.enhancement.as_ref()
+                            .is_some_and(|enhancement| enhancement.information_overload == Some(true))
                     })
                 {
-                    return unsupported("recordDraw: Information Overload");
+                    continue;
                 }
+                if !self.host_text_blanked(source)? {
+                    active = true;
+                    break;
+                }
+            }
+            if active {
+                self.move_zone(id, ZoneName::Discard)?;
+                self.instance_mut(id)?.face_down = false;
+                let name = self.def(self.instance(id)?)?.name.clone();
+                self.log(
+                    "public",
+                    &format!("{} discards {name} for Information Overload.", self.name(actor)),
+                    None,
+                )?;
             }
         }
         Ok(())
