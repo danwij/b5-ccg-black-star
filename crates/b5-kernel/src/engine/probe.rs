@@ -98,6 +98,7 @@ pub const METHODS: &[&str] = &[
     "completeVerdictReveal",
     "conflictStrength",
     "contingencyRevealAnswer",
+    "contribution",
     "continuityKind",
     "continuitySources",
     "conversionDeclarationAllowed",
@@ -863,6 +864,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             })
             .into())
         }
+        "contribution" => json(JsNumber(
+            engine.contribution_probe(&arguments.parsed(0)?, &arguments.parsed(1)?)?,
+        )),
         "participationOptions" => json(
             engine
                 .participation_options(arguments.text(0)?, arguments.conflict(1)?)?

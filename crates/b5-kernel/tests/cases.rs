@@ -1708,6 +1708,9 @@ impl Run<'_> {
             if method == "sponsorCost" && index == 1 {
                 return self.definition_argument(arg);
             }
+            if method == "contribution" && let Some(path) = arg.get("$ref").and_then(Value::as_str) {
+                return self.value(path);
+            }
             let value = self.argument(arg)?;
             if method == "psiCorpsCard" && index == 1 {
                 return Ok(value.get("seatId").cloned().unwrap_or(value));

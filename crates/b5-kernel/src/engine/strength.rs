@@ -414,6 +414,20 @@ impl Engine {
         Ok((support, opposition))
     }
 
+    pub(super) fn contribution_probe(
+        &self,
+        commitment: &Commitment,
+        conflict: &ConflictState,
+    ) -> EngineResult<f64> {
+        self.strength_scope_guard(conflict)?;
+        // The Resolution path can double bonuses that TypeScript adds after doubling.
+        guard(
+            self.state.phase != PhaseName::Action,
+            "contribution: outside the Action round",
+        )?;
+        self.contribution(commitment, conflict)
+    }
+
     // ts: Engine.contribution
     /// The Resolution-only terms apply by the phase, as in TypeScript.
     pub(crate) fn contribution(&self, commitment: &Commitment, conflict: &ConflictState) -> EngineResult<f64> {
