@@ -105,6 +105,7 @@ pub const METHODS: &[&str] = &[
     "cleanupConflict",
     "completeVerdictReveal",
     "conflictStrength",
+    "conditionOutsideAbility",
     "contingencyRevealAnswer",
     "contribution",
     "continuityKind",
@@ -1068,6 +1069,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .assistable_targets(arguments.text(0)?, arguments.card(1)?)?
                 .is_empty(),
         ),
+        "conditionOutsideAbility" if args.len() == 2 => {
+            let attacker = arguments.card(0)?;
+            let target = arguments.card(1)?;
+            match engine.condition_outside_ability(attacker, target)? {
+                Some(ability) => json(ability),
+                None => json(serde_json::json!({ "$undefined": true })),
+            }
+        }
         "outsideAttackTargets" => {
             // TypeScript's `(attacker, special = false, granted = false, rotationPayer = controller)`.
             let attacker = arguments.card(0)?;

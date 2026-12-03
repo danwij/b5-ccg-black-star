@@ -7,7 +7,8 @@ use super::{
     helpers::{faction, literal},
 };
 use crate::model::{
-    AbilityName, CardInstance, CardType, ConflictStateStatus, TurnRuleKind, ZoneName, js,
+    AbilityName, CardInstance, CardInstanceOngoingPromotion, CardType, ConflictStateStatus,
+    TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 
@@ -251,7 +252,6 @@ impl Engine {
     }
 
     // ts: Engine.applyApplicableOps, promoteTargetToInnerCircle and demoteTargetToSupport
-    /// An ongoing promotion is not translated.
     pub(crate) fn move_effect_character(
         &mut self,
         actor: &str,
@@ -283,15 +283,6 @@ impl Engine {
             if target.zone != ZoneName::Support {
                 return rejected("That character is not in the supporting row.");
             }
-            let source = self.instance(source_id)?;
-            guard(
-                self.behavior(source)?.is_some_and(|b| {
-                    b.aftermath
-                        .as_ref()
-                        .is_some_and(|a| a.ongoing_promotion == Some(true))
-                }),
-                "promoteTargetToInnerCircle: an ongoing promotion",
-            )?;
         } else {
             if target.zone != ZoneName::InnerCircle {
                 return rejected("That character is not in the Inner Circle.");
@@ -309,11 +300,81 @@ impl Engine {
         self.move_zone(&id, zone)?;
         self.instance_mut(&id)?.face_down = false;
         let message = if promote {
+            let source = self.instance(source_id)?;
+            if self.behavior(source)?.is_some_and(|behavior| {
+                behavior.aftermath.as_ref().is_some_and(|a| a.ongoing_promotion == Some(true))
+            }) {
+                let target = self.instance(&id)?;
+                let grant = CardInstanceOngoingPromotion {
+                    source_generation: source.entry_generation,
+                    host_id: id.clone(),
+                    host_generation: target.entry_generation,
+                    controller_seat: target.controller_seat.clone(),
+                    active: true,
+                };
+                self.instance_mut(source_id)?.ongoing_promotion = Some(grant);
+            }
             format!("{name} is promoted to the Inner Circle.")
         } else {
             format!("{name} is demoted to a supporting character.")
         };
         self.log("public", &message, None)
+    }
+
+    // ts: Engine.reconcileOngoingPromotions
+    pub(crate) fn reconcile_ongoing_promotions(&mut self) -> EngineResult<()> {
+        let sources: Vec<_> = self.state.instances.values()
+            .filter(|card| card.ongoing_promotion.is_some())
+            .map(|card| card.id.clone())
+            .collect();
+        let mut claimed_hosts = std::collections::HashSet::new();
+        for id in &sources {
+            let source = self.instance(id)?;
+            let Some(grant) = &source.ongoing_promotion else {
+                continue;
+            };
+            // The TypeScript source set and instance table can order overlapping grants differently.
+            if self.state.instances.get(&grant.host_id).is_some_and(|host| {
+                self.in_play(host) && host.entry_generation == grant.host_generation
+            }) && !claimed_hosts.insert((&grant.host_id, grant.host_generation)) {
+                return Err(EngineError::Unsupported("reconcileOngoingPromotions: overlapping grants"));
+            }
+        }
+
+        for id in sources {
+            let source = self.instance(&id)?;
+            let Some(grant) = source.ongoing_promotion.clone() else {
+                continue;
+            };
+            let host = self.state.instances.get(&grant.host_id).filter(|host| {
+                self.in_play(host) && host.entry_generation == grant.host_generation
+            });
+            let active = match host {
+                Some(host) => source.entry_generation == grant.source_generation
+                    && self.in_play(source)
+                    && source.attached_to.as_deref() == Some(host.id.as_str())
+                    && host.controller_seat == grant.controller_seat
+                    && !self.host_text_blanked(source)?,
+                None => false,
+            };
+            if active == grant.active {
+                continue;
+            }
+            let zone = match host.map(|host| host.zone) {
+                Some(ZoneName::InnerCircle) if !active && !self.state.factions.iter().any(|seat| {
+                    seat.ambassador_instance_id.as_deref() == Some(grant.host_id.as_str())
+                }) => Some(ZoneName::Support),
+                Some(ZoneName::Support) if active => Some(ZoneName::InnerCircle),
+                _ => None,
+            };
+            if let Some(record) = self.instance_mut(&id)?.ongoing_promotion.as_mut() {
+                record.active = active;
+            }
+            if let Some(zone) = zone {
+                self.move_zone(&grant.host_id, zone)?;
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.applyApplicableOps, gainShadowInfluence and gainVorlonInfluence, with elderGain

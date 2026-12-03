@@ -839,7 +839,7 @@ impl Engine {
             .map_err(|error| EngineError::Unrepresentable(format!("a discarded entry: {error}")))?;
         let held = |name: &str| saved.get(name).is_some_and(|value| !value.is_null());
         guard(
-            held("storedOnInstanceId") || held("ongoingPromotion"),
+            held("storedOnInstanceId"),
             "reverseBenefit: a stored or promoted entry",
         )?;
         let host = saved.get("attachedTo").and_then(Value::as_str);
@@ -867,6 +867,10 @@ impl Engine {
             card.extend(saved);
         }
         *self.instance_mut(id)? = super::helpers::literal(card)?;
+        if let Some(grant) = self.instance_mut(id)?.ongoing_promotion.as_mut() {
+            grant.active = false;
+            self.reconcile_ongoing_promotions()?;
+        }
         for child in op.discarded_children.iter().flatten() {
             if self.state.instances.get(&child.id).is_some_and(|live| {
                 live.zone == ZoneName::Discard && live.entry_generation == child.generation

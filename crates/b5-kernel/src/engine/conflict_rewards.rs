@@ -16,7 +16,7 @@ use crate::model::{
     Behavior, CardInstance, CardType, CharacterPenalties, ConflictBehavior, ConflictState,
     ConflictStateStatus,
     ContinuityCardPolicy, DirectedChangeRecord, DrawRecordKind, EffectOp, EffectOpObject210, EffectOpObject210Op, GroupServiceTargets,
-    JsNumber,
+    CardInstanceReadySkips, IdGeneration, JsNumber, TrapAttacks,
     LeadersWorldConflictLosses, MarkName, OngoingCardPolicy, OperationRecord, PendingChoice, PhaseName,
     ResponseCardPolicy, TurnRuleKind, ZoneName, js, js::contains_word_ignore_ascii_case,
 };
@@ -849,6 +849,7 @@ impl Engine {
                             || kind == "addMark"
                             || kind == "repairPerBaseMilitary"
                             || kind == "removeDamage"
+                            || kind == "removeNormalDamage"
                             || kind == "suppressTextUntilEot"
                             || kind == "continuousAbility"
                             || kind == "printedAbility"
@@ -910,7 +911,17 @@ impl Engine {
             {
                 continue;
             }
-            if let EffectOp::Object49(purge) = op {
+            if let EffectOp::Object126(repair) = op {
+                let target = targets
+                    .first()
+                    .and_then(|id| self.state.instances.get(id))
+                    .ok_or_else(|| EngineError::Rejected("Choose a fleet or location.".to_owned()))?;
+                if self.fleet_repair_blocked(target)? {
+                    continue;
+                }
+                let id = target.id.clone();
+                self.remove_normal_damage_for_repair(&id, repair.amount.0)?;
+            } else if let EffectOp::Object49(purge) = op {
                 self.purge_faction_mark(actor, source_id, purge, targets)?;
             } else {
                 self.apply_reward_op(actor, source_id, &value, targets)?;
@@ -925,6 +936,7 @@ impl Engine {
                         | "promoteReversibly"
                         | "conflictStrength"
                         | "conditionConflict"
+                        | "conditionAftermath"
                         | "councilOutcome"
                         | "playerIntervention"
                         | "scheduleTemporaryInfluence"
@@ -1553,6 +1565,54 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.applyConditionAftermath (trap)
+    fn apply_trap_aftermath(&mut self, actor: &str) -> EngineResult<()> {
+        let conflict = self.current_resolving()?.ok_or_else(|| {
+            EngineError::Rejected("A resolving conflict is required.".to_owned())
+        })?;
+        let initiator = conflict.initiator_seat.clone();
+        let participants = self
+            .resolution_participant_entries(conflict)
+            .into_iter()
+            .filter(|entry| entry.seat_id == initiator)
+            .map(|entry| entry.instance_id.clone())
+            .collect::<Vec<_>>();
+        let turn = self.state.turn + 1;
+        let mut targets = Vec::new();
+        for participant in participants {
+            let card = self.instance(&participant)?;
+            let generation = card.entry_generation;
+            let seat = card.controller_seat.clone();
+            let fleet = self.def(card)?.primary_type == CardType::Fleet;
+            let id = format!("trap-ready-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            self.instance_mut(&participant)?
+                .ready_skips
+                .get_or_insert_default()
+                .push(CardInstanceReadySkips { id: id.clone(), turn, generation });
+            self.record_benefit(json!({
+                "kind": "readySkip",
+                "seatId": seat,
+                "amount": 1,
+                "targetInstanceId": participant,
+                "targetEntryGeneration": generation,
+                "combatRestrictionId": id,
+                "effectTurn": turn,
+            }))?;
+            if fleet {
+                targets.push(IdGeneration { id: participant, generation });
+            }
+        }
+        self.state.trap_attacks.get_or_insert_default().push(TrapAttacks {
+            actor: actor.to_owned(),
+            initiator,
+            turn,
+            targets,
+            attackers: Vec::new(),
+        });
+        Ok(())
+    }
+
     fn apply_reward_op(
         &mut self,
         actor: &str,
@@ -1868,6 +1928,9 @@ impl Engine {
             }
             "councilOutcome" if op.get("kind").and_then(Value::as_str) == Some("expelled") => {
                 self.apply_expelled_outcome(source_id)
+            }
+            "conditionAftermath" if op.get("kind").and_then(Value::as_str) == Some("trap") => {
+                self.apply_trap_aftermath(actor)
             }
             "conditionConflict" if op.get("kind").and_then(Value::as_str) == Some("blockade") => {
                 let Some(target_id) = self

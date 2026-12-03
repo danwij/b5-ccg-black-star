@@ -351,7 +351,7 @@ impl Engine {
     }
 
     // ts: Engine.conditionOutsideAbility
-    fn condition_outside_ability(
+    pub(crate) fn condition_outside_ability(
         &self,
         attacker: &CardInstance,
         target: &CardInstance,

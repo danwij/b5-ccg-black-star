@@ -262,8 +262,11 @@ impl Engine {
         }
         let card = self.instance_mut_ref(id)?;
         card.zone = zone;
-        let rating = card.aftermath_influence_amount.is_some();
+        if card.ongoing_promotion.is_some() && !in_play_zone(zone) {
+            self.reconcile_ongoing_promotions()?;
+        }
         let card = self.instance_ref(id)?;
+        let rating = card.aftermath_influence_amount.is_some();
         let sponsored = self.behavior(card)?.is_some_and(|behavior| {
             behavior.enhancement.as_ref().is_some_and(|enhancement| {
                 enhancement
@@ -376,10 +379,6 @@ impl Engine {
         refuse(
             card.retained_deck_entry.is_some(),
             "releaseRetainedDeckEntry",
-        )?;
-        refuse(
-            card.ongoing_promotion.is_some(),
-            "reconcileOngoingPromotions",
         )
     }
 

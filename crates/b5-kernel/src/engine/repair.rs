@@ -53,7 +53,7 @@ impl Engine {
         for attached in self.state.instances.values() {
             if attached.attached_to.as_deref() != Some(card.id.as_str())
                 || attached.neutralized
-                || !self.in_play(attached)
+                || !matches!(attached.zone, ZoneName::Support | ZoneName::InnerCircle)
             {
                 continue;
             }
@@ -307,7 +307,24 @@ impl Engine {
         self.after_action(actor, true)
     }
 
-    // ts: Engine.discardAftermathsOnHostFullyRepaired, for native repair
+    // ts: Engine.applyApplicableOps, removeNormalDamage.
+    pub(super) fn remove_normal_damage_for_repair(
+        &mut self,
+        id: &str,
+        amount: f64,
+    ) -> EngineResult<()> {
+        let target = self.instance(id)?;
+        let remaining = self.repair_cap_remaining(target)?.unwrap_or(amount);
+        let available = js::max(0.0, target.normal_damage as f64 - self.normal_damage_floor(target)?);
+        let removed = safe_integer(js::min(amount, js::min(remaining, available)), "removeNormalDamage")?;
+        let target = self.instance_mut(id)?;
+        target.normal_damage -= removed;
+        target.normal_damage_removed_this_turn =
+            Some(target.normal_damage_removed_this_turn.unwrap_or(0) + removed);
+        self.discard_aftermaths_on_fully_repaired_fleet(id)
+    }
+
+    // ts: Engine.discardAftermathsOnHostFullyRepaired
     fn discard_aftermaths_on_fully_repaired_fleet(&mut self, host_id: &str) -> EngineResult<()> {
         let host = self.instance(host_id)?;
         if host.normal_damage + host.severe_damage > 0 {

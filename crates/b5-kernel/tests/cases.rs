@@ -2014,6 +2014,78 @@ impl Run<'_> {
 }
 
 #[test]
+fn finish_game_records_a_single_concession_on_the_structural_engine() -> Fallible<()> {
+    use b5_kernel::model::{PhaseName, Status};
+
+    let base: Value = serde_json::from_str(&std::fs::read_to_string(
+        cases_dir().join("bases/action/human-narn.json"),
+    )?)?;
+    let snapshot = base.get("state").ok_or_else(|| "action base missing state".to_owned())?;
+    let before = MatchState::from_value(snapshot.clone())?;
+    assert_eq!(before.status, Status::Playing);
+    assert_eq!(before.phase, PhaseName::Action);
+    assert!(before.pending.is_some());
+    assert!(before.event_plays.is_empty());
+    assert!(before.monitored_deals.is_none());
+    assert!(before.monitored_psi.is_none());
+    let mut engine = Engine::new(before.clone(), Arc::new(Content::default()));
+
+    let command = |id: &str, version| -> Fallible<MatchCommand> {
+        Ok(serde_json::from_value(json!({
+            "matchId": before.match_id,
+            "commandId": id,
+            "expectedVersion": version,
+            "kind": "finishGame",
+            "args": {"actorId": "seat-narn"},
+        }))?)
+    };
+
+    let denied = engine.apply("spectator", &command("standalone-finish-outsider", before.version)?)?;
+    assert!(!denied.ok);
+    assert_eq!(denied.version, before.version);
+    assert_eq!(denied.error.as_ref().map(|error| error.code.as_str()), Some("auth"));
+    assert!(denied.events.is_empty());
+    let mut rejected = engine.state.clone();
+    assert!(rejected.receipts.remove(&denied.command_id).is_some());
+    assert_eq!(serde_json::to_value(rejected)?, serde_json::to_value(&before)?);
+
+    let finish = command("standalone-finish", before.version)?;
+    let first = engine.apply("seat-human", &finish)?;
+    assert!(first.ok);
+    assert_eq!(first.version, before.version + 1);
+    assert_eq!(engine.state.status, Status::Finished);
+    assert_eq!(engine.state.phase, PhaseName::Finished);
+    assert!(engine.state.pending.is_none());
+    let conceding = engine.state.factions.iter().find(|seat| seat.seat_id == "seat-human")
+        .ok_or_else(|| "action base missing the conceding seat".to_owned())?;
+    assert!(conceding.eliminated);
+    assert_eq!(conceding.forfeit_cause.as_deref(), Some("concession"));
+    assert_eq!(serde_json::to_value(&engine.state.winners)?, json!([
+        {"seatId": "seat-narn", "method": "concession"}
+    ]));
+    assert_eq!(engine.state.events.len(), before.events.len() + 1);
+    let loss = engine.state.events.last().ok_or_else(|| "missing loss event".to_owned())?;
+    assert_eq!(loss.summary, "Human conceded the game. This counts as a loss.");
+    assert_eq!(loss.r#type, "public");
+    assert_eq!(serde_json::to_value(&loss.data)?["commandActorSeatId"], "seat-human");
+    assert_eq!(serde_json::to_value(first.events.last())?, serde_json::to_value(loss)?);
+
+    let finished = serde_json::to_value(&engine.state)?;
+    let duplicate = engine.apply("seat-human", &finish)?;
+    assert_eq!(serde_json::to_value(duplicate)?, serde_json::to_value(&first)?);
+    assert_eq!(serde_json::to_value(&engine.state)?, finished);
+
+    let fresh = engine.apply("seat-human", &command("standalone-finish-again", first.version)?)?;
+    assert!(fresh.ok);
+    assert_eq!(fresh.version, first.version + 1);
+    let mut after_fresh = engine.state.clone();
+    assert!(after_fresh.receipts.remove(&fresh.command_id).is_some());
+    after_fresh.version = first.version;
+    assert_eq!(serde_json::to_value(after_fresh)?, finished);
+    Ok(())
+}
+
+#[test]
 fn case_files_run_on_the_structural_engine() -> Fallible<()> {
     // The engine's recursion needs more than a test thread's default stack (2 MB on Windows).
     let worker = std::thread::Builder::new().stack_size(256 * 1024 * 1024).spawn(|| run_all().map_err(|error| error.to_string()))?;

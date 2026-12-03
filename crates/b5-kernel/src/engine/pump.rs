@@ -1103,15 +1103,7 @@ impl Engine {
         }
         self.reconcile_ambassador_character_requirements()?;
         self.reconcile_replacement_treatments()?;
-        // ts: Engine.reconcileOngoingPromotions
-        if self
-            .state
-            .instances
-            .values()
-            .any(|card| card.ongoing_promotion.is_some())
-        {
-            return unsupported("reconcileOngoingPromotions");
-        }
+        self.reconcile_ongoing_promotions()?;
         // ts: Engine.reconcileResolutionPsiDeparture
         // Only a character that leaves at its resting Psi is discarded here.
         if self.state.phase == PhaseName::Resolution {

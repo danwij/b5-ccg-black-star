@@ -9,10 +9,13 @@
 use super::{
     Engine, ExecutingCommand,
     error::{EngineError, EngineResult},
+    helpers::active_factions,
     post_dispatch::reconcile_restricted_influence,
     setup::CommandError,
 };
-use crate::model::{CommandResult, CommandResultError, MatchCommand, PreferencesValue, Status};
+use crate::model::{
+    CommandResult, CommandResultError, MatchCommand, OngoingVictoryCheckpoint, PhaseName, PreferencesValue, Status,
+};
 use serde_json::Value;
 
 /// How many recent events a receipt carries (`receiptEvents`).
@@ -179,7 +182,7 @@ impl Engine {
         command: &MatchCommand,
     ) -> EngineResult<Option<CommandError>> {
         if command.kind == "finishGame" {
-            return Err(EngineError::Unsupported("finishGame"));
+            return self.finish_game(actor);
         }
         // `String(command.args.op)`: only the two operations that submit a native action run the
         // whole command body.
@@ -220,6 +223,39 @@ impl Engine {
         self.discard_service_process()?;
         self.reconcile_all_restricted_influence();
         self.monitored_observe_native()?;
+        Ok(None)
+    }
+
+    // Administrative concession stops before processing pending rule continuations.
+    fn finish_game(&mut self, actor: &str) -> EngineResult<Option<CommandError>> {
+        let Some(conceding) = self.state.factions.iter_mut().find(|seat| seat.seat_id == actor) else {
+            return Ok(Some(CommandError {
+                code: "auth".to_owned(),
+                message: "You are not seated.".to_owned(),
+            }));
+        };
+        if self.state.status == Status::Finished {
+            return Ok(None);
+        }
+
+        self.state.status = Status::Finished;
+        self.state.phase = PhaseName::Finished;
+        self.state.pending = None;
+        conceding.eliminated = true;
+        conceding.forfeit_cause = Some("concession".to_owned());
+        let winners = {
+            let mut remaining = active_factions(&self.state);
+            match (remaining.next(), remaining.next()) {
+                (Some(seat), None) => vec![OngoingVictoryCheckpoint {
+                    seat_id: seat.seat_id.clone(),
+                    method: "concession".to_owned(),
+                }],
+                _ => Vec::new(),
+            }
+        };
+        self.state.winners = winners;
+        let summary = format!("{} conceded the game. This counts as a loss.", self.name(actor));
+        self.log("public", &summary, None)?;
         Ok(None)
     }
 

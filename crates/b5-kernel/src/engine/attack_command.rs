@@ -21,7 +21,7 @@ use crate::model::{
     AbilityName, AttackDamageBatch, AttackDamageStage, CardInstance, CardType, CommitmentRole,
     EnhancementBehaviorFleetPolicy,
     ContinuityCardPolicy, ForeignCharacterActionKind, NativeCharacterActionKind, OngoingCardPolicy,
-    SpecialAttackSpecRetaliation, TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
+    IdGeneration, SpecialAttackSpecRetaliation, TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -438,13 +438,6 @@ impl Engine {
             source
         };
         let target = self.attack_card(&attack.target)?;
-        // `noteTrapAttack`
-        guard(
-            attacker_type == CardType::Fleet
-                && target_type == CardType::Fleet
-                && self.state.trap_attacks.as_ref().is_some_and(|t| !t.is_empty()),
-            "noteTrapAttack",
-        )?;
         guard(
             !self.host_text_blanked(target)?
                 && self.behavior(target)?.is_some_and(|b| {
@@ -498,6 +491,28 @@ impl Engine {
             )?;
         }
         let target_controller = target.controller_seat.clone();
+        // ts: Engine.noteTrapAttack, before rotation or damage
+        if attacker_type == CardType::Fleet && target_type == CardType::Fleet {
+            let attacker_entry = IdGeneration {
+                id: attacker.id.clone(),
+                generation: attacker.entry_generation,
+            };
+            let target_entry = IdGeneration {
+                id: target.id.clone(),
+                generation: target.entry_generation,
+            };
+            let attacker_controller = attacker.controller_seat.clone();
+            for trap in self.state.trap_attacks.iter_mut().flatten() {
+                if trap.turn == self.state.turn
+                    && trap.actor == attacker_controller
+                    && trap.initiator == target_controller
+                    && trap.targets.contains(&target_entry)
+                    && !trap.attackers.contains(&attacker_entry)
+                {
+                    trap.attackers.push(attacker_entry.clone());
+                }
+            }
+        }
         if let Some(granted) = attack.special() {
             self.pay_special_attack(attack, granted, ability)?;
         }

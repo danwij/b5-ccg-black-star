@@ -86,9 +86,9 @@ const SUPPORTED_KEYS: [&str; 57] = [
 ];
 
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
-/// `repairPerBaseMilitary`, `retrieveTopNamedDiscard`, `responseCard` and a repairing
-/// `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 26] = [
+/// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
+/// and a repairing `removeDamage`, whose clauses are translated.
+const SUPPORTED_OPS: [&str; 27] = [
     "addConstructionToken",
     "addMark",
     "bankSponsorshipDiscount",
@@ -111,6 +111,7 @@ const SUPPORTED_OPS: [&str; 26] = [
     "grantAbilityConversion",
     "grantParticipantHalfDamage",
     "removeDamage",
+    "removeNormalDamage",
     "responseCard",
     "reverseLastTensionChange",
     "reverseLastUnrestChange",
@@ -185,8 +186,8 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
         )?;
         needs_galen_storage |= galen_storage;
         repairs_per_military |= name == "repairPerBaseMilitary";
-        repairs_damage |=
-            name == "removeDamage" && op.get("repair").and_then(Value::as_bool) == Some(true);
+        repairs_damage |= name == "removeNormalDamage"
+            || (name == "removeDamage" && op.get("repair").and_then(Value::as_bool) == Some(true));
         if name == "responseCard" {
             let kind = op.get("kind").and_then(Value::as_str).unwrap_or("");
             guard(
