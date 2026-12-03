@@ -1249,7 +1249,8 @@ impl Engine {
             return self.finish_discard(actor, option_ids);
         }
         if flow == Some("enhancement-draw-upkeep") {
-            return self.finish_enhancement_upkeep(actor, &option, pending);
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_enhancement_upkeep(actor, option, pending);
         }
         if matches!(flow, Some("attack-hand-discard" | "attack-mark-choice")) {
             return self.finish_attack_reveal_choice(actor, pending, option_ids);

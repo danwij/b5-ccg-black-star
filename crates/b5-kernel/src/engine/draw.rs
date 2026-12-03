@@ -234,14 +234,18 @@ impl Engine {
         match option {
             "pay" => {
                 if self.payment_spendable(faction(&self.state, actor)?)? < cost as f64 {
-                    return rejected("There is not enough influence to pay that upkeep.");
+                    return Err(EngineError::Rejected(
+                        "There is not enough influence to pay that upkeep.".to_owned(),
+                    ));
                 }
                 if let Some(error) = self.pay_influence_outside_actions(actor, cost as f64)? {
-                    return rejected(error);
+                    return Err(EngineError::Rejected(error));
                 }
             }
             "discard" => self.remove_instance(source_id, ZoneName::Discard)?,
-            _ => return rejected("Choose a current upkeep option."),
+            _ => {
+                return Err(EngineError::Rejected("Choose a current upkeep option.".to_owned()));
+            }
         }
         self.instance_mut(source_id)?.draw_upkeep_turn = Some(JsNumber(turn as f64));
         self.prompt_discard()
