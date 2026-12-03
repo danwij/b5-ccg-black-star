@@ -1334,12 +1334,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 return Err(EngineError::Unsupported("enterPlay: already in play").into());
             }
             let zone = arguments.parsed(1)?;
-            if !matches!(
-                zone,
-                crate::model::ZoneName::Support
-                    | crate::model::ZoneName::InnerCircle
-                    | crate::model::ZoneName::Agenda
-            ) {
+            if !matches!(zone, ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda) {
                 return Err(EngineError::Unsupported("enterPlay: direct entry destination").into());
             }
             let controller = arguments.text(2)?;
