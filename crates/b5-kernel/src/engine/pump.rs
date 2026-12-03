@@ -793,6 +793,41 @@ impl Engine {
             }
             Ok(())
         })?;
+        // ts: Engine.reconcileMarkBoundCharacters, its second batch: a character whose controller's
+        // faction holds one of its `discardWithFactionMarks` marks is discarded (Techno-mage).
+        self.with_discard_batch(|engine| {
+            let ids: Vec<String> = engine.state.instances.keys().cloned().collect();
+            for id in ids {
+                let Some(source) = engine.state.instances.get(&id) else {
+                    continue;
+                };
+                if !engine.in_play(source) {
+                    continue;
+                }
+                let Some(marks) = engine.behavior(source)?.and_then(|b| {
+                    b.character
+                        .as_ref()
+                        .and_then(|c| c.discard_with_faction_marks.clone())
+                }) else {
+                    continue;
+                };
+                if engine.host_text_blanked(source)? {
+                    continue;
+                }
+                let seat = faction(&engine.state, &source.controller_seat)?;
+                let mut marked = false;
+                for mark in marks {
+                    if engine.faction_mark_total(seat, mark)? > 0.0 {
+                        marked = true;
+                        break;
+                    }
+                }
+                if marked {
+                    engine.remove_instance(&id, ZoneName::Discard)?;
+                }
+            }
+            Ok(())
+        })?;
         for source in self.state.instances.values() {
             if source.zone == ZoneName::InnerCircle
                 && faction(&self.state, &source.controller_seat)?

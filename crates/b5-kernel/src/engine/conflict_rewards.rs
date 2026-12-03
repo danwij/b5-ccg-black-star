@@ -2443,6 +2443,18 @@ impl Engine {
                     })
                 })?,
             "agendaRoundAfterInfluenceGain",
+        )?;
+        // Full Mobilization's rotate-for-power prompt needs `continuityRuleDecision`.
+        guard(
+            conflict_id.is_some()
+                && source_id.is_some()
+                && self.any_in_play(|_, behavior| {
+                    behavior.agenda.as_ref().is_some_and(|agenda| {
+                        agenda.agenda_round_policy
+                            == Some(crate::model::AgendaBehaviorAgendaRoundPolicy::Mobilization)
+                    })
+                })?,
+            "agendaRoundAfterInfluenceGain: Full Mobilization",
         )
     }
 

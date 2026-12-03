@@ -855,9 +855,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .is_empty(),
         ),
         "outsideAttackTargets" => {
+            // TypeScript's `(attacker, special = false, granted = false, rotationPayer = controller)`.
             let attacker = arguments.card(0)?;
+            let flag = |index: usize| arguments.values.get(index).and_then(Value::as_bool).unwrap_or(false);
+            let payer = arguments.values.get(3).and_then(Value::as_str).unwrap_or(&attacker.controller_seat);
             let targets: Vec<&str> = engine
-                .outside_attack_targets(attacker, &attacker.controller_seat)?
+                .outside_targets_of(attacker, payer, flag(1).then(|| flag(2)))?
                 .into_iter()
                 .map(|target| target.id.as_str())
                 .collect();

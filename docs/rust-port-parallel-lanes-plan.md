@@ -95,10 +95,20 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
   tests are card-matrix cases (3,245 pass); the other 15,015 are the ported engine tests (2,137 pass).
 - **The configs assert chosen paths, not the whole state.** A passing test checks a median of 4
   expectations (10% check only 1). So the shadow gate (section 5) stays the check for unasserted state.
-- **The 30 failures come first**, before any lane starts: each is either a real Rust difference or a
-  config/harness error, and either way a lane would otherwise trip over it. Examples:
-  `attachment-query`, `clark-home`, `phase4-agenda-rounds-five`, `phase4-fleet-services-five`,
-  `heuristic-complex-replacements` (`missing field faceDown`).
+- **The 30 failures are resolved (2026-12-03).** Full suite afterwards: 5,403 pass, 34,470
+  unsupported, **0 fail**; no test that passed before stopped passing.
+
+  | Cause | Tests | Resolution |
+  |---|---|---|
+  | Probe answers card IDs where TypeScript returns cards (`attackTargets`, `outsideAttackTargets`, `agendaRoundSources`, `alternatePricingPlans`, ...) | 20 | `cases.rs` maps them back to cards (`CARD_ID_RESULTS`); pass |
+  | `outsideAttackTargets` probe ignored `special`, `granted` and the payer (Laurel) | 1 | probe passes them on; pass |
+  | Case changed after the run (`clark-home`) | 1 | none needed; pass |
+  | Case writes state TypeScript's own types do not allow (missing `faceDown`, `id`, `actor`; invented `unreviewedEffect`) | 4 | harness reports "state outside the typed model" as unsupported |
+  | Rust silently skipped Techno-mage's discard (`reconcileMarkBoundCharacters`, second loop) | 2 | translated in `pump.rs`; pass |
+  | Rust silently skipped Full Mobilization's rotate prompt (needs `continuityRuleDecision`) | 2 | named guard `agendaRoundAfterInfluenceGain: Full Mobilization`; unsupported |
+
+  The last two were silent engine gaps: Rust behaved differently with no guard. A lane that finds one
+  translates it or adds a named guard, never leaves it.
 - **Three kinds of unsupported, which become three kinds of task:**
 
   | Kind | Tests | Largest | Task |
@@ -114,11 +124,19 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
 - **Selecting a lane's tests:** the report lists the stop reason per test, so a lane runs only the files
   whose tests stop on its guards (`B5_CASES_ONLY=<file names>`).
 
+- **Run cost:** a build of a few minutes, and the full suite in 335 s using every core
+  (`B5_CASES_THREADS` defaults to the cores, at most 16). So:
+  - a lane runs only its own files (`B5_CASES_ONLY`) with `B5_CASES_THREADS=3`, so 4-5 lanes share the
+    cores;
+  - the full suite runs at each merge, at full width, under the heavy-run lock;
+  - this replaces "all cases before handing in" in section 5 while lanes run in parallel.
+- **`cargo clippy --all-targets -D warnings` fails on `rust-port`** since the engine-cases merge:
+  collapsible `if`, string slicing and indexing in `tests/cases.rs` (lines around 231, 234, 273,
+  1334). One small fix before lanes start, since each lane's check would otherwise fail.
+
 ## 8. Still open
 
-1. How long the full Rust case suite took on the warm build (not in the report). Under about 5 minutes:
-   agents run everything before handing in. Otherwise: filtered files for agents, everything at merge.
-2. Which model the extra limit is on, for the lane sessions.
+1. Which model the extra limit is on, for the lane sessions.
 
-Not verified: the suite's run time; the lane and core counts are estimates, not measurements. The
+Not verified: the lane and core counts are estimates, not measurements. The
 counts above are read from the report only; no test was rerun.

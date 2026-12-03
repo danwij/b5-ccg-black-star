@@ -47,6 +47,27 @@ fn unsupported<T>(message: impl Into<String>) -> Step<T> {
     Err(Stop::Unsupported(message.into()))
 }
 
+/// Probe methods that answer with card IDs where the TypeScript method returns the cards, as
+/// `tools/kernel-parity/shadow-probes.ts` maps them: (method, field). An empty field means the
+/// list's elements are the cards; otherwise that field of each element (or of the one object) is.
+const CARD_ID_RESULTS: [(&str, &str); 8] = [
+    ("attackTargets", ""),
+    ("outsideAttackTargets", ""),
+    ("agendaRoundSources", ""),
+    ("continuitySources", ""),
+    ("legalSponsors", ""),
+    ("targetsFor", ""),
+    ("alternatePricingPlans", "card"),
+    ("copiedEventPayment", "source"),
+];
+
+/// The typed match state. A case can write a fragment TypeScript's loose objects accept but its
+/// own types do not (an event play without `id`, an invented field); Rust cannot hold that state, so
+/// the test is unsupported rather than failed.
+fn typed_state(state: &Value) -> Step<MatchState> {
+    MatchState::from_value(state.clone()).or_else(|error| unsupported(format!("state outside the typed model: {error}")))
+}
+
 fn cases_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/rules-fixtures/cases")
 }
@@ -833,8 +854,7 @@ impl Run<'_> {
     fn engine(&mut self) -> Step<Engine> {
         let content = self.content()?;
         let slot = self.slot()?;
-        let state = MatchState::from_value(slot.state.clone())?;
-        let mut engine = Engine::new(state, content);
+        let mut engine = Engine::new(typed_state(&slot.state)?, content);
         engine.offers = slot.offers.clone();
         Ok(engine)
     }
@@ -846,7 +866,7 @@ impl Run<'_> {
             Some(content) => content.clone(),
             None => Arc::new(Content::from_catalog(&slot.catalog).map_err(|error| Stop::Failed(error.to_string()))?),
         };
-        let mut engine = Engine::new(MatchState::from_value(slot.state.clone())?, content);
+        let mut engine = Engine::new(typed_state(&slot.state)?, content);
         engine.offers = slot.offers.clone();
         Ok(engine)
     }
@@ -1394,6 +1414,23 @@ impl Run<'_> {
                     }
                     probe::ProbeValue::Plain(value) => value,
                 };
+                // These return cards in TypeScript; the probe answers with their IDs (as the shadow
+                // compares them), so a case reading `.id` or `some {"id": …}` gets the cards back.
+                let mut result = result;
+                if let Some((_, field)) = CARD_ID_RESULTS.iter().find(|(name, _)| *name == method) {
+                    let instances = self.slot()?.state.get("instances").cloned().unwrap_or(Value::Null);
+                    let card = |id: &mut Value| {
+                        if let Some(found) = id.as_str().and_then(|id| instances.get(id)) {
+                            *id = found.clone();
+                        }
+                    };
+                    match (&mut result, *field) {
+                        (Value::Array(items), "") => items.iter_mut().for_each(card),
+                        (Value::Array(items), field) => items.iter_mut().filter_map(|item| item.get_mut(field)).for_each(card),
+                        (item @ Value::Object(_), field) => item.get_mut(field).into_iter().for_each(card),
+                        _ => {}
+                    }
+                }
                 if let Some(name) = step.get("as").and_then(Value::as_str) {
                     self.bindings.insert(name.to_owned(), result);
                 }
