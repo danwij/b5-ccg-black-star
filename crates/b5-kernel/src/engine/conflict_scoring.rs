@@ -153,7 +153,9 @@ impl Engine {
             return self.resolve_next_conflict();
         }
         self.set_resolution_context(Some(&id))?;
-        self.pre_score_checks(&id)?;
+        if self.pre_score_checks(&id)? {
+            return Ok(());
+        }
         self.score_conflict(&id)?;
         let conflict = self.conflict(&id)?;
         let untyped = conflict.r#type == "untyped";
@@ -223,7 +225,7 @@ impl Engine {
     }
 
     /// The prompts and effects `resolveNextConflict` runs before it scores a conflict.
-    fn pre_score_checks(&mut self, id: &str) -> EngineResult<()> {
+    fn pre_score_checks(&mut self, id: &str) -> EngineResult<bool> {
         let turn = self.state.turn;
         guard(
             self.state
@@ -265,13 +267,26 @@ impl Engine {
             "promptResolutionCharacterOpposition",
         )?;
         if !truthy(self.conflict(id)?.pre_score_contingencies_done) {
-            guard(
-                self.any_in_play(|card, behavior| {
-                    card.face_down && behavior.contingency.is_some()
-                })?,
-                "resolveNextConflict: a contingency before scoring",
-            )?;
+            let conflict = self.conflict(id)?;
+            let mut eligible = false;
+            for card in self.state.instances.values() {
+                if !card.face_down || !self.in_play(card) {
+                    continue;
+                }
+                let behavior = self.behavior(card)?;
+                guard(behavior.as_ref().and_then(|behavior| behavior.contingency.as_ref()).is_some_and(|contingency| {
+                    contingency.trigger == crate::model::ContingencyTrigger::HostConflictResolving
+                        && contingency.resolution_reaction.is_some()
+                }), "resolveNextConflict: a contingency before scoring")?;
+                if self.resolution_reveal_eligible(card, conflict, crate::model::ContingencyBehaviorResolutionEffect::UsePsi)? {
+                    eligible = true;
+                }
+            }
             self.conflict_mut(id)?.pre_score_contingencies_done = Some(true);
+            if eligible {
+                self.open_council_responses(crate::model::ContingencyTrigger::HostConflictResolving)?;
+                return Ok(true);
+            }
         }
         guard(
             self.state.prolonged_talks.iter().flatten().any(|record| {
@@ -301,7 +316,8 @@ impl Engine {
                 c.continuity_policy == Some(ContinuityCardPolicy::Subtle)
             })?,
             "politicsSubtleBeforeScore",
-        )
+        )?;
+        Ok(false)
     }
 
     // ts: Engine.scoreConflict
@@ -1365,20 +1381,24 @@ impl Engine {
         self.post_score_outcome_guards(id)?;
         if !truthy(self.conflict(id)?.contingency_responses_done) {
             let card = self.conflict(id)?.card_instance_id.clone();
-            self.conflict_mut(id)?.contingency_responses_done = Some(true);
+            let mut opens = false;
             for source in self.state.instances.values() {
                 if !source.face_down || !self.in_play(source) {
                     continue;
                 }
-                let reacts = self.behavior(source)?.is_some_and(|b| {
-                    b.contingency
-                        .as_ref()
-                        .is_some_and(|c| c.resolution_reaction.is_some())
+                let behavior = self.behavior(source)?;
+                let fate = behavior.as_ref().is_some_and(|b| b.id == "contingency.fate-favors");
+                let reacts = behavior.as_ref().and_then(|b| b.contingency.as_ref()).is_some_and(|c| {
+                    c.trigger == crate::model::ContingencyTrigger::HostConflictResolved
+                        && c.resolution_reaction.is_some()
                 });
-                guard(
-                    reacts || (card.is_some() && source.attached_to == card),
-                    "openResponses: hostConflictResolved",
-                )?;
+                let attached = card.is_some() && source.attached_to == card;
+                guard(reacts || (attached && !fate), "openResponses: hostConflictResolved")?;
+                opens |= attached && fate;
+            }
+            self.conflict_mut(id)?.contingency_responses_done = Some(true);
+            if opens {
+                return self.open_council_responses(crate::model::ContingencyTrigger::HostConflictResolved);
             }
         }
         if self.conflict(id)?.selected_filter.is_none()

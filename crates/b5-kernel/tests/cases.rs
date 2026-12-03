@@ -1682,6 +1682,39 @@ impl Run<'_> {
                 let definition = self.definition_argument(definition)?;
                 Self::read_helper_probe(&self.engine()?, "stats.agendaPowerAllowed", &[seat, definition])?
             }
+            ("stats.implantsPsiProtected", [state, fleet, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                if !fleet.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("implantsPsiProtected: fleet outside the current state");
+                }
+                let fleet = self.argument(fleet)?;
+                Self::read_helper_probe(&self.engine()?, function, &[fleet])?
+            }
+            ("stats.controlled", [state, seat] | [state, seat, _]) if is_state(state) => {
+                let seat = self.argument(seat)?;
+                if !seat.is_string() {
+                    return unsupported("controlled: expected a seat ID");
+                }
+                let zone = args.get(2).map(|value| self.argument(value)).transpose()?;
+                Self::read_helper_probe(&self.engine()?, function, &[seat, zone.unwrap_or(Value::Null)])?
+            }
+            ("stats.cardIrrevocable", [state, card, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("cardIrrevocable: card outside the current state");
+                }
+                let card = self.argument(card)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card])?
+            }
+            ("stats.effectiveBabylonInfluence", [state, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+                Self::read_helper_probe(&self.engine()?, function, &[])?,
             ("stats.tableCharacterResistance", [state, card, catalog])
                 if is_state(state) && is_catalog(catalog) =>
             {
@@ -1816,6 +1849,30 @@ impl Run<'_> {
                     path.starts_with("state.instances.") || path.starts_with("state.instances[")
                 }) {
                     return unsupported(format!("{function}: card outside the current state"));
+                }
+                let card = self.argument(card)?;
+                let definition = self.definition_argument(definition)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card, definition])?
+            }
+            ("stats.effectiveRace", [card, definition, state, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("effectiveRace: card outside the current state");
+                }
+                let card = self.argument(card)?;
+                let definition = self.definition_argument(definition)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card, definition])?
+            }
+            ("stats.greatestPreDamage", [state, card, definition, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("greatestPreDamage: card outside the current state");
                 }
                 let card = self.argument(card)?;
                 let definition = self.definition_argument(definition)?;
@@ -2040,6 +2097,11 @@ impl Run<'_> {
                     Stop::Unsupported("activatedInfluenceCost: no printed character activation".to_owned())
                 });
             }
+            if method == "conflictControlTargetLegal" && index == 2
+                && let Some(path) = arg.get("$ref").and_then(Value::as_str)
+            {
+                return self.value(path);
+            }
             if method == "eventAdditionalTargetLegal" && index == 1 {
                 if let Some(nested) = arg.get("$invoke") {
                     let Some([source]) = nested.get("args").and_then(Value::as_array).map(Vec::as_slice)
@@ -2194,7 +2256,10 @@ impl Run<'_> {
                 return Ok(json!(seat));
             }
             if (method == "identityAllows" && index == 0)
-                || (matches!(method.as_str(), "sponsorCost" | "sponsorBaseCost" | "factionCostDelta") && index == 1)
+                || (matches!(
+                    method.as_str(),
+                    "sponsorCost" | "sponsorBaseCost" | "factionCostDelta" | "sponsorInnerCircleAllowed"
+                ) && index == 1)
             {
                 return self.definition_argument(arg);
             }

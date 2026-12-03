@@ -139,7 +139,9 @@ impl Engine {
             "participation: participation effects",
         )?;
         guard(
-            filled(&state.conflict_policies),
+            state.conflict_policies.iter().flatten().any(|policy| {
+                policy.kind != crate::model::ConflictPolicyKind::NoConflictGains
+            }),
             "participation: conflict policies",
         )?;
         guard(
@@ -1403,7 +1405,8 @@ impl Engine {
                 .participation_effects
                 .iter()
                 .flatten()
-                .any(|effect| effect.turn == turn),
+                .any(|effect| effect.turn == turn
+                    && effect.kind != crate::model::ParticipationEffectKind::ResolutionPsi),
             "participation: participation effects",
         )?;
         Ok(false)

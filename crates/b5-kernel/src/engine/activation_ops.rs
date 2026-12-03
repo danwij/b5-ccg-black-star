@@ -24,6 +24,88 @@ fn rejected<T>(message: &str) -> EngineResult<T> {
 }
 
 impl Engine {
+    fn shadow_medallion_match(&self, card: &CardInstance) -> EngineResult<bool> {
+        Ok(card.definition_id == "owner:1732"
+            || self.definition_played_mark(self.content.definition(&card.definition_id), crate::model::MarkName::Shadow)?)
+    }
+
+    pub(super) fn open_shadow_medallion_search(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let source_card = self.instance(source)?;
+        let generation = source_card.entry_generation;
+        let mut options = Vec::new();
+        let mut ids = Vec::new();
+        let mut generations = Map::new();
+        for id in self.deck(actor) {
+            let card = self.instance(&id)?;
+            if self.shadow_medallion_match(card)? {
+                if card.owner_seat != actor {
+                    return unsupported("filtered-deck-search: non-owned deck custody");
+                }
+                options.push(json!({"id":card.id,"label":self.def(card)?.name}));
+                generations.insert(card.id.clone(), json!(card.entry_generation));
+                ids.push(id);
+            }
+        }
+        if ids.is_empty() {
+            return self.finish_recovery_deck_search(actor, &[]);
+        }
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("filtered-deck-search"));
+        if self.state.phase == crate::model::PhaseName::Action {
+            resume.insert("trace".to_owned(), json!({"sourceId":source,"sourceGeneration":generation}));
+        }
+        resume.insert("filter".to_owned(), json!("shadow-requirement"));
+        resume.insert("generations".to_owned(), Value::Object(generations));
+        resume.insert("ids".to_owned(), json!(ids));
+        let choice = self.choice(json!({
+            "questionSourceId":source,"chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
+            "prompt":"Choose a matching card from your deck.",
+            "publicPrompt":format!("{} is searching their deck.", self.name(actor)),
+            "options":options,"min":1,"max":1,
+        }),literal(Value::Object(resume))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn finish_shadow_medallion_search(
+        &mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let source = pending.question_source_id.as_deref().and_then(|id| self.state.instances.get(id));
+        if pending.resume.get("filter").and_then(Value::as_str) != Some("shadow-requirement")
+            || pending.resume.get("reveal").is_some()
+            || source.is_none_or(|source| source.definition_id != "owner:1331")
+        {
+            return unsupported("filtered-deck-search: a different source or filter");
+        }
+        let card = self.instance(option)?;
+        if !pending.resume.get("ids").and_then(Value::as_array).is_some_and(|ids| {
+            ids.iter().any(|id| id.as_str() == Some(option))
+        }) || !self.deck(actor).iter().any(|id| id == option)
+            || !self.shadow_medallion_match(card)?
+        {
+            return rejected("That card is not a legal search selection.");
+        }
+        let generation = pending.resume.get("generations").and_then(|entries| entries.get(option))
+            .and_then(Value::as_i64);
+        if generation != Some(card.entry_generation) || card.owner_seat != actor {
+            return rejected("That search entry changed.");
+        }
+        let entry = crate::model::IdGeneration { id:option.to_owned(), generation:card.entry_generation };
+        self.finish_recovery_deck_search(actor, &[entry])?;
+        if let Some(Value::Object(trace)) = pending.resume.get("trace") {
+            let mut row = trace.clone();
+            let card = self.instance(option)?;
+            row.insert("actor".to_owned(), json!(actor));
+            row.insert("turn".to_owned(), json!(self.state.turn));
+            row.insert("sequence".to_owned(), json!(self.state.sequence));
+            row.insert("cards".to_owned(), json!([{
+                "id":card.id,"generation":card.entry_generation,"key":card.secret_key,
+            }]));
+            self.state.doomed_searches.get_or_insert_default().push(literal(Value::Object(row))?);
+        }
+        Ok(())
+    }
+
     // ts: Engine.responseKulanFleets
     pub(super) fn kulan_fleets(
         &self,

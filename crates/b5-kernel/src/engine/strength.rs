@@ -54,11 +54,14 @@ impl Engine {
                 .participation_effects
                 .iter()
                 .flatten()
-                .any(|effect| effect.turn == state.turn),
+                .any(|effect| effect.turn == state.turn
+                    && effect.kind != crate::model::ParticipationEffectKind::ResolutionPsi),
             "conflictStrength: participation effects",
         )?;
         guard(
-            filled(&state.conflict_policies),
+            state.conflict_policies.iter().flatten().any(|policy| {
+                policy.kind != crate::model::ConflictPolicyKind::NoConflictGains
+            }),
             "conflictStrength: conflict policies",
         )?;
 
@@ -527,7 +530,20 @@ impl Engine {
             return Ok(0.0);
         }
         let definition = self.def(card)?;
-        let source = commitment.source_ability;
+        let substitute_psi = self.state.phase == PhaseName::Resolution
+            && self.state.participation_effects.iter().flatten().any(|effect| {
+                effect.kind == crate::model::ParticipationEffectKind::ResolutionPsi
+                    && effect.turn == self.state.turn
+                    && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+                    && effect.target_id.as_deref() == Some(card.id.as_str())
+                    && effect.generation == Some(card.entry_generation)
+                    && action_active(&self.state, effect.action_id.as_deref())
+            });
+        if substitute_psi {
+            guard(self.state.abandoned_sources.iter().flatten().next().is_some(), "resolutionPsi: abandoned sources")?;
+        }
+        let source = if substitute_psi { AbilityName::Psi } else { commitment.source_ability };
+        let as_ability = if substitute_psi { AbilityName::Psi } else { commitment.as_ability };
         let mut value = self.reader().current_ability(card, &definition, source)?;
         if self.state.phase == PhaseName::Resolution
             && commitment.role == CommitmentRole::Support
@@ -541,13 +557,13 @@ impl Engine {
                 if modifier.kind == ConflictModifierKind::Strange
                     && modifier.canceled != Some(true)
                     && modifier.turn == self.state.turn
-                    && modifier_type == ability_text(commitment.as_ability)
+                    && modifier_type == ability_text(as_ability)
                 {
                     value *= 2.0;
                 }
             }
         }
-        if truthy(commitment.half_contribution) {
+        if truthy(commitment.half_contribution) && !substitute_psi {
             value = (value / 2.0).ceil();
         }
         guard(

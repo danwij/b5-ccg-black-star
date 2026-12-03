@@ -1783,7 +1783,7 @@ impl Engine {
     }
 
     // ts: Engine.appliesFirstStrike
-    fn applies_first_strike(
+    pub(super) fn applies_first_strike(
         &self,
         card: &CardInstance,
         opponent: &CardInstance,
@@ -2862,7 +2862,7 @@ impl Engine {
                 }),
             "markNeutralized: extra severe damage",
         )?;
-        guard(card.retained_deck_entry.is_some(), "releaseRetainedDeckEntry")?;
+        guard(card.retained_deck_entry.is_some() && card.definition_id != "owner:796", "releaseRetainedDeckEntry")?;
         guard(
             self.state
                 .source_actions
@@ -3050,6 +3050,7 @@ impl Engine {
                 .get_or_insert_default()
                 .push(entry);
         }
+        self.release_lethke_top(id, true)?;
         let card = self.attack_card_mut(id)?;
         card.neutralized = true;
         card.neutralized_at_turn = Some(turn);

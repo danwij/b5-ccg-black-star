@@ -129,6 +129,8 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
     })?;
     for op in value.as_array().into_iter().flatten() {
         let name = op.get("op").and_then(Value::as_str).unwrap_or("");
+        let movekk_rotate = name == "rotateTargetIfReady" && super::activation_options::movekk_activation(ability);
+        let wisdom = name == "addWisdomTokens" && super::activation_options::gerontocracy_collection(ability);
         let ranger_reveal = name == "revealSponsorTopCharacter"
             && super::activation_options::ranger_reveal_activation(ability);
         let centauri_inspection = name == "inspectRandomHandAndTop"
@@ -138,11 +140,15 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
         guard(
-            (!COMMAND_OPS.contains(&name) && !psi_bottom && !ranger_reveal && !centauri_inspection
+            (!COMMAND_OPS.contains(&name) && !movekk_rotate && !wisdom && !psi_bottom && !ranger_reveal && !centauri_inspection
                 && !super::activation_options::lennan_repair(ability)
                 && !super::activation_options::looking_ahead_inspection(ability)
                 && !super::activation_options::quest_activation_op(ability, op)
-                && !(name == "temporaryMark" && super::activation_options::thug_mark_activation(ability))
+                && !(name == "temporaryMark"
+                    && (super::activation_options::thug_mark_activation(ability)
+                        || super::activation_options::silent_majority_activation(ability)))
+                && !(name == "medicalService" && super::activation_options::fleet_support_base_repair(ability))
+                && !(name == "filteredDeckSearch" && super::activation_options::shadow_medallion_search(ability))
                 && !(name == "readyAction" && super::activation_options::sector_90_ready(ability).is_some())
                 && !super::activation_options::abbut_inspection(ability))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
@@ -421,7 +427,13 @@ impl Engine {
                 .label
                 .clone()
                 .unwrap_or_else(|| format!("Ability {}", index + 1));
-            options.push(json!({ "id": id, "label": label }));
+            let mut option = json!({ "id": id, "label": label });
+            if let Some(recovery) = self.stephen_recovery_choices(actor, card, Some(choice), None)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("recoveryChoices".to_owned(), recovery);
+            }
+            options.push(option);
         }
         let generation = card.entry_generation;
         let partial = json!({
@@ -475,6 +487,20 @@ impl Engine {
                 .keys()
                 .any(|key| !(COMMAND_KEYS.contains(&key.as_str())
                     || (key == "conditionAction" && super::activation_options::quest_activation(ability))
+                    || (key == "hiddenCardAction" && super::activation_options::lethke_retains_top(ability))
+                    || (key == "beneficiaryOnly" && super::activation_options::shadow_medallion_search(ability))
+                    || (key == "medicalService" && super::activation_options::fleet_support_base_repair(ability))
+                    || (matches!(key.as_str(), "healing" | "targetActorAmbassadorInjured")
+                        && super::activation_options::stephen_healing(ability))
+                    || (matches!(key.as_str(), "requireTargetControlled" | "requireTargetMultiple" | "rotateNamedCost")
+                        && super::activation_options::silent_majority_activation(ability))
+                      || (matches!(key.as_str(), "requireConflictTrait" | "babylonSupport")
+                          && super::activation_options::lochley_support(ability))
+                    || (matches!(key.as_str(), "requireTargetSpecies" | "counterPayment")
+                        && super::activation_options::gerontocracy_spending(ability))
+                    || (key == "currentAbilityTarget" && super::activation_options::movekk_activation(ability))
+                    || (key == "targetLocationOfHostConflict"
+                        && super::activation_options::second_squadron_activation(ability))
                     || (matches!(key.as_str(), "requireSourceTrait" | "targetRaceDiscount")
                         && super::activation_options::sniper_activation(ability))
                     || (matches!(key.as_str(), "requireSourceTrait" | "targetLoyalToActor")
@@ -502,7 +528,7 @@ impl Engine {
     }
 
     // ts: Engine.beginActivateWithChoice
-    /// Only Blue Narn is admitted through the dedicated ordered-discard path.
+    /// The dedicated ordered-discard path admits Blue Narn and Galen's Crystal Ball.
     pub(super) fn begin_activate_with_choice(
         &mut self,
         actor: &str,
@@ -517,6 +543,9 @@ impl Engine {
                 return rejected("Unrest prevents rotating that location.");
             }
             return self.begin_blue_narn_discard(actor, instance_id);
+        }
+        if activated.ordered_discard == Some(crate::model::ActivatedBehaviorOrderedDiscard::BottomToDeck) {
+            return self.begin_crystal_ball_discard(actor, instance_id);
         }
         let supported = self.command_ability(&activated)?;
         let Some(card) = self.state.instances.get(instance_id) else {
@@ -617,6 +646,11 @@ impl Engine {
                 fields.insert("development".to_owned(), development);
             }
             if let Some(recovery) = self.doctor_standard_recovery_choices(actor, card, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("recoveryChoices".to_owned(), recovery);
+            }
+            if let Some(recovery) = self.stephen_recovery_choices(actor, card, Some(&activated), Some(id))?
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("recoveryChoices".to_owned(), recovery);
@@ -847,18 +881,19 @@ impl Engine {
     ) -> EngineResult<()> {
         let ranger = activated.ops.iter().any(|op| matches!(op, crate::model::EffectOp::Object219(_)));
         if !ranger {
-            return self.finish_activate_with(actor, instance_id, target_id, activated, variable_amount, None);
+            return self.finish_activate_with(actor, instance_id, target_id, activated, variable_amount, None, None);
         }
         let checkpoint = self.context.command_checkpoint.as_deref().cloned()
             .unwrap_or_else(|| self.state.clone());
-        let result = self.finish_activate_with(actor, instance_id, target_id, activated, variable_amount, None);
+        let result = self.finish_activate_with(actor, instance_id, target_id, activated, variable_amount, None, None);
         if matches!(&result, Err(EngineError::Unsupported(_))) {
             self.state = checkpoint;
         }
         result
     }
 
-    /// [`Engine::finish_activate`] with the answered conflict strength.
+    /// [`Engine::finish_activate`] with the answered conflict strength or named rotation payer.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn finish_activate_with(
         &mut self,
         actor: &str,
@@ -867,6 +902,7 @@ impl Engine {
         activated: &ActivatedBehavior,
         variable_amount: Option<f64>,
         strength: Option<&StrengthChoice>,
+        named_payer: Option<&str>,
     ) -> EngineResult<()> {
         let supported = self.command_ability(activated)?;
         let Some(card) = self.state.instances.get(instance_id) else {
@@ -908,10 +944,52 @@ impl Engine {
                 return rejected("Choose a legal target.");
             }
         }
+        if super::activation_options::lethke_retains_top(activated) {
+            guard(self.host_rotate_influence_cost(card)? > 0.0, "Lethke: a rotation cost")?;
+            self.begin_card_action(instance_id, "activate:default")?;
+            self.rotate_for_activation(instance_id, actor)?;
+            self.begin_lethke_retention(actor, instance_id)?;
+            self.note_chance(actor, true)?;
+            return self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction);
+        }
         if let Some(spec) = activated.chosen_conflict_strength.as_ref()
             && !self.conflict_strength_chosen(
                 actor, instance_id, target_id, activated, spec, strength,
             )?
+        {
+            return Ok(());
+        }
+        if super::activation_options::silent_majority_activation(activated) {
+            let target = self.instance(target_id.ok_or_else(|| {
+                EngineError::Rejected("Choose a legal target.".to_owned())
+            })?)?;
+            let candidates = self.silent_majority_payers(actor, card)?;
+            if let Some(payer) = named_payer {
+                if !candidates.iter().any(|entry| entry.id == payer) {
+                    return rejected("The additional rotation source changed.");
+                }
+            } else {
+                let mut options = Vec::new();
+                let mut entries = Map::new();
+                for payer in candidates {
+                    options.push(json!({"id": payer.id, "label": self.def(payer)?.name}));
+                    entries.insert(payer.id.clone(), json!(payer.entry_generation));
+                }
+                let choice = self.choice(json!({
+                    "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                    "prompt":"Choose Nightwatch to rotate.",
+                    "publicPrompt":format!("{} is choosing an additional rotation cost.", self.name(actor)),
+                    "options":options,"min":1,"max":1,
+                }),super::helpers::literal(json!({
+                    "flow":"activate-named-rotation","instanceId":instance_id,"generation":card.entry_generation,
+                    "targetId":target.id,"targetGeneration":target.entry_generation,"entries":entries,
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            }
+        }
+        if super::activation_options::fleet_support_base_repair(activated)
+            && !self.prepare_fleet_support_repairs(actor, instance_id)?
         {
             return Ok(());
         }
@@ -955,6 +1033,49 @@ impl Engine {
         } else {
             None
         };
+        let stephen_target = if super::activation_options::stephen_healing(activated) {
+            let target = self.instance(target_id.ok_or_else(|| {
+                EngineError::Rejected("Choose a character to heal.".to_owned())
+            })?)?;
+            let severe = target.neutralized;
+            let amount = if severe {
+                let maximum = target.severe_damage.min(2);
+                let Some(amount) = variable_amount else {
+                    let blocked = self.fleet_damage_removal_blocked(target)?;
+                    let options: Vec<_> = (0..=maximum).map(|amount| json!({
+                        "id":amount.to_string(),"label":format!("Remove {amount} severe damage"),
+                        "recoveryChoices":[{
+                            "sourceRef":card.id,"targetRef":target.id,"rotatesSource":false,
+                            "normalRemoved":0,"severeRemoved":if blocked { 0 } else { amount },
+                            "unneutralizes":false,"influenceCost":0,
+                        }],
+                    })).collect();
+                    let choice = self.choice(json!({
+                        "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                        "prompt":"Choose up to two severe damage tokens to remove.",
+                        "publicPrompt":format!("{} is choosing how much to heal.", self.name(actor)),
+                        "options":options,"min":1,"max":1,
+                    }),super::helpers::literal(json!({
+                        "flow":"activated-healing-amount","sourceId":card.id,"generation":card.entry_generation,
+                        "targetId":target.id,"targetGeneration":target.entry_generation,"choiceId":activated.choice_id,
+                    }))?)?;
+                    self.prompt(choice);
+                    return Ok(());
+                };
+                if amount.fract() != 0.0 || amount < 0.0 || amount > maximum as f64 {
+                    return rejected("That healing amount is no longer legal.");
+                }
+                amount
+            } else {
+                if variable_amount.is_some() {
+                    return rejected("That healing amount is no longer legal.");
+                }
+                js::MAX_SAFE_INTEGER
+            };
+            Some((target.id.clone(), target.entry_generation, severe, amount))
+        } else {
+            None
+        };
         let matheson_target = if super::activation_options::matheson_healing(activated) {
             if !behavior.as_deref().is_some_and(|behavior| behavior.id == "character.john-matheson") {
                 return Err(EngineError::Unsupported("normal-heal-amount: a different source"));
@@ -987,6 +1108,15 @@ impl Engine {
         } else {
             None
         };
+        if super::activation_options::gerontocracy_spending(activated) {
+            let counters = self.instance_mut(instance_id)?.effect_counters.as_mut()
+                .ok_or_else(|| EngineError::Rejected("Not enough agenda counters.".to_owned()))?;
+            let held = counters.get("wisdom").copied().unwrap_or(0);
+            if held < 5 {
+                return rejected("Not enough agenda counters.");
+            }
+            counters.insert("wisdom".to_owned(), held - 5)?;
+        }
         if let Some(cost) = activated.current_ability_cost.as_ref() {
             if !super::activation_options::abbut_conversion(activated)
                 || !behavior.as_deref().is_some_and(|behavior| behavior.id == "character.abbut")
@@ -1026,6 +1156,9 @@ impl Engine {
                 })?;
             self.apply_ops(actor, instance_id, &[op], &[])?;
         }
+        if let Some(payer) = named_payer {
+            self.rotate_for_cost(payer, actor)?;
+        }
         if activated.rotate {
             self.rotate_for_activation(instance_id, actor)?;
         }
@@ -1051,6 +1184,16 @@ impl Engine {
             variable_amount,
             strength,
         ).and_then(|()| {
+            if let Some((id, generation, severe, amount)) = stephen_target
+                && self.state.instances.get(&id).is_some_and(|target| {
+                    target.entry_generation == generation && self.in_play(target)
+                })
+            {
+                let op = super::helpers::literal(json!({
+                    "op":"removeDamage","kind":if severe {"severe"} else {"normal"},"amount":amount,
+                }))?;
+                self.apply_ops(actor, instance_id, &[op], &[id])?;
+            }
             if let Some((id, generation)) = doctor_target {
                 self.finish_doctor_standard_healing(actor, instance_id, id, generation)?;
             }
@@ -1175,6 +1318,18 @@ impl Engine {
         if let Some(choice) = strength {
             self.apply_chosen_strength(actor, instance_id, target_id, choice)?;
         }
+        if super::activation_options::lochley_support(activated) {
+            let conflict = self.state.conflicts.iter().find(|conflict| Some(conflict.id.as_str()) == target_id)
+                .ok_or_else(|| EngineError::Rejected("Choose an initiated conflict.".to_owned()))?;
+            guard(conflict.multi_side, "activate: a multilateral Babylon support choice")?;
+            let amount = super::helpers::safe_integer(
+                self.effective_babylon_influence()?.0, "Lochley's Babylon support strength",
+            )?;
+            let op = serde_json::from_value(json!({
+                "op": "conflictStrength", "role": "support", "sideSeat": conflict.initiator_seat, "amount": amount,
+            })).map_err(|error| EngineError::Unrepresentable(format!("a Babylon support op: {error}")))?;
+            self.apply_ops(actor, instance_id, &[op], &[conflict.id.clone()])?;
+        }
         if let Some(amount) = activated.target_sponsorship_allowance
             && js::truthy_number(amount.0)
             && let Some(target_id) = target_id
@@ -1231,7 +1386,11 @@ impl Engine {
             .get(instance_id)
             .ok_or(EngineError::Invariant("an activation: the source"))?;
         // Without ops, `applyOps` still records a group source's targets.
-        if !activated.ops.is_empty() || self.def(source)?.primary_type == CardType::Group {
+        if super::activation_options::fleet_support_base_repair(activated) {
+            self.apply_fleet_support_repairs(actor, instance_id)?;
+        } else if super::activation_options::shadow_medallion_search(activated) {
+            self.open_shadow_medallion_search(actor, instance_id)?;
+        } else if !activated.ops.is_empty() || self.def(source)?.primary_type == CardType::Group {
             self.apply_ops(actor, instance_id, &activated.ops, &targets)?;
         }
         if flag(activated.discard_self) {

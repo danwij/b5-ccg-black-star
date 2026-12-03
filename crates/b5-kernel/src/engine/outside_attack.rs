@@ -78,7 +78,7 @@ impl Engine {
                 || target.neutralized
                 || (target.controller_seat == acting
                     && target.uncontrolled_global != Some(true))
-                || self.cannot_be_attacked(target, attacker, None)?
+                || self.cannot_be_attacked(target, Some(attacker), None)?
                 || !self.passes_attack_restrictions(attacker, target, None)?
             {
                 continue;

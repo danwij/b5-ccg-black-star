@@ -137,7 +137,7 @@ impl Engine {
         target: &CardInstance,
         conflict: &ConflictState,
     ) -> EngineResult<bool> {
-        if self.cannot_be_attacked(target, attacker, Some(conflict))? {
+        if self.cannot_be_attacked(target, Some(attacker), Some(conflict))? {
             return Ok(false);
         }
         if !self.response_tactical_target(target, conflict)?
@@ -441,7 +441,7 @@ impl Engine {
     pub(crate) fn cannot_be_attacked(
         &self,
         card: &CardInstance,
-        attacker: &CardInstance,
+        attacker: Option<&CardInstance>,
         conflict: Option<&ConflictState>,
     ) -> EngineResult<bool> {
         let turn = self.state.turn;
@@ -460,25 +460,29 @@ impl Engine {
         {
             return Ok(true);
         }
-        let attacker_definition = self.def(attacker)?;
-        let attacker_character = attacker_definition.primary_type == CardType::Character;
+        let attacker_definition = attacker.map(|attacker| self.def(attacker)).transpose()?;
+        let attacker_character = attacker_definition
+            .as_ref()
+            .is_some_and(|definition| definition.primary_type == CardType::Character);
         guard(
             attacker_character
                 && !blanked
                 && character.is_some_and(|c| c.entry_promotion_president == Some(true)),
             "attackTargets: a protection from Shadow and Vorlon marks",
         )?;
-        if attacker_character
-            && self.response_kind(Some(card))? == Some(ResponseCardPolicy::Ivanova)
-            && !blanked
-            && (self
-                .reader()
-                .effective_loyalties(attacker, &attacker_definition)?
-                .iter()
-                .any(|race| matches!(race.as_deref(), Some("Human" | "Drakh")))
-                || self.has_character_trait(Some(attacker), &attacker_definition, "Ranger")?)
-        {
-            return Ok(true);
+        if let (Some(attacker), Some(attacker_definition)) = (attacker, attacker_definition.as_ref()) {
+            if attacker_character
+                && self.response_kind(Some(card))? == Some(ResponseCardPolicy::Ivanova)
+                && !blanked
+                && (self
+                    .reader()
+                    .effective_loyalties(attacker, attacker_definition)?
+                    .iter()
+                    .any(|race| matches!(race.as_deref(), Some("Human" | "Drakh")))
+                    || self.has_character_trait(Some(attacker), attacker_definition, "Ranger")?)
+            {
+                return Ok(true);
+            }
         }
         if let Some(conflict) = conflict
             && self.response_tactical_target(card, conflict)?
@@ -535,15 +539,19 @@ impl Engine {
                 }),
             "factionAttackWardRaces",
         )?;
-        if self.war_fleet_attack_entry(card)?
-            && (attacker_definition.primary_type != CardType::Fleet
-                || !self
-                    .war_enemy_seats(&attacker.controller_seat)
-                    .contains(&card.controller_seat.as_str()))
-        {
-            return Ok(true);
+        if let (Some(attacker), Some(attacker_definition)) = (attacker, attacker_definition.as_ref()) {
+            if self.war_fleet_attack_entry(card)?
+                && (attacker_definition.primary_type != CardType::Fleet
+                    || !self
+                        .war_enemy_seats(&attacker.controller_seat)
+                        .contains(&card.controller_seat.as_str()))
+            {
+                return Ok(true);
+            }
         }
-        if definition.primary_type == CardType::Character {
+        if let Some(attacker) = attacker
+            && definition.primary_type == CardType::Character
+        {
             for source in self.reader().attached_cards(&attacker.id) {
                 if source.converted_card_type.is_some_and(|kind| {
                     serde_json::to_value(kind).is_ok_and(|kind| kind == "enhancement")
@@ -569,11 +577,12 @@ impl Engine {
                 return Ok(true);
             }
         }
-        if self.behavior(attacker)?.is_some_and(|b| {
-            b.character
-                .as_ref()
-                .is_some_and(|c| c.cannot_attack_psi_corps == Some(true))
-        }) && !self.host_text_blanked(attacker)?
+        if let Some(attacker) = attacker
+            && self.behavior(attacker)?.is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| c.cannot_attack_psi_corps == Some(true))
+            }) && !self.host_text_blanked(attacker)?
             && self.instance_psi_corps(card)?
         {
             return Ok(true);
@@ -593,9 +602,17 @@ impl Engine {
             if let Some(needed) = character
                 .and_then(|c| c.only_attacked_by_trait.as_deref())
                 .filter(|needed| !needed.is_empty())
-                && !self.has_character_trait(Some(attacker), &attacker_definition, needed)?
             {
-                return Ok(true);
+                let attacker_has_trait = if let (Some(attacker), Some(definition)) =
+                    (attacker, attacker_definition.as_ref())
+                {
+                    self.has_character_trait(Some(attacker), definition, needed)?
+                } else {
+                    false
+                };
+                if !attacker_has_trait {
+                    return Ok(true);
+                }
             }
         }
         if card.cannot_be_attacked_until_eot == Some(true)

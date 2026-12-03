@@ -173,6 +173,7 @@ impl Engine {
         let leaving_play = self.in_play(card) && !in_play_zone(zone);
         if leaving_play {
             self.leaving_play_guards(id, zone)?;
+            self.release_lethke_top(id, zone == ZoneName::Outside)?;
         }
         let from = self.instance_ref(id)?.zone;
         if zone == ZoneName::Discard && from != ZoneName::Discard {
@@ -377,9 +378,44 @@ impl Engine {
             "galenStored",
         )?;
         refuse(
-            card.retained_deck_entry.is_some(),
+            card.retained_deck_entry.is_some() && card.definition_id != "owner:796",
             "releaseRetainedDeckEntry",
         )
+    }
+
+    /// Return the original retained entry once, whether the source changes control or not.
+    pub(super) fn release_lethke_top(&mut self, source: &str, to_deck: bool) -> EngineResult<()> {
+        let card = self.instance_ref(source)?;
+        let Some(entry) = card.retained_deck_entry.as_deref().cloned() else { return Ok(()); };
+        refuse(card.definition_id != "owner:796", "releaseRetainedDeckEntry")?;
+        self.instance_mut_ref(source)?.retained_deck_entry = None;
+        let Some(card) = self.state.instances.get(&entry.id).filter(|card| {
+            card.zone == ZoneName::Outside && card.entry_generation == entry.generation
+                && card.stored_on_instance_id.as_deref() == Some(source)
+        }) else { return Ok(()); };
+        let owner = card.owner_seat.clone();
+        self.instance_mut_ref(&entry.id)?.stored_on_instance_id = None;
+        if !to_deck {
+            return self.move_zone(&entry.id, ZoneName::Discard);
+        }
+        let seats: Vec<_> = self.state.factions.iter().map(|seat| seat.seat_id.clone()).collect();
+        for seat in seats {
+            let order = self.state.deck_order.get(&seat).into_iter().flatten()
+                .filter(|id| id.as_str() != entry.id).cloned().collect();
+            self.set_deck_order(&seat, order)?;
+        }
+        self.move_zone(&entry.id, ZoneName::Deck)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self.instance_mut_ref(&entry.id)?;
+        card.face_down = true;
+        card.attached_to = None;
+        card.controller_seat = owner.clone();
+        card.secret_key = format!("deck-{owner}-{serial}");
+        let mut order = vec![entry.id];
+        order.extend(self.state.deck_order.get(&owner).into_iter().flatten().cloned());
+        self.set_deck_order(&owner, order)?;
+        Ok(())
     }
 
     /// The card's printed enhancement gets chaos from another loyal sponsor (read from the

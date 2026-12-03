@@ -539,6 +539,15 @@ impl Engine {
                 _ => false,
             });
         }
+        let mode = match trigger {
+            ContingencyTrigger::HostConflictResolving => Some(crate::model::ContingencyBehaviorResolutionEffect::UsePsi),
+            ContingencyTrigger::HostConflictResolved => Some(crate::model::ContingencyBehaviorResolutionEffect::ForbidLost),
+            _ => None,
+        };
+        if let Some(mode) = mode {
+            let Some(conflict) = self.current_resolving()? else { return Ok(false) };
+            return self.resolution_reveal_eligible(card, conflict, mode);
+        }
         if trigger == ContingencyTrigger::DiscardRetrieve
             && contingency.require_retriever_has_doom_mark == Some(true)
             && let Some(retrieval) = self.state.pending_discard_retrieval.as_ref()
@@ -707,6 +716,8 @@ impl Engine {
         let trigger = match pending.resume.get("trigger").and_then(Value::as_str) {
             Some("preAttack") => None,
             Some("characterSponsored") => Some(ContingencyTrigger::CharacterSponsored),
+            Some("hostConflictResolving") => Some(ContingencyTrigger::HostConflictResolving),
+            Some("hostConflictResolved") => Some(ContingencyTrigger::HostConflictResolved),
             Some("discardRetrieve") => Some(ContingencyTrigger::DiscardRetrieve),
             Some("duringCouncilVote") => Some(ContingencyTrigger::DuringCouncilVote),
             Some("councilVotePassed") => Some(ContingencyTrigger::CouncilVotePassed),
@@ -718,6 +729,9 @@ impl Engine {
         if let Some(card_id) = option.strip_prefix("reveal:") {
             if let Some(trigger @ (ContingencyTrigger::CouncilVotePassed | ContingencyTrigger::DuringCouncilVote)) = trigger {
                 return self.reveal_council_contingency(actor, card_id, pending, trigger);
+            }
+            if let Some(trigger @ (ContingencyTrigger::HostConflictResolving | ContingencyTrigger::HostConflictResolved)) = trigger {
+                return self.reveal_resolution_window_card(actor, card_id, pending, trigger);
             }
             if trigger == Some(ContingencyTrigger::DiscardRetrieve) {
                 return self.reveal_lost_opportunities(actor, card_id, pending);
@@ -733,6 +747,72 @@ impl Engine {
             Some(trigger) => self.prompt_board_response(trigger),
             None => self.prompt_pre_attack_response(),
         }
+    }
+
+    fn reveal_resolution_window_card(
+        &mut self, actor: &str, id: &str, pending: &PendingChoice, trigger: ContingencyTrigger,
+    ) -> EngineResult<()> {
+        let mode = if trigger == ContingencyTrigger::HostConflictResolving {
+            crate::model::ContingencyBehaviorResolutionEffect::UsePsi
+        } else {
+            crate::model::ContingencyBehaviorResolutionEffect::ForbidLost
+        };
+        let invalid = || EngineError::Rejected("That resolution reveal is no longer legal.".to_owned());
+        let source = self.state.instances.get(id).filter(|source| {
+            source.controller_seat == actor && pending.resume.get("entries")
+                .and_then(|entries| entries.get(id)).and_then(Value::as_i64) == Some(source.entry_generation)
+        }).ok_or_else(invalid)?;
+        let conflict = self.current_resolving()?.ok_or_else(invalid)?;
+        if self.state.revealed_this_trigger.contains(&source.definition_id)
+            || !self.resolution_reveal_eligible(source, conflict, mode)?
+        {
+            return Err(invalid());
+        }
+        let host = self.contingency_host_live(source).ok_or_else(invalid)?;
+        let (host_id, generation, conflict_id) = (host.id.clone(), host.entry_generation, conflict.id.clone());
+        let marked = conflict.marked_participants_at_resolution.iter().flatten().any(|entry| {
+            (entry.role == crate::model::SupportOrOppose::Support && entry.destiny > 0)
+                || (entry.role == crate::model::SupportOrOppose::Oppose && entry.seat_id != actor && entry.doom > 0)
+        });
+        let definition_id = source.definition_id.clone();
+        let name = self.def(source)?.name.clone();
+        self.agenda_round_reveal(id, actor)?;
+        self.state.revealed_this_trigger.push(definition_id);
+        self.instance_mut(id)?.face_down = false;
+        self.remove_instance(id, ZoneName::Discard)?;
+        self.instance_mut(id)?.attached_to = None;
+        self.log("public", &format!("{} reveals {name}.", self.name(actor)), None)?;
+        if mode == crate::model::ContingencyBehaviorResolutionEffect::ForbidLost {
+            if marked {
+                let serial = self.state.next_serial;
+                self.state.next_serial += 1;
+                let rule = format!("conflict-policy-{serial}");
+                let effect = super::helpers::literal(json!({
+                    "id": rule, "sourceId": id, "kind": "forbid-lost-aftermaths", "conflictId": conflict_id,
+                    "startTurn": self.state.turn, "endTurn": self.state.turn, "seatId": actor,
+                }))?;
+                self.state.conflict_policies.get_or_insert_default().push(effect);
+                self.record_benefit(json!({
+                    "kind": "conflictPolicy", "ruleEffectId": rule, "sourceInstanceId": id,
+                    "seatId": actor, "amount": 1,
+                }))?;
+            }
+            return self.prompt_board_response(trigger);
+        }
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let effect_id = format!("participation-effect-{serial}");
+        let effect = super::helpers::literal(json!({
+            "id": effect_id, "sourceId": id, "sourceGeneration": self.instance(id)?.entry_generation,
+            "kind": "resolution-psi", "turn": self.state.turn, "sourceSeat": actor,
+            "targetId": host_id, "generation": generation, "conflictId": conflict_id,
+        }))?;
+        self.state.participation_effects.get_or_insert_default().push(effect);
+        self.record_benefit(json!({
+            "kind": "participationEffect", "ruleEffectId": effect_id,
+            "sourceInstanceId": id, "seatId": actor, "amount": 1,
+        }))?;
+        self.prompt_board_response(trigger)
     }
 
     // ts: Engine.resolveResponse, with removeRetrievingCardFromGame.
@@ -1237,6 +1317,13 @@ impl Engine {
             if matches!(trigger, ContingencyTrigger::DuringCouncilVote | ContingencyTrigger::CouncilVotePassed) {
                 return self.finish_council_responses(trigger);
             }
+            if trigger == ContingencyTrigger::HostConflictResolving {
+                return self.resolve_next_conflict();
+            }
+            if trigger == ContingencyTrigger::HostConflictResolved {
+                let Some(id) = self.current_resolving()?.map(|conflict| conflict.id.clone()) else { return Ok(()) };
+                return self.continue_resolved_conflict(&id);
+            }
             return self.finish_discard_retrieval();
         };
         let mut options = vec![json!({ "id": "decline", "label": "Decline to reveal" })];
@@ -1261,6 +1348,8 @@ impl Engine {
         }
         let name = match trigger {
             ContingencyTrigger::CharacterSponsored => "characterSponsored",
+            ContingencyTrigger::HostConflictResolving => "hostConflictResolving",
+            ContingencyTrigger::HostConflictResolved => "hostConflictResolved",
             ContingencyTrigger::DuringCouncilVote => "duringCouncilVote",
             ContingencyTrigger::CouncilVotePassed => "councilVotePassed",
             _ => "discardRetrieve",

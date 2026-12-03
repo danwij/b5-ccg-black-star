@@ -6,12 +6,12 @@
 //! effects, admissions, conflict modifiers, Master Manipulation, the special
 //! conflicts and the guarded printed card texts) is absent after it. The other card-specific
 //! branches are guarded where a source of the mechanism is present at all, which is stricter than
-//! TypeScript, never looser. The prompt for a choice of side is not translated.
+//! TypeScript, never looser.
 
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction, literal, safe_integer},
+    helpers::{active_factions, controlled, faction, literal, safe_integer},
     monitored_contracts::{Action, wire},
     participation::{
         Chosen, ability_named, ability_text, conflict_part, printed_conflict, role_text,
@@ -62,7 +62,7 @@ impl Engine {
     // resolution reaction or a silent join
     /// The option is `role:instance:conflict`.
     pub(crate) fn participate(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        self.participate_with(actor, option, None, &Map::new())
+        self.participate_with(actor, option, None, &Map::new(), None)
     }
 
     /// `participate`, with the ability a `participation-ability` answer selected.
@@ -72,6 +72,7 @@ impl Engine {
         option: &str,
         selected: Option<Chosen>,
         holo_payments: &Map<String, Value>,
+        selected_side: Option<&str>,
     ) -> EngineResult<()> {
         let mut parts = option.split(':');
         let role = match parts.next() {
@@ -114,7 +115,7 @@ impl Engine {
                 payment_key: None,
             };
             return self.with_native_character_actor(performer, None, |engine| {
-                engine.participate_with(actor, option, selected, holo_payments)
+                engine.participate_with(actor, option, selected, holo_payments, selected_side)
             });
         }
         let card = self.state.instances.get(&id);
@@ -182,12 +183,21 @@ impl Engine {
                     base_psi,
                 });
         }
-        guard(
-            role == SupportOrOppose::Support
-                && conflict.multi_side
-                && rule.is_some_and(|rule| rule.choose_supported_side == Some(true)),
-            "participate: a choice of supported side",
-        )?;
+        let choose_side = role == SupportOrOppose::Support && conflict.multi_side
+            && rule.is_some_and(|rule| rule.choose_supported_side == Some(true));
+        if choose_side {
+            // Other multilateral families have different seat admission and are separately guarded.
+            guard(rule.is_some_and(|rule| rule.multilateral_outcome.is_some()), "participation-side: special seats")?;
+            if let Some(side) = selected_side {
+                if !active_factions(&self.state).any(|seat| seat.seat_id == side) {
+                    return rejected("Choose an active supported player.");
+                }
+            } else {
+                return self.prompt_participation_side(actor, &card, &conflict, option, ability);
+            }
+        } else if selected_side.is_some() {
+            return rejected("Choose an active supported player.");
+        }
         // The trace binding of an extraordinary ability needs ability admissions, which
         // `canParticipate` refused.
         self.bind_participant_policies(&card, &conflict, role, ability)?;
@@ -263,7 +273,7 @@ impl Engine {
             self.note_chance(actor, true)?;
             return self.after_action(actor, true);
         }
-        self.commit_participant(actor, &card, &conflict, role, ability, &unpaid)?;
+        self.commit_participant(actor, &card, &conflict, role, ability, &unpaid, selected_side)?;
         // `psychedelicParticipation`
         for source in self.state.instances.values() {
             guard(
@@ -297,6 +307,101 @@ impl Engine {
         self.after_participation(actor, &card.id, index, role, ability)
     }
 
+    fn prompt_participation_side(
+        &mut self,
+        actor: &str,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        action: &str,
+        ability: Chosen,
+    ) -> EngineResult<()> {
+        let title = self.conflict_title(conflict, actor)?;
+        let short = self.conflict_short_name(conflict, actor)?;
+        let name = self.def(card)?.name.clone();
+        let hidden = self.conflict_estimate_blocked(conflict);
+        let mut totals: crate::model::JsRecord<f64> = crate::model::JsRecord::new();
+        if !hidden {
+            let mut add = |side: &str, amount: f64| {
+                let total = totals.get(side).copied().unwrap_or(0.0) + amount;
+                totals.insert(side.to_owned(), total)
+            };
+            for (effect, amount) in self.active_strength_adjustments(conflict)? {
+                if effect.role == SupportOrOppose::Support
+                    && let Some(side) = effect.side_seat.as_deref().filter(|side| !side.is_empty())
+                {
+                    add(side, amount)?;
+                }
+            }
+            if let Some(automatic) = conflict.initiation_automatic_support {
+                add(&conflict.initiator_seat, automatic as f64)?;
+            }
+            for entry in conflict.commitments.iter().chain(conflict.supplied_strength.iter().flatten()) {
+                add(&entry.side_seat, self.contribution(entry, conflict)?)?;
+            }
+            if let Some(base) = &conflict.prolonged_base {
+                for (seat, amount) in base.sides.iter() {
+                    add(seat, amount.0)?;
+                }
+            }
+        }
+        let options: Vec<_> = active_factions(&self.state).map(|seat| {
+            let faction = self.name(&seat.seat_id);
+            let name = if faction.get(..3).is_some_and(|word| word.eq_ignore_ascii_case("the"))
+                && faction.get(3..).and_then(|tail| tail.chars().next()).is_some_and(char::is_whitespace) {
+                faction
+            } else {
+                format!("the {faction}")
+            };
+            let standing = if hidden { "standing concealed".to_owned() } else {
+                let total = totals.get(&seat.seat_id).copied().unwrap_or(0.0);
+                format!("that side is {}", crate::model::js::number_to_string(total))
+            };
+            json!({"id": seat.seat_id, "conflictId": conflict.id,
+                "label": format!("Support {name} in {title} — {standing}")})
+        }).collect();
+        let mut permission = json!({"source": ability_text(ability.source), "as": ability_text(ability.counts_as)});
+        if ability.half && let Some(fields) = permission.as_object_mut() {
+            fields.insert("half".to_owned(), Value::Bool(true));
+        }
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": format!("Choose which side {name} supports in {title}."),
+            "publicPrompt": format!("{} is choosing which side {name} supports in {short}.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), literal(json!({
+            "flow": "participation-side", "instanceId": card.id, "generation": card.entry_generation,
+            "action": action, "permission": permission,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn finish_participation_side(
+        &mut self,
+        actor: &str,
+        side: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let text = |field| pending.resume.get(field).and_then(Value::as_str);
+        let id = text("instanceId").ok_or(EngineError::Invariant("participation-side: missing participant"))?;
+        let action = text("action").ok_or(EngineError::Invariant("participation-side: missing action"))?;
+        let generation = pending.resume.get("generation").and_then(Value::as_i64);
+        if generation.is_none() || self.state.instances.get(id).map(|card| card.entry_generation) != generation
+            || action.split(':').nth(1) != Some(id)
+        {
+            return rejected("That participant changed.");
+        }
+        let permission = pending.resume.get("permission")
+            .ok_or(EngineError::Invariant("participation-side: missing permission"))?;
+        let ability = |field| permission.get(field).and_then(Value::as_str).and_then(ability_named);
+        let chosen = Chosen {
+            source: ability("source").ok_or(EngineError::Invariant("participation-side: source ability"))?,
+            counts_as: ability("as").ok_or(EngineError::Invariant("participation-side: effective ability"))?,
+            half: permission.get("half").and_then(Value::as_bool).unwrap_or(false),
+        };
+        self.participate_with(actor, action, Some(chosen), &Map::new(), Some(side))
+    }
+
     pub(super) fn finish_holo_payment(&mut self, actor: &str, answer: &str, pending: &PendingChoice)
         -> EngineResult<()>
     {
@@ -327,7 +432,7 @@ impl Engine {
         let mut payments = pending.resume.get("holoPayments").and_then(Value::as_object).cloned().unwrap_or_default();
         let modifier = modifier.ok_or(EngineError::Invariant("Holo-Demons: modifier"))?;
         payments.insert(modifier.to_owned(), Value::Bool(answer == "pay"));
-        self.participate_with(actor, action, Some(selected), &payments)
+        self.participate_with(actor, action, Some(selected), &payments, None)
     }
 
     fn pay_holo_modifier(&mut self, actor: &str, modifier: &ConflictStateModifiers) -> EngineResult<()> {
@@ -536,7 +641,7 @@ impl Engine {
             counts_as,
             half,
         };
-        self.participate_with(actor, &action, Some(selected), &Map::new())
+        self.participate_with(actor, &action, Some(selected), &Map::new(), None)
     }
 
     /// `roundSneakInterrupt`: a supporting fleet's own seat may answer with Sneak Attack.
@@ -707,6 +812,7 @@ impl Engine {
         role: SupportOrOppose,
         ability: Chosen,
         unpaid: &[String],
+        selected_side: Option<&str>,
     ) -> EngineResult<()> {
         let action = self.begin_card_action(&card.id, role_text(role))?;
         let card = self.joiner(&card.id)?;
@@ -721,7 +827,7 @@ impl Engine {
             "instanceId": card.id,
             "seatId": actor,
             "sideSeat": match role {
-                SupportOrOppose::Support => conflict.initiator_seat.as_str(),
+                SupportOrOppose::Support => selected_side.unwrap_or(conflict.initiator_seat.as_str()),
                 SupportOrOppose::Oppose => actor,
             },
             "role": role_text(role),

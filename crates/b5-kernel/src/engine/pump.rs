@@ -1175,8 +1175,206 @@ impl Engine {
         Ok(())
     }
 
+    fn pump_neutralized_location_removals(&mut self) -> EngineResult<()> {
+        let ids: Vec<_> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let card = self.instance(&id)?;
+            if !self.in_play(card) || !card.neutralized || self.host_text_blanked(card)?
+                || !self.behavior(card)?.is_some_and(|behavior| {
+                    behavior.location.as_ref().is_some_and(|effect| effect.remove_when_neutralized == Some(true))
+                })
+            {
+                continue;
+            }
+            let identity = self.def(card)?.identity_key.clone();
+            if !self.state.banned_identity_keys.contains(&identity) {
+                self.state.banned_identity_keys.push(identity);
+            }
+            self.remove_instance(&id, ZoneName::Removed)?;
+        }
+        Ok(())
+    }
+
+    fn pump_target_unrest_discards(&mut self) -> EngineResult<()> {
+        let ids: Vec<_> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let source = self.instance(&id)?;
+            if !self.in_play(source) || self.host_text_blanked(source)? {
+                continue;
+            }
+            let limit = self.behavior(source)?.and_then(|behavior| {
+                behavior.enhancement.as_ref().and_then(|effect| effect.discard_at_target_unrest_at_most)
+            });
+            if let Some(limit) = limit {
+                for seat in self.faction_enhancement_targets(source)? {
+                    if faction(&self.state, &seat)?.unrest as f64 <= limit.0 {
+                        self.remove_instance(&id, ZoneName::Discard)?;
+                        break;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn pump_conditional_attachment_discards(&mut self) -> EngineResult<()> {
+        let ids: Vec<_> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let source = self.instance(&id)?;
+            if !self.in_play(source) || self.host_text_blanked(source)? {
+                continue;
+            }
+            let behavior = self.behavior(source)?;
+            let Some(effect) = behavior.as_ref().and_then(|behavior| behavior.enhancement.as_ref()) else {
+                continue;
+            };
+            let promoted = effect.discard_when_host_inner_circle == Some(true)
+                && source.attached_to.as_deref().and_then(|host| self.state.instances.get(host))
+                    .is_some_and(|host| host.zone == ZoneName::InnerCircle);
+            let mut quiet = false;
+            if !promoted && let Some(limit) = effect.discard_at_unrest_at_most {
+                for seat in self.faction_enhancement_targets(source)? {
+                    if faction(&self.state, &seat)?.unrest as f64 <= limit.0 {
+                        quiet = true;
+                        break;
+                    }
+                }
+            }
+            if promoted || quiet {
+                self.remove_instance(&id, ZoneName::Discard)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn pump_live_board_discards(&mut self) -> EngineResult<()> {
+        let ids: Vec<_> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let source = self.instance(&id)?;
+            if !self.in_play(source) || self.host_text_blanked(source)? {
+                continue;
+            }
+            let Some(behavior) = self.behavior(source)? else { continue; };
+            if let Some(fleet) = behavior.fleet.as_ref() {
+                let absent = fleet.discard_unless_isa_member == Some(true)
+                    && !self.active_isa_members().contains(&source.controller_seat);
+                let below = if absent {
+                    false
+                } else if let Some(threshold) = fleet.discard_below_babylon_influence {
+                    self.effective_babylon_influence()?.0 < threshold.0
+                } else {
+                    false
+                };
+                if absent || below {
+                    self.remove_instance(&id, ZoneName::Discard)?;
+                    continue;
+                }
+            }
+            if behavior.character.as_ref().is_some_and(|character| {
+                character.discard_if_shadow_war_or_controller_marks == Some(true)
+            }) {
+                let seat = faction(&self.state, &source.controller_seat)?;
+                if self.state.shadow_war || self.faction_mark_count(seat, MarkName::Shadow)? > 0.0
+                    || self.faction_mark_count(seat, MarkName::Vorlon)? > 0.0
+                {
+                    self.remove_instance(&id, ZoneName::Discard)?;
+                    continue;
+                }
+            }
+            if let Some(trait_name) = behavior.group.as_ref()
+                .and_then(|group| group.discard_if_controller_has_character_trait.as_deref())
+            {
+                let mut present = false;
+                for card in controlled(&self.state.instances, &source.controller_seat) {
+                    if self.in_play(card) {
+                        let definition = self.def(card)?;
+                        if definition.primary_type == crate::model::CardType::Character
+                            && self.has_character_trait(Some(card), &definition, trait_name)?
+                        {
+                            present = true;
+                            break;
+                        }
+                    }
+                }
+                if present {
+                    self.remove_instance(&id, ZoneName::Discard)?;
+                    continue;
+                }
+            }
+            if let Some(mark) = behavior.group.as_ref().and_then(|group| group.discard_if_controller_has_mark)
+                && self.faction_mark_count(faction(&self.state, &source.controller_seat)?, mark)? > 0.0
+            {
+                self.remove_instance(&id, ZoneName::Discard)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn pump_aftermath_host_mark_discards(&mut self) -> EngineResult<()> {
+        let ids: Vec<_> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let source = self.instance(&id)?;
+            if !self.in_play(source) || self.host_text_blanked(source)? {
+                continue;
+            }
+            let mark = self.behavior(source)?.and_then(|behavior| {
+                behavior.aftermath.as_ref().and_then(|aftermath| aftermath.discard_without_host_mark)
+            });
+            if let Some(mark) = mark
+                && let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+                && self.mark_total(host, mark)? == 0.0
+            {
+                self.remove_instance(&id, ZoneName::Discard)?;
+            }
+        }
+        Ok(())
+    }
+
+    // TS batches all named coexistence discards together.
+    fn pump_named_coexistence(&mut self) -> EngineResult<()> {
+        let sources: Vec<_> = self.state.instances.keys().cloned().collect();
+        let mut matched = false;
+        for id in &sources {
+            if self.named_coexistence_discards(id)? {
+                matched = true;
+                break;
+            }
+        }
+        if !matched {
+            return Ok(());
+        }
+        self.with_discard_batch(|engine| {
+            for id in sources {
+                if engine.named_coexistence_discards(&id)? {
+                    engine.remove_instance(&id, ZoneName::Discard)?;
+                }
+            }
+            Ok(())
+        })
+    }
+
+    fn named_coexistence_discards(&self, id: &str) -> EngineResult<bool> {
+        let source = self.instance(id)?;
+        if !self.in_play(source) {
+            return Ok(false);
+        }
+        let behavior = self.behavior(source)?;
+        let Some(name) = behavior.as_ref().and_then(|b| b.character.as_ref())
+            .and_then(|c| c.discard_while_named_in_play.as_deref()) else { return Ok(false); };
+        if self.host_text_blanked(source)? {
+            return Ok(false);
+        }
+        for other in self.state.instances.values() {
+            if other.id != id && self.in_play(other) && self.def(other)?.name == name {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
     /// The board discard checks and allowance reconciles at the end of the pump loop.
     fn pump_discard_reconciles(&mut self) -> EngineResult<()> {
+        self.pump_aftermath_host_mark_discards()?;
+        self.pump_named_coexistence()?;
         let sources: Vec<_> = self.state.instances.keys().cloned().collect();
         for source_id in sources {
             let source = self.instance(&source_id)?;
@@ -1215,41 +1413,16 @@ impl Engine {
                     continue;
                 }
             }
-            let aftermath = behavior.aftermath.as_ref();
-            let character = behavior.character.as_ref();
-            let fleet = behavior.fleet.as_ref();
-            let group = behavior.group.as_ref();
             let triggers = enhancement.is_some_and(|e| {
                 e.discard_if_faction_marks.is_some()
                     || e.vorlon_proxy == Some(true)
                     || e.mage_policy.is_some()
-                    || e.discard_when_host_inner_circle == Some(true)
-                    || e.discard_at_unrest_at_most.is_some()
                     || (e.discard_unless_host_mark.is_some() && !pulling_strings)
-                    || e.discard_at_target_unrest_at_most.is_some()
                     || e.block_fleet_repair.is_some()
-            }) || aftermath.is_some_and(|a| a.discard_without_host_mark.is_some())
-                || character.is_some_and(|c| {
-                    c.discard_while_named_in_play.is_some()
-                        || c.discard_if_shadow_war_or_controller_marks == Some(true)
-                })
-                || fleet.is_some_and(|f| {
-                    f.discard_unless_isa_member == Some(true)
-                        || f.discard_below_babylon_influence.is_some()
-                })
-                || group.is_some_and(|g| {
-                    g.discard_if_controller_has_character_trait.is_some()
-                        || g.discard_if_controller_has_mark.is_some()
-                })
-                || (source.council_penalty_active == Some(true) && behavior.id != "enhancement.censure")
+            }) || (source.council_penalty_active == Some(true) && behavior.id != "enhancement.censure")
                 || (source.converted_card_type.is_some()
                     && !source.face_down
-                    && self.ongoing_kind(source)? == Some(OngoingCardPolicy::Monopoly))
-                || (source.neutralized
-                    && behavior
-                        .location
-                        .as_ref()
-                        .is_some_and(|l| l.remove_when_neutralized == Some(true)));
+                    && self.ongoing_kind(source)? == Some(OngoingCardPolicy::Monopoly));
             if triggers && !self.host_text_blanked(source)? {
                 return unsupported("pump board discard checks");
             }
@@ -1285,6 +1458,7 @@ impl Engine {
                 }
             }
         }
+        self.pump_conditional_attachment_discards()?;
         // ts: Engine.reconcileSourceAllowances
         let turn = self.state.turn;
         if self.state.factions.iter().any(|seat| {
@@ -1343,7 +1517,10 @@ impl Engine {
         {
             return unsupported("action controls");
         }
+        self.pump_live_board_discards()?;
         self.end_sustained_abilities()?;
+        self.pump_neutralized_location_removals()?;
+        self.pump_target_unrest_discards()?;
         // Live-count bonuses and ability auras can change after any action.
         let presence = self.pump_ability_presence()?;
         let penalised = self

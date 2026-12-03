@@ -1936,7 +1936,7 @@ impl Engine {
         if option != "use" || self.payment_spendable(faction(&self.state, actor)?)? < cost {
             return Err(EngineError::Rejected("That discard ability is unavailable.".to_owned()));
         }
-        self.prompt_blue_narn_discard_target(actor, source, Some(&queue))
+        self.prompt_ordered_discard_target(actor, source, Some(&queue), crate::model::ActivatedBehaviorOrderedDiscard::TopToDeck)
     }
 
     pub(super) fn begin_blue_narn_discard(&mut self, actor: &str, id: &str) -> EngineResult<()> {
@@ -1948,16 +1948,45 @@ impl Engine {
         if self.ready_discard_source(actor, &source)?.is_none() {
             return Err(EngineError::Rejected("That discard ability is unavailable.".to_owned()));
         }
-        self.prompt_blue_narn_discard_target(actor, &source, None)
+        self.prompt_ordered_discard_target(actor, &source, None, crate::model::ActivatedBehaviorOrderedDiscard::TopToDeck)
     }
 
-    fn prompt_blue_narn_discard_target(
+    pub(super) fn begin_crystal_ball_discard(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        guard(self.state.phase != PhaseName::Action, "ordered-discard-target: outside Action")?;
+        let source = crate::model::IdGeneration {
+            id: id.to_owned(), generation: self.instance(id)?.entry_generation,
+        };
+        if !self.crystal_ball_discard_source(actor, &source)? {
+            return Err(EngineError::Rejected("That discard ability is unavailable.".to_owned()));
+        }
+        self.prompt_ordered_discard_target(actor, &source, None, crate::model::ActivatedBehaviorOrderedDiscard::BottomToDeck)
+    }
+
+    fn crystal_ball_discard_source(&self, actor: &str, source: &crate::model::IdGeneration) -> EngineResult<bool> {
+        let Some(card) = self.state.instances.get(&source.id).filter(|card| card.entry_generation == source.generation) else {
+            return Ok(false);
+        };
+        let behavior = self.behavior(card)?;
+        let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "enhancement.galens-crystal-ball")
+            .and_then(activated_of)
+        else {
+            return Ok(false);
+        };
+        Ok(ability.ordered_discard == Some(crate::model::ActivatedBehaviorOrderedDiscard::BottomToDeck)
+            && ability.target == crate::model::ActivatedBehaviorTarget::NoneValue
+            && ability.rotate && ability.end_ready_influence_cost.is_none() && ability.ops.is_empty()
+            && self.ordered_discard_source_legal(actor, card, ability)?
+            && self.can_rotate_for_activation(card, actor)?)
+    }
+
+    fn prompt_ordered_discard_target(
         &mut self,
         actor: &str,
         source: &crate::model::IdGeneration,
         queue: Option<&[crate::model::IdGeneration]>,
+        kind: crate::model::ActivatedBehaviorOrderedDiscard,
     ) -> EngineResult<()> {
-        let candidates = self.ordered_discard_candidates(actor, crate::model::ActivatedBehaviorOrderedDiscard::TopToDeck)?;
+        let candidates = self.ordered_discard_candidates(actor, kind)?;
         if candidates.is_empty() {
             return Err(EngineError::Rejected("No eligible ordered discard card.".to_owned()));
         }
@@ -2008,8 +2037,13 @@ impl Engine {
         if queue.as_ref().is_some_and(|queue| queue.first() != Some(&source)) {
             return Err(changed());
         }
-        let (_, cost) = self.ready_discard_source(actor, &source)?.ok_or_else(changed)?;
-        let card = self.ordered_discard_candidates(actor, crate::model::ActivatedBehaviorOrderedDiscard::TopToDeck)?
+        let (kind, cost) = if queue.is_none() && self.crystal_ball_discard_source(actor, &source)? {
+            (crate::model::ActivatedBehaviorOrderedDiscard::BottomToDeck, 0.0)
+        } else {
+            let (_, cost) = self.ready_discard_source(actor, &source)?.ok_or_else(changed)?;
+            (crate::model::ActivatedBehaviorOrderedDiscard::TopToDeck, cost)
+        };
+        let card = self.ordered_discard_candidates(actor, kind)?
             .into_iter().find(|card| card.id == target).ok_or_else(changed)?;
         if !pending.resume.get("entries").and_then(serde_json::Value::as_array).is_some_and(|entries| {
             entries.iter().any(|entry| {

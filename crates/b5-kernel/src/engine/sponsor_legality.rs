@@ -1037,7 +1037,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaDisrupted
-    fn agenda_disrupted(&self, seat_id: &str) -> EngineResult<bool> {
+    pub(super) fn agenda_disrupted(&self, seat_id: &str) -> EngineResult<bool> {
         let ambassador = faction(&self.state, seat_id)?
             .ambassador_instance_id
             .as_deref();

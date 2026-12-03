@@ -745,6 +745,52 @@ impl Engine {
                     rules.retain(|rule| Some(rule.id.as_str()) != op.rule_effect_id.as_deref());
                 }
             }
+            OperationKind::ConflictControl => {
+                let Some(receipt) = op.conflict_control_receipt.as_ref() else {
+                    return Err(EngineError::Unsupported("reverseBenefit: a conflict control without receipt"));
+                };
+                let discard = receipt.mode == crate::model::CancelOrRetargetOrDiscardEmpty::DiscardEmpty;
+                let expected_status = if receipt.mode == crate::model::CancelOrRetargetOrDiscardEmpty::Retarget {
+                    receipt.status
+                } else {
+                    crate::model::ConflictStateStatus::Canceled
+                };
+                if (!discard && receipt.card_id.is_some())
+                    || receipt.negated.iter().flatten().next().is_some()
+                {
+                    return Err(EngineError::Unsupported("reverseBenefit: another conflict control"));
+                }
+                let restorable = receipt.card_id.as_deref().is_some_and(|id| {
+                    self.state.instances.get(id).is_some_and(|card| {
+                        card.zone == ZoneName::Discard && Some(card.entry_generation) == receipt.generation
+                    })
+                });
+                if receipt.turn == self.state.turn && self.state.phase == crate::model::PhaseName::Action
+                    && (!discard || restorable)
+                    && let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| conflict.id == receipt.id)
+                    && conflict.control_revision == Some(receipt.revision)
+                    && conflict.status == expected_status && conflict.target_faction_seat == receipt.after_target
+                {
+                    conflict.target_faction_seat.clone_from(&receipt.target);
+                    conflict.status = receipt.status;
+                    conflict.control_revision = Some(receipt.revision.checked_add(1)
+                        .ok_or(EngineError::Invariant("a conflict control revision overflowed"))?);
+                    if let Some((id, zone)) = receipt.card_id.as_deref().zip(receipt.zone) {
+                        self.move_zone(id, zone)?;
+                        self.instance_mut(id)?.face_down = false;
+                    }
+                }
+            }
+            OperationKind::ConflictPolicy => {
+                self.state.conflict_policies.get_or_insert_default().retain(|policy| {
+                    Some(&policy.id) != op.rule_effect_id.as_ref()
+                });
+            }
+            OperationKind::ParticipationEffect => {
+                self.state.participation_effects.get_or_insert_default().retain(|effect| {
+                    Some(&effect.id) != op.rule_effect_id.as_ref()
+                });
+            }
             OperationKind::RelationCreation => {
                 self.state.relations.retain(|relation| Some(&relation.id) != op.rule_effect_id.as_ref());
             }

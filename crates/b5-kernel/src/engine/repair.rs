@@ -12,6 +12,142 @@ use crate::model::{
 use serde_json::{Value, json};
 
 impl Engine {
+    // ts: Engine.medicalTokens and the repair cap on an individual recipient.
+    fn fleet_support_repair_capacity(&self, actor: &str, fleet: &CardInstance) -> EngineResult<i64> {
+        if fleet.controller_seat != actor || !self.in_play(fleet) || fleet.normal_damage <= 0
+            || self.def(fleet)?.primary_type != CardType::Fleet || self.fleet_repair_blocked(fleet)?
+        {
+            return Ok(0);
+        }
+        let cap = self.repair_cap_remaining(fleet)?.unwrap_or(fleet.normal_damage as f64);
+        safe_integer(js::min(cap, fleet.normal_damage as f64), "medical repair capacity")
+    }
+
+    pub(super) fn prepare_fleet_support_repairs(&mut self, actor: &str, source: &str) -> EngineResult<bool> {
+        let card = self.instance(source)?;
+        let plan = card.medical_selection.as_deref().cloned()
+            .unwrap_or(crate::model::CardInstanceMedicalSelection {
+                generation: card.entry_generation, target: None, donor: None, mode: None, tokens: None,
+            });
+        if plan.generation != card.entry_generation || plan.target.is_some() || plan.donor.is_some()
+            || plan.mode.is_some()
+        {
+            return Err(EngineError::Rejected("That medical source entry changed.".to_owned()));
+        }
+        if let Some(tokens) = plan.tokens.as_deref() {
+            if tokens.iter().map(|token| token.count.0).sum::<f64>() > 4.0 {
+                return Err(EngineError::Rejected("Those damage tokens changed.".to_owned()));
+            }
+            for token in tokens {
+                let fleet = self.instance(&token.id)?;
+                let capacity = self.fleet_support_repair_capacity(actor, fleet)?;
+                if token.generation.0 != fleet.entry_generation as f64 || token.count.0.fract() != 0.0
+                    || token.count.0 < 1.0 || token.count.0 > capacity as f64
+                {
+                    return Err(EngineError::Rejected("Those damage tokens changed.".to_owned()));
+                }
+            }
+            return Ok(true);
+        }
+        let mut options = Vec::new();
+        let mut entries = serde_json::Map::new();
+        for fleet in self.state.instances.values() {
+            let capacity = self.fleet_support_repair_capacity(actor, fleet)?;
+            if capacity == 0 {
+                continue;
+            }
+            let name = self.def(fleet)?.name.clone();
+            entries.insert(fleet.id.clone(), json!(fleet.entry_generation));
+            options.extend((1..=capacity).map(|token| json!({
+                "id":format!("{}#{token}", fleet.id),
+                "label":format!("{name}: normal damage {token}"),
+            })));
+        }
+        let maximum = options.len().min(4);
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":true,"visibility":"public",
+            "prompt":"Choose the damage tokens to move or repair, or choose none.",
+            "publicPrompt":format!("{} is choosing a medical service.", self.name(actor)),
+            "options":options,"min":0,"max":maximum,
+        }),literal(json!({
+            "flow":"medical-service","sourceId":source,"generation":card.entry_generation,
+            "kind":"repair","stage":"tokens","plan":plan,"entries":entries,
+        }))?)?;
+        self.prompt(choice);
+        Ok(false)
+    }
+
+    pub(super) fn finish_fleet_support_repairs(
+        &mut self, actor: &str, pending: &PendingChoice, choices: &[String],
+    ) -> EngineResult<()> {
+        if pending.resume.get("kind").and_then(Value::as_str) != Some("repair")
+            || pending.resume.get("stage").and_then(Value::as_str) != Some("tokens")
+        {
+            return Err(EngineError::Unsupported("medical-service: another service or stage"));
+        }
+        let source = pending.resume.get("sourceId").and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("medical-service: source"))?;
+        let card = self.instance(source)?;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(card.entry_generation) {
+            return Err(EngineError::Rejected("That medical source changed.".to_owned()));
+        }
+        let behavior = self.behavior(card)?;
+        let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "enhancement.fleet-support-base")
+            .and_then(super::action_options::activated_of).filter(|ability| {
+                super::activation_options::fleet_support_base_repair(ability)
+            }).cloned()
+        else {
+            return Err(EngineError::Rejected("That medical source changed.".to_owned()));
+        };
+        let mut plan: crate::model::CardInstanceMedicalSelection = serde_json::from_value(
+            pending.resume.get("plan").cloned().ok_or(EngineError::Invariant("medical-service: plan"))?,
+        ).map_err(|error| EngineError::Unrepresentable(format!("medical-service: plan: {error}")))?;
+        if choices.len() > 4 || plan.tokens.is_some() {
+            return Err(EngineError::Rejected("Those damage tokens changed.".to_owned()));
+        }
+        let mut tokens: Vec<crate::model::CardInstanceMedicalSelectionTokens> = Vec::new();
+        for choice in choices {
+            let (id, _) = choice.rsplit_once('#')
+                .ok_or_else(|| EngineError::Rejected("Those damage tokens changed.".to_owned()))?;
+            let fleet = self.instance(id)?;
+            let generation = pending.resume.get("entries").and_then(|entries| entries.get(id))
+                .and_then(Value::as_i64);
+            if generation != Some(fleet.entry_generation)
+            {
+                return Err(EngineError::Rejected("Those damage tokens changed.".to_owned()));
+            }
+            if let Some(token) = tokens.iter_mut().find(|token| token.id == id) {
+                token.count.0 += 1.0;
+            } else {
+                tokens.push(crate::model::CardInstanceMedicalSelectionTokens {
+                    id:id.to_owned(), generation:JsNumber(fleet.entry_generation as f64), count:JsNumber(1.0),
+                });
+            }
+        }
+        plan.tokens = Some(tokens);
+        let previous = self.instance_mut(source)?.medical_selection.replace(Box::new(plan));
+        let result = self.finish_activate(actor, source, None, &ability, None);
+        if result.is_err()
+            && let Some(source) = self.state.instances.get_mut(source)
+        {
+            source.medical_selection = previous;
+        }
+        result
+    }
+
+    pub(super) fn apply_fleet_support_repairs(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let plan = self.instance_mut(source)?.medical_selection.take()
+            .ok_or(EngineError::Invariant("Fleet Support Base: a repair selection"))?;
+        let tokens = plan.tokens.ok_or(EngineError::Invariant("Fleet Support Base: selected tokens"))?;
+        for token in tokens {
+            let op = literal(json!({
+                "op":"removeDamage","kind":"normal","amount":token.count,"repair":true,
+            }))?;
+            self.apply_ops(actor, source, &[op], &[token.id])?;
+        }
+        Ok(())
+    }
+
     // ts: Engine.fleetDamageRemovalBlocked
     pub(super) fn fleet_damage_removal_blocked(&self, card: &CardInstance) -> EngineResult<bool> {
         Ok(self.in_play(card)

@@ -543,7 +543,20 @@ impl Engine {
                     .any(|op| matches!(op, EffectOp::Object84(_))),
                 "policyConflictLegal",
             )?;
-            guard(event.conflict_control.is_some(), "conflictControlTargetLegal")?;
+            if let Some(control @ (crate::model::EventBehaviorConflictControl::AgendaNoGain
+                | crate::model::EventBehaviorConflictControl::GeneratedCancel
+                | crate::model::EventBehaviorConflictControl::DiscardOwnEmpty
+                | crate::model::EventBehaviorConflictControl::RetargetFaction
+                | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
+                | crate::model::EventBehaviorConflictControl::PsiDiplomacy
+                | crate::model::EventBehaviorConflictControl::TargetedWarning)) = event.conflict_control
+            {
+                if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
+                    continue;
+                }
+            } else {
+                guard(event.conflict_control.is_some(), "conflictControlTargetLegal")?;
+            }
             let initiated = conflict.status == ConflictStateStatus::Initiated;
             if set(event.require_opposable_conflict) && !(initiated && !conflict.multi_side) {
                 continue;
@@ -1096,7 +1109,28 @@ impl Engine {
         if !self.event_play_legal(actor, card)? {
             return rejected("That event's requirements are not met.");
         }
-        guard(event.conflict_control.is_some(), "conflictControlTargetLegal")?;
+        if let Some(control @ (crate::model::EventBehaviorConflictControl::AgendaNoGain
+            | crate::model::EventBehaviorConflictControl::GeneratedCancel
+            | crate::model::EventBehaviorConflictControl::DiscardOwnEmpty
+            | crate::model::EventBehaviorConflictControl::RetargetFaction
+            | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
+            | crate::model::EventBehaviorConflictControl::PsiDiplomacy
+            | crate::model::EventBehaviorConflictControl::TargetedWarning)) = event.conflict_control
+        {
+            let Some(conflict) = target_id.and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id))
+            else { return rejected("That conflict changed."); };
+            if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
+                return rejected("That conflict changed.");
+            }
+            if control == crate::model::EventBehaviorConflictControl::RetargetFaction {
+                let conflict_id = conflict.id.clone();
+                if self.prepare_event_conflict_retarget(actor, card_id, &conflict_id)? {
+                    return Ok(None);
+                }
+            }
+        } else {
+            guard(event.conflict_control.is_some(), "conflictControlTargetLegal")?;
+        }
         guard(set(event.choose_species), "finishPlay: a species choice")?;
         if set(event.pushed_to_war) {
             let legal = match target_id {
@@ -1685,15 +1719,26 @@ impl Engine {
         let Some(conflict) = conflict else {
             return rejected("Choose a legal conflict for the applied strength.");
         };
-        guard(
-            event
-                .conflict_control
-                .map(wire)
-                .transpose()?
-                .is_some_and(|control| control == "targeted-warning"),
-            "warningRoles",
-        )?;
-        let options = self.event_strength_options(actor, conflict, oppose_only)?;
+        let options = if event.conflict_control == Some(crate::model::EventBehaviorConflictControl::TargetedWarning) {
+            let roles = self.warning_roles(actor, conflict)?;
+            let side_ids = roles.iter().map(|role| match role {
+                SupportOrOppose::Oppose => "oppose".to_owned(),
+                SupportOrOppose::Support => format!("support:{}", conflict.initiator_seat),
+            });
+            if conflict.multi_side {
+                // A Warning can only support one side here, so no side-choice label is shown.
+                side_ids.map(|id| (id, String::new())).collect()
+            } else {
+                let mut all = self.event_strength_options(actor, conflict, false)?;
+                let choices: Vec<_> = side_ids.filter_map(|id| {
+                    let index = all.iter().position(|(option, _)| option == &id)?;
+                    Some(all.remove(index))
+                }).collect();
+                choices
+            }
+        } else {
+            self.event_strength_options(actor, conflict, oppose_only)?
+        };
         let side = |id: &str| match id.strip_prefix("support:") {
             Some(seat) => StrengthChoice {
                 role: SupportOrOppose::Support,
@@ -2529,6 +2574,52 @@ impl Engine {
             current.amount = Some(crate::model::JsNumber(amount as f64));
         }
         self.finish_play(actor, source_id, None)
+    }
+
+    fn prepare_event_conflict_retarget(&mut self, actor: &str, id: &str, conflict_id: &str) -> EngineResult<bool> {
+        let card = self.instance(id)?;
+        let conflict = self.conflict(conflict_id)?;
+        let candidates = self.conflict_retarget_candidates(conflict)?;
+        if let Some(destination) = card.event_conflict_destination.as_ref() {
+            if !candidates.contains(destination) {
+                return rejected("That replacement faction is no longer legal.");
+            }
+            return Ok(false);
+        }
+        let options: Vec<_> = candidates.iter().map(|seat| json!({"id": seat, "label": self.name(seat)})).collect();
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose a legal faction of the original target's race.",
+            "publicPrompt": format!("{} is choosing a new conflict target.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), literal(json!({
+            "flow": "event-conflict-retarget", "sourceId": id, "generation": card.entry_generation,
+            "conflictId": conflict_id, "originalTarget": conflict.target_faction_seat,
+            "revision": conflict.control_revision.unwrap_or(0),
+        }))?)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    pub(super) fn answer_event_conflict_retarget(
+        &mut self, actor: &str, pending: &crate::model::PendingChoice, destination: &str,
+    ) -> EngineResult<()> {
+        let string = |field| pending.resume.get(field).and_then(Value::as_str);
+        let invalid = || EngineError::Rejected("That retargeting choice changed.".to_owned());
+        let id = string("sourceId").ok_or_else(invalid)?;
+        let source = self.must_control_hand(actor, id)?;
+        let conflict_id = string("conflictId").ok_or_else(invalid)?;
+        let conflict = self.conflict(conflict_id)?;
+        if Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
+            || !self.behavior(source)?.is_some_and(|behavior| behavior.id == "event.pointing-fingers")
+            || conflict.target_faction_seat.as_deref() != string("originalTarget")
+            || Some(conflict.control_revision.unwrap_or(0)) != pending.resume.get("revision").and_then(Value::as_i64)
+            || !self.conflict_retarget_candidates(conflict)?.iter().any(|id| id == destination)
+        {
+            return Err(invalid());
+        }
+        self.instance_mut(id)?.event_conflict_destination = Some(destination.to_owned());
+        self.finish_play(actor, id, Some(conflict_id))
     }
 
     // ts: Engine.finishPlay

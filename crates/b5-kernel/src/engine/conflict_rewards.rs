@@ -913,6 +913,33 @@ impl Engine {
                 self.check_shadow_war_threshold()?;
                 continue;
             }
+            if op.op() == "addWisdomTokens" && targets.is_empty()
+                && self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "enhancement.gerontocracy")
+            {
+                let mut count = 0;
+                for card in self.state.instances.values() {
+                    if self.in_play(card) && self.def(card)?.primary_type == CardType::Character
+                        && self.is_species_member(card, "Hyach")?
+                    {
+                        count += 1;
+                    }
+                }
+                let counters = self.instance_mut(source_id)?.effect_counters.get_or_insert_default();
+                let held = counters.get("wisdom").copied().unwrap_or(0);
+                counters.insert("wisdom".to_owned(), held + count)?;
+                continue;
+            }
+            if let EffectOp::Object86(compare) = op {
+                self.apply_minds_that_matter(actor, source_id, targets, compare.amount.0)?;
+                continue;
+            }
+            if let EffectOp::Object118(policy) = op
+                && policy.kind == crate::model::ConflictPolicyKind::NoConflictGains
+            {
+                self.apply_hollow_victory_policy(actor, source_id, targets, policy.through_next_turn == Some(true))?;
+                continue;
+            }
             if matches!(op, EffectOp::Object219(_))
                 && self.behavior(self.instance(source_id)?)?
                     .is_some_and(|behavior| behavior.id == "group.ranger-operations")
@@ -1099,6 +1126,19 @@ impl Engine {
                                 || (kind == "conditionEffect" && value.get("kind").and_then(Value::as_str) == Some("schism"))
                                 || kind == "purgeMark"
                                 || kind == "purgeFactionMark"
+                                || (kind == "turnRule"
+                                    && value.get("kind").and_then(Value::as_str)
+                                        == Some("unrest-play-surcharge"))
+                                || (kind == "transferInfluence"
+                                    && !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty())
+                                || kind == "adjustTension"
+                                || (kind == "withdrawParticipation"
+                                    && value.as_object().is_some_and(|fields| fields.len() == 1))
+                                || kind == "adjustUnrestPerFactionMarks"
+                                || kind == "halveMutualTensionWithTarget"
+                                || kind == "discardOtherPlayersCardsWithTrait"
+                                || kind == "gainInfluenceOtherFactionsOfTargetRace"
+                                || kind == "scheduleMarginInfluence"
                                 || kind == "scheduleDrawObligation"
                                 || kind == "discardEnhancementReversibly"
                                 || kind == "promoteReversibly"
@@ -1192,6 +1232,54 @@ impl Engine {
                         if self.in_play(target) && self.def(target)?.primary_type == CardType::Fleet {
                             self.apply_ops(actor, source_id, std::slice::from_ref(&boost), &[id])?;
                         }
+                    }
+                }
+                continue;
+            }
+            if op.op() == "conditionalElderPlayBans" {
+                let source = self.instance(source_id)?;
+                let babylon = self.effective_babylon_influence()?.0;
+                let shadow = babylon > self.play_shadow_influence(source)?;
+                let vorlon = babylon > self.play_vorlon_influence(source)?;
+                let mut rules = Vec::new();
+                for (active, kind) in [(shadow, "ban-shadow-plays"), (vorlon, "ban-vorlon-plays")] {
+                    if active {
+                        rules.push(literal(json!({ "op": "turnRule", "kind": kind }))?);
+                    }
+                }
+                self.apply_ops(actor, source_id, &rules, &[])?;
+                continue;
+            }
+            if op.op() == "transferInfluence"
+                && !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
+            {
+                continue;
+            }
+            if op.op() == "withdrawParticipation"
+                && value.as_object().is_some_and(|fields| fields.len() == 1)
+            {
+                let target = targets.first().map(String::as_str).unwrap_or("");
+                self.withdraw_controlled_character(actor, target)?;
+                continue;
+            }
+            if op.op() == "scheduleMarginInfluence" {
+                let id = self.context.conflict_reward_context_id.as_deref()
+                    .ok_or_else(|| EngineError::Rejected("An outcome is required.".to_owned()))?;
+                let conflict = self.conflict(id)?;
+                let per = value.get("per").and_then(Value::as_f64)
+                    .filter(|value| *value > 0.0 && value.is_finite())
+                    .ok_or(EngineError::Unsupported("scheduleMarginInfluence: invalid divisor"))?;
+                let amount = ((conflict.support - conflict.opposition).max(0) as f64 / per).floor();
+                if amount > 0.0 {
+                    let grant = literal(json!({
+                        "op": "scheduleTemporaryInfluence", "amount": JsNumber(amount),
+                    }))?;
+                    self.apply_ops(actor, source_id, &[grant], &[])?;
+                    if value.get("readyPayment").and_then(Value::as_bool) == Some(true) {
+                        let payment = literal(json!({
+                            "op": "scheduleReadyPayment", "amount": JsNumber(amount), "timing": "ready",
+                        }))?;
+                        self.apply_ops(actor, source_id, &[payment], targets)?;
                     }
                 }
                 continue;
@@ -1584,10 +1672,11 @@ impl Engine {
     }
 
     // ts: Engine.applyApplicableOps, rotateTargetIfReady
-    /// Only a character: a fleet's or location's rotation has restrictions of its own.
+    /// Ordinary characters and Movekk's exact forced fleet rotation.
     fn rotate_target_if_ready(
         &mut self,
         actor: &str,
+        source: &str,
         op: &Value,
         targets: &[String],
     ) -> EngineResult<()> {
@@ -1597,11 +1686,32 @@ impl Engine {
         if card.rotated || card.neutralized {
             return Ok(());
         }
-        guard(
-            self.def(card)?.primary_type != CardType::Character,
-            "rotateTargetIfReady: not a character",
-        )?;
-        if !self.can_rotate_card_for_cost(card)? {
+        let primary = self.def(card)?.primary_type;
+        let movekk_fleet = primary == CardType::Fleet
+            && self.behavior(self.instance(source)?)?.is_some_and(|behavior| behavior.id == "character.movekk");
+        guard(primary != CardType::Character && !movekk_fleet, "rotateTargetIfReady: not a character")?;
+        if movekk_fleet {
+            let foreign_isa = card.controller_seat != actor
+                && self.active_isa_members().iter().any(|member| member == actor);
+            if foreign_isa {
+                guard(self.any_in_play(|other, behavior| {
+                    other.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
+                        && behavior.conflict.as_ref().is_some_and(|conflict| {
+                            conflict.late_conflict_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny)
+                        })
+                })?, "rotateTargetIfReady: Tyranny")?;
+            }
+            guard(self.state.abandoned_sources.as_ref().is_some_and(|sources| !sources.is_empty()),
+                "rotateTargetIfReady: abandoned sources")?;
+            if !self.messiah_rotation_allowed(card)?
+                || self.state.immediate_action_burst.as_ref().is_some_and(|burst| {
+                    burst.blocked.iter().any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
+                })
+                || self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotAct)?
+            {
+                return Ok(());
+            }
+        } else if !self.can_rotate_card_for_cost(card)? {
             return Ok(());
         }
         let id = card.id.clone();
@@ -2060,6 +2170,206 @@ impl Engine {
         }))
     }
 
+    fn apply_minds_that_matter(
+        &mut self, actor: &str, source: &str, targets: &[String], amount: f64,
+    ) -> EngineResult<()> {
+        if !self.behavior(self.instance(source)?)?.is_some_and(|behavior| behavior.id == "event.minds-that-matter") {
+            return Err(EngineError::Unsupported("compareDiplomacyOpposition: another source"));
+        }
+        let target = targets.first().ok_or_else(|| EngineError::Rejected("That Psi conflict changed.".to_owned()))?;
+        let conflict = self.conflict(target)?;
+        if !self.ordinary_conflict_control_target_legal(actor, crate::model::EventBehaviorConflictControl::PsiDiplomacy, conflict)? {
+            return Err(EngineError::Rejected("That Psi conflict changed.".to_owned()));
+        }
+        let total = |seat: &str| {
+            let mut value = 0.0;
+            for card in controlled(&self.state.instances, seat).filter(|card| self.in_play(card)) {
+                let definition = self.def(card)?;
+                if definition.primary_type == CardType::Character {
+                    value += self.reader().current_ability(card, &definition, AbilityName::Diplomacy)?;
+                }
+            }
+            Ok::<_, EngineError>(value)
+        };
+        if total(actor)? > total(&conflict.initiator_seat)? {
+            let amount = safe_integer(amount, "Minds That Matter opposition")?;
+            self.add_conflict_strength(actor, source, &json!({"role": "oppose", "amount": amount}), targets)?;
+        }
+        Ok(())
+    }
+
+    fn apply_pointing_fingers(&mut self, actor: &str, source: &str, targets: &[String]) -> EngineResult<()> {
+        let card = self.instance(source)?;
+        if !self.behavior(card)?.is_some_and(|behavior| behavior.id == "event.pointing-fingers") {
+            return Err(EngineError::Unsupported("controlConflict: another retarget"));
+        }
+        let target = targets.first().ok_or_else(|| EngineError::Rejected("That conflict changed.".to_owned()))?;
+        let conflict = self.conflict(target)?;
+        let destination = card.event_conflict_destination.clone()
+            .filter(|_| !conflict.face_down)
+            .ok_or_else(|| EngineError::Rejected("Choose a legal replacement faction.".to_owned()))?;
+        if !self.conflict_retarget_candidates(conflict)?.contains(&destination) {
+            return Err(EngineError::Rejected("Choose a legal replacement faction.".to_owned()));
+        }
+        let revision = conflict.control_revision.unwrap_or(0).checked_add(1)
+            .ok_or(EngineError::Invariant("a conflict control revision overflowed"))?;
+        let receipt = json!({
+            "id": target, "revision": revision, "turn": self.state.turn, "status": conflict.status,
+            "target": conflict.target_faction_seat, "afterTarget": destination, "mode": "retarget",
+        });
+        let conflict = self.conflict_mut(target)?;
+        conflict.target_faction_seat = Some(destination);
+        conflict.control_revision = Some(revision);
+        self.instance_mut(source)?.event_conflict_destination = None;
+        self.record_benefit(json!({
+            "kind": "conflictControl", "seatId": actor, "amount": 1, "conflictControlReceipt": receipt,
+        }))
+    }
+
+    fn apply_mistake_discard(&mut self, actor: &str, source: &str, targets: &[String]) -> EngineResult<()> {
+        if !self.behavior(self.instance(source)?)?.is_some_and(|behavior| behavior.id == "event.this-was-a-mistake") {
+            return Err(EngineError::Unsupported("controlConflict: another discard"));
+        }
+        let target = targets.first().ok_or_else(|| EngineError::Rejected("That conflict changed.".to_owned()))?;
+        let conflict = self.conflict(target)?;
+        if !self.ordinary_conflict_control_target_legal(actor, crate::model::EventBehaviorConflictControl::DiscardOwnEmpty, conflict)? {
+            return Err(EngineError::Rejected("That conflict changed.".to_owned()));
+        }
+        let card = conflict.card_instance_id.as_deref().and_then(|id| self.state.instances.get(id))
+            .ok_or(EngineError::Invariant("a live empty conflict has no card"))?;
+        let id = card.id.clone();
+        let revision = conflict.control_revision.unwrap_or(0).checked_add(1)
+            .ok_or(EngineError::Invariant("a conflict control revision overflowed"))?;
+        let receipt = json!({
+            "id": target, "revision": revision, "turn": self.state.turn, "status": conflict.status,
+            "target": conflict.target_faction_seat, "afterTarget": conflict.target_faction_seat,
+            "mode": "discard-empty", "cardId": id, "generation": card.entry_generation,
+            "zone": card.zone, "negated": [],
+        });
+        self.move_zone(&id, ZoneName::Discard)?;
+        self.instance_mut(&id)?.face_down = false;
+        let conflict = self.conflict_mut(target)?;
+        conflict.status = ConflictStateStatus::Canceled;
+        conflict.won = None;
+        conflict.control_revision = Some(revision);
+        self.record_benefit(json!({
+            "kind": "conflictControl", "seatId": actor, "amount": 1, "conflictControlReceipt": receipt,
+        }))
+    }
+
+    fn apply_conflict_control_cancel(
+        &mut self,
+        actor: &str,
+        source: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let behavior = self.behavior(self.instance(source)?)?;
+        let control = match behavior.as_ref().map(|behavior| behavior.id.as_str()) {
+            Some("event.too-predictable") => crate::model::EventBehaviorConflictControl::GeneratedCancel,
+            Some("event.you-didnt-mean-that") => crate::model::EventBehaviorConflictControl::EmptyMutualPeace,
+            _ => return Err(EngineError::Unsupported("controlConflict: another cancellation")),
+        };
+        let target = targets.first().ok_or_else(|| EngineError::Rejected("That conflict changed.".to_owned()))?;
+        let conflict = self.conflict(target)?;
+        if !self.ordinary_conflict_control_target_legal(actor, control, conflict)? {
+            return Err(EngineError::Rejected("That conflict changed.".to_owned()));
+        }
+        let revision = conflict.control_revision.unwrap_or(0).checked_add(1)
+            .ok_or(EngineError::Invariant("a conflict control revision overflowed"))?;
+        let receipt = json!({
+            "id": target, "revision": revision, "turn": self.state.turn, "status": conflict.status,
+            "target": conflict.target_faction_seat, "afterTarget": conflict.target_faction_seat, "mode": "cancel",
+        });
+        let conflict = self.conflict_mut(target)?;
+        conflict.status = ConflictStateStatus::Canceled;
+        conflict.won = None;
+        conflict.control_revision = Some(revision);
+        self.record_benefit(json!({
+            "kind": "conflictControl", "seatId": actor, "amount": 1, "conflictControlReceipt": receipt,
+        }))
+    }
+
+    fn apply_hollow_victory_policy(
+        &mut self,
+        actor: &str,
+        source: &str,
+        targets: &[String],
+        through_next_turn: bool,
+    ) -> EngineResult<()> {
+        if !self.behavior(self.instance(source)?)?.is_some_and(|behavior| behavior.id == "event.hollow-victory") {
+            return Err(EngineError::Unsupported("conflictPolicy: another gain suppression"));
+        }
+        let target = targets.first().ok_or_else(|| EngineError::Rejected("Choose an active conflict.".to_owned()))?;
+        if !self.costed_conflict_control_target_legal(
+            crate::model::EventBehaviorConflictControl::AgendaNoGain, self.conflict(target)?,
+        ) {
+            return Err(EngineError::Rejected("Choose an active conflict.".to_owned()));
+        }
+        let id = format!("conflict-policy-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        self.state.conflict_policies.get_or_insert_default().push(crate::model::ConflictPolicyEffect {
+            outcome_applied: None, source_snapshot: None, id: id.clone(), source_id: source.to_owned(),
+            kind: crate::model::ConflictPolicyKind::NoConflictGains, start_turn: self.state.turn,
+            end_turn: self.state.turn + i64::from(through_next_turn), seat_id: actor.to_owned(),
+            conflict_id: Some(target.clone()),
+        });
+        self.record_benefit(json!({
+            "kind": "conflictPolicy", "ruleEffectId": id, "seatId": actor, "amount": 1,
+        }))
+    }
+
+    fn change_effect_tension(
+        &mut self,
+        source_id: &str,
+        from_race: &str,
+        to_race: &str,
+        proposed: impl FnOnce(f64) -> f64,
+    ) -> EngineResult<()> {
+        let key = super::sponsor_costs::tension_key(from_race, to_race);
+        let before = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
+        let causer = self.state.instances.get(source_id).map(|source| source.controller_seat.clone());
+        self.set_tension(&key, proposed(before), causer.as_deref())?;
+        let after = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
+        self.record_tension_change(&key, after - before)
+    }
+
+    fn withdraw_controlled_character(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let card = self.state.instances.get(id)
+            .ok_or_else(|| EngineError::Rejected("Choose an eligible card in play.".to_owned()))?;
+        if card.controller_seat != actor || !self.in_play(card)
+            || self.def(card)?.primary_type != CardType::Character
+        {
+            return Err(EngineError::Rejected("Choose an eligible card in play.".to_owned()));
+        }
+        let generation = card.entry_generation;
+        let needs_rotation = !card.rotated;
+        let mut withdrawn = Vec::new();
+        for conflict in self.state.conflicts.iter().filter(|c| c.status == ConflictStateStatus::Initiated) {
+            for entry in conflict.commitments.iter().filter(|entry| entry.instance_id == id) {
+                withdrawn.push(json!({ "conflictId": conflict.id, "entry": entry }));
+            }
+        }
+        self.record_benefit(json!({
+            "kind": "participationWithdrawal", "seatId": actor, "amount": withdrawn.len(),
+            "targetInstanceId": id, "targetEntryGeneration": generation,
+            "withdrawnCommitments": withdrawn, "effectTurn": self.state.turn,
+        }))?;
+        for conflict in self.state.conflicts.iter_mut().filter(|c| c.status == ConflictStateStatus::Initiated) {
+            conflict.commitments.retain(|entry| entry.instance_id != id);
+        }
+        if needs_rotation {
+            self.mark_rotated_for_cost(id)?;
+            let sequence = self.instance(id)?.rotation_sequence
+                .ok_or(EngineError::Invariant("a forced rotation has no sequence"))?;
+            self.record_benefit(json!({
+                "kind": "forcedRotation", "seatId": actor, "amount": 1,
+                "targetInstanceId": id, "targetEntryGeneration": generation,
+                "effectSequence": sequence, "effectTurn": self.state.turn,
+            }))?;
+        }
+        Ok(())
+    }
+
     fn apply_reward_op(
         &mut self,
         actor: &str,
@@ -2133,6 +2443,15 @@ impl Engine {
                 self.grant_participant_half_damage(actor, source_id, targets)
             }
             "cancelConflict" => self.cancel_effect_conflict(targets),
+            "controlConflict" if op.get("mode").and_then(Value::as_str) == Some("cancel") => {
+                self.apply_conflict_control_cancel(actor, source_id, targets)
+            }
+            "controlConflict" if op.get("mode").and_then(Value::as_str) == Some("retarget") => {
+                self.apply_pointing_fingers(actor, source_id, targets)
+            }
+            "controlConflict" if op.get("mode").and_then(Value::as_str) == Some("discard-empty") => {
+                self.apply_mistake_discard(actor, source_id, targets)
+            }
             "suppressTextUntilEot" => self.suppress_text(source_id, op, targets),
             "spotlightReplayAftermaths" => self.replay_crystal_aftermaths(actor, source_id),
             "orderedDistinctTraitSearch" => self.fifty_credits_ordered_search(actor, source_id, op),
@@ -2150,7 +2469,7 @@ impl Engine {
                     .ok_or(EngineError::Unsupported("playerIntervention: no target"))?;
                 self.begin_player_intervention(actor, source_id, kind, target)
             }
-            "rotateTargetIfReady" => self.rotate_target_if_ready(actor, op, targets),
+            "rotateTargetIfReady" => self.rotate_target_if_ready(actor, source_id, op, targets),
             // ts: Engine.applyApplicableOps, readyAction and monitoredDealContext
             "readyAction" => {
                 let spec = op
@@ -2172,6 +2491,49 @@ impl Engine {
             "dealDamage" => self.deal_effect_damage(op, targets, amount()?),
             "scheduleTemporaryInfluence" => {
                 self.schedule_temporary_influence(actor, op, amount()?)
+            }
+            "halveMutualTensionWithTarget" => {
+                let target = self.target_seat(&borrowed(targets), actor);
+                let from_race = faction(&self.state, actor)?.race.clone();
+                let to_race = faction(&self.state, &target)?.race.clone();
+                self.change_effect_tension(source_id, &from_race, &to_race, |before| (before / 2.0).floor())?;
+                self.change_effect_tension(source_id, &to_race, &from_race, |before| (before / 2.0).floor())?;
+                self.log("public", &format!("Tensions between {from_race} and {to_race} are halved."), None)
+            }
+            "adjustTension" => {
+                let to = self.target_seat(&borrowed(targets), actor);
+                let from_race = faction(&self.state, actor)?.race.clone();
+                let to_race = faction(&self.state, &to)?.race.clone();
+                let delta = amount()?;
+                self.change_effect_tension(source_id, &from_race, &to_race, |before| before + delta)?;
+                if op.get("mutual").and_then(Value::as_bool) == Some(true) {
+                    self.change_effect_tension(source_id, &to_race, &from_race, |before| before + delta)?;
+                }
+                Ok(())
+            }
+            "discardOtherPlayersCardsWithTrait"
+                if op.get("trait").and_then(Value::as_str) == Some("Media")
+                    && self.behavior(self.instance(source_id)?)?
+                        .is_some_and(|behavior| behavior.id == "conflict.suppress-the-media") =>
+            {
+                self.with_discard_batch(|engine| {
+                    for id in engine.instance_ids() {
+                        let card = engine.instance(&id)?;
+                        if card.controller_seat == actor
+                            || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda)
+                            || engine.active_agenda(faction(&engine.state, &card.controller_seat)?)?
+                                .is_some_and(|agenda| agenda.immune_suppress_media == Some(true))
+                            || !engine.def(card)?.bold_traits.join(" ").to_lowercase().contains("media")
+                        {
+                            continue;
+                        }
+                        engine.remove_instance(&id, ZoneName::Discard)?;
+                        engine.instance_mut(&id)?.face_down = false;
+                        let name = engine.def(engine.instance(&id)?)?.name.clone();
+                        engine.log("public", &format!("{name} is discarded (Suppress the Media)."), None)?;
+                    }
+                    Ok(())
+                })
             }
             "continuousAbility" => self.add_continuous_ability(source_id, op, targets),
             "printedAbility" => self.change_printed_ability(source_id, op, targets),
@@ -2242,6 +2604,19 @@ impl Engine {
                 self.discard_enhancement_reversibly(actor, targets)
             }
             "promoteReversibly" => self.promote_reversibly(actor, targets),
+            "gainInfluenceOtherFactionsOfTargetRace" => {
+                let target = self.target_seat(&borrowed(targets), actor);
+                let race = &faction(&self.state, &target)?.race;
+                let recipients: Vec<_> = active_factions(&self.state)
+                    .filter(|seat| seat.seat_id != target && &seat.race == race)
+                    .map(|seat| seat.seat_id.clone())
+                    .collect();
+                let amount = amount()?;
+                for recipient in recipients {
+                    self.gain_from_source(source_id, &recipient, amount)?;
+                }
+                Ok(())
+            }
             "gainInfluence" => self.gain_from_source(source_id, actor, amount()?),
             "transferInfluenceFromTarget" => {
                 let donor = self.target_seat(&borrowed(targets), actor);
@@ -2353,6 +2728,32 @@ impl Engine {
                     "seatId": actor,
                     "amount": -actual,
                 }))
+            }
+            "adjustUnrestPerFactionMarks" => {
+                let target = self.target_seat(&borrowed(targets), actor);
+                let marks_id = if op.get("marksWho").and_then(Value::as_str) == Some("target") {
+                    &target
+                } else {
+                    actor
+                };
+                let recipient = if op.get("who").and_then(Value::as_str).unwrap_or("target") == "target" {
+                    &target
+                } else {
+                    actor
+                };
+                let mark = literal(op.get("mark").cloned().ok_or(EngineError::Invariant("unrest mark"))?)?;
+                let divisor = op.get("divisor").and_then(Value::as_f64)
+                    .filter(|value| *value > 0.0 && value.is_finite())
+                    .ok_or(EngineError::Unsupported("adjustUnrestPerFactionMarks: invalid divisor"))?;
+                let total = self.faction_mark_total(faction(&self.state, marks_id)?, mark)?;
+                let delta = (total / divisor).floor();
+                if delta != 0.0 {
+                    let before = faction(&self.state, recipient)?.unrest;
+                    self.set_unrest(recipient, before as f64 + delta, source_id, actor)?;
+                    let after = faction(&self.state, recipient)?.unrest;
+                    self.record_unrest_change(recipient, after - before)?;
+                }
+                Ok(())
             }
             "adjustUnrest" => {
                 let who = who.unwrap_or(if targets.is_empty() {
@@ -3580,11 +3981,17 @@ impl Engine {
             if truthy(conflict.income_veto) && seat == conflict.initiator_seat {
                 return Ok(());
             }
+            if self.state.conflict_policies.iter().flatten().any(|policy| {
+                policy.kind == crate::model::ConflictPolicyKind::NoConflictGains
+                    && policy.conflict_id.as_deref() == Some(conflict.id.as_str())
+                    && policy.start_turn <= turn && turn <= policy.end_turn
+            }) {
+                return Ok(());
+            }
             guard(
-                self.state
-                    .conflict_policies
-                    .as_ref()
-                    .is_some_and(|policies| !policies.is_empty()),
+                self.state.conflict_policies.iter().flatten().any(|policy| {
+                    policy.kind != crate::model::ConflictPolicyKind::NoConflictGains
+                }),
                 "gainInfluence: conflict policies",
             )?;
             guard(

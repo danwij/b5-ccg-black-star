@@ -1481,6 +1481,146 @@ impl Engine {
         }
     }
 
+    pub(super) fn conflict_retarget_candidates(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+        let Some(target) = conflict.target_faction_seat.as_deref().and_then(|id| {
+            self.state.factions.iter().find(|seat| seat.seat_id == id)
+        }) else { return Ok(Vec::new()) };
+        if conflict.status != ConflictStateStatus::Initiated
+            || conflict.target_card_id.is_some() || conflict.target_location_id.is_some() || conflict.target_race.is_some()
+        {
+            return Ok(Vec::new());
+        }
+        let behavior = crate::engine::content::get_behavior(Some(&conflict.behavior_id))?;
+        let gate = behavior.as_ref().and_then(|behavior| behavior.conflict.as_ref()?.target_faction.as_ref());
+        let declared = super::declare_admission::DeclaredKind {
+            conflict_type: &conflict.r#type, behavior_id: &conflict.behavior_id,
+        };
+        let mut candidates = Vec::new();
+        let war_enemies = if conflict.war { self.war_conflict_enemy_seats(&conflict.initiator_seat)? }
+            else { Vec::new() };
+        for seat in active_factions(&self.state) {
+            let id = seat.seat_id.as_str();
+            if id == target.seat_id || seat.race != target.race
+                || self.corporate_protection(id, conflict.war_targets_race == Some(true))?
+            {
+                continue;
+            }
+            let allowed = if let Some(gate) = gate {
+                self.faction_conflict_target_legal(&conflict.initiator_seat, seat, gate, &declared)?
+            } else {
+                id != conflict.initiator_seat && self.isa_declaration_allowed(
+                    &conflict.initiator_seat, &conflict.r#type, &conflict.behavior_id, Some(id), None,
+                )?
+            };
+            if allowed && (!conflict.war || war_enemies.contains(&seat.seat_id))
+                && (conflict.r#type != "military" || !self.blocked_military(&conflict.initiator_seat, Some(id))?)
+            {
+                candidates.push(seat.seat_id.clone());
+            }
+        }
+        Ok(candidates)
+    }
+
+    pub(super) fn reactive_conflict_targets(&self, conflict: &ConflictState, actor: &str) -> EngineResult<bool> {
+        Ok(self.conflict_targets_controller(conflict, actor)?
+            || conflict.target_race.as_deref() == Some(faction(&self.state, actor)?.race.as_str()))
+    }
+
+    pub(super) fn warning_roles(&self, actor: &str, conflict: &ConflictState) -> EngineResult<Vec<crate::model::SupportOrOppose>> {
+        let mut roles = Vec::new();
+        if !conflict.multi_side && self.reactive_conflict_targets(conflict, actor)? {
+            roles.push(crate::model::SupportOrOppose::Oppose);
+        }
+        if conflict.initiator_seat == actor {
+            let traits = match conflict.initiating_card_traits.as_ref() {
+                Some(traits) => traits.clone(),
+                None => match conflict.card_instance_id.as_deref().and_then(|id| self.state.instances.get(id)) {
+                    Some(card) => self.effective_bold_traits(card)?,
+                    None => Vec::new(),
+                },
+            };
+            if traits.iter().any(|entry| {
+                crate::model::js::contains_word_ignore_ascii_case(entry, "Crusade")
+                    || crate::model::js::contains_word_ignore_ascii_case(entry, "Legacy")
+            }) {
+                roles.push(crate::model::SupportOrOppose::Support);
+            }
+        }
+        Ok(roles)
+    }
+
+    pub(super) fn ordinary_conflict_control_target_legal(
+        &self, actor: &str, control: crate::model::EventBehaviorConflictControl,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if control == crate::model::EventBehaviorConflictControl::TargetedWarning {
+            return Ok(conflict.status == ConflictStateStatus::Initiated && !conflict.face_down
+                && !self.warning_roles(actor, conflict)?.is_empty());
+        }
+        if control == crate::model::EventBehaviorConflictControl::PsiDiplomacy {
+            return Ok(conflict.status == ConflictStateStatus::Initiated && !conflict.face_down
+                && conflict.r#type == "psi" && !conflict.multi_side && self.reactive_conflict_targets(conflict, actor)?);
+        }
+        if control == crate::model::EventBehaviorConflictControl::RetargetFaction {
+            return Ok(!conflict.face_down && !self.conflict_retarget_candidates(conflict)?.is_empty());
+        }
+        if control == crate::model::EventBehaviorConflictControl::EmptyMutualPeace {
+            if conflict.status != ConflictStateStatus::Initiated || conflict.face_down
+                || !self.reactive_conflict_targets(conflict, actor)?
+                || self.tension_toward_seat(actor, &conflict.initiator_seat)? != 1.0
+                || self.tension_toward_seat(&conflict.initiator_seat, actor)? != 1.0
+            {
+                return Ok(false);
+            }
+            if let Some(card) = conflict.card_instance_id.as_deref().and_then(|id| self.state.instances.get(id))
+                && self.reader().card_irrevocable(card)?
+            {
+                return Ok(false);
+            }
+            return self.empty_conflict_score_preview(conflict);
+        }
+        if control != crate::model::EventBehaviorConflictControl::DiscardOwnEmpty {
+            return Ok(self.costed_conflict_control_target_legal(control, conflict));
+        }
+        let Some(card) = conflict.card_instance_id.as_deref().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(false);
+        };
+        if conflict.status != ConflictStateStatus::Initiated || conflict.face_down
+            || conflict.initiator_seat != actor || conflict.origin != crate::model::ConflictStateOrigin::Card
+            || !self.in_play(card) || self.reader().card_irrevocable(card)?
+        {
+            return Ok(false);
+        }
+        if conflict.initiation_operations.iter().flatten().next().is_some() {
+            return unsupported("This Was a Mistake: recorded initiation effects");
+        }
+        self.empty_conflict_score_preview(conflict)
+    }
+
+    fn empty_conflict_score_preview(&self, conflict: &ConflictState) -> EngineResult<bool> {
+        let mut preview = self.clone();
+        preview.score_conflict(&conflict.id)?;
+        let scored = preview.conflict(&conflict.id)?;
+        Ok(scored.support == 0 && scored.opposition == 0 && scored.sides.iter().all(|(_, amount)| *amount == 0))
+    }
+
+    pub(super) fn costed_conflict_control_target_legal(
+        &self, control: crate::model::EventBehaviorConflictControl, conflict: &ConflictState,
+    ) -> bool {
+        conflict.status == ConflictStateStatus::Initiated && !conflict.face_down
+            && conflict.initiation_influence_cost.is_some_and(|cost| cost >= 0)
+            && conflict.generated_by_event != Some(true)
+            && match control {
+                crate::model::EventBehaviorConflictControl::AgendaNoGain => {
+                    conflict.origin == crate::model::ConflictStateOrigin::Agenda
+                }
+                crate::model::EventBehaviorConflictControl::GeneratedCancel => {
+                    !matches!(conflict.origin, crate::model::ConflictStateOrigin::Card | crate::model::ConflictStateOrigin::Event)
+                }
+                _ => false,
+            }
+    }
+
     pub(super) fn popular_war_pairs(&self) -> EngineResult<Vec<(String, String)>> {
         let mut pairs = Vec::new();
         let mut seen = Vec::new();
@@ -2326,11 +2466,27 @@ impl Engine {
             if self.state.conflicts.is_empty() {
                 return Ok(false);
             }
-            if behavior.conflict_control != Some(crate::model::EventBehaviorConflictControl::EarlyRacialCancel) {
+            let control = behavior.conflict_control;
+            if !matches!(control, Some(crate::model::EventBehaviorConflictControl::EarlyRacialCancel
+                | crate::model::EventBehaviorConflictControl::AgendaNoGain
+                | crate::model::EventBehaviorConflictControl::GeneratedCancel
+                | crate::model::EventBehaviorConflictControl::DiscardOwnEmpty
+                | crate::model::EventBehaviorConflictControl::RetargetFaction
+                | crate::model::EventBehaviorConflictControl::EmptyMutualPeace
+                | crate::model::EventBehaviorConflictControl::PsiDiplomacy
+                | crate::model::EventBehaviorConflictControl::TargetedWarning))
+            {
                 return unsupported("conflictControlTargetLegal");
             }
             for conflict in &self.state.conflicts {
-                if self.early_racial_cancel_target_legal(conflict)?
+                let allowed = match control {
+                    Some(crate::model::EventBehaviorConflictControl::EarlyRacialCancel) => {
+                        self.early_racial_cancel_target_legal(conflict)?
+                    }
+                    Some(control) => self.ordinary_conflict_control_target_legal(actor, control, conflict)?,
+                    None => false,
+                };
+                if allowed
                     && !self.event_host_protected(actor, Some(&conflict.id), Some("conflict"), None)?
                     && self.actor_spendable(actor)? >= self.event_influence_cost(actor, card, Some(&conflict.id))?
                 {

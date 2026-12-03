@@ -1121,7 +1121,7 @@ impl Engine {
     }
 
     // ts: Engine.preeminenceVictory
-    fn preeminence_victory(&self, actor: &str) -> EngineResult<bool> {
+    pub(super) fn preeminence_victory(&self, actor: &str) -> EngineResult<bool> {
         let seat = faction(&self.state, actor)?;
         let Some(agenda) = controlled(&self.state.instances, actor)
             .find(|card| card.zone == ZoneName::Agenda && !card.face_down)

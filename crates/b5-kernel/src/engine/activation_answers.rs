@@ -198,6 +198,55 @@ impl Engine {
         self.finish_activate(actor, &instance_id, Some(option), &activated, None)
     }
 
+    pub(super) fn finish_silent_majority(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source = js_string(pending.resume.get("instanceId"))?;
+        let target = js_string(pending.resume.get("targetId"))?;
+        let payer_generation = pending.resume.get("entries").and_then(|entries| entries.get(option));
+        if !self.entry_is(&source, pending.resume.get("generation"))
+            || !self.entry_is(&target, pending.resume.get("targetGeneration"))
+            || !self.entry_is(option, payer_generation)
+        {
+            return rejected("The additional rotation source changed.");
+        }
+        let behavior = self.behavior(self.instance(&source)?)?;
+        let Some(ability) = behavior.as_deref()
+            .filter(|behavior| behavior.id == "enhancement.silent-majority")
+            .and_then(activated_of)
+            .filter(|ability| super::activation_options::silent_majority_activation(ability))
+            .cloned()
+        else {
+            return rejected("That ability is not available.");
+        };
+        self.finish_activate_with(actor, &source, Some(&target), &ability, None, None, Some(option))
+    }
+
+    // ts: the activated-healing-amount branch, for Stephen's exact descriptor.
+    pub(super) fn finish_stephen_healing(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source = js_string(pending.resume.get("sourceId"))?;
+        let target = js_string(pending.resume.get("targetId"))?;
+        if !self.entry_is(&source, pending.resume.get("generation"))
+            || !self.entry_is(&target, pending.resume.get("targetGeneration"))
+        {
+            return rejected("That healing entry changed.");
+        }
+        let behavior = self.behavior(self.instance(&source)?)?;
+        let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "character.stephen-franklin")
+            .and_then(|behavior| character_activated_choices(behavior).into_iter().find(|ability| {
+                ability.choice_id.as_deref() == pending.resume.get("choiceId").and_then(Value::as_str)
+                    && super::activation_options::stephen_healing(ability)
+            })).cloned()
+        else {
+            return Err(EngineError::Unsupported("activated-healing-amount: a different source"));
+        };
+        let amount = option.parse::<i64>()
+            .map_err(|_| EngineError::Rejected("That healing amount is no longer legal.".to_owned()))?;
+        self.finish_activate(actor, &source, Some(&target), &ability, Some(amount as f64))
+    }
+
     // ts: the normal-heal-amount branch of Engine.resolveOptionNative
     pub(super) fn finish_matheson_healing(
         &mut self, actor: &str, option: &str, pending: &PendingChoice,
@@ -476,6 +525,7 @@ impl Engine {
             &activated,
             None,
             Some(&choice),
+            None,
         )
     }
 

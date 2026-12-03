@@ -26,6 +26,15 @@ struct ScanDiscard {
     remaining: i64,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RetainedDeckTop {
+    id: String,
+    generation: i64,
+    key: String,
+    seat_id: String,
+}
+
 fn entry_refs(entries: &[IdGenerationKey]) -> Vec<Value> {
     entries
         .iter()
@@ -399,6 +408,111 @@ impl Engine {
         if actor != seat {
             self.remember_deck_positions(seat, seat, &[(0, definition)])?;
         }
+        Ok(())
+    }
+
+    pub(super) fn lethke_has_current_tops(&self) -> EngineResult<bool> {
+        let mut found = false;
+        for seat in active_factions(&self.state) {
+            let Some(id) = self.deck(&seat.seat_id).into_iter().next() else { continue; };
+            let card = self.instance(&id)?;
+            if card.owner_seat != seat.seat_id || self.zone_seat(card) != seat.seat_id
+                || self.state.deck_order.get(&seat.seat_id).and_then(|order| order.first()) != Some(&id)
+            {
+                return Err(EngineError::Unsupported("Lethke: an inconsistent inspected deck top"));
+            }
+            found = true;
+        }
+        Ok(found)
+    }
+
+    pub(super) fn begin_lethke_retention(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let generation = self.instance(source)?.entry_generation;
+        let mut cards = Vec::new();
+        let mut names = Vec::new();
+        let mut entries = Vec::new();
+        let seats: Vec<_> = active_factions(&self.state).map(|seat| seat.seat_id.clone()).collect();
+        for seat in seats {
+            let Some(id) = self.deck(&seat).into_iter().next() else { continue; };
+            let card = self.instance(&id)?;
+            if card.owner_seat != seat || self.zone_seat(card) != seat {
+                return Err(EngineError::Unsupported("Lethke: an inspected deck with foreign custody"));
+            }
+            let definition = card.definition_id.clone();
+            names.push(self.def(card)?.name.clone());
+            entries.push(json!({"id":id,"generation":card.entry_generation,"key":card.secret_key,"seatId":seat}));
+            cards.push(IdGenerationKey { id, generation:card.entry_generation, key:card.secret_key.clone() });
+            self.remember_deck_positions(actor, &seat, &[(0, definition)])?;
+        }
+        self.begin_inspection_review(actor, source, &cards, &names, DeckOrHand::Deck)?;
+        let pending = self.state.pending.as_mut().ok_or(EngineError::Invariant("Lethke: inspection review"))?;
+        pending.resume.insert("inspectionNext".to_owned(), json!({
+            "kind":"retain-top","sourceId":source,"sourceGeneration":generation,"entries":entries,
+        }))?;
+        Ok(())
+    }
+
+    fn retained_top_current(&self, entry: &RetainedDeckTop) -> bool {
+        self.state.instances.get(&entry.id).is_some_and(|card| {
+            card.zone == ZoneName::Deck && card.entry_generation == entry.generation
+                && card.secret_key == entry.key && self.zone_seat(card) == entry.seat_id
+                && self.state.deck_order.get(&entry.seat_id).and_then(|order| order.first()) == Some(&entry.id)
+        })
+    }
+
+    fn prompt_lethke_retention(&mut self, actor: &str, next: Value) -> EngineResult<()> {
+        let mut resume = object(next)?;
+        let entries: Vec<RetainedDeckTop> = literal(resume.get("entries").cloned().unwrap_or(Value::Null))?;
+        let mut options = Vec::new();
+        for entry in entries {
+            let card = self.instance(&entry.id)?;
+            if card.secret_key != entry.key || card.entry_generation != entry.generation {
+                return Err(EngineError::Rejected("An inspected deck top changed.".to_owned()));
+            }
+            options.push(json!({
+                "id":entry.id,"label":format!("{} ({})", self.def(card)?.name, self.name(&entry.seat_id)),
+            }));
+        }
+        resume.insert("flow".to_owned(), json!("retain-top-entry"));
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
+            "prompt":"Place exactly one inspected top card under the character.",
+            "publicPrompt":format!("{} is choosing a retained deck card.", self.name(actor)),
+            "options":options,"min":1,"max":1,
+        }),resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn finish_lethke_retention(
+        &mut self, pending: &PendingChoice, selected: &str,
+    ) -> EngineResult<()> {
+        let source = pending.resume.get("sourceId").and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("Lethke: source"))?;
+        let card = self.instance(source)?;
+        if card.definition_id != "owner:796"
+            || pending.resume.get("sourceGeneration").and_then(Value::as_i64) != Some(card.entry_generation)
+            || !self.in_play(card) || card.neutralized || card.retained_deck_entry.is_some()
+        {
+            return Err(EngineError::Rejected("That retained-card source changed.".to_owned()));
+        }
+        let entries: Vec<RetainedDeckTop> = literal(pending.resume.get("entries").cloned().unwrap_or(Value::Null))?;
+        if entries.iter().any(|entry| !self.retained_top_current(entry)) {
+            return Err(EngineError::Rejected("An inspected deck top changed.".to_owned()));
+        }
+        let entry = entries.iter().find(|entry| entry.id == selected)
+            .ok_or_else(|| EngineError::Rejected("Choose an inspected deck top.".to_owned()))?;
+        let order = self.state.deck_order.get(&entry.seat_id).into_iter().flatten()
+            .filter(|id| id.as_str() != selected).cloned().collect();
+        self.set_deck_order(&entry.seat_id, order)?;
+        self.move_zone(selected, ZoneName::Outside)?;
+        let card = self.instance_mut(selected)?;
+        card.face_down = true;
+        card.stored_on_instance_id = Some(source.to_owned());
+        let generation = card.entry_generation;
+        self.instance_mut(source)?.retained_deck_entry = Some(Box::new(crate::model::IdGeneration {
+            id:selected.to_owned(), generation,
+        }));
         Ok(())
     }
 
@@ -986,6 +1100,19 @@ impl Engine {
                 return self.prompt_centauri_hand_top(actor, source, seat, &entries);
             }
             return self.prompt_inspection_review(actor, source, &entries, inspection_page(option)?, DeckOrHand::Hand, Some(context));
+        }
+        if review && zone == Some(DeckOrHand::Deck)
+            && context.get("kind").and_then(Value::as_str) == Some("retain-top")
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+            && context.get("sourceId").and_then(Value::as_str) == Some(source)
+            && self.state.instances.get(source).is_some_and(|card| card.definition_id == "owner:796")
+        {
+            if option == "done" {
+                return self.prompt_lethke_retention(actor, context);
+            }
+            let page = inspection_page(option)?;
+            let cards: Vec<IdGenerationKey> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
+            return self.prompt_inspection_review(actor, source, &cards, page, DeckOrHand::Deck, Some(context));
         }
         if review && context.get("kind").and_then(Value::as_str) == Some("reduce-events")
             && zone == Some(DeckOrHand::Hand)

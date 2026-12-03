@@ -1017,7 +1017,9 @@ impl Engine {
                     | "host-tool-elder-loss"
                     | "target"
                     | "event-chosen-influence"
+                    | "event-conflict-retarget"
                     | "hand-inspection"
+                    | "retain-top-entry"
                     | "typed-hand-discard"
                     | "inspection-rotation-costs"
                     | "inspection-hand-target"
@@ -1039,6 +1041,7 @@ impl Engine {
                     | "condition-choice"
                     | "attachment-action"
                     | "participation-ability"
+                    | "participation-side"
                     | "event-strength-choice"
                     | "event-rotation-cost"
                     | "player-intervention-prevent"
@@ -1099,6 +1102,10 @@ impl Engine {
                     | "activated-conflict-strength"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
                     | "normal-heal-amount"
+                    | "filtered-deck-search"
+                    | "medical-service"
+                    | "activated-healing-amount"
+                    | "activate-named-rotation"
                     | "foreign-character-action"
                     | "response-card"
                     | "continuity-card"
@@ -1201,6 +1208,10 @@ impl Engine {
             }
             return result;
         }
+        if flow == Some("event-conflict-retarget") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.answer_event_conflict_retarget(actor, pending, option);
+        }
         if flow == Some("event-mode") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_event_mode(actor, pending, option);
@@ -1268,6 +1279,21 @@ impl Engine {
         if flow == Some("location-damage-restore") {
             return self.finish_damage_restore(actor, &option, pending);
         }
+        if flow == Some("activate-named-rotation") {
+            return self.finish_silent_majority(actor, &option, pending);
+        }
+        if flow == Some("activated-healing-amount") {
+            return self.finish_stephen_healing(actor, &option, pending);
+        }
+        if flow == Some("medical-service") {
+            return self.finish_fleet_support_repairs(actor, pending, option_ids);
+        }
+        if flow == Some("filtered-deck-search") {
+            return self.finish_shadow_medallion_search(actor, &option, pending);
+        }
+        if flow == Some("retain-top-entry") {
+            return self.finish_lethke_retention(pending, &option);
+        }
         if flow == Some("normal-heal-amount") {
             return self.finish_matheson_healing(actor, &option, pending);
         }
@@ -1294,6 +1320,9 @@ impl Engine {
                 return self.finish_card_effect_choice(actor, &option, pending);
             }
             Some("target") => return self.finish_play_target(actor, &option, pending),
+            Some("participation-side") => {
+                return self.finish_participation_side(actor, &option, pending);
+            }
             Some("participation-ability") => {
                 return self.finish_participation_ability(actor, &option, pending);
             }
