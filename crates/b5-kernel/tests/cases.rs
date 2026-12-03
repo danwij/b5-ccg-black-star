@@ -1529,14 +1529,19 @@ impl Run<'_> {
                 let definition = self.definition_argument(definition)?;
                 Self::read_helper_probe(&self.engine()?, "stats.currentAbility", &[card, ability, definition])?
             }
-            ("stats.powerOf", [seat, state, catalog]) if is_state(state) && is_catalog(catalog) => {
+            ("stats.powerOf", [seat, state, catalog])
+            | ("stats.effectiveInfluenceRating", [state, seat, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                let stat = function.strip_prefix("stats.").unwrap_or(function);
                 let Some(path) = seat.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with("state.factions[")) else {
-                    return unsupported("powerOf: faction outside the current state");
+                    return unsupported(format!("{stat}: faction outside the current state"));
                 };
-                let seat = self.value(path)?.get("seatId").cloned().ok_or_else(|| {
-                    Stop::Failed(format!("powerOf: no faction at {path}"))
+                let faction = self.value(path)?;
+                let seat = faction.get("seatId").cloned().ok_or_else(|| {
+                    Stop::Failed(format!("{stat}: no faction at {path}"))
                 })?;
-                Self::read_helper_probe(&self.engine()?, "stats.powerOf", &[seat])?
+                Self::read_helper_probe(&self.engine()?, function, &[seat])?
             }
             ("card-behaviors.getBehavior", [id]) => {
                 let id = self.argument(id)?;
