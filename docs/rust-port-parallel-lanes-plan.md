@@ -786,15 +786,14 @@ counts above are read from the report only; no test was rerun.
   [first attempt](../.b5-experiments/rust-port-lanes/cycle-02-batch-09-20261203/)
   retained the failed build caused by redundant qualifications after importing `safe_integer`.
 
-  **Restart here.** Use `cycle-02-batch-09-qualification-20261203/candidate` as batch 10
+  Batch 10 used `cycle-02-batch-09-qualification-20261203/candidate` as
   `-PreviousRun` and
   `focused-batch-10-20261203/candidate/full/rust-cases.json` as `-FullBaseline`. Batch 10 claims
   [named entry removal](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-10-named-entry-removal/),
   [sponsor faction input](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-10-can-sponsor-probe/),
   [spectator briefing](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-batch-10-spectator-briefing/),
   [contribution phase admission](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-10-draw-contribution/),
-  and the identity definition-input follow-up. Run the fixed 39,873-case inventory on the same
-  executable that passes the focused gate, using the shared lock and available logical processors.
+  and the [identity definition-input follow-up](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-10-identity-definition/).
 
   The historical `resident-finish.ts` command still routes to the board-gated resident path.
   Final acceptance needs a translated-engine mode that fails on any fallback or unsupported
@@ -802,6 +801,43 @@ counts above are read from the report only; no test was rerun.
   snapshots and offers, and the structural projection probes can supply views. Decision stamps,
   finished views, reconstruction visibility, seat visibility and replay export still require
   translated support or assembly from translated primitives before this gate can pass.
+
+- **Cycle 2, batch 10 of 10** — Merged at `9e5bbe5d`. The
+  [shared checkpoint](../.b5-experiments/rust-port-lanes/cycle-02-batch-10-20261203/)
+  used the last verified batch 9 executable and the established read-only bases. Its focused
+  baseline was 227 passing and 959 unsupported across 1,186 cases. The candidate added 97
+  passes, advanced 22 cases to a later step, and changed two guards within a step.
+  [Focused witnesses](../.b5-experiments/rust-port-lanes/cycle-02-batch-10-20261203/witness-comparison.json)
+
+  The archived baseline took 113.51 seconds, the shared optimized build took 548 seconds,
+  and focused tests took 25.60 seconds. The candidate executable had SHA-256
+  `EC79839C129020AADCB33BD38E3B9597E3F916303BF80677290D0689C1EDDF97`.
+  The same executable ran the full 39,873-case inventory under the shared lock with 20
+  workers in 366.46 seconds.
+  [Full witnesses](../.b5-experiments/rust-port-lanes/cycle-02-batch-10-20261203/full/witness-comparison.json)
+
+  The two-Lochley case checked both definition-based rejections. General NaTok's standalone
+  entry checked the predecessor bans even without a live predecessor. Sponsorship and
+  briefing passed their selected authored witnesses. Coplann's normal-entry ban case
+  still reaches the Zathras, Juphar and entry-mark prompt guard. Personal Sacrifice cases
+  checked contribution before advancing into later probe gaps. The focused run did not
+  independently assert a null spectator's exact target label.
+
+  **Restart here.** Cycle 3, batch 1 uses `cycle-02-batch-10-20261203/candidate` as
+  `-PreviousRun`. Its drafted claims are
+  [recovery-source readiness](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-recovery-action-readiness/),
+  [modifier target admission](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-modifier-target/),
+  [duplicate Drakh rejection](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-duplicate-drakh-admission/),
+  [Telepathic Scan without a review](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-telepathic-scan-no-review/),
+  and [conditional influence gain](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-conditional-influence-gain/).
+  Positive Drakh search, applying conflict modifiers, and inspection continuations remain open.
+  The separate [46-scenario design](../.b5-experiments/rust-port-lanes/lane-1-evidence/structural-resident-finish-design/README.md)
+  has unverified drafts for [replay export](../.b5-experiments/rust-port-lanes/lane-2-evidence/structural-replay-export/)
+  and [reconstruction visibility](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-structural-reconstruction-visibility/).
+  The [fail-closed transport draft](../.b5-experiments/rust-port-lanes/lane-4-evidence/structural-resident-finish-transport/)
+  maps all nine exchange operations. Manual legacy checkpoints still need their full catalogs and
+  offers, the structural command endpoint still needs its wrong-match check, and downstream
+  commands and assertions have yet to pass on that transport.
 
 ## 10. Merge coverage ledger
 
@@ -821,6 +857,11 @@ found 24.11% passing and 1,052 first-stop reasons across 30,260 unsupported case
 that each block at least 100 cases account for 14,191 first stops (46.9%). Of the cases that remain
 unsupported, 738 reached a later step and zero stopped earlier. The run exposed 30 newly observed
 reasons and retired 25. These counts describe the next known frontier.
+
+Cycle 2 batch 10's [full inventory comparison](../.b5-experiments/rust-port-lanes/cycle-02-batch-10-20261203/full/frontier.json)
+measured 26.72% passing and 1,047 first-stop reasons across 29,217 unsupported cases. The 38
+reasons with at least 100 cases each account for 13,395 stops (45.8%). Of the unsupported
+cases, 580 reached a later step and 610 changed guards within a step. Zero stopped earlier.
 
 ### Verified coverage
 
@@ -865,6 +906,9 @@ reasons and retired 25. These counts describe the next known frontier.
   **+666 passes, −666 unsupported, +1.67 percentage points, 24.11% coverage** since `ab435927`.
   The first full baseline `c883d482` had 5,403 passing cases. The new checkpoint has 4,210 more.
   [Full case report](../.b5-experiments/rust-port-lanes/focused-batch-10-20261203/candidate/full/rust-cases.json)
+- **`9e5bbe5d`, cycle 2 batch 10 of 10** — 10,656 passed, 29,217 unsupported, zero failures.
+  **+1,043 passes, −1,043 unsupported, +2.62 percentage points, 26.72% coverage** since `5741c5f6`.
+  [Full case report](../.b5-experiments/rust-port-lanes/cycle-02-batch-10-20261203/full/rust-cases.json)
 
 ### Focused batch ledger
 
@@ -925,6 +969,9 @@ reasons and retired 25. These counts describe the next known frontier.
 - **`00260497`, cycle 2 batch 9 of 10** — 729 cases. **285 passing (+195), 444 unsupported (−195),
   zero failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-09-qualification-20261203/candidate/frontier.json)
+- **`9e5bbe5d`, cycle 2 batch 10 of 10** — 1,186 cases. **324 passing (+97), 862 unsupported (−97),
+  zero failures or regressions**. The full checkpoint above measured **26.72%**.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-10-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
