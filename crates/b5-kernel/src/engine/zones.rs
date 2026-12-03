@@ -387,7 +387,9 @@ impl Engine {
     pub(super) fn release_lethke_top(&mut self, source: &str, to_deck: bool) -> EngineResult<()> {
         let card = self.instance_ref(source)?;
         let Some(entry) = card.retained_deck_entry.as_deref().cloned() else { return Ok(()); };
-        refuse(card.definition_id != "owner:796", "releaseRetainedDeckEntry")?;
+        if card.definition_id != "owner:796" {
+            return Err(EngineError::Unsupported("releaseRetainedDeckEntry"));
+        }
         self.instance_mut_ref(source)?.retained_deck_entry = None;
         let Some(card) = self.state.instances.get(&entry.id).filter(|card| {
             card.zone == ZoneName::Outside && card.entry_generation == entry.generation

@@ -1540,8 +1540,8 @@ impl Engine {
                 },
             };
             if traits.iter().any(|entry| {
-                crate::model::js::contains_word_ignore_ascii_case(entry, "Crusade")
-                    || crate::model::js::contains_word_ignore_ascii_case(entry, "Legacy")
+                js::contains_word_ignore_ascii_case(entry, "Crusade")
+                    || js::contains_word_ignore_ascii_case(entry, "Legacy")
             }) {
                 roles.push(crate::model::SupportOrOppose::Support);
             }
@@ -1592,7 +1592,7 @@ impl Engine {
             return Ok(false);
         }
         if conflict.initiation_operations.iter().flatten().next().is_some() {
-            return unsupported("This Was a Mistake: recorded initiation effects");
+            return Err(EngineError::Unsupported("This Was a Mistake: recorded initiation effects"));
         }
         self.empty_conflict_score_preview(conflict)
     }

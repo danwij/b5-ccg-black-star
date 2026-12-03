@@ -1968,7 +1968,7 @@ impl Engine {
         };
         let behavior = self.behavior(card)?;
         let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "enhancement.galens-crystal-ball")
-            .and_then(activated_of)
+            .and_then(|behavior| activated_of(behavior))
         else {
             return Ok(false);
         };

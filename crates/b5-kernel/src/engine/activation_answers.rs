@@ -213,7 +213,7 @@ impl Engine {
         let behavior = self.behavior(self.instance(&source)?)?;
         let Some(ability) = behavior.as_deref()
             .filter(|behavior| behavior.id == "enhancement.silent-majority")
-            .and_then(activated_of)
+            .and_then(|behavior| activated_of(behavior))
             .filter(|ability| super::activation_options::silent_majority_activation(ability))
             .cloned()
         else {

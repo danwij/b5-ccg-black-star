@@ -93,7 +93,7 @@ impl Engine {
         }
         let behavior = self.behavior(card)?;
         let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "enhancement.fleet-support-base")
-            .and_then(super::action_options::activated_of).filter(|ability| {
+            .and_then(|behavior| super::action_options::activated_of(behavior)).filter(|ability| {
                 super::activation_options::fleet_support_base_repair(ability)
             }).cloned()
         else {

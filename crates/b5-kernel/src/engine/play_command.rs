@@ -1089,7 +1089,6 @@ impl Engine {
             return Ok(None);
         }
         let card = self.instance(card_id)?;
-        let target = target_id.and_then(|id| self.state.instances.get(id));
         guard(set(event.ambassador_attack_rebuke), "rebukeAttacks")?;
         let influence = self.event_influence_cost(actor, card, target_id)?;
         let reversal = is_reversal(event);
@@ -1151,7 +1150,7 @@ impl Engine {
         }
         if self.requires_additional_target(event)? {
             let character = event.target == EventBehaviorTarget::Character;
-            let legal = match target {
+            let legal = match target_id.and_then(|id| self.state.instances.get(id)) {
                 Some(target) => {
                     self.in_play(target)
                         && !(character && self.def(target)?.primary_type != CardType::Character)

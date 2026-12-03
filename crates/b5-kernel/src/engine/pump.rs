@@ -1274,8 +1274,8 @@ impl Engine {
                 character.discard_if_shadow_war_or_controller_marks == Some(true)
             }) {
                 let seat = faction(&self.state, &source.controller_seat)?;
-                if self.state.shadow_war || self.faction_mark_count(seat, MarkName::Shadow)? > 0.0
-                    || self.faction_mark_count(seat, MarkName::Vorlon)? > 0.0
+                if self.state.shadow_war || self.reader().faction_mark_count(seat, MarkName::Shadow)? > 0.0
+                    || self.reader().faction_mark_count(seat, MarkName::Vorlon)? > 0.0
                 {
                     self.remove_instance(&id, ZoneName::Discard)?;
                     continue;
@@ -1302,7 +1302,7 @@ impl Engine {
                 }
             }
             if let Some(mark) = behavior.group.as_ref().and_then(|group| group.discard_if_controller_has_mark)
-                && self.faction_mark_count(faction(&self.state, &source.controller_seat)?, mark)? > 0.0
+                && self.reader().faction_mark_count(faction(&self.state, &source.controller_seat)?, mark)? > 0.0
             {
                 self.remove_instance(&id, ZoneName::Discard)?;
             }

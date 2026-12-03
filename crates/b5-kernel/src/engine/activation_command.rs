@@ -960,6 +960,7 @@ impl Engine {
             return Ok(());
         }
         if super::activation_options::silent_majority_activation(activated) {
+            let card = self.instance(instance_id)?;
             let target = self.instance(target_id.ok_or_else(|| {
                 EngineError::Rejected("Choose a legal target.".to_owned())
             })?)?;
@@ -1123,6 +1124,7 @@ impl Engine {
             {
                 return Err(EngineError::Unsupported("activate: a different variable ability cost"));
             }
+            let card = self.instance(instance_id)?;
             let definition = self.def(card)?;
             let amount = self.reader().current_ability(card, &definition, cost.ability)?;
             if let Some(error) = self.pay_influence(actor, (amount / cost.divisor.0).ceil())? {
