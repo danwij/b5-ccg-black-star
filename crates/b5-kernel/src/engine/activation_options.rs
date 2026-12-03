@@ -25,7 +25,7 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 51] = [
+const SUPPORTED_KEYS: [&str; 53] = [
     "choiceId",
     "label",
     "rotate",
@@ -54,6 +54,8 @@ const SUPPORTED_KEYS: [&str; 51] = [
     "forbidOwnTarget",
     "targetActorRace",
     "targetNonAmbassadorCharacter",
+    "requireTeep",
+    "requireNeutralTeep",
     "targetTypes",
     "casteConversions",
     "drawKeepOrder",
@@ -568,6 +570,22 @@ impl Engine {
             let definition = self.def(source)?;
             let value = self.reader().current_ability(source, &definition, cost.ability)?;
             if self.payment_spendable(faction(&self.state, actor)?)? < (value / cost.divisor.0).ceil() {
+                return Ok(false);
+            }
+        }
+        if flag(ability.require_teep) {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            if !self.is_teep(target)? {
+                return Ok(false);
+            }
+        }
+        if flag(ability.require_neutral_teep) {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            if !self.loyal_to(target, Some("Neutral"))? || !self.is_teep(target)? {
                 return Ok(false);
             }
         }

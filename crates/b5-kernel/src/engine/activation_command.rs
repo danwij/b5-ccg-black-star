@@ -29,7 +29,7 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 38] = [
+const COMMAND_KEYS: [&str; 40] = [
     "targetNonIrrevocableEnhancement",
     "choiceId",
     "label",
@@ -56,6 +56,8 @@ const COMMAND_KEYS: [&str; 38] = [
     "sustainedBoost",
     "targetActorRace",
     "targetNonAmbassadorCharacter",
+    "requireTeep",
+    "requireNeutralTeep",
     "targetTypes",
     "casteConversions",
     "drawKeepOrder",
@@ -608,6 +610,11 @@ impl Engine {
                             Some(target),
                             Some(&target.id),
                         )?
+                    {
+                        continue;
+                    }
+                    if flag(ability.require_teep)
+                        && self.def(target)?.printed_abilities.psi.unwrap_or(0) <= 0
                     {
                         continue;
                     }
