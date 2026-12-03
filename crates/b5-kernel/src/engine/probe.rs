@@ -50,6 +50,7 @@ pub const METHODS: &[&str] = &[
     "anyContingencyMatches",
     "appliedSponsorshipDiscount",
     "applyAttachEnhancement",
+    "applyConflictCardRewards",
     "applyOps",
     "assistAnswer",
     "assumeSinclairReplacement",
@@ -1089,6 +1090,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "beginReady" => mutate(engine, Engine::begin_ready),
         "expireEndOfTurn" => mutate(engine, Engine::expire_end_of_turn),
         "revealConflicts" => mutate(engine, Engine::reveal_conflicts),
+        "applyConflictCardRewards" if args.len() == 1 => {
+            let conflict = arguments.conflict(0)?;
+            mutate(engine, |copy| copy.apply_conflict_card_rewards(&conflict.id))
+        }
         "cleanupConflict" => {
             let conflict = arguments.text(0)?;
             mutate(engine, |copy| copy.cleanup_conflict(conflict))

@@ -192,6 +192,7 @@ impl Engine {
     pub(crate) fn apply_conflict_card_rewards(&mut self, id: &str) -> EngineResult<()> {
         self.recurring_rewards(id)?;
         self.conflict_reward_guards(id)?;
+        self.apply_vital_interests(id)?;
         self.record_conflict_turn_obligations(id)?;
         self.character_outcome_reward_guard(id)?;
         self.record_conflict_victory(id)?;
@@ -210,7 +211,7 @@ impl Engine {
 
     /// The reward branches of `applyConflictCardRewards` that are not translated, in order:
     /// each refuses whenever its own conditions could hold.
-    fn conflict_reward_guards(&mut self, id: &str) -> EngineResult<()> {
+    fn conflict_reward_guards(&self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         let printed = get_behavior(Some(&conflict.behavior_id))?;
         let rule = printed.as_ref().and_then(|b| b.conflict.as_ref());
@@ -278,9 +279,50 @@ impl Engine {
             conflict.deck_inspection_reward.is_some() && won,
             "applyConflictCardRewards: a deck inspection",
         )?;
-        let vital = conflict.won.is_some() && !truthy(conflict.vital_interests_applied);
-        if vital {
-            self.conflict_mut(id)?.vital_interests_applied = Some(true);
+        Ok(())
+    }
+
+    fn apply_vital_interests(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let Some(won) = conflict.won else {
+            return Ok(());
+        };
+        if truthy(conflict.vital_interests_applied) {
+            return Ok(());
+        }
+
+        let defender = conflict
+            .war_defender_seat
+            .as_ref()
+            .or(conflict.target_faction_seat.as_ref())
+            .filter(|seat| !seat.is_empty())
+            .cloned();
+        let war_win = conflict.war && won && conflict.status != ConflictStateStatus::Canceled;
+        let initiator = conflict.initiator_seat.clone();
+        self.conflict_mut(id)?.vital_interests_applied = Some(true);
+        let Some(defender) = defender.filter(|_| war_win) else {
+            return Ok(());
+        };
+
+        let sources: Vec<String> = self.state.instances.keys().cloned().collect();
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            let Some(amount) = self
+                .behavior(source)?
+                .and_then(|behavior| behavior.enhancement.as_ref()?.won_war_target_loss)
+                .map(|amount| amount.0)
+                .filter(|amount| js::truthy_number(*amount))
+            else {
+                continue;
+            };
+            if self.in_play(source)
+                && !source.neutralized
+                && !self.host_text_blanked(source)?
+                && self.faction_enhancement_targets(source)?.contains(&initiator)
+            {
+                // Vital Interests does not count as a loss caused by the conflict.
+                self.lose_rating_from(&defender, amount, 3.0, Some(None))?;
+            }
         }
         Ok(())
     }
