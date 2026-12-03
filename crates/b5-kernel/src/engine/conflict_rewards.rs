@@ -103,7 +103,6 @@ fn reward_op_path(op: &str) -> &'static str {
         "warDiplomacy" => "applyOps: warDiplomacy",
         "conflictBenefit" => "applyOps: conflictBenefit",
         "dealDamageEqualToWinMargin" => "applyOps: dealDamageEqualToWinMargin",
-        "purgeFactionMark" => "applyOps: purgeFactionMark",
         "takeSupportingControl" => "applyOps: takeSupportingControl",
         "callVote" => "applyOps: callVote",
         "stealInitiatorNonInfluenceBenefits" => "applyOps: stealInitiatorNonInfluenceBenefits",
@@ -838,6 +837,7 @@ impl Engine {
                             kind == "convertConflict"
                                 || kind == "timeJumpWin"
                                 || kind == "purgeMark"
+                                || kind == "purgeFactionMark"
                                 || kind == "scheduleDrawObligation"
                                 || kind == "discardEnhancementReversibly"
                                 || kind == "promoteReversibly"
@@ -910,7 +910,11 @@ impl Engine {
             {
                 continue;
             }
-            self.apply_reward_op(actor, source_id, &value, targets)?;
+            if let EffectOp::Object49(purge) = op {
+                self.purge_faction_mark(actor, source_id, purge, targets)?;
+            } else {
+                self.apply_reward_op(actor, source_id, &value, targets)?;
+            }
             // These TypeScript branches continue past the Shadow War check.
             if !matches!(
                 value.get("op").and_then(Value::as_str),

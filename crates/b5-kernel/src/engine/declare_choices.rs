@@ -5,12 +5,13 @@ use super::{
     Engine,
     blanking::{inactive_character_body, unstuck_placeholder},
     error::{EngineError, EngineResult},
-    helpers::{active_factions, controlled, faction, literal},
+    helpers::{active_factions, controlled, faction, literal, safe_integer},
     sponsor_costs::tension_key,
 };
 use crate::model::{
-    CardInstance, CardType, ConflictBehavior, ConflictBehaviorPairTarget, ContinuityCardPolicy,
-    EventBehavior, MarkName, PendingChoice, PublicCardMarks, Relations, ResponseCardPolicy, ZoneName,
+    ActorOrTarget, CardInstance, CardType, ConflictBehavior, ConflictBehaviorPairTarget,
+    ContinuityCardPolicy, EffectOpObject49, EventBehavior, MarkName, PendingChoice, PublicCardMarks,
+    Relations, ResponseCardPolicy, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -719,6 +720,79 @@ impl Engine {
             "sourceInstanceId": source_id,
             "removedPrinted": removed_printed,
         }))
+    }
+
+    // ts: Engine.applyApplicableOps, purgeFactionMark without a choice of holders.
+    pub(super) fn purge_faction_mark(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &EffectOpObject49,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let mut remaining = safe_integer(op.amount.0.max(0.0), "purgeFactionMark")?;
+        if remaining == 0 {
+            return Ok(());
+        }
+        self.fate_awaits_guard()?;
+        guard(op.mark == MarkName::Doom, "applyOps: purgeFactionMark with Doom")?;
+        let seat = if op.who == Some(ActorOrTarget::Target) {
+            let targets: Vec<_> = targets.iter().map(String::as_str).collect();
+            self.target_seat(&targets, actor)
+        } else {
+            actor.to_owned()
+        };
+
+        let ids: Vec<_> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            if remaining == 0 {
+                break;
+            }
+            let card = self.instance(&id)?;
+            if card.controller_seat != seat || !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if !matches!(definition.primary_type, CardType::Character | CardType::Fleet | CardType::Location) {
+                continue;
+            }
+            let have = self.simple_purgeable_total(card, op.mark)?;
+            if have <= 0.0 {
+                continue;
+            }
+            if self.purge_mark_blocked(op.mark)? {
+                return rejected(&format!(
+                    "{} marks cannot be purged while Ulkesh Kosh is in play.",
+                    mark_text(op.mark)
+                ));
+            }
+
+            let own = mark_value(&card.marks, op.mark).unwrap_or(0);
+            let purged = card.purged_printed_marks.as_ref()
+                .and_then(|marks| mark_value(marks, op.mark))
+                .unwrap_or(0);
+            let printed = (mark_value(&definition.printed_marks, op.mark).unwrap_or(0) - purged).max(0);
+            guard(
+                definition.primary_type != CardType::Character
+                    || have != (own + printed) as f64
+                    || have != self.mark_total(card, op.mark)?,
+                "applyOps: purgeFactionMark with a complex holder",
+            )?;
+
+            let take = remaining.min(safe_integer(have, "purgeFactionMark holder")?);
+            let purge = literal(json!({
+                "op": "purgeMark",
+                "mark": op.mark,
+                "amount": take,
+                "exactQuantity": true,
+            }))?;
+            self.apply_ops(actor, source_id, &[purge], std::slice::from_ref(&id))?;
+            remaining -= take;
+        }
+        if remaining > 0 && op.up_to != Some(true) {
+            return rejected(&format!("Not enough {} marks to purge.", mark_text(op.mark)));
+        }
+        Ok(())
     }
 
     /// `requiredPurgeAmount` doubles for each Fate Awaits.

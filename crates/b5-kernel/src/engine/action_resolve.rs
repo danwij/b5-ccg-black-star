@@ -248,7 +248,7 @@ impl Engine {
     fn resolve_minor_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         type Answer = fn(&mut Engine, &str, &str) -> EngineResult<()>;
         // `true` hands the answer the whole option, otherwise what follows the prefix.
-        let answers: [(&str, bool, Answer); 10] = [
+        let answers: [(&str, bool, Answer); 11] = [
             ("assist:", true, Engine::assist),
             ("heal:", false, Engine::heal),
             ("repair:", false, Engine::begin_fleet_repair),
@@ -259,6 +259,7 @@ impl Engine {
             ("reveal-agenda:", false, Engine::reveal_agenda),
             ("replace-homeworld:", true, Engine::replace_homeworld),
             ("crusade-draw:", false, Engine::crusade_draw),
+            ("attachment-action:", false, Engine::begin_quarantine_action),
         ];
         if option.starts_with("replace-free:") {
             self.action_answer_preamble(actor, option)?;

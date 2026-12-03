@@ -1361,8 +1361,30 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "recordBabylonMilestone" => mutate(engine, Engine::record_babylon_milestone),
         "reverseBenefit" if args.len() == 1 => {
             let id = arguments.text(0)?;
+            use crate::model::OperationKind;
+
             if !engine.state.operations.iter().find(|op| op.id == id).is_some_and(|op| {
-                op.kind == crate::model::OperationKind::RestrictedRestoration
+                if op.kind == OperationKind::RestrictedRestoration {
+                    return true;
+                }
+                // The Scan receipt already has a native reversal. Admit only its recorded
+                // discard, not other hand-discard or event-restoration probe modes.
+                let (Some(conflict_id), Some(source_id)) =
+                    (op.conflict_id.as_deref(), op.source_instance_id.as_deref())
+                else {
+                    return false;
+                };
+                op.kind == OperationKind::HandDiscard
+                    && op.entry_origin.is_none()
+                    && op.target_instance_id.is_some()
+                    && op.target_entry_generation.is_some()
+                    && engine.state.conflicts.iter().any(|conflict| {
+                        conflict.id == conflict_id
+                            && conflict.behavior_id == "conflict.telepathic-scan"
+                            && conflict.target_faction_seat.as_deref() == Some(op.seat_id.as_str())
+                            && conflict.card_instance_id.as_deref()
+                                .or(conflict.inspection_source_id.as_deref()) == Some(source_id)
+                    })
             }) {
                 return Err(EngineError::Unsupported("reverseBenefit: another operation").into());
             }

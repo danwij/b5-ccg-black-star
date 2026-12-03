@@ -936,50 +936,79 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.attachmentActionOptions and Engine.attachmentActionLegal (Quarantine)
+    // ts: Engine.attachmentActionOptions
     pub(crate) fn attachment_action_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
-        use EnhancementBehaviorAttachmentPolicy::{Knowledge, Quarantine, Seasons};
-
         let mut options = Vec::new();
         for source in self.state.instances.values() {
-            if !self.in_play(source) || source.neutralized {
-                continue;
-            }
-            let kind = self.behavior(source)?.and_then(|behavior| {
-                behavior.enhancement.as_ref()?.attachment_policy
-            });
-            if !matches!(kind, Some(Knowledge | Quarantine | Seasons))
-                || self.host_text_blanked(source)?
-                || self.action_banned(source, "attachment-action")?
-            {
-                continue;
-            }
-            guard(kind != Some(Quarantine), "attachmentActionOptions")?;
-            let Some(host) = source
-                .attached_to
-                .as_deref()
-                .and_then(|id| self.state.instances.get(id))
-            else {
+            let Some(kind) = self.attachment_action_kind(source)? else {
                 continue;
             };
-            if !self.in_play(host) || host.controller_seat != actor {
-                continue;
-            }
-            let cost = js::max(0.0, 13.0 - self.def(host)?.printed_cost.unwrap_or(0) as f64);
-            if self.payment_spendable(faction(&self.state, actor)?)? < cost {
-                continue;
-            }
-            for target in self.state.instances.values() {
-                if target.id != host.id && self.enhancement_attachment_legal(source, target)? {
-                    options.push(json!({
-                        "id": format!("attachment-action:{}:{}", source.id, source.entry_generation),
-                        "label": format!("Use {}", self.def(source)?.name),
-                    }));
-                    break;
-                }
+            guard(kind != EnhancementBehaviorAttachmentPolicy::Quarantine, "attachmentActionOptions")?;
+            if let Some((host, _)) = self.quarantine_action_terms(actor, source)?
+                && self.quarantine_has_destination(source, host)?
+            {
+                options.push(json!({
+                    "id": format!("attachment-action:{}:{}", source.id, source.entry_generation),
+                    "label": format!("Use {}", self.def(source)?.name),
+                }));
             }
         }
         Ok(options)
+    }
+
+    // ts: the shared source checks of Engine.attachmentActionLegal
+    pub(super) fn attachment_action_kind(
+        &self,
+        source: &CardInstance,
+    ) -> EngineResult<Option<EnhancementBehaviorAttachmentPolicy>> {
+        use EnhancementBehaviorAttachmentPolicy::{Knowledge, Quarantine, Seasons};
+
+        if !self.in_play(source) || source.neutralized {
+            return Ok(None);
+        }
+        let kind = self.behavior(source)?.and_then(|behavior| {
+            behavior.enhancement.as_ref()?.attachment_policy
+        });
+        if !matches!(kind, Some(Knowledge | Quarantine | Seasons))
+            || self.host_text_blanked(source)?
+            || self.action_banned(source, "attachment-action")?
+        {
+            return Ok(None);
+        }
+        Ok(kind)
+    }
+
+    // ts: the current host and payer checks in Engine.attachmentActionLegal
+    pub(super) fn quarantine_action_terms<'a>(
+        &'a self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<Option<(&'a CardInstance, f64)>> {
+        let Some(host) = source
+            .attached_to
+            .as_deref()
+            .and_then(|id| self.state.instances.get(id))
+        else {
+            return Ok(None);
+        };
+        if !self.in_play(host) || host.controller_seat != actor {
+            return Ok(None);
+        }
+        let cost = js::max(0.0, 13.0 - self.def(host)?.printed_cost.unwrap_or(0) as f64);
+        Ok((self.payment_spendable(faction(&self.state, actor)?)? >= cost).then_some((host, cost)))
+    }
+
+    pub(super) fn quarantine_has_destination(
+        &self,
+        source: &CardInstance,
+        host: &CardInstance,
+    ) -> EngineResult<bool> {
+        for target in self.state.instances.values() {
+            if target.id != host.id && self.enhancement_attachment_legal(source, target)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// The sortie, command and anti-Psi toggles, which are guarded, then the per-source toggles.

@@ -136,6 +136,8 @@ pub(super) struct Supported<'a> {
     repairs_damage: bool,
     /// A `responseCard` of kind `kulan`.
     needs_kulan_fleet: bool,
+    /// Galen stores a card from the acting seat's hand once per turn.
+    needs_galen_storage: bool,
 }
 
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
@@ -165,6 +167,7 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
     let mut repairs_per_military = false;
     let mut repairs_damage = false;
     let mut needs_kulan_fleet = false;
+    let mut needs_galen_storage = false;
     for op in fields
         .get("ops")
         .and_then(Value::as_array)
@@ -172,11 +175,15 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
         .flatten()
     {
         let name = op.get("op").and_then(Value::as_str).unwrap_or("");
+        let galen_storage = name == "ongoingCard"
+            && op.get("kind").and_then(Value::as_str) == Some("galen")
+            && ability.target == ActivatedBehaviorTarget::NoneValue;
         guard(
-            !SUPPORTED_OPS.contains(&name)
+            (!SUPPORTED_OPS.contains(&name) && !galen_storage)
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activation options: an untranslated effect op",
         )?;
+        needs_galen_storage |= galen_storage;
         repairs_per_military |= name == "repairPerBaseMilitary";
         repairs_damage |=
             name == "removeDamage" && op.get("repair").and_then(Value::as_bool) == Some(true);
@@ -194,6 +201,7 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
         repairs_per_military,
         repairs_damage,
         needs_kulan_fleet,
+        needs_galen_storage,
     })
 }
 
@@ -429,6 +437,14 @@ impl Engine {
             return Ok(false);
         }
         if activated.needs_kulan_fleet && self.kulan_fleets(actor, source)?.is_empty() {
+            return Ok(false);
+        }
+        // ts: Engine.ongoingActivationLegal, the untargeted Galen storage option.
+        if activated.needs_galen_storage
+            && (source.effect_counters.as_ref().and_then(|counters| counters.get("galenStored"))
+                == Some(&self.state.turn)
+                || self.hand(actor)?.is_empty())
+        {
             return Ok(false);
         }
         let behavior = self.behavior(source)?;

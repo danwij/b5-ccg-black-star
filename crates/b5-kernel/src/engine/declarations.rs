@@ -779,6 +779,7 @@ impl Engine {
                     | "hand-inspection"
                     | "follow-discard"
                     | "filter"
+                    | "attachment-action"
                     | "participation-ability"
                     | "event-strength-choice"
                     | "event-rotation-cost"
@@ -869,6 +870,9 @@ impl Engine {
             None => actor,
         };
         self.target_consent_guard(actor, pending, option_ids)?;
+        if flow == Some("attachment-action") {
+            return self.finish_quarantine_action(actor, pending, option_ids);
+        }
         if flow == Some("final-premonition-replay") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_premonition_replay(pending, option);

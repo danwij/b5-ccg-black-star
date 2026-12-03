@@ -200,7 +200,6 @@ impl Engine {
                     || truthy(e.lift_home_defense_restriction)
                     || e.continuity_policy
                         .is_some_and(|p| p != ContinuityCardPolicy::IsaPresident)
-                    || e.attachment_policy == Some(EnhancementBehaviorAttachmentPolicy::Quarantine)
             });
             guard(enhancement, "participation: an enhancement mechanism")?;
             guard(
@@ -963,6 +962,30 @@ impl Engine {
             self.response_kind(Some(card))? == Some(ResponseCardPolicy::Lorien),
             "responseLorienParticipation",
         )?;
+        // TypeScript uses live physical attachments for Quarantine, including Agenda sources.
+        let mut live_attachments = Vec::new();
+        for source in self.reader().attached_cards(&card.id) {
+            if source.attached_to.as_deref() == Some(card.id.as_str())
+                && self.in_play(source)
+                && !source.neutralized
+                && !self.host_text_blanked(source)?
+            {
+                live_attachments.push(source);
+            }
+        }
+        for source in live_attachments {
+            if self
+                .behavior(source)?
+                .is_some_and(|behavior| {
+                    behavior.enhancement.as_ref().is_some_and(|enhancement| {
+                        enhancement.attachment_policy
+                            == Some(EnhancementBehaviorAttachmentPolicy::Quarantine)
+                    })
+                })
+            {
+                return Ok(false);
+            }
+        }
         let conflict_behavior = self.conflict_behavior_for(conflict, card)?;
         let rule = conflict_part(&conflict_behavior);
         let ignore_race =
