@@ -31,9 +31,9 @@ change is still checked against TypeScript.
 - **TypeScript runs only when a config changes.** A new or edited config must pass the TypeScript harness
   first; that proves it describes TypeScript's real behavior. Porting agents never edit configs, so they
   never need TypeScript.
-- **The shadow becomes the occasional full check**, not a per-task check. A config asserts only what its
-  test asserts; a Rust difference in an unasserted field passes both harnesses. Only the shadow compares
-  the whole state, plus bot sandboxes, projections and commands no test reaches.
+- **Run the TypeScript shadow once at the end of the migration.** The Rust fixtures drive the
+  porting loop. The final shadow verification compares the complete state, bot sandboxes,
+  projections, and commands beyond the fixture assertions.
 
 ## 2. Agents cannot weaken the check
 
@@ -53,7 +53,7 @@ Cold builds cost 1,000-1,800 s, and today every milestone starts from a new, emp
   file times only, so a checkout can silently load another checkout's build, and the safe variant
   (forced rebuild on each switch) took 1,813 s, slower than a cold build.
 - About **4-5 lanes** on the 16 performance cores, each with `CARGO_BUILD_JOBS=3`, so lanes don't slow
-  each other's builds. The heavy-run lock is then needed only for shadow gates.
+  each other's builds. Use the heavy-run lock to serialize full inventory runs and final verification.
 
 ## 4. No duplicate work
 
@@ -69,9 +69,9 @@ Cold builds cost 1,000-1,800 s, and today every milestone starts from a new, emp
 After the in-flight activation and discard gates, gather the independently reviewed lane patches
 into one integration candidate before compiling. Keep one commit per change and record each
 change’s fixed witnesses. Compile each candidate once and run the union of focused selectors.
-Every tenth batch, use that same binary for the complete 39,873-case inventory and run the
-periodic shadow sample. Keep mutation patches for investigating a mismatch or checking an uncertain
-witness. Run a narrower selector when a failure needs isolation.
+Every tenth batch, use that same binary for the complete 39,873-case Rust inventory. Keep
+mutation patches for investigating a mismatch or checking an uncertain witness. Run a narrower
+selector when a failure needs isolation.
 
 Each integration fast-forward gets one progress line with the merge SHA, included changes,
 passing, unsupported, and failed by the scope actually run. Focused batches carry forward the
@@ -82,8 +82,13 @@ at the next complete run. Per-change evidence comes from its focused witnesses.
 |---|---|---|
 | While translating | prepare the selectors and fixed witnesses for each lane | lane agent |
 | Before a batch merge | the union of focused cases on one clean build | integrator |
-| Every tenth batch | all native cases on the same clean build, plus the 54-file shadow sample using its addon | integrator, under the lock |
-| Weekly / phase end | full shadow and footprint refresh | integrator |
+| Every tenth batch | all native cases on the same clean build | integrator, under the lock |
+| End of the Rust migration | one final TypeScript shadow verification | integrator |
+
+Run the full Rust inventory with `B5_CASES_THREADS` set to the process’s available logical CPU
+count. The current host reports 20. The batch 10 run finished with its original 16-worker setting.
+The focused and full Rust commands both read the existing case files. The final shadow verification
+executes TypeScript fixtures to obtain the complete command, state, and projection reference for Rust.
 
 Each lane saves its planted changes as a small patch file. If mutation testing is needed, run the
 compatible patches together in one isolated build and restore the clean source afterward. Keep
@@ -110,10 +115,14 @@ event targets are eligible and receive a reduction, and the `stats.characterMark
 has 16 first stops across three files. The Rust probe takes a card ID and a mark. The TypeScript
 helper takes the state, card, mark, and catalog. Luna medium separated the two contracts, confirmed
 the exact frontier count, and prepared the
-[unapplied case binding](../.b5-experiments/rust-port-lanes/lane-3-evidence/character-mark-count-implementation/).
+[case binding handoff](../.b5-experiments/rust-port-lanes/lane-3-evidence/character-mark-count-implementation/).
 It also prepared the faction mark and Shadow War threshold adapters. I normalized the patch line
-endings before applying them. Batch 3 passed all three intended assertion paths. Continue with
-Luna medium for similarly bounded bindings and keep the remaining escalation levels available.
+endings before applying them. Batch 3 passed all three intended assertion paths. The subsequent
+ability-reader draft had a malformed diff and reversed the Rust ability/definition argument order
+in its handoff. The integrator implemented the binding and moved the next review to Sol low.
+Sol low verified the native argument order, legacy two-argument path, and the precise Hand and
+Kha’Mak assertions against the fixed fixtures. The model trial remains at Sol low for the next
+bounded implementation.
 
 The extra limit is on Codex, with GPT-6.1 Luna and GPT-6.2 Sol available. OpenAI positions Sol for
 demanding coding and agent work and Luna for focused, high-volume tasks.
@@ -543,12 +552,88 @@ counts above are read from the report only; no test was rerun.
   174 were unsupported (−16), and zero failed or regressed. The Eye and both Higher Calling
   cases confirmed mark counts. Growing Conspiracy confirmed the threshold with and without the
   source active. The batch merged at `27ecfbc1`.
+- **Batch 4 of 10** — Spendable influence, base ability, and effective printed ability.
+  The ability readers preserve the fixture’s supplied definition. The
+  [eight-file baseline](../.b5-experiments/rust-port-lanes/focused-batch-04-20261203/baseline/)
+  reused the batch 3 binary and measured 73 passing, 213 unsupported, and zero failures. The
+  [shared focused build](../.b5-experiments/rust-port-lanes/focused-batch-04-20261203/candidate/)
+  took 8m 15s and the focused run took 8.02s. Kha’Mak and Surveillance passed. Hand checked printed
+  Leadership before a later agenda removal guard, and the Cyborg cases reached the continuity guard.
+  The batch merged at `7340f458`.
+- **Batch 5 of 10** — Sol low prepared the
+  [trait, loyalty, and pre-damage ability adapters](../.b5-experiments/rust-port-lanes/lane-3-evidence/stat-values-follow-up/).
+  The patch passed the strict apply check against `7340f458` and preserves the existing
+  `currentAbility` diagnostic. The five-argument pre-damage call is in scope. Extra target-set
+  arguments and detached card or catalog inputs still need separate coverage. The
+  [five-file comparison](../.b5-experiments/rust-port-lanes/focused-batch-05-20261203/) passed with
+  26 passing (+4), 85 unsupported (−4), and zero failures or regressions. The Calenn cases passed.
+  The loyalty and trait cases reached their expected assertions and then reached later guards.
+  The shared unoptimized build took 2m 50s and the test took 6.33s. The baseline used the unchanged
+  optimized batch 4 binary. The batch merged at `4cbd1994`.
+- **Batch 6 of 10** — Free Trade and card loyalty reads. The
+  [reviewed patch](../.b5-experiments/rust-port-lanes/lane-3-evidence/trade-and-loyalty/) preserves
+  the full relation object and the loyalty check’s supplied definition. The
+  [four-file focused gate](../.b5-experiments/rust-port-lanes/focused-batch-06-20261203/) passed
+  with one warm build in 54.91 seconds and a run in 25.04 seconds. Commerce passed its suspended
+  trade assertion. The fleet and loyalty checks reached their expected values and later guards.
+  The batch merged at `036cf3ee`.
+- **Batch 7 of 10** — Ready Round start, end-of-turn expiry, and effective bold traits.
+  Sol low’s [probe patch](../.b5-experiments/rust-port-lanes/lane-3-evidence/turn-and-traits-probes/)
+  preserves all underlying engine guards. The
+  [focused comparison](../.b5-experiments/rust-port-lanes/focused-batch-07-20261203/candidate/frontier.json)
+  took one 34.53-second build and checked 355 cases. Surveillance and the timed turn rule passed.
+  The race case reached a regex assertion that the native harness does not support. Lady Daggair
+  and Techno-mage confirmed the trait output in a
+  [supplemental run on the same build](../.b5-experiments/rust-port-lanes/focused-batch-07-20261203/traits-witnesses/).
+  The batch merged at `0153f5d2`.
+- **Batch 8 of 10** — Conflict reveal, conflict cleanup, and the Psi Corps instance predicate.
+  The [probe handoff](../.b5-experiments/rust-port-lanes/lane-3-evidence/conflict-reachability-probes/)
+  preserves native guards and restricts fixture cleanup to a current conflict reference.
+  The [seven-file focused gate](../.b5-experiments/rust-port-lanes/focused-batch-08-20261203/)
+  passed after a 35.93-second shared build. The cleanup witness passed. Reveal and Psi Corps
+  reached their assertions before separate reward and sponsorship guards. The batch merged at
+  `87141401`.
+- **Batch 9 of 10** — Neutralization, Crusade protection, and played-mark probes. The
+  [five-file comparison](../.b5-experiments/rust-port-lanes/focused-batch-09-20261203/)
+  confirmed aid-fleet neutralization and both Elder fleet marks. Crusade protection reached its
+  assertion before a later conflict-target method. The batch merged at `67a45e8a`.
+- **Batch 10 of 10** — The [required-draw and sponsorship-race probes](../.b5-experiments/rust-port-lanes/lane-3-evidence/full-checkpoint-probes/)
+  are ready. Keep `applyConflictCardRewards` separate until Vital Interests applies its expected
+  rating reduction. Candidate `5741c5f6` is running the
+  [checkpoint](../.b5-experiments/rust-port-lanes/focused-batch-10-20261203/) with one optimized
+  candidate build, five focused files, and the complete fixed inventory. The 5m 30s Cargo invocation
+  produced both the native case executable and the archived Node addon for the
+  [periodic shadow sample](../.b5-experiments/rust-lanes-shadow-checkpoint-10-20261203/).
+  The archived addon’s SHA-256 matched the record and Node loaded its four exported functions.
+  The TypeScript and fixture sources match the current merged branch. The sealed validation
+  workspace passed its 103-test dependency smoke. The focused run finished in 4.51 seconds with
+  47 passing (+13), 112 unsupported (−13), zero failures, and zero regressions. The full native
+  inventory finished in 575.31 seconds on the same executable with 9,613 passing (+666), 30,260
+  unsupported (−666), zero failures, and zero regressions. The user moved TypeScript verification
+  to the end of the migration. The [interrupted shadow run](../.b5-experiments/rust-lanes-shadow-checkpoint-10-20261203/interrupted.txt)
+  is retained as partial evidence. The native gate passed and the batch merged at `5741c5f6`.
+- **Next cycle** — [Vital Interests reward settlement](../.b5-experiments/rust-port-lanes/lane-3-evidence/full-checkpoint-probes/vital-interests.md)
+  has five prepared fixed witnesses. The patch can use the existing rating-loss hook and the stored
+  defender. Expose the reward probe only after the resulting guarded path passes the focused gate.
 
 ## 10. Merge coverage ledger
 
 Coverage is passing cases divided by the fixed **39,873-case** inventory. Percentage-point changes
 use that same denominator and compare against the previous verified baseline. Append each verified
 merge with its full-suite report and keep failed candidate runs separate.
+
+At the previous complete checkpoint (`ab435927`), the 30,926 unsupported cases grouped into 1,047
+distinct first-stop reasons. The 45 reasons that each blocked at least 100 cases accounted for
+14,795 first stops, about 48% of the unsupported total. The ten largest accounted for 9,353.
+Use those groups to prioritize work. One change may clear several reasons, and a cleared
+reason may expose further stops in the same case. The ledger measures test coverage and shows
+the newest full-suite checkpoint separately from the focused results.
+
+Batch 10’s [full inventory comparison](../.b5-experiments/rust-port-lanes/focused-batch-10-20261203/candidate/full/frontier.json)
+found 24.11% passing and 1,052 first-stop reasons across 30,260 unsupported cases. The 40 reasons
+that each block at least 100 cases account for 14,191 first stops (46.9%). Of the cases that remain
+unsupported, 738 reached a later step and zero stopped earlier. The run exposed 30 newly observed
+reasons and retired 25. These counts describe the next known frontier.
 
 ### Verified coverage
 
@@ -589,6 +674,10 @@ merge with its full-suite report and keep failed candidate runs separate.
   **+38 passes, −38 unsupported, +0.10 percentage points, 22.44% coverage**. This is the full-suite
   baseline entering the ten-batch cadence.
   [Full case report](../.b5-experiments/rust-port-lanes/lane-3-evidence/discard-ledger-implementation/integration-50dfddc0/rust-cases.json)
+- **`5741c5f6`, batch 10 of 10** — 9,613 passed, 30,260 unsupported, zero failures.
+  **+666 passes, −666 unsupported, +1.67 percentage points, 24.11% coverage** since `ab435927`.
+  The first full baseline `c883d482` had 5,403 passing cases. The new checkpoint has 4,210 more.
+  [Full case report](../.b5-experiments/rust-port-lanes/focused-batch-10-20261203/candidate/full/rust-cases.json)
 
 ### Focused batch ledger
 
@@ -601,6 +690,27 @@ merge with its full-suite report and keep failed candidate runs separate.
 - **`27ecfbc1`, batch 3 of 10** — Eight files, 254 cases. **80 passing (+16), 174 unsupported (−16),
   zero failures or regressions**. Last full-suite coverage **22.44%** at `ab435927`.
   [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-03-20261203/candidate/rust-cases-only.json)
+- **`7340f458`, batch 4 of 10** — Eight files, 286 cases. **75 passing (+2), 211 unsupported (−2),
+  zero failures or regressions**. Last full-suite coverage **22.44%** at `ab435927`.
+  [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-04-20261203/candidate/rust-cases-only.json)
+- **`4cbd1994`, batch 5 of 10** — Five files, 111 cases. **26 passing (+4), 85 unsupported (−4),
+  zero failures or regressions**. Last full-suite coverage **22.44%** at `ab435927`.
+  [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-05-20261203/candidate/rust-cases-only.json)
+- **`036cf3ee`, batch 6 of 10** — Four files, 142 cases. **50 passing (+7), 92 unsupported (−7),
+  zero failures or regressions**. Last full-suite coverage **22.44%** at `ab435927`.
+  [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-06-20261203/candidate/rust-cases-only.json)
+- **`0153f5d2`, batch 7 of 10** — Seven files, 355 cases. **165 passing (+7), 190 unsupported (−7),
+  zero failures or regressions**. Last full-suite coverage **22.44%** at `ab435927`.
+  [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-07-20261203/candidate/rust-cases-only.json)
+- **`87141401`, batch 8 of 10** — Seven files, 276 cases. **102 passing (+42), 174 unsupported (−42),
+  zero failures or regressions**. Last full-suite coverage **22.44%** at `ab435927`.
+  [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-08-20261203/candidate/rust-cases-only.json)
+- **`67a45e8a`, batch 9 of 10** — Five files, 244 cases. **135 passing (+47), 109 unsupported (−47),
+  zero failures or regressions**. Last full-suite coverage **22.44%** at `ab435927`.
+  [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-09-20261203/candidate/rust-cases-only.json)
+- **`5741c5f6`, batch 10 of 10** — Five files, 159 cases. **47 passing (+13), 112 unsupported (−13),
+  zero failures or regressions**. The full checkpoint above measured **24.11%**.
+  [Focused report](../.b5-experiments/rust-port-lanes/focused-batch-10-20261203/candidate/focused/rust-cases-only.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
