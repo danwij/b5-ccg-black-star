@@ -681,6 +681,16 @@ counts above are read from the report only; no test was rerun.
   [shadow surcharge payment](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-shadow-surcharge-payment-probe/),
   [scoring participant qualification](../.b5-experiments/rust-port-lanes/lane-1-evidence/score-participant-qualifications-next/), and
   [Establish Base fleet attack](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-next-claim/establish-base-fleet-attack.md).
+- **Cycle 2, batch 5 of 10** — The [combined Rust gate](../.b5-experiments/rust-port-lanes/cycle-02-batch-05-20261203/)
+  confirmed the authored Expelled and Illegal Raid losses when their required participants were
+  missing, the Establish Base fleet penalty on a loss, and the Shadow surcharge payment. Seventeen
+  cases moved to later Council outcome or search-continuation guards. One shared build took 58.32
+  seconds and the focused candidate ran in 31.09 seconds. The batch merged at `8e747142`.
+  Batch 6 draft patches and witnesses are archived for
+  [multi-side scoring](../.b5-experiments/rust-port-lanes/lane-1-evidence/multi-side-scoring-next/),
+  [influence transfer](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-next-claim/transfer-influence-from-target.patch), and
+  [Ready effects](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-ready-effects-probe/).
+  Use the batch 5 `candidate` directory as `-PreviousRun` when the batch 6 changes are reviewed.
 
 ## 10. Merge coverage ledger
 
@@ -789,6 +799,9 @@ reasons and retired 25. These counts describe the next known frontier.
 - **`17e4f961`, cycle 2 batch 4 of 10** — 182 cases. **66 passing (+16), 116 unsupported (−16), zero
   failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-04-20261203/candidate/frontier.json)
+- **`8e747142`, cycle 2 batch 5 of 10** — 598 cases. **45 passing (+4), 553 unsupported (−4), zero
+  failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-05-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
