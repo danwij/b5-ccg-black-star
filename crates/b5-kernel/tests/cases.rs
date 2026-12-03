@@ -1549,6 +1549,20 @@ impl Run<'_> {
                 let definition = self.definition_argument(definition)?;
                 Self::read_helper_probe(&self.engine()?, "stats.currentAbility", &[card, ability, definition])?
             }
+            ("stats.shadowWarThreshold", [state, catalog]) if is_state(state) && is_catalog(catalog) =>
+                Self::read_helper_probe(&self.engine()?, "stats.shadowWarThreshold", &[])?,
+            ("stats.factionMarkCount", [state, faction, mark, catalog]) if is_state(state) && is_catalog(catalog) =>
+            {
+                let Some(path) = faction.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with("state.factions[")) else {
+                    return unsupported("factionMarkCount: faction outside the current state");
+                };
+                let faction = self.value(path)?;
+                let seat = faction.get("seatId").cloned().ok_or_else(|| {
+                    Stop::Failed(format!("factionMarkCount: no faction at {path}"))
+                })?;
+                let mark = self.argument(mark)?;
+                Self::read_helper_probe(&self.engine()?, "stats.factionMarkCount", &[seat, mark])?
+            }
             ("stats.powerOf", [seat, state, catalog])
             | ("stats.effectiveInfluenceRating", [state, seat, catalog])
                 if is_state(state) && is_catalog(catalog) =>
