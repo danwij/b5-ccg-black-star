@@ -256,7 +256,9 @@ pub const METHODS: &[&str] = &[
     "sponsorInstanceCost",
     "sponsorPayable",
     "sponsorshipSponsors",
+    "stats.activeFreeTrade",
     "stats.baseAbility",
+    "stats.cardLoyalTo",
     "stats.cardTextBlanked",
     "stats.characterMarkCount",
     "stats.currentAbility",
@@ -1334,6 +1336,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "hostTextBlanked" => json(engine.host_text_blanked(arguments.card(0)?)?),
         "stats.cardTextBlanked" => json(engine.reader().card_text_blanked(arguments.card(0)?)?),
         "stats.declarationBlanks" => json(engine.reader().declaration_blanks(arguments.card(0)?)?),
+        "stats.activeFreeTrade" => {
+            let relation: crate::model::Relations = arguments.parsed(0)?;
+            json(engine.reader().active_free_trade(&relation)?)
+        }
+        "stats.cardLoyalTo" => {
+            let (card, definition) = arguments.card_with_optional_definition(2)?;
+            let race: Option<String> = arguments.parsed(1)?;
+            json(engine.reader().card_loyal_to(card, &definition, race.as_deref())?)
+        }
         "stats.effectiveLoyalties" => {
             let (card, definition) = arguments.card_with_optional_definition(1)?;
             json(engine.reader().effective_loyalties(card, &definition)?)

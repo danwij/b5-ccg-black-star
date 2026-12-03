@@ -1551,6 +1551,36 @@ impl Run<'_> {
                 let method = if function == "currentAbility" { "stats.currentAbility" } else { function };
                 Self::read_helper_probe(&self.engine()?, method, &[card, ability, definition])?
             }
+            ("stats.activeFreeTrade", [state, relation, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                let Some(path) = relation.get("$ref").and_then(Value::as_str).filter(|path| {
+                    path.starts_with("state.relations[") && path.ends_with(']')
+                }) else {
+                    return unsupported("activeFreeTrade: relation outside the current state");
+                };
+                let relation = self.value(path)?;
+                if !relation.get("id").is_some_and(Value::is_string) {
+                    return unsupported("activeFreeTrade: expected a relation record");
+                }
+                Self::read_helper_probe(&self.engine()?, function, &[relation])?
+            }
+            ("stats.cardLoyalTo", [card, definition, race, state, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("cardLoyalTo: card outside the current state");
+                }
+                let card = self.argument(card)?;
+                let race = self.argument(race)?;
+                if !race.is_string() && !race.is_null() {
+                    return unsupported("cardLoyalTo: expected a race string or null");
+                }
+                let definition = self.definition_argument(definition)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card, race, definition])?
+            }
             ("stats.effectiveLoyalties", [card, definition, state, catalog])
             | ("stats.effectiveTraits", [state, card, definition, catalog])
                 if is_state(state) && is_catalog(catalog) =>
