@@ -8,6 +8,7 @@
 //! the methods both sides know.
 
 use super::casualty_probes::CasualtySetup;
+use super::declare_admission::DeclaredKind;
 use super::minor_action_probes::ActionAnswerProbe;
 use super::{Engine, error::EngineError, participation};
 use crate::model::{
@@ -117,6 +118,7 @@ pub const METHODS: &[&str] = &[
     "eventInfluenceCostBeforeAid",
     "eventPlayLegal",
     "eventPlayLegalWithBudgetQuote",
+    "factionConflictTargetLegal",
     "factionCostDelta",
     "factionMarkTotal",
     "factionMaySponsor",
@@ -234,6 +236,7 @@ pub const METHODS: &[&str] = &[
     "sameRaceAttackBonus",
     "scoreConflict",
     "setDeckOrder",
+    "setTension",
     "sharedActivationAvailable",
     "sponsorActionTargets",
     "sponsorAffordable",
@@ -1106,6 +1109,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "reconcileDiscardLedger" => mutate(engine, Engine::reconcile_discard_ledger),
         "reconcileFiniteInfluence" => mutate(engine, Engine::reconcile_finite_influence),
         "recordBabylonMilestone" => mutate(engine, Engine::record_babylon_milestone),
+        "setTension" => {
+            let key = arguments.text(0)?;
+            let proposed: JsNumber = arguments.parsed(1)?;
+            let causer = match arguments.values.get(2) {
+                None | Some(Value::Null) => None,
+                Some(_) => Some(arguments.text(2)?),
+            };
+            mutate(engine, |copy| copy.set_tension(key, proposed.0, causer))
+        }
         "setDeckOrder" => {
             let (seat, order) = (arguments.text(0)?, arguments.parsed(1)?);
             mutate(engine, |copy| copy.set_deck_order(seat, order))
@@ -1394,6 +1406,26 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .map(JsNumber)
                 .collect::<Vec<_>>(),
         ),
+        "factionConflictTargetLegal" => {
+            let entry: FactionState = arguments.parsed(1)?;
+            let gate = arguments.parsed(2)?;
+            let partial: Value = arguments.parsed(3)?;
+            let field = |key| {
+                partial
+                    .get(key)
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| arguments.error(3, format!("expected a string for {key}")))
+            };
+            json(engine.faction_conflict_target_legal(
+                arguments.text(0)?,
+                &entry,
+                &gate,
+                &DeclaredKind {
+                    conflict_type: field("type")?,
+                    behavior_id: field("behaviorId")?,
+                },
+            )?)
+        }
         "factionPairChoices" => {
             let behavior_id = arguments.text(1)?;
             let behavior = super::content::get_behavior(Some(behavior_id))?;

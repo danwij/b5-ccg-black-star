@@ -1516,6 +1516,18 @@ impl Run<'_> {
         }
         let method = as_text(&step.get("method").cloned().unwrap_or(Value::Null));
         let args = step.get("args").and_then(Value::as_array).into_iter().flatten().enumerate().map(|(index, arg)| {
+            if method == "factionConflictTargetLegal"
+                && index == 2
+                && let Some(nested) = arg.get("$invoke")
+                && nested.get("method").and_then(Value::as_str) == Some("behavior")
+                && nested.get("path").and_then(Value::as_str) == Some("conflict.targetFaction")
+                && let Some([card]) = nested.get("args").and_then(Value::as_array).map(Vec::as_slice)
+            {
+                let behavior = Self::read_helper_probe(&self.engine_now()?, "behavior", &[self.argument(card)?])?;
+                return behavior.pointer("/conflict/targetFaction").cloned().ok_or_else(|| {
+                    Stop::Unsupported("factionConflictTargetLegal: no target-faction gate".to_owned())
+                });
+            }
             if method == "psiCorpsCard" && index == 0 && let Some(id) = arg.get("$card") {
                 return self.substitute(id);
             }
