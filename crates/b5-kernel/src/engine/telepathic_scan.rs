@@ -304,11 +304,13 @@ impl Engine {
             for id in discards {
                 engine.remove_instance(&id, ZoneName::Discard)?;
                 engine.instance_mut(&id)?.face_down = false;
-                engine.record_benefit(json!({
-                    "kind":"handDiscard","seatId":review.seat_id,"amount":1,"targetInstanceId":id,
-                    "targetEntryGeneration":engine.instance(&id)?.entry_generation,
-                    "conflictId":review.conflict_id,"sourceInstanceId":review.source_id,
-                }))?;
+                let generation = engine.instance(&id)?.entry_generation;
+                engine.with_conflict_benefit(&review.conflict_id, |engine| {
+                    engine.record_benefit(json!({
+                        "kind":"handDiscard","seatId":review.seat_id,"amount":1,"targetInstanceId":id,
+                        "targetEntryGeneration":generation,"sourceInstanceId":review.source_id,
+                    }))
+                })?;
             }
             Ok(())
         })?;
