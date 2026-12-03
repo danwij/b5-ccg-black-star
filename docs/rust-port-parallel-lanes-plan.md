@@ -948,13 +948,35 @@ counts above are read from the report only; no test was rerun.
   Remove the redundant deserialized `reward_kind` field in the next batch; the Scan
   continuation already validates the wire field before deserializing.
 
-  **Restart here.** Cycle 3, batch 6 uses `cycle-03-batch-05-source-id-20261203/candidate`
+  Cycle 3, batch 6 used `cycle-03-batch-05-source-id-20261203/candidate`
   as `-PreviousRun`. Drafts are
   [plain War scoring](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-06-plain-war/),
   [mark admission probes](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-06-mark-probes/),
   [restricted restoration reversal](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-batch-06-reverse-restoration/),
   [Quarantine option read](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-06-quarantine-options/),
   and [contribution argument normalization](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-03-contribution-probe/).
+
+- **Cycle 3, batch 6 of 10** — Merged at `bf20003b`. The
+  [shared gate](../.b5-experiments/rust-port-lanes/cycle-03-batch-06-20261203/)
+  retained 1,177 cases, added 44 passes, advanced 18 cases to later fixture steps,
+  and changed seven guards within a step. The archived baseline took 68.86 seconds,
+  the shared build took 53.95 seconds, and candidate tests took 70.15 seconds.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-03-batch-06-20261203/witness-comparison.json)
+
+  Both native War direction cases passed. Homeworld cases separately confirmed an
+  uncontested payout can prompt the bonus and a zero transfer cannot. The direct War
+  tension probes remain open. Goods and Services passed the one-point reversal after
+  spending three restricted points. Thirty-three replacement matrix cases passed
+  after the mark probes. Personal Sacrifice passed the ability-increase restriction
+  case, and its other case now reaches `checkNeutralization`. Garibaldi's Quarantine
+  option read advanced to the separate participation-enhancement guard.
+
+  **Restart here.** Cycle 3, batch 7 uses `cycle-03-batch-06-20261203/candidate`
+  as `-PreviousRun`. Drafts include
+  [the fixture aftermath filter](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-07-aftermath-filter/)
+  and [the generated conflict token's spectator label](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-07-generated-token-viewer/).
+  Native fleet repair and Quarantine movement are in preparation. Remove the now-unused
+  conflict lookup left by the former War guard in the next shared candidate.
 
 ## 10. Merge coverage ledger
 
@@ -1104,6 +1126,9 @@ cases, 580 reached a later step and 610 changed guards within a step. Zero stopp
 - **`c8169db1`, cycle 3 batch 5 of 10** — 1,135 cases. **243 passing (+19), 892 unsupported (−19),
   zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-05-source-id-20261203/candidate/frontier.json)
+- **`bf20003b`, cycle 3 batch 6 of 10** — 1,177 cases. **247 passing (+44), 930 unsupported (−44),
+  zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-06-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
