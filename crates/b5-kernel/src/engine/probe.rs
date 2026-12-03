@@ -53,6 +53,7 @@ pub const METHODS: &[&str] = &[
     "applyConflictCardRewards",
     "applyOps",
     "applyReadyEffects",
+    "applyTableDrawLosses",
     "assistAnswer",
     "assumeSinclairReplacement",
     "attack",
@@ -159,6 +160,7 @@ pub const METHODS: &[&str] = &[
     "identityAllows",
     "inPlay",
     "instancePsiCorps",
+    "isaMembershipBlocked",
     "isTeep",
     "lead",
     "leadCommitted",
@@ -240,6 +242,7 @@ pub const METHODS: &[&str] = &[
     "reconcileRootControl",
     "reconcileServiceAttachments",
     "recordBabylonMilestone",
+    "recordConflictTurnObligations",
     "removeInstance",
     "replaceAnswer",
     "replacementInfluenceCost",
@@ -1141,6 +1144,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let actor = arguments.text(0)?;
             mutate(engine, |copy| copy.offer_buy(actor))
         }
+        "applyTableDrawLosses" if args.is_empty() => {
+            mutate(engine, Engine::apply_table_draw_losses)
+        }
         "beginDraw" => mutate(engine, Engine::begin_draw),
         "resolveNextConflict" => mutate(engine, Engine::resolve_next_conflict),
         "addConflict" => {
@@ -1289,6 +1295,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "reconcileDiscardLedger" => mutate(engine, Engine::reconcile_discard_ledger),
         "reconcileFiniteInfluence" => mutate(engine, Engine::reconcile_finite_influence),
         "recordBabylonMilestone" => mutate(engine, Engine::record_babylon_milestone),
+        "recordConflictTurnObligations" if args.len() == 1 => {
+            let id = &arguments.conflict(0)?.id;
+            mutate(engine, |copy| copy.record_conflict_turn_obligations(id))
+        }
         "setTension" => {
             let key = arguments.text(0)?;
             let proposed: JsNumber = arguments.parsed(1)?;
@@ -1404,6 +1414,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.faction_may_sponsor(arguments.seat(0)?, arguments.card(1)?)?)
         }
         "inPlay" => json(engine.in_play(arguments.card(0)?)),
+        "isaMembershipBlocked" => json(engine.isa_membership_blocked(arguments.text(0)?)?),
         "isTeep" => json(engine.is_teep(arguments.card(0)?)?),
         "legalSponsors" => {
             let action: Option<String> = arguments.parsed(1)?;

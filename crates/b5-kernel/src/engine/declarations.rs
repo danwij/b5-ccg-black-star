@@ -937,6 +937,9 @@ impl Engine {
         if flow == Some("aftermath-target") {
             return self.finish_aftermath_target(actor, &option, pending);
         }
+        if flow == Some("homeworld-bonus") {
+            return self.finish_homeworld_bonus(actor, &option, pending);
+        }
         if flow == Some("casualty-aftermath") {
             return self.finish_casualty_aftermath_choice(actor, option_ids, pending);
         }

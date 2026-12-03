@@ -13,7 +13,8 @@ use super::{
 };
 use crate::model::{
     AbilityName,
-    Behavior, CardInstance, CardType, ConflictBehavior, ConflictState, ConflictStateStatus,
+    Behavior, CardInstance, CardType, CharacterPenalties, ConflictBehavior, ConflictState,
+    ConflictStateStatus,
     ContinuityCardPolicy, DirectedChangeRecord, DrawRecordKind, EffectOp, GroupServiceTargets,
     JsNumber,
     LeadersWorldConflictLosses, MarkName, OngoingCardPolicy, OperationRecord, PhaseName,
@@ -326,7 +327,7 @@ impl Engine {
     }
 
     // ts: Engine.recordConflictTurnObligations
-    fn record_conflict_turn_obligations(&mut self, id: &str) -> EngineResult<()> {
+    pub(crate) fn record_conflict_turn_obligations(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         let Some(won) = conflict.won else {
             return Ok(());
@@ -339,17 +340,38 @@ impl Engine {
         let initiator = conflict.initiator_seat.clone();
         let turn = self.state.turn;
         self.conflict_mut(id)?.outcome_obligations_turn = Some(turn);
-        guard(
-            !won && self.any_enhancement_on(&initiator, |card, behavior| {
-                !card.neutralized
-                    && behavior
-                        .aftermath
-                        .as_ref()
-                        .and_then(|a| a.next_turn_character_penalty_on_loss)
-                        .is_some()
-            })?,
-            "recordConflictTurnObligations: a character penalty",
-        )
+        if won {
+            return Ok(());
+        }
+        for source in self.state.instances.values() {
+            let Some(amount) = self
+                .behavior(source)?
+                .and_then(|behavior| {
+                    behavior.aftermath.as_ref()?.next_turn_character_penalty_on_loss
+                })
+                .filter(|amount| js::truthy_number(amount.0))
+            else {
+                continue;
+            };
+            if self.in_play(source)
+                && !source.neutralized
+                && !self.host_text_blanked(source)?
+                && self.faction_enhancement_targets(source)?.contains(&initiator)
+            {
+                self.state
+                    .character_penalties
+                    .get_or_insert_with(Vec::new)
+                    .push(CharacterPenalties {
+                        turn: JsNumber(turn as f64 + 1.0),
+                        seat_id: initiator.clone(),
+                        amount,
+                        source_id: source.id.clone(),
+                        source_generation: JsNumber(source.entry_generation as f64),
+                        conflict_id: id.to_owned(),
+                    });
+            }
+        }
+        Ok(())
     }
 
     /// `applyCharacterOutcomeRewards`: only a war win or a lost Military conflict rewards.

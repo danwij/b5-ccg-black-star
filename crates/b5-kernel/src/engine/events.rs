@@ -1330,6 +1330,9 @@ impl Engine {
             }
         }
         if event.is_some_and(|e| e.ops.iter().any(|op| op.op() == "joinIsa")) {
+            if self.isa_membership_blocked(actor)? {
+                return Ok(false);
+            }
             return unsupported("isaMembershipBlocked");
         }
         let Some(behavior) = event else {

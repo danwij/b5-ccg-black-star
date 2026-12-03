@@ -6,12 +6,14 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::active_factions,
+    helpers::{active_factions, literal},
 };
 use crate::model::{
     Behavior, CardInstance, ContinuityCardPolicy, DrawRoundStart, FreeDrawForfeits,
-    JsRecord, OngoingCardPolicy, PhaseName, TurnRuleKind, ZoneName,
+    JsNumber, JsRecord, OngoingCardPolicy, PhaseName, TurnRuleKind, ZoneName,
+    js,
 };
+use serde_json::json;
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -288,6 +290,34 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.applyTableDrawLosses
+    pub(crate) fn apply_table_draw_losses(&mut self) -> EngineResult<()> {
+        let turn = JsNumber(self.state.turn as f64);
+        let source_ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in source_ids {
+            let source = self.instance(&id)?;
+            let Some(amount) = self
+                .behavior(source)?
+                .and_then(|behavior| behavior.enhancement.as_ref().and_then(|effect| effect.babylon_draw_loss))
+                .filter(|amount| js::truthy_number(amount.0))
+            else {
+                continue;
+            };
+            if !self.in_play(source)
+                || self.host_text_blanked(source)?
+                || source.table_draw_loss_turn == Some(turn)
+            {
+                continue;
+            }
+
+            let actor = source.controller_seat.clone();
+            self.instance_mut(&id)?.table_draw_loss_turn = Some(turn);
+            let loss = literal(json!({"op": "loseBabylonInfluence", "amount": amount}))?;
+            self.apply_ops(&actor, &id, &[loss], &[])?;
+        }
+        Ok(())
+    }
+
     // ts: Engine.searchReactionFinishDrawStart
     fn search_reaction_finish_draw_start(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
@@ -299,12 +329,7 @@ impl Engine {
                 .any(|rule| named(rule.kind, "nightwatch-purge") && rule.turn == turn),
             "applyNightwatchPurges",
         )?;
-        self.refuse_in_play("applyTableDrawLosses", |_, behavior| {
-            behavior
-                .enhancement
-                .as_ref()
-                .is_some_and(|e| e.babylon_draw_loss.is_some())
-        })?;
+        self.apply_table_draw_losses()?;
         // ts: Engine.collectDrawObligations
         if let Some(obligations) = self.state.draw_obligations.as_mut() {
             guard(

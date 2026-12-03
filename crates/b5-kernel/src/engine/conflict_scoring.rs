@@ -10,9 +10,10 @@ use super::{
     helpers::{action_active, active_factions, literal, safe_integer},
 };
 use crate::model::{
-    AbilityName, AgendaBehaviorFactionService, CardType, Commitment, CommitmentRole,
-    ConflictBehaviorResolutionPackage, ConflictBehaviorSearchOutcome, ConflictState,
-    ConflictStateStatus, ContinuityCardPolicy, EffectOpObject70Kind, JsRecord, OngoingCardPolicy,
+    AbilityName, AgendaBehaviorFactionService, CardInstance, CardType, Commitment, CommitmentRole,
+    ConflictBehaviorRankedResolution, ConflictBehaviorResolutionPackage, ConflictBehaviorSearchOutcome,
+    ConflictState, ConflictStateStatus, ContinuityCardPolicy, DiscardOrderBatchOwnersCards,
+    EffectOpObject70Kind, JsRecord, OngoingCardPolicy, OperationKind, PendingChoice,
     ProlongedTalksStage, ResponseCardPolicy, ZoneName,
 };
 use serde_json::{Value, json};
@@ -1259,7 +1260,9 @@ impl Engine {
                 "promptAltruismReward",
             )?;
         }
-        self.homeworld_bonus_offers(id)?;
+        if self.homeworld_bonus_offers(id)? {
+            return Ok(());
+        }
         // `promptAccommodationReward`, `promptAllowTension` and `promptDuelReturn`
         guard(
             self.conflict(id)?
@@ -1285,19 +1288,62 @@ impl Engine {
         self.prompt_aftermath()
     }
 
-    /// `promptHomeworldBonus`: each gain of the conflict records the cards that could add to it.
-    /// A card with conflict income is not translated, so every record is empty.
-    fn homeworld_bonus_offers(&mut self, id: &str) -> EngineResult<()> {
-        let printed_only = !truthy(self.conflict(id)?.declaration_blanked_at_reveal)
-            && self.printed_conflict_is(id, |c| truthy(c.printed_influence_only))?;
-        if printed_only {
-            return Ok(());
+    // ts: Engine.conflictIncomeBonus and Engine.homeworldBonusLegal
+    fn homeworld_bonus_amount(
+        &self,
+        card: &CardInstance,
+        seat: &str,
+        conflict_id: &str,
+    ) -> EngineResult<f64> {
+        if !self.in_play(card) || card.controller_seat != seat || card.rotated || card.neutralized {
+            return Ok(0.0);
         }
+        let behavior = self.behavior(card)?;
+        let captured = behavior.as_ref().is_some_and(|b| {
+            b.enhancement
+                .as_ref()
+                .is_some_and(|enhancement| truthy(enhancement.captured_homeworld_income))
+        });
+        let amount = if captured {
+            1.0
+        } else {
+            behavior
+                .as_ref()
+                .and_then(|b| b.location.as_ref())
+                .and_then(|location| location.rotate_for_conflict_influence_bonus)
+                .map_or(0.0, |bonus| bonus.0)
+        };
+        if amount <= 0.0 || amount.is_nan()
+            || !self.ongoing_sources(OngoingCardPolicy::Worth)?.is_empty()
+            || self.state.favor_obligations.iter().flatten().any(|grant| {
+                grant.recipient == seat && grant.conflict_id.as_deref() == Some(conflict_id)
+            })
+            || !self.can_rotate_card_for_cost(card)?
+            || self.host_text_blanked(card)?
+            || captured && !self.has_power_block_homeworld(seat)?
+        {
+            return Ok(0.0);
+        }
+        Ok(amount)
+    }
+
+    // ts: Engine.promptHomeworldBonus
+    fn homeworld_bonus_offers(&mut self, id: &str) -> EngineResult<bool> {
+        let conflict = self.conflict(id)?;
+        if conflict.status != ConflictStateStatus::Resolved
+            || !truthy(conflict.declaration_blanked_at_reveal)
+                && self.printed_conflict_is(id, |c| truthy(c.printed_influence_only))?
+        {
+            return Ok(false);
+        }
+        let campaign = self.printed_conflict_is(id, |c| {
+            c.ranked_resolution == Some(ConflictBehaviorRankedResolution::Campaign)
+        })?;
         for seat in self.turn_order() {
-            let mut gains = Vec::new();
-            for (index, gain) in self.state.operations.iter().enumerate() {
-                let kind = serde_json::to_value(gain.kind).unwrap_or(Value::Null);
-                if kind != "gainInfluence"
+            for index in 0..self.state.operations.len() {
+                let gain = &self.state.operations[index];
+                if !(gain.kind == OperationKind::GainInfluence
+                    || campaign && gain.kind == OperationKind::ScheduledInfluence)
                     || gain.conflict_id.as_deref() != Some(id)
                     || gain.seat_id != seat
                     || gain.amount <= 0
@@ -1307,34 +1353,149 @@ impl Engine {
                 {
                     continue;
                 }
-                gains.push(index);
-            }
-            if gains.is_empty() {
-                continue;
-            }
-            guard(
-                self.any_in_play(|card, behavior| {
-                    card.controller_seat == seat
-                        && !card.rotated
-                        && !card.neutralized
-                        && (behavior
-                            .enhancement
-                            .as_ref()
-                            .is_some_and(|e| truthy(e.captured_homeworld_income))
-                            || behavior
-                                .location
-                                .as_ref()
-                                .is_some_and(|l| l.rotate_for_conflict_influence_bonus.is_some()))
-                })?,
-                "promptHomeworldBonus: conflict income",
-            )?;
-            for index in gains {
-                if let Some(gain) = self.state.operations.get_mut(index) {
-                    gain.homeworld_candidates.get_or_insert_with(Vec::new);
+                if gain.homeworld_candidates.is_none() {
+                    let mut candidates = Vec::new();
+                    for card in self.state.instances.values() {
+                        if self.homeworld_bonus_amount(card, &seat, id)? > 0.0 {
+                            candidates.push(DiscardOrderBatchOwnersCards {
+                                instance_id: card.id.clone(),
+                                generation: card.entry_generation,
+                            });
+                        }
+                    }
+                    self.state.operations[index].homeworld_candidates = Some(candidates);
+                }
+                let gain = &self.state.operations[index];
+                for candidate in gain.homeworld_candidates.iter().flatten() {
+                    let key = format!("{}@{}", candidate.instance_id, candidate.generation);
+                    let Some(card) = self.state.instances.get(&candidate.instance_id) else {
+                        continue;
+                    };
+                    if card.entry_generation != candidate.generation
+                        || gain.homeworld_offers.iter().flatten().any(|offer| offer == &key)
+                    {
+                        continue;
+                    }
+                    let amount = self.homeworld_bonus_amount(card, &seat, id)?;
+                    if amount <= 0.0 {
+                        continue;
+                    }
+                    guard(campaign, "promptHomeworldBonus: addCampaignAllowance")?;
+                    let name = &self.def(card)?.name;
+                    let partial = json!({
+                        "chooserSeat": seat,
+                        "kind": "homeworld-bonus",
+                        "optional": true,
+                        "visibility": "public",
+                        "prompt": format!("Rotate {name} to gain additional influence?"),
+                        "publicPrompt": format!("{} may rotate {name}.", self.name(&seat)),
+                        "options": [
+                            {"id": "decline", "label": "Decline"},
+                            {"id": card.id, "label": format!("Rotate {name}: gain {amount} influence")},
+                        ],
+                        "min": 1,
+                        "max": 1,
+                    });
+                    let resume = literal(json!({
+                        "flow": "homeworld-bonus",
+                        "operationId": gain.id,
+                        "instanceId": card.id,
+                        "generation": card.entry_generation,
+                        "conflictId": id,
+                    }))?;
+                    let choice = self.choice(partial, resume)?;
+                    self.prompt(choice);
+                    return Ok(true);
                 }
             }
         }
-        Ok(())
+        Ok(false)
+    }
+
+    // ts: Engine.finishHomeworldBonus
+    pub(super) fn finish_homeworld_bonus(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let field = |key: &str| {
+            pending
+                .resume
+                .get(key)
+                .and_then(Value::as_str)
+                .ok_or(EngineError::Invariant("homeworld bonus resume"))
+        };
+        let conflict_id = field("conflictId")?;
+        let source_id = field("instanceId")?;
+        let operation_id = field("operationId")?;
+        let generation = pending
+            .resume
+            .get("generation")
+            .and_then(Value::as_i64)
+            .ok_or(EngineError::Invariant("homeworld bonus generation"))?;
+        let key = format!("{source_id}@{generation}");
+        let gain_index = self
+            .state
+            .operations
+            .iter()
+            .position(|gain| {
+                gain.id == operation_id
+                    && !gain.reversed
+                    && gain.seat_id == actor
+                    && gain.conflict_id.as_deref() == Some(conflict_id)
+                    && !gain.homeworld_offers.iter().flatten().any(|offer| offer == &key)
+            })
+            .ok_or_else(|| {
+                EngineError::Rejected("That conflict gain is no longer available.".to_owned())
+            })?;
+        if option != "decline" {
+            let conflict = self.conflict(conflict_id)?;
+            if !truthy(conflict.declaration_blanked_at_reveal)
+                && self.printed_conflict_is(conflict_id, |c| truthy(c.printed_influence_only))?
+            {
+                return Err(EngineError::Rejected(
+                    "This conflict forbids additional influence.".to_owned(),
+                ));
+            }
+            let mut amount = 0.0;
+            if let Some(card) = self.state.instances.get(source_id)
+                && option == card.id
+                && card.entry_generation == generation
+            {
+                amount = self.homeworld_bonus_amount(card, actor, conflict_id)?;
+            }
+            if amount <= 0.0 {
+                return Err(EngineError::Rejected("That homeworld cannot rotate.".to_owned()));
+            }
+            guard(
+                self.printed_conflict_is(conflict_id, |c| {
+                    c.ranked_resolution == Some(ConflictBehaviorRankedResolution::Campaign)
+                })?,
+                "finishHomeworldBonus: addCampaignAllowance",
+            )?;
+            self.rotate_for_cost(source_id, actor)?;
+            self.gain_from_source(source_id, actor, amount)?;
+            let bonus = self
+                .state
+                .operations
+                .last_mut()
+                .ok_or(EngineError::Invariant("homeworld bonus operation"))?;
+            bonus.homeworld_bonus = Some(true);
+            bonus.source_instance_id = Some(source_id.to_owned());
+            let gained = bonus.amount;
+            let name = &self.def(self.instance(source_id)?)?.name;
+            self.log(
+                "public",
+                &format!("{} gains {gained} additional influence ({name}).", self.name(actor)),
+                None,
+            )?;
+        }
+        self.state.operations[gain_index]
+            .homeworld_offers
+            .get_or_insert_with(Vec::new)
+            .push(key);
+        self.open_aftermath(conflict_id)
     }
 
     /// The end of the Resolution round, after the last queued conflict.

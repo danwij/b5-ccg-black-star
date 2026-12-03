@@ -1199,7 +1199,7 @@ impl Engine {
     }
 
     // ts: Engine.powerBlockHomeworld, as canSponsor's presence test
-    fn has_power_block_homeworld(&self, actor: &str) -> EngineResult<bool> {
+    pub(super) fn has_power_block_homeworld(&self, actor: &str) -> EngineResult<bool> {
         let seat = faction(&self.state, actor)?;
         if self.state.civil_war_races.contains(&seat.race) {
             return Ok(false);

@@ -56,6 +56,30 @@ impl Engine {
             .collect()
     }
 
+    // ts: Engine.isaMembershipBlocked
+    pub(crate) fn isa_membership_blocked(&self, actor: &str) -> EngineResult<bool> {
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|behavior| {
+                    behavior
+                        .aftermath
+                        .as_ref()
+                        .and_then(|aftermath| aftermath.blocks_isa_membership)
+                        .unwrap_or(false)
+                })
+                && self
+                    .state
+                    .instances
+                    .get(source.attached_to.as_deref().unwrap_or(""))
+                    .is_some_and(|host| host.controller_seat == actor)
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.entryPolicies
     /// This turn's uncanceled conflict-entry policies of one kind, in insertion order.
     pub(crate) fn entry_policies(
