@@ -352,7 +352,11 @@ impl Engine {
                 == Some("replacement-character"),
             "knownRecoveryReplacement",
         )?;
-        guard(effect.target_base_ability.is_some(), "restingAbility")?;
+        if let Some(base_ability) = &effect.target_base_ability
+            && self.resting_ability(host, base_ability.ability)? < base_ability.minimum.0
+        {
+            return Ok(false);
+        }
         if let Some(mark) = effect.target_faction_without_mark
             && self.faction_mark_total(faction(&self.state, &host.controller_seat)?, mark)? > 0.0
         {

@@ -1759,8 +1759,15 @@ impl Engine {
 
     // ts: Engine.repairBaseMilitary
     pub(crate) fn repair_base_military(&self, id: &str) -> EngineResult<f64> {
-        let target = self.instance(id)?;
-        // `restingAbility`: Military with every card ready, no leader and no conflict.
+        self.resting_ability(self.instance(id)?, AbilityName::Military)
+    }
+
+    // ts: Engine.restingAbility
+    pub(crate) fn resting_ability(
+        &self,
+        target: &CardInstance,
+        ability: AbilityName,
+    ) -> EngineResult<f64> {
         let mut resting = self.state.clone();
         let characters: Vec<String> = self
             .state
@@ -1795,7 +1802,7 @@ impl Engine {
             .instances
             .get(&target.id)
             .ok_or(EngineError::Invariant("a resting card"))?;
-        reader.pre_damage_ability(card, &definition, AbilityName::Military, &[])
+        reader.pre_damage_ability(card, &definition, ability, &[])
     }
 
     // ts: the removeDamage op of Engine.applyApplicableOps
