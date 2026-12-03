@@ -854,12 +854,39 @@ counts above are read from the report only; no test was rerun.
   reached `drakhSponsorshipPlan`. Telepathic Scan without an initiating supporter reached
   the later aftermath-filter guard.
 
-  **Restart here.** Cycle 3, batch 2 uses `cycle-03-batch-01-20261203/candidate`
+  Cycle 3, batch 2 used `cycle-03-batch-01-20261203/candidate`
   as `-PreviousRun` and the established read-only bases. Drafts include
   [Human Security Fleet non-attack damage](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-02-non-attack-activation-damage/)
   and [Disillusioned Garibaldi named replacement admission](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-02-disillusioned-replacement/).
-  Attack protection rewards and Goods and Services restricted restoration are also in preparation.
-  Recheck each authored claim against the same executable baseline before fast-forwarding.
+  The remaining changes were
+  [attack protection rewards](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-batch-02-attack-protection/)
+  and [Goods and Services restricted restoration](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-02-restore-services/).
+
+- **Cycle 3, batch 2 of 10** — Merged at `ba304cf2`. The
+  [shared gate](../.b5-experiments/rust-port-lanes/cycle-03-batch-02-20261203/)
+  retained 783 selected cases and added 35 passes. Twenty-three cases reached later fixture
+  steps and another 23 changed guards within a step. The archived baseline took 60.86 seconds,
+  the shared build took 47.40 seconds, and candidate tests took 63.75 seconds.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-03-batch-02-20261203/witness-comparison.json)
+
+  Human Security Fleet passed the armor-bypass and illegal/stale-target assertions.
+  Its serialized restart still stops at the `restore` probe. Thirty-two attack protection
+  cases passed across audit, cost and matrix files. Goods and Services checked the applied
+  influence restoration and unchanged ordinary spendable before the development helper;
+  spending the restricted balance natively and reversing the grant remain open. Garibaldi
+  checked equality and the strict current-Diplomacy threshold before the attachment-action
+  options guard.
+
+  **Restart here.** Cycle 3, batch 3 uses `cycle-03-batch-02-20261203/candidate`
+  as `-PreviousRun`. Drafts are
+  [sustained attack resistance and optional opponent](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-03-sustained-attack-resistance/),
+  [ambassador character requirements](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-03-ambassador-requirements/),
+  [development spendable](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-batch-03-development-spendable/),
+  and [host ability-increase restriction](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-03-host-ability-increase-probe/).
+  [Apocalypse Box](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-03-apocalypse-ready/README.md)
+  remains guarded pending continuity-choice command reentry and deferred Draw purge support.
+  Treat the resident transport drafts as unverified until their full scenario
+  assertions run exclusively through the translated engine.
 
 ## 10. Merge coverage ledger
 
@@ -997,6 +1024,9 @@ cases, 580 reached a later step and 610 changed guards within a step. Zero stopp
 - **`62c9e800`, cycle 3 batch 1 of 10** — 3,470 cases. **2,680 passing (+5), 790 unsupported (−5),
   zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-01-20261203/candidate/frontier.json)
+- **`ba304cf2`, cycle 3 batch 2 of 10** — 783 cases. **232 passing (+35), 551 unsupported (−35),
+  zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-02-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
