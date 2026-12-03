@@ -761,13 +761,47 @@ counts above are read from the report only; no test was rerun.
   compiled and passed the numerical gate but exposed the missing Homeworld answer allowlist
   entry. The final candidate includes both corrections and preserves the earlier attempts.
 
-  **Restart here.** Use `cycle-02-batch-08-homeworld-answers-20261203/candidate` as batch 9
+  Batch 9 used `cycle-02-batch-08-homeworld-answers-20261203/candidate` as
   `-PreviousRun`. Its claims are
   [Draw obligations](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-batch-09-draw-obligations/),
   [Corwin activation and probes](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-batch-09-corwin-activation/),
   [optional identity seat](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-09-identity-allows/),
   and [character search matches](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-09-character-search-matches/).
   Public replacement planning still requires the reconstruction boundary above.
+
+- **Cycle 2, batch 9 of 10** — Merged at `00260497`. The
+  [verified gate](../.b5-experiments/rust-port-lanes/cycle-02-batch-09-qualification-20261203/)
+  used the final batch 8 executable and the established read-only bases. Its archived baseline,
+  shared build, and candidate tests took 26.63, 100, and 27.74 seconds respectively. All 729
+  cases were retained. The [witness comparison](../.b5-experiments/rust-port-lanes/cycle-02-batch-09-qualification-20261203/witness-comparison.json)
+  records 195 new passes, 25 later fixture steps, and seven changed guards within the same
+  fixture step. No case stopped at an earlier step.
+
+  Continued Progress and Force the Issue passed six Draw cases, including queue cleanup and
+  the influence floor. Eight Corwin cases passed, exercising illegal targets, discounted
+  sponsorship, recipient generation, duration, and source departure. Character search passed
+  all 176 matrix and five authored filter cases that first stopped at `characterSearchMatches`.
+  The separate `duplicateDrakhSearchLegal` flow remains guarded. Seven identity cases cleared
+  the optional-seat argument and exposed the existing definition-input contract. The
+  [first attempt](../.b5-experiments/rust-port-lanes/cycle-02-batch-09-20261203/)
+  retained the failed build caused by redundant qualifications after importing `safe_integer`.
+
+  **Restart here.** Use `cycle-02-batch-09-qualification-20261203/candidate` as batch 10
+  `-PreviousRun` and
+  `focused-batch-10-20261203/candidate/full/rust-cases.json` as `-FullBaseline`. Batch 10 claims
+  [named entry removal](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-10-named-entry-removal/),
+  [sponsor faction input](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-10-can-sponsor-probe/),
+  [spectator briefing](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-batch-10-spectator-briefing/),
+  [contribution phase admission](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-10-draw-contribution/),
+  and the identity definition-input follow-up. Run the fixed 39,873-case inventory on the same
+  executable that passes the focused gate, using the shared lock and available logical processors.
+
+  The historical `resident-finish.ts` command still routes to the board-gated resident path.
+  Final acceptance needs a translated-engine mode that fails on any fallback or unsupported
+  operation and preserves all 46 scenarios' checks. `structural-apply` can carry commands,
+  snapshots and offers, and the structural projection probes can supply views. Decision stamps,
+  finished views, reconstruction visibility, seat visibility and replay export still require
+  translated support or assembly from translated primitives before this gate can pass.
 
 ## 10. Merge coverage ledger
 
@@ -888,6 +922,9 @@ reasons and retired 25. These counts describe the next known frontier.
 - **`3eab7095`, cycle 2 batch 8 of 10** — 187 cases. **94 passing (+41), 93 unsupported (−41), zero
   failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-08-homeworld-answers-20261203/candidate/frontier.json)
+- **`00260497`, cycle 2 batch 9 of 10** — 729 cases. **285 passing (+195), 444 unsupported (−195),
+  zero failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-09-qualification-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
