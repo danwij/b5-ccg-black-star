@@ -1570,6 +1570,11 @@ impl Engine {
         let mut option = Map::new();
         option.insert("id".to_owned(), Value::from(format!("play:{}", card.id)));
         option.insert("influenceCost".to_owned(), json!(JsNumber::from(low)));
+        if !self.context.offers_only && behavior.id == "event.emergency-repairs"
+            && let Some(quotes) = self.emergency_repair_quotes(actor, card, event, None)?
+        {
+            option.insert("recoveryChoices".to_owned(), Value::Array(quotes));
+        }
         if let Some(quotes) = self.reversal_previews(actor, card)? {
             option.insert("reversalChoices".to_owned(), Value::Array(quotes));
         }

@@ -1821,7 +1821,7 @@ impl Run<'_> {
                     self.segments(path)?.as_slice(),
                     [root, key, selector] if root == "state" && key == "operations"
                         && selector.starts_with('[') && selector.ends_with(']')
-                ) {
+                ) && path != "state.operations[*kind=effectTextApplication][-1]" {
                     return unsupported("reverseBenefit: operation outside the current state");
                 }
             }

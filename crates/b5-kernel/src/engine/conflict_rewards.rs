@@ -9,12 +9,13 @@ use super::{
     draw::DrawKind,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, literal, safe_integer},
+    participation::{ability_named, ability_text},
     post_dispatch::reconcile_restricted_influence,
 };
 use crate::model::{
     AbilityName,
     Behavior, CardInstance, CardType, CharacterPenalties, ConflictBehavior, ConflictState,
-    ConflictStateStatus,
+    ConflictModifierKind, ConflictStateStatus,
     ContinuityCardPolicy, DirectedChangeRecord, DrawRecordKind, EffectOp, EffectOpObject210, EffectOpObject210Op, GroupServiceTargets,
     CardInstanceReadySkips, IdGeneration, JsNumber, TrapAttacks,
     LeadersWorldConflictLosses, MarkName, OngoingCardPolicy, OperationRecord, PendingChoice, PhaseName,
@@ -824,6 +825,17 @@ impl Engine {
             self.note_group_service_targets(source_id, targets)?;
         }
         for op in ops {
+            let minds_eye = if let EffectOp::Object120(inspection) = op {
+                inspection.zone == crate::model::DeckOrHand::Hand
+                    && inspection.amount.is_none()
+                    && inspection.optional_other_player.is_none()
+                    && inspection.deck_end.is_none()
+                    && inspection.deck_owner.is_none()
+                    && self.behavior(self.instance(source_id)?)?
+                        .is_some_and(|behavior| behavior.id == "event.minds-eye")
+            } else {
+                false
+            };
             let value = serde_json::to_value(op).map_err(|error| {
                 EngineError::Unrepresentable(format!("an effect op did not serialize: {error}"))
             })?;
@@ -831,7 +843,7 @@ impl Engine {
             // the effect applies to each of them.
             if !card_targets.is_empty() {
                 guard(
-                    !value
+                    !minds_eye && !value
                         .get("op")
                         .is_some_and(|kind| {
                             kind == "convertConflict"
@@ -906,6 +918,12 @@ impl Engine {
                 )?;
                 self.card_targets_accept(actor, source_id, &card_targets, targets)?;
             }
+            if minds_eye {
+                let seat = self.target_seat(&borrowed(targets), actor);
+                self.begin_minds_eye_inspection(actor, source_id, &seat)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
             if op.op() == "transferInfluenceFromTarget"
                 && !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
             {
@@ -937,6 +955,7 @@ impl Engine {
                         | "discardEnhancementReversibly"
                         | "promoteReversibly"
                         | "conflictStrength"
+                        | "conflictModifier"
                         | "conditionConflict"
                         | "conditionAftermath"
                         | "councilOutcome"
@@ -1615,6 +1634,49 @@ impl Engine {
         Ok(())
     }
 
+    fn add_strange_conflict_modifier(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        target_id: &str,
+    ) -> EngineResult<()> {
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == target_id);
+        let Some(conflict) = conflict else {
+            return Err(EngineError::Rejected("That conflict modifier is no longer legal.".to_owned()));
+        };
+        if !self.modifier_target_legal(actor, ConflictModifierKind::Strange, conflict)? {
+            return Err(EngineError::Rejected("That conflict modifier is no longer legal.".to_owned()));
+        }
+        let next = match ability_named(&conflict.r#type) {
+            Some(AbilityName::Diplomacy) => AbilityName::Intrigue,
+            Some(AbilityName::Intrigue) => AbilityName::Psi,
+            Some(AbilityName::Psi) => AbilityName::Leadership,
+            Some(AbilityName::Leadership) => AbilityName::Military,
+            Some(AbilityName::Military) => AbilityName::Diplomacy,
+            None => return Err(EngineError::Invariant("Strange Happenings: target ability")),
+        };
+        let generation = self.instance(source_id)?.entry_generation;
+        let turn = self.state.turn;
+        let id = format!("conflict-modifier-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let modifier = literal(json!({
+            "id": id, "kind": "strange", "actor": actor, "turn": turn,
+            "sourceId": source_id, "sourceGeneration": generation,
+        }))?;
+        self.conflict_mut(target_id)?.modifiers.get_or_insert_default().push(modifier);
+        let loss = literal(json!({"op": "loseInfluence", "amount": 1, "who": "actor"}))?;
+        self.apply_ops(actor, source_id, &[loss], &[])?;
+        let conflict = self.conflict_mut(target_id)?;
+        ability_text(next).clone_into(&mut conflict.r#type);
+        let modifier = conflict.modifiers.iter_mut().flatten().find(|modifier| modifier.id == id)
+            .ok_or(EngineError::Invariant("Strange Happenings: missing modifier after influence loss"))?;
+        modifier.new_type = Some(next);
+        self.record_benefit(json!({
+            "kind": "conflictModifier", "seatId": actor, "amount": 1,
+            "ruleEffectId": id, "targetConflictId": target_id, "sourceInstanceId": source_id,
+        }))
+    }
+
     fn apply_reward_op(
         &mut self,
         actor: &str,
@@ -1648,6 +1710,10 @@ impl Engine {
                 self.repair_per_base_military(actor, source_id, amount()?, per, targets)
             }
             "removeDamage" => self.remove_effect_damage(op, targets, amount()?),
+            "conflictModifier" if op.get("kind").and_then(Value::as_str) == Some("strange") => {
+                let target = targets.first().map_or("", String::as_str);
+                self.add_strange_conflict_modifier(actor, source_id, target)
+            }
             "retrieveTopNamedDiscard" => self.retrieve_top_named(actor, source_id, op),
             "responseCard" => self.apply_response_card(actor, source_id, op),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
@@ -2372,23 +2438,6 @@ impl Engine {
             target.entry_generation,
             target.controller_seat.clone(),
         );
-        // `discardAftermathsOnHostFullyRepaired`
-        let left = target.normal_damage + target.severe_damage - removed;
-        if repair && left <= 0 {
-            for attached in self.state.instances.values() {
-                guard(
-                    attached.attached_to.as_deref() == Some(id.as_str())
-                        && !attached.neutralized
-                        && self.in_play(attached)
-                        && self.behavior(attached)?.is_some_and(|b| {
-                            b.aftermath
-                                .as_ref()
-                                .is_some_and(|a| a.discard_when_host_fully_repaired.is_some())
-                        }),
-                    "discardAftermathsOnHostFullyRepaired",
-                )?;
-            }
-        }
         let card = self
             .state
             .instances
@@ -2402,6 +2451,7 @@ impl Engine {
         if repair {
             card.normal_damage_removed_this_turn =
                 Some(card.normal_damage_removed_this_turn.unwrap_or(0) + removed);
+            self.discard_aftermaths_on_fully_repaired_fleet(&id)?;
         }
         let mut benefit = json!({
             "kind": "damageRemoval",

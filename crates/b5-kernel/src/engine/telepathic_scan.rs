@@ -31,6 +31,13 @@ fn entry_refs(entries: &[IdGenerationKey]) -> Vec<Value> {
         .collect()
 }
 
+fn inspection_page(option: &str) -> EngineResult<usize> {
+    option.strip_prefix("page:")
+        .ok_or_else(|| EngineError::Rejected("Finish reviewing the hand.".to_owned()))?
+        .parse()
+        .map_err(|_| EngineError::Rejected("Choose a hand page.".to_owned()))
+}
+
 fn object(value: Value) -> EngineResult<Map<String, Value>> {
     match value {
         Value::Object(fields) => Ok(fields),
@@ -98,17 +105,46 @@ impl Engine {
             "kind":"follow-reward","rewardKind":REWARD_KIND,"conflictId":id,"seatId":seat,
             "sourceId":source,"zone":"hand","entries":entry_refs(&entries),"remaining":1
         });
-        self.prompt_telepathic_review(&actor, &source, &entries, 0, next)
+        self.prompt_hand_review(&actor, &source, &entries, 0, Some(next))
     }
 
-    // ts: Engine.promptHandInspection, Telepathic Scan's hand-only continuation
-    fn prompt_telepathic_review(
+    // ts: Engine.beginCardInspection, the compulsory Mind's Eye review
+    pub(super) fn begin_minds_eye_inspection(
+        &mut self,
+        actor: &str,
+        source: &str,
+        target_seat: &str,
+    ) -> EngineResult<()> {
+        let mut cards = Vec::new();
+        let mut names = Vec::new();
+        for card in self.hand(target_seat)?.into_iter().filter(|card| card.id != source) {
+            cards.push(IdGenerationKey {
+                id: card.id.clone(),
+                key: card.secret_key.clone(),
+                generation: card.entry_generation,
+            });
+            names.push(self.def(card)?.name.clone());
+        }
+        if cards.is_empty() {
+            return Ok(());
+        }
+        if let Some(play) = self.state.event_plays.iter_mut().rev()
+            .find(|play| play.source_instance_id.as_deref() == Some(source))
+        {
+            play.irreversible_reason = Some("Private information cannot be unrevealed (REV03).".to_owned());
+        }
+        self.log("chooser", &format!("Shown cards: {}.", names.join(", ")), Some(actor))?;
+        self.prompt_hand_review(actor, source, &cards, 0, None)
+    }
+
+    // ts: Engine.promptHandInspection, hand-only review
+    fn prompt_hand_review(
         &mut self,
         actor: &str,
         source: &str,
         cards: &[IdGenerationKey],
         page: usize,
-        next: Value,
+        next: Option<Value>,
     ) -> EngineResult<()> {
         if let Some(conflict) = self.current_resolving()?
             && conflict.card_instance_id.as_deref() == Some(source)
@@ -139,7 +175,9 @@ impl Engine {
             }),
             object(json!({"flow":"hand-inspection","sourceId":source,"cards":entry_refs(cards),"page":page,"zone":"hand"}))?,
         )?;
-        choice.resume.insert("inspectionNext".to_owned(), next)?;
+        if let Some(next) = next {
+            choice.resume.insert("inspectionNext".to_owned(), next)?;
+        }
         self.prompt(choice);
         Ok(())
     }
@@ -169,6 +207,21 @@ impl Engine {
     ) -> EngineResult<()> {
         let resume = &pending.resume;
         let review = pending.flow() == Some("hand-inspection");
+        if review
+            && resume.get("inspectionNext").is_none()
+            && resume.get("zone").and_then(Value::as_str) == Some("hand")
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+            && let Some(card) = self.state.instances.get(source)
+            && self.definition_behavior(self.def(card)?.as_ref())?
+                .is_some_and(|behavior| behavior.id == "event.minds-eye")
+        {
+            if option == "done" {
+                return Ok(());
+            }
+            let page = inspection_page(option)?;
+            let cards: Vec<IdGenerationKey> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
+            return self.prompt_hand_review(actor, source, &cards, page, None);
+        }
         let context = if review {
             resume.get("inspectionNext").cloned().unwrap_or(Value::Null)
         } else {
@@ -185,12 +238,9 @@ impl Engine {
         }
         if review {
             if option != "done" {
-                let page = option.strip_prefix("page:")
-                    .ok_or_else(|| EngineError::Rejected("Finish reviewing the hand.".to_owned()))?
-                    .parse::<usize>()
-                    .map_err(|_| EngineError::Rejected("Choose a hand page.".to_owned()))?;
+                let page = inspection_page(option)?;
                 let cards: Vec<IdGenerationKey> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
-                return self.prompt_telepathic_review(actor, &scan.source_id, &cards, page, context);
+                return self.prompt_hand_review(actor, &scan.source_id, &cards, page, Some(context));
             }
             scan.entries.retain(|entry| self.scan_entry_live(&scan.seat_id, entry));
             if scan.entries.is_empty() {

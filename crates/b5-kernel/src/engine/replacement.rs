@@ -363,7 +363,7 @@ impl Engine {
     }
 
     // ts: Engine.canNamedReplace, outside a search
-    /// Citizen G'Kar, Chrysalis and Zathras remain guarded.
+    /// Citizen G'Kar and Chrysalis remain guarded.
     pub(crate) fn can_named_replace(
         &self,
         target: &CardInstance,
@@ -388,9 +388,7 @@ impl Engine {
             "canNamedReplace: a citizen",
         )?;
         guard(
-            character.is_some_and(|c| {
-                yes(c.chrysalis_required) || c.zathras_replacement.is_some()
-            }),
+            character.is_some_and(|c| yes(c.chrysalis_required)),
             "canNamedReplace: a special replacement",
         )?;
         if !self.replacement_discard_available(target, replacement)?
@@ -408,6 +406,21 @@ impl Engine {
             && self.faction_mark_total(seat, mark)? > 0.0
         {
             return Ok(false);
+        }
+        if character.is_some_and(|c| yes(c.zathras_replacement))
+            && self.is_zathras(self.def(target)?.as_ref())
+        {
+            if !self.in_play(target) || target.controller_seat != replacement.owner_seat {
+                return Ok(false);
+            }
+            // replacementIdentityAllows temporarily moves the outgoing entry before counting
+            // identities. Keep that movement and its side effects local to the eligibility read.
+            let incoming = self.def(replacement)?.into_owned();
+            let mut probe = self.clone();
+            probe.move_zone(&target.id, ZoneName::Removed)?;
+            let allowed = probe.identity_allows(&incoming, None);
+            probe.move_zone(&target.id, target.zone)?;
+            return allowed;
         }
         let disillusioned = character.filter(|character| yes(character.disillusioned_replacement));
         if let Some(disillusioned) = disillusioned

@@ -772,12 +772,14 @@ impl Engine {
                     | "aftermath-target"
                     | "drakh-pawn-target"
                     | "repair-amount"
+                    | "variable-influence"
                     | "homeworld-bonus"
                     | "casualty-aftermath"
                     | "casualty-selection"
                     | "target"
                     | "event-chosen-influence"
                     | "hand-inspection"
+                    | "sustain"
                     | "draw-bottom-exhaustion"
                     | "bottom-hand-card"
                     | "follow-discard"
@@ -938,6 +940,9 @@ impl Engine {
             Some("draw-bottom-exhaustion" | "bottom-hand-card") => {
                 return self.answer_bottom_hand(actor, pending, &option);
             }
+            Some("sustain") => {
+                return self.answer_assistant_sustain(actor, pending, option_ids);
+            }
             Some("hand-inspection" | "follow-discard") => {
                 return self.answer_telepathic_scan(actor, pending, &option);
             }
@@ -966,6 +971,9 @@ impl Engine {
         }
         if flow == Some("repair-amount") {
             return self.finish_fleet_repair_amount(actor, &option, pending);
+        }
+        if flow == Some("variable-influence") {
+            return self.finish_variable_repair(actor, &option, pending);
         }
         if flow == Some("homeworld-bonus") {
             return self.finish_homeworld_bonus(actor, &option, pending);

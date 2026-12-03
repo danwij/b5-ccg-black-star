@@ -25,7 +25,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, ActionGrantKind, CardInstance, CardType, Commitment, CommitmentRole, FleetBehaviorUnitedFleet,
-    ConflictBehavior, ConflictBehaviorSearchOutcome, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
+    ConflictBehavior, ConflictBehaviorSearchOutcome, ConflictModifierKind, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
     EnhancementBehaviorAttachmentPolicy, MarkName, NativeCharacterActionKind, OngoingCardPolicy,
     ResponseCardPolicy, ShadowOrVorlon, SupportOrOppose, TurnRuleKind, ZoneName,
 };
@@ -149,7 +149,7 @@ impl Engine {
             "participation: admissions",
         )?;
         guard(
-            filled(&conflict.modifiers),
+            conflict.modifiers.iter().flatten().any(|modifier| modifier.kind != ConflictModifierKind::Strange),
             "participation: conflict modifiers",
         )?;
         guard(

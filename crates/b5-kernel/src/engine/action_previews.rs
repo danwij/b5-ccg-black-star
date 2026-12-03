@@ -188,8 +188,8 @@ impl Engine {
         if event.ambassador_mark_offer.is_some() || mark_grant {
             return unsupported("markDevelopmentPreviews");
         }
-        // eventRecoveryChoices
-        if source.controller_seat == actor
+        // Emergency Repairs has its own read-only quote.
+        if id != "event.emergency-repairs" && source.controller_seat == actor
             && source.zone == ZoneName::Hand
             && event.variable_influence.as_ref().is_some_and(|spec| {
                 matches!(

@@ -5,6 +5,7 @@
 //! may refuse more than TypeScript would act on, never less.
 
 use super::{
+    payments::restricted_restored,
     play_negation::Declaration,
     Engine,
     error::{EngineError, EngineResult},
@@ -17,7 +18,7 @@ use crate::model::{
     AbilityName, ApplicationPaymentRefund, CardInstance, CardType, ConflictStateStatus,
     ContinuityCardPolicy, EffectOp, EventApplicationContext, EventBehavior,
     EventBehaviorChooseInfluence, EventBehaviorDamageEvent, EventBehaviorTarget, EventPlayRecord,
-    FactionStateRestrictedRestorations, IdentityClass, MarkName, OngoingCardPolicy, SupportOrOppose,
+    FactionStateRestrictedRestorations, IdAmount, IdentityClass, MarkName, OngoingCardPolicy, SupportOrOppose,
     PremonitionReplaysResumeStackType,
     ResponseCardPolicy, VariableInfluenceSpec, ZoneName, js,
 };
@@ -95,6 +96,14 @@ fn wire<T: serde::Serialize>(value: T) -> EngineResult<String> {
             "play: a name did not serialize".to_owned(),
         )),
     }
+}
+
+struct EffectPayment {
+    amount: f64,
+    ordinary: f64,
+    restricted: f64,
+    restricted_applied: Vec<IdAmount>,
+    receipts_before: usize,
 }
 
 // ts: refundablePaymentTail (final-payments.ts)
@@ -559,14 +568,20 @@ impl Engine {
         for id in &targets {
             let target = self.instance(id)?;
             let cost = self.event_influence_cost(actor, card, Some(id))?;
-            options.push(json!({
+            let mut option = json!({
                 "id": id,
                 "label": format!(
                     "{}: {} influence",
                     self.def(target)?.name,
                     js::number_to_string(cost)
                 ),
-            }));
+            });
+            if self.behavior(card)?.is_some_and(|behavior| behavior.id == "event.emergency-repairs")
+                && let Some(quotes) = self.emergency_repair_quotes(actor, card, event, Some(id))?
+            {
+                option["recoveryChoices"] = Value::Array(quotes);
+            }
+            options.push(option);
             generations.insert(id.clone(), Value::from(target.entry_generation));
         }
         let prompt = if self
@@ -658,7 +673,10 @@ impl Engine {
                     .any(|op| matches!(op.op(), "gainShadowInfluence" | "gainVorlonInfluence")),
             "markDevelopmentPreviews",
         )?;
-        guard(event.variable_influence.is_some(), "eventRecoveryChoices")?;
+        guard(
+            event.variable_influence.is_some() && behavior.id != "event.emergency-repairs",
+            "eventRecoveryChoices",
+        )?;
         guard(
             matches!(
                 wire(event.target)?.as_str(),
@@ -800,7 +818,7 @@ impl Engine {
             if !self.modifier_target_legal(actor, kind, conflict)? {
                 return rejected("Choose a legal conflict for this event.");
             }
-            return Err(EngineError::Unsupported("addConflictModifier"));
+            guard(kind != crate::model::ConflictModifierKind::Strange, "addConflictModifier")?;
         }
         guard(set(event.require_war_or_shadow_military), "eyesConflictLegal")?;
         guard(event.select_own_fleets_up_to.is_some(), "finishPlay: fleet selection")?;
@@ -1048,6 +1066,12 @@ impl Engine {
             }
             None => None,
         };
+        if full.as_ref().is_some_and(|behavior| behavior.id == "event.emergency-repairs")
+            && matches!(event.variable_influence.as_ref(), Some(VariableInfluenceSpec::Repair(_)))
+        {
+            let definition = self.def(self.instance(card_id)?)?.into_owned();
+            self.instance_mut(card_id)?.event_definition_snapshot = Some(Box::new(definition));
+        }
         let card = self.instance(card_id)?;
         // Not Meant to Be keeps only its orange-bubble payment.
         let mut effect_text = if reversal {
@@ -1064,12 +1088,117 @@ impl Engine {
             effect_text += paid;
             influence += paid;
         }
+        if full.as_ref().is_some_and(|behavior| behavior.id == "event.emergency-repairs")
+            && let Some(VariableInfluenceSpec::Repair(spec)) = event.variable_influence.as_ref()
+        {
+            let Some(target) = target_id.and_then(|id| self.state.instances.get(id)).filter(|target| {
+                target.controller_seat == actor && !target.neutralized && self.in_play(target)
+            }) else {
+                return rejected("Choose a legal target.");
+            };
+            if self.def(target)?.primary_type != CardType::Fleet || self.fleet_repair_blocked(target)? {
+                return rejected("Choose a legal target.");
+            }
+            let (step, count, discount) = self.event_repair_amounts(actor, target, spec.per_point.0)?;
+            let Some(amount) = variable else {
+                let source = (*card).clone();
+                let target = (*target).clone();
+                self.prompt_variable_repair(actor, &source, &target, event, step, count, discount)?;
+                return Ok(None);
+            };
+            if amount < 0.0 || amount % step as f64 != 0.0 || amount / step as f64 > count as f64 {
+                return rejected("That influence amount cannot be applied.");
+            }
+            effect_text = js::max(0.0, amount - discount);
+            influence += effect_text;
+        }
         Ok(Some(PlayPrice {
             influence,
             effect_text,
             printed,
             strength,
         }))
+    }
+
+    fn prompt_variable_repair(
+        &mut self,
+        actor: &str,
+        source: &CardInstance,
+        target: &CardInstance,
+        event: &EventBehavior,
+        step: i64,
+        count: i64,
+        discount: f64,
+    ) -> EngineResult<()> {
+        let resume = json!({
+            "flow": "variable-influence", "mode": "event",
+            "instanceId": source.id, "sourceGeneration": source.entry_generation,
+            "targetId": target.id, "targetGeneration": target.entry_generation,
+        });
+        let quotes = self.emergency_repair_quotes(actor, source, event, Some(&target.id))?;
+        let mut options = Vec::new();
+        for index in 0..=count {
+            let amount = index.checked_mul(step)
+                .ok_or(EngineError::Unsupported("event repair: payment overflow"))?;
+            let price = js::number_to_string(js::max(0.0, amount as f64 - discount));
+            let label = if discount != 0.0 {
+                format!("Apply {price} influence (effect cost {amount})")
+            } else {
+                format!("Apply {price} influence")
+            };
+            let mut option = json!({"id": amount.to_string(), "label": label});
+            if let Some(quotes) = quotes.as_ref() {
+                option["recoveryChoices"] = Value::Array(quotes.iter()
+                    .filter(|quote| quote["paymentAmount"].as_i64() == Some(amount))
+                    .cloned()
+                    .collect());
+            }
+            options.push(option);
+        }
+        let partial = json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Choose influence to apply.",
+            "publicPrompt": format!("{} is choosing an influence payment.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        });
+        let pending = self.choice(partial, literal(resume)?)?;
+        self.prompt(pending);
+        Ok(())
+    }
+
+    pub(super) fn finish_variable_repair(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        if pending.resume.get("mode").and_then(Value::as_str) != Some("event") {
+            return Err(EngineError::Unsupported("variable-influence mode"));
+        }
+        let entry = |id_field: &str, generation_field: &str| {
+            let id = pending.resume.get(id_field).and_then(Value::as_str)?;
+            let generation = pending.resume.get(generation_field).and_then(Value::as_i64)?;
+            self.state.instances.get(id).filter(|card| card.entry_generation == generation)
+        };
+        let (Some(source), Some(target)) = (
+            entry("instanceId", "sourceGeneration"), entry("targetId", "targetGeneration"),
+        ) else {
+            return rejected("That payment's source or target has left play.");
+        };
+        if !self.behavior(source)?.is_some_and(|behavior| behavior.id == "event.emergency-repairs") {
+            return Err(EngineError::Unsupported("variable-influence event"));
+        }
+        let Ok(amount) = option.parse::<f64>() else {
+            return rejected("Choose an influence amount.");
+        };
+        if !amount.is_finite() || amount.fract() != 0.0 || amount < 0.0 {
+            return rejected("Choose an influence amount.");
+        }
+        let source_id = source.id.clone();
+        let target_id = target.id.clone();
+        self.finish_play_with(actor, &source_id, Some(&target_id), &PlayChoices {
+            variable_amount: Some(amount), ..PlayChoices::default()
+        })
     }
 
     /// The rotation cost of `finishPlay`: `false` after asking for it.
@@ -2044,7 +2173,21 @@ impl Engine {
             .ok_or(EngineError::Invariant("a played event without a behavior"))?;
         let marks_required = self.play_marks_required(card, event)?;
         guard(event.ability_trade.is_some(), "abilityTradeCharacters")?;
-        guard(event.variable_influence.is_some(), "promptVariableInfluence")?;
+        let repair = match event.variable_influence.as_ref() {
+            Some(VariableInfluenceSpec::Repair(spec))
+                if full.as_ref().is_some_and(|behavior| behavior.id == "event.emergency-repairs")
+                    && event.ops.is_empty() =>
+            {
+                let amount = choices.variable_amount
+                    .ok_or(EngineError::Invariant("Emergency Repairs: no selected amount"))?;
+                let repaired = whole((amount / spec.per_point.0).floor(), "a repair quantity")?;
+                Some(literal::<EffectOp>(json!({
+                    "op": "removeDamage", "kind": "normal", "amount": repaired, "repair": true
+                }))?)
+            }
+            Some(_) => return Err(EngineError::Unsupported("promptVariableInfluence")),
+            None => None,
+        };
         let draft = EventApplicationContext {
             amount: whole(influence, "an event cost")?,
             effect_text_paid: Some(whole(effect_text, "an effect cost")?),
@@ -2114,8 +2257,18 @@ impl Engine {
             .as_ref()
             .filter(|quote| quote.active)
             .map_or(0.0, |quote| quote.amount.0);
+        let restricted_before = if repair.is_some() {
+            seat.restricted_restorations.clone()
+        } else {
+            None
+        };
+        let restricted_for_effect = if repair.is_some() {
+            js::min(effect_text, restricted_restored(seat))
+        } else {
+            0.0
+        };
         let ordinary_for_effect = js::min(
-            effect_text,
+            effect_text - restricted_for_effect,
             js::max(
                 0.0,
                 spendable
@@ -2125,9 +2278,25 @@ impl Engine {
             ),
         );
         let receipts_before = self.state.payment_receipts.as_ref().map_or(0, Vec::len);
-        if let Some(error) = self.reaction_card_payment(actor, card_id, influence)? {
+        let payment_error = if repair.is_some() {
+            match self.pay_activation_influence(actor, influence - effect_text)? {
+                Some(error) => Some(error),
+                None => self.pay_development_influence(actor, effect_text)?,
+            }
+        } else {
+            self.reaction_card_payment(actor, card_id, influence)?
+        };
+        if let Some(error) = payment_error {
             return rejected(error);
         }
+        let restricted_after = faction(&self.state, actor)?.restricted_restorations.as_deref()
+            .unwrap_or_default();
+        let restricted_applied = restricted_before.into_iter().flatten().filter_map(|grant| {
+            let remaining = restricted_after.iter().find(|row| row.id == grant.id)
+                .map_or(0, |row| row.remaining);
+            let amount = grant.remaining - remaining;
+            (amount > 0).then(|| IdAmount {id: grant.id, amount: crate::model::JsNumber(amount as f64)})
+        }).collect();
         if set(event.require_free_trade) && !self.has_free_trade(actor)? {
             return rejected("Requires a state of Free Trade.");
         }
@@ -2259,8 +2428,15 @@ impl Engine {
             card_id,
             event,
             &targets,
-            (effect_text, ordinary_for_effect, receipts_before),
+            EffectPayment {
+                amount: effect_text,
+                ordinary: ordinary_for_effect,
+                restricted: restricted_for_effect,
+                restricted_applied,
+                receipts_before,
+            },
             (strength.as_ref(), choices),
+            repair,
         );
         self.context.recording_event_effects = false;
         effects?;
@@ -2363,8 +2539,9 @@ impl Engine {
         card_id: &str,
         event: &EventBehavior,
         targets: &[String],
-        (effect_text, ordinary_for_effect, receipts_before): (f64, f64, usize),
+        payment: EffectPayment,
         (strength, choices): (Option<&StrengthChoice>, &PlayChoices),
+        repair: Option<EffectOp>,
     ) -> EngineResult<()> {
         let control = event.conflict_control.map(wire).transpose()?;
         let records_application = is_reversal(event)
@@ -2393,18 +2570,18 @@ impl Engine {
                 .payment_receipts
                 .iter()
                 .flatten()
-                .skip(receipts_before)
-                .filter(|payment| payment.actor == actor)
+                .skip(payment.receipts_before)
+                .filter(|receipt| receipt.actor == actor)
                 .cloned()
                 .collect();
-            let refunds = refundable_payment_tail(&tail, effect_text)?;
+            let refunds = refundable_payment_tail(&tail, payment.amount)?;
             self.record_benefit(json!({
                 "kind": "effectTextApplication",
                 "seatId": actor,
-                "amount": whole(effect_text, "an effect cost")?,
-                "ordinaryApplied": whole(ordinary_for_effect, "an ordinary payment")?,
-                "temporaryApplied": whole(effect_text - ordinary_for_effect, "a temporary payment")?,
-                "restrictedApplied": [],
+                "amount": whole(payment.amount, "an effect cost")?,
+                "ordinaryApplied": whole(payment.ordinary, "an ordinary payment")?,
+                "temporaryApplied": whole(payment.amount - payment.ordinary - payment.restricted, "a temporary payment")?,
+                "restrictedApplied": payment.restricted_applied,
                 "applicationPayments": refunds,
                 "effectTurn": self.state.turn,
             }))?;
@@ -2458,6 +2635,9 @@ impl Engine {
             let paid = variable.unwrap_or_default();
             let rotation = choices.rotation_cost_id.as_deref();
             self.apply_chosen_influence(actor, card_id, mode, paid, targets, rotation)?;
+        }
+        if let Some(repair) = repair {
+            return self.apply_ops(actor, card_id, &[repair], targets);
         }
         self.apply_ops(actor, card_id, &event.ops, targets)
     }

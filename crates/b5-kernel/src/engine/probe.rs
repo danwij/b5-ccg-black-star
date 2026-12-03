@@ -1433,6 +1433,17 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 if matches!(op.kind, OperationKind::RestrictedRestoration | OperationKind::ReadySkip) {
                     return true;
                 }
+                if op.kind == OperationKind::EffectTextApplication
+                    && engine.state.event_plays.iter().any(|play| {
+                        play.definition_id == "owner:443"
+                            && play.player_seat == op.seat_id
+                            && play.turn == op.effect_turn
+                            && play.source_instance_id.is_some()
+                            && play.operation_ids.iter().any(|id| id == &op.id)
+                    })
+                {
+                    return true;
+                }
                 // The Scan receipt already has a native reversal. Admit only its recorded
                 // discard, not other hand-discard or event-restoration probe modes.
                 let (Some(conflict_id), Some(source_id)) =

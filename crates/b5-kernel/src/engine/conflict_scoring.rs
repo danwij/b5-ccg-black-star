@@ -13,7 +13,7 @@ use super::{
 use crate::model::{
     AbilityName, AgendaBehaviorFactionService, CardInstance, CardType, Commitment, CommitmentRole,
     ConflictBehaviorRankedResolution, ConflictBehaviorResolutionPackage, ConflictBehaviorSearchOutcome,
-    ConflictState, ConflictStateSelectedFilter, ConflictStateStatus, ContinuityCardPolicy,
+    ConflictModifierKind, ConflictState, ConflictStateSelectedFilter, ConflictStateStatus, ContinuityCardPolicy,
     DiscardOrderBatchOwnersCards,
     EffectOpObject70Kind, JsRecord, OngoingCardPolicy, OperationKind, PendingChoice,
     ProlongedTalksStage, ResponseCardPolicy, ZoneName,
@@ -1428,8 +1428,9 @@ impl Engine {
         guard(
             self.conflict(id)?
                 .modifiers
-                .as_ref()
-                .is_some_and(|modifiers| !modifiers.is_empty()),
+                .iter()
+                .flatten()
+                .any(|modifier| modifier.kind != ConflictModifierKind::Strange),
             "openAftermath: conflict modifiers",
         )?;
         // ts: Engine.discardAftermathsFlaggedForNextRound; a flagged card is not translated.

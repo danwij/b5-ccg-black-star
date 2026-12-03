@@ -8,12 +8,12 @@ use super::{
     Engine,
     error::{EngineError, EngineResult},
     helpers::{action_active, active_factions, controlled, faction},
-    participation::{conflict_part, printed_conflict},
+    participation::{ability_text, conflict_part, printed_conflict},
     stat_reads::conflict_targets_controller,
 };
 use crate::model::{
     AbilityName, BehaviorIsaAftermathPolicy, CardInstance, CardType, Commitment, CommitmentRole,
-    ConflictState, ConflictStateRecurringKind, ConflictStateStatus, ContinuityCardPolicy,
+    ConflictModifierKind, ConflictState, ConflictStateRecurringKind, ConflictStateStatus, ContinuityCardPolicy,
     EnhancementOrContingencyOrAftermath, MarkName, OngoingCardPolicy, PhaseName, ShadowOrVorlon,
     ParticipationPolicyKind, SupportOrOppose, TurnRuleKind, ZoneName,
     js::{self, number_to_string},
@@ -150,7 +150,7 @@ impl Engine {
     /// The mechanisms that only change strength in the Resolution round.
     fn resolution_strength_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
         guard(
-            filled(&conflict.modifiers),
+            conflict.modifiers.iter().flatten().any(|modifier| modifier.kind != ConflictModifierKind::Strange),
             "conflictStrength: conflict modifiers",
         )?;
         guard(
@@ -479,6 +479,21 @@ impl Engine {
         let definition = self.def(card)?;
         let source = commitment.source_ability;
         let mut value = self.reader().current_ability(card, &definition, source)?;
+        if self.state.phase == PhaseName::Resolution
+            && commitment.role == CommitmentRole::Support
+            && commitment.seat_id == conflict.initiator_seat
+        {
+            for modifier in conflict.modifiers.iter().flatten() {
+                if modifier.kind == ConflictModifierKind::Strange
+                    && modifier.canceled != Some(true)
+                    && modifier.turn == self.state.turn
+                    && modifier.new_type.map_or(conflict.r#type.as_str(), ability_text)
+                        == ability_text(commitment.as_ability)
+                {
+                    value *= 2.0;
+                }
+            }
+        }
         if truthy(commitment.half_contribution) {
             value = (value / 2.0).ceil();
         }

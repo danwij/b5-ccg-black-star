@@ -7,15 +7,18 @@ use super::{
     Engine,
     action_options::activated_of,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction, safe_integer},
+    helpers::{controlled, faction, literal, safe_integer},
+    sponsor_costs::js_name,
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
     AbilityName, AftermathBehaviorRecoveryConstraint, CardInstance, CardInstanceBeginningTurnPsi,
     CardType, ConflictStateStatus, ContinuityCardPolicy, DeferredPoliticalRulesKind,
     EnhancementOrContingencyOrAftermath, FactionStateBeginningTurnRating, JsRecord, PhaseName,
-    ReadyOrEndReady, ResponseCardPolicy, ZoneName,
+    PendingChoice, ReadyOrEndReady, ResponseCardPolicy, ZoneName,
 };
+
+use serde_json::json;
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -643,42 +646,148 @@ impl Engine {
             .is_some_and(|until| self.state.turn <= until)
     }
 
-    // ts: Engine.continueReadySustain
-    /// Sustain decisions are not translated: any rotated card with an action that might be
-    /// sustained stops here.
+    // ts: Engine.continueReadySustain, for one ordinary assistant.
     fn continue_ready_sustain(&mut self) -> EngineResult<()> {
         if self.sustain_forbidden() {
-            return self.finish_ready(false);
+            return self.finish_ready(false, None);
         }
+        let Some((source, _, label)) = self.single_assistant_sustain()? else {
+            return self.finish_ready(true, None);
+        };
+        let chooser = self.instance(&source)?.controller_seat.clone();
+        let resume = literal(json!({
+            "flow": "sustain", "remaining": [], "keep": [], "keptActions": [],
+        }))?;
+        let choice = self.choice(json!({
+            "chooserSeat": chooser, "kind": "sustain", "optional": true, "visibility": "public",
+            "prompt": "Check the actions you want to continue. Their cards stay rotated.",
+            "publicPrompt": "Sustain decisions are being made.",
+            "options": [
+                {"id": "sustain:none", "label": "Sustain nothing"},
+                {"id": format!("sustain:{source}"), "label": label},
+            ],
+            "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    fn single_assistant_sustain(&self) -> EngineResult<Option<(String, String, String)>> {
+        let mut candidate = None;
         for card in self.state.instances.values() {
             if self.reaction_card_ready_skip(card) || !card.rotated {
                 continue;
             }
             guard(
-                (card.sustain_leadership
-                    && !card.neutralized
-                    && self.in_play(card)
+                (card.sustain_leadership && !card.neutralized && self.in_play(card)
                     && !led_fleet_ids(&self.state, card).is_empty())
-                    || card.sustained_ability.is_some()
-                    || card.changeling_net.is_some()
-                    || self.state.source_actions.iter().flatten().any(|action| {
-                        action.source_id == card.id
-                            && action.generation == card.entry_generation
-                            && ((action.boost.is_some()
-                                && !action.canceled
-                                && action.stopped != Some(true))
-                                || action.martial_law.is_some())
-                    }),
+                    || card.changeling_net.is_some(),
                 "continueReadySustain: an action that might be sustained",
             )?;
+            let records: Vec<_> = self.state.source_actions.iter().flatten().filter(|action| {
+                action.source_id == card.id && action.generation == card.entry_generation
+                    && ((action.boost.is_some() && !action.canceled && action.stopped != Some(true))
+                        || action.martial_law.is_some())
+            }).collect();
+            let Some(boost) = card.sustained_ability.as_deref() else {
+                guard(!records.is_empty(), "continueReadySustain: an action that might be sustained")?;
+                continue;
+            };
+            let [record] = records.as_slice() else {
+                return unsupported("continueReadySustain: a different sustained record");
+            };
+            guard(
+                candidate.is_some()
+                    || boost.spec.assistant != Some(true)
+                    || boost.spec.ready_lock == Some(true)
+                    || boost.spec.pacification.is_some()
+                    || boost.spec.mindwalkers == Some(true)
+                    || self.def(card)?.primary_type != CardType::Character
+                    || card.neutralized || !self.in_play(card)
+                    || boost.generation != card.entry_generation
+                    || record.boost.as_ref() != Some(boost)
+                    || record.rotation_sequence != card.rotation_sequence
+                    || record.key != "assist"
+                    || record.leading_fleet_id.is_some()
+                    || boost.spec.kind != crate::model::SustainedBoostSpecKind::All
+                    || record.martial_law.is_some()
+                    || !led_fleet_ids(&self.state, card).is_empty()
+                    || self.behavior(card)?.is_some_and(|b| b.id == "character.narn-agitator")
+                    || card.ready_skips.iter().flatten().any(|skip| {
+                        skip.turn == self.state.turn && skip.generation == card.entry_generation
+                    })
+                    || self.state.instances.values().any(|source| {
+                        source.aftermath_control.is_some()
+                            && source.attached_to.as_deref() == Some(card.id.as_str())
+                    }),
+                "continueReadySustain: a different sustained assistant",
+            )?;
+            self.ready_cost_guard(card)?;
+            let mut lines = vec![self.def(card)?.name.clone()];
+            let mut positive = false;
+            for entry in &boost.targets {
+                let Some(target) = self.state.instances.get(&entry.id).filter(|target| {
+                    self.in_play(target) && target.entry_generation == entry.generation
+                }) else {
+                    continue;
+                };
+                let name = if target.face_down { "a face-down card".to_owned() } else { self.def(target)?.name.clone() };
+                let mut bonuses = Vec::new();
+                for bonus in target.continuous.iter().filter(|bonus| {
+                    bonus.sustain_action_id.as_deref() == Some(boost.id.as_str()) && bonus.amount > 0
+                }) {
+                    let ability = js_name(&bonus.ability)
+                        .ok_or(EngineError::Invariant("an assistant bonus ability"))?;
+                    let mut letters = ability.chars();
+                    let first = letters.next().ok_or(EngineError::Invariant("an empty assistant ability"))?;
+                    bonuses.push(format!("+{} {}{}", bonus.amount, first.to_ascii_uppercase(), letters.as_str()));
+                }
+                positive |= !bonuses.is_empty();
+                lines.push(if bonuses.is_empty() {
+                    format!("Continue effect on {name}")
+                } else {
+                    format!("{} for {name}", bonuses.join(", "))
+                });
+            }
+            guard(!positive, "continueReadySustain: an assistant with no live bonus")?;
+            candidate = Some((card.id.clone(), record.id.clone(), lines.join("\n")));
         }
-        self.finish_ready(true)
+        Ok(candidate)
     }
 
-    // ts: Engine.finishReady
-    /// Nothing is kept: sustain choices are guarded before this point. `kept_actions` is false
-    /// where TypeScript passes no action set (sustaining is forbidden).
-    fn finish_ready(&mut self, kept_actions: bool) -> EngineResult<()> {
+    pub(super) fn answer_assistant_sustain(
+        &mut self, actor: &str, pending: &PendingChoice, options: &[String],
+    ) -> EngineResult<()> {
+        guard(
+            !["remaining", "keep", "keptActions"].iter().all(|key| {
+                pending.resume.get(*key).and_then(|value| value.as_array()).is_some_and(Vec::is_empty)
+            }) || self.sustain_forbidden(),
+            "finishSustain: a different sustain choice",
+        )?;
+        let [option] = options else {
+            return Err(EngineError::Rejected("Choose actions or sustain nothing.".to_owned()));
+        };
+        if option == "sustain:none" {
+            self.single_assistant_sustain()?;
+            return self.finish_ready(true, None);
+        }
+        let Some((source, record, _)) = self.single_assistant_sustain()? else {
+            return Err(EngineError::Rejected("That action cannot be sustained.".to_owned()));
+        };
+        if self.instance(&source)?.controller_seat != actor
+            || option.strip_prefix("sustain:") != Some(source.as_str())
+        {
+            return Err(EngineError::Rejected("That action cannot be sustained.".to_owned()));
+        }
+        let saved = self.state.source_actions.iter_mut().flatten()
+            .find(|action| action.id == record)
+            .ok_or(EngineError::Invariant("the selected assistant action"))?;
+        saved.boost_until_turn = Some(self.state.turn);
+        self.finish_ready(true, Some((&source, &record)))
+    }
+
+    // ts: Engine.finishReady, with an optional single preserved assistant.
+    fn finish_ready(&mut self, kept_actions: bool, assistant: Option<(&str, &str)>) -> EngineResult<()> {
         let turn = self.state.turn;
         self.finish_ready_guards()?;
         if kept_actions {
@@ -689,7 +798,8 @@ impl Engine {
                 .flatten()
                 .enumerate()
                 .filter(|(_, action)| {
-                    !self
+                    assistant.is_none_or(|(_, record)| action.id != record)
+                        && !self
                         .state
                         .instances
                         .get(&action.source_id)
@@ -731,13 +841,21 @@ impl Engine {
         }
         self.collect_ready_payments(ReadyOrEndReady::Ready)?;
         for id in self.instance_ids() {
-            self.ready_one_card(&id, turn)?;
+            let keep = assistant.is_some_and(|(source, _)| id == source);
+            self.ready_one_card(&id, turn, keep)?;
+        }
+        if let Some((source, _)) = assistant {
+            // Other teardown may invalidate the selected source. Keep that mode guarded.
+            guard(
+                self.single_assistant_sustain()?.is_none(),
+                "finishReady: assistant sustain changed during readying",
+            )?;
+            guard(self.instance(source)?.sustained_ability.is_none(), "finishReady: a stale assistant")?;
         }
         guard(
-            self.state
-                .instances
-                .values()
-                .any(|card| card.sustained_ability.is_some()),
+            self.state.instances.values().any(|card| {
+                card.sustained_ability.is_some() && assistant.is_none_or(|(source, _)| card.id != source)
+            }),
             "finishReady: a sustained ability",
         )?;
         self.ready_healing_guard()?;
@@ -810,9 +928,17 @@ impl Engine {
     }
 
     /// The per-card step of `finishReady`: end what is not kept, then ready the card.
-    fn ready_one_card(&mut self, id: &str, turn: i64) -> EngineResult<()> {
+    fn ready_one_card(&mut self, id: &str, turn: i64, keep: bool) -> EngineResult<()> {
         let card = self.ready_card(id)?;
         if self.reaction_card_ready_skip(card) {
+            return Ok(());
+        }
+        if keep {
+            let card = self.ready_card_mut(id)?;
+            let generation = card.entry_generation;
+            if let Some(skips) = card.ready_skips.as_mut() {
+                skips.retain(|skip| skip.turn > turn && skip.generation == generation);
+            }
             return Ok(());
         }
         if card.sustained_ability.is_some() {
