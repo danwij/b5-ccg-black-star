@@ -96,7 +96,6 @@ fn reward_op_path(op: &str) -> &'static str {
         "takeControl" => "applyOps: takeControl",
         "convertMark" => "applyOps: convertMark",
         "drawCards" => "applyOps: drawCards",
-        "transferInfluenceFromTarget" => "applyOps: transferInfluenceFromTarget",
         "cosmicConflict" => "applyOps: cosmicConflict",
         "conditionConflict" => "applyOps: conditionConflict",
         "councilOutcome" => "applyOps: councilOutcome",
@@ -825,6 +824,7 @@ impl Engine {
                             || kind == "loseVorlonInfluence"
                             || kind == "gainInfluence"
                             || kind == "loseInfluence"
+                            || kind == "transferInfluenceFromTarget"
                             || kind == "adjustUnrest"
                             || kind == "gainBabylonInfluence"
                             || kind == "loseBabylonInfluence"
@@ -865,6 +865,11 @@ impl Engine {
                     "applyOps: card targets",
                 )?;
                 self.card_targets_accept(actor, source_id, &card_targets, targets)?;
+            }
+            if op.op() == "transferInfluenceFromTarget"
+                && !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
+            {
+                continue;
             }
             self.apply_reward_op(actor, source_id, &value, targets)?;
             // These TypeScript branches continue past the Shadow War check.
@@ -1650,6 +1655,10 @@ impl Engine {
             }
             "promoteReversibly" => self.promote_reversibly(actor, targets),
             "gainInfluence" => self.gain_from_source(source_id, actor, amount()?),
+            "transferInfluenceFromTarget" => {
+                let donor = self.target_seat(&borrowed(targets), actor);
+                self.transfer_influence_from_target(actor, source_id, &donor, amount()?)
+            }
             "loseInfluence" => {
                 let victim = if who == Some("actor") || targets.is_empty() {
                     actor.to_owned()
@@ -2812,6 +2821,22 @@ impl Engine {
                     .any(|card| card.controller_seat == seat),
             "loseRating: a terror response",
         )?;
+        let lost = self.lose_influence(seat, amount, floor)?;
+        let conflict_id =
+            origin.unwrap_or_else(|| self.context.conflict_reward_context_id.clone());
+        if lost > 0 {
+            self.queue_influence_loss_guard(seat)?;
+        }
+        self.recurring_thirdspace_guard()?;
+        if lost > 0
+            && let Some(conflict_id) = conflict_id
+        {
+            self.note_conflict_loss(seat, &conflict_id)?;
+        }
+        Ok(lost)
+    }
+
+    fn lose_influence(&mut self, seat: &str, amount: f64, floor: f64) -> EngineResult<i64> {
         let entry = self
             .state
             .factions
@@ -2825,18 +2850,90 @@ impl Engine {
         entry.applied_influence -= from_applied;
         entry.influence_rating -= lost;
         reconcile_restricted_influence(entry);
-        let conflict_id =
-            origin.unwrap_or_else(|| self.context.conflict_reward_context_id.clone());
+        Ok(lost)
+    }
+
+    // ts: Engine.applyApplicableOps and Engine.transferRating, for transferInfluenceFromTarget
+    fn transfer_influence_from_target(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        donor: &str,
+        amount: f64,
+    ) -> EngineResult<()> {
+        let from = faction(&self.state, donor)?;
+        if (from.influence_rating as f64) - amount < 3.0 {
+            return Err(EngineError::Rejected(
+                "That transfer would drop the donor below 3 influence.".to_owned(),
+            ));
+        }
+        let applied_before = from.applied_influence;
+        let rating_before = faction(&self.state, actor)?.influence_rating;
+        let operation_start = self.state.operations.len();
+        let context = self.context.conflict_reward_context_id.clone();
+        let lost = self.lose_influence(donor, amount, 3.0)?;
+        self.gain_under_policies(actor, amount, context.as_deref(), Some(source_id))?;
         if lost > 0 {
-            self.queue_influence_loss_guard(seat)?;
+            if self
+                .response_sources(ResponseCardPolicy::Terror)?
+                .iter()
+                .any(|card| card.controller_seat == donor)
+            {
+                self.lose_influence(donor, 1.0, 3.0)?;
+            }
+            self.queue_influence_loss_guard(donor)?;
+            if self.context.aftermath_play_context_id.is_none()
+                && let Some(id) = context.as_deref()
+            {
+                self.note_conflict_loss(donor, id)?;
+            }
         }
         self.recurring_thirdspace_guard()?;
-        if lost > 0
-            && let Some(conflict_id) = conflict_id
-        {
-            self.note_conflict_loss(seat, &conflict_id)?;
+
+        if self.def(self.instance(source_id)?)?.primary_type == CardType::Event || context.is_some() {
+            let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let result: EngineResult<()> = (|| {
+                let applied_after = faction(&self.state, donor)?.applied_influence;
+                self.record_benefit(json!({
+                    "kind": "loseInfluence",
+                    "seatId": donor,
+                    "amount": safe_integer(amount, "transferInfluenceFromTarget.amount")?,
+                    "ordinaryApplied": applied_before - applied_after,
+                }))?;
+                let turn = self.state.turn;
+                let mut has_gain = false;
+                for gain in self.state.operations.iter_mut().skip(operation_start) {
+                    if gain.seat_id == actor
+                        && operation_kind(gain)? == "gainInfluence"
+                    {
+                        gain.source_instance_id = Some(source_id.to_owned());
+                        gain.effect_turn = Some(turn);
+                        has_gain = true;
+                    }
+                }
+                let rating_after = faction(&self.state, actor)?.influence_rating;
+                if !has_gain && rating_after > rating_before {
+                    self.record_benefit(json!({
+                        "kind": "gainInfluence",
+                        "seatId": actor,
+                        "amount": rating_after - rating_before,
+                        "sourceInstanceId": source_id,
+                        "effectTurn": turn,
+                    }))?;
+                }
+                Ok(())
+            })();
+            self.context.recording_event_effects = previous;
+            result?;
         }
-        Ok(lost)
+        let donor = self.name(donor);
+        let recipient = self.name(actor);
+        let amount = js::number_to_string(amount);
+        self.log(
+            "public",
+            &format!("{donor} transfers {amount} influence to {recipient}."),
+            None,
+        )
     }
 
     /// `queueInfluenceLossResponse`: only a face-down contingency for this trigger answers.

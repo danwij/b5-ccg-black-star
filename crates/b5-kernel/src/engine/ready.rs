@@ -438,7 +438,7 @@ impl Engine {
     }
 
     // ts: Engine.applyReadyEffects
-    fn apply_ready_effects(&mut self) -> EngineResult<()> {
+    pub(crate) fn apply_ready_effects(&mut self) -> EngineResult<()> {
         self.ready_control_guard()?;
         self.ready_counters()?;
         for source in self.state.instances.values() {

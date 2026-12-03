@@ -7,7 +7,7 @@ use super::{
     Engine,
     content::get_behavior,
     error::{EngineError, EngineResult},
-    helpers::{action_active, literal, safe_integer},
+    helpers::{action_active, active_factions, literal, safe_integer},
 };
 use crate::model::{
     AbilityName, AgendaBehaviorFactionService, CardType, Commitment, CommitmentRole,
@@ -317,10 +317,9 @@ impl Engine {
             conflict.resolved_opposition_by_seat = Some(opposition_by_seat);
             conflict.marked_participants_at_resolution = Some(marked);
         }
-        guard(
-            self.conflict(id)?.multi_side,
-            "scoreConflict: multiple sides",
-        )?;
+        if self.conflict(id)?.multi_side {
+            return self.score_multi_side(id);
+        }
         let conflict = self.conflict(id)?;
         let (support, opposition) = self.conflict_strength(conflict)?;
         let opposing = self.conflict_opposing_participants(conflict)?;
@@ -354,6 +353,122 @@ impl Engine {
         self.apply_conflict_card_rewards(id)?;
         self.after_reward_guards(id)?;
         self.apply_outcome_unrest(id)
+    }
+
+    fn score_multi_side(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        self.strength_scope_guard(conflict)?;
+        let behavior = get_behavior(Some(&conflict.behavior_id))?;
+        let printed = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        guard(
+            printed.is_some_and(|rule| {
+                rule.ranked_resolution.is_some()
+                    || rule.multilateral_outcome.is_some()
+                    || rule.reward_support_extremes.is_some()
+                    || (!truthy(conflict.declaration_blanked_at_reveal)
+                        && (rule.late_conflict_kind.is_some()
+                            || rule.conflict_control.is_some()
+                            || truthy(rule.unique_leading_hand_discard)
+                            || rule.continuity_policy == Some(ContinuityCardPolicy::Demonstrative)
+                            || rule.resolution_package == Some(ConflictBehaviorResolutionPackage::MicroHelper)))
+            }),
+            "scoreConflict: a special multi-side outcome",
+        )?;
+
+        let card_behavior = match conflict
+            .card_instance_id
+            .as_ref()
+            .and_then(|id| self.state.instances.get(id))
+        {
+            Some(card) => self.behavior(card)?,
+            None => None,
+        };
+        let card_rule = card_behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let leading_reward = card_rule
+            .or(printed)
+            .and_then(|rule| rule.reward_unique_leading_side_influence)
+            .filter(|value| value.0 > 0.0 && !truthy(conflict.declaration_blanked_at_reveal));
+        let non_leader_penalty = card_rule
+            .and_then(|rule| rule.reward_non_leading_sides_lose_influence)
+            .filter(|value| value.0 > 0.0);
+
+        let adjustments = self.active_strength_adjustments(conflict)?;
+        let mut sides = Vec::new();
+        for (effect, amount) in &adjustments {
+            if effect.role == crate::model::SupportOrOppose::Support
+                && let Some(side) = effect.side_seat.as_deref().filter(|side| !side.is_empty())
+            {
+                add_total(&mut sides, side, *amount);
+            }
+        }
+        let automatic = conflict.initiation_automatic_support.unwrap_or(0);
+        if automatic != 0 {
+            add_total(&mut sides, &conflict.initiator_seat, automatic as f64);
+        }
+        for entry in conflict.commitments.iter().chain(conflict.supplied_strength.iter().flatten()) {
+            add_total(&mut sides, &entry.side_seat, self.contribution(entry, conflict)?);
+        }
+        if let Some(base) = &conflict.prolonged_base {
+            for (seat, amount) in base.sides.iter() {
+                add_total(&mut sides, seat, amount.0);
+            }
+        }
+        let support = sides.iter().find(|(seat, _)| seat == &conflict.initiator_seat)
+            .map_or(0.0, |(_, amount)| *amount);
+        let best = sides.iter().fold(0.0_f64, |best, (_, amount)| best.max(*amount));
+        let mut leaders = sides.iter().filter(|(_, amount)| best > 0.0 && *amount == best);
+        let leader = leaders.next().filter(|_| leaders.next().is_none()).map(|(seat, _)| seat.clone());
+        let won = leader.as_ref() == Some(&conflict.initiator_seat);
+
+        let mut contested_sides = 0;
+        for (seat, _) in &sides {
+            let mut active = (seat == &conflict.initiator_seat && automatic != 0)
+                || adjustments.iter().any(|(effect, _)| effect.side_seat.as_ref() == Some(seat));
+            if !active {
+                for entry in conflict.commitments.iter().filter(|entry| &entry.side_seat == seat) {
+                    if self.commitment_contests(entry)? {
+                        active = true;
+                        break;
+                    }
+                }
+            }
+            contested_sides += usize::from(active);
+        }
+        let sides = seat_record(sides)?;
+        let support = safe_integer(support, "conflict support")?;
+        let conflict = self.conflict_mut(id)?;
+        conflict.sides = sides;
+        conflict.support = support;
+        // The general scope guard rejects intrigue policies, unrest and Universal Policeman.
+        conflict.opposition = 0;
+        conflict.won = Some(won);
+        conflict.contested = Some(contested_sides > 1);
+        conflict.reward_threshold_met = Some(won);
+
+        if let Some(leader) = leader {
+            if let Some(reward) = leading_reward {
+                self.gain_under_policies(&leader, reward.0, Some(id), None)?;
+                let name = self.name(&leader);
+                self.log("public", &format!("{name} gains {} influence (leading side).", reward.0), None)?;
+                self.conflict_mut(id)?.reward_threshold_met = Some(false);
+            }
+            if let Some(penalty) = non_leader_penalty {
+                let seats: Vec<_> = active_factions(&self.state)
+                    .filter(|seat| seat.seat_id != leader)
+                    .map(|seat| seat.seat_id.clone())
+                    .collect();
+                for seat in seats {
+                    self.lose_rating_from(&seat, penalty.0, 3.0, Some(Some(id.to_owned())))?;
+                    let name = self.name(&seat);
+                    self.log("public", &format!("{name} loses {} influence (Seeds of Anarchy).", penalty.0), None)?;
+                }
+                self.conflict_mut(id)?.reward_threshold_met = Some(false);
+            }
+        }
+
+        self.record_agenda_conflict_outcomes(id)?;
+        self.apply_outcome_unrest(id)?;
+        self.after_reward_guards(id)
     }
 
     /// `omenZogResolution` and `reconcileEyesOpposition`.

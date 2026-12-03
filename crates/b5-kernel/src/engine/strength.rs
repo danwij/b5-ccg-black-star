@@ -44,7 +44,7 @@ fn elder_name(elder: ShadowOrVorlon) -> &'static str {
 
 impl Engine {
     /// State, conflict and board mechanisms that change strength and are not translated.
-    fn strength_scope_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
+    pub(super) fn strength_scope_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
         let state = &self.state;
         if state.phase == PhaseName::Resolution {
             self.resolution_strength_guard(conflict)?;
