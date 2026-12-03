@@ -15,7 +15,7 @@ use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent};
 use b5_kernel::engine::content::{Content, get_behavior};
 use b5_kernel::engine::error::EngineError;
 use b5_kernel::engine::{Engine, NativeOffers, probe};
-use b5_kernel::model::{MatchCommand, MatchState};
+use b5_kernel::model::{FactionState, MatchCommand, MatchState};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::error::Error;
@@ -1648,6 +1648,12 @@ impl Run<'_> {
                     Err(error) => return failed(format!("{function}: {error}")),
                 }
             }
+            ("stats.applyInfluence" | "stats.applyDevelopmentInfluence", [faction, amount]) => {
+                self.call_fixture_payment(function, faction, amount, None)?
+            }
+            ("stats.applyInfluence", [faction, amount, split]) => {
+                self.call_fixture_payment(function, faction, amount, Some(split))?
+            }
             ("stats.developmentSpendable", [faction]) => {
                 let faction = self.argument(faction)?;
                 if !faction.is_object() {
@@ -1668,6 +1674,67 @@ impl Run<'_> {
             self.bindings.insert(name.to_owned(), result);
         }
         Ok(())
+    }
+
+    fn call_fixture_payment(
+        &mut self,
+        function: &str,
+        faction: &Value,
+        amount: &Value,
+        split: Option<&Value>,
+    ) -> Step<Value> {
+        let Some(path) = faction.get("$ref").and_then(Value::as_str)
+            .filter(|_| faction.as_object().is_some_and(|fields| fields.len() == 1))
+        else {
+            return unsupported(format!("{function}: expected a live faction reference"));
+        };
+        let parts = self.segments(path)?;
+        if !matches!(
+            parts.as_slice(),
+            [root, key, selector] if root == "state" && key == "factions"
+                && selector.starts_with('[') && selector.ends_with(']')
+        ) {
+            return unsupported(format!("{function}: expected a live faction reference"));
+        }
+        let amount = self.argument(amount)?;
+        let Some(amount) = amount.as_f64() else {
+            return unsupported(format!("{function}: expected a numeric amount"));
+        };
+        let split = split.map(|value| self.argument(value)).transpose()?;
+        let split = match split.as_ref() {
+            None | Some(Value::Null) => None,
+            Some(value) if value.get("$undefined") == Some(&Value::Bool(true)) => None,
+            Some(Value::Object(fields)) => {
+                let field = |key| match fields.get(key) {
+                    None => Ok(None),
+                    Some(Value::Null) => Ok(Some(0.0)),
+                    Some(value) if value.get("$undefined") == Some(&Value::Bool(true)) => Ok(None),
+                    Some(value) => value.as_f64().map(Some).ok_or_else(|| {
+                        Stop::Unsupported(format!("{function}: expected a numeric payment component"))
+                    }),
+                };
+                match (field("ordinary")?, field("temporary")?) {
+                    (None, None) => None,
+                    (ordinary, temporary) => Some((ordinary.unwrap_or(0.0), temporary.unwrap_or(0.0))),
+                }
+            }
+            Some(_) => return unsupported(format!("{function}: expected a payment split")),
+        };
+        let value = self.target(&parts)?;
+        let mut faction: FactionState = serde_json::from_value(value.clone()).or_else(|error| {
+            unsupported(format!("{function}: faction outside the typed model: {error}"))
+        })?;
+        let result = probe::apply_fixture_payment(
+            &mut faction,
+            amount,
+            split,
+            function == "stats.applyDevelopmentInfluence",
+        ).or_else(|error| match error {
+            EngineError::Unsupported(_) | EngineError::Unrepresentable(_) => unsupported(error.to_string()),
+            _ => failed(format!("{function}: {error}")),
+        })?;
+        *value = serde_json::to_value(faction)?;
+        Ok(json!(result))
     }
 
     fn read_helper_probe(engine: &Engine, method: &str, args: &[Value]) -> Step<Value> {

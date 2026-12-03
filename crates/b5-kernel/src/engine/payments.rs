@@ -68,6 +68,14 @@ pub(crate) fn apply_influence(
     entry: &mut FactionState,
     amount: f64,
 ) -> EngineResult<Option<String>> {
+    apply_influence_with_split(entry, amount, None)
+}
+
+pub(super) fn apply_influence_with_split(
+    entry: &mut FactionState,
+    amount: f64,
+    split: Option<(f64, f64)>,
+) -> EngineResult<Option<String>> {
     if amount < 0.0 {
         return Ok(Some("Influence costs cannot be negative.".to_owned()));
     }
@@ -88,7 +96,7 @@ pub(crate) fn apply_influence(
         available_ordinary(entry),
         entry.temporary_influence as f64,
         limit,
-        None,
+        split,
     );
     let (ordinary, temporary) = match planned {
         Ok(split) => split,

@@ -110,6 +110,7 @@ pub const METHODS: &[&str] = &[
     "copiedEventPayment",
     "crusadeProtected",
     "currentVictoryCandidates",
+    "damage",
     "deck",
     "declareThrough",
     "def",
@@ -243,6 +244,7 @@ pub const METHODS: &[&str] = &[
     "reconcileMartialLaw",
     "reconcileProvidedHostMarks",
     "reconcileRecoveryConstraints",
+    "reconcileReplacementTreatments",
     "reconcileRootControl",
     "reconcileServiceAttachments",
     "recordBabylonMilestone",
@@ -523,6 +525,23 @@ fn mutate<T: Serialize>(
         result: serde_json::to_value(result).map_err(ProbeError::Result)?,
         state: serde_json::value::to_raw_value(&copy.state).map_err(ProbeError::Result)?,
     })
+}
+
+/// Apply the stats helper to a faction during fixture execution, without payment policy or receipts.
+#[doc(hidden)]
+pub fn apply_fixture_payment(
+    faction: &mut FactionState,
+    amount: f64,
+    split: Option<(f64, f64)>,
+    development: bool,
+) -> Result<Option<String>, EngineError> {
+    if development {
+        // The TS stats helper reconciles before validation, even when it returns an error.
+        super::post_dispatch::reconcile_restricted_influence(faction);
+        super::payments::apply_development_influence(faction, amount)
+    } else {
+        super::payments::apply_influence_with_split(faction, amount, split)
+    }
 }
 
 /// Settle one new discard during raw case setup, without admitting a gameplay command.
@@ -1282,6 +1301,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "reconcileMartialLaw" => mutate(engine, Engine::reconcile_martial_law),
         "reconcileProvidedHostMarks" => mutate(engine, Engine::reconcile_provided_host_marks),
         "reconcileRecoveryConstraints" => mutate(engine, Engine::reconcile_recovery_constraints),
+        "reconcileReplacementTreatments" => mutate(engine, Engine::reconcile_replacement_treatments),
         "reconcileRootControl" => mutate(engine, Engine::reconcile_root_control),
         "reconcileServiceAttachments" => mutate(engine, Engine::reconcile_service_attachments),
         "politicsMaximumUnrest" => json(engine.politics_maximum_unrest(arguments.seat(0)?)?),
@@ -1742,6 +1762,40 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "attackOutside" => {
             let (actor, option) = (arguments.text(0)?, arguments.text(1)?);
             mutate(engine, |copy| copy.probe_attack(actor, option))
+        }
+        "damage" if (3..=5).contains(&args.len()) => {
+            let id = &arguments.card(0)?.id;
+            let amount = arguments.parsed(1)?;
+            let attack: bool = arguments.parsed(2)?;
+            let source = arguments.optional_text(3)?;
+            let record = match args.get(4) {
+                None | Some(Value::Null) => false,
+                Some(Value::Object(fields))
+                    if fields.len() == 1
+                        && fields.get("$undefined") == Some(&Value::Bool(true)) =>
+                {
+                    false
+                }
+                Some(_) => arguments.parsed(4)?,
+            };
+            if attack || source.is_some_and(|id| !id.is_empty()) || record {
+                return Err(EngineError::Unsupported(
+                    "damage: an attack, attributed source or benefit receipt",
+                )
+                .into());
+            }
+            mutate(engine, |copy| {
+                let target = copy.instance(id)?;
+                if !copy.effect_application_allows(id)?
+                    || super::blanking::unstuck_placeholder(Some(target))
+                {
+                    return Ok(());
+                }
+                if !target.neutralized {
+                    copy.add_direct_damage(id, amount)?;
+                }
+                copy.check_neutralization(id)
+            })
         }
         "resist" => json(JsNumber(engine.resist(
             arguments.card(0)?,

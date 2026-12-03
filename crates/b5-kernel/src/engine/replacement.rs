@@ -556,7 +556,6 @@ impl Engine {
                     .as_ref()
                     .is_some_and(|marks| !marks.is_empty())
                     || yes(c.bonus_transferred_mark_types)
-                    || yes(c.rotate_neutralize_on_replace)
             }),
             "finishReplace: mark exclusions, bonuses or treatment",
         )?;
@@ -801,6 +800,14 @@ impl Engine {
             *slot = Some(slot.unwrap_or(0) + amount);
         }
         self.complete_character_entry(replacement_id, controller, b.map(|b| &**b))?;
+        if self.behavior(self.instance(replacement_id)?)?.is_some_and(|behavior| {
+            behavior.character.as_ref().is_some_and(|character| {
+                yes(character.rotate_neutralize_on_replace)
+            })
+        }) {
+            self.instance_mut(replacement_id)?.replacement_treatment_pending = Some(true);
+            self.reconcile_replacement_treatments()?;
+        }
         if character
             .and_then(|c| c.character_policy.as_ref())
             .and_then(js_name)

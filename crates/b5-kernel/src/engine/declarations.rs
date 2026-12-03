@@ -775,6 +775,8 @@ impl Engine {
                     | "casualty-selection"
                     | "target"
                     | "event-chosen-influence"
+                    | "hand-inspection"
+                    | "follow-discard"
                     | "participation-ability"
                     | "event-strength-choice"
                     | "event-rotation-cost"
@@ -914,6 +916,9 @@ impl Engine {
             Some("target") => return self.finish_play_target(actor, &option, pending),
             Some("participation-ability") => {
                 return self.finish_participation_ability(actor, &option, pending);
+            }
+            Some("hand-inspection" | "follow-discard") => {
+                return self.answer_telepathic_scan(actor, pending, &option);
             }
             Some("event-chosen-influence") => {
                 return self.finish_event_chosen_influence(actor, &option, pending);

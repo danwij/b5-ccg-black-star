@@ -948,7 +948,7 @@ impl Engine {
     }
 
     // ts: Engine.reconcileReplacementTreatments
-    fn reconcile_replacement_treatments(&mut self) -> EngineResult<()> {
+    pub(crate) fn reconcile_replacement_treatments(&mut self) -> EngineResult<()> {
         use crate::model::CardType;
 
         const PENDING: &str = "factionMarkTreatmentPending";
@@ -1036,13 +1036,46 @@ impl Engine {
             })?;
         }
 
-        for source in self.state.instances.values() {
-            if source.replacement_treatment_pending == Some(true)
-                && self.in_play(source)
-                && !self.host_text_blanked(source)?
+        let source_ids: Vec<_> = self.state.instances.keys().cloned().collect();
+        for source_id in source_ids {
+            let source = self.instance(&source_id)?;
+            if source.replacement_treatment_pending != Some(true)
+                || !self.in_play(source)
+                || self.host_text_blanked(source)?
             {
-                return unsupported("reconcileReplacementTreatments: rotate and neutralize");
+                continue;
             }
+
+            let rotate = !source.rotated;
+            if rotate
+                && self.state.phase == PhaseName::Draw
+                && !source.neutralized
+                && source.zone == ZoneName::InnerCircle
+                && self.def(source)?.primary_type == CardType::Character
+            {
+                for provider in self.state.instances.values() {
+                    if self.in_play(provider)
+                        && !provider.neutralized
+                        && !self.host_text_blanked(provider)?
+                        && self.behavior(provider)?.is_some_and(|behavior| {
+                            behavior.enhancement.as_ref().is_some_and(|enhancement| {
+                                enhancement.draw_rotation_cycle == Some(true)
+                            })
+                        })
+                        && self.faction_enhancement_targets(provider)?.contains(&source.controller_seat)
+                    {
+                        return unsupported("markRotated: a Draw rotation offer");
+                    }
+                }
+            }
+
+            self.instance_mut(&source_id)?.replacement_treatment_pending = None;
+            if rotate {
+                self.mark_rotated_for_cost(&source_id)?;
+            }
+            let actor = self.instance(&source_id)?.controller_seat.clone();
+            let op = literal(json!({ "op": "neutralizeTarget" }))?;
+            self.apply_ops(&actor, &source_id, &[op], std::slice::from_ref(&source_id))?;
         }
         Ok(())
     }

@@ -122,6 +122,7 @@ mod stat_reads;
 mod strength;
 mod time_jump;
 mod traits;
+mod telepathic_scan;
 mod turn_end;
 mod victory;
 mod zones;
