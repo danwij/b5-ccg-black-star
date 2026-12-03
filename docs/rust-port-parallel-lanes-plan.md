@@ -1399,7 +1399,7 @@ counts above are read from the report only; no test was rerun.
   the same selector with three workers each.
   [Runner smoke evidence](../.b5-experiments/rust-port-lanes/runner-mode-smoke-20261203/)
 
-  **Restart here.** Cycle 5, batch 1 uses
+  Cycle 5, batch 1 used
   `cycle-04-batch-10-full-retry-20261203/candidate` as `-PreviousRun` and ranks the new
   [complete frontier](../.b5-experiments/rust-port-lanes/cycle-04-batch-10-full-retry-20261203/full/frontier.json).
   Refresh the provisional witnesses before drafting for
@@ -1412,6 +1412,48 @@ counts above are read from the report only; no test was rerun.
   normal command comparison. The 46 translated resident scenarios and final TypeScript parity
   still require verification.
   [Resident checkpoint draft](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-invalid-action-checkpoint/)
+
+- **Cycle 5, batch 1 of 10** — Merged at `086010469bd9d1a465bd1846b222a0f7049b0c9a`
+  with 60 change-sets, ten each from Activation, Council, Recovery, Typed effects, Frontier,
+  and Reviewer. The separate Shadow War Fleet rotation follow-through closed the B10
+  probe-ingress gap. Four GPT-6.2 Sol low and two GPT-6 Luna low agents prepared the work.
+  [Ownership, witnesses, and patch hashes](../.b5-experiments/rust-port-lanes/cycle-05-batch-01-assembly-20261203/)
+
+  The 80 focused file selectors ran the same 5,720 cases on the verified adjacent executables.
+  **2,544 passed (+544), 3,176 were unsupported (−544), zero failed, and zero regressed.**
+  Another 176 cases reached a later step and 38 reached a different guard at the same step.
+  Zero cases stopped earlier and zero cases entered or left the inventory. The candidate build
+  took 52.77 seconds and the three-worker candidate run took 308.73 seconds. Its executable
+  SHA-256 was `76D6CDA51ABFEC8453C2F5B04CEB49D43CC8B87C329BEDBFCCAB800896E42F92`.
+  [Verified comparison](../.b5-experiments/rust-port-lanes/cycle-05-batch-01-verified-retry-20261203/candidate/frontier.json)
+  [Exact selector union](../.b5-experiments/rust-port-lanes/cycle-05-batch-01-assembly-20261203/selectors.txt)
+
+  The initial build found four compile errors in the new upkeep route. The next candidate
+  compiled and found four fixture failures. The final candidate passes all four cases, including
+  the Isolationism restart and stale-choice cases, and the Isolationism and Fulcrum promotion
+  pricing cases. The native sponsorship also restores the existing command backup when a
+  qualifying foreign-sponsorship unrest policy starts and the command hits an unsupported path.
+  [First build attempt](../.b5-experiments/rust-port-lanes/cycle-05-batch-01-20261203/)
+  [First fixture attempt](../.b5-experiments/rust-port-lanes/cycle-05-batch-01-retry-20261203/)
+
+  **Restart here.** Cycle 5, batch 2 uses
+  `cycle-05-batch-01-verified-retry-20261203/candidate` as `-PreviousRun`. Use the latest
+  focused report for its covered cases and the B10 archive for the remaining inventory. The
+  last full Rust result remains **36.96%** at `433d557d`, with 14,737 passing and 25,136
+  unsupported out of 39,873. The four implementation owners' 40 C5B2 drafts have a strict
+  combined source archive anchored to the verified C5B1 code. Frontier and Reviewer scopes
+  are in preparation.
+  [C5B2 source archives](../.b5-experiments/rust-port-lanes/cycle-05-batch-02-assembly-20261203/)
+  [Last full report](../.b5-experiments/rust-port-lanes/cycle-04-batch-10-full-retry-20261203/full/frontier.json)
+
+  The separate resident archives cover native transport and replay, later opening checkpoints,
+  war surrender and asylum, and early Build commands. Their runtime acceptance remains
+  unverified. Keep all 46 authored scenarios and finish the remaining translated checkpoints
+  before retiring the legacy board-gated modules.
+  [Transport and replay](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-05-resident-acceptance-archive/)
+  [Later opening oracles](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-05-resident-later-opening-oracles/)
+  [War surrender](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-05-resident-war-surrender/)
+  [Short-match checkpoints](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-05-resident-short-match/)
 
 ## 10. Merge coverage ledger
 
