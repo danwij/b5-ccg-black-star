@@ -73,6 +73,15 @@ Every tenth batch, use that same binary for the complete 39,873-case Rust invent
 mutation patches for investigating a mismatch or checking an uncertain witness. Run a narrower
 selector when a failure needs isolation.
 
+Starting with cycle 4 batch 7, each of the four implementation agents contributes ten change-sets
+per batch, for 40 total. The frontier agent and independent reviewer keep their existing roles.
+Record each change-set's owner, exact base, paths, archived patch, fixed witness, and review.
+Count substantive changes with distinct acceptance witnesses. Keep prerequisites and corrective
+hunks with their owning change-set. Replace any deferred item with an independently reviewed
+change-set from the same owner before assembling the next candidate. The single shared gate
+uses the union of all affected selectors and retains its three build jobs and three focused workers.
+The full-suite cadence stays at every tenth merged batch.
+
 Each integration fast-forward gets one progress line with the merge SHA, included changes,
 passing, unsupported, and failed by the scope actually run. Focused batches carry forward the
 last measured full-suite percentage with its checkpoint SHA. The full-suite change is measured
@@ -1259,7 +1268,7 @@ counts above are read from the report only; no test was rerun.
   the existing imports. Past Victories' menu insertion was rebased around the independent
   discard-recovery option so the two authored actions keep their order.
 
-  **Restart here.** Cycle 4, batch 6 uses `cycle-04-batch-05-ready-imports-20261203/candidate`
+  Cycle 4, batch 6 used `cycle-04-batch-05-ready-imports-20261203/candidate`
   as `-PreviousRun`. Next candidates are
   [ordinary Blue Narn](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-06-blue-narn-action/),
   [Heroic Aid forward](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-heroic-aid-rebase/),
@@ -1271,6 +1280,36 @@ counts above are read from the report only; no test was rerun.
   and an opt-in strict match check that leaves the final shadow route unchanged. The 46
   scenarios and final TypeScript parity remain pending. GPT-6.2 Sol low handled implementations
   and peer reviews, and GPT-6 Luna low handled frontier and resident oracle review.
+
+- **Cycle 4, batch 6 of 10** — Merged at `3460f669`. The
+  [verified run](../.b5-experiments/rust-port-lanes/cycle-04-batch-06-20261203/)
+  compared 1,733 fixed cases. It added 124 passes, advanced two cases to later steps,
+  and changed ten guards within a step. There were no earlier stops, failed assertions,
+  lost passes, or inventory changes. The baseline took 74.37 seconds, the shared build took
+  95 seconds, and candidate tests took 72.20 seconds. The candidate executable SHA-256 was
+  `48BE64780B3D3C443CC48FB9CDC670418FCFDF61B9494F7DFC8AD993B1670109`.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-04-batch-06-20261203/witness-comparison.json)
+
+  Blue Narn's ordinary action and Ready decline path contributed 60 passes across the ordered-discard
+  suite. The 18 Elder Statesman passes include a neutralized ambassador, exact stale ballot
+  generation, suppressed sources, and independently stacking counters. Heroic Aid added 20
+  passes, including exact Leadership admission and save/restart. At Any Cost added 26 passes,
+  including direct healing reversal, normal settlement, and stale participant checks.
+  The direct reversal probe exposed remaining native operation guards in the assistant and
+  participation suites. The authored failed/ISA vote case passed the earlier ordinary-vote
+  portion and reached its separate ISA guard nine steps later.
+
+  **Restart here.** Cycle 4, batch 7 uses `cycle-04-batch-06-20261203/candidate` as
+  `-PreviousRun`. This is the first 40-change-set batch. Early archived candidates include
+  [Accommodations and Right Makes Might](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-modifier-recovery/),
+  [Things to Come](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-things-to-come/),
+  [Buy New Resources](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-buy-new-resources/),
+  [Conspiracy!](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-conspiracy/),
+  and the [ten native query probe allocations](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-ten-set-allocation/).
+  Work continues on ten native host/Council and condition sets and ten each in the
+  modifier/recovery, inspection/Ready, and probe lanes. The resident track has
+  [eight exact mutated opening oracles](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-raw-war-oracles/).
+  The 46 translated resident scenarios and final TypeScript parity remain unverified.
 
 ## 10. Merge coverage ledger
 
@@ -1458,6 +1497,9 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
 - **`73370931`, cycle 4 batch 5 of 10** — 1,587 cases. **477 passing (+130), 1,110 unsupported
   (−130), zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-05-ready-imports-20261203/candidate/frontier.json)
+- **`3460f669`, cycle 4 batch 6 of 10** — 1,733 cases. **587 passing (+124), 1,146 unsupported
+  (−124), zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-06-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
