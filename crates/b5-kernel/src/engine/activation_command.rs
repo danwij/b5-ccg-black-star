@@ -9,7 +9,7 @@ use super::{
     Engine, NativeOffer,
     activation_options::Supported,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction, safe_integer},
+    helpers::{controlled, faction},
 };
 use crate::model::{
     AbilityName, ActivatedBehavior, ActivatedBehaviorChosenConflictStrength,
@@ -930,7 +930,7 @@ impl Engine {
                 ambassador_id: target_id.to_owned(),
                 generation: target.entry_generation,
                 turn: self.state.turn,
-                amount: safe_integer(amount.0, "a targeted sponsorship allowance")?,
+                amount: super::helpers::safe_integer(amount.0, "a targeted sponsorship allowance")?,
                 action_id: self.context.current_source_action_id.clone().ok_or(
                     EngineError::Invariant("a targeted sponsorship allowance needs a card action"),
                 )?,
