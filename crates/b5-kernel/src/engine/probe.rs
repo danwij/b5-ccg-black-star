@@ -421,6 +421,17 @@ impl<'a> Arguments<'a> {
         Ok((card, definition))
     }
 
+    fn card_with_optional_definition(
+        &self,
+    ) -> Result<(&'a CardInstance, Cow<'a, CardDefinition>), ProbeError> {
+        if self.values.get(2).is_some() {
+            let definition = self.parsed(2)?;
+            return Ok((self.card(0)?, Cow::Owned(definition)));
+        }
+        let (card, definition) = self.card_definition(0)?;
+        Ok((card, Cow::Borrowed(definition)))
+    }
+
     fn parsed<T: DeserializeOwned>(&self, index: usize) -> Result<T, ProbeError> {
         let value = self
             .values
@@ -1346,10 +1357,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             engine.ambassador_ability(arguments.seat(0)?, arguments.parsed(1)?)?,
         )),
         "stats.baseAbility" => {
-            let (card, definition) = arguments.card_definition(0)?;
+            let (card, definition) = arguments.card_with_optional_definition()?;
             json(JsNumber(engine.reader().base_ability(
                 card,
-                definition,
+                &definition,
                 arguments.parsed(1)?,
             )?))
         }
@@ -1359,15 +1370,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .character_mark_count(arguments.card(0)?, arguments.parsed(1)?)?,
         )),
         "stats.currentAbility" => {
-            let explicit_definition: Option<CardDefinition> =
-                args.get(2).map(|_| arguments.parsed(2)).transpose()?;
-            let (card, definition) = match explicit_definition.as_ref() {
-                Some(definition) => (arguments.card(0)?, definition),
-                None => arguments.card_definition(0)?,
-            };
+            let (card, definition) = arguments.card_with_optional_definition()?;
             json(JsNumber(engine.reader().current_ability(
                 card,
-                definition,
+                &definition,
                 arguments.parsed(1)?,
             )?))
         }
@@ -1377,10 +1383,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .effective_influence_rating(arguments.seat(0)?)?,
         )),
         "stats.effectivePrintedAbility" => {
-            let (card, definition) = arguments.card_definition(0)?;
+            let (card, definition) = arguments.card_with_optional_definition()?;
             json(JsNumber(engine.reader().effective_printed_ability(
                 card,
-                definition,
+                &definition,
                 arguments.parsed(1)?,
             )?))
         }

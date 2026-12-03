@@ -1549,6 +1549,19 @@ impl Run<'_> {
                 let definition = self.definition_argument(definition)?;
                 Self::read_helper_probe(&self.engine()?, "stats.currentAbility", &[card, ability, definition])?
             }
+            ("stats.baseAbility" | "stats.effectivePrintedAbility", [card, definition, ability, state, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported(format!("{function}: card outside the current state"));
+                }
+                let card = self.argument(card)?;
+                let ability = self.argument(ability)?;
+                let definition = self.definition_argument(definition)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card, ability, definition])?
+            }
             ("stats.shadowWarThreshold", [state, catalog]) if is_state(state) && is_catalog(catalog) =>
                 Self::read_helper_probe(&self.engine()?, "stats.shadowWarThreshold", &[])?,
             ("stats.factionMarkCount", [state, faction, mark, catalog]) if is_state(state) && is_catalog(catalog) =>
