@@ -476,6 +476,7 @@ struct Slot {
     catalog: Arc<Map<String, Value>>,
     content: Option<Arc<Content>>,
     offers: NativeOffers,
+    retrieving_card_id: Option<String>,
 }
 
 struct Shared {
@@ -1208,6 +1209,7 @@ impl Run<'_> {
                     catalog: catalog.unwrap_or_else(|| self.shared.reference.clone()),
                     content,
                     offers: NativeOffers::default(),
+                    retrieving_card_id: None,
                 };
                 for (key, value) in base.get("bindings").and_then(Value::as_object).into_iter().flatten() {
                     self.bind_value(key.clone(), value.clone());
@@ -1228,7 +1230,7 @@ impl Run<'_> {
                     None => None,
                 };
                 let slot = self.slot()?;
-                let copy = Slot { state: state.unwrap_or_else(|| slot.state.clone()), catalog: slot.catalog.clone(), content: slot.content.clone(), offers: NativeOffers::default() };
+                let copy = Slot { state: state.unwrap_or_else(|| slot.state.clone()), catalog: slot.catalog.clone(), content: slot.content.clone(), offers: NativeOffers::default(), retrieving_card_id: None };
                 let as_name = step.get("as").and_then(Value::as_str).unwrap_or("main").to_owned();
                 self.detach_live_conflicts(&as_name)?;
                 self.slots.insert(as_name.clone(), copy);
@@ -1426,6 +1428,13 @@ impl Run<'_> {
             }
             "invoke" => self.invoke(index, step)?,
             "agent" => self.agent(index, step)?,
+            "engineFlag" if field("name") == Value::from("retrievingCardId") => {
+                let target = self.substitute(&field("value"))?;
+                let Some(target) = target.as_str().filter(|target| !target.is_empty()) else {
+                    return unsupported("retrievingCardId: expected a target id");
+                };
+                self.slot_mut()?.retrieving_card_id = Some(target.to_owned());
+            }
             "engineFlag" => return unsupported(format!("engine flag {}", as_text(&field("name")))),
             "call" => self.call_helper(step)?,
             "scope" => return unsupported("`scope`: steps inside a TypeScript callback"),
@@ -1574,6 +1583,14 @@ impl Run<'_> {
             return unsupported(format!("`call` with a live result or exception assertion: {function}"));
         }
         let result = match (function, args) {
+            ("action-lifetime.ledFleetIds", [state, card]) if is_state(state) => {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("ledFleetIds: card outside the current state");
+                }
+                Self::read_helper_probe(&self.engine()?, function, &[self.argument(card)?])?
+            }
             ("stats.cardTextBlanked", [state, card, catalog]) if is_state(state) && is_catalog(catalog) => {
                 if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
                     path.starts_with("state.instances.") || path.starts_with("state.instances[")
@@ -1813,7 +1830,7 @@ impl Run<'_> {
             return unsupported("`invoke` with engine flags");
         }
         let method = as_text(&step.get("method").cloned().unwrap_or(Value::Null));
-        let args = step.get("args").and_then(Value::as_array).into_iter().flatten().enumerate().map(|(index, arg)| {
+        let mut args = step.get("args").and_then(Value::as_array).into_iter().flatten().enumerate().map(|(index, arg)| {
             if method == "eventAdditionalTargetLegal" && index == 1 {
                 if let Some(nested) = arg.get("$invoke") {
                     let Some([source]) = nested.get("args").and_then(Value::as_array).map(Vec::as_slice)
@@ -1901,6 +1918,14 @@ impl Run<'_> {
             {
                 return unsupported("bumpWarTension: conflict outside the current state");
             }
+            if method == "continuityEntry"
+                && index == 0
+                && !arg.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.")
+                })
+            {
+                return unsupported("continuityEntry: card outside the current state");
+            }
             if matches!(method.as_str(), "cleanupConflict" | "applyConflictCardRewards")
                 && index == 0
                 && !arg.get("$ref").and_then(Value::as_str).is_some_and(|path| {
@@ -1908,6 +1933,9 @@ impl Run<'_> {
                 })
             {
                 return unsupported(format!("{method}: conflict outside the current state"));
+            }
+            if method == "ancientTargetDiscount" && index == 0 {
+                return self.definition_argument(arg);
             }
             if matches!(method.as_str(), "markRequiredPlayDiscount" | "shadowCardSurcharge") {
                 if index == 1 {
@@ -1928,6 +1956,18 @@ impl Run<'_> {
             }
             if method == "sponsorshipConspiracy" && index == 1 {
                 return self.definition_argument(arg);
+            }
+            if method == "loseRating" && index == 0 {
+                let Some(path) = arg.get("$ref").and_then(Value::as_str).filter(|path| {
+                    path.starts_with("state.factions[") && path.ends_with(']')
+                }) else {
+                    return unsupported("loseRating: faction outside the current state");
+                };
+                let record = self.value(path)?;
+                let Some(seat) = record.get("seatId").and_then(Value::as_str) else {
+                    return unsupported("loseRating: expected a faction record");
+                };
+                return Ok(json!(seat));
             }
             if (method == "identityAllows" && index == 0)
                 || (method == "sponsorCost" && index == 1)
@@ -1999,10 +2039,21 @@ impl Run<'_> {
             }
             Ok(value)
         }).collect::<Step<Vec<_>>>()?;
+        if method == "tryDiscardRetrieveContingencies" {
+            let Some(target) = self.slot()?.retrieving_card_id.as_ref() else {
+                return unsupported("tryDiscardRetrieveContingencies: no retrievingCardId engine flag");
+            };
+            args.push(Value::from(target.as_str()));
+        }
         let engine = self.engine()?;
         let throws = step.get("throws").map(|pattern| self.substitute(pattern)).transpose()?.map(|pattern| as_text(&pattern));
         match probe::call(&engine, &method, &args) {
             Ok(value) => {
+                if method == "tryDiscardRetrieveContingencies"
+                    && matches!(&value, ProbeValue::Mutated { result: Value::Bool(true), .. })
+                {
+                    self.slot_mut()?.retrieving_card_id = None;
+                }
                 if let Some(pattern) = throws {
                     self.expectations.push((index, Some(format!("expected {method} to throw /{pattern}/, it returned"))));
                     return Ok(());

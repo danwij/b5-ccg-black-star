@@ -538,6 +538,9 @@ impl Engine {
             return self.filtered_options(collected, &[]);
         }
         self.entry_and_special_actions_guard(actor)?;
+        if self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {
+            collected.options.extend(self.inspection_declaration_options(actor)?);
+        }
         self.board_action_guards(actor)?;
         collected.options.extend(self.attachment_action_options(actor)?);
         self.zone_actions(actor, &mut collected)?;
@@ -688,6 +691,8 @@ impl Engine {
                         && !card.rotated
                         && !card.neutralized
                         && card.neutralized_at_turn != Some(turn)
+                        && !matches!(behavior.id.as_str(),
+                            "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original")
                         && behavior
                             .group
                             .as_ref()
@@ -845,8 +850,11 @@ impl Engine {
                                 .as_ref()
                                 .and_then(super::sponsor_costs::js_name)
                                 .as_deref(),
-                            Some("theo" | "kosh")
-                        )
+                            Some("theo")
+                        ) || (super::sponsor_costs::js_name(&c.leaders_world_character).as_deref() == Some("kosh")
+                            && self.state.conflicts.iter().any(|conflict| {
+                                conflict.r#type == "diplomacy" && conflict.status == ConflictStateStatus::Initiated
+                            }))
                     })
             })?,
             "leadersWorldOptions",

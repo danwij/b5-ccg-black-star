@@ -369,6 +369,12 @@ impl Engine {
         target: &CardInstance,
         replacement: &CardInstance,
     ) -> EngineResult<bool> {
+        self.can_named_replace_with_search(target, replacement, false)
+    }
+
+    fn can_named_replace_with_search(
+        &self, target: &CardInstance, replacement: &CardInstance, search_only: bool,
+    ) -> EngineResult<bool> {
         let behavior = self.behavior(replacement)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let own = self.behavior(target)?;
@@ -391,16 +397,21 @@ impl Engine {
             character.is_some_and(|c| yes(c.chrysalis_required)),
             "canNamedReplace: a special replacement",
         )?;
-        if !self.replacement_discard_available(target, replacement)?
-            || !self.replacement_terms_legal(target, replacement, false)?
+        if (!search_only && !self.replacement_discard_available(target, replacement)?)
+            || !self.replacement_terms_legal(target, replacement, search_only)?
         {
             return Ok(false);
         }
         let seat = faction(&self.state, &target.controller_seat)?;
-        if let Some(need) = character.and_then(|c| c.entry_faction_marks_required.as_ref())
-            && !self.entry_mark_requirement_met(&target.controller_seat, need, None)?
-        {
-            return Ok(false);
+        if let Some(need) = character.and_then(|c| c.entry_faction_marks_required.as_ref()) {
+            let enough = if search_only {
+                self.faction_mark_total(seat, need.mark)? >= self.required_play_marks(need, 0.0)?
+            } else {
+                self.entry_mark_requirement_met(&target.controller_seat, need, None)?
+            };
+            if !enough {
+                return Ok(false);
+            }
         }
         if let Some(mark) = character.and_then(|c| c.forbid_replace_faction_mark)
             && self.faction_mark_total(seat, mark)? > 0.0
@@ -461,6 +472,54 @@ impl Engine {
             || target_character
                 .and_then(|c| c.replaceable_by_names.as_ref())
                 .is_some_and(|names| names.iter().any(|n| n.to_lowercase() == name)))
+    }
+
+    // ts: Engine.recoveryReplacement: quote a search successor without committing replacement.
+    pub(super) fn recovery_replacement(&self, host: &CardInstance, incoming: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(incoming)?;
+        if definition.primary_type != CardType::Character {
+            return Ok(false);
+        }
+        let host_definition = self.def(host)?;
+        let outgoing = self.behavior(host)?;
+        let incoming_behavior = self.behavior(incoming)?;
+        let outgoing = outgoing.as_ref().and_then(|behavior| behavior.character.as_ref());
+        let entering = incoming_behavior.as_ref().and_then(|behavior| behavior.character.as_ref());
+        let named = entering.is_some_and(|character| {
+            yes(character.zathras_replacement) && self.is_zathras(&host_definition)
+                || yes(character.disillusioned_replacement)
+                    && character.personality_names.iter().flatten().any(|name| name == &host_definition.name)
+                || character.can_replace_named.iter().flatten()
+                    .any(|name| name.to_lowercase() == host_definition.name.to_lowercase())
+        }) || outgoing.is_some_and(|character| {
+            character.named_successor.as_ref().is_some_and(|successor| successor.name == definition.name)
+                || character.replaceable_by_names.iter().flatten()
+                    .any(|name| name.to_lowercase() == definition.name.to_lowercase())
+        });
+        if named && self.can_named_replace_with_search(host, incoming, true)? {
+            return Ok(true);
+        }
+        if host.free_replace_with_name.as_deref().is_some_and(|name| name.to_lowercase() == definition.name.to_lowercase()) {
+            return self.can_free_replace(host, incoming);
+        }
+        Ok(false)
+    }
+
+    pub(super) fn known_recovery_replacement(&self, actor: &str, host: &CardInstance) -> EngineResult<bool> {
+        use crate::model::CoverageState;
+        let ruleset = &self.state.manifest.ruleset_id;
+        for definition in self.content.definitions().filter(|definition| {
+            definition.primary_type == CardType::Character
+                && definition.coverage_by_ruleset.get(ruleset) == Some(&CoverageState::Enabled)
+        }) {
+            let mut candidate = host.clone();
+            candidate.definition_id = definition.id.clone();
+            candidate.owner_seat = actor.to_owned();
+            if self.recovery_replacement(host, &candidate)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     // ts: Engine.finishReplace, for a replacement from the action menu

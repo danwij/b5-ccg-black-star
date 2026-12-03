@@ -8,7 +8,7 @@ use super::{
     error::{EngineError, EngineResult},
 };
 use crate::model::{
-    BatchKeyChooserOrder, DiscardCommandContinuation, DiscardOrderBatch, DiscardOrderBatchOwners,
+    BatchKeyChooserOrder, CardInstance, DiscardCommandContinuation, DiscardOrderBatch, DiscardOrderBatchOwners,
     GuardedDiscardContinuation, IdGeneration, JsRecord, KeyChooserOptionId, PendingChoice, ZoneName,
 };
 use serde_json::{Map, Value, json};
@@ -27,6 +27,17 @@ pub(crate) fn batch_card_ids(owner: &DiscardOrderBatchOwners) -> Vec<String> {
 }
 
 impl Engine {
+    // ts: Engine.discardGuards
+    pub(crate) fn discard_guards(&self, target: &CardInstance) -> EngineResult<Vec<&CardInstance>> {
+        let mut eligible = Vec::new();
+        for seat in &self.state.factions {
+            eligible.extend(self.discard_guard_entries(&target.id, &seat.seat_id)?);
+        }
+        Ok(self.state.instances.values().filter(|card| eligible.iter().any(|entry| {
+            entry.id == card.id && entry.generation == card.entry_generation
+        })).collect())
+    }
+
     fn discard_guard_entries(&self, target: &str, actor: &str) -> EngineResult<Vec<IdGeneration>> {
         let mut entries = Vec::new();
         for source in self.state.instances.values() {

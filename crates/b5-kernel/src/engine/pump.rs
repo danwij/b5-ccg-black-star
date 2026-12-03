@@ -1184,6 +1184,7 @@ impl Engine {
                 && self.behavior(source)?.is_some_and(|behavior| {
                     behavior.enhancement.as_ref()
                         .is_some_and(|effect| effect.host_diplomacy_per_council_no == Some(true))
+                        || (behavior.id == "enhancement.censure" && source.council_penalty_active == Some(true))
                 })
                 && !self.host_text_blanked(source)?
                 && let Some(host) = source.attached_to.as_deref()
@@ -1240,7 +1241,7 @@ impl Engine {
                     g.discard_if_controller_has_character_trait.is_some()
                         || g.discard_if_controller_has_mark.is_some()
                 })
-                || source.council_penalty_active == Some(true)
+                || (source.council_penalty_active == Some(true) && behavior.id != "enhancement.censure")
                 || (source.converted_card_type.is_some()
                     && !source.face_down
                     && self.ongoing_kind(source)? == Some(OngoingCardPolicy::Monopoly))

@@ -148,6 +148,14 @@ impl Engine {
             }),
             "lateConflictLockedPresident",
         )?;
+        if discard && card.zone == ZoneName::Agenda
+            && self.behavior(card)?.is_some_and(|behavior| behavior.agenda.as_ref().is_some_and(|agenda| agenda.major))
+        {
+            // Major protection holds even when its text is blanked. A forced major removal
+            // has a different command route and cannot pass through this ordinary discard.
+            self.remember_character_controllers()?;
+            return Ok(());
+        }
         guard(card.zone == ZoneName::Agenda, "removeInstance: an agenda")?;
         self.remember_character_controllers()?;
         let card = self.removal_card(id)?;

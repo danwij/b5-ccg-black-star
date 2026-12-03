@@ -13,7 +13,7 @@ use super::{
     post_dispatch::reconcile_restricted_influence,
 };
 use crate::model::{
-    AbilityName,
+    AbilityName, ConflictBehaviorInspectionReward,
     Behavior, CardInstance, CardType, CharacterPenalties, ConflictBehavior, ConflictState,
     ConflictModifierKind, ConflictStateStatus,
     ContinuityCardPolicy, DirectedChangeRecord, DrawRecordKind, EffectOp, EffectOpObject210, EffectOpObject210Op, GroupServiceTargets,
@@ -116,6 +116,53 @@ fn reward_op_path(op: &str) -> &'static str {
 }
 
 impl Engine {
+    /// The paid 50 Credits a Week search peeks by authoritative deck order.
+    fn fifty_credits_ordered_search(&mut self, actor: &str, source: &str, op: &Value) -> EngineResult<()> {
+        use crate::model::{IdGeneration, PhaseName};
+        let card = self.instance(source)?;
+        if !self.behavior(card)?.is_some_and(|b| b.id == "event.50-credits-a-week")
+            || op.get("trait").and_then(Value::as_str) != Some("Nightwatch")
+            || op.get("count").and_then(Value::as_i64) != Some(2)
+        {
+            return Err(EngineError::Unsupported("orderedDistinctTraitSearch: another search"));
+        }
+        let source_generation = card.entry_generation;
+        let trace = self.state.phase == PhaseName::Action && self.state.attack_context.is_none()
+            && self.context.executing_command.is_some();
+        let mut picked = Vec::new();
+        let mut types = Vec::new();
+        for id in self.deck(actor) {
+            let card = self.instance(&id)?;
+            let definition = self.def(card)?;
+            let kind = definition.primary_type;
+            if kind == CardType::Event || types.contains(&kind)
+                || !std::iter::once(&definition.name).chain(definition.bold_traits.iter())
+                    .any(|text| js::contains_word_ignore_ascii_case(text, "Nightwatch"))
+            {
+                continue;
+            }
+            picked.push(IdGeneration { id, generation:card.entry_generation });
+            types.push(kind);
+            if picked.len() == 2 {
+                break;
+            }
+        }
+        self.finish_recovery_deck_search(actor, &picked)?;
+        if trace && !picked.is_empty() {
+            let mut cards = Vec::with_capacity(picked.len());
+            for entry in &picked {
+                let card = self.instance(&entry.id)?;
+                cards.push(json!({"id":card.id,"generation":card.entry_generation,"key":card.secret_key}));
+            }
+            let trace = literal(json!({
+                "sourceId":source,"sourceGeneration":source_generation,"actor":actor,"turn":self.state.turn,
+                "sequence":self.state.sequence,"cards":cards,
+            }))?;
+            self.state.doomed_searches.get_or_insert_default().push(trace);
+        }
+        Ok(())
+    }
+
     /// A conflict's printed behavior (`getBehavior(conflict.behaviorId)?.conflict`) holds `test`.
     pub(crate) fn printed_conflict_is(
         &self,
@@ -190,12 +237,14 @@ impl Engine {
     // ts: Engine.applyConflictCardRewards
     pub(crate) fn apply_conflict_card_rewards(&mut self, id: &str) -> EngineResult<()> {
         self.recurring_rewards(id)?;
-        let telepathic_scan = self.conflict_reward_guards(id)?;
+        let inspection = self.conflict_reward_guards(id)?;
         self.apply_vital_interests(id)?;
         self.record_conflict_turn_obligations(id)?;
         self.character_outcome_reward_guard(id)?;
-        if telepathic_scan {
-            self.begin_telepathic_scan(id)?;
+        match inspection {
+            Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard) => self.begin_telepathic_scan(id)?,
+            Some(ConflictBehaviorInspectionReward::MatchingInplayHandDiscard) => self.begin_underutilized_review(id)?,
+            _ => {}
         }
         self.begin_pci_conflict_inspection(id)?;
         self.record_conflict_victory(id)?;
@@ -213,17 +262,15 @@ impl Engine {
     }
 
     /// The reward branches of `applyConflictCardRewards` that are not translated, in order:
-    /// each refuses whenever its own conditions could hold. Returns whether to settle a
-    /// Telepathic Scan win that needs its inspection follow-up.
-    fn conflict_reward_guards(&self, id: &str) -> EngineResult<bool> {
-        use crate::model::ConflictBehaviorInspectionReward;
-
+    /// each refuses whenever its own conditions could hold. Returns the supported
+    /// inspection reward due for this conflict.
+    fn conflict_reward_guards(&self, id: &str) -> EngineResult<Option<ConflictBehaviorInspectionReward>> {
         let conflict = self.conflict(id)?;
         let printed = get_behavior(Some(&conflict.behavior_id))?;
         let rule = printed.as_ref().and_then(|b| b.conflict.as_ref());
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
         let won = truthy(conflict.won);
-        let mut telepathic_scan = false;
+        let mut inspection = None;
         guard(
             conflict.alien_transfer.is_some() || rule.is_some_and(|r| r.conflict_control.is_some()),
             "controlConflictOutcome",
@@ -261,11 +308,16 @@ impl Engine {
                 && conflict.status != ConflictStateStatus::Canceled
                 && !truthy(conflict.inspection_reward_done)
                 && (rule.inspection_verdict.is_some() || rule.inspection_reward.is_some());
-            telepathic_scan = inspection_due
-                && rule.inspection_verdict.is_none()
-                && rule.inspection_reward == Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard);
+            if inspection_due && rule.inspection_verdict.is_none() {
+                inspection = match rule.inspection_reward {
+                    Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard) => rule.inspection_reward,
+                    Some(ConflictBehaviorInspectionReward::MatchingInplayHandDiscard)
+                        if conflict.behavior_id == "conflict.underutilized-resources" => rule.inspection_reward,
+                    _ => None,
+                };
+            }
             guard(
-                inspection_due && !telepathic_scan,
+                inspection_due && inspection.is_none(),
                 "applyConflictCardRewards: an inspection reward",
             )?;
             guard(
@@ -295,7 +347,7 @@ impl Engine {
                 && conflict.behavior_id != "conflict.psi-corps-inspection",
             "applyConflictCardRewards: a deck inspection",
         )?;
-        Ok(telepathic_scan)
+        Ok(inspection)
     }
 
     fn apply_vital_interests(&mut self, id: &str) -> EngineResult<()> {
@@ -843,6 +895,27 @@ impl Engine {
                 self.check_shadow_war_threshold()?;
                 continue;
             }
+            if matches!(op, EffectOp::Object343(_)) && targets.is_empty()
+                && self.context.conflict_reward_context_id.as_deref().is_some_and(|id| {
+                    self.state.conflicts.iter().any(|conflict| conflict.id == id
+                        && conflict.behavior_id == "conflict.looking-ahead"
+                        && conflict.card_instance_id.as_deref() == Some(source_id)
+                        && conflict.initiator_seat == actor && conflict.won == Some(true))
+                })
+                && self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "conflict.looking-ahead")
+            {
+                self.instance_mut(source_id)?.enhanced_faction_seat = Some(actor.to_owned());
+                self.move_zone(source_id, ZoneName::Support)?;
+                let card = self.instance_mut(source_id)?;
+                card.face_down = false;
+                card.controller_seat = actor.to_owned();
+                card.attached_to = None;
+                let name = self.def(self.instance(source_id)?)?.name.clone();
+                self.log("public", &format!("{name} becomes a faction enhancement for {}.", self.name(actor)), None)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
             if let EffectOp::Object34(discard) = op
                 && discard.card_type == crate::model::EffectOpObject34CardType::Aftermath
                 && self.behavior(self.instance(source_id)?)?
@@ -877,6 +950,18 @@ impl Engine {
                 if self.effect_source_applies(source, fleet, Some(actor), &[])? {
                     self.apply_ops(actor, source_id, &[operation], &[target])?;
                 }
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
+            if let EffectOp::Object17(inspection) = op
+                && targets.is_empty()
+                && inspection.who == crate::model::ActorOrTarget::Actor
+                && inspection.amount.0 == 1.0
+                && self.instance(source_id)?.enhanced_faction_seat.as_deref() == Some(actor)
+                && self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "conflict.looking-ahead")
+            {
+                self.begin_looking_ahead_inspection(actor, source_id)?;
                 self.check_shadow_war_threshold()?;
                 continue;
             }
@@ -1085,7 +1170,7 @@ impl Engine {
                 continue;
             }
             if op.op() == "councilVote" && (affirmation
-                || self.instance(source_id)?.definition_id == "owner:1385")
+                || matches!(self.instance(source_id)?.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851"))
             {
                 let spec = value.get("spec").ok_or(EngineError::Invariant("a named Council vote spec"))?;
                 self.open_named_council_vote(actor, source_id, spec, targets)?;
@@ -1931,6 +2016,8 @@ impl Engine {
             }
             "cancelConflict" => self.cancel_effect_conflict(targets),
             "suppressTextUntilEot" => self.suppress_text(source_id, op, targets),
+            "spotlightReplayAftermaths" => self.replay_crystal_aftermaths(actor, source_id),
+            "orderedDistinctTraitSearch" => self.fifty_credits_ordered_search(actor, source_id, op),
             "reverseEventPlay" => {
                 self.reverse_event_play(actor, targets.first().map(String::as_str), Some(source_id))
             }
@@ -2196,6 +2283,29 @@ impl Engine {
                             }))?;
                         }
                     }
+                }
+                Ok(())
+            }
+            "controlNextCouncilVotes" => {
+                let target = self.context.conflict_reward_context_id.as_deref()
+                    .and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id))
+                    .and_then(|conflict| conflict.target_faction_seat.clone())
+                    .ok_or_else(|| EngineError::Rejected("Choose a faction for vote control.".to_owned()))?;
+                let id = format!("vote-control-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                self.state.council_vote_controls.get_or_insert_default().push(crate::model::CouncilVoteControls {
+                    id: id.clone(), actor: actor.to_owned(), target, round_id: None,
+                });
+                self.record_benefit(json!({
+                    "kind": "councilVoteControl", "seatId": actor, "amount": 1, "ruleEffectId": id,
+                }))
+            }
+            "councilOutcome" if op.get("kind").and_then(Value::as_str) == Some("league") => {
+                if let Some(conflict) = self.current_resolving()?.filter(|conflict| {
+                    conflict.behavior_id == "conflict.non-aligned-support"
+                        && conflict.card_instance_id.as_deref() == Some(source_id)
+                }) {
+                    self.state.league_support_seat = Some(conflict.initiator_seat.clone());
                 }
                 Ok(())
             }

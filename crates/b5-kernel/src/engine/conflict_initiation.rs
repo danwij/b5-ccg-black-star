@@ -211,8 +211,15 @@ impl Engine {
         let status = text(partial, "status").unwrap_or("declared").to_owned();
         if status != "declared"
             && !(status == "initiated"
-                && text(partial, "origin") == Some("agenda")
-                && text(partial, "behaviorId") == Some("conflict.secret-masters-pawn")
+                && (matches!((text(partial, "origin"), text(partial, "behaviorId")),
+                    (Some("agenda"), Some("conflict.secret-masters-pawn")))
+                    || (self.state.phase == PhaseName::Action
+                        && self.state.substep != "mercenary"
+                        && text(partial, "origin") == Some("group")
+                        && text(partial, "behaviorId") == Some("conflict.psi-corps-inspection")
+                        && text(partial, "type") == Some("psi")
+                        && text(partial, "inspectionSourceId").is_some()
+                        && partial.get("deckInspectionReward").is_some_and(Value::is_object)))
                 && !war
                 && partial.get("generatedSource").is_some_and(Value::is_object))
         {

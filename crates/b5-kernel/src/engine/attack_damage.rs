@@ -101,6 +101,48 @@ impl Engine {
         })
     }
 
+    // ts: Engine.conflictAttackEventBonus
+    pub(crate) fn conflict_attack_event_bonus(
+        &self,
+        card: &CardInstance,
+        opponent: &CardInstance,
+    ) -> EngineResult<f64> {
+        if self.def(card)?.primary_type != CardType::Character
+            || self.def(opponent)?.primary_type != CardType::Character
+        {
+            return Ok(0.0);
+        }
+        let turn = self.state.turn;
+        let right = self
+            .state
+            .conflicts
+            .iter()
+            .filter(|conflict| {
+                conflict.status != ConflictStateStatus::Canceled
+                    && conflict.initiator_seat == opponent.controller_seat
+                    && self.commits(conflict, opponent)
+            })
+            .flat_map(|conflict| conflict.modifiers.iter().flatten())
+            .filter(|modifier| {
+                modifier.kind == ConflictModifierKind::Right
+                    && modifier.actor == card.controller_seat
+                    && modifier.turn == turn
+                    && modifier.canceled != Some(true)
+            })
+            .count();
+        if right == 0 {
+            return Ok(0.0);
+        }
+        guard(
+            self.state.abandoned_sources.as_ref().is_some_and(|sources| !sources.is_empty()),
+            "conflictAttackEventBonus: recipient-scoped source",
+        )?;
+        let seat = faction(&self.state, &card.controller_seat)?;
+        let marks = self.faction_mark_total(seat, MarkName::Destiny)?
+            + self.faction_mark_total(seat, MarkName::Vorlon)?;
+        Ok(right as f64 * marks)
+    }
+
     // ts: Engine.attackDamageProposal
     /// A proposal with the next serial number as its id.
     pub(crate) fn attack_damage_proposal(
@@ -1888,33 +1930,8 @@ impl Engine {
             } else {
                 0.0
             };
-        // ts: Engine.conflictAttackEventBonus
-        if outgoing
-            && attacking
-            && let Some(opponent) = opponent
-            && self.def(card)?.primary_type == CardType::Character
-            && self.def(opponent)?.primary_type == CardType::Character
-        {
-            let turn = self.state.turn;
-            let right = self.state.conflicts.iter()
-                .filter(|conflict| conflict.status != ConflictStateStatus::Canceled
-                    && conflict.initiator_seat == opponent.controller_seat
-                    && self.commits(conflict, opponent))
-                .flat_map(|conflict| conflict.modifiers.iter().flatten())
-                .filter(|modifier| modifier.kind == ConflictModifierKind::Right
-                    && modifier.actor == card.controller_seat
-                    && modifier.turn == turn && modifier.canceled != Some(true))
-                .count();
-            if right > 0 {
-                guard(
-                    self.state.abandoned_sources.as_ref().is_some_and(|sources| !sources.is_empty()),
-                    "conflictAttackEventBonus: recipient-scoped source",
-                )?;
-                let seat = faction(&self.state, &card.controller_seat)?;
-                let marks = self.faction_mark_total(seat, MarkName::Destiny)?
-                    + self.faction_mark_total(seat, MarkName::Vorlon)?;
-                granted += right as f64 * marks;
-            }
+        if outgoing && attacking && let Some(opponent) = opponent {
+            granted += self.conflict_attack_event_bonus(card, opponent)?;
         }
         let Some(effect) = character
             .filter(|_| !blanked)

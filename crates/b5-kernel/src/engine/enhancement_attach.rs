@@ -662,10 +662,9 @@ impl Engine {
             unrest && !counted("attachmentEntry"),
             "applyAttachEnhancement: host controller unrest",
         )?;
-        guard(
-            open_responses && council && !counted("councilEntry"),
-            "applyAttachEnhancement: a council vote",
-        )?;
+        let council_entry = open_responses && council && !counted("councilEntry");
+        let censure = behavior.as_ref().is_some_and(|behavior| behavior.id == "enhancement.censure");
+        guard(council_entry && !censure, "applyAttachEnhancement: a council vote")?;
         let elder_loss = open_responses && elder && !counted("elderLossEntry");
         guard(
             elder_loss && !behavior.as_ref().is_some_and(|b| b.id == "enhancement.the-growing-conspiracy"),
@@ -697,6 +696,11 @@ impl Engine {
         );
         self.log("public", &summary, None)?;
         guard(linked, "promptAttachLinkedLocation")?;
+        if council_entry {
+            self.instance_mut(instance_id)?.effect_counters.get_or_insert_default()
+                .insert("councilEntry".to_owned(), generation)?;
+            return self.open_censure_vote(actor, instance_id, host_id);
+        }
         if elder_loss {
             self.instance_mut(instance_id)?.effect_counters.get_or_insert_default()
                 .insert("elderLossEntry".to_owned(), generation)?;

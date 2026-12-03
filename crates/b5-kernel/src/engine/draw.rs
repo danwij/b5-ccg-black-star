@@ -364,6 +364,7 @@ impl Engine {
             .as_ref()
             .is_some_and(|guess| guess.turn == turn);
         if first && !guessed_now {
+            let mut source = None;
             for card in controlled(&self.state.instances, actor) {
                 if self.in_play(card)
                     && !self.host_text_blanked(card)?
@@ -371,15 +372,47 @@ impl Engine {
                         behavior
                             .group
                             .as_ref()
-                            .is_some_and(|g| g.first_free_draw_type_guess == Some(true))
+                            .is_some_and(|group| group.first_free_draw_type_guess == Some(true))
                     })
                 {
-                    return unsupported("requiredDraw: name a card type before drawing");
+                    source = Some(card);
+                    break;
                 }
             }
+            if let Some(source) = source {
+                let mut options = vec![json!({"id":"decline","label":"Do not name a type"})];
+                for name in [
+                    "character", "fleet", "location", "group", "enhancement", "event",
+                    "conflict", "aftermath", "agenda", "contingency",
+                ] {
+                    options.push(json!({"id":name,"label":name}));
+                }
+                let partial = json!({
+                    "chooserSeat":actor,"kind":"list","optional":true,"visibility":"public",
+                    "prompt":"Before drawing your first free card, name a card type or decline.",
+                    "publicPrompt":format!("{} may name a card type.",self.name(actor)),
+                    "options":options,"min":1,"max":1
+                });
+                let mut resume = Map::new();
+                resume.insert("flow".to_owned(), Value::from("first-free-type"));
+                resume.insert("sourceId".to_owned(), Value::from(source.id.as_str()));
+                resume.insert("generation".to_owned(), Value::from(source.entry_generation));
+                resume.insert("remaining".to_owned(), json!(count));
+                let choice = self.choice(partial, resume)?;
+                self.prompt(choice);
+                return Ok(());
+            }
         }
-        // The revealed-guess bonus belongs to the type naming above.
-        guard(first && guessed_now, "requiredDraw: a named card type")?;
+        // Typed answers need the private reveal bonus; the decline branch has no reveal.
+        guard(
+            first
+                && guessed_now
+                && faction(&self.state, actor)?
+                    .first_free_draw_declaration
+                    .as_ref()
+                    .is_some_and(|guess| guess.r#type != "decline"),
+            "requiredDraw: a named card type",
+        )?;
         let deck = self.deck(actor);
         if deck.is_empty() {
             return self.fail_draw(actor, count);

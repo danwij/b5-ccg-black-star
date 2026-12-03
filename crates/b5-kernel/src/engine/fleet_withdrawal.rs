@@ -25,7 +25,7 @@ fn wire<T: serde::Serialize>(value: &T) -> EngineResult<Value> {
 
 impl Engine {
     // ts: Engine.fleetWithdrawalSources
-    fn fleet_withdrawal_sources(&self) -> EngineResult<Vec<&CardInstance>> {
+    pub(crate) fn fleet_withdrawal_sources(&self) -> EngineResult<Vec<&CardInstance>> {
         let Some(context) = self.state.attack_context.as_ref() else {
             return Ok(Vec::new());
         };

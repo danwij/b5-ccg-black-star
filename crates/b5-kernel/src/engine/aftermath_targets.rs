@@ -86,7 +86,7 @@ impl Engine {
         )?;
         let simple = effect.is_some_and(|e| truthy(e.simple_ambassador_target));
         if simple || matches!(target, "own-ambassador" | "any-ambassador") {
-            self.ambassador_redirect_guard(actor, effect)?;
+            candidates.extend(self.ambassador_aftermath_redirects(actor, effect)?);
         }
         let mut seen = std::collections::BTreeSet::new();
         candidates.retain(|id| seen.insert(id.clone()));
@@ -99,37 +99,63 @@ impl Engine {
         Ok(kept)
     }
 
-    // ts: Engine.ambassadorAftermathRedirects; a redirect that could apply is not translated.
-    fn ambassador_redirect_guard(
+    // ts: Engine.ambassadorAftermathRedirects
+    fn ambassador_aftermath_redirects(
         &self,
         actor: &str,
         effect: Option<&AftermathBehavior>,
-    ) -> EngineResult<()> {
+    ) -> EngineResult<Vec<String>> {
         let Some(effect) = effect else {
-            return Ok(());
+            return Ok(Vec::new());
         };
         let target = effect.target.as_ref().map(text).transpose()?;
-        if !(truthy(effect.simple_ambassador_target)
+        let simple = truthy(effect.simple_ambassador_target);
+        if !(simple
             || truthy(effect.require_target_ambassador)
-            || matches!(
-                target.as_deref(),
-                Some("own-ambassador" | "any-ambassador")
-            ))
+            || matches!(target.as_deref(), Some("own-ambassador" | "any-ambassador")))
         {
-            return Ok(());
+            return Ok(Vec::new());
         }
-        let redirects = self.any_in_play(|card, behavior| {
-            behavior
-                .enhancement
-                .as_ref()
-                .is_some_and(|e| e.redirect_simple_ambassador_aftermath.is_some())
-                || card.controller_seat == actor
-                    && behavior
-                        .character
-                        .as_ref()
-                        .is_some_and(|c| c.redirect_own_ambassador_aftermath.is_some())
-        })?;
-        guard(redirects, "ambassadorAftermathRedirects")
+
+        let mut quality_redirect = false;
+        if simple {
+            for source in self.state.instances.values() {
+                if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
+                    continue;
+                }
+                let redirects = self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref().is_some_and(|enhancement| {
+                        truthy(enhancement.redirect_simple_ambassador_aftermath)
+                    })
+                });
+                if redirects
+                    && self
+                        .faction_enhancement_targets(source)?
+                        .iter()
+                        .any(|seat| seat == actor)
+                {
+                    quality_redirect = true;
+                    break;
+                }
+            }
+        }
+
+        let mut redirects = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character {
+                continue;
+            }
+            let own_redirect = !self.host_text_blanked(card)?
+                && self.behavior(card)?.is_some_and(|behavior| {
+                    behavior.character.as_ref().is_some_and(|character| {
+                        truthy(character.redirect_own_ambassador_aftermath)
+                    })
+                });
+            if quality_redirect || own_redirect {
+                redirects.push(card.id.clone());
+            }
+        }
+        Ok(redirects)
     }
 
     /// The filter of `aftermathTargets` over one candidate.
@@ -351,16 +377,11 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(
-            effect
-                .recovery
-                .as_ref()
-                .map(text)
-                .transpose()?
-                .as_deref()
-                == Some("replacement-character"),
-            "knownRecoveryReplacement",
-        )?;
+        if effect.recovery == Some(crate::model::AftermathBehaviorRecovery::ReplacementCharacter)
+            && !self.known_recovery_replacement(actor, host)?
+        {
+            return Ok(false);
+        }
         if let Some(base_ability) = &effect.target_base_ability
             && self.resting_ability(host, base_ability.ability)? < base_ability.minimum.0
         {

@@ -131,7 +131,7 @@ impl Engine {
     }
 
     // ts: Engine.characterRetrievalMatches
-    fn retrieval_matches(&self, actor: &str, spec: &Retrieval) -> EngineResult<Vec<String>> {
+    pub(crate) fn retrieval_matches(&self, actor: &str, spec: &Retrieval) -> EngineResult<Vec<String>> {
         let cards: Vec<&CardInstance> = match spec.from {
             DeckOrDiscard::Deck => self
                 .deck(actor)

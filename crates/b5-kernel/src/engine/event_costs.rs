@@ -594,7 +594,7 @@ impl Engine {
     }
 
     // ts: Engine.leadersWorldSources
-    fn leaders_world_sources(
+    pub(super) fn leaders_world_sources(
         &self,
         kind: CharacterBehaviorLeadersWorldCharacter,
     ) -> EngineResult<Vec<&CardInstance>> {

@@ -33,6 +33,13 @@ fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
     }
 }
 
+fn event_removes_repair_damage(ops: &[EffectOp]) -> bool {
+    ops.iter().any(|op| {
+        op.op() == "removeNormalDamage"
+            || matches!(op, EffectOp::Object36(remove_damage) if remove_damage.repair == Some(true))
+    })
+}
+
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
     Err(EngineError::Rejected(message.into()))
 }
@@ -1009,14 +1016,12 @@ impl Engine {
                 return rejected("Additional targeted mark requirements are not met.");
             }
         }
-        guard(
-            target.is_some()
-                && event
-                    .ops
-                    .iter()
-                    .any(|op| matches!(op.op(), "removeNormalDamage" | "removeDamage")),
-            "fleetRepairBlocked",
-        )?;
+        if let Some(target) = target
+            && event_removes_repair_damage(&event.ops)
+            && self.fleet_repair_blocked(target)?
+        {
+            return rejected("That fleet cannot be repaired.");
+        }
         if !self.identity_allows(&definition, None)? {
             return rejected("That event identity cannot be played again.");
         }
@@ -2065,13 +2070,9 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(
-            event
-                .ops
-                .iter()
-                .any(|op| matches!(op.op(), "removeNormalDamage" | "removeDamage")),
-            "fleetRepairBlocked",
-        )?;
+        if event_removes_repair_damage(&event.ops) && self.fleet_repair_blocked(target)? {
+            return Ok(false);
+        }
         guard(set(event.target_foreign_race), "effectiveLoyalties")?;
         if let Some(race) = event
             .target_printed_race
@@ -3459,7 +3460,7 @@ impl Engine {
             recycled_hand_key: None,
         };
         if let Some(effect) = self.state.council_vote_effect.as_mut()
-            && effect.source_id == card_id && play.definition_id == "owner:1385"
+            && effect.source_id == card_id && matches!(play.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851")
         {
             effect.event_play_id = Some(play.id.clone());
         }
@@ -3506,7 +3507,7 @@ impl Engine {
                         let linked_spirit = effect.after_conflict_id.is_none()
                             && effect.aftermath_play_id.is_none()
                             && effect.source_snapshot.as_ref().is_some_and(|source| {
-                                source.id == card_id && source.definition_id == "owner:1385"
+                                source.id == card_id && matches!(source.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851")
                                     && state.instances.get(card_id).is_some_and(|live| {
                                         live.definition_id == source.definition_id
                                             && live.entry_generation == source.entry_generation
@@ -3514,7 +3515,8 @@ impl Engine {
                             })
                             && effect.event_play_id.as_ref().is_some_and(|play_id| {
                                 state.event_plays.iter().any(|play| {
-                                    play.id == *play_id && play.definition_id == "owner:1385"
+                                    play.id == *play_id
+                                        && effect.source_snapshot.as_ref().is_some_and(|source| source.definition_id == play.definition_id)
                                         && play.source_instance_id.as_deref() == Some(card_id)
                                         && play.player_seat == effect.actor_seat
                                 })

@@ -174,19 +174,34 @@ impl Engine {
             }),
             "rotateCard: influence for a rotation",
         )?;
+        let mut stim_sources = Vec::new();
         for attached in self.state.instances.values() {
-            guard(
-                attached.attached_to.as_deref() == Some(id)
-                    && !attached.neutralized
-                    && self.in_play(attached)
-                    && self.behavior(attached)?.is_some_and(|b| {
-                        b.aftermath
-                            .as_ref()
-                            .and_then(|a| a.host_damage_when_rotated)
-                            .is_some()
-                    }),
-                "applyHostDamageWhenRotated",
-            )?;
+            if attached.attached_to.as_deref() != Some(id)
+                || attached.neutralized || !self.in_play(attached)
+            {
+                continue;
+            }
+            if let Some(behavior) = self.behavior(attached)?
+                && let Some(damage) = behavior.aftermath.as_ref().and_then(|a| a.host_damage_when_rotated)
+                && damage.0 > 0.0
+            {
+                guard(behavior.id != "aftermath.stim-addiction" || damage.0 != 1.0,
+                    "applyHostDamageWhenRotated")?;
+                stim_sources.push(attached.id.clone());
+            }
+        }
+        let stim_damage = if let [source] = stim_sources.as_slice() {
+            if self.effect_source_applies(self.instance(source)?, card, None, &[])? { 1.0 } else { 0.0 }
+        } else {
+            super::helpers::length_i64(stim_sources.len(), "rotation damage sources")? as f64
+        };
+        // The ordinary non-neutralizing rotation does not need damage-source-aware followups.
+        if stim_damage > 0.0 {
+            self.command_damage_protection_guard(id)?;
+            self.sanctuary_guard(id)?;
+            guard(!character || card.neutralized || card.medical_treatment.is_some()
+                || card.normal_damage as f64 + stim_damage >= self.neutralization_threshold(card)?,
+                "applyHostDamageWhenRotated: a neutralization or treatment")?;
         }
         let sequence = self.state.next_serial;
         self.state.next_serial += 1;
@@ -205,6 +220,11 @@ impl Engine {
             let rotations = self.state.native_character_rotations.get_or_insert_default();
             rotations.retain(|rotation| rotation.turn >= turn - 1);
             rotations.push(rotation);
+        }
+        if stim_damage > 0.0 {
+            // Damage is part of paying to rotate, so it has no event-benefit receipt.
+            self.add_direct_damage(id, stim_damage)?;
+            self.check_neutralization(id)?;
         }
         Ok(())
     }

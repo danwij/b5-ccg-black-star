@@ -467,6 +467,12 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
     let Some(pending) = state.pending.as_ref() else { return false; };
     let first = command.args.get("optionIds").and_then(Value::as_array)
         .and_then(|ids| ids.first()).and_then(Value::as_str);
+    if command.kind == "submitChoice" && pending.flow() == Some("aftermath")
+        && first.and_then(|id| id.strip_prefix("aftermath:")).and_then(|id| state.instances.get(id))
+            .is_some_and(|card| card.definition_id == "owner:686")
+    {
+        return true;
+    }
     let source = match (command.kind.as_str(), pending.flow()) {
         ("playEvent", Some("action")) => command.args.get("instanceId").and_then(Value::as_str),
         ("submitChoice", Some("action")) => first.and_then(|id| id.strip_prefix("play:")),
@@ -504,7 +510,7 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
         _ => None,
     };
     source.and_then(|id| state.instances.get(id))
-        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418"))
+        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418" | "owner:991" | "owner:1085" | "owner:1"))
 }
 
 fn discard_recovery_choice(command: &MatchCommand, pending: Option<&crate::model::PendingChoice>) -> bool {

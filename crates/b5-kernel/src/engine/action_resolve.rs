@@ -146,6 +146,23 @@ impl Engine {
             }
             return self.begin_play(actor, id);
         }
+        if self.state.phase == PhaseName::Action && self.state.substep != "mercenary"
+            && option.starts_with("declare-inspection:")
+        {
+            self.next_action_duties_guard(actor)?;
+            self.participation_bans_guard(actor)?;
+            if self.action_option_banned(option)? {
+                return Err(EngineError::Rejected(
+                    "That canceled action cannot be repeated this turn.".to_owned(),
+                ));
+            }
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected(
+                    "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
+                ));
+            }
+            return self.prompt_pci_declaration(actor, option);
+        }
         if option.starts_with("foreign-character:") {
             self.next_action_duties_guard(actor)?;
             self.participation_bans_guard(actor)?;

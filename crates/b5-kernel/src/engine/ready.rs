@@ -7,7 +7,7 @@ use super::{
     Engine,
     action_options::activated_of,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction, literal, safe_integer},
+    helpers::{active_factions, controlled, faction, literal, safe_integer},
     sponsor_costs::js_name,
     stat_reads::led_fleet_ids,
 };
@@ -450,7 +450,7 @@ impl Engine {
 
     // ts: Engine.applyReadyEffects
     pub(crate) fn apply_ready_effects(&mut self) -> EngineResult<()> {
-        self.ready_control_guard()?;
+        self.apply_ready_control_effects(false)?;
         self.ready_counters()?;
         let mut group_damage = Vec::new();
         for source in self.state.instances.values() {
@@ -519,10 +519,10 @@ impl Engine {
         self.prompt_flagship_transfers(TransferTiming::Ready, &seats)
     }
 
-    // ts: Engine.applyReadyControlEffects
-    /// Control passing to the highest influence rating is not translated.
-    fn ready_control_guard(&self) -> EngineResult<()> {
+    // ts: Engine.applyReadyControlEffects, for physical Sycophant.
+    fn apply_ready_control_effects(&mut self, include_acquired_text: bool) -> EngineResult<()> {
         let rounds = self.state.ready_rounds;
+        let mut sources = Vec::new();
         for source in self.state.instances.values() {
             if self.reaction_card_ready_skip(source)
                 || !self.in_play(source)
@@ -530,14 +530,54 @@ impl Engine {
             {
                 continue;
             }
+            let Some(behavior) = self.behavior(source)? else { continue };
+            if !behavior.character.as_ref().is_some_and(|character| {
+                character.ready_control_to_highest_influence == Some(true)
+            }) {
+                continue;
+            }
+            let acquired_text = source.copied_card.as_ref().is_some_and(|copy| {
+                copy.generation == source.entry_generation
+                    && copy.scope == crate::model::CardInstanceCopiedCardScope::Text
+            });
+            if acquired_text && !include_acquired_text {
+                continue;
+            }
             guard(
-                self.behavior(source)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.ready_control_to_highest_influence == Some(true))
-                }),
-                "applyReadyControlEffects",
+                acquired_text || behavior.id != "character.sycophant",
+                "applyReadyControlEffects: acquired text",
             )?;
+            sources.push(source.id.clone());
+        }
+        if sources.is_empty() {
+            return Ok(());
+        }
+        let mut highest = f64::NEG_INFINITY;
+        let mut leader = None;
+        for seat in active_factions(&self.state) {
+            let rating = self.reader().effective_influence_rating(seat)?;
+            if rating > highest {
+                highest = rating;
+                leader = Some(seat.seat_id.clone());
+            } else if rating == highest {
+                leader = None;
+            }
+        }
+        for id in sources {
+            self.instance_mut(&id)?.effect_counters.get_or_insert_default()
+                .insert("readyControl".to_owned(), rounds)?;
+            let Some(recipient) = leader.as_deref() else { continue };
+            let source = self.instance(&id)?;
+            if self.host_text_blanked(source)?
+                || self.state.factions.iter().any(|seat| seat.ambassador_instance_id.as_deref() == Some(id.as_str()))
+            {
+                continue;
+            }
+            if !self.round_control_allowed(recipient, source)? {
+                return Err(EngineError::Rejected("This faction cannot control that card.".to_owned()));
+            }
+            self.transfer_ordinary_character(&id, recipient)?;
+            self.move_zone(&id, ZoneName::Support)?;
         }
         Ok(())
     }
@@ -1051,7 +1091,7 @@ impl Engine {
         for id in self.instance_ids() {
             self.check_neutralization(&id)?;
         }
-        self.ready_control_guard()?;
+        self.apply_ready_control_effects(true)?;
         self.begin_ready_healing()
     }
 

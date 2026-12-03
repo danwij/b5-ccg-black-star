@@ -11,6 +11,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 const REWARD_KIND: &str = "first-psi-hand-discard";
+const UNDERUTILIZED_REWARD: &str = "matching-inplay-hand-discard";
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -240,6 +241,78 @@ impl Engine {
             .operation_ids.extend(ids);
         self.log("public", &format!("{} discards {}.", self.name(actor), definition.name), None)?;
         self.prompt_uncertain_futures_discard(owner, source, actor, remaining - 1)
+    }
+
+    // ts: Engine.startFollowReview and Engine.promptFollowDiscard (Underutilized Resources)
+    pub(super) fn begin_underutilized_review(&mut self, id: &str) -> EngineResult<()> {
+        self.conflict_mut(id)?.inspection_reward_done = Some(true);
+        let conflict = self.conflict(id)?;
+        let Some(seat) = conflict.target_faction_seat.clone().filter(|seat| !seat.is_empty()) else {
+            return Ok(());
+        };
+        let actor = conflict.initiator_seat.clone();
+        let source = conflict.card_instance_id.clone().or_else(|| conflict.inspection_source_id.clone());
+        if let Some(first) = conflict.first_rotated_supporter.as_ref()
+            && let Some(card) = self.state.instances.get(&first.id)
+            && card.entry_generation == first.generation && self.in_play(card)
+        {
+            let psi = safe_integer(self.resting_ability(card, AbilityName::Psi)?, "inspection first supporter Psi")?;
+            self.conflict_mut(id)?.first_rotated_supporter.as_mut()
+                .ok_or(EngineError::Invariant("inspection lost its first supporter"))?.base_psi = psi;
+        }
+        let mut entries = Vec::new();
+        let mut names = Vec::new();
+        for card in self.hand(&seat)? {
+            names.push(self.def(card)?.name.clone());
+            entries.push(IdGenerationKey {
+                id: card.id.clone(),
+                key: card.secret_key.clone(),
+                generation: card.entry_generation,
+            });
+        }
+        if entries.is_empty() {
+            return Ok(());
+        }
+        let source = source.ok_or(EngineError::Unsupported("Underutilized Resources: missing inspection source"))?;
+        if let Some(play) = self.state.event_plays.iter_mut().rev()
+            .find(|play| play.source_instance_id.as_deref() == Some(source.as_str()))
+        {
+            play.irreversible_reason = Some("Private information cannot be unrevealed (REV03).".to_owned());
+        }
+        self.log("chooser", &format!("Shown cards: {}.", names.join(", ")), Some(&actor))?;
+        let next = json!({
+            "kind":"follow-reward","rewardKind":UNDERUTILIZED_REWARD,"conflictId":id,"seatId":seat,
+            "sourceId":source,"zone":"hand","entries":entry_refs(&entries),"remaining":0
+        });
+        self.prompt_inspection_review(&actor, &source, &entries, 0, DeckOrHand::Hand, Some(next))
+    }
+
+    fn finish_underutilized_review(&mut self, review: &ScanDiscard) -> EngineResult<()> {
+        let mut identities = std::collections::BTreeSet::new();
+        for card in self.state.instances.values() {
+            if self.in_play(card) && !card.face_down && card.controller_seat == review.seat_id {
+                identities.insert(self.def(card)?.identity_key.clone());
+            }
+        }
+        let mut discards = Vec::new();
+        for card in self.hand(&review.seat_id)? {
+            if identities.contains(&self.def(card)?.identity_key) {
+                discards.push(card.id.clone());
+            }
+        }
+        self.with_discard_batch(|engine| {
+            for id in discards {
+                engine.remove_instance(&id, ZoneName::Discard)?;
+                engine.instance_mut(&id)?.face_down = false;
+                engine.record_benefit(json!({
+                    "kind":"handDiscard","seatId":review.seat_id,"amount":1,"targetInstanceId":id,
+                    "targetEntryGeneration":engine.instance(&id)?.entry_generation,
+                    "conflictId":review.conflict_id,"sourceInstanceId":review.source_id,
+                }))?;
+            }
+            Ok(())
+        })?;
+        self.finish_telepathic_inspection(&review.conflict_id)
     }
 
     fn begin_inspection_review(
@@ -518,6 +591,10 @@ impl Engine {
         self.begin_pci_deck_inspection(&actor, &source, &deck, 4, after)
     }
 
+    pub(super) fn begin_looking_ahead_inspection(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        self.begin_pci_deck_inspection(actor, source, actor, 1, None)
+    }
+
     fn begin_pci_deck_inspection(
         &mut self, actor: &str, source: &str, deck_seat: &str, amount: usize, after: Option<&str>,
     ) -> EngineResult<()> {
@@ -559,7 +636,9 @@ impl Engine {
         &self, actor: &str, source: &str, deck_seat: &str, after: Option<&str>,
     ) -> EngineResult<bool> {
         if actor == deck_seat && after.is_none() {
-            return self.is_psi_intelligence_inspection(source);
+            return Ok(self.is_psi_intelligence_inspection(source)?
+                || self.state.instances.get(source).map(|card| self.behavior(card)).transpose()?.flatten()
+                    .is_some_and(|behavior| behavior.id == "conflict.looking-ahead"));
         }
         Ok(self.state.conflicts.iter().any(|conflict| {
             conflict.behavior_id == "conflict.psi-corps-inspection"
@@ -778,6 +857,29 @@ impl Engine {
             }
             let remaining: usize = literal(context.get("remaining").cloned().unwrap_or(Value::Null))?;
             return self.prompt_portents_hand(actor, source, remaining);
+        }
+        if review && zone == Some(DeckOrHand::Hand)
+            && context.get("rewardKind").and_then(Value::as_str) == Some(UNDERUTILIZED_REWARD)
+        {
+            let follow: ScanDiscard = literal(context.clone())?;
+            let conflict = self.conflict(&follow.conflict_id)?;
+            if follow.kind != "follow-reward" || follow.zone != ZoneName::Hand || follow.remaining != 0
+                || conflict.behavior_id != "conflict.underutilized-resources"
+                || conflict.initiator_seat != actor || conflict.inspection_reward_done != Some(true)
+                || conflict.target_faction_seat.as_deref() != Some(follow.seat_id.as_str())
+                || conflict.card_instance_id.as_deref().or(conflict.inspection_source_id.as_deref())
+                    != Some(follow.source_id.as_str())
+                || resume.get("sourceId").and_then(Value::as_str) != Some(follow.source_id.as_str())
+            {
+                return Err(EngineError::Unsupported("Underutilized Resources: mismatched inspection"));
+            }
+            if option == "done" {
+                return self.finish_underutilized_review(&follow);
+            }
+            let page = inspection_page(option)?;
+            return self.prompt_inspection_review(
+                actor, &follow.source_id, &follow.entries, page, DeckOrHand::Hand, Some(context),
+            );
         }
         if context.get("rewardKind").and_then(Value::as_str) != Some(REWARD_KIND) {
             return Err(EngineError::Unsupported("resolveOptionNative: an untranslated flow"));

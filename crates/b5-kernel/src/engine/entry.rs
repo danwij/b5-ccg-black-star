@@ -742,14 +742,19 @@ impl Engine {
                 self.apply_ops(controller, id, ops, &[])?;
             }
         }
-        guard(
-            sponsored
-                && character
-                    .and_then(|c| js_name(&c.leaders_world_character))
-                    .as_deref()
-                    == Some("kosh"),
-            "enterPlay: Kosh",
-        )?;
+        if sponsored && character.and_then(|c| js_name(&c.leaders_world_character)).as_deref() == Some("kosh") {
+            for prior in self.instance_ids() {
+                let card = self.instance(&prior)?;
+                if prior != id && self.in_play(card) && self.def(card)?.name == "Kosh Naranek" {
+                    self.remove_instance(&prior, ZoneName::Discard)?;
+                }
+            }
+            for definition in self.content.definitions() {
+                if definition.name == "Kosh Naranek" && !self.state.banned_identity_keys.contains(&definition.identity_key) {
+                    self.state.banned_identity_keys.push(definition.identity_key.clone());
+                }
+            }
+        }
         if sponsored {
             self.sponsored_entry_reactions(id, sponsoring)?;
         }

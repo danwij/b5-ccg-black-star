@@ -115,7 +115,7 @@ impl Engine {
         if ability == AbilityName::Diplomacy
             && matches!(until.as_str(), Some("permanent" | "whileSourceInPlay"))
         {
-            self.aftermath_diplomacy_guard(source_id, Some(&target_id), amount as f64)?;
+            self.aftermath_diplomacy_gain(source_id, Some(&target_id), amount as f64)?;
         }
         let target = self.instance(&target_id)?;
         let mut record = Map::new();
@@ -176,7 +176,7 @@ impl Engine {
         *slot = Some(slot.unwrap_or(0) + actual);
         let end_of_turn = op.get("until").and_then(Value::as_str) == Some("endOfTurn");
         if ability == AbilityName::Diplomacy && !end_of_turn {
-            self.aftermath_diplomacy_guard(source_id, Some(&target_id), actual as f64)?;
+            self.aftermath_diplomacy_gain(source_id, Some(&target_id), actual as f64)?;
         }
         let target = self.instance(&target_id)?;
         let mut record = Map::new();

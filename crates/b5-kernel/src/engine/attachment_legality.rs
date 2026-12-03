@@ -659,6 +659,32 @@ impl Engine {
     }
 
     // ts: Engine.nonAlignedSpecies, unsorted
+    // ts: Engine.speciesAllowance
+    pub(crate) fn species_allowance(&self, source: &CardInstance) -> EngineResult<usize> {
+        let mut members = Vec::new();
+        for card in controlled(&self.state.instances, &source.controller_seat) {
+            if card.zone == ZoneName::InnerCircle
+                && self.def(card)?.primary_type == CardType::Character
+                && self.loyal_to(card, Some("Non-Aligned"))?
+            {
+                members.push(card);
+            }
+        }
+        let mut species = self.non_aligned_species();
+        species.sort_unstable();
+        species.dedup();
+        let mut count = 0;
+        for species in species {
+            for card in &members {
+                if self.is_species_member(card, species)? {
+                    count += 1;
+                    break;
+                }
+            }
+        }
+        Ok(count)
+    }
+
     fn non_aligned_species(&self) -> Vec<&str> {
         let mut names = vec![
             "Abbai",

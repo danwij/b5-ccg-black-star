@@ -138,6 +138,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
         guard(
             (!COMMAND_OPS.contains(&name) && !psi_bottom && !ranger_reveal
                 && !super::activation_options::lennan_repair(ability)
+                && !super::activation_options::looking_ahead_inspection(ability)
                 && !super::activation_options::quest_activation_op(ability, op)
                 && !super::activation_options::abbut_inspection(ability))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
@@ -471,6 +472,8 @@ impl Engine {
                 .any(|key| !(COMMAND_KEYS.contains(&key.as_str())
                     || (key == "conditionAction" && super::activation_options::quest_activation(ability))
                     || (key == "requireLeadingFleet" && super::activation_options::lennan_repair(ability))
+                    || (key == "requireFactionEnhancement"
+                        && super::activation_options::looking_ahead_inspection(ability))
                     || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf")
                         && super::activation_options::abbut_conversion(ability)
                     || key == "allowSelfFactionTarget" && super::activation_options::abbut_inspection(ability))),

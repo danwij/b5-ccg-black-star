@@ -877,7 +877,7 @@ impl Engine {
 
     // ts: Engine.mobilizationPresident
     /// An ISA president's host ignores race and faction when the conflict involves a member.
-    fn mobilization_president(
+    pub(crate) fn mobilization_president(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,
@@ -1083,15 +1083,19 @@ impl Engine {
             return Ok(false);
         }
         let turn = self.state.turn;
+        // ts: Engine.canParticipate: a ready effect bars re-entry only after joining that conflict.
         for participant in &restricted {
-            guard(
-                participant
-                    .participation_guards
-                    .iter()
-                    .flatten()
-                    .any(|g| g.turn == turn),
-                "participation: participation guards",
-            )?;
+            let generation = participant.entry_generation;
+            let guarded = participant.participation_guards.iter().flatten().any(|guard| {
+                guard.turn == turn && guard.generation == generation
+                    && guard.conflict_id.as_deref().is_none_or(|id| id.is_empty() || id == conflict.id.as_str())
+            });
+            if guarded && self.state.participation_history.iter().flatten().any(|entry| {
+                entry.source_id == participant.id && entry.generation == generation
+                    && entry.turn == turn && entry.conflict_id == conflict.id
+            }) {
+                return Ok(false);
+            }
         }
         for participant in &restricted {
             if self.behavior(participant)?.is_some_and(|b| {

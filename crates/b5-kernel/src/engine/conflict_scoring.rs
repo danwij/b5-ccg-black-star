@@ -1105,22 +1105,11 @@ impl Engine {
         self.bump_war_tension(id)?;
         let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
+        let initiator = conflict.initiator_seat.clone();
         if won {
-            for card in self.state.instances.values() {
-                if card.zone == ZoneName::Agenda
-                    && card.controller_seat == conflict.initiator_seat
-                    && !card.face_down
-                    && self.behavior(card)?.is_some_and(|b| {
-                        b.agenda
-                            .as_ref()
-                            .is_some_and(|a| a.initiated_win_ambassador_mark.is_some())
-                    })
-                    && !self.host_text_blanked(card)?
-                {
-                    return unsupported("scoreConflict: an agenda win mark");
-                }
-            }
+            self.apply_initiated_win_agenda_marks(&initiator, id)?;
         }
+        let conflict = self.conflict(id)?;
         if won
             && let Some(reference) = conflict.discard_source_on_win.as_ref()
             && let Some(source) = self.state.instances.get(&reference.id)
@@ -1131,6 +1120,33 @@ impl Engine {
             self.remove_instance(&source_id, ZoneName::Discard)?;
         }
         self.resolve_fleet_skirmish_outcome(id)
+    }
+
+    // ts: Engine.recordConflictTurnObligations, initiatedWinAmbassadorMark.
+    fn apply_initiated_win_agenda_marks(&mut self, actor: &str, conflict_id: &str) -> EngineResult<()> {
+        let Some(ambassador) = self.ambassador_card(faction(&self.state, actor)?) else {
+            return Ok(());
+        };
+        let ambassador_id = ambassador.id.clone();
+        let mut grants = Vec::new();
+        for agenda in controlled(&self.state.instances, actor).filter(|card| card.zone == ZoneName::Agenda) {
+            if let Some(mark) = self.behavior(agenda)?.and_then(|b| {
+                b.agenda.as_ref().and_then(|agenda| agenda.initiated_win_ambassador_mark)
+            }) && !agenda.face_down && !self.host_text_blanked(agenda)? {
+                let key = format!("{}:{conflict_id}:{}:{}", self.state.turn, agenda.id, agenda.entry_generation);
+                if !self.state.agenda_win_mark_triggers.iter().flatten().any(|saved| saved == &key) {
+                    grants.push((agenda.id.clone(), mark, key));
+                }
+            }
+        }
+        for (agenda_id, mark, key) in grants {
+            self.state.agenda_win_mark_triggers.get_or_insert_default().push(key);
+            if self.effect_source_applies(self.instance(&agenda_id)?, self.instance(&ambassador_id)?, Some(actor), &[])? {
+                let operation = literal(json!({"op":"addMark","mark":mark,"amount":1}))?;
+                self.apply_ops(actor, &agenda_id, &[operation], std::slice::from_ref(&ambassador_id))?;
+            }
+        }
+        Ok(())
     }
 
     fn resolve_fleet_skirmish_outcome(&mut self, id: &str) -> EngineResult<()> {

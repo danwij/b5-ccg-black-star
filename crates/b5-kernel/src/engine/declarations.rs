@@ -13,12 +13,42 @@ use super::{
 };
 use crate::model::{
     AftermathBehaviorConflictControl, AgendaBehaviorAgendaRoundPolicy, CardInstance, CardType, ConflictStateStatus,
-    ContinuityCardPolicy, OngoingCardPolicy, PhaseName, ProlongedTalksStage, TurnRuleKind, ZoneName,
+    ContinuityCardPolicy, FactionStateFirstFreeDrawDeclaration, JsNumber, OngoingCardPolicy, PhaseName,
+    PendingChoice, ProlongedTalksStage, TurnRuleKind, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum InspectionDeclaration {
+    PsiCorps,
+    UnderutilizedResources,
+}
+
+impl InspectionDeclaration {
+    fn conflict_type(self) -> &'static str {
+        match self {
+            Self::PsiCorps => "psi",
+            Self::UnderutilizedResources => "intrigue",
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::PsiCorps => "Psi",
+            Self::UnderutilizedResources => "Intrigue",
+        }
+    }
+
+    fn behavior_id(self) -> &'static str {
+        match self {
+            Self::PsiCorps => "conflict.psi-corps-inspection",
+            Self::UnderutilizedResources => "conflict.underutilized-resources",
+        }
+    }
 }
 
 impl Engine {
@@ -355,7 +385,8 @@ impl Engine {
             // canDeclarePsiInspection
             let inspection = (behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection == Some(true))
                 && !self.is_psi_intelligence_inspection(&source.id)?)
-                || enhancement.is_some_and(|e| e.additional_hand_inspection_conflict == Some(true));
+                || (behavior.id != "enhancement.underutilized-resources"
+                    && enhancement.is_some_and(|e| e.additional_hand_inspection_conflict == Some(true)));
             if inspection && !self.only_initiator_blocks(seat_id) {
                 return unsupported("canDeclarePsiInspection");
             }
@@ -363,12 +394,21 @@ impl Engine {
         Ok(())
     }
 
-    fn pci_inspection_targets(&self, actor: &str) -> EngineResult<Vec<String>> {
+    fn inspection_declaration_kind(&self, source: &CardInstance) -> EngineResult<Option<InspectionDeclaration>> {
+        Ok(self.behavior(source)?.and_then(|behavior| match behavior.id.as_str() {
+            "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original" =>
+                Some(InspectionDeclaration::PsiCorps),
+            "enhancement.underutilized-resources" => Some(InspectionDeclaration::UnderutilizedResources),
+            _ => None,
+        }))
+    }
+
+    fn inspection_declaration_targets(&self, actor: &str, kind: InspectionDeclaration) -> EngineResult<Vec<String>> {
         let mut targets = Vec::new();
         for seat in active_factions(&self.state) {
             if seat.seat_id != actor
                 && self.isa_declaration_allowed(
-                    actor, "psi", "conflict.psi-corps-inspection", Some(&seat.seat_id), None,
+                    actor, kind.conflict_type(), kind.behavior_id(), Some(&seat.seat_id), None,
                 )?
             {
                 targets.push(seat.seat_id.clone());
@@ -377,12 +417,20 @@ impl Engine {
         Ok(targets)
     }
 
-    // ts: Engine.canDeclarePsiInspection, ordinary PCI in the Conflict Round.
-    pub(crate) fn pci_declaration_legal(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
-        if self.state.phase != PhaseName::Conflict || source.controller_seat != actor
+    fn inspection_declaration_phase(&self, kind: InspectionDeclaration) -> bool {
+        self.state.phase == PhaseName::Conflict
+            || (kind == InspectionDeclaration::PsiCorps
+                && self.state.phase == PhaseName::Action && self.state.substep != "mercenary")
+    }
+
+    // ts: Engine.canDeclarePsiInspection
+    fn inspection_declaration_legal(
+        &self, actor: &str, source: &CardInstance, kind: InspectionDeclaration,
+    ) -> EngineResult<bool> {
+        if !self.inspection_declaration_phase(kind) || source.controller_seat != actor
             || !self.in_play(source) || source.rotated || source.neutralized
             || source.neutralized_at_turn == Some(self.state.turn)
-            || self.only_initiator_blocks(actor) || !self.is_psi_intelligence_inspection(&source.id)?
+            || self.only_initiator_blocks(actor) || self.inspection_declaration_kind(source)? != Some(kind)
         {
             return Ok(false);
         }
@@ -391,17 +439,26 @@ impl Engine {
             && !self.host_text_blanked(source)? && !self.action_banned(source, "declare-inspection")?
             && !self.no_conflicts_rule() && self.can_rotate_card_for_cost(source)?
             && self.payment_spendable(faction(&self.state, actor)?)? >= self.host_rotate_influence_cost(source)?
-            && !self.pci_inspection_targets(actor)?.is_empty())
+            && !self.inspection_declaration_targets(actor, kind)?.is_empty())
     }
 
-    fn pci_declaration_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
+    pub(super) fn can_declare_inspection(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+        let Some(kind) = self.inspection_declaration_kind(source)? else {
+            return Ok(false);
+        };
+        self.inspection_declaration_legal(actor, source, kind)
+    }
+
+    pub(super) fn inspection_declaration_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
         let mut options = Vec::new();
         for source in super::helpers::controlled(&self.state.instances, actor) {
-            if self.pci_declaration_legal(actor, source)? {
+            if let Some(kind) = self.inspection_declaration_kind(source)?
+                && self.inspection_declaration_legal(actor, source, kind)?
+            {
                 options.push(json!({
                     "id":format!("declare-inspection:{}:{}",source.id,source.entry_generation),
                     "influenceCost":crate::model::JsNumber(self.host_rotate_influence_cost(source)?),
-                    "label":format!("Rotate {} to initiate an additional Psi conflict",self.def(source)?.name)
+                    "label":format!("Rotate {} to initiate an additional {} conflict",self.def(source)?.name,kind.label())
                 }));
             }
         }
@@ -413,24 +470,24 @@ impl Engine {
         let (id, generation) = option.strip_prefix("declare-inspection:")
             .and_then(|value| value.rsplit_once(':')).ok_or_else(changed)?;
         let source = self.state.instances.get(id).ok_or_else(changed)?;
-        if !self.is_psi_intelligence_inspection(id)? {
+        let Some(kind) = self.inspection_declaration_kind(source)? else {
             return unsupported("resolveDeclare: a psi inspection");
-        }
+        };
         if generation.parse::<i64>().ok() != Some(source.entry_generation)
-            || !self.pci_declaration_legal(actor, source)?
+            || !self.inspection_declaration_legal(actor, source, kind)?
         {
             return Err(changed());
         }
-        let options: Vec<_> = self.pci_inspection_targets(actor)?.into_iter()
+        let options: Vec<_> = self.inspection_declaration_targets(actor, kind)?.into_iter()
             .map(|seat| json!({"id":seat,"label":self.name(&seat)})).collect();
         let choice = self.choice(json!({
             "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
-            "prompt":"Choose another player for the additional Psi conflict.",
+            "prompt":format!("Choose another player for the additional {} conflict.",kind.label()),
             "publicPrompt":format!("{} is choosing a conflict target.",self.name(actor)),
             "options":options,"min":1,"max":1
         }),super::helpers::literal(json!({
             "flow":"declare-psi-inspection","sourceId":id,"generation":source.entry_generation,
-            "phase":"conflict"
+            "phase":self.state.phase
         }))?)?;
         self.prompt(choice);
         Ok(())
@@ -442,13 +499,15 @@ impl Engine {
         let changed = || EngineError::Rejected("That additional conflict changed.".to_owned());
         let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
         let source = self.state.instances.get(id).ok_or_else(changed)?;
-        if !self.is_psi_intelligence_inspection(id)? {
+        let Some(kind) = self.inspection_declaration_kind(source)? else {
             return unsupported("resolveDeclare: a psi inspection");
-        }
+        };
+        let phase = self.state.phase;
+        let saved_phase = pending.resume.get("phase").and_then(Value::as_str).unwrap_or("conflict");
         if pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
-            || pending.resume.get("phase").and_then(Value::as_str) != Some("conflict")
-            || !self.pci_declaration_legal(actor, source)?
-            || !self.pci_inspection_targets(actor)?.iter().any(|seat| seat == target)
+            || saved_phase != if phase == PhaseName::Action { "action" } else { "conflict" }
+            || !self.inspection_declaration_legal(actor, source, kind)?
+            || !self.inspection_declaration_targets(actor, kind)?.iter().any(|seat| seat == target)
         {
             return Err(changed());
         }
@@ -456,14 +515,23 @@ impl Engine {
         self.rotate_for_cost(id, actor)?;
         self.begin_card_action(id, "declare-inspection")?;
         let generated = self.conflict_source(self.instance(id)?)?;
-        let partial = super::helpers::literal(json!({
-            "origin":"group","type":"psi","behaviorId":"conflict.psi-corps-inspection",
-            "initiatorSeat":actor,"targetFactionSeat":target,"status":"declared",
+        let mut partial: Map<String, Value> = super::helpers::literal(json!({
+            "origin":if kind == InspectionDeclaration::PsiCorps { "group" } else { "enhancement" },
+            "type":kind.conflict_type(),"behaviorId":kind.behavior_id(),
+            "initiatorSeat":actor,"targetFactionSeat":target,
+            "status":if phase == PhaseName::Action { "initiated" } else { "declared" },
             "cardInstanceId":null,"faceDown":false,"resolveFirst":false,"rewardMargin":null,
             "multiSide":false,"war":false,"automaticOpposition":0,"generatedSource":generated,
-            "inspectionSourceId":id,"deckInspectionReward":{"sourceId":id,"deckSeat":target,"amount":4}
+            "inspectionSourceId":id
         }))?;
+        if kind == InspectionDeclaration::PsiCorps {
+            partial.insert("deckInspectionReward".to_owned(), json!({"sourceId":id,"deckSeat":target,"amount":4}));
+        }
         self.add_conflict(&partial)?;
+        if phase == PhaseName::Action {
+            self.note_chance(actor, true)?;
+            return self.after_action(actor, true);
+        }
         self.prompt_conflict()
     }
 
@@ -597,7 +665,7 @@ impl Engine {
             }
             options.push(Value::Object(option));
         }
-        options.extend(self.pci_declaration_options(&seat_id)?);
+        options.extend(self.inspection_declaration_options(&seat_id)?);
         if first
             && unrestricted
             && !self.war_conflict_enemy_seats(&seat_id)?.is_empty()
@@ -707,12 +775,14 @@ impl Engine {
                 return unsupported("canDeclarePrintedConflict");
             }
             if inspection {
-                let pci = self.is_psi_intelligence_inspection(&source.id)?;
-                if pci && self.pci_declaration_legal(previous, source)? {
+                let kind = self.inspection_declaration_kind(source)?;
+                if let Some(kind) = kind
+                    && self.inspection_declaration_legal(previous, source, kind)?
+                {
                     return Ok(true);
                 }
-                if (!pci && behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection == Some(true)))
-                    || enhancement.is_some_and(|e| e.additional_hand_inspection_conflict == Some(true))
+                if kind.is_none() && (behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection == Some(true))
+                    || enhancement.is_some_and(|e| e.additional_hand_inspection_conflict == Some(true)))
                 {
                     return unsupported("canDeclarePsiInspection");
                 }
@@ -852,6 +922,56 @@ impl Engine {
         Ok(())
     }
 
+    fn finish_first_free_type(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option_ids: &[String],
+    ) -> EngineResult<()> {
+        let [option] = option_ids else {
+            return unsupported("requiredDraw: first free type answer shape");
+        };
+        let source_id = pending
+            .resume
+            .get("sourceId")
+            .and_then(Value::as_str)
+            .ok_or_else(|| EngineError::Unrepresentable("first free type source is missing".to_owned()))?;
+        let generation = pending
+            .resume
+            .get("generation")
+            .and_then(Value::as_i64)
+            .ok_or_else(|| EngineError::Unrepresentable("first free type generation is missing".to_owned()))?;
+        let Some(source) = self.state.instances.get(source_id) else {
+            return Err(EngineError::Rejected("That declaration source changed.".to_owned()));
+        };
+        if source.entry_generation != generation
+            || source.controller_seat != actor
+            || !self.in_play(source)
+            || self.host_text_blanked(source)?
+        {
+            return Err(EngineError::Rejected("That declaration source changed.".to_owned()));
+        }
+        if option != "decline" {
+            return unsupported("requiredDraw: first free type reveal");
+        }
+        let remaining = pending
+            .resume
+            .get("remaining")
+            .and_then(Value::as_f64)
+            .ok_or_else(|| EngineError::Unrepresentable("first free type draw count is missing".to_owned()))?;
+        let source_id = source.id.clone();
+        let generation = source.entry_generation;
+        let turn = self.state.turn;
+        self.faction_mut(actor)?.first_free_draw_declaration =
+            Some(FactionStateFirstFreeDrawDeclaration {
+                turn: JsNumber(turn as f64),
+                r#type: "decline".to_owned(),
+                source_id: Some(source_id),
+                generation: Some(JsNumber(generation as f64)),
+            });
+        self.required_draw(actor, Some(remaining))
+    }
+
     // ts: Engine.resolveOptionNative
     /// The `declare`, `crusade-pile`, `action`, `aftermath`, activation and Draw Round flows are
     /// translated. Every flow test before
@@ -927,8 +1047,12 @@ impl Engine {
                     | "buy"
                     | "vote"
                     | "council-vote-order"
+                    | "leaders-kosh-vote"
+                    | "league-support-vote"
+                    | "leaders-backroom"
                     | "council-discard"
                     | "forfeit-pick"
+                    | "first-free-type"
                     | "discard-command-order"
                     | "guarded-discard"
                     | "ordered-discard-ready"
@@ -1002,6 +1126,16 @@ impl Engine {
         if flow == Some("vote") {
             return self.finish_ordinary_council_vote(actor, pending, option_ids);
         }
+        if flow == Some("leaders-kosh-vote") {
+            return self.answer_kosh_council_vote(actor,pending,option_ids);
+        }
+        if flow == Some("league-support-vote") {
+            return self.answer_league_support_vote(actor, option_ids);
+        }
+        if flow == Some("leaders-backroom") {
+            let [option] = option_ids else { return unsupported("Backroom Dealing: missing answer") };
+            return self.answer_ordinary_backroom(actor, option, pending);
+        }
         if flow == Some("council-vote-order") {
             return self.answer_ordinary_council_order(actor, pending, option_ids);
         }
@@ -1035,6 +1169,9 @@ impl Engine {
         if flow == Some("zathras-replacement-return") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_zathras_return(actor, pending, option);
+        }
+        if flow == Some("first-free-type") {
+            return self.finish_first_free_type(actor, pending, option_ids);
         }
         if flow == Some("event-mode") {
             let option = option_ids.first().map_or("", String::as_str);

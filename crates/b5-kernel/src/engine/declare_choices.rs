@@ -3,7 +3,7 @@
 
 use super::{
     Engine,
-    blanking::{inactive_character_body, unstuck_placeholder},
+    blanking::unstuck_placeholder,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, literal, safe_integer},
     sponsor_costs::tension_key,
@@ -396,19 +396,47 @@ impl Engine {
         Ok(false)
     }
 
-    // ts: Engine.purgeableMarkTotal, for a mark other than Doom
-    /// `Engine.markTotal` is read through `characterMarkCount`, which agrees with it only for a
-    /// character without attachments, bestowed or diverted marks, protected agenda marks or a
-    /// disagreeing blanking. Every other card is refused.
+    // ts: Engine.unpurgeableAgendaMarks
+    fn unpurgeable_agenda_marks(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
+        let Some(seat) = self
+            .state
+            .factions
+            .iter()
+            .find(|seat| seat.ambassador_instance_id.as_deref() == Some(card.id.as_str()))
+        else {
+            return Ok(0.0);
+        };
+        let mut total = 0.0;
+        for source in controlled(&self.state.instances, &seat.seat_id) {
+            if source.zone != ZoneName::Agenda || source.face_down || self.host_text_blanked(source)? {
+                continue;
+            }
+            let behavior = self.behavior(source)?;
+            if let Some(agenda) = behavior.as_ref().and_then(|behavior| behavior.agenda.as_ref())
+                && agenda.unpurgeable_ambassador_marks == Some(true)
+            {
+                total += agenda
+                    .ambassador_marks
+                    .as_ref()
+                    .and_then(|marks| marks.get(mark))
+                    .unwrap_or_default() as f64;
+            }
+        }
+        Ok(total)
+    }
+
+    // ts: Engine.purgeableMarkTotal
+    /// Retain the shared private helper name used by declaration, recovery and host-action readers.
     pub(super) fn simple_purgeable_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
         if unstuck_placeholder(Some(card)) {
             return Ok(0.0);
         }
         if mark == MarkName::Vorlon
             && self.in_play(card)
-            && self.behavior(card)?.is_some_and(|b| {
-                b.character.as_ref().is_some_and(|c| {
-                    c.leaders_world_character
+            && self.behavior(card)?.is_some_and(|behavior| {
+                behavior.character.as_ref().is_some_and(|character| {
+                    character
+                        .leaders_world_character
                         .as_ref()
                         .and_then(super::sponsor_costs::js_name)
                         .as_deref()
@@ -418,50 +446,19 @@ impl Engine {
         {
             return Ok(0.0);
         }
-        let seat = self
-            .state
-            .factions
-            .iter()
-            .find(|seat| seat.ambassador_instance_id.as_deref() == Some(card.id.as_str()));
-        let mut plain = !inactive_character_body(card)
-            && card.purged_attached_marks.is_none()
-            && self.host_text_blanked(card)? == self.reader().card_text_blanked(card)?
-            && !self.behavior(card)?.is_some_and(|b| {
-                b.enhancement
-                    .as_ref()
-                    .is_some_and(|e| e.host_grants_printed_marks == Some(true))
-                    || b.aftermath
-                        .as_ref()
-                        .is_some_and(|a| a.host_grants_printed_marks == Some(true))
-                    || b.symbolic_marks == Some(true)
-                    || b.group.as_ref().is_some_and(|g| {
-                        g.ambassador_grants_printed_marks == Some(true)
-                            || g.entry_character_marks.is_some()
-                    })
-            });
-        for attached in self.reader().attached_cards(&card.id) {
-            // Fifth Column itself is an inert attachment for the host's mark count.
-            if !self.behavior(attached)?.is_some_and(|behavior| behavior.id == "enhancement.fifth-column") {
-                plain = false;
-                break;
-            }
-        }
-        if let Some(seat) = seat {
-            for source in controlled(&self.state.instances, &seat.seat_id) {
-                plain &= !self.behavior(source)?.is_some_and(|b| {
-                    b.group
-                        .as_ref()
-                        .is_some_and(|g| g.ambassador_grants_printed_marks == Some(true))
-                        || b.agenda
-                            .as_ref()
-                            .is_some_and(|a| a.unpurgeable_ambassador_marks == Some(true))
-                });
-            }
-        }
-        if !plain {
-            return Err(EngineError::Unsupported("purgeableMarkTotal: a marked card"));
-        }
-        Ok(self.reader().character_mark_count(card, mark)?.max(0.0))
+        let total = self.mark_total(card, mark)?;
+        let protected = self.unpurgeable_agenda_marks(card, mark)?;
+        let protected_converted = if mark == MarkName::Doom {
+            let converted = (total - self.raw_mark_total(card, mark)?).max(0.0);
+            let unprotected_destiny =
+                (self.raw_mark_total(card, MarkName::Destiny)?
+                    - self.unpurgeable_agenda_marks(card, MarkName::Destiny)?)
+                .max(0.0);
+            (converted - unprotected_destiny).max(0.0)
+        } else {
+            0.0
+        };
+        Ok((total - protected - protected_converted).max(0.0))
     }
 
     // ts: Engine.eventMarkCostSources, with purgePaymentHolders and purgePaymentAvailable

@@ -55,7 +55,7 @@ impl Engine {
     }
 
     // ts: Engine.eventIrreversibleReason
-    fn event_irreversible_reason(&self, play: &EventPlayRecord) -> EngineResult<Option<String>> {
+    pub(super) fn event_irreversible_reason(&self, play: &EventPlayRecord) -> EngineResult<Option<String>> {
         let mut protected = false;
         for id in &play.operation_ids {
             if let Some(op) = self.operation(id)
@@ -388,6 +388,86 @@ impl Engine {
         Ok(())
     }
 
+    // ts: reverseActionDisposition (action-lifetime.ts).
+    fn reverse_ready_disposition(&mut self, receipt: &crate::model::ReadyActionReceiptDispositions) -> bool {
+        if self.state.instances.get(&receipt.source_id)
+            .is_none_or(|source| source.entry_generation != receipt.generation)
+        {
+            return false;
+        }
+        let Some(action) = self.state.source_actions.iter_mut().flatten()
+            .find(|action| action.id == receipt.action_id)
+        else {
+            return false;
+        };
+        if action.source_id != receipt.source_id || action.generation != receipt.generation
+            || action.disposition_revision != Some(receipt.revision)
+            || action.canceled != receipt.after.canceled || action.preserved != receipt.after.preserved
+        {
+            return false;
+        }
+        action.disposition_revision = Some(receipt.revision + 1);
+        action.canceled = receipt.before.canceled;
+        action.preserved = receipt.before.preserved;
+        true
+    }
+
+    // ts: Engine.reverseReadyAction. Restore only effects recorded by the current entry.
+    fn reverse_ready_action(&mut self, receipt: &crate::model::ReadyActionReceipt) -> EngineResult<()> {
+        if !receipt.applied || receipt.turn != self.state.turn
+            || !self.state.instances.get(&receipt.target_id).is_some_and(|target|
+                target.entry_generation == receipt.generation && self.in_play(target))
+        {
+            return Ok(());
+        }
+        if let Some(id) = receipt.guard_id.as_deref()
+            && let Some(guards) = self.instance_mut(&receipt.target_id)?.participation_guards.as_mut()
+        {
+            guards.retain(|guard| guard.id != id);
+        }
+        if let Some(id) = receipt.ban_id.as_deref()
+            && let Some(bans) = self.state.action_bans.as_mut()
+        {
+            bans.retain(|ban| ban.id != id);
+        }
+        let restored: std::collections::BTreeSet<&str> = receipt.dispositions.iter()
+            .filter(|disposition| self.reverse_ready_disposition(disposition))
+            .map(|disposition| disposition.action_id.as_str())
+            .collect();
+        for saved in receipt.canceled_commitments.iter().flatten() {
+            let entry = &saved.entry;
+            let member_live = self.state.instances.get(&entry.instance_id).is_some_and(|member|
+                self.in_play(member) && entry.entry_generation.is_none_or(|generation| member.entry_generation == generation)
+            );
+            if !member_live || entry.card_action_id.as_deref().is_some_and(|id|
+                !id.is_empty() && !restored.contains(id)
+                    && !(receipt.withdrawn == Some(true)
+                        && receipt.latest_action_id.as_deref().is_some_and(|latest| restored.contains(latest))
+                        && super::helpers::action_active(&self.state, Some(id)))
+            ) {
+                continue;
+            }
+            if let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| conflict.id == saved.conflict_id)
+                && !conflict.commitments.iter().any(|other| other.instance_id == entry.instance_id
+                    && other.role == entry.role && other.leading_fleet_id == entry.leading_fleet_id)
+            {
+                conflict.commitments.push(entry.clone());
+            }
+        }
+        let latest = self.latest_card_action(&receipt.target_id, receipt.generation);
+        if latest.map(|record| record.id.as_str()) == receipt.latest_action_id.as_deref()
+            && self.instance(&receipt.target_id)?.rotation_sequence == receipt.rotation_sequence
+        {
+            let boost = latest.and_then(|record| record.boost.clone());
+            let target = self.instance_mut(&receipt.target_id)?;
+            target.rotated = true;
+            if target.sustained_ability.is_none() {
+                target.sustained_ability = boost.map(Box::new);
+            }
+        }
+        Ok(())
+    }
+
     fn mark_reversed(&mut self, id: &str) -> EngineResult<()> {
         self.state
             .operations
@@ -409,6 +489,10 @@ impl Engine {
         };
         if op.reversed || !op.reversible {
             return Ok(());
+        }
+        if op.kind == OperationKind::ReadyAction && let Some(receipt) = op.ready_receipt.as_ref() {
+            self.reverse_ready_action(receipt)?;
+            return self.mark_reversed(id);
         }
         if op.kind == OperationKind::SponsorAction
             && let Some(receipt) = op.sponsor_action_receipt.as_ref()
@@ -656,6 +740,16 @@ impl Engine {
                     }
                 }
             }
+            OperationKind::CouncilAbstention => {
+                if let Some(rules) = self.state.council_abstentions.as_mut() {
+                    rules.retain(|rule| Some(rule.id.as_str()) != op.rule_effect_id.as_deref());
+                }
+            }
+            OperationKind::CouncilVoteControl => {
+                if let Some(rules) = self.state.council_vote_controls.as_mut() {
+                    rules.retain(|rule| Some(rule.id.as_str()) != op.rule_effect_id.as_deref());
+                }
+            }
             OperationKind::ReadySkip => {
                 if let Some(target) = live.filter(|card| same_entry(card)) {
                     let target_id = target.id.clone();
@@ -738,6 +832,24 @@ impl Engine {
                     let id = card.id.clone();
                     self.instance_mut(&id)?.rotated = op.rotation_before.unwrap_or(false);
                     self.record_benefit(Value::Object(receipt))?;
+                }
+            }
+            OperationKind::DiscardRetrieval if op.target_instance_id.is_some() => {
+                guard(
+                    op.entry_origin.is_some(),
+                    "reverseBenefit: a retrieval with restoration provenance",
+                )?;
+                if let Some(card) = live.filter(|card| {
+                    card.zone == ZoneName::Hand
+                        && card.owner_seat == op.seat_id
+                        && any_entry(card)
+                        && op.retrieval_hand_key.as_ref().is_none_or(|key| key == &card.secret_key)
+                }) {
+                    let card_id = card.id.clone();
+                    let name = self.def(card)?.name.clone();
+                    self.move_zone(&card_id, ZoneName::Discard)?;
+                    self.instance_mut(&card_id)?.face_down = false;
+                    self.log("public", &format!("{name} returns to discard (event reversed)."), None)?;
                 }
             }
             OperationKind::ForcedApplication | OperationKind::EffectTextApplication => {

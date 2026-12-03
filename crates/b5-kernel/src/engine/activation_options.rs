@@ -197,6 +197,14 @@ pub(super) fn lennan_repair(ability: &ActivatedBehavior) -> bool {
             if spec.leadership_multiplier.0 == 2.0)
 }
 
+pub(super) fn looking_ahead_inspection(ability: &ActivatedBehavior) -> bool {
+    ability.require_faction_enhancement == Some(true)
+        && ability.once_per_turn == Some(true)
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object17(spec)]
+            if spec.amount.0 == 1.0 && spec.who == crate::model::ActorOrTarget::Actor)
+}
+
 pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'_>> {
     let value = ability_value(ability)?;
     let fields = value
@@ -207,6 +215,7 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
             !(SUPPORTED_KEYS.contains(&key.as_str())
                 || key == "conditionAction" && quest_activation(ability)
                 || (key == "requireLeadingFleet" && lennan_repair(ability))
+                || (key == "requireFactionEnhancement" && looking_ahead_inspection(ability))
                 || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf") && abbut_conversion(ability)
                 || key == "endReadyInfluenceCost"
                     && ability.ordered_discard == Some(ActivatedBehaviorOrderedDiscard::TopToDeck)
@@ -235,7 +244,7 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
         guard(
-            (!SUPPORTED_OPS.contains(&name) && !galen_storage && !psi_bottom && !ranger_reveal && !abbut_inspection(ability) && !lennan_repair(ability) && !quest_activation_op(ability, op))
+            (!SUPPORTED_OPS.contains(&name) && !galen_storage && !psi_bottom && !ranger_reveal && !abbut_inspection(ability) && !lennan_repair(ability) && !looking_ahead_inspection(ability) && !quest_activation_op(ability, op))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activation options: an untranslated effect op",
         )?;
@@ -484,6 +493,12 @@ impl Engine {
         target_id: Option<&str>,
     ) -> EngineResult<bool> {
         let ability = activated.ability;
+        if looking_ahead_inspection(ability)
+            && (source.enhanced_faction_seat.as_deref() != Some(actor)
+                || !self.behavior(source)?.is_some_and(|behavior| behavior.id == "conflict.looking-ahead"))
+        {
+            return Ok(false);
+        }
         if quest_activation(ability) {
             let Some(card) = target else { return Ok(false) };
             if !self.in_play(card) || card.neutralized || self.def(card)?.primary_type != CardType::Character
