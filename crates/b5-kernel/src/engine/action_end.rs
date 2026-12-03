@@ -329,14 +329,7 @@ impl Engine {
             "applyNightwatchPurges",
         )?;
         self.apply_table_draw_losses()?;
-        // ts: Engine.collectDrawObligations
-        if let Some(obligations) = self.state.draw_obligations.as_mut() {
-            guard(
-                obligations.iter().any(|item| item.turn == turn),
-                "collectDrawObligations",
-            )?;
-            obligations.retain(|item| item.turn > turn);
-        }
+        self.collect_draw_obligations()?;
         // A seat that left an offered faction duty unpaid forfeits its free draw.
         let mut seats = Vec::new();
         for seat in active_factions(&self.state) {
@@ -359,6 +352,89 @@ impl Engine {
         self.with_discard_batch(Self::draw_cleanup)?;
         self.state.cursor = 0;
         self.prompt_discard()
+    }
+
+    // ts: Engine.collectDrawObligations
+    fn collect_draw_obligations(&mut self) -> EngineResult<()> {
+        use super::helpers::faction;
+        use crate::model::{ConflictStateStatus, InitiateConflictOrUniqueConflictWinner};
+
+        let Some(obligations) = self.state.draw_obligations.as_mut() else {
+            return Ok(());
+        };
+        let turn = self.state.turn;
+        let due: Vec<_> = obligations
+            .iter()
+            .filter(|item| item.turn == turn)
+            .cloned()
+            .collect();
+        obligations.retain(|item| item.turn > turn);
+        if due.is_empty() {
+            return Ok(());
+        }
+
+        let mut winners = self.state.conflicts.iter().filter(|conflict| {
+            conflict.status == ConflictStateStatus::Resolved
+                && conflict.won == Some(true)
+                && conflict.outcome_obligations_turn == Some(turn)
+        });
+        let sole_winner = winners
+            .next()
+            .filter(|first| winners.all(|other| other.initiator_seat == first.initiator_seat))
+            .map(|first| first.initiator_seat.clone());
+        for obligation in due {
+            if self
+                .state
+                .operations
+                .iter()
+                .find(|operation| operation.id == obligation.operation_id)
+                .is_none_or(|operation| operation.reversed)
+            {
+                continue;
+            }
+            let (recipient, effect) = match obligation.kind {
+                InitiateConflictOrUniqueConflictWinner::UniqueConflictWinner => {
+                    let Some(seat) = sole_winner.as_deref() else {
+                        continue;
+                    };
+                    (seat, "gainInfluence")
+                }
+                InitiateConflictOrUniqueConflictWinner::InitiateConflict => {
+                    if self.state.conflicts.iter().any(|conflict| {
+                        conflict.initiator_seat == obligation.seat_id
+                            && conflict.initiated_turn == Some(turn)
+                    }) {
+                        continue;
+                    }
+                    (obligation.seat_id.as_str(), "loseInfluence")
+                }
+            };
+            if faction(&self.state, recipient)?.eliminated {
+                continue;
+            }
+            if !self.state.instances.contains_key(&obligation.source_id) {
+                return Err(EngineError::Rejected(
+                    "Missing delayed event source provenance.".to_owned(),
+                ));
+            }
+            let op = literal(json!({ "op": effect, "amount": obligation.amount }))?;
+            let start = self.state.operations.len();
+            let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let result = self.apply_ops(recipient, &obligation.source_id, &[op], &[]);
+            self.context.recording_event_effects = previous;
+            result?;
+            if let Some(parent) = self
+                .state
+                .event_plays
+                .iter_mut()
+                .find(|play| play.operation_ids.contains(&obligation.operation_id))
+            {
+                parent
+                    .operation_ids
+                    .extend(self.state.operations[start..].iter().map(|op| op.id.clone()));
+            }
+        }
+        Ok(())
     }
 
     /// The Draw cleanup: delayed discards and neutralized supporting cards. A random discard is

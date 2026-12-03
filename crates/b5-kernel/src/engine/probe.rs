@@ -55,6 +55,7 @@ pub const METHODS: &[&str] = &[
     "applyReadyEffects",
     "applyTableDrawLosses",
     "assistAnswer",
+    "assistantSponsorshipDiscount",
     "assumeSinclairReplacement",
     "attack",
     "attackMonitored",
@@ -93,6 +94,7 @@ pub const METHODS: &[&str] = &[
     "casualtyTargetLegal",
     "casualtyTreatment",
     "chainOfCommandBlocksLead",
+    "characterSearchMatches",
     "checkShadowWarThreshold",
     "checkVictory",
     "chrysalisWaiver",
@@ -297,6 +299,7 @@ pub const METHODS: &[&str] = &[
     "stats.spendable",
     "stats.tableEnhancements",
     "strifeAttackDamage",
+    "sustainedActions",
     "takeOverBlocks",
     "targetsFor",
     "timeJumpForecast",
@@ -809,6 +812,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "actionDutyAnswer" => action_answer(engine, &arguments),
         "agendaRevealAnswer" => action_answer(engine, &arguments),
         "assistAnswer" => action_answer(engine, &arguments),
+        "assistantSponsorshipDiscount" if (1..=2).contains(&args.len()) => {
+            let seat = arguments.seat_value(0)?;
+            let sponsor = arguments.optional_text(1)?;
+            json(JsNumber(engine.assistant_sponsorship_discount(&seat, sponsor)?))
+        }
         "contingencyRevealAnswer" => action_answer(engine, &arguments),
         "healAnswer" => action_answer(engine, &arguments),
         "homeworldAnswer" => action_answer(engine, &arguments),
@@ -1359,6 +1367,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.loyal_to(arguments.card(0)?, race.as_deref())?)
         }
         "bluffRevealBanned" => json(engine.bluff_reveal_banned(arguments.card(0)?)),
+        "characterSearchMatches" => json(engine.character_search_matches(&arguments.parsed(0)?)?),
         "chrysalisWaiver" => json(engine.chrysalis_waiver(arguments.text(0)?)?),
         "hasActivePreeminence" => json(engine.has_active_preeminence(arguments.card(0)?)?),
         "leadersWorldTheoAllowed" => json(engine.leaders_world_theo_allowed(arguments.card(0)?)?),
@@ -1463,6 +1472,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .reader()
                 .character_mark_count(arguments.card(0)?, arguments.parsed(1)?)?,
         )),
+        "sustainedActions" if args.len() == 1 => {
+            json(engine.sustained_actions(arguments.card(0)?))
+        }
         "stats.currentAbility" => {
             let (card, definition) = arguments.card_with_optional_definition(2)?;
             json(JsNumber(engine.reader().current_ability(
@@ -1573,8 +1585,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(Value::Object(fields))
         }
         "identityAllows" => {
-            let seat: Option<String> = arguments.parsed(1)?;
-            json(engine.identity_allows(&*engine.def(arguments.card(0)?)?, seat.as_deref())?)
+            let seat = arguments.optional_text(1)?;
+            json(engine.identity_allows(&*engine.def(arguments.card(0)?)?, seat)?)
         }
         "paymentSpendable" => json(engine.payment_spendable(arguments.seat(0)?)?),
         "drawsForbidden" => json(engine.draws_forbidden(arguments.text(0)?)?),

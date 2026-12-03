@@ -6,10 +6,12 @@ use super::{
     content::get_behavior,
     error::EngineResult,
     helpers::{action_active, active_factions, card_in_play},
+    traits::names_drakh_ambassador,
 };
 use crate::model::{
-    CardInstance, ConflictEntryPolicies, ConflictEntryPoliciesKind, FactionState, JsNumber,
-    ParticipationPolicies, ShadowOrVorlon, ZoneName, js,
+    CardInstance, CardType, CharacterSearchRequest, CharacterSearchRequestFilter,
+    ConflictEntryPolicies, ConflictEntryPoliciesKind, FactionState, JsNumber, ParticipationPolicies,
+    ShadowOrVorlon, ZoneName, js,
 };
 
 impl Engine {
@@ -26,6 +28,74 @@ impl Engine {
     // ts: Engine.inPlay
     pub(crate) fn in_play(&self, card: &CardInstance) -> bool {
         card_in_play(card)
+    }
+
+    // ts: Engine.characterSearchMatches
+    pub(crate) fn character_search_matches<'a>(
+        &'a self,
+        request: &CharacterSearchRequest,
+    ) -> EngineResult<Vec<&'a CardInstance>> {
+        use CharacterSearchRequestFilter::*;
+
+        let pool: Vec<_> = if request.from_crusade.unwrap_or(false) {
+            self.state
+                .instances
+                .values()
+                .filter(|card| card.owner_seat == request.actor && card.zone == ZoneName::Crusade)
+                .collect()
+        } else {
+            self.deck(&request.actor)
+                .iter()
+                .map(|id| self.instance(id))
+                .collect::<EngineResult<_>>()?
+        };
+        let mut matches = Vec::new();
+        for card in pool {
+            let definition = self.def(card)?;
+            let eligible = match request.filter {
+                Ceo => {
+                    definition.name == "Lise Hampton"
+                        || definition.primary_type == CardType::Character
+                            && self.loyal_to(card, Some("Human"))?
+                            && self.behavior(card)?.is_some_and(|behavior| {
+                                behavior.character.as_ref().is_some_and(|character| {
+                                    character
+                                        .can_replace_named
+                                        .as_ref()
+                                        .is_some_and(|names| !names.is_empty())
+                                })
+                            })
+                }
+                Isabelle => matches!(definition.name.as_str(), "Galen" | "Galen’s Ship" | "Galen's Ship"),
+                AftermathCopies => {
+                    definition.primary_type == CardType::Aftermath
+                        && request
+                            .names
+                            .as_ref()
+                            .is_some_and(|names| names.contains(&definition.name))
+                }
+                filter => {
+                    let drakh = definition.printed_race.as_deref() == Some("Drakh")
+                        || definition.subtypes.iter().any(|subtype| subtype == "Drakh");
+                    let ambassador = definition.primary_type == CardType::Character
+                        && definition
+                            .bold_traits
+                            .iter()
+                            .any(|title| names_drakh_ambassador(title));
+                    drakh
+                        && (filter == Any
+                            || filter == Group && definition.primary_type == CardType::Group
+                            || filter == NonAmbassador && !ambassador
+                            || filter == DifferentAmbassador
+                                && ambassador
+                                && Some(definition.name.as_str()) != request.exclude_name.as_deref())
+                }
+            };
+            if eligible {
+                matches.push(card);
+            }
+        }
+        Ok(matches)
     }
 
     // ts: Engine.bluffRevealBanned

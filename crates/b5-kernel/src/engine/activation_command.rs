@@ -9,13 +9,14 @@ use super::{
     Engine, NativeOffer,
     activation_options::Supported,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction},
+    helpers::{controlled, faction, safe_integer},
 };
 use crate::model::{
     AbilityName, ActivatedBehavior, ActivatedBehaviorChosenConflictStrength,
     ActivatedBehaviorChosenConflictStrengthObject0Amount, ActivatedBehaviorTarget, Behavior,
     CardActionRecordBoost,
-    CardInstance, CardType, ContinuityCardPolicy, ContinuousMod, ContinuousModUntil, IdGeneration,
+    CardInstance, CardType, ContinuityCardPolicy, ContinuousMod, ContinuousModUntil,
+    FactionStateAssistantDiscounts, IdGeneration,
     NativeCharacterActionKind, PaymentReceipts, PremonitionReplaysResumeStackType,
     SustainedBoostSpec, SustainedBoostSpecKind, TurnRuleKind, ZoneName, js,
 };
@@ -29,7 +30,7 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 42] = [
+const COMMAND_KEYS: [&str; 44] = [
     "targetNonIrrevocableEnhancement",
     "choiceId",
     "label",
@@ -56,6 +57,8 @@ const COMMAND_KEYS: [&str; 42] = [
     "requireTargetMark",
     "sustainedBoost",
     "targetActorRace",
+    "requireTargetInnerCircle",
+    "targetSponsorshipAllowance",
     "targetNonAmbassadorCharacter",
     "requireTargetCurrentAbility",
     "requireTeep",
@@ -913,6 +916,29 @@ impl Engine {
         }
         if let Some(choice) = strength {
             self.apply_chosen_strength(actor, instance_id, target_id, choice)?;
+        }
+        if let Some(amount) = activated.target_sponsorship_allowance
+            && js::truthy_number(amount.0)
+            && let Some(target_id) = target_id
+        {
+            let target = self.instance(target_id)?;
+            let controller = target.controller_seat.clone();
+            let grant = FactionStateAssistantDiscounts {
+                consumed: None,
+                any_sponsor: Some(true),
+                printed_extra: None,
+                ambassador_id: target_id.to_owned(),
+                generation: target.entry_generation,
+                turn: self.state.turn,
+                amount: safe_integer(amount.0, "a targeted sponsorship allowance")?,
+                action_id: self.context.current_source_action_id.clone().ok_or(
+                    EngineError::Invariant("a targeted sponsorship allowance needs a card action"),
+                )?,
+            };
+            self.faction_mut(&controller)?
+                .assistant_discounts
+                .get_or_insert_with(Vec::new)
+                .push(grant);
         }
         if let Some(spec) = activated.sustained_boost.as_ref() {
             self.start_sustained_boost(actor, instance_id, spec, target_id)?;

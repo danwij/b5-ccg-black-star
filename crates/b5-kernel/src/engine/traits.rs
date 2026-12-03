@@ -63,7 +63,7 @@ fn contains_ignore_ascii_case(text: &str, needle: &str) -> bool {
 }
 
 /// `/\bDrakh Ambassador\b(?!['’]s)/i`.
-fn names_drakh_ambassador(text: &str) -> bool {
+pub(crate) fn names_drakh_ambassador(text: &str) -> bool {
     const NEEDLE: &[u8] = b"drakh ambassador";
     let bytes = text.as_bytes();
     let is_word = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'_';
