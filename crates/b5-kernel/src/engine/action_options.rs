@@ -2050,7 +2050,7 @@ impl Engine {
         Ok(true)
     }
 
-    // ts: Engine.collectActionOptions, ordinary paid replacement with no public quote
+    // ts: Engine.collectActionOptions, ordinary paid character replacements
     fn character_replacement_options(
         &self,
         actor: &str,
@@ -2110,17 +2110,37 @@ impl Engine {
                 if !self.can_named_replace(target, replacement)? {
                     continue;
                 }
-                guard(self.public_development_quote_safe(), "replacementPreview: a public quote")?;
+                let preview_behavior = if self.public_development_quote_safe() {
+                    let Some(behavior) = behavior.as_ref().filter(|behavior| {
+                        matches!(behavior.id.as_str(), "character.alyt-neroon" | "character.prime-minister-refa")
+                    }) else {
+                        return unsupported("replacementPreview: a public quote");
+                    };
+                    Some(behavior)
+                } else {
+                    None
+                };
                 let cost = self.replacement_influence_cost(target, replacement)?;
                 let price = if js::truthy_number(cost) {
                     format!(" (apply {} influence)", number_to_string(cost))
                 } else {
                     String::new()
                 };
-                collected.push(
-                    format!("replace:{}:{}", target.id, replacement.id),
-                    format!("Replace {} with {}{price}.", self.def(target)?.name, definition.name),
+                let id = format!("replace:{}:{}", target.id, replacement.id);
+                let label = format!(
+                    "Replace {} with {}{price}.",
+                    self.def(target)?.name,
+                    definition.name
                 );
+                if let Some(behavior) = preview_behavior {
+                    let preview =
+                        self.automatic_replacement_preview(actor, target, replacement, behavior, cost)?;
+                    collected
+                        .options
+                        .push(json!({ "id": id, "replacement": preview, "label": label }));
+                } else {
+                    collected.push(id, label);
+                }
             }
         }
         Ok(())

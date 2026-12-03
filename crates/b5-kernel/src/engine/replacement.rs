@@ -6,12 +6,14 @@ use super::{
     Engine,
     entry::EntryMethod,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, controlled, faction, literal},
+    helpers::{active_factions, controlled, faction, length_i64, literal},
     sponsor_costs::js_name,
+    stat_reads::led_fleet_ids,
 };
 use crate::model::{
-    CardInstance, CardType, CharacterBehaviorNamedSuccessor, IdGeneration, MarkName,
-    PremonitionReplaysResumeStackType, ZoneName, js,
+    Behavior, CardInstance, CardType, CharacterBehaviorNamedSuccessor, ChoiceOptionReplacement,
+    ConflictStateStatus, IdGeneration, JsNumber, MarkName, PremonitionReplaysResumeStackType,
+    ZoneName, js,
 };
 use serde_json::json;
 
@@ -157,6 +159,77 @@ impl Engine {
         Ok(before
             + self.aid_entry_fee(payer, &definition, None)?
             + self.agenda_round_fee(payer)?)
+    }
+
+    // ts: Engine.replacementPreview, the two automatic upgrades on a public board
+    pub(crate) fn automatic_replacement_preview(
+        &self,
+        actor: &str,
+        target: &CardInstance,
+        incoming: &CardInstance,
+        behavior: &Behavior,
+        cost: f64,
+    ) -> EngineResult<ChoiceOptionReplacement> {
+        let Some(influence_cost) = JsNumber(cost).to_safe_integer() else {
+            return unsupported("replacementPreview: an unrepresentable influence cost");
+        };
+        // The menu already excluded all face-down cards in play, including attachments.
+        let mut fully_modeled = target.controller_seat == actor
+            && !target.face_down
+            && !self.host_text_blanked(target)?
+            && target.sustained_ability.is_none();
+        if fully_modeled {
+            for mark in MARKS {
+                // The incoming card is in hand, so it is absent from the in-play blocker scan.
+                if self.mark_total(target, mark)? != 0.0 && !self.mark_gain_allowed(incoming, mark)? {
+                    fully_modeled = false;
+                    break;
+                }
+            }
+        }
+
+        let character = behavior.character.as_ref();
+        let fleet = character.and_then(|character| character.sponsor_discount_while_leading.as_ref());
+        let trait_discount = character.and_then(|character| character.trait_cost_discount_per_mark.as_ref());
+        let deck = self.state.submitted_deck_lists.as_ref().and_then(|lists| lists.get(actor));
+        let mut discounted_definition_ids = Vec::new();
+        for entry in deck.into_iter().flat_map(|deck| &deck.cards) {
+            let Some(definition) = self.content.definition(&entry.definition_id) else {
+                continue;
+            };
+            let mut discounted = false;
+            if let Some(fleet) = fleet {
+                discounted = (definition.primary_type == CardType::Fleet
+                    && definition.printed_race.as_deref() == Some(fleet.fleet_race.as_str()))
+                    || self.has_character_trait(None, definition, &fleet.character_trait)?;
+            } else if let Some(trait_discount) = trait_discount {
+                for trait_name in &trait_discount.traits {
+                    if self.has_character_trait(None, definition, trait_name)? {
+                        discounted = true;
+                        break;
+                    }
+                }
+            }
+            if discounted {
+                discounted_definition_ids.push(entry.definition_id.clone());
+            }
+        }
+
+        let lost_commitments = self.state.conflicts.iter().filter(|conflict| {
+            conflict.status == ConflictStateStatus::Initiated
+                && conflict.commitments.iter().any(|entry| entry.instance_id == target.id)
+        }).count();
+        Ok(ChoiceOptionReplacement {
+            plans: None,
+            controller_seat: None,
+            target_ref: target.id.clone(),
+            incoming_ref: incoming.id.clone(),
+            influence_cost,
+            fully_modeled,
+            lost_leadership: length_i64(led_fleet_ids(&self.state, target).len(), "replacementPreview: lost leadership")?,
+            lost_commitments: length_i64(lost_commitments, "replacementPreview: lost commitments")?,
+            discounted_definition_ids,
+        })
     }
 
     // ts: Engine.replacementTermsLegal
