@@ -130,9 +130,8 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
     cores;
   - the full suite runs at each merge, at full width, under the heavy-run lock;
   - this replaces "all cases before handing in" in section 5 while lanes run in parallel.
-- **`cargo clippy --all-targets -D warnings` fails on `rust-port`** since the engine-cases merge:
-  collapsible `if`, string slicing and indexing in `tests/cases.rs` (lines around 231, 234, 273,
-  1334). One small fix before lanes start, since each lane's check would otherwise fail.
+- **`cargo clippy --all-targets --all-features -D warnings` passes** again since `6eb783bb` (the case
+  harness had 7 errors after the engine-cases merge), so it can be every lane's lint check.
 
 ## 8. Still open
 
