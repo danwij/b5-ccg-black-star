@@ -67,7 +67,7 @@ impl Engine {
             .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))
     }
 
-    fn instance_ids(&self) -> Vec<String> {
+    pub(super) fn instance_ids(&self) -> Vec<String> {
         self.state.instances.keys().cloned().collect()
     }
 

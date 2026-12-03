@@ -457,7 +457,7 @@ impl Engine {
             {
                 options.push(json!({
                     "id":format!("declare-inspection:{}:{}",source.id,source.entry_generation),
-                    "influenceCost":crate::model::JsNumber(self.host_rotate_influence_cost(source)?),
+                    "influenceCost":JsNumber(self.host_rotate_influence_cost(source)?),
                     "label":format!("Rotate {} to initiate an additional {} conflict",self.def(source)?.name,kind.label())
                 }));
             }
@@ -494,7 +494,7 @@ impl Engine {
     }
 
     fn finish_pci_declaration(
-        &mut self, actor: &str, target: &str, pending: &crate::model::PendingChoice,
+        &mut self, actor: &str, target: &str, pending: &PendingChoice,
     ) -> EngineResult<()> {
         let changed = || EngineError::Rejected("That additional conflict changed.".to_owned());
         let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
@@ -853,7 +853,7 @@ impl Engine {
     pub(crate) fn resolve_option(
         &mut self,
         actor: &str,
-        pending: crate::model::PendingChoice,
+        pending: PendingChoice,
         option_ids: &[String],
     ) -> EngineResult<()> {
         let performer = pending.resume.get("characterActionActor");
@@ -882,7 +882,7 @@ impl Engine {
     fn target_consent_guard(
         &self,
         actor: &str,
-        pending: &crate::model::PendingChoice,
+        pending: &PendingChoice,
         option_ids: &[String],
     ) -> EngineResult<()> {
         let flow = pending.flow().unwrap_or("");
@@ -982,7 +982,7 @@ impl Engine {
     pub(crate) fn resolve_option_native(
         &mut self,
         actor: &str,
-        pending: &crate::model::PendingChoice,
+        pending: &PendingChoice,
         option_ids: &[String],
     ) -> EngineResult<()> {
         let flow = pending.flow();

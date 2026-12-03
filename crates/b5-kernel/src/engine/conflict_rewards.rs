@@ -137,7 +137,7 @@ impl Engine {
             let kind = definition.primary_type;
             if kind == CardType::Event || types.contains(&kind)
                 || !std::iter::once(&definition.name).chain(definition.bold_traits.iter())
-                    .any(|text| js::contains_word_ignore_ascii_case(text, "Nightwatch"))
+                    .any(|text| contains_word_ignore_ascii_case(text, "Nightwatch"))
             {
                 continue;
             }

@@ -145,13 +145,14 @@ impl Engine {
             if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character {
                 continue;
             }
-            let own_redirect = !self.host_text_blanked(card)?
-                && self.behavior(card)?.is_some_and(|behavior| {
-                    behavior.character.as_ref().is_some_and(|character| {
-                        truthy(character.redirect_own_ambassador_aftermath)
-                    })
-                });
-            if quality_redirect || own_redirect {
+            if quality_redirect
+                || (!self.host_text_blanked(card)?
+                    && self.behavior(card)?.is_some_and(|behavior| {
+                        behavior.character.as_ref().is_some_and(|character| {
+                            truthy(character.redirect_own_ambassador_aftermath)
+                        })
+                    }))
+            {
                 redirects.push(card.id.clone());
             }
         }
@@ -403,9 +404,8 @@ impl Engine {
         if truthy(effect.require_target_ambassador)
             && faction(&self.state, actor)?.ambassador_instance_id.as_deref()
                 != Some(host.id.as_str())
+            && !self.ambassador_aftermath_redirects(actor, Some(effect))?.contains(&host.id)
         {
-            // A redirect that could apply was refused above.
-            self.ambassador_redirect_guard(actor, Some(effect))?;
             return Ok(false);
         }
         if let Some(needed) = effect.require_target_destiny.filter(|n| n.0 != 0.0)
