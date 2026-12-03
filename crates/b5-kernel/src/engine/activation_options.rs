@@ -25,7 +25,7 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 54] = [
+const SUPPORTED_KEYS: [&str; 55] = [
     "choiceId",
     "label",
     "rotate",
@@ -55,6 +55,7 @@ const SUPPORTED_KEYS: [&str; 54] = [
     "requireTargetMark",
     "targetActorRace",
     "targetNonAmbassadorCharacter",
+    "requireTargetCurrentAbility",
     "requireTeep",
     "requireNeutralTeep",
     "targetTypes",
@@ -780,6 +781,16 @@ impl Engine {
                 return Ok(false);
             }
             if !self.boost_target_allowed(source, boost, target)? {
+                return Ok(false);
+            }
+        }
+        if let Some(requirement) = &ability.require_target_current_ability {
+            let definition = self.def(target)?;
+            if self
+                .reader()
+                .current_ability(target, &definition, requirement.ability)?
+                != requirement.equals.0
+            {
                 return Ok(false);
             }
         }
