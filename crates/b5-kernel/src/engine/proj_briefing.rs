@@ -68,15 +68,10 @@ impl Engine {
             }
             participants.push(Value::Object(row));
         }
-        // TS passes `revealAll ? initiatorSeat : you`; a null `you` (spectator) cannot be a &str.
-        let actor = if reveal_all { Some(conflict.initiator_seat.as_str()) } else { you };
-        let Some(actor) = actor else {
-            return Err(EngineError::Unsupported(
-                "publicConflictBriefing: publicConflictTargetLabel with a null actor",
-            ));
-        };
-        // ts: Engine.publicConflictTargetLabel
-        let target_label = self.public_conflict_target_label(conflict, actor)?;
+        let viewer = if reveal_all { Some(conflict.initiator_seat.as_str()) } else { you };
+        let target_label = self
+            .public_conflict_target_label_for_viewer(conflict, viewer)?
+            .filter(|label| !label.is_empty());
         let mut briefing = Map::new();
         if let Some(label) = target_label {
             briefing.insert("targetLabel".to_owned(), json!(label));

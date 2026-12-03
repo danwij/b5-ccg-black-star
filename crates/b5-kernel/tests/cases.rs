@@ -1722,7 +1722,9 @@ impl Run<'_> {
                     return Ok(seat);
                 }
             }
-            if method == "sponsorCost" && index == 1 {
+            if (method == "identityAllows" && index == 0)
+                || (method == "sponsorCost" && index == 1)
+            {
                 return self.definition_argument(arg);
             }
             if method == "contribution" && let Some(path) = arg.get("$ref").and_then(Value::as_str) {

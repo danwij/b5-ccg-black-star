@@ -920,7 +920,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             )?)
         }
         "canSponsor" => {
-            json(engine.can_sponsor(arguments.seat(0)?, arguments.card(1)?, false, false)?)
+            let seat = arguments.seat_value(0)?;
+            let free_agenda = args.get(2).and_then(Value::as_bool).unwrap_or(false);
+            let requirements_only = args.get(3).and_then(Value::as_bool).unwrap_or(false);
+            json(engine.can_sponsor(&seat, arguments.card(1)?, free_agenda, requirements_only)?)
         }
         "canSponsorRequirements" => {
             json(engine.can_sponsor(arguments.seat(0)?, arguments.card(1)?, false, true)?)
@@ -1586,7 +1589,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "identityAllows" => {
             let seat = arguments.optional_text(1)?;
-            json(engine.identity_allows(&*engine.def(arguments.card(0)?)?, seat)?)
+            let definition = if args.first().is_some_and(Value::is_object) {
+                Cow::Owned(arguments.parsed::<CardDefinition>(0)?)
+            } else {
+                engine.def(arguments.card(0)?)?
+            };
+            json(engine.identity_allows(&definition, seat)?)
         }
         "paymentSpendable" => json(engine.payment_spendable(arguments.seat(0)?)?),
         "drawsForbidden" => json(engine.draws_forbidden(arguments.text(0)?)?),

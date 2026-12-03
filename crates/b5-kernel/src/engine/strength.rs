@@ -1,8 +1,8 @@
 //! Conflict strength and the participation labels that report it (gameplay spine, milestones 3
 //! and 5).
 //!
-//! `conflictStrength` and `contribution` are translated for the Action round and, for plain
-//! conflicts, the Resolution round. The card mechanisms that change strength are sound guards.
+//! Strength queries support translated card mechanisms. Resolution-only effects apply in
+//! Resolution, and untranslated strength mechanisms remain guarded.
 
 use super::{
     Engine,
@@ -452,10 +452,6 @@ impl Engine {
         conflict: &ConflictState,
     ) -> EngineResult<f64> {
         self.strength_scope_guard(conflict)?;
-        guard(
-            !matches!(self.state.phase, PhaseName::Action | PhaseName::Resolution),
-            "contribution: outside the Action and Resolution rounds",
-        )?;
         self.contribution(commitment, conflict)
     }
 
@@ -733,13 +729,21 @@ impl Engine {
         )
     }
 
-    // ts: Engine.publicConflictTargetLabel
     pub(crate) fn public_conflict_target_label(
         &self,
         conflict: &ConflictState,
         you: &str,
     ) -> EngineResult<Option<String>> {
-        if conflict.face_down && conflict.initiator_seat != you {
+        self.public_conflict_target_label_for_viewer(conflict, Some(you))
+    }
+
+    // ts: Engine.publicConflictTargetLabel
+    pub(super) fn public_conflict_target_label_for_viewer(
+        &self,
+        conflict: &ConflictState,
+        you: Option<&str>,
+    ) -> EngineResult<Option<String>> {
+        if conflict.face_down && you != Some(conflict.initiator_seat.as_str()) {
             return Ok(None);
         }
         if let Some(elder) = conflict.elder_target {
@@ -768,7 +772,7 @@ impl Engine {
         };
         // ts: Engine.participantIdentity, without revealAll
         let revealed = !target.face_down
-            || target.controller_seat == you
+            || you == Some(target.controller_seat.as_str())
             || target.neutralized
             || matches!(target.zone, ZoneName::Discard | ZoneName::Removed);
         Ok(Some(if revealed {

@@ -630,6 +630,9 @@ impl Engine {
         if location.is_some_and(|l| yes(l.loyalty_to_controller_on_entry)) {
             self.instance_mut(id)?.loyalty_race = Some(race.clone());
         }
+        let remove_named_on_entry = self
+            .behavior(self.instance(id)?)?
+            .and_then(|behavior| behavior.character.as_ref()?.remove_named_on_entry.clone());
         if sponsored
             && character.is_some_and(|c| yes(c.on_sponsored_loyalty_to_controller))
             && definition.printed_race.as_deref() != Some("Drakh")
@@ -695,10 +698,33 @@ impl Engine {
             character.is_some_and(|c| c.discard_named_and_ban_on_entry.is_some()),
             "enterPlay: named cards discarded on entry",
         )?;
-        guard(
-            character.is_some_and(|c| c.remove_named_on_entry.is_some()),
-            "enterPlay: named cards removed on entry",
-        )?;
+        if let Some(names) = remove_named_on_entry {
+            let names: Vec<_> = names.iter().map(|name| name.to_lowercase()).collect();
+            for definition in self.content.definitions() {
+                if !names.contains(&definition.name.to_lowercase()) {
+                    continue;
+                }
+                if !self.state.banned_identity_keys.contains(&definition.identity_key) {
+                    self.state.banned_identity_keys.push(definition.identity_key.clone());
+                }
+                if let Some(personality) = definition.personality_key.as_ref()
+                    && !personality.is_empty()
+                    && !self.state.removed_personalities.contains(personality)
+                {
+                    self.state.removed_personalities.push(personality.clone());
+                }
+            }
+            let prior_ids: Vec<_> = self.state.instances.keys().cloned().collect();
+            for prior_id in prior_ids {
+                let prior = self.instance(&prior_id)?;
+                if prior.id != id
+                    && self.in_play(prior)
+                    && names.contains(&self.def(prior)?.name.to_lowercase())
+                {
+                    self.remove_instance(&prior_id, ZoneName::Removed)?;
+                }
+            }
+        }
         guard(
             sponsored && character.is_some_and(|c| c.on_sponsor_drakh_search.is_some()),
             "enterPlay: a Drakh search",
