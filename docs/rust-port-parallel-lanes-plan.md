@@ -67,7 +67,7 @@ Cold builds cost 1,000-1,800 s, and today every milestone starts from a new, emp
 ## 5. Running tests only where needed
 
 After the in-flight activation and discard gates, gather the independently reviewed lane patches
-into one integration candidate before compiling. Keep one commit per change and record each
+into one integration candidate before compiling. Keep the individual patches identifiable and record each
 change’s fixed witnesses. Compile each candidate once and run the union of focused selectors.
 Every tenth batch, use that same binary for the complete 39,873-case Rust inventory. Keep
 mutation patches for investigating a mismatch or checking an uncertain witness. Run a narrower
@@ -130,8 +130,8 @@ a separate record of mutations masked by another failed check.
 - **Integrator:** task list, claims, merge queue, per-merge checks, gates, `RUST_PORT_COMPLETION_PLAN.md`.
 - **A read-only reviewer per merge** (cheaper model, no builds): compares each diff to the TypeScript
   method its locator names. Catches translations that drift from TypeScript and that the tests miss.
-- **Merge** as each lane finishes, not in pairs. Other lanes rebase at their next task start, so
-  conflicts stay small.
+- **Merge** each verified batch as soon as its shared gate passes. Other lanes sync at their next
+  task start so conflicts stay small.
 
 ### Models (Codex, suggested 2026-12-03)
 
@@ -673,6 +673,14 @@ counts above are read from the report only; no test was rerun.
   A [Blockade draft](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-next-claim/blockade.patch)
   also passed its strict apply check against the batch 3 source. Batch 4 still needs review and its
   shared Rust gate.
+- **Cycle 2, batch 4 of 10** — The [combined Rust gate](../.b5-experiments/rust-port-lanes/cycle-02-batch-04-20261203/)
+  confirmed three Blockade cases including expiry, six live/departed challenge-source cases, and
+  seven cases reaching the victory check. One shared build took 44.71 seconds and focused fixtures
+  ran in 6.37 seconds. The batch merged at `17e4f961`. For batch 5, use the batch 4 `candidate`
+  as `-PreviousRun`. Drafts and witnesses are in
+  [shadow surcharge payment](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-shadow-surcharge-payment-probe/),
+  [scoring participant qualification](../.b5-experiments/rust-port-lanes/lane-1-evidence/score-participant-qualifications-next/), and
+  [Establish Base fleet attack](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-next-claim/establish-base-fleet-attack.md).
 
 ## 10. Merge coverage ledger
 
@@ -778,6 +786,9 @@ reasons and retired 25. These counts describe the next known frontier.
 - **`50d524f3`, cycle 2 batch 3 of 10** — 260 cases. **60 passing (+19), 200 unsupported (−19), zero
   failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-03-20261203/candidate/frontier.json)
+- **`17e4f961`, cycle 2 batch 4 of 10** — 182 cases. **66 passing (+16), 116 unsupported (−16), zero
+  failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-04-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
