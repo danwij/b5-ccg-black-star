@@ -700,14 +700,46 @@ counts above are read from the report only; no test was rerun.
   kept those paths unsupported and matched all 410 initial focused outcomes. Its build took
   33.32 seconds and candidate tests took 10.82 seconds. The reviewed batch merged at `b174c6ca`.
 
-  **Restart here.** Start cycle 2, batch 7. Use `cycle-02-batch-06-guard-20261203/candidate` as
-  `-PreviousRun`. Drafts awaiting review and a shared gate are
+  Batch 7 used `cycle-02-batch-06-guard-20261203/candidate` as
+  `-PreviousRun`. The initial drafts were
   [internal replacement offer refresh](../.b5-experiments/rust-port-lanes/lane-3-evidence/replacement-internal-offer-refresh/),
   [Expelled council outcome](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-next-claim/expelled-council-outcome.md), and
   [Illegal Raid search](../.b5-experiments/rust-port-lanes/lane-1-evidence/illegal-raid-search-next/).
-  The replacement draft affects the internal offer refresh only. Its potential impact is unmeasured,
-  and the [public quote port](../.b5-experiments/rust-port-lanes/lane-3-evidence/replacement-public-quote-frontier.md)
-  remains open. Verify the new session's six-sub-agent setting before assigning additional lanes.
+  The replacement draft affects the internal offer refresh. The
+  [public quote port](../.b5-experiments/rust-port-lanes/lane-3-evidence/replacement-public-quote-frontier.md)
+  remains open. The mutable quote simulation needs the same public field projection,
+  redaction, and rehydration as TypeScript. The shallower lead preview cannot supply that state.
+
+- **Cycle 2, batch 7 of 10** — Merged at `531a4890` from handoff `1e5ae88b`. The
+  [shared gate](../.b5-experiments/rust-port-lanes/cycle-02-batch-07-20261203/) retained
+  the selector union, aggregate patch, executable and SHA-256, source revisions, and logs. It used
+  the established `rust-lanes-registry-20261203/staged-baseline-bases` read-only fallback.
+  The archived baseline took 42.83 seconds, the shared build took 85 seconds, and candidate tests
+  took 47.35 seconds. All 616 selected cases were retained. Fifteen cases became passing,
+  37 reached a later fixture step, and 60 replacement cases changed guards within the same
+  fixture step. None stopped at an earlier step.
+
+  The [witness comparison](../.b5-experiments/rust-port-lanes/cycle-02-batch-07-20261203/witness-comparison.json)
+  records five passing Illegal Raid cases, including deterministic replay and both recipient views.
+  Three Expelled cases checked removal from the ISA, conversion and attachment before stopping at
+  `isaMembershipBlocked`. The missing-supporter loss remained passing. The focused replacement
+  cases preserved the public quote guard and concealed-board omission. The fixed explicit multi-option
+  Raid case still stops at `recoveryActions`, so runtime evidence covers the automatic single-option
+  continuation. The reviewed constituent patches are
+  [offer refresh](../.b5-experiments/rust-port-lanes/lane-3-evidence/replacement-internal-offer-refresh/replacement-internal-offer-refresh.patch),
+  [Expelled](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-batch-07-expelled-review/),
+  and [Illegal Raid](../.b5-experiments/rust-port-lanes/lane-1-evidence/cycle-02-batch-07-raid-review/).
+  Six sub-agents ran concurrently. Implementation used GPT-6.2 Sol low, and the fixture frontier and
+  independent batch review used GPT-6 Luna low.
+
+  **Restart here.** Use `cycle-02-batch-07-20261203/candidate` as the batch 8 `-PreviousRun`.
+  Drafts are [ISA membership and blocked Join ISA admission](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-08-isa-membership-probe/),
+  [Unrest Draw loss](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-batch-08-unrest-draw/),
+  and [Homeworld conflict income](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-batch-08-homeworld-income/).
+  Successful Join ISA and accepting a Campaign allowance remain guarded. The
+  [conflict turn obligations draft](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-conflict-turn-obligations/)
+  targets `phase4-obligation-five`. Public replacement
+  planning still requires the reconstruction boundary above.
 
 ## 10. Merge coverage ledger
 
@@ -822,6 +854,9 @@ reasons and retired 25. These counts describe the next known frontier.
 - **`b174c6ca`, cycle 2 batch 6 of 10** — 410 cases. **156 passing (+15), 254 unsupported (−15), zero
   failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-06-guard-20261203/candidate/frontier.json)
+- **`531a4890`, cycle 2 batch 7 of 10** — 616 cases. **43 passing (+15), 573 unsupported (−15), zero
+  failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-07-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
