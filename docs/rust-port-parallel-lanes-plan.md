@@ -1019,12 +1019,36 @@ counts above are read from the report only; no test was rerun.
   its mark and influence assertions. Attack the Underlings moved to the faction-target
   prompt probe after checking its purge and payout.
 
-  **Restart here.** Cycle 3, batch 9 uses `cycle-03-batch-08-20261203/candidate`
+  Cycle 3, batch 9 used `cycle-03-batch-08-20261203/candidate`
   as `-PreviousRun`. Available drafts are
   [Night and Ghost Ship reward choices](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-09-neutralization-benefit/)
   and [repair cost probe](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-09-repair-cost-probe/).
-  Other lanes are preparing the bounded Drakh sponsorship plan and pawn declaration,
-  and the Quarantine attack-legality probe.
+  The remaining changes were [Drakh sponsorship planning](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-09-drakh-sponsorship-plan/)
+  and [the Quarantine attack-legality probe](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-09-cannot-declare-attack/).
+
+- **Cycle 3, batch 9 of 10** — Merged at `860476b3`. The
+  [shared gate](../.b5-experiments/rust-port-lanes/cycle-03-batch-09-20261203/)
+  retained 603 cases, added 52 passes, advanced 21 cases to later fixture steps,
+  and changed ten guards within a step. The archived baseline took 22.99 seconds,
+  the shared build took 47.25 seconds, and candidate tests took 26.00 seconds.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-03-batch-09-20261203/witness-comparison.json)
+
+  Thirty-nine cases became passing across the two reward-choice fixture families.
+  War Council quote cases now cover price, blanking, departure and the location
+  exception. The Emperor Mollari case confirmed an absent Drakh sponsor plan when
+  Shadow gain is blocked. Positive Drakh sponsorship still needs the private search
+  continuation. Quarantine cases checked the native attack restriction and reached
+  the omitted `participationTextAllows` argument contract.
+
+  **Restart here.** Cycle 3, batch 10 uses `cycle-03-batch-09-20261203/candidate`
+  as `-PreviousRun` and `cycle-02-batch-10-20261203/full/rust-cases.json`
+  as `-FullBaseline`. Available drafts include
+  [direct put-into-play](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-10-enter-play-probe/),
+  [faction-target prompt](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-10-faction-conflict-prompt/),
+  and [Secret Masters Pawn](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-09-secret-masters-pawn/).
+  The omitted participation argument is in preparation. Telepathic Scan's new-entry
+  case still requires `returnToPlay`. The [Emergency Repairs blocker](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-10-emergency-repairs/README.md)
+  records the separate variable payment, native repair, and refund requirements.
 
 ## 10. Merge coverage ledger
 
@@ -1183,6 +1207,9 @@ cases, 580 reached a later step and 610 changed guards within a step. Zero stopp
 - **`f24cfb18`, cycle 3 batch 8 of 10** — 433 cases. **118 passing (+62), 315 unsupported (−62),
   zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-08-20261203/candidate/frontier.json)
+- **`860476b3`, cycle 3 batch 9 of 10** — 603 cases. **297 passing (+52), 306 unsupported (−52),
+  zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-09-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
