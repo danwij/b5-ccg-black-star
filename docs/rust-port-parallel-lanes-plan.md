@@ -73,14 +73,14 @@ Every tenth batch, use that same binary for the complete 39,873-case Rust invent
 mutation patches for investigating a mismatch or checking an uncertain witness. Run a narrower
 selector when a failure needs isolation.
 
-Starting with cycle 4 batch 7, each of the four implementation agents contributes ten change-sets
-per batch, for 40 total. The frontier agent and independent reviewer keep their existing roles.
-Record each change-set's owner, exact base, paths, archived patch, fixed witness, and review.
-Count substantive changes with distinct acceptance witnesses. Keep prerequisites and corrective
-hunks with their owning change-set. Replace any deferred item with an independently reviewed
-change-set from the same owner before assembling the next candidate. The single shared gate
-uses the union of all affected selectors and retains its three build jobs and three focused workers.
-The full-suite cadence stays at every tenth merged batch.
+Starting with cycle 4 batch 7, each of the six agents contributes ten change-sets per batch,
+for 60 total. The frontier and review agents also contribute implementation patches. Assign
+every patch a reviewer other than its author. Record each change-set's owner, exact base, paths,
+archived patch, fixed witness, and review. Count substantive changes with distinct acceptance
+witnesses. Keep prerequisites and corrective hunks with their owning change-set. Replace any
+deferred item with an independently reviewed change-set from the same owner before assembling
+the next candidate. The single shared gate uses the union of all affected selectors and retains
+its three build jobs and three focused workers. The full-suite cadence stays at every tenth merged batch.
 
 Each integration fast-forward gets one progress line with the merge SHA, included changes,
 passing, unsupported, and failed by the scope actually run. Focused batches carry forward the
@@ -134,12 +134,12 @@ a separate record of mutations masked by another failed check.
 
 ## 6. Who does what
 
-- **Four implementation lanes:** mechanical 1:1
+- **Six implementation lanes:** mechanical 1:1
   translation against fixed tests. Reuse an available slot for read-only review or the next batch.
 - **Integrator:** task list, claims, merge queue, per-merge checks, gates, `RUST_PORT_COMPLETION_PLAN.md`.
-- **Frontier analysis and independent review** use the other two sub-agent slots. The reviewer
-  compares each diff to the TypeScript
-  method its locator names. Catches translations that drift from TypeScript and that the tests miss.
+- **Frontier analysis and independent review** run alongside implementation. The assigned reviewer
+  compares each patch to the TypeScript method its locator names and checks for differences the
+  fixture assertions might miss.
 - **Merge** each verified batch as soon as its shared gate passes. Other lanes sync at their next
   task start so conflicts stay small.
 
@@ -1300,14 +1300,15 @@ counts above are read from the report only; no test was rerun.
   portion and reached its separate ISA guard nine steps later.
 
   **Restart here.** Cycle 4, batch 7 uses `cycle-04-batch-06-20261203/candidate` as
-  `-PreviousRun`. This is the first 40-change-set batch. Early archived candidates include
+  `-PreviousRun`. This is the first 60-change-set batch, with ten changes from each of the six
+  agents. Early archived candidates include
   [Accommodations and Right Makes Might](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-modifier-recovery/),
   [Things to Come](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-things-to-come/),
   [Buy New Resources](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-buy-new-resources/),
   [Conspiracy!](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-conspiracy/),
   and the [ten native query probe allocations](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-ten-set-allocation/).
-  Work continues on ten native host/Council and condition sets and ten each in the
-  modifier/recovery, inspection/Ready, and probe lanes. The resident track has
+  Work continues in six ten-set lanes covering host/Council and conditions, modifiers/recovery,
+  inspection/Ready, typed probes, entry policies, and structural visibility and queries. The resident track has
   [eight exact mutated opening oracles](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-raw-war-oracles/).
   The 46 translated resident scenarios and final TypeScript parity remain unverified.
 
