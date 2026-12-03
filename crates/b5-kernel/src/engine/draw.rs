@@ -145,9 +145,19 @@ impl Engine {
         )
     }
 
-    fn vital_interest_upkeep_cost(&self, source: &CardInstance) -> EngineResult<Option<i64>> {
+    fn translated_upkeep_cost(&self, source: &CardInstance, actor: &str) -> EngineResult<Option<i64>> {
         let Some(behavior) = self.behavior(source)? else { return Ok(None); };
         let Some(effect) = behavior.enhancement.as_ref() else { return Ok(None); };
+        if effect.isolationism == Some(true) && effect.host_printed_cost_upkeep != Some(true) {
+            let seat = faction(&self.state, actor)?;
+            let political = format!("{}->", self.political_race(seat));
+            let own = format!("{}->", seat.faction_id);
+            let cost = self.state.tensions.iter()
+                .filter(|(key, _)| key.starts_with(&political) || key.starts_with(&own))
+                .map(|(_, amount)| *amount)
+                .fold(5, i64::min);
+            return Ok(Some(cost));
+        }
         let Some(cost) = effect.draw_upkeep_cost else { return Ok(None); };
         let amount = whole(cost.0)?;
         if behavior.id == "enhancement.vital-interests"
@@ -160,7 +170,7 @@ impl Engine {
         unsupported("promptEnhancementUpkeep")
     }
 
-    /// `promptEnhancementUpkeep` for Vital Interests; other upkeep policies stay guarded.
+    /// `promptEnhancementUpkeep` for Vital Interests and Isolationism.
     pub(crate) fn prompt_enhancement_upkeep(&mut self) -> EngineResult<bool> {
         let turn = self.state.turn;
         let source_ids: Vec<String> = self.state.instances.values().map(|source| source.id.clone()).collect();
@@ -174,13 +184,22 @@ impl Engine {
                 {
                     continue;
                 }
-                let Some(cost) = self.vital_interest_upkeep_cost(source)? else { continue; };
+                let upkeep = self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref().is_some_and(|effect| {
+                        effect.isolationism == Some(true) || effect.draw_upkeep_cost.is_some()
+                    })
+                });
+                if !upkeep {
+                    continue;
+                }
                 let actor = self.faction_enhancement_targets(source)?.first().cloned()
                     .unwrap_or_else(|| source.controller_seat.clone());
+                let Some(cost) = self.translated_upkeep_cost(source, &actor)? else { continue; };
                 let name = self.def(source)?.name.clone();
                 (source.entry_generation, actor, name, cost)
             };
-            let can_pay = self.payment_spendable(faction(&self.state, &actor)?)? >= cost as f64;
+            let can_pay = cost >= 0
+                && self.payment_spendable(faction(&self.state, &actor)?)? >= cost as f64;
             let mut options = Vec::new();
             if can_pay {
                 options.push(json!({"id":"pay","label":format!("Apply {cost} influence")}));
@@ -225,15 +244,24 @@ impl Engine {
         {
             return Err(changed());
         }
-        let cost = self.vital_interest_upkeep_cost(source)?.ok_or_else(changed)?;
         let expected_actor = self.faction_enhancement_targets(source)?.first().cloned()
             .unwrap_or_else(|| source.controller_seat.clone());
-        if cost != quoted || actor != expected_actor {
+        if actor != expected_actor {
+            return Err(changed());
+        }
+        let cost = self.translated_upkeep_cost(source, actor)?.ok_or_else(changed)?;
+        let isolationism = self.behavior(source)?.is_some_and(|behavior| {
+            behavior.enhancement.as_ref().is_some_and(|effect| effect.isolationism == Some(true))
+        });
+        if !isolationism && cost != quoted {
             return Err(changed());
         }
         match option {
             "pay" => {
-                if self.payment_spendable(faction(&self.state, actor)?)? < cost as f64 {
+                if cost < 0 {
+                    return Err(EngineError::Rejected("An undefined cost cannot be paid.".to_owned()));
+                }
+                if !isolationism && self.payment_spendable(faction(&self.state, actor)?)? < cost as f64 {
                     return Err(EngineError::Rejected(
                         "There is not enough influence to pay that upkeep.".to_owned(),
                     ));

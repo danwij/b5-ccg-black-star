@@ -1433,18 +1433,39 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.enhancement_sponsor_legal(arguments.card(card_index)?, arguments.card(card_index + 1)?)?)
         }
         "factionCostDelta" => {
+            if !(2..=5).contains(&args.len()) {
+                return Err(arguments.error(args.len(), "expected 2 to 5 arguments"));
+            }
             let definition = if args.get(1).is_some_and(Value::is_object) {
                 Cow::Owned(arguments.parsed::<CardDefinition>(1)?)
             } else {
                 engine.def(arguments.card(1)?)?
             };
             let seat = arguments.seat_value(0)?;
+            let promotion = match args.get(2) {
+                None | Some(Value::Null) => false,
+                Some(Value::Bool(value)) => *value,
+                Some(Value::Object(fields))
+                    if fields.len() == 1 && fields.get("$undefined") == Some(&Value::Bool(true)) => false,
+                Some(_) => return Err(arguments.error(2, "expected an optional Boolean")),
+            };
+            let race = if args.get(3) == Some(&Value::Null) {
+                Some(None)
+            } else {
+                arguments.optional_text(3)?.map(Some)
+            };
+            let instance = match args.get(4) {
+                None | Some(Value::Null) => None,
+                Some(Value::Object(fields))
+                    if fields.len() == 1 && fields.get("$undefined") == Some(&Value::Bool(true)) => None,
+                Some(_) => Some(arguments.card_value(4)?),
+            };
             json(JsNumber(engine.faction_cost_delta(
                 &seat,
                 &definition,
-                false,
-                None,
-                None,
+                promotion,
+                race,
+                instance.as_deref(),
             )?))
         }
         "optionalSponsorSavings" => json(JsNumber(engine.optional_sponsor_savings(

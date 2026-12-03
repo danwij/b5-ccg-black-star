@@ -1396,6 +1396,9 @@ impl Engine {
                 amount
             };
             let before = faction(&self.state, actor)?.unrest;
+            if self.context.command_checkpoint.is_some() {
+                self.context.foreign_sponsor_unrest_started = true;
+            }
             self.set_unrest(actor, before as f64 + amount, &source_id, actor)?;
             let after = faction(&self.state, actor)?.unrest;
             self.record_unrest_change(actor, after - before)?;

@@ -206,6 +206,8 @@ pub(crate) struct CommandContext {
     pub(crate) executing_command: Option<ExecutingCommand>,
     /// ts: Engine.commandCheckpoint: the state before the command, for its rollback.
     pub(crate) command_checkpoint: Option<Box<MatchState>>,
+    /// A foreign sponsorship reached its native unrest policy within this command.
+    pub(crate) foreign_sponsor_unrest_started: bool,
     /// ts: Engine.effectApplication: the effect whose recipients are being checked, by source ID.
     pub(crate) effect_application: Option<String>,
     /// ts: Engine.unstuckTransition: Unstuck in Time is moving its own placeholder.

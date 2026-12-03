@@ -321,6 +321,8 @@ impl Engine {
         self.context.guard_answer_cursor = 0;
         self.context.discard_batch_serial = 0;
         let outcome = self.run_command(actor, command);
+        let foreign_sponsor_unrest_started =
+            std::mem::take(&mut self.context.foreign_sponsor_unrest_started);
         let result = match outcome {
             Ok(Ok(result)) => Ok(result),
             Ok(Err(error)) => self.fail(backup, command, &error.code, &error.message),
@@ -335,6 +337,11 @@ impl Engine {
                     ..super::CommandContext::default()
                 };
                 self.succeed(command)
+            }
+            Err(error) if foreign_sponsor_unrest_started => {
+                self.state = backup;
+                self.offers = super::NativeOffers::default();
+                Err(error)
             }
             Err(error) => Err(error),
         };
