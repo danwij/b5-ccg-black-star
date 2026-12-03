@@ -236,6 +236,7 @@ pub const METHODS: &[&str] = &[
     "removeInstance",
     "replaceAnswer",
     "replacementInfluenceCost",
+    "requiredDraw",
     "resist",
     "resolveDeclare",
     "resolveNextConflict",
@@ -264,6 +265,7 @@ pub const METHODS: &[&str] = &[
     "sponsorEventAnswer",
     "sponsorInstanceCost",
     "sponsorPayable",
+    "sponsorshipRaceFactionCount",
     "sponsorshipSponsors",
     "stats.activeFreeTrade",
     "stats.baseAbility",
@@ -961,6 +963,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 5.0,
             )?))
         }
+        "sponsorshipRaceFactionCount" if args.len() == 2 => {
+            let actor = arguments.text(0)?;
+            let race: Option<String> = arguments.parsed(1)?;
+            json(JsNumber(engine.sponsorship_race_faction_count(actor, race.as_deref())?))
+        }
         "sponsorshipSponsors" => {
             let sources = engine.sponsorship_sponsors(arguments.seat(0)?, arguments.card(1)?)?;
             json(sources.iter().map(|card| &card.id).collect::<Vec<_>>())
@@ -1086,6 +1093,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "markNeutralized" if args.len() == 1 => {
             let card = arguments.card(0)?;
             mutate(engine, |copy| copy.mark_neutralized(&card.id))
+        }
+        "requiredDraw" if (1..=2).contains(&args.len()) => {
+            let actor = arguments.text(0)?;
+            let remaining = args
+                .get(1)
+                .map(|_| arguments.parsed::<JsNumber>(1))
+                .transpose()?
+                .map(|count| count.0);
+            mutate(engine, |copy| copy.required_draw(actor, remaining))
         }
         "beginDraw" => mutate(engine, Engine::begin_draw),
         "resolveNextConflict" => mutate(engine, Engine::resolve_next_conflict),
