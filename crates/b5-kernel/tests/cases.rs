@@ -1590,6 +1590,13 @@ impl Run<'_> {
                     Err(error) => return failed(format!("{function}: {error}")),
                 }
             }
+            ("stats.spendable", [faction]) => {
+                let faction = self.argument(faction)?;
+                if !faction.is_object() {
+                    return unsupported("spendable: expected a faction object");
+                }
+                Self::read_helper_probe(&self.engine()?, "stats.spendable", &[faction])?
+            }
             _ => return unsupported(format!("`call` of the TypeScript helper {function}")),
         };
         if let Some(name) = step.get("as").and_then(Value::as_str) {

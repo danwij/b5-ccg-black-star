@@ -270,6 +270,7 @@ pub const METHODS: &[&str] = &[
     "stats.powerOf",
     "stats.preDamageAbility",
     "stats.shadowWarThreshold",
+    "stats.spendable",
     "stats.tableEnhancements",
     "strifeAttackDamage",
     "takeOverBlocks",
@@ -1214,6 +1215,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.set_deck_order(seat, order))
         }
         "stats.shadowWarThreshold" => json(engine.reader().shadow_war_threshold()?),
+        "stats.spendable" => {
+            let seat = arguments.seat_value(0)?;
+            json(JsNumber(super::payments::spendable(&seat)))
+        }
         "stats.tableEnhancements" => {
             let effects = engine.reader().table_enhancements()?;
             json(
