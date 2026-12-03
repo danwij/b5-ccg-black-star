@@ -462,24 +462,27 @@ impl Engine {
                         && play.operation_ids.iter().any(|id| id == &op.id)
                 });
                 let kind = match play.map(|play| play.definition_id.as_str()) {
-                    Some("owner:28") => ConflictModifierKind::Accommodations,
-                    Some("owner:1251") => ConflictModifierKind::Right,
-                    Some("owner:123") => ConflictModifierKind::Momentum,
-                    Some("owner:647") => ConflictModifierKind::Demons,
-                    _ => return Err(EngineError::Unsupported("reverseBenefit: another operation")),
+                    Some("owner:28") => Some(ConflictModifierKind::Accommodations),
+                    Some("owner:1251") => Some(ConflictModifierKind::Right),
+                    Some("owner:123") => Some(ConflictModifierKind::Momentum),
+                    Some("owner:647") => Some(ConflictModifierKind::Demons),
+                    _ => None,
                 };
-                if let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| {
-                    Some(conflict.id.as_str()) == op.target_conflict_id.as_deref()
-                }) && let Some(modifier) = conflict.modifiers.iter_mut().flatten().find(|modifier| {
-                    Some(modifier.id.as_str()) == op.rule_effect_id.as_deref()
-                        && modifier.kind == kind
-                        && Some(modifier.source_id.as_str()) == op.source_instance_id.as_deref()
-                }) {
+                let modifier = self.state.conflicts.iter_mut()
+                    .find(|conflict| Some(conflict.id.as_str()) == op.target_conflict_id.as_deref())
+                    .and_then(|conflict| conflict.modifiers.iter_mut().flatten().find(|modifier| {
+                        Some(modifier.id.as_str()) == op.rule_effect_id.as_deref()
+                            && modifier.kind == kind.unwrap_or(ConflictModifierKind::Cost)
+                            && (kind.is_none() || Some(modifier.source_id.as_str()) == op.source_instance_id.as_deref())
+                    }));
+                if let Some(modifier) = modifier {
                     modifier.canceled = Some(op.amount > 0);
                     self.record_benefit(json!({
                         "kind": "conflictModifier", "seatId": op.seat_id, "amount": -op.amount,
                         "ruleEffectId": op.rule_effect_id, "targetConflictId": op.target_conflict_id,
                     }))?;
+                } else if kind.is_none() {
+                    return Err(EngineError::Unsupported("reverseBenefit: another operation"));
                 }
             }
             OperationKind::ConflictStrength => {
@@ -697,21 +700,6 @@ impl Engine {
                     seat.applied_influence += grant.remaining.min(unapplied);
                     grant.remaining = 0;
                 }
-            }
-            OperationKind::ConflictModifier => {
-                let modifier = self.state.conflicts.iter_mut()
-                    .find(|conflict| Some(conflict.id.as_str()) == op.target_conflict_id.as_deref())
-                    .and_then(|conflict| conflict.modifiers.as_mut())
-                    .and_then(|modifiers| modifiers.iter_mut().find(|modifier| {
-                        Some(modifier.id.as_str()) == op.rule_effect_id.as_deref()
-                    }))
-                    .filter(|modifier| modifier.kind == crate::model::ConflictModifierKind::Cost)
-                    .ok_or(EngineError::Unsupported("reverseBenefit: another operation"))?;
-                modifier.canceled = Some(op.amount > 0);
-                self.record_benefit(json!({
-                    "kind": "conflictModifier", "seatId": op.seat_id, "amount": -op.amount,
-                    "ruleEffectId": op.rule_effect_id, "targetConflictId": op.target_conflict_id,
-                }))?;
             }
             OperationKind::EventRotation
                 if op.source_instance_id.as_deref().is_some_and(|id| {

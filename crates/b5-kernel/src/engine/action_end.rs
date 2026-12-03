@@ -123,10 +123,13 @@ impl Engine {
                 continue;
             };
             let seat = faction(&self.state, &card.controller_seat)?;
-            let mut others = super::helpers::controlled(&self.state.instances, &seat.seat_id)
-                .filter(|other| other.zone == ZoneName::InnerCircle && other.id != grant.id)
-                .peekable();
-            if others.peek().is_none() || !others.all(|other| seat.heal_rotations.contains(&other.id)) {
+            let all_others_healed = {
+                let mut others = super::helpers::controlled(&self.state.instances, &seat.seat_id)
+                    .filter(|other| other.zone == ZoneName::InnerCircle && other.id != grant.id)
+                    .peekable();
+                others.peek().is_some() && others.all(|other| seat.heal_rotations.contains(&other.id))
+            };
+            if !all_others_healed {
                 continue;
             }
             let floor = self.normal_damage_floor(card)?;

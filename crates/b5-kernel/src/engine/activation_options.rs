@@ -1669,7 +1669,7 @@ impl Engine {
             let cost = self.activation_cost(card, supported(ability)?)?
                 + self.host_rotate_influence_cost(card)?;
             if let Some(fields) = option.as_object_mut() {
-                fields.insert("influenceCost".to_owned(), json!(number(cost)?));
+                fields.insert("influenceCost".to_owned(), super::participation::number(cost)?);
             }
         }
         if !self.context.offers_only

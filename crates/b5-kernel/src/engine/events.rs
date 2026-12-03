@@ -82,7 +82,7 @@ impl Engine {
                 continue;
             }
             if selection == EventBehaviorSelection::CoordinatedFire {
-                return unsupported("coordinatedOptions");
+                return Err(EngineError::Unsupported("coordinatedOptions"));
             }
             if selection == EventBehaviorSelection::SevereDamage {
                 if target.controller_seat == actor && target.severe_damage > 0 {
