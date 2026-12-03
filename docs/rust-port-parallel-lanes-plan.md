@@ -118,9 +118,19 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
   | Engine guards | 14,605 | activation ability fields (1,677) and effect ops (998), `canNamedReplace` (1,294), reward ops (1,206), card targets (601), special conflict participation (284), `finishPlay: a chosen influence` (280) | the lane work proper, one guard cluster per lane |
 
   822 distinct stop reasons in all; the report has them per test, so the task list is a grouping of it.
-- **Harness and reachability first.** Those 19,856 tests stop before any engine code runs, so their
-  real engine guards are hidden. Clearing them first (by one owner, since they share `cases.rs` and
-  `probe`) gives the lanes a true guard list.
+- **Harness and reachability first** (checked 2026-12-03). These stops are not "before any engine code":
+  they come at step 8-9 on average, after the base and earlier commands ran, and about 30% of those tests
+  had already checked some expectations. The reasons to clear them first are different:
+  - **They are cheap and broad.** Of the 17 most frequent "no translated method" names, 15 are already
+    translated (`// ts:` locators in `engine/`) and only missing from the probe registry; only
+    `snapshot` and `characterSearchMatches` have no translation. One registry entry unblocks up to
+    2,131 tests (`turnOrder`). The helper calls (`stats.currentAbility`, `getBehavior`, `powerOf`)
+    need a binding in `cases.rs` to the existing Rust function.
+  - **Every stop hides what follows in its test**, engine guards included; but these hide it at the
+    lowest cost, so clearing them gives the lanes a much truer guard list for little work.
+  - **They collide in two shared files:** registry entries all go into one `match` in
+    `engine/probe.rs` (plus its sorted name list), helper bindings into `tests/cases.rs`. One owner
+    avoids conflicts there; engine lanes then add a registry entry only for a method they translate.
 - **Selecting a lane's tests:** the report lists the stop reason per test, so a lane runs only the files
   whose tests stop on its guards (`B5_CASES_ONLY=<file names>`).
 
