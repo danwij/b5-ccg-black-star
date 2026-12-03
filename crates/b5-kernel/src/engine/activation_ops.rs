@@ -603,6 +603,26 @@ impl Engine {
         op: &Value,
     ) -> EngineResult<()> {
         let kind = op.get("kind").and_then(Value::as_str);
+        if kind == Some("martial") {
+            let before = faction(&self.state, actor)?.unrest;
+            self.set_unrest(actor, 5.0, source_id, actor)?;
+            let after = faction(&self.state, actor)?.unrest;
+            return self.record_unrest_change(actor, after - before);
+        }
+        if kind == Some("carnage") {
+            if self.instance(source_id)?.definition_id != "owner:874" {
+                return unsupported("applyContinuityCard: another Mass Carnage source");
+            }
+            return self.continue_mass_carnage(source_id, 0);
+        }
+        if kind == Some("heavy") {
+            let source = self.instance(source_id)?;
+            if source.definition_id != "owner:627" {
+                return unsupported("applyContinuityCard: another Heavy Resistance source");
+            }
+            return self.open_named_council_vote(actor, source_id,
+                &json!({"pass":[{"kind":"activateHeavyResistance"}],"fail":[]}), &[]);
+        }
         if kind == Some("balance") {
             let rule = literal(json!({ "op": "turnRule", "kind": "balance" }))?;
             self.apply_ops(actor, source_id, &[rule], &[])?;
@@ -629,6 +649,111 @@ impl Engine {
         self.card_effect_prompt(actor, source_id, "continuity-card", "legend-remove", &cards, false)
     }
 
+    // ts: Engine.continuityCarnage
+    fn continue_mass_carnage(&mut self, source: &str, index: usize) -> EngineResult<()> {
+        let mut targets = Map::new();
+        let mut entries = Map::new();
+        let mut options = Vec::new();
+        for card in self.state.instances.values() {
+            if !self.in_play(card)
+                || !matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet)
+                || !self.state.attack_history.iter().flatten().any(|entry| {
+                    entry.turn == self.state.turn && entry.attacker_id == card.id
+                        && entry.attacker_generation == card.entry_generation
+                })
+            {
+                continue;
+            }
+            targets.insert(card.id.clone(), json!(card.entry_generation));
+            if !card.neutralized && self.mark_total(card, crate::model::MarkName::Strife)? > 0.0 {
+                entries.insert(card.id.clone(), json!(card.entry_generation));
+                options.push(json!({"id":card.id,"label":format!("Neutralize {}",self.def(card)?.name)}));
+            }
+        }
+        let order = self.turn_order();
+        if let Some(chooser) = order.get(index).filter(|_| !options.is_empty()) {
+            let card = self.instance(source)?;
+            let name = self.def(card)?.name.clone();
+            let mut resume = Map::new();
+            resume.insert("flow".to_owned(), json!("continuity-card"));
+            resume.insert("kind".to_owned(), json!("carnage"));
+            resume.insert("sourceId".to_owned(), json!(source));
+            resume.insert("generation".to_owned(), json!(card.entry_generation));
+            resume.insert("turn".to_owned(), json!(self.state.turn));
+            if let Some(play) = self.context.aftermath_play_context_id.as_ref() {
+                resume.insert("aftermathPlayId".to_owned(), json!(play));
+            }
+            resume.insert("entries".to_owned(), json!(entries));
+            resume.insert("index".to_owned(), json!(index));
+            resume.insert("targets".to_owned(), json!(targets));
+            let choice = self.choice(json!({
+                "questionSourceId":source,"chooserSeat":chooser,"kind":"list","optional":false,
+                "visibility":"public","prompt":format!("Choose an effect of {name}."),
+                "publicPrompt":format!("{} is resolving {name}.",self.name(chooser)),
+                "options":options,"min":1,"max":1,
+            }), resume)?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        for (id, _) in targets {
+            let target = self.instance(&id)?;
+            if target.neutralized && self.effect_application_allows(&id)?
+                && self.effect_source_applies(self.instance(source)?, target, None, &[])?
+            {
+                self.add_scoped_severe_damage(source, &id, 1.0)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn answer_mass_carnage(
+        &mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let expired = || EngineError::Rejected("That effect entry expired.".to_owned());
+        let source = resume.get("sourceId").and_then(Value::as_str).ok_or_else(expired)?;
+        let card = self.instance(source)?;
+        if card.definition_id != "owner:874"
+            || resume.get("generation").and_then(Value::as_i64) != Some(card.entry_generation)
+            || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+        {
+            return Err(expired());
+        }
+        let index = resume.get("index").and_then(Value::as_u64).and_then(|n| usize::try_from(n).ok())
+            .ok_or_else(expired)?;
+        let target = self.state.instances.get(option)
+            .filter(|card| resume.get("entries").and_then(|entries| entries.get(option))
+                .and_then(Value::as_i64) == Some(card.entry_generation))
+            .ok_or_else(|| EngineError::Rejected("That selected entry changed.".to_owned()))?;
+        if target.neutralized || !self.in_play(target)
+            || self.mark_total(target, crate::model::MarkName::Strife)? <= 0.0
+        {
+            return rejected("Choose an unneutralized Strife-marked attacker.");
+        }
+        let previous = self.context.aftermath_play_context_id.clone();
+        let resumed = resume.get("aftermathPlayId").and_then(Value::as_str).map(str::to_owned);
+        let play_id = resumed.or_else(|| previous.clone());
+        self.context.aftermath_play_context_id = play_id.clone();
+        let start = self.state.operations.len();
+        let result = self.set_direct_neutralization(actor, source, option, true)
+            .and_then(|()| self.continue_mass_carnage(source, index + 1));
+        self.context.aftermath_play_context_id = previous.clone();
+        result?;
+        if previous.is_none()
+            && let Some(record) = self.state.aftermath_plays.iter_mut().find(|play| Some(&play.id) == play_id.as_ref())
+        {
+            for op in self.state.operations.iter().skip(start) {
+                if !record.operation_ids.contains(&op.id) {
+                    record.operation_ids.push(op.id.clone());
+                }
+            }
+            if self.state.pending.is_none() {
+                self.advance_aftermath_round()?;
+            }
+        }
+        Ok(())
+    }
+
     // ts: Engine.finishContinuityCard and Engine.finishResponseCard
     /// The `legend-remove` and `why-search` answers.
     pub(crate) fn finish_card_effect_choice(
@@ -640,6 +765,12 @@ impl Engine {
         let resume = &pending.resume;
         let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default();
         let kind = text("kind");
+        if matches!(kind, "observer-target" | "observer-agree") {
+            return self.answer_observer_consent(actor, kind, option, pending);
+        }
+        if kind == "carnage" {
+            return self.answer_mass_carnage(actor, option, pending);
+        }
         if !matches!(kind, "legend-remove" | "why-search") {
             return unsupported("resolveOptionNative: a card effect answer");
         }

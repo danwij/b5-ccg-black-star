@@ -375,6 +375,11 @@ impl Engine {
             || (command.kind == "submitChoice"
                 && self.state.pending.as_ref().and_then(|pending| pending.flow()) == Some("guarded-discard"))
             || (command.kind == "submitChoice"
+                && matches!(
+                    self.state.pending.as_ref().and_then(|pending| pending.flow()),
+                    Some("enhancement-draw-upkeep" | "sponsorship-race")
+                ))
+            || (command.kind == "submitChoice"
                 && self.state.pending.as_ref().and_then(|pending| pending.flow())
                     == Some("discard-command-order")
                 && self.state.discard_command_continuation.as_ref().is_some_and(|frame| {
@@ -467,9 +472,54 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
     let Some(pending) = state.pending.as_ref() else { return false; };
     let first = command.args.get("optionIds").and_then(Value::as_array)
         .and_then(|ids| ids.first()).and_then(Value::as_str);
+    if command.kind == "submitChoice" && pending.flow() == Some("action")
+        && first.and_then(|id| id.strip_prefix("replace:"))
+            .and_then(|parts| parts.split_once(':')).and_then(|(_, id)| state.instances.get(id))
+            .is_some_and(|source| source.definition_id == "owner:235")
+    {
+        return true;
+    }
+    if command.kind == "submitChoice" && pending.flow() == Some("continuity-card")
+        && matches!(pending.resume.get("kind").and_then(Value::as_str), Some("observer-target" | "observer-agree"))
+    {
+        return true;
+    }
+    if command.kind == "submitChoice" && pending.flow() == Some("continuity-card")
+        && pending.resume.get("kind").and_then(Value::as_str) == Some("carnage")
+    {
+        return true;
+    }
+    let heavy_source = match (command.kind.as_str(), pending.flow()) {
+        ("sponsor", Some("action")) => command.args.get("instanceId").and_then(Value::as_str),
+        ("submitChoice", Some("action")) => first.and_then(|id| id.strip_prefix("sponsor:")),
+        ("submitChoice", Some("sponsor-pick" | "sponsor-destination")) => pending.resume.get("instanceId").and_then(Value::as_str),
+        ("submitChoice", _) => state.council_vote_effect.as_ref().map(|effect| effect.source_id.as_str()),
+        _ => None,
+    };
+    if heavy_source.and_then(|id| state.instances.get(id))
+        .is_some_and(|source| source.definition_id == "owner:627")
+    {
+        return true;
+    }
     if command.kind == "submitChoice" && pending.flow() == Some("aftermath")
         && first.and_then(|id| id.strip_prefix("aftermath:")).and_then(|id| state.instances.get(id))
-            .is_some_and(|card| card.definition_id == "owner:686")
+            .is_some_and(|card| matches!(card.definition_id.as_str(), "owner:686" | "owner:874"))
+    {
+        return true;
+    }
+    if command.kind == "submitChoice" && pending.flow() == Some("declare")
+        && (first.and_then(|id| id.strip_prefix("declare:"))
+            .and_then(|id| state.instances.get(id)).is_some_and(|card| card.definition_id == "owner:1366")
+            || state.conflicts.iter().any(|conflict| {
+                conflict.behavior_id == "conflict.sleeper-personality"
+                    && conflict.status == crate::model::ConflictStateStatus::Declared
+            }))
+    {
+        return true;
+    }
+    if command.kind == "submitChoice" && pending.flow() == Some("character-conflict-target")
+        && pending.resume.get("partial").and_then(|partial| partial.get("behaviorId"))
+            .and_then(Value::as_str) == Some("conflict.sleeper-personality")
     {
         return true;
     }

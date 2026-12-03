@@ -1029,8 +1029,10 @@ impl Engine {
                     | "event-draw-exhaustion"
                     | "bottom-hand-card"
                     | "follow-discard"
+                    | "follow-hand-player"
                     | "optional-hand-inspection"
                     | "inspection-keep-event"
+                    | "inspection-hand-top"
                     | "host-tool-choice"
                     | "filter"
                     | "consumed-choice"
@@ -1044,6 +1046,7 @@ impl Engine {
                     | "combat-history-choice"
                     | "event-mark-cost"
                     | "discard"
+                    | "enhancement-draw-upkeep"
                     | "buy"
                     | "vote"
                     | "council-vote-order"
@@ -1078,6 +1081,7 @@ impl Engine {
                     | "sponsor-enhancement-host"
                     | "attach-enhancement"
                     | "enhancement-highest-ability"
+                    | "sponsorship-race"
                     | "acolyte-use"
                     | "acolyte-discard"
                     | "sponsor-action-target"
@@ -1244,6 +1248,9 @@ impl Engine {
         if flow == Some("discard") {
             return self.finish_discard(actor, option_ids);
         }
+        if flow == Some("enhancement-draw-upkeep") {
+            return self.finish_enhancement_upkeep(actor, &option, pending);
+        }
         if matches!(flow, Some("attack-hand-discard" | "attack-mark-choice")) {
             return self.finish_attack_reveal_choice(actor, pending, option_ids);
         }
@@ -1293,6 +1300,9 @@ impl Engine {
             Some("enhancement-highest-ability") => {
                 return self.answer_personal_quest_ability(actor, pending, &option);
             }
+            Some("sponsorship-race") => {
+                return self.answer_sponsorship_race(actor, pending, &option);
+            }
             Some("drawn-discard" | "event-draw-exhaustion") => {
                 return self.answer_drawn_discard(actor, pending, &option);
             }
@@ -1304,6 +1314,9 @@ impl Engine {
             }
             Some("sustain") => {
                 return self.answer_assistant_sustain(actor, pending, option_ids);
+            }
+            Some("inspection-hand-top") => {
+                return self.answer_centauri_hand_top(actor, pending, &option);
             }
             Some("inspection-keep-event") => {
                 return self.answer_duplicate_event_keep(actor, pending, &option);
@@ -1319,6 +1332,9 @@ impl Engine {
             }
             Some("typed-hand-discard") => {
                 return self.finish_uncertain_futures_discard(actor, &option, pending);
+            }
+            Some("follow-hand-player") => {
+                return self.answer_precision_strike_hand(actor, pending, &option);
             }
             Some("hand-inspection" | "follow-discard") => {
                 return self.answer_telepathic_scan(actor, pending, &option);

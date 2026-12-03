@@ -6,13 +6,14 @@ use super::{
     Engine,
     blanking::unstuck_placeholder,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction, literal, safe_integer},
+    helpers::{action_active, controlled, faction, literal, safe_integer},
     sponsor_costs::js_name,
 };
 use crate::model::{
     CardActionRecordAssistance, CardActionRecordAssistanceMode, CardInstance,
     CardInstanceSponsorActionMode, CardType,
-    ContingencyBehavior, ConflictStateStatus, NativeCharacterActionKind, PhaseName,
+    CommitmentRole, ConflictState, ConflictStateStatus, ContingencyBehavior,
+    ContingencyBehaviorResolutionEffect, NativeCharacterActionKind, PhaseName,
     PremonitionReplaysResumeStackType, SponsorOrPromote, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
@@ -1195,6 +1196,51 @@ impl Engine {
                 .contingency_host_generation
                 .is_none_or(|at| at == host.entry_generation))
         .then_some(host)
+    }
+
+    // ts: Engine.resolutionRevealEligible
+    pub(crate) fn resolution_reveal_eligible(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        mode: ContingencyBehaviorResolutionEffect,
+    ) -> EngineResult<bool> {
+        if !self.reveal_affordable(card)? {
+            return Ok(false);
+        }
+        let effect = self.behavior(card)?.and_then(|behavior| {
+            behavior
+                .contingency
+                .as_ref()
+                .and_then(|contingency| contingency.resolution_effect)
+        });
+        let Some(host) = self.contingency_host_live(card) else {
+            return Ok(false);
+        };
+        if effect != Some(mode) || !card.face_down || self.host_text_blanked(card)? {
+            return Ok(false);
+        }
+        Ok(match mode {
+            ContingencyBehaviorResolutionEffect::ForbidLost => {
+                conflict.status == ConflictStateStatus::Resolved
+                    && conflict.card_instance_id.as_deref() == Some(host.id.as_str())
+                    && card
+                        .conflict_contingency_id
+                        .as_deref()
+                        .is_none_or(|id| id == conflict.id.as_str())
+            }
+            ContingencyBehaviorResolutionEffect::UsePsi => {
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.commitments.iter().any(|entry| {
+                        entry.instance_id == host.id
+                            && matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
+                            && entry
+                                .entry_generation
+                                .is_none_or(|generation| generation == host.entry_generation)
+                            && action_active(&self.state, entry.card_action_id.as_deref())
+                    })
+            }
+        })
     }
 
     // ts: Engine.contingencyActionLegal

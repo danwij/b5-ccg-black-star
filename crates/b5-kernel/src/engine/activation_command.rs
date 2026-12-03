@@ -130,13 +130,15 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
     for op in value.as_array().into_iter().flatten() {
         let name = op.get("op").and_then(Value::as_str).unwrap_or("");
         let ranger_reveal = name == "revealSponsorTopCharacter"
-            && ability.target == ActivatedBehaviorTarget::Faction;
+            && super::activation_options::ranger_reveal_activation(ability);
+        let centauri_inspection = name == "inspectRandomHandAndTop"
+            && super::activation_options::centauri_hand_top_activation(ability);
         let psi_bottom = name == "inspectDeckAndBottom"
             && ability.target == ActivatedBehaviorTarget::NoneValue
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
         guard(
-            (!COMMAND_OPS.contains(&name) && !psi_bottom && !ranger_reveal
+            (!COMMAND_OPS.contains(&name) && !psi_bottom && !ranger_reveal && !centauri_inspection
                 && !super::activation_options::lennan_repair(ability)
                 && !super::activation_options::looking_ahead_inspection(ability)
                 && !super::activation_options::quest_activation_op(ability, op)
@@ -491,7 +493,8 @@ impl Engine {
                         && super::activation_options::looking_ahead_inspection(ability))
                     || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf")
                         && super::activation_options::abbut_conversion(ability)
-                    || key == "allowSelfFactionTarget" && super::activation_options::abbut_inspection(ability))),
+                    || key == "allowSelfFactionTarget" && (super::activation_options::abbut_inspection(ability)
+                            || super::activation_options::centauri_hand_top_activation(ability)))),
             "activate: an untranslated ability field",
         )?;
         command_ops(ability)?;
@@ -778,6 +781,13 @@ impl Engine {
                         options.push((conflict.id.clone(), self.conflict_title(conflict, actor)?));
                     }
                 }
+            }
+            ActivatedBehaviorTarget::Faction
+                if (super::activation_options::abbut_inspection(ability) && behavior.id == "character.abbut")
+                    || (super::activation_options::ranger_reveal_activation(ability) && behavior.id == "group.ranger-operations")
+                    || (super::activation_options::centauri_hand_top_activation(ability) && behavior.id == "character.centauri-telepath") =>
+            {
+                options = self.inspection_activation_faction_options(actor, source, activated)?;
             }
             ActivatedBehaviorTarget::NoneValue
             | ActivatedBehaviorTarget::Faction
@@ -1104,6 +1114,22 @@ impl Engine {
         Ok(())
     }
 
+    fn inspection_activation_faction_options(
+        &self, actor: &str, source: &CardInstance, activated: Supported<'_>,
+    ) -> EngineResult<Vec<(String, String)>> {
+        let mut options = Vec::new();
+        for seat_id in self.turn_order() {
+            let seat_ref = format!("seat:{seat_id}");
+            if !self.activation_target_legal(actor, source, activated, None, Some(&seat_ref))? {
+                continue;
+            }
+            let seat = faction(&self.state, &seat_id)?;
+            let id = self.ambassador_card(seat).map_or(seat_ref, |card| card.id.clone());
+            options.push((id, self.name(&seat_id)));
+        }
+        Ok(options)
+    }
+
     /// The effects inside the ability's card action.
     fn activation_effects(
         &mut self,
@@ -1177,6 +1203,12 @@ impl Engine {
         }
         let targets: Vec<String> = if super::activation_options::abbut_conversion(activated) {
             vec![instance_id.to_owned()]
+        } else if super::activation_options::abbut_inspection(activated)
+            || super::activation_options::ranger_reveal_activation(activated)
+            || super::activation_options::centauri_hand_top_activation(activated)
+        {
+            let target = target_id.ok_or_else(|| EngineError::Rejected("Choose an active faction.".to_owned()))?;
+            vec![format!("seat:{}", self.target_seat(&[target], actor))]
         } else {
             target_id.map(str::to_owned).into_iter().collect()
         };

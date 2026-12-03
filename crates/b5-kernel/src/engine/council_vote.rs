@@ -83,7 +83,9 @@ impl Engine {
             && !(self.state.phase == PhaseName::Resolution && (resolving_vote || marker_resolution)))
             || self.state.isa.exists
             || self.state.council_vote_effect.as_ref().is_some_and(|effect| {
-                !resolving_vote && !Self::spirit_effect(effect) && !Self::affirmation_support_effect(effect) && !Self::machiavellian_effect(effect) && !Self::censure_effect(effect)
+                !resolving_vote && !Self::spirit_effect(effect) && !Self::affirmation_support_effect(effect)
+                    && !Self::machiavellian_effect(effect) && !Self::censure_effect(effect)
+                    && !Self::heavy_resistance_effect(effect)
             })
             || self.state.monitored_deals.is_some()
         {
@@ -149,6 +151,24 @@ impl Engine {
             && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:851")
     }
 
+    fn heavy_resistance_effect(effect: &CouncilVoteEffect) -> bool {
+        effect.after_conflict_id.is_none()
+            && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:627")
+            && json!(effect.spec) == json!({"pass":[{"kind":"activateHeavyResistance"}],"fail":[]})
+    }
+
+    fn finish_heavy_resistance_vote(&mut self, passed: bool) -> EngineResult<()> {
+        let effect = self.state.council_vote_effect.take().ok_or(SPECIAL)?;
+        if passed && let Some(source) = self.state.instances.get(&effect.source_id)
+            && self.in_play(source)
+            && effect.source_snapshot.as_ref().is_some_and(|card| card.entry_generation == source.entry_generation)
+        {
+            self.instance_mut(&effect.source_id)?.effect_counters.get_or_insert_default()
+                .insert("heavyActive".to_owned(), 1)?;
+        }
+        Ok(())
+    }
+
     fn censure_effect(effect: &CouncilVoteEffect) -> bool {
         effect.after_conflict_id.is_none()
             && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:211")
@@ -180,7 +200,7 @@ impl Engine {
             conflict.behavior_id == "conflict.affirmation-of-peace"
                 && conflict.card_instance_id.as_deref() == Some(source)
         });
-        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211") {
+        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:627") {
             return Err(SPECIAL);
         }
         let mut chair = actor;
@@ -389,6 +409,55 @@ impl Engine {
         Ok(controllers)
     }
 
+    pub(super) fn open_secrets_of_success_vote(
+        &mut self,
+        actor: &str,
+        source: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        self.native_player_vote_guard()?;
+        if self.state.player_vote_effect.is_some() || self.state.vote_round.is_some()
+            || !self.behavior(self.instance(source)?)?.is_some_and(|behavior| {
+                behavior.id == "event.secrets-of-success"
+            })
+        {
+            return Err(EngineError::Unsupported("playerVoteTakeOutsideIntoHand: another effect or active vote"));
+        }
+        let target = targets.first().and_then(|id| self.state.instances.get(id))
+            .filter(|card| card.zone == ZoneName::Outside && card.owner_seat == actor)
+            .ok_or_else(|| EngineError::Rejected("Choose an outside-game card to show.".to_owned()))?;
+        let outside_id = target.id.clone();
+        let name = self.def(target)?.name.clone();
+        self.log("public", &format!("{} shows {name} from outside the game.", self.name(actor)), None)?;
+        self.state.player_vote_effect = Some(literal(json!({
+            "kind": "takeOutsideIntoHand", "actorSeat": actor, "outsideId": outside_id,
+        }))?);
+        self.open_native_player_vote(actor)
+    }
+
+    fn settle_native_player_vote(&mut self, passed: bool) -> EngineResult<()> {
+        if let Some(effect) = self.state.player_vote_effect.take()
+            && passed
+            && let Some(card) = self.state.instances.get(&effect.outside_id).filter(|card| {
+                card.zone == ZoneName::Outside && card.owner_seat == effect.actor_seat
+            })
+        {
+            let name = self.def(card)?.name.clone();
+            self.move_zone(&effect.outside_id, ZoneName::Hand)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self.instance_mut(&effect.outside_id)?;
+            card.face_down = true;
+            card.secret_key = format!("hand-{}-{serial}", effect.outside_id);
+            self.log(
+                "public",
+                &format!("{} takes {name} into hand.", self.name(&effect.actor_seat)),
+                None,
+            )?;
+        }
+        Ok(())
+    }
+
     // TS openPlayerVote and its ordinary unit-weight ballot.
     pub(crate) fn open_native_player_vote(&mut self, actor: &str) -> EngineResult<()> {
         self.native_player_vote_guard()?;
@@ -410,7 +479,7 @@ impl Engine {
 
     fn open_native_isa_vote(&mut self, actor: &str) -> EngineResult<()> {
         self.native_player_vote_guard()?;
-        if self.state.vote_round.is_some() {
+        if self.state.player_vote_effect.is_some() || self.state.vote_round.is_some() {
             return Err(SPECIAL);
         }
         self.native_isa_chooser_guard()?;
@@ -462,10 +531,7 @@ impl Engine {
     }
 
     fn native_player_vote_guard(&self) -> EngineResult<()> {
-        if self.state.council_vote_effect.is_some()
-            || self.state.player_vote_effect.is_some()
-            || self.state.monitored_deals.is_some()
-        {
+        if self.state.council_vote_effect.is_some() || self.state.monitored_deals.is_some() {
             return Err(EngineError::Unsupported("player vote: a distinct settlement effect"));
         }
         Ok(())
@@ -491,8 +557,13 @@ impl Engine {
                     _ => {}
                 }
             }
-            let message = if yes > no { "The measure passes." } else { "The measure fails." };
+            let passed = yes > no;
+            self.note_native_vote_result(passed)?;
+            let message = if passed { "The measure passes." } else { "The measure fails." };
             self.log("public", message, None)?;
+            if kind == VoteRoundKind::Player {
+                self.settle_native_player_vote(passed)?;
+            }
             return self.finish_native_vote(None);
         };
         let round = self.state.vote_round.as_mut()
@@ -537,6 +608,9 @@ impl Engine {
         let kind = round.kind;
         let isa = kind == VoteRoundKind::Isa;
         if isa {
+            if self.state.player_vote_effect.is_some() {
+                return Err(SPECIAL);
+            }
             self.native_isa_chooser_guard()?;
         }
         if kind == VoteRoundKind::Council || round.phase != VoteRoundPhase::Ballot
@@ -1139,6 +1213,9 @@ impl Engine {
         if self.state.council_vote_effect.as_ref().is_some_and(Self::censure_effect) {
             self.finish_censure_vote(passed)?;
         }
+        if self.state.council_vote_effect.as_ref().is_some_and(Self::heavy_resistance_effect) {
+            self.finish_heavy_resistance_vote(passed)?;
+        }
         let parent = self.finish_affirmation_vote(passed)?;
         if passed && self.state.vote_round.as_ref().is_some_and(|round| round.kind == VoteRoundKind::Council)
             && self.has_hidden_council_contingencies()?
@@ -1212,6 +1289,44 @@ impl Engine {
             return self.ask_native_seat_ballot(kind, "", order, order.len(), votes);
         }
         self.finish_ordinary_council_tally(order, votes, league)
+    }
+
+    pub(crate) fn probe_resume_native_ballot(
+        &mut self,
+        order: &[String],
+        index: usize,
+        votes: &JsRecord<String>,
+        isa: bool,
+        league: bool,
+        player: bool,
+        ordered: bool,
+        responded: bool,
+    ) -> EngineResult<()> {
+        self.native_player_vote_guard()?;
+        let kind = if player { VoteRoundKind::Player }
+            else if isa { VoteRoundKind::Isa }
+            else { VoteRoundKind::Council };
+        let round = self.state.vote_round.as_ref()
+            .filter(|round| round.kind == kind && round.phase != VoteRoundPhase::Passed)
+            .ok_or(EngineError::Unsupported("askVote: a distinct ballot round"))?;
+        let id = round.id.clone();
+        if kind == VoteRoundKind::Council {
+            if league != self.league_ballot() {
+                return Err(EngineError::Unsupported("askVote: a distinct League ballot"));
+            }
+            if let Some(voter) = order.get(index) {
+                let seat = self.council_ballot_owner(voter).to_owned();
+                self.native_council_vote_controller(&seat)?;
+            }
+            return self.ask_ordinary_council_ballot(&id, order, index, votes, responded, ordered);
+        }
+        if league || (isa && player) {
+            return Err(EngineError::Unsupported("askVote: a distinct seat ballot"));
+        }
+        if isa {
+            self.native_isa_chooser_guard()?;
+        }
+        self.ask_native_seat_ballot(kind, &id, order, index, votes)
     }
 
     fn ask_ordinary_council_ballot(
@@ -1681,7 +1796,7 @@ impl Engine {
         let effect = self.state.council_vote_effect.as_ref().filter(|effect| effect.chair == actor).ok_or(SPECIAL)?;
         if !self.affirmation_effect(effect) && !Self::spirit_effect(effect)
             && !Self::affirmation_support_effect(effect) && !Self::machiavellian_effect(effect)
-            && !Self::censure_effect(effect)
+            && !Self::censure_effect(effect) && !Self::heavy_resistance_effect(effect)
         {
             return Err(SPECIAL);
         }
@@ -1729,7 +1844,8 @@ impl Engine {
             || ballot.isa || ballot.league != self.league_ballot() || ballot.player_vote
             || round.sponsored.as_ref().is_some_and(|sponsored| {
                 !self.state.council_vote_effect.as_ref().is_some_and(|effect| {
-                    Self::censure_effect(effect) && effect.source_id == sponsored.id
+                    (Self::censure_effect(effect) || Self::heavy_resistance_effect(effect))
+                        && effect.source_id == sponsored.id
                 })
             })
             || round.ballot.as_ref().is_some_and(|saved| {

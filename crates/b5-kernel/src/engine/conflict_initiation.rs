@@ -179,6 +179,14 @@ impl Engine {
     /// A conflict added as initiated (recapture, generated and paired sources), a war's payment
     /// and the Unexpected Activity bookkeeping are not translated.
     pub(crate) fn add_conflict(&mut self, partial: &Map<String, Value>) -> EngineResult<String> {
+        self.add_conflict_from_declaration(partial, None)
+    }
+
+    fn add_conflict_from_declaration(
+        &mut self,
+        partial: &Map<String, Value>,
+        sibling_parent: Option<&ConflictState>,
+    ) -> EngineResult<String> {
         let initiator = text(partial, "initiatorSeat")
             .ok_or(EngineError::Invariant("a conflict without an initiator"))?
             .to_owned();
@@ -209,7 +217,7 @@ impl Engine {
             }
         }
         let status = text(partial, "status").unwrap_or("declared").to_owned();
-        if status != "declared"
+        if status != "declared" && sibling_parent.is_none()
             && !(status == "initiated"
                 && (matches!((text(partial, "origin"), text(partial, "behaviorId")),
                     (Some("agenda"), Some("conflict.secret-masters-pawn")))
@@ -233,7 +241,7 @@ impl Engine {
             .to_owned();
         let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
         let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
-        if flag(partial, "lateConflictSibling") {
+        if flag(partial, "lateConflictSibling") != sibling_parent.is_some() {
             return unsupported("addConflict: a paired conflict");
         }
         let recurring = spec.and_then(|s| s.recurring_kind);
@@ -387,8 +395,21 @@ impl Engine {
         {
             return unsupported("addConflict: a feint duty");
         }
-        let conflict: ConflictState = literal(Value::Object(conflict))?;
+        let mut conflict: ConflictState = literal(Value::Object(conflict))?;
+        if let Some(parent) = sibling_parent {
+            conflict.target_card_id.clone_from(&parent.target_card_id);
+            conflict.target_card_generation = parent.target_card_generation;
+            conflict.target_location_id.clone_from(&parent.target_location_id);
+            conflict.target_location_generation = parent.target_location_generation;
+            conflict.target_faction_seat.clone_from(&parent.target_faction_seat);
+            conflict.target_race.clone_from(&parent.target_race);
+        }
         self.state.conflicts.push(conflict);
+        if sibling_parent.is_some() {
+            self.finalize_isa_declaration(&id)?;
+            self.determine_declaration_conflict(&id)?;
+            self.apply_initiation_support(&id)?;
+        }
         Ok(id)
     }
 
@@ -398,7 +419,7 @@ impl Engine {
         &self,
         actor: &str,
         target: Option<&str>,
-        _race_wide: bool,
+        race_wide: bool,
     ) -> EngineResult<f64> {
         let seat = faction(&self.state, actor)?;
         let mut base = 0.0;
@@ -415,15 +436,24 @@ impl Engine {
                 }
             }
         }
-        if target.is_some()
-            && self
-                .state
-                .pair_conflict_rules
-                .iter()
-                .flatten()
-                .any(|rule| rule.kind == crate::model::PairConflictRulesKind::WarCost)
-        {
-            return unsupported("warInitiationPayment: war costs");
+        if let Some(target) = target {
+            for rule in self.state.pair_conflict_rules.iter().flatten() {
+                if rule.kind != crate::model::PairConflictRulesKind::WarCost
+                    || !rule.war_ids.as_ref().is_some_and(|ids| {
+                        self.state.relations.iter().any(|relation| relation.kind == "war" && ids.contains(&relation.id))
+                    })
+                {
+                    continue;
+                }
+                let opponent = if rule.pair.0 == actor { &rule.pair.1 }
+                    else if rule.pair.1 == actor { &rule.pair.0 } else { continue };
+                if rule.pair.0 == target || rule.pair.1 == target
+                    || (race_wide && self.political_race(faction(&self.state, opponent)?)
+                        == self.political_race(faction(&self.state, target)?))
+                {
+                    base += seat.unrest as f64;
+                }
+            }
         }
         Ok(base)
     }
@@ -583,9 +613,20 @@ impl Engine {
                 rule.late_conflict_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny)
                     && rule.dual_conflict_type.is_none()
             });
-        if !tyranny && rule.is_some_and(|r| r.late_conflict_kind.is_some() || r.dual_conflict_type.is_some()) {
+        let sleeper = behavior_id == "conflict.sleeper-personality" && rule.is_some_and(|rule| {
+            rule.late_conflict_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Sleeper)
+                && rule.dual_conflict_type.as_deref() == Some("psi")
+        });
+        if !tyranny && !sleeper
+            && rule.is_some_and(|r| r.late_conflict_kind.is_some() || r.dual_conflict_type.is_some())
+        {
             return unsupported("determineDeclarationConflict: a late conflict");
         }
+        if sleeper {
+            self.conflict_mut(id)?.declaration_source_generation = Some(generation);
+            self.expand_sleeper_conflict(id)?;
+        }
+        let card = self.instance(&card_id)?;
         let blanked = self.reader().declaration_blanks(card)?;
         let card_behavior = self.behavior(card)?;
         let effect = card_behavior.as_ref().and_then(|b| b.conflict.clone());
@@ -641,6 +682,32 @@ impl Engine {
                 }
             }
         }
+        Ok(())
+    }
+
+    fn expand_sleeper_conflict(&mut self, id: &str) -> EngineResult<()> {
+        let parent = self.conflict(id)?;
+        if parent.late_conflict_root_id.is_some() || parent.late_conflict_sibling == Some(true) {
+            return Ok(());
+        }
+        if parent.status != ConflictStateStatus::Initiated || parent.r#type != "intrigue"
+            || parent.face_down || parent.war
+        {
+            return unsupported("lateConflictExpand: a distinct Sleeper declaration");
+        }
+        let parent = parent.clone();
+        let Value::Object(mut partial) = serde_json::to_value(&parent).map_err(|error| {
+            EngineError::Unrepresentable(format!("Sleeper declaration: {error}"))
+        })? else {
+            return Err(EngineError::Invariant("a Sleeper conflict is not an object"));
+        };
+        partial.insert("type".to_owned(), json!("psi"));
+        partial.insert("lateConflictSibling".to_owned(), json!(true));
+        partial.insert("lateConflictRootId".to_owned(), json!(id));
+        partial.insert("agendaRoundSeparateReveal".to_owned(), json!(false));
+        partial.insert("initiationOperations".to_owned(), json!([]));
+        self.conflict_mut(id)?.late_conflict_root_id = Some(id.to_owned());
+        self.add_conflict_from_declaration(&partial, Some(&parent))?;
         Ok(())
     }
 

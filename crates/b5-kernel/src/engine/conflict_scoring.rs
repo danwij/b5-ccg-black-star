@@ -383,6 +383,8 @@ impl Engine {
         self.settle_pre_reward_obligations(id)?;
         self.apply_conflict_card_rewards(id)?;
         self.after_reward_guards(id)?;
+        let conflict = self.conflict(id)?.clone();
+        self.discard_aftermaths_on_host_faction_win(&conflict)?;
         self.discard_enhancements_on_conflict_loss(id)?;
         self.apply_outcome_unrest(id)
     }
@@ -1042,24 +1044,37 @@ impl Engine {
             self.faction_mut(&seat)?.last_target_of_won_war_turn = Some(turn);
         }
 
-        if let Some(target) = target.filter(|seat| !contested && !seat.is_empty()) {
-            let loser = faction(&self.state, &target)?;
-            let lost = (loser.influence_rating - 3).clamp(0, 1);
-            if lost > 0 {
-                guard(
-                    loser.influence_rating - lost <= 4 && !loser.eliminated
-                        && self.politics_sources(ContinuityCardPolicy::PathConquest)?
-                            .iter().any(|source| source.controller_seat == actor),
-                    "politicsForcedSurrender",
-                )?;
-                self.lose_rating_from(&target, lost as f64, 3.0, Some(Some(id.to_owned())))?;
-                self.gain_under_policies(&actor, lost as f64, Some(id), None)?;
-                self.log(
-                    "public",
-                    &format!("{} gains {lost} influence from the uncontested war.", self.name(&actor)),
-                    None,
-                )?;
-            }
+        if !contested {
+            self.apply_war_faction_reward(id)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyWarFactionReward
+    pub(crate) fn apply_war_faction_reward(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let Some(target) = conflict.target_faction_seat.as_ref()
+            .filter(|seat| truthy(conflict.won) && !seat.is_empty()).cloned()
+        else {
+            return Ok(());
+        };
+        let actor = conflict.initiator_seat.clone();
+        let loser = faction(&self.state, &target)?;
+        let lost = (loser.influence_rating - 3).clamp(0, 1);
+        if lost > 0 {
+            guard(
+                loser.influence_rating - lost <= 4 && !loser.eliminated
+                    && self.politics_sources(ContinuityCardPolicy::PathConquest)?
+                        .iter().any(|source| source.controller_seat == actor),
+                "politicsForcedSurrender",
+            )?;
+            self.lose_rating_from(&target, lost as f64, 3.0, Some(Some(id.to_owned())))?;
+            self.gain_under_policies(&actor, lost as f64, Some(id), None)?;
+            self.log(
+                "public",
+                &format!("{} gains {lost} influence from the uncontested war.", self.name(&actor)),
+                None,
+            )?;
         }
         Ok(())
     }
@@ -1192,11 +1207,85 @@ impl Engine {
         })
     }
 
-    /// `recordEnhancementConflictWin`, `discardAftermathsOnHostFactionWin` and
-    /// `discardEnhancementsOnConflictLoss`.
+    /// Apply the host-faction conflict outcome discard rule to attached aftermaths.
+    pub(crate) fn discard_aftermaths_on_host_faction_win(
+        &mut self,
+        conflict: &ConflictState,
+    ) -> EngineResult<()> {
+        let mut candidate = self.clone();
+        candidate.discard_aftermaths_on_host_faction_win_inner(conflict)?;
+        *self = candidate;
+        Ok(())
+    }
+
+    fn discard_aftermaths_on_host_faction_win_inner(
+        &mut self,
+        conflict: &ConflictState,
+    ) -> EngineResult<()> {
+        let Some(won) = conflict.won else { return Ok(()); };
+        if conflict.r#type.is_empty() { return Ok(()); }
+        let opposing = if conflict.multi_side {
+            conflict.sides.iter()
+                .filter(|(seat, _)| seat.as_str() != conflict.initiator_seat)
+                .map(|(_, amount)| *amount as f64)
+                .fold(0.0, f64::max)
+        } else {
+            conflict.opposition as f64
+        };
+        let margin = conflict.support as f64 - opposing;
+        let candidates: Vec<String> = self.state.instances.values()
+            .filter(|card| matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle))
+            .map(|card| card.id.clone())
+            .collect();
+        for id in candidates {
+            let (discard_type, discard_on_win_margin, attached_to) = {
+                let card = self.instance(&id)?;
+                let Some(aftermath) = self.behavior(card)?
+                    .and_then(|behavior| behavior.aftermath.clone())
+                else { continue; };
+                let discard_type = if won {
+                    aftermath.discard_when_host_faction_wins_conflict_type.clone()
+                } else if !self.host_text_blanked(card)? {
+                    aftermath.discard_when_host_faction_loses_conflict_type.clone()
+                } else {
+                    None
+                };
+                (discard_type, aftermath.discard_on_win_margin, card.attached_to.clone())
+            };
+            let Some(discard_type) = discard_type else { continue; };
+            if (discard_type != "any" && discard_type != conflict.r#type)
+                || (discard_type == "any" && self.host_text_blanked(self.instance(&id)?)?)
+            {
+                continue;
+            }
+            if discard_on_win_margin.is_some()
+                && (self.host_text_blanked(self.instance(&id)?)?
+                    || margin < discard_on_win_margin.map_or(0.0, |value| value.0))
+            {
+                continue;
+            }
+            let Some(host) = attached_to.as_deref().and_then(|host_id| self.state.instances.get(host_id)) else {
+                continue;
+            };
+            if host.controller_seat != conflict.initiator_seat {
+                continue;
+            }
+            self.remove_instance(&id, ZoneName::Discard)?;
+            self.instance_mut(&id)?.face_down = false;
+            let name = self.def(self.instance(&id)?)?.name.clone();
+            let outcome = if won { "won" } else { "lost" };
+            self.log(
+                "public",
+                &format!("{name} is discarded ({} {outcome} {}).", self.name(&conflict.initiator_seat), conflict.r#type),
+                None,
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Record enhancement conflict-win guard; multi-side resolution has no aftermath discard step.
     fn after_reward_guards(&self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
-        let initiator = conflict.initiator_seat.as_str();
         if conflict.won == Some(true) && conflict.status != ConflictStateStatus::Canceled {
             for source in self.state.instances.values() {
                 let counts = self.behavior(source)?.is_some_and(|b| {
@@ -1210,30 +1299,10 @@ impl Engine {
                         && self
                             .faction_enhancement_targets(source)?
                             .iter()
-                            .any(|seat| seat == initiator),
+                            .any(|seat| seat == &conflict.initiator_seat),
                     "recordEnhancementConflictWin",
                 )?;
             }
-        }
-        for card in self.state.instances.values() {
-            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
-                continue;
-            }
-            let discards = self.behavior(card)?.is_some_and(|b| {
-                b.aftermath.as_ref().is_some_and(|a| {
-                    if truthy(conflict.won) {
-                        a.discard_when_host_faction_wins_conflict_type.is_some()
-                    } else {
-                        a.discard_when_host_faction_loses_conflict_type.is_some()
-                    }
-                })
-            });
-            let hosted = card
-                .attached_to
-                .as_deref()
-                .and_then(|host| self.state.instances.get(host))
-                .is_some_and(|host| host.controller_seat == initiator);
-            guard(discards && hosted, "discardAftermathsOnHostFactionWin")?;
         }
         Ok(())
     }

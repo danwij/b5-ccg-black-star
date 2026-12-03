@@ -122,11 +122,13 @@ impl Engine {
         Ok(())
     }
 
-    /// `promptDiscard` after the last seat: a rotation offer or upkeep payment (guarded), then the
-    /// victory check that ends the turn.
+    /// `promptDiscard` after the last seat: a rotation offer or upkeep payment, then the victory
+    /// check that ends the turn.
     fn end_discard_round(&mut self) -> EngineResult<()> {
         self.draw_rotation_offer_guard()?;
-        self.enhancement_upkeep_guard()?;
+        if self.prompt_enhancement_upkeep()? {
+            return Ok(());
+        }
         self.check_victory()
     }
 
@@ -143,25 +145,106 @@ impl Engine {
         )
     }
 
-    /// `promptEnhancementUpkeep`: only an unpaid upkeep enhancement prompts.
-    fn enhancement_upkeep_guard(&self) -> EngineResult<()> {
-        let turn = self.state.turn;
-        for source in self.state.instances.values() {
-            if !self.in_play(source) || source.draw_upkeep_turn.map(|due| due.0) == Some(turn as f64) {
-                continue;
-            }
-            guard(
-                self.behavior(source)?.is_some_and(|behavior| {
-                    behavior.enhancement.as_ref().is_some_and(|e| {
-                        e.host_printed_cost_upkeep == Some(true)
-                            || e.isolationism == Some(true)
-                            || e.draw_upkeep_cost.is_some()
-                    })
-                }),
-                "promptEnhancementUpkeep",
-            )?;
+    fn vital_interest_upkeep_cost(&self, source: &CardInstance) -> EngineResult<Option<i64>> {
+        let Some(behavior) = self.behavior(source)? else { return Ok(None); };
+        let Some(effect) = behavior.enhancement.as_ref() else { return Ok(None); };
+        let Some(cost) = effect.draw_upkeep_cost else { return Ok(None); };
+        let amount = whole(cost.0)?;
+        if behavior.id == "enhancement.vital-interests"
+            && amount == 5
+            && effect.host_printed_cost_upkeep != Some(true)
+            && effect.isolationism != Some(true)
+        {
+            return Ok(Some(amount));
         }
-        Ok(())
+        unsupported("promptEnhancementUpkeep")
+    }
+
+    /// `promptEnhancementUpkeep` for Vital Interests; other upkeep policies stay guarded.
+    pub(crate) fn prompt_enhancement_upkeep(&mut self) -> EngineResult<bool> {
+        let turn = self.state.turn;
+        let source_ids: Vec<String> = self.state.instances.values().map(|source| source.id.clone()).collect();
+        for source_id in source_ids {
+            let (generation, actor, name, cost) = {
+                let source = self.instance(&source_id)?;
+                if !self.in_play(source)
+                    || source.neutralized
+                    || self.host_text_blanked(source)?
+                    || source.draw_upkeep_turn.map(|due| due.0) == Some(turn as f64)
+                {
+                    continue;
+                }
+                let Some(cost) = self.vital_interest_upkeep_cost(source)? else { continue; };
+                let actor = self.faction_enhancement_targets(source)?.first().cloned()
+                    .unwrap_or_else(|| source.controller_seat.clone());
+                let name = self.def(source)?.name.clone();
+                (source.entry_generation, actor, name, cost)
+            };
+            let can_pay = self.payment_spendable(faction(&self.state, &actor)?)? >= cost as f64;
+            let mut options = Vec::new();
+            if can_pay {
+                options.push(json!({"id":"pay","label":format!("Apply {cost} influence")}));
+            }
+            options.push(json!({"id":"discard","label":"Discard enhancement"}));
+            let partial = json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": format!("Apply {cost} influence to maintain {name}, or discard it."),
+                "publicPrompt": format!("{} is maintaining {name}.", self.name(&actor)),
+                "options": options, "min": 1, "max": 1,
+            });
+            let resume = literal(json!({
+                "flow":"enhancement-draw-upkeep", "sourceId":source_id, "generation":generation,
+                "actor":actor, "turn":turn, "cost":cost,
+            }))?;
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    pub(crate) fn finish_enhancement_upkeep(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That upkeep source changed.".to_owned());
+        let resume = &pending.resume;
+        let source_id = resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let turn = resume.get("turn").and_then(Value::as_i64).ok_or_else(changed)?;
+        let generation = resume.get("generation").and_then(Value::as_i64).ok_or_else(changed)?;
+        let quoted = resume.get("cost").and_then(Value::as_i64).ok_or_else(changed)?;
+        let source = self.state.instances.get(source_id).ok_or_else(changed)?;
+        if source.entry_generation != generation
+            || !self.in_play(source)
+            || source.neutralized
+            || self.state.turn != turn
+            || self.state.phase != PhaseName::Draw
+            || self.host_text_blanked(source)?
+        {
+            return Err(changed());
+        }
+        let cost = self.vital_interest_upkeep_cost(source)?.ok_or_else(changed)?;
+        let expected_actor = self.faction_enhancement_targets(source)?.first().cloned()
+            .unwrap_or_else(|| source.controller_seat.clone());
+        if cost != quoted || actor != expected_actor {
+            return Err(changed());
+        }
+        match option {
+            "pay" => {
+                if self.payment_spendable(faction(&self.state, actor)?)? < cost as f64 {
+                    return rejected("There is not enough influence to pay that upkeep.");
+                }
+                if let Some(error) = self.pay_influence_outside_actions(actor, cost as f64)? {
+                    return rejected(error);
+                }
+            }
+            "discard" => self.remove_instance(source_id, ZoneName::Discard)?,
+            _ => return rejected("Choose a current upkeep option."),
+        }
+        self.instance_mut(source_id)?.draw_upkeep_turn = Some(JsNumber(turn as f64));
+        self.prompt_discard()
     }
 
     /// `drawServiceOptions` during the Draw round: a draw-cycle enhancement or a Crusade draw
@@ -1034,6 +1117,18 @@ impl Engine {
         context: DrawKind,
         crusade: Option<(String, i64)>,
     ) -> EngineResult<()> {
+        let pile = if crusade.is_some() { DrawRecordPile::Crusade } else { DrawRecordPile::Deck };
+        self.record_draw_with_pile(actor, id, context, pile, crusade)
+    }
+
+    pub(crate) fn record_draw_with_pile(
+        &mut self,
+        actor: &str,
+        id: &str,
+        context: DrawKind,
+        pile: DrawRecordPile,
+        crusade: Option<(String, i64)>,
+    ) -> EngineResult<()> {
         let generation = self
             .state
             .instances
@@ -1051,11 +1146,7 @@ impl Engine {
             turn: self.state.turn,
             phase: self.state.phase,
             sequence: self.state.sequence,
-            pile: if crusade.is_some() {
-                DrawRecordPile::Crusade
-            } else {
-                DrawRecordPile::Deck
-            },
+            pile,
         };
         self.state
             .draw_history

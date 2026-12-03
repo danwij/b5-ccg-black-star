@@ -503,7 +503,7 @@ impl Engine {
         host_id: &str,
         open_responses: bool,
     ) -> EngineResult<()> {
-        self.apply_attach_with_ability(actor, instance_id, host_id, open_responses, None)
+        self.apply_attach_with_ability(actor, instance_id, host_id, open_responses, None, None)
     }
 
     fn apply_attach_with_ability(
@@ -513,6 +513,7 @@ impl Engine {
         host_id: &str,
         open_responses: bool,
         chosen: Option<AbilityName>,
+        chosen_race: Option<&str>,
     ) -> EngineResult<()> {
         let (Some(card), Some(host)) = (
             self.state.instances.get(instance_id),
@@ -552,10 +553,29 @@ impl Engine {
             effect.personal_protection.is_some() && card.protected_character.is_none(),
             "applyAttachEnhancement: a protected character",
         )?;
-        guard(
-            effect.ambassador_race_sponsorship.is_some(),
-            "applyAttachEnhancement: a sponsorship race",
-        )?;
+        if effect.ambassador_race_sponsorship.is_some() {
+            let races = self.working_race_choices(card, host)?;
+            if let Some(race) = chosen_race {
+                if !races.iter().any(|choice| choice == race) {
+                    return rejected("That race already has a Working Relationship or is not foreign.");
+                }
+            } else {
+                let options = races.iter().map(|race| json!({"id": race, "label": race})).collect::<Vec<_>>();
+                let resume = literal(json!({
+                    "flow": "sponsorship-race", "instanceId": instance_id, "hostId": host_id,
+                    "sourceGeneration": card.entry_generation, "hostGeneration": host.entry_generation,
+                    "openResponses": open_responses,
+                }))?;
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": "Choose a foreign race for this ambassador's sponsorship.",
+                    "publicPrompt": format!("{} is choosing a race.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }), resume)?;
+                self.prompt(choice);
+                return Ok(());
+            }
+        }
         if yes(effect.exclusive_weapon) {
             for other in self.state.instances.values() {
                 if other.id != card.id
@@ -641,6 +661,9 @@ impl Engine {
         let elder = yes(effect.sponsored_elder_loss_choice);
         if let Some(selection) = selection {
             self.instance_mut(instance_id)?.host_ability_selection = Some(Box::new(selection));
+        }
+        if let Some(race) = chosen_race {
+            self.instance_mut(instance_id)?.chosen_sponsorship_race = Some(race.to_owned());
         }
         self.attach_with_mark_gain(instance_id, host_id)?;
         let card = self.instance(instance_id)?;
@@ -751,7 +774,27 @@ impl Engine {
         let ability: AbilityName = serde_json::from_value(json!(option))
             .map_err(|_| EngineError::Rejected("Choose a current nonzero ability.".to_owned()))?;
         let responses = resume.get("openResponses").and_then(Value::as_bool) == Some(true);
-        self.apply_attach_with_ability(actor, source, host, responses, Some(ability))
+        self.apply_attach_with_ability(actor, source, host, responses, Some(ability), None)
+    }
+
+    pub(super) fn answer_sponsorship_race(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let changed = || EngineError::Rejected("That race choice refers to an earlier card entry.".to_owned());
+        let source = resume.get("instanceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let host = resume.get("hostId").and_then(Value::as_str).ok_or_else(changed)?;
+        self.state.instances.get(source)
+            .filter(|card| resume.get("sourceGeneration").and_then(Value::as_i64) == Some(card.entry_generation))
+            .ok_or_else(changed)?;
+        self.state.instances.get(host)
+            .filter(|card| resume.get("hostGeneration").and_then(Value::as_i64) == Some(card.entry_generation))
+            .ok_or_else(changed)?;
+        let responses = resume.get("openResponses").and_then(Value::as_bool) == Some(true);
+        self.apply_attach_with_ability(actor, source, host, responses, None, Some(option))
     }
 
     pub(super) fn answer_growing_conspiracy(

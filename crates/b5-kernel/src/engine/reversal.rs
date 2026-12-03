@@ -389,7 +389,7 @@ impl Engine {
     }
 
     // ts: reverseActionDisposition (action-lifetime.ts).
-    fn reverse_ready_disposition(&mut self, receipt: &crate::model::ReadyActionReceiptDispositions) -> bool {
+    pub(super) fn reverse_ready_disposition(&mut self, receipt: &crate::model::ReadyActionReceiptDispositions) -> bool {
         if self.state.instances.get(&receipt.source_id)
             .is_none_or(|source| source.entry_generation != receipt.generation)
         {
@@ -747,6 +747,31 @@ impl Engine {
             }
             OperationKind::RelationCreation => {
                 self.state.relations.retain(|relation| Some(&relation.id) != op.rule_effect_id.as_ref());
+            }
+            OperationKind::CivilWarEnd => {
+                if let Some(race) = op.rule_effect_id.as_ref()
+                    && !self.state.civil_war_races.contains(race)
+                {
+                    self.state.civil_war_races.push(race.clone());
+                }
+            }
+            OperationKind::DirectedChange => {
+                if let Some(change) = self.state.change_log.iter()
+                    .find(|change| Some(&change.id) == op.rule_effect_id.as_ref() && !change.reversed)
+                    .cloned()
+                {
+                    if let Some(key) = change.tension_key.as_deref() {
+                        let amount = self.state.tensions.get(key).copied().unwrap_or(2) - change.amount;
+                        self.set_tension(key, amount as f64, None)?;
+                    } else if let Some(seat) = change.unrest_seat_id.as_deref() {
+                        let amount = faction(&self.state, seat)?.unrest - change.amount;
+                        self.set_unrest(seat, amount as f64, "", seat)?;
+                        self.discard_unrest_aftermaths(seat)?;
+                    }
+                    if let Some(entry) = self.state.change_log.iter_mut().find(|entry| entry.id == change.id) {
+                        entry.reversed = true;
+                    }
+                }
             }
             OperationKind::RelationRemoval => {
                 if let Some(relation) = op.removed_relation.as_ref()

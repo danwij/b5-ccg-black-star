@@ -659,6 +659,18 @@ impl Engine {
             return unsupported("resolveDeclare: an ISA free trade requirement");
         }
         let card = self.instance(&card_id)?;
+        let sleeper_generation = match spec.dual_conflict_type.as_deref().filter(|kind| !kind.is_empty()) {
+            Some("psi") if behavior.id == "conflict.sleeper-personality"
+                && spec.conflict_type == "intrigue"
+                && card.zone == ZoneName::Hand
+                && self.state.immediate_declaration.is_none() =>
+            {
+                Some(card.entry_generation.checked_add(1)
+                    .ok_or(EngineError::Invariant("a Sleeper declaration entry generation overflowed"))?)
+            }
+            Some(_) => return unsupported("resolveDeclare: a dual conflict"),
+            None => None,
+        };
         let time_grant = self.time_jump_granted(actor, card);
         let from_discard = card.zone == ZoneName::Discard;
         if from_discard
@@ -671,16 +683,12 @@ impl Engine {
             self.use_time_jump_grant(actor, &card_id)?;
         }
         self.pay_shadow_card_surcharge(actor, &card_id, None)?;
-        // A dual declaration commits one new physical source entry; its sibling shares it.
-        if spec
-            .dual_conflict_type
-            .as_deref()
-            .is_some_and(|t| !t.is_empty())
-        {
-            return unsupported("resolveDeclare: a dual conflict");
-        }
+        // The Sleeper pair uses one committed card generation.
         self.move_zone(&card_id, ZoneName::Support)?;
         let card = self.instance_mut(&card_id)?;
+        if let Some(generation) = sleeper_generation {
+            card.entry_generation = generation;
+        }
         card.controller_seat = actor.to_owned();
         card.face_down = true;
         let immediate = self.state.immediate_declaration.as_ref();
@@ -1461,24 +1469,19 @@ impl Engine {
     }
 
     /// A cease-fire or truce under pair rules, which is not translated.
-    fn cease_fire_guard(&self) -> EngineResult<()> {
-        if self
-            .state
-            .pair_conflict_rules
-            .iter()
-            .flatten()
-            .any(|rule| rule.kind == crate::model::PairConflictRulesKind::CeaseFire
-                && rule.war_only != Some(true))
-        {
-            return unsupported("ceaseFireBlocks");
-        }
-        Ok(())
+    pub(super) fn cease_fire_blocks(&self, actor: &str, target: &str, race_wide: bool) -> EngineResult<bool> {
+        self.pair_cease_fire_blocks(actor, target, race_wide, false)
     }
 
-    // ts: Engine.warTruceBlocks
-    fn war_truce_blocks(&self, actor: &str, target: &str, race_wide: bool) -> EngineResult<bool> {
+    pub(super) fn war_truce_blocks(&self, actor: &str, target: &str, race_wide: bool) -> EngineResult<bool> {
+        self.pair_cease_fire_blocks(actor, target, race_wide, true)
+    }
+
+    fn pair_cease_fire_blocks(
+        &self, actor: &str, target: &str, race_wide: bool, war_only: bool,
+    ) -> EngineResult<bool> {
         for rule in self.state.pair_conflict_rules.iter().flatten() {
-            if rule.kind != crate::model::PairConflictRulesKind::CeaseFire || rule.war_only != Some(true)
+            if rule.kind != crate::model::PairConflictRulesKind::CeaseFire || rule.war_only.unwrap_or(false) != war_only
                 || self.state.turn <= rule.start_turn || rule.until_turn.is_none_or(|last| self.state.turn > last)
             {
                 continue;
@@ -1504,8 +1507,10 @@ impl Engine {
             {
                 continue;
             }
-            self.cease_fire_guard()?;
-            if !self.corporate_protection(&enemy, true)? && !self.war_truce_blocks(actor,&enemy,true)? {
+            if !self.corporate_protection(&enemy, true)?
+                && !self.cease_fire_blocks(actor, &enemy, true)?
+                && !self.war_truce_blocks(actor, &enemy, true)?
+            {
                 costs.push(self.war_initiation_payment(actor, Some(&enemy), true)?);
             }
             let mut location = false;
@@ -1547,9 +1552,6 @@ impl Engine {
                 .map(|entry| entry.seat_id.clone())
                 .collect()
         };
-        if war {
-            self.cease_fire_guard()?;
-        }
         let mut options: Vec<(String, String)> = Vec::new();
         let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
         for enemy in enemies {
@@ -1577,7 +1579,8 @@ impl Engine {
                 0.0
             };
             if !self.corporate_protection(&enemy, war)? && spendable >= seat_cost
-                && (!war || !self.war_truce_blocks(actor,&enemy,true)?)
+                && (!war || (!self.cease_fire_blocks(actor, &enemy, true)?
+                    && !self.war_truce_blocks(actor, &enemy, true)?))
             {
                 let paid = if war && seat_cost > 0.0 {
                     format!(
@@ -1708,8 +1711,10 @@ impl Engine {
             return rejected("Non-aggression prevents that Military conflict.");
         }
         if war && let Some(target) = target {
-            self.cease_fire_guard()?;
-            if self.war_truce_blocks(actor,target,location_id.is_none())? {
+            if location_id.is_none() && self.cease_fire_blocks(actor, target, true)? {
+                return rejected("Cease-Fire prevents that race-targeting war conflict.");
+            }
+            if self.war_truce_blocks(actor, target, location_id.is_none())? {
                 return rejected("Truce prevents that war conflict.");
             }
         }

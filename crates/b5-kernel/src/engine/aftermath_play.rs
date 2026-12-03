@@ -768,19 +768,12 @@ impl Engine {
     fn discard_recovery_spec<'a>(
         &'a self, actor: &str, source: &crate::model::CardInstance, conflict: &crate::model::ConflictState,
     ) -> EngineResult<(Vec<&'a crate::model::CardInstance>, usize, [usize; 2])> {
-        use crate::model::CharacterOrFleet;
         let kind = match self.behavior(source)?.as_ref().map(|b| b.id.as_str()) {
             Some("aftermath.ancient-data-crystal") => AftermathBehaviorRecovery::Enhancements,
             Some("aftermath.eva-salvaging") => AftermathBehaviorRecovery::ConflictCasualties,
             _ => return Err(EngineError::Unsupported("aftermathRecoverySpec: another discard pool")),
         };
-        let (mut character_quota, mut fleet_quota) = (0, 0);
-        for entry in conflict.recovery_neutralizations.iter().flatten().filter(|entry| entry.seat_id != actor) {
-            match entry.r#type {
-                CharacterOrFleet::Character => character_quota += 1,
-                CharacterOrFleet::Fleet => fleet_quota += 1,
-            }
-        }
+        let [character_quota, fleet_quota] = Self::aftermath_recovery_quotas(actor, conflict);
         let mut cards = Vec::new();
         for card in self.state.instances.values().filter(|card| card.owner_seat == actor && card.zone == ZoneName::Discard) {
             let category = self.def(card)?.primary_type;
@@ -794,6 +787,38 @@ impl Engine {
         }
         let max = if kind == AftermathBehaviorRecovery::Enhancements { 2 } else { character_quota + fleet_quota };
         Ok((cards, max, [character_quota, fleet_quota]))
+    }
+
+    fn aftermath_recovery_quotas(actor: &str, conflict: &crate::model::ConflictState) -> [usize; 2] {
+        use crate::model::CharacterOrFleet;
+        let mut character = 0;
+        let mut fleet = 0;
+        for entry in conflict.recovery_neutralizations.iter().flatten().filter(|entry| entry.seat_id != actor) {
+            match entry.r#type {
+                CharacterOrFleet::Character => character += 1,
+                CharacterOrFleet::Fleet => fleet += 1,
+            }
+        }
+        [character, fleet]
+    }
+
+    pub(super) fn probe_aftermath_deck_recovery_spec(
+        &self, actor: &str, source: &crate::model::CardInstance, conflict: &crate::model::ConflictState,
+        targets: &[String],
+    ) -> EngineResult<Value> {
+        let entries = if self.behavior(source)?.is_some_and(|b| b.id == "aftermath.personal-growth")
+            && targets.first().is_none_or(|id| !self.state.instances.contains_key(id))
+        {
+            Vec::new()
+        } else {
+            self.aftermath_deck_recovery_pool(actor, &source.id, targets)?
+        };
+        let cards = entries.iter().map(|entry| self.instance(&entry.id)).collect::<EngineResult<Vec<_>>>()?;
+        let [character, fleet] = Self::aftermath_recovery_quotas(actor, conflict);
+        Ok(json!({
+            "cards":cards,"from":"deck","quotas":{"character":character,"fleet":fleet},
+            "min":usize::from(!cards.is_empty()),"max":1,
+        }))
     }
 
     pub(super) fn probe_aftermath_discard_recovery_spec(

@@ -2436,6 +2436,39 @@ impl Engine {
         self.add_attack_damage(id, amount)
     }
 
+    // ts: Engine.applyConflictTraitParticipateDamage
+    pub(crate) fn apply_conflict_trait_participate_damage(
+        &mut self,
+        conflict: &str,
+        joining: &str,
+    ) -> EngineResult<()> {
+        let Some(source) = self.conflict(conflict)?.card_instance_id.as_deref()
+            .and_then(|id| self.state.instances.get(id))
+        else {
+            return Ok(());
+        };
+        let behavior = self.behavior(source)?;
+        let Some(gate) = behavior.as_ref()
+            .and_then(|behavior| behavior.conflict.as_ref()?.damage_participants_without_trait.as_ref())
+        else {
+            return Ok(());
+        };
+        let card = self.instance(joining)?;
+        if !matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet) {
+            return Ok(());
+        }
+        let required = gate.r#trait.to_lowercase();
+        if self.effective_bold_traits(card)?.iter().any(|text| text.to_lowercase().contains(&required)) {
+            return Ok(());
+        }
+        if self.effect_application_allows(joining)?
+            && self.effect_source_applies(source, card, None, &[])?
+        {
+            self.add_direct_damage(joining, gate.amount.0)?;
+        }
+        self.check_neutralization(joining)
+    }
+
     // ts: Engine.protectCommandDamage
     pub(super) fn command_damage_protection_guard(&self, id: &str) -> EngineResult<()> {
         guard(

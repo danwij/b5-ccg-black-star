@@ -134,7 +134,7 @@ impl<'a> Reader<'a> {
     }
 
     // ts: agendaPowerAllowed (stats.ts)
-    fn agenda_power_allowed(
+    pub(crate) fn agenda_power_allowed(
         &self,
         seat_id: &str,
         definition: &CardDefinition,

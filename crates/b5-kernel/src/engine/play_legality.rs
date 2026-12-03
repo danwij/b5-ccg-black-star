@@ -269,6 +269,23 @@ impl Engine {
         self.finish_ready_action(index, &target_id, &spec)
     }
 
+    // ts: setActionDisposition (action-lifetime.ts).
+    pub(super) fn set_action_disposition(
+        &mut self, source: &str, generation: i64, preserve: bool,
+    ) -> Option<Value> {
+        let action = self.state.source_actions.iter_mut().flatten().rev()
+            .find(|action| action.source_id == source && action.generation == generation)?;
+        let before = json!({ "canceled": action.canceled, "preserved": action.preserved });
+        let revision = action.disposition_revision.unwrap_or(0) + 1;
+        action.disposition_revision = Some(revision);
+        action.canceled = !preserve;
+        action.preserved = preserve;
+        Some(json!({
+            "actionId":action.id,"sourceId":source,"generation":generation,"revision":revision,
+            "before":before,"after":{"canceled":!preserve,"preserved":preserve},
+        }))
+    }
+
     fn finish_ready_action(
         &mut self,
         index: usize,
@@ -340,30 +357,7 @@ impl Engine {
                 id
             }
         };
-        // ts: setActionDisposition (action-lifetime.ts)
-        let mut disposition = None;
-        if let Some(action) = self
-            .state
-            .source_actions
-            .iter_mut()
-            .flatten()
-            .rev()
-            .find(|action| action.source_id == target_id && action.generation == generation)
-        {
-            let before = json!({ "canceled": action.canceled, "preserved": action.preserved });
-            let revision = action.disposition_revision.unwrap_or(0) + 1;
-            action.disposition_revision = Some(revision);
-            action.canceled = !spec.preserve;
-            action.preserved = spec.preserve;
-            disposition = Some(json!({
-                "actionId": action.id,
-                "sourceId": target_id,
-                "generation": generation,
-                "revision": revision,
-                "before": before,
-                "after": { "canceled": !spec.preserve, "preserved": spec.preserve },
-            }));
-        }
+        let disposition = self.set_action_disposition(target_id, generation, spec.preserve);
         let withdraw = spec.withdraw == Some(true);
         let mut canceled = None;
         if !spec.preserve || withdraw {

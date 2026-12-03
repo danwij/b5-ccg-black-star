@@ -372,8 +372,9 @@ fn partial(actual: &Value, expected: &Value) -> bool {
         return actual.as_str().is_some_and(|text| text.contains(needle));
     }
     if let Some(pattern) = expected.get("$matches").and_then(Value::as_str) {
-        return actual.as_str().is_some_and(|text| text.contains(pattern));
-    }
+        return actual.as_str().is_some_and(|text| {
+            fixed_regex_match(pattern, text, false).unwrap_or_else(|| text.contains(pattern))
+        });    }
     // `{"$length": n}`: an array or string of that length.
     if let Some(length) = expected.get("$length").and_then(Value::as_u64) {
         let found = actual.as_array().map(Vec::len).or_else(|| actual.as_str().map(|text| text.encode_utf16().count()));
@@ -436,14 +437,51 @@ fn partial(actual: &Value, expected: &Value) -> bool {
     }
 }
 
+/// Shared exact matcher classification for authored ECMAScript regex forms.
+fn fixed_regex_match(pattern: &str, text: &str, ignore_case: bool) -> Option<bool> {
+    match pattern {
+        ".+" => Some(text.chars().any(|ch| !matches!(ch, '\n' | '\r' | '\u{2028}' | '\u{2029}'))),
+        r"\|doom$" => {
+            let suffix = "|doom";
+            Some(if ignore_case {
+                text.len().checked_sub(suffix.len())
+                    .and_then(|start| text.get(start..))
+                    .is_some_and(|tail| tail.eq_ignore_ascii_case(suffix))
+            } else {
+                text.ends_with(suffix)
+            })
+        }
+        "[Cc][Aa][Ss][Tt][Ee]" => Some(text.to_ascii_lowercase().contains("caste")),
+        _ => {
+            let alternation = pattern.strip_prefix("^(")?.strip_suffix(")$")?;
+            let (left, right) = alternation.split_once('|')?;
+            let is_instance_id = |id: &str| {
+                id.strip_prefix("inst-").is_some_and(|suffix| {
+                    !suffix.is_empty() && suffix.bytes().all(|byte| byte.is_ascii_digit())
+                })
+            };
+            if !is_instance_id(left) || !is_instance_id(right) {
+                return None;
+            }
+            Some(if ignore_case {
+                text.eq_ignore_ascii_case(left) || text.eq_ignore_ascii_case(right)
+            } else {
+                text == left || text == right
+            })
+        }
+    }
+}
+
 /// A `$matches` matcher whose pattern needs real regex support, which the Rust harness lacks.
 fn regex_matcher(value: &Value) -> Option<String> {
     match value {
         Value::Object(fields) => fields
             .get("$matches")
             .and_then(Value::as_str)
-            .filter(|pattern| pattern.chars().any(|ch| "\\^$.|?*+()[]{}".contains(ch)))
-            .map(str::to_owned)
+            .filter(|pattern| {
+                pattern.chars().any(|ch| "\\^$.|?*+()[]{}".contains(ch))
+                    && fixed_regex_match(pattern, "", false).is_none()
+            })            .map(str::to_owned)
             .or_else(|| fields.values().find_map(regex_matcher)),
         Value::Array(items) => items.iter().find_map(regex_matcher),
         Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => None,
@@ -461,9 +499,8 @@ fn has_key_deep(value: &Value, key: &str) -> bool {
 
 /// Case-insensitive match for patterns without regex syntax; others are not supported in Rust yet.
 fn text_matches(pattern: &str, text: &str, ignore_case: bool) -> Step<bool> {
-    // The fixed `/.+/` witness asks only whether a rendered label is nonempty.
-    if pattern == ".+" {
-        return Ok(text.chars().any(|ch| !matches!(ch, '\n' | '\r' | '\u{2028}' | '\u{2029}')));
+    if let Some(hit) = fixed_regex_match(pattern, text, ignore_case) {
+        return Ok(hit);
     }
     if pattern.chars().any(|ch| "\\^$.|?*+()[]{}".contains(ch)) {
         return unsupported(format!("regex pattern /{pattern}/"));
@@ -1615,10 +1652,76 @@ impl Run<'_> {
         let args = step.get("args").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
         let is_state = |arg: &Value| arg.get("$ref").and_then(Value::as_str) == Some("state");
         let is_catalog = |arg: &Value| arg.get("$catalog") == Some(&Value::Bool(true));
-        if step.get("live") == Some(&Value::Bool(true)) || step.get("throws").is_some() {
+        if (step.get("live") == Some(&Value::Bool(true)) && function != "action-lifetime.setActionDisposition")
+            || step.get("throws").is_some() {
             return unsupported(format!("`call` with a live result or exception assertion: {function}"));
         }
         let result = match (function, args) {
+            ("stats.hasCharacterTrait", [card, definition, trait_name]) => {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("hasCharacterTrait: card outside current instances");
+                };
+                let card = self.argument(card)?;
+                let definition = self.definition_argument(definition)?;
+                let trait_name = self.argument(trait_name)?;
+                Self::read_helper_probe(
+                    &self.engine()?,
+                    function,
+                    &[card, definition, trait_name],
+                )?
+            }
+            ("stats.agendaPowerAllowed", [state, seat, definition, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                let seat = self.argument(seat)?;
+                if !seat.is_string() {
+                    return unsupported("agendaPowerAllowed: expected a seat ID");
+                }
+                let definition = self.definition_argument(definition)?;
+                Self::read_helper_probe(&self.engine()?, "stats.agendaPowerAllowed", &[seat, definition])?
+            }
+            ("stats.tableCharacterResistance", [state, card, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("tableCharacterResistance: card outside current instances");
+                }
+                let card = self.argument(card)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card])?
+            }
+            ("action-lifetime.beginCardAction", [state, card, key]) if is_state(state) => {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("beginCardAction: card outside the current state");
+                }
+                let args = [self.argument(card)?, self.argument(key)?];
+                let engine = self.engine()?;
+                let outcome = probe::call(&engine, function, &args);
+                let (result, state) = match outcome {
+                    Ok(probe::ProbeValue::Mutated { result, state }) => (result, state),
+                    Ok(probe::ProbeValue::Plain(_)) => return failed("beginCardAction did not create an action"),
+                    Err(error) if error.is_unsupported() => return unsupported(error.to_string()),
+                    Err(error) => return failed(format!("{function}: {error}")),
+                };
+                let result_state: Value = serde_json::from_str(state.get())?;
+                let source_actions = result_state.get("sourceActions").cloned().ok_or_else(|| {
+                    Stop::Failed("beginCardAction did not return sourceActions".to_owned())
+                })?;
+                let next_serial = result_state.get("nextSerial").cloned().ok_or_else(|| {
+                    Stop::Failed("beginCardAction did not return nextSerial".to_owned())
+                })?;
+                let state = self.slot_mut()?.state.as_object_mut().ok_or_else(|| {
+                    Stop::Failed("beginCardAction expected a state object".to_owned())
+                })?;
+                state.insert("sourceActions".to_owned(), source_actions);
+                state.insert("nextSerial".to_owned(), next_serial);
+                result
+            }
             ("action-lifetime.ledFleetIds", [state, card]) if is_state(state) => {
                 if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
                     path.starts_with("state.instances.") || path.starts_with("state.instances[")
@@ -1626,6 +1729,19 @@ impl Run<'_> {
                     return unsupported("ledFleetIds: card outside the current state");
                 }
                 Self::read_helper_probe(&self.engine()?, function, &[self.argument(card)?])?
+            }
+            ("action-lifetime.setActionDisposition", [state, card, preserve]) if is_state(state) => {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("setActionDisposition: card outside the current state");
+                }
+                let args = [self.argument(card)?, self.argument(preserve)?];
+                self.call_fixture_action_disposition(function, &args)?
+            }
+            ("action-lifetime.reverseActionDisposition", [state, receipt]) if is_state(state) => {
+                let args = [self.argument(receipt)?];
+                self.call_fixture_action_disposition(function, &args)?
             }
             ("stats.cardTextBlanked", [state, card, catalog]) if is_state(state) && is_catalog(catalog) => {
                 if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
@@ -1787,6 +1903,24 @@ impl Run<'_> {
         Ok(())
     }
 
+    fn call_fixture_action_disposition(&mut self, function: &str, args: &[Value]) -> Step<Value> {
+        let engine = self.engine()?;
+        let (result, state) = match probe::call(&engine, function, args) {
+            Ok(probe::ProbeValue::Mutated { result, state }) => (result, state),
+            Ok(probe::ProbeValue::Plain(_)) => return failed(format!("{function} did not return a fixture state")),
+            Err(error) if error.is_unsupported() => return unsupported(error.to_string()),
+            Err(error) => return failed(format!("{function}: {error}")),
+        };
+        let result_state: Value = serde_json::from_str(state.get())?;
+        if let Some(actions) = result_state.get("sourceActions") {
+            let state = self.slot_mut()?.state.as_object_mut().ok_or_else(|| {
+                Stop::Failed(format!("{function} expected a state object"))
+            })?;
+            state.insert("sourceActions".to_owned(), actions.clone());
+        }
+        Ok(result)
+    }
+
     fn call_fixture_payment(
         &mut self,
         function: &str,
@@ -1867,6 +2001,31 @@ impl Run<'_> {
         }
         let method = as_text(&step.get("method").cloned().unwrap_or(Value::Null));
         let mut args = step.get("args").and_then(Value::as_array).into_iter().flatten().enumerate().map(|(index, arg)| {
+            if method == "calculateAttackTargets" && index == 1
+                && arg.get("commitments").is_some()
+            {
+                let mut request = self.substitute(arg)?;
+                let fields = request.as_object_mut().ok_or_else(|| {
+                    Stop::Unsupported("calculateAttackTargets: expected a conflict object".to_owned())
+                })?;
+                if let Some(initiator) = fields.get_mut("initiatorSeat") {
+                    *initiator = self.argument(initiator)?;
+                }
+                let Some(entries) = fields.get_mut("commitments").and_then(Value::as_array_mut) else {
+                    return unsupported("calculateAttackTargets: expected commitment records");
+                };
+                for entry in entries {
+                    let Some(entry) = entry.as_object_mut() else {
+                        return unsupported("calculateAttackTargets: expected a commitment record");
+                    };
+                    for key in ["seatId", "sideSeat", "entryGeneration"] {
+                        if let Some(value) = entry.get_mut(key) {
+                            *value = self.argument(value)?;
+                        }
+                    }
+                }
+                return Ok(request);
+            }
             if method == "activatedInfluenceCost" && index == 2
                 && let Some(nested) = arg.get("$invoke")
             {
@@ -1987,6 +2146,18 @@ impl Run<'_> {
             {
                 return unsupported(format!("{method}: conflict outside the current state"));
             }
+            if method == "eventPlayLegal" && index == 1 {
+                if let Some(path) = arg.get("$path").and_then(Value::as_str) {
+                    if !path.starts_with("state.instances.") && !path.starts_with("state.instances[") {
+                        return unsupported("eventPlayLegal: card outside current instances");
+                    }
+                    let value = self.value(path)?;
+                    let Some(id) = value.get("id").and_then(Value::as_str) else {
+                        return unsupported("eventPlayLegal: expected a current card instance");
+                    };
+                    return Ok(Value::from(id));
+                }
+            }
             if method == "ancientTargetDiscount" && index == 0 {
                 return self.definition_argument(arg);
             }
@@ -2010,20 +2181,20 @@ impl Run<'_> {
             if method == "sponsorshipConspiracy" && index == 1 {
                 return self.definition_argument(arg);
             }
-            if method == "loseRating" && index == 0 {
+            if matches!(method.as_str(), "loseRating" | "reverseGain") && index == 0 {
                 let Some(path) = arg.get("$ref").and_then(Value::as_str).filter(|path| {
                     path.starts_with("state.factions[") && path.ends_with(']')
                 }) else {
-                    return unsupported("loseRating: faction outside the current state");
+                    return unsupported(format!("{method}: faction outside the current state"));
                 };
                 let record = self.value(path)?;
                 let Some(seat) = record.get("seatId").and_then(Value::as_str) else {
-                    return unsupported("loseRating: expected a faction record");
+                    return unsupported(format!("{method}: expected a faction record"));
                 };
                 return Ok(json!(seat));
             }
             if (method == "identityAllows" && index == 0)
-                || (method == "sponsorCost" && index == 1)
+                || (matches!(method.as_str(), "sponsorCost" | "sponsorBaseCost" | "factionCostDelta") && index == 1)
             {
                 return self.definition_argument(arg);
             }

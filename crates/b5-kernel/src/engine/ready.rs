@@ -167,13 +167,15 @@ impl Engine {
 
     fn skip_political_ready_round(&mut self, turn: i64) -> EngineResult<()> {
         guard(
-            self.state.instances.values().any(|card| card.sustained_ability.is_some() || card.sustain_leadership)
+            self.state.instances.values().any(|card| card.sustained_ability.is_some())
                 || self.state.source_actions.iter().flatten().any(|action| {
-                    (action.boost.is_some() || action.leading_fleet_id.is_some())
-                        && action.stopped != Some(true)
+                    action.boost.is_some() && action.stopped != Some(true)
+                        || action.leading_fleet_id.is_some() && action.half_leadership == Some(true)
+                            && !action.canceled && action.stopped != Some(true)
                 }),
             "skipPoliticalReadyRound: active sustain records",
         )?;
+        self.sustain_political_ready_leadership()?;
         for rule in self.state.deferred_political_rules.iter_mut().flatten() {
             if rule.kind == DeferredPoliticalRulesKind::SkipReady
                 && rule.settled != Some(true) && rule.turn == turn
@@ -189,6 +191,71 @@ impl Engine {
         self.state.cursor = 0;
         self.state.pass_marks.clear();
         self.prompt_conflict()
+    }
+
+    fn sustain_political_ready_leadership(&mut self) -> EngineResult<()> {
+        let leaders: Vec<_> = self.state.instances.values()
+            .filter(|card| card.rotated || card.sustain_leadership)
+            .map(|card| card.id.clone()).collect();
+        let mut kept = Vec::new();
+        for leader_id in &leaders {
+            let leader = self.instance(leader_id)?;
+            if !leader.rotated {
+                continue;
+            }
+            let fleets = self.political_ready_led_fleets(leader)?;
+            kept.extend(self.state.source_actions.iter().flatten().filter(|action| {
+                action.source_id == leader.id && action.generation == leader.entry_generation
+                    && !action.canceled && action.stopped != Some(true)
+                    && action.leading_fleet_id.as_ref().is_some_and(|id| fleets.contains(id))
+            }).map(|action| action.id.clone()));
+        }
+        let mut next = self.clone();
+        for action in next.state.source_actions.iter_mut().flatten() {
+            if action.leading_fleet_id.is_some() && !kept.contains(&action.id) {
+                action.stopped = Some(true);
+            }
+        }
+        for id in leaders {
+            let leader = next.instance(&id)?;
+            if leader.sustain_leadership && next.political_ready_led_fleets(leader)?.is_empty() {
+                next.instance_mut(&id)?.sustain_leadership = false;
+            }
+        }
+        *self = next;
+        Ok(())
+    }
+
+    fn political_ready_led_fleets(&self, leader: &CardInstance) -> EngineResult<Vec<String>> {
+        if leader.neutralized || !self.in_play(leader) {
+            return Ok(Vec::new());
+        }
+        for source in self.state.instances.values() {
+            if source.attached_to.as_deref() == Some(leader.id.as_str())
+                && self.in_play(source)
+                && self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.aftermath.as_ref().is_some_and(|effect| effect.walkabout == Some(true))
+                })
+            {
+                return unsupported("skipPoliticalReadyRound: Walkabout leadership");
+            }
+        }
+        let healthy_required = !self.host_text_blanked(leader)?
+            && self.behavior(leader)?.is_some_and(|behavior| {
+                behavior.character.as_ref().is_some_and(|effect| {
+                    effect.cannot_sustain_leading_damaged_fleet == Some(true)
+                })
+            });
+        let mut fleets = Vec::new();
+        for id in led_fleet_ids(&self.state, leader) {
+            let fleet = self.instance(id)?;
+            if self.fleet_leader_allowed(leader, fleet)?
+                && (!healthy_required || (fleet.normal_damage == 0 && fleet.severe_damage == 0))
+            {
+                fleets.push(id.to_owned());
+            }
+        }
+        Ok(fleets)
     }
 
     fn seat_ids(&self) -> Vec<String> {
@@ -378,7 +445,7 @@ impl Engine {
     }
 
     // ts: Engine.continuityReady
-    fn continuity_ready(&mut self) -> EngineResult<()> {
+    pub(super) fn continuity_ready(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         // ts: Engine.mobilizationReady
         for source in self.continuity_sources(ContinuityCardPolicy::Cyborg, false)? {

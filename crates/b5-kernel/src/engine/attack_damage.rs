@@ -1783,6 +1783,13 @@ impl Engine {
         Ok(total)
     }
 
+    pub(crate) fn table_character_resistance_value(
+        &self,
+        card: &CardInstance,
+    ) -> EngineResult<f64> {
+        self.table_character_resistance(card, None)
+    }
+
     // ts: Engine.outgoingDamage
     pub(crate) fn outgoing_damage(
         &self,
@@ -1897,6 +1904,33 @@ impl Engine {
     }
 
     // ts: Engine.characterAttackModifier; `outgoing` picks the field
+    // ts: Engine.gestaltMembers
+    pub(crate) fn gestalt_members(
+        &self,
+        grant: &crate::model::Gestalts,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        let mut members = Vec::new();
+        if grant.canceled == Some(true) || grant.turn != self.state.turn {
+            return Ok(members);
+        }
+        let Some(conflict) = self.state.conflicts.iter().find(|c| c.id == grant.conflict_id) else {
+            return Ok(members);
+        };
+        for entry in self.resolution_participant_entries(conflict) {
+            if entry.role == CommitmentRole::Oppose
+                && let Some(card) = self.state.instances.get(&entry.instance_id)
+                && self.in_play(card)
+                && !card.neutralized
+                && self.is_teep(card)?
+                && !self.instance_psi_corps(card)?
+                && !members.iter().any(|member: &&CardInstance| member.id == card.id)
+            {
+                members.push(card);
+            }
+        }
+        Ok(members)
+    }
+
     pub(crate) fn character_attack_modifier(
         &self,
         card: &CardInstance,

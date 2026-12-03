@@ -491,6 +491,21 @@ impl Engine {
     ) -> EngineResult<()> {
         self.damage_recipient_reached(actor, source_id, targets, id)?;
         let before = self.instance(id)?.severe_damage;
+        self.add_scoped_severe_damage(source_id, id, amount)?;
+        let card = self.instance(id)?;
+        let record = json!({
+            "kind": "damage",
+            "severeDamage": true,
+            "seatId": card.controller_seat,
+            "amount": card.severe_damage - before,
+            "targetInstanceId": card.id,
+            "targetEntryGeneration": card.entry_generation,
+        });
+        self.record_benefit(record)
+    }
+
+    // ts: Engine.addSevereDamage, after the caller validates effect applicability.
+    pub(super) fn add_scoped_severe_damage(&mut self, source_id: &str, id: &str, amount: f64) -> EngineResult<()> {
         if !super::blanking::unstuck_placeholder(Some(self.instance(id)?)) && amount > 0.0 {
             self.command_damage_protection_guard(id)?;
             self.sanctuary_guard(id)?;
@@ -504,16 +519,7 @@ impl Engine {
             }
             self.fleet_severe_to_leaders_guard(source_id, id)?;
         }
-        let card = self.instance(id)?;
-        let record = json!({
-            "kind": "damage",
-            "severeDamage": true,
-            "seatId": card.controller_seat,
-            "amount": card.severe_damage - before,
-            "targetInstanceId": card.id,
-            "targetEntryGeneration": card.entry_generation,
-        });
-        self.record_benefit(record)
+        Ok(())
     }
 
     // ts: Engine.applyFleetSevereToLeaders
@@ -586,7 +592,7 @@ impl Engine {
     }
 
     // ts: Engine.reverseGain
-    fn reverse_last_gain(&mut self, actor: &str) -> EngineResult<()> {
+    pub(super) fn reverse_last_gain(&mut self, actor: &str) -> EngineResult<()> {
         let Some((index, amount, conflict_id)) = self
             .state
             .operations

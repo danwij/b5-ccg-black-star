@@ -277,7 +277,7 @@ impl Engine {
             }
             let start = next.state.operations.len();
             let previous = std::mem::replace(&mut next.context.recording_event_effects, true);
-            next.end_armistice_wars()?;
+            next.end_armistice_wars(&effect.actor)?;
             next.context.recording_event_effects = previous;
             if let Some(index) = record {
                 let play = next.state.event_plays.get_mut(index)
@@ -291,20 +291,20 @@ impl Engine {
         Ok(())
     }
 
-    fn end_armistice_wars(&mut self) -> EngineResult<()> {
+    fn end_armistice_wars(&mut self, actor: &str) -> EngineResult<()> {
         for relation in self.state.relations.clone() {
             let [first, second] = relation.parties.as_slice() else { continue };
             if relation.kind != "war" || !self.state.relations.iter().any(|live| live.id == relation.id)
+                || !self.war_end_target_allowed(actor, [first, second])?
                 || self.tension_toward_seat(first, second)? >= 4.0
                 || self.tension_toward_seat(second, first)? >= 4.0
             {
                 continue;
             }
-            let race = &faction(&self.state, first)?.race;
-            if race == &faction(&self.state, second)?.race
-                && self.state.civil_war_races.contains(race)
-            {
-                return Err(EngineError::Unsupported("settleArmistices: civil-war settlement"));
+            let race = faction(&self.state, first)?.race.clone();
+            if race == faction(&self.state, second)?.race && self.state.civil_war_races.contains(&race) {
+                self.end_armistice_civil_war(actor, &race)?;
+                continue;
             }
             for removed in self.state.relations.clone() {
                 if removed.kind == "war" && self.relation_matches_pair(&removed, [first, second])? {
@@ -317,6 +317,88 @@ impl Engine {
                     }))?;
                 }
             }
+        }
+        Ok(())
+    }
+
+    fn end_armistice_civil_war(&mut self, actor: &str, race: &str) -> EngineResult<()> {
+        let relations = self.state.relations.clone();
+        let tensions = self.state.tensions.clone();
+        let unrest: Vec<_> = self.state.factions.iter().map(|seat| (seat.seat_id.clone(), seat.unrest)).collect();
+        let members: Vec<_> = active_factions(&self.state).filter(|seat| seat.race == race)
+            .map(|seat| (seat.seat_id.clone(), seat.faction_id.clone())).collect();
+        if self.state.relations.iter().any(|relation| relation.kind == "war") {
+            self.state.war_observed_turn = Some(self.state.turn);
+        }
+        self.state.relations.retain(|relation| {
+            relation.kind != "war" || !relation.parties.iter().all(|id| members.iter().any(|(seat, _)| seat == id))
+        });
+        for (seat, _) in &members {
+            let proposed = faction(&self.state, seat)?.unrest - 1;
+            self.set_unrest(seat, proposed as f64, "", seat)?;
+        }
+        if !members.is_empty() {
+            let mut other_races = Vec::new();
+            for seat in active_factions(&self.state).filter(|seat| seat.race != race) {
+                let other = self.political_race(seat);
+                if !other_races.contains(&other) {
+                    other_races.push(other);
+                }
+            }
+            let count = super::helpers::length_i64(members.len(), "civil-war members")? as f64;
+            for other in other_races {
+                for outbound in [true, false] {
+                    let key_for = |party: &str| {
+                        if outbound { super::sponsor_costs::tension_key(party, &other) }
+                        else { super::sponsor_costs::tension_key(&other, party) }
+                    };
+                    let key = key_for(race);
+                    let fallback = self.state.tensions.get(&key).copied().unwrap_or(2);
+                    let sum: f64 = members.iter().map(|(_, party)| {
+                        self.state.tensions.get(&key_for(party)).copied().unwrap_or(fallback) as f64
+                    }).sum();
+                    self.set_tension(&key, (sum / count).ceil(), None)?;
+                }
+            }
+        }
+        self.state.civil_war_races.retain(|entry| entry != race);
+        self.log("public", &format!("{race} civil war ends."), None)?;
+        for removed in relations {
+            if !self.state.relations.iter().any(|live| live.id == removed.id) {
+                let seat = removed.parties.first()
+                    .ok_or(EngineError::Invariant("a civil war relation has no party"))?;
+                self.record_benefit(json!({
+                    "kind": "relationRemoval", "seatId": seat, "amount": 1, "removedRelation": removed,
+                }))?;
+            }
+        }
+        for (seat, before) in unrest {
+            let delta = faction(&self.state, &seat)?.unrest - before;
+            let start = self.state.change_log.len();
+            self.record_unrest_change(&seat, delta)?;
+            self.record_armistice_directed_receipts(&seat, start)?;
+        }
+        let changes: Vec<_> = self.state.tensions.iter().filter_map(|(key, value)| {
+            let delta = value - tensions.get(key).copied().unwrap_or(2);
+            (delta != 0).then(|| (key.clone(), delta))
+        }).collect();
+        for (key, delta) in changes {
+            let start = self.state.change_log.len();
+            self.record_tension_change(&key, delta as f64)?;
+            self.record_armistice_directed_receipts(actor, start)?;
+        }
+        self.record_benefit(json!({
+            "kind": "civilWarEnd", "seatId": actor, "amount": 1, "ruleEffectId": race,
+        }))
+    }
+
+    fn record_armistice_directed_receipts(&mut self, seat: &str, start: usize) -> EngineResult<()> {
+        let changes: Vec<_> = self.state.change_log.iter().skip(start)
+            .map(|change| (change.id.clone(), change.amount)).collect();
+        for (id, amount) in changes {
+            self.record_benefit(json!({
+                "kind": "directedChange", "seatId": seat, "amount": amount, "ruleEffectId": id,
+            }))?;
         }
         Ok(())
     }

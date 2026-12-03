@@ -244,6 +244,7 @@ impl Engine {
         match inspection {
             Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard) => self.begin_telepathic_scan(id)?,
             Some(ConflictBehaviorInspectionReward::MatchingInplayHandDiscard) => self.begin_underutilized_review(id)?,
+            Some(ConflictBehaviorInspectionReward::MarginHandDiscard) => self.prompt_precision_strike_hand(id)?,
             _ => {}
         }
         self.begin_pci_conflict_inspection(id)?;
@@ -313,6 +314,8 @@ impl Engine {
                     Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard) => rule.inspection_reward,
                     Some(ConflictBehaviorInspectionReward::MatchingInplayHandDiscard)
                         if conflict.behavior_id == "conflict.underutilized-resources" => rule.inspection_reward,
+                    Some(ConflictBehaviorInspectionReward::MarginHandDiscard)
+                        if conflict.behavior_id == "conflict.precision-strike" => rule.inspection_reward,
                     _ => None,
                 };
             }
@@ -880,6 +883,36 @@ impl Engine {
             self.note_group_service_targets(source_id, targets)?;
         }
         for op in ops {
+            if op.op() == "warDiplomacy" {
+                let value = serde_json::to_value(op).map_err(|error| {
+                    EngineError::Unrepresentable(format!("War diplomacy op: {error}"))
+                })?;
+                if value.get("kind").and_then(Value::as_str) == Some("cease-fire") {
+                    self.apply_cease_fire(actor, source_id)?;
+                    continue;
+                }
+                if value.get("kind").and_then(Value::as_str) == Some("war-cost") {
+                    self.apply_war_protesters(actor, source_id)?;
+                    continue;
+                }
+            }
+            if op.op() == "playerVoteTakeOutsideIntoHand" {
+                self.open_secrets_of_success_vote(actor, source_id, targets)?;
+                return self.record_babylon_milestone();
+            }
+            if let EffectOp::Object94(inspection) = op
+                && inspection.amount.0 == 3.0
+                && self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "character.centauri-telepath")
+            {
+                let [target] = targets else {
+                    return Err(EngineError::Rejected("Choose an active faction.".to_owned()));
+                };
+                let target = self.target_seat(&[target], actor);
+                self.begin_centauri_hand_top(actor, source_id, &target)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
             if matches!(op, EffectOp::Object219(_))
                 && self.behavior(self.instance(source_id)?)?
                     .is_some_and(|behavior| behavior.id == "group.ranger-operations")
@@ -1033,7 +1066,8 @@ impl Engine {
             };
             let reduces = op.op() == "reduceDuplicateEvents"
                 && self.behavior(self.instance(source_id)?)?
-                    .is_some_and(|behavior| behavior.id == "event.reducing-risk");
+                    .is_some_and(|behavior| matches!(behavior.id.as_str(),
+                        "event.reducing-risk" | "event.inflexible-plans"));
             let conspiracy = if let EffectOp::Object120(inspection) = op {
                 inspection.zone == crate::model::DeckOrHand::Hand
                     && inspection.amount.is_some_and(|amount| amount.0 == 1.0)
@@ -1139,6 +1173,28 @@ impl Engine {
                     "applyOps: card targets",
                 )?;
                 self.card_targets_accept(actor, source_id, &card_targets, targets)?;
+            }
+            if matches!(op, EffectOp::Object234(_)) {
+                let seat = faction(&self.state, actor)?;
+                let amount = self
+                    .ambassador_card(seat)
+                    .map(|card| self.mark_total(card, MarkName::Destiny))
+                    .transpose()?
+                    .unwrap_or(0.0);
+                if amount > 0.0 {
+                    let boost = literal(json!({
+                        "op": "continuousAbility", "ability": "military",
+                        "amount": JsNumber(amount), "until": "endOfTurn",
+                    }))?;
+                    let ids = self.instance_ids();
+                    for id in ids {
+                        let target = self.instance(&id)?;
+                        if self.in_play(target) && self.def(target)?.primary_type == CardType::Fleet {
+                            self.apply_ops(actor, source_id, std::slice::from_ref(&boost), &[id])?;
+                        }
+                    }
+                }
+                continue;
             }
             if reduces {
                 let seat = self.target_seat(&borrowed(targets), actor);
@@ -1942,6 +1998,65 @@ impl Engine {
         self.record_benefit(json!({
             "kind": "conflictModifier", "seatId": actor, "amount": 1,
             "ruleEffectId": id, "targetConflictId": target_id, "sourceInstanceId": source_id,
+        }))
+    }
+
+    fn apply_cease_fire(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let id = self.context.conflict_reward_context_id.as_deref()
+            .or(self.state.resolving_conflict_id.as_deref())
+            .ok_or_else(|| EngineError::Rejected("Diplomacy requires its resolved conflict.".to_owned()))?;
+        let conflict = self.conflict(id)?;
+        if conflict.behavior_id != "conflict.cease-fire" || conflict.card_instance_id.as_deref() != Some(source)
+            || conflict.initiator_seat != actor
+        {
+            return Err(EngineError::Unsupported("applyOps: another cease-fire conflict"));
+        }
+        let target = conflict.target_faction_seat.clone()
+            .ok_or_else(|| EngineError::Rejected("That conflict has no faction pair.".to_owned()))?;
+        let duration = safe_integer((((conflict.support as f64) - (conflict.opposition as f64)).max(0.0) / 10.0).floor(),
+            "Cease-Fire margin")?;
+        let id = format!("pair-rule-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        self.state.pair_conflict_rules.get_or_insert_default().push(crate::model::PairConflictRules {
+            id: id.clone(), kind: crate::model::PairConflictRulesKind::CeaseFire,
+            pair: (actor.to_owned(), target), start_turn: self.state.turn,
+            until_turn: Some(self.state.turn + 1 + duration), war_ids: None, war_only: None,
+        });
+        self.record_benefit(json!({
+            "kind": "pairRule", "seatId": actor, "amount": 1, "ruleEffectId": id,
+        }))
+    }
+
+    fn apply_war_protesters(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let id = self.context.conflict_reward_context_id.as_deref()
+            .or(self.state.resolving_conflict_id.as_deref())
+            .ok_or_else(|| EngineError::Rejected("Diplomacy requires its resolved conflict.".to_owned()))?;
+        let conflict = self.conflict(id)?;
+        if conflict.behavior_id != "conflict.war-protesters" || conflict.card_instance_id.as_deref() != Some(source)
+            || conflict.initiator_seat != actor
+        {
+            return Err(EngineError::Unsupported("applyOps: another war-cost conflict"));
+        }
+        let pair = conflict.pair_targets.as_ref()
+            .ok_or_else(|| EngineError::Rejected("That conflict has no faction pair.".to_owned()))?
+            .clone();
+        let mut war_ids = Vec::new();
+        for relation in &self.state.relations {
+            if relation.kind == "war" && self.relation_matches_pair(relation, [&pair.0, &pair.1])? {
+                war_ids.push(relation.id.clone());
+            }
+        }
+        if war_ids.is_empty() {
+            return Ok(());
+        }
+        let id = format!("pair-rule-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        self.state.pair_conflict_rules.get_or_insert_default().push(crate::model::PairConflictRules {
+            id: id.clone(), kind: crate::model::PairConflictRulesKind::WarCost, pair,
+            start_turn: self.state.turn, until_turn: None, war_ids: Some(war_ids), war_only: None,
+        });
+        self.record_benefit(json!({
+            "kind": "pairRule", "seatId": actor, "amount": 1, "ruleEffectId": id,
         }))
     }
 
@@ -3877,7 +3992,7 @@ impl Engine {
     }
 
     // ts: Engine.recordUnrestChange
-    fn record_unrest_change(&mut self, seat: &str, amount: i64) -> EngineResult<()> {
+    pub(super) fn record_unrest_change(&mut self, seat: &str, amount: i64) -> EngineResult<()> {
         if amount == 0 {
             return Ok(());
         }
@@ -3896,19 +4011,35 @@ impl Engine {
             "reversed": false,
         }))?;
         self.state.change_log.push(record);
-        // ts: Engine.discardAftermathsOnHostFactionUnrest; a card it could discard is not
-        // translated.
+        self.discard_unrest_aftermaths(seat)
+    }
+
+    pub(super) fn discard_unrest_aftermaths(&mut self, seat: &str) -> EngineResult<()> {
+        // ts: Engine.discardAftermathsOnHostFactionUnrest
         self.with_discard_batch(|engine| {
-            for card in engine.state.instances.values() {
-                guard(
-                    matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
-                        && engine.behavior(card)?.is_some_and(|behavior| {
-                            behavior.aftermath.as_ref().is_some_and(|aftermath| {
-                                aftermath.discard_when_host_faction_unrest_below.is_some()
-                            })
-                        }),
-                    "discardAftermathsOnHostFactionUnrest",
-                )?;
+            let unrest = faction(&engine.state, seat)?.unrest as f64;
+            for id in engine.instance_ids() {
+                let card = engine.instance(&id)?;
+                if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
+                    continue;
+                }
+                let threshold = engine.behavior(card)?.and_then(|behavior| {
+                    behavior.aftermath.as_ref()?.discard_when_host_faction_unrest_below
+                });
+                let Some(threshold) = threshold else {
+                    continue;
+                };
+                if unrest >= threshold.0 || !card.attached_to.as_deref()
+                    .and_then(|host| engine.state.instances.get(host))
+                    .is_some_and(|host| host.controller_seat == seat)
+                {
+                    continue;
+                }
+                engine.remove_instance(&id, ZoneName::Discard)?;
+                engine.instance_mut(&id)?.face_down = false;
+                let definition = engine.def(engine.instance(&id)?)?;
+                let threshold = js::number_to_string(threshold.0);
+                engine.log("public", &format!("{} is discarded (unrest below {threshold}).", definition.name), None)?;
             }
             Ok(())
         })

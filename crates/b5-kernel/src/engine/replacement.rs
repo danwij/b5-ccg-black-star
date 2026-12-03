@@ -80,7 +80,7 @@ impl Engine {
     }
 
     // ts: Engine.replacementDiscardRequirement
-    fn replacement_discard_requirement(
+    pub(super) fn replacement_discard_requirement(
         &self,
         target: &CardInstance,
         actor: &str,
@@ -110,23 +110,21 @@ impl Engine {
     }
 
     // ts: Engine.replacementInfluenceCost
-    /// For a replacement paid by the target's controller. TypeScript charges the replacement's
-    /// owner for a `replaceForeignNamed` card; that payer is not translated, so it is refused here
-    /// as well as by the callers (`canNamedReplace`, `finishReplace: a foreign replacement`).
+    /// Citizen G'Kar is paid for by its hand owner even when the target has another controller.
     pub(crate) fn replacement_influence_cost(
         &self,
         target: &CardInstance,
         replacement: &CardInstance,
     ) -> EngineResult<f64> {
+        let behavior = self.behavior(replacement)?;
+        let citizen = behavior.as_ref().is_some_and(|b| b.id == "character.citizen-gkar");
         guard(
-            self.behavior(replacement)?.is_some_and(|b| {
-                b.character
-                    .as_ref()
-                    .is_some_and(|c| c.replace_foreign_named.is_some())
+            !citizen && behavior.as_ref().is_some_and(|b| {
+                b.character.as_ref().is_some_and(|c| c.replace_foreign_named.is_some())
             }),
             "replacementInfluenceCost: a foreign named replacement",
         )?;
-        let payer = target.controller_seat.as_str();
+        let payer = if citizen { replacement.owner_seat.as_str() } else { target.controller_seat.as_str() };
         let definition = self.def(replacement)?;
         let zathras = self.zathras_next_card_cost(payer, Some(&definition));
         let spec = self
@@ -135,9 +133,10 @@ impl Engine {
         let before = if let Some(successor) = self.successor_terms(target, replacement)? {
             js::max(0.0, successor.cost.0 - self.next_card_saving(payer)) + zathras
         } else if let Some(spec) = spec {
+            let controller = target.controller_seat.as_str();
             let mut discount = 0.0;
             if let Some(traits) = spec.discount_traits.as_ref() {
-                for card in controlled(&self.state.instances, payer) {
+                for card in controlled(&self.state.instances, controller) {
                     if !self.in_play(card)
                         || self.def(card)?.primary_type != CardType::Character
                     {
@@ -152,7 +151,8 @@ impl Engine {
                     }
                 }
             }
-            js::max(0.0, spec.cost.0 - discount - self.next_card_saving(payer)) + zathras
+            js::max(0.0, spec.cost.0 - discount - self.next_card_saving(controller))
+                + self.zathras_next_card_cost(controller, Some(&definition))
         } else {
             zathras
         };
@@ -292,14 +292,16 @@ impl Engine {
                 }
             }
         }
-        let spendable = self.payment_spendable(seat)?;
+        let citizen = behavior.as_ref().is_some_and(|b| b.id == "character.citizen-gkar");
+        let payer = if citizen { faction(&self.state, &replacement.owner_seat)? } else { seat };
+        let spendable = self.payment_spendable(payer)?;
         if self.successor_terms(target, replacement)?.is_some() {
             return Ok(free || spendable >= self.replacement_influence_cost(target, replacement)?);
         }
         let Some(spec) = character.and_then(|c| c.replacement_terms.as_ref()) else {
             return Ok(free
                 || spendable
-                    >= self.zathras_next_card_cost(&target.controller_seat, Some(&definition)));
+                    >= self.zathras_next_card_cost(&payer.seat_id, Some(&definition)));
         };
         if let Some(need) = spec.target_ability.as_ref() {
             let target_definition = self.def(target)?;
@@ -326,7 +328,7 @@ impl Engine {
         {
             return Ok(false);
         }
-        Ok(free || spendable >= self.replacement_influence_cost(target, replacement)?)
+        Ok(free || self.payment_spendable(seat)? >= self.replacement_influence_cost(target, replacement)?)
     }
 
     // ts: Engine.canFreeReplace
@@ -362,8 +364,38 @@ impl Engine {
         Ok(self.def(replacement)?.name.to_lowercase() == wanted.to_lowercase())
     }
 
+    // ts: Engine.leadersWorldCitizenReplacement
+    fn citizen_replacement_target(&self, target: &CardInstance, actor: &str) -> EngineResult<bool> {
+        if !self.in_play(target) || self.def(target)?.name != "G'Kar" {
+            return Ok(false);
+        }
+        let controller = &target.controller_seat;
+        if controller == actor {
+            return Ok(true);
+        }
+        let prior_turn = self.state.turn - 1;
+        if let Some(losses) = &self.state.leaders_world_conflict_losses {
+            return Ok(losses.iter().any(|loss| {
+                loss.turn == prior_turn && &loss.seat_id == controller && &loss.initiator_seat != controller
+            }));
+        }
+        // Snapshots from before the occurrence history retain only printed conflict operations.
+        Ok(self.state.operations.iter().any(|operation| {
+            operation.kind == crate::model::OperationKind::LoseInfluence
+                && operation.amount > 0 && !operation.reversed
+                && operation.aftermath_play_id.as_ref().is_none_or(String::is_empty)
+                && &operation.seat_id == controller
+                && operation.conflict_id.as_ref().is_some_and(|id| {
+                    self.state.conflicts.iter().any(|conflict| {
+                        &conflict.id == id && &conflict.initiator_seat != controller
+                            && conflict.resolved_turn.or(conflict.initiated_turn).or(conflict.declared_turn) == Some(prior_turn)
+                    })
+                })
+        }))
+    }
+
     // ts: Engine.canNamedReplace, outside a search
-    /// Citizen G'Kar and Chrysalis remain guarded.
+    /// Chrysalis remains guarded.
     pub(crate) fn can_named_replace(
         &self,
         target: &CardInstance,
@@ -379,20 +411,20 @@ impl Engine {
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let own = self.behavior(target)?;
         let target_character = own.as_ref().and_then(|b| b.character.as_ref());
+        let citizen = behavior.as_ref().is_some_and(|b| b.id == "character.citizen-gkar");
         guard(
-            character.is_some_and(|c| c.replace_foreign_named.is_some()),
+            !citizen && character.is_some_and(|c| c.replace_foreign_named.is_some()),
             "canNamedReplace: a foreign named replacement",
         )?;
-        guard(
-            [character, target_character].iter().any(|entry| {
-                entry
-                    .and_then(|c| c.leaders_world_character.as_ref())
-                    .and_then(js_name)
-                    .as_deref()
-                    == Some("citizen")
-            }),
-            "canNamedReplace: a citizen",
-        )?;
+        if citizen && !self.citizen_replacement_target(target, &replacement.owner_seat)? {
+            return Ok(false);
+        }
+        if target_character.and_then(|c| c.leaders_world_character.as_ref())
+            .and_then(js_name).as_deref() == Some("citizen")
+            && self.def(replacement)?.name == "G'Kar Enlightened"
+        {
+            return Ok(false);
+        }
         guard(
             character.is_some_and(|c| yes(c.chrysalis_required)),
             "canNamedReplace: a special replacement",
@@ -538,9 +570,8 @@ impl Engine {
             guard(
                 !free
                     && self.behavior(card)?.is_some_and(|b| {
-                        b.character
-                            .as_ref()
-                            .is_some_and(|c| c.replace_foreign_named.is_some())
+                        b.id != "character.citizen-gkar"
+                            && b.character.as_ref().is_some_and(|c| c.replace_foreign_named.is_some())
                     }),
                 "finishReplace: a foreign replacement",
             )?;
@@ -549,10 +580,19 @@ impl Engine {
             .state
             .instances
             .get(target_id)
-            .filter(|target| target.controller_seat == actor)
         else {
             return rejected("Choose a character to replace.");
         };
+        if target.controller_seat != actor {
+            let Some(replacement) = self.state.instances.get(replacement_id) else {
+                return rejected("Choose a character to replace.");
+            };
+            if free || !self.behavior(replacement)?.is_some_and(|b| b.id == "character.citizen-gkar")
+                || !self.can_named_replace(target, replacement)?
+            {
+                return rejected("Choose a character to replace.");
+            }
+        }
         let Some(replacement) = self
             .state
             .instances

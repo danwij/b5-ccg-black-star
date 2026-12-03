@@ -685,6 +685,34 @@ impl Engine {
         Ok(count)
     }
 
+    // ts: Engine.plagueSpecies
+    pub(crate) fn plague_species(&self) -> EngineResult<Vec<&str>> {
+        let mut species = self.non_aligned_species();
+        species.sort_unstable();
+        species.dedup();
+        let ambassadors: Vec<_> = super::helpers::active_factions(&self.state)
+            .filter_map(|seat| self.ambassador_card(seat))
+            .collect();
+        let mut choices = Vec::new();
+        'species: for name in species {
+            for card in self.state.instances.values() {
+                if self.in_play(card)
+                    && (!card.face_down || card.neutralized)
+                    && self.is_species_member(card, name)?
+                {
+                    for ambassador in &ambassadors {
+                        if self.is_species_member(ambassador, name)? {
+                            continue 'species;
+                        }
+                    }
+                    choices.push(name);
+                    break;
+                }
+            }
+        }
+        Ok(choices)
+    }
+
     fn non_aligned_species(&self) -> Vec<&str> {
         let mut names = vec![
             "Abbai",
@@ -728,14 +756,15 @@ impl Engine {
         Ok(true)
     }
 
-    /// Whether `Engine.workingRaceChoices` offers any race.
-    fn has_working_race_choice(
+    /// The races offered by `Engine.workingRaceChoices`, in printed menu order.
+    pub(crate) fn working_race_choices(
         &self,
         source: &CardInstance,
         host: &CardInstance,
-    ) -> EngineResult<bool> {
+    ) -> EngineResult<Vec<String>> {
         let own = &faction(&self.state, &host.controller_seat)?.race;
         let identity = self.def(source)?.identity_key.clone();
+        let mut choices = Vec::new();
         for race in [
             "Human",
             "Narn",
@@ -761,10 +790,18 @@ impl Engine {
                 }
             }
             if !taken {
-                return Ok(true);
+                choices.push(race.to_owned());
             }
         }
-        Ok(false)
+        Ok(choices)
+    }
+
+    fn has_working_race_choice(
+        &self,
+        source: &CardInstance,
+        host: &CardInstance,
+    ) -> EngineResult<bool> {
+        Ok(!self.working_race_choices(source, host)?.is_empty())
     }
 
     // ts: Engine.ambassadorAssistantPresent

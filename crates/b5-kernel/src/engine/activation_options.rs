@@ -189,6 +189,20 @@ pub(super) fn abbut_inspection(ability: &ActivatedBehavior) -> bool {
                 && spec.optional_other_player.is_none())
 }
 
+pub(super) fn centauri_hand_top_activation(ability: &ActivatedBehavior) -> bool {
+    ability.target == ActivatedBehaviorTarget::Faction && ability.allow_self_faction_target == Some(true)
+        && ability.rotate && ability.validate_targets == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object94(op)] if op.amount.0 == 3.0)
+}
+
+pub(super) fn ranger_reveal_activation(ability: &ActivatedBehavior) -> bool {
+    ability.target == ActivatedBehaviorTarget::Faction
+        && ability.allow_self_faction_target.is_none()
+        && ability.rotate && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_some_and(|cost| cost.0 == 5.0)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object219(_)])
+}
+
 pub(super) fn lennan_repair(ability: &ActivatedBehavior) -> bool {
     ability.target == ActivatedBehaviorTarget::NoneValue
         && ability.require_leading_fleet == Some(true)
@@ -302,14 +316,14 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
         let galen_storage = name == "ongoingCard"
             && op.get("kind").and_then(Value::as_str) == Some("galen")
             && ability.target == ActivatedBehaviorTarget::NoneValue;
-        let ranger_reveal = name == "revealSponsorTopCharacter"
-            && ability.target == ActivatedBehaviorTarget::Faction;
+        let ranger_reveal = name == "revealSponsorTopCharacter" && ranger_reveal_activation(ability);
+        let centauri_inspection = name == "inspectRandomHandAndTop" && centauri_hand_top_activation(ability);
         let psi_bottom = name == "inspectDeckAndBottom"
             && ability.target == ActivatedBehaviorTarget::NoneValue
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
         guard(
-            (!SUPPORTED_OPS.contains(&name) && !galen_storage && !psi_bottom && !ranger_reveal && !abbut_inspection(ability) && !lennan_repair(ability) && !looking_ahead_inspection(ability) && !quest_activation_op(ability, op)
+            (!SUPPORTED_OPS.contains(&name) && !galen_storage && !psi_bottom && !ranger_reveal && !centauri_inspection && !abbut_inspection(ability) && !lennan_repair(ability) && !looking_ahead_inspection(ability) && !quest_activation_op(ability, op)
                 && !(name == "readyAction" && sector_90_ready(ability).is_some())
                 && !(name == "temporaryMark" && thug_mark_activation(ability)))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),

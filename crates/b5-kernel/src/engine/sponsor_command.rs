@@ -46,6 +46,79 @@ fn text<'v>(resume: &'v Map<String, Value>, key: &str) -> EngineResult<&'v str> 
 }
 
 impl Engine {
+    // ts: Engine.continuityPrompt for the two Observers entry decisions.
+    fn prompt_observer_consent(
+        &mut self, chooser: &str, source: &str, kind: &str, options: Vec<Value>,
+        mut resume: Map<String, Value>,
+    ) -> EngineResult<()> {
+        let card = self.instance(source)?;
+        let name = self.def(card)?.name.clone();
+        resume.insert("flow".to_owned(), json!("continuity-card"));
+        resume.insert("kind".to_owned(), json!(kind));
+        resume.insert("sourceId".to_owned(), json!(source));
+        resume.insert("generation".to_owned(), json!(card.entry_generation));
+        resume.insert("turn".to_owned(), json!(self.state.turn));
+        let choice = self.choice(json!({
+            "questionSourceId":source,"chooserSeat":chooser,"kind":"list","optional":false,
+            "visibility":"public","prompt":format!("Choose an effect of {name}."),
+            "publicPrompt":format!("{} is resolving {name}.",self.name(chooser)),
+            "options":options,"min":1,"max":1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn answer_observer_consent(
+        &mut self, actor: &str, kind: &str, option: &str, pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source = resume.get("sourceId").and_then(Value::as_str)
+            .ok_or_else(|| EngineError::Invariant("Observers choice source"))?;
+        let stale = || EngineError::Rejected("That effect entry expired.".to_owned());
+        let sponsor_args = resume.get("sponsorArgs").cloned().ok_or_else(stale)?;
+        let (sponsor, instance, destination, host):
+            (String, String, Option<String>, Option<String>) = literal(sponsor_args.clone())?;
+        let card = self.instance(source)?;
+        if instance != source || card.zone != ZoneName::Hand || self.zone_seat(card) != sponsor
+            || self.continuity_kind(card)? != Some(ContinuityCardPolicy::Observers)
+            || resume.get("generation").and_then(Value::as_i64) != Some(card.entry_generation)
+            || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+        {
+            return Err(stale());
+        }
+        let generation = card.entry_generation;
+        if kind == "observer-target" {
+            if sponsor != actor || actor == option || faction(&self.state, option)?.eliminated {
+                return rejected("Choose another player.");
+            }
+            self.instance_mut(source)?.continuity_observer_target =
+                Some(Box::new(crate::model::CardInstanceContinuityObserverTarget {
+                    seat: option.to_owned(), generation, agreed: false,
+                }));
+            let mut next = Map::new();
+            next.insert("eventActor".to_owned(), json!(actor));
+            next.insert("sponsorArgs".to_owned(), sponsor_args);
+            return self.prompt_observer_consent(option, source, "observer-agree", vec![
+                json!({"id":"yes","label":"Allow the Observers"}),
+                json!({"id":"no","label":"Decline the Observers"}),
+            ], next);
+        }
+        let target = self.instance_mut(source)?.continuity_observer_target.as_mut()
+            .filter(|target| target.seat == actor && target.generation == generation)
+            .ok_or_else(|| EngineError::Rejected("That observer invitation changed.".to_owned()))?;
+        match option {
+            "no" => {
+                self.instance_mut(source)?.continuity_observer_target = None;
+                self.prompt_action(false)
+            }
+            "yes" => {
+                target.agreed = true;
+                self.begin_sponsor_hosted(&sponsor, source, destination.as_deref(), host.as_deref())
+            }
+            _ => rejected("That observer invitation changed."),
+        }
+    }
+
     // ts: Engine.beginSponsor and Engine.beginSponsorWithBudgetQuote
     pub(crate) fn begin_sponsor(
         &mut self,
@@ -70,10 +143,23 @@ impl Engine {
                 !self.reaction_card_budget_is_zero(card)?,
                 "withReactionBudget",
             )?;
-            guard(
-                self.continuity_kind(card)? == Some(ContinuityCardPolicy::Observers),
-                "beginSponsor: observers",
-            )?;
+            if self.continuity_kind(card)? == Some(ContinuityCardPolicy::Observers)
+                && self.zone_seat(card) == actor && card.zone == ZoneName::Hand
+                && !card.continuity_observer_target.as_ref().is_some_and(|target| {
+                    target.agreed && target.generation == card.entry_generation
+                })
+            {
+                let options: Vec<_> = super::helpers::active_factions(&self.state)
+                    .filter(|seat| seat.seat_id != actor)
+                    .map(|seat| json!({"id":seat.seat_id,"label":self.name(&seat.seat_id)}))
+                    .collect();
+                if options.is_empty() {
+                    return rejected("Observers require another willing player.");
+                }
+                let mut resume = Map::new();
+                resume.insert("sponsorArgs".to_owned(), json!([actor, instance_id, destination, enhancement_host]));
+                return self.prompt_observer_consent(actor, instance_id, "observer-target", options, resume);
+            }
         }
         self.prepare_dark_legacy_guard(actor)?;
         self.state.acolyte_uses = None;
@@ -867,7 +953,7 @@ impl Engine {
         self.context.preserve_sponsor_discounts = false;
         entered?;
         self.instance_mut(instance_id)?.alternate_price = None;
-        self.foreign_character_sponsored_guard(actor, instance_id)?;
+        self.foreign_character_sponsored(actor, instance_id)?;
         let card = self
             .state
             .instances
@@ -940,10 +1026,17 @@ impl Engine {
             .instances
             .get(instance_id)
             .ok_or(EngineError::Invariant("finishSponsor: the card"))?;
+        if self.continuity_kind(card)? == Some(ContinuityCardPolicy::Heavy)
+            && let Some(round) = self.state.vote_round.as_mut()
+        {
+            round.sponsored = Some(crate::model::VoteRoundSponsored {
+                actor: actor.to_owned(), id: instance_id.to_owned(), generation: card.entry_generation,
+            });
+            return Ok(());
+        }
         guard(
             self.state.vote_round.is_some()
-                && (js_name(&self.response_kind(Some(card))?).as_deref() == Some("hope")
-                    || self.continuity_kind(card)? == Some(ContinuityCardPolicy::Heavy)),
+                && js_name(&self.response_kind(Some(card))?).as_deref() == Some("hope"),
             "finishSponsor: a vote round",
         )?;
         let behavior = self.behavior(card)?;
@@ -1266,8 +1359,8 @@ impl Engine {
     }
 
     // ts: Engine.foreignCharacterSponsored
-    fn foreign_character_sponsored_guard(
-        &self,
+    pub(crate) fn foreign_character_sponsored(
+        &mut self,
         actor: &str,
         instance_id: &str,
     ) -> EngineResult<()> {
@@ -1284,20 +1377,28 @@ impl Engine {
         {
             return Ok(());
         }
-        for source in self.state.instances.values() {
-            guard(
-                self.behavior(source)?.is_some_and(|b| {
-                    b.enhancement.as_ref().is_some_and(|e| {
-                        e.unrest_on_target_foreign_character_sponsor.is_some()
-                    })
-                }) && self.in_play(source)
-                    && !self.host_text_blanked(source)?
-                    && self
-                        .faction_enhancement_targets(source)?
-                        .iter()
-                        .any(|target| target == actor),
-                "foreignCharacterSponsored",
-            )?;
+        let sources = self.instance_ids();
+        for source_id in sources {
+            let amount = {
+                let source = self.instance(&source_id)?;
+                let Some(amount) = self.behavior(source)?
+                    .and_then(|behavior| behavior.enhancement.as_ref()
+                        .and_then(|enhancement| enhancement.unrest_on_target_foreign_character_sponsor))
+                    .map(|amount| amount.0)
+                else { continue; };
+                if amount == 0.0
+                    || !self.in_play(source)
+                    || self.host_text_blanked(source)?
+                    || !self.faction_enhancement_targets(source)?.iter().any(|target| target == actor)
+                {
+                    continue;
+                }
+                amount
+            };
+            let before = faction(&self.state, actor)?.unrest;
+            self.set_unrest(actor, before as f64 + amount, &source_id, actor)?;
+            let after = faction(&self.state, actor)?.unrest;
+            self.record_unrest_change(actor, after - before)?;
         }
         Ok(())
     }

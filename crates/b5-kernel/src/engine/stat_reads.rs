@@ -16,7 +16,7 @@ use super::{
 };
 use crate::model::{
     AbilityWhileBonus, BehaviorIsaAftermathPolicy, CardDefinition, CardInstance,
-    CardType, Commitment, CommitmentRole, ConflictBehaviorCosmicOutcome,
+    CardInstanceCopiedCardScope, CardType, Commitment, CommitmentRole, ConflictBehaviorCosmicOutcome,
     ConflictBehaviorLateConflictKind, ConflictBehaviorTargetedResolution, ConflictState,
     ConflictStateStatus, MatchState, MilitaryWhileBonus, SupportOrOpposeOrAny, ZoneName, js,
 };
@@ -391,6 +391,55 @@ impl<'b> WhileBonus<'b> {
 }
 
 impl<'a> Reader<'a> {
+    /// stats.hasCharacterTrait when optional state/catalog arguments are omitted.
+    /// That TypeScript form reads only the supplied printing and physical-card suppressions.
+    pub(crate) fn has_static_character_trait(
+        &self,
+        card: &CardInstance,
+        definition: &CardDefinition,
+        r#trait: &str,
+    ) -> bool {
+        let definition = card
+            .copied_card
+            .as_ref()
+            .filter(|copy| {
+                copy.generation == card.entry_generation && copy.scope != CardInstanceCopiedCardScope::Text
+            })
+            .map_or(definition, |copy| &copy.definition);
+        if card.converted_card_type.is_some() || definition.primary_type != CardType::Character {
+            return false;
+        }
+        let lower = r#trait.to_lowercase();
+        if ["lord", "lady", "minister", "prime minister"].contains(&lower.as_str())
+            && js::contains_word_ignore_ascii_case(&definition.name, r#trait)
+        {
+            return true;
+        }
+        if lower == "senator" {
+            let name = definition.name.as_bytes();
+            if name.get(..7).is_some_and(|head| head.eq_ignore_ascii_case(b"senator"))
+                && name.get(7).is_none_or(|byte| !(byte.is_ascii_alphanumeric() || *byte == b'_'))
+            {
+                return true;
+            }
+        }
+        let bold: Vec<&str> = definition.bold_traits.iter().map(String::as_str).collect();
+        let mut traits = definition.bold_traits.clone();
+        traits.extend(definition.normalized_traits.iter().flatten().cloned());
+        traits.extend(normalized_character_roles(
+            definition.primary_type,
+            definition.printed_race.as_deref(),
+            &bold,
+        ));
+        traits.iter().any(|text| {
+            let text = text.to_lowercase();
+            !card.suppressed_bold_traits
+                .iter()
+                .any(|suppressed| suppressed.to_lowercase() == text)
+                && text.contains(&lower)
+        })
+    }
+
     /// `effectiveCatalogDefinition(catalog, card, state)!`, which TypeScript dereferences.
     pub(crate) fn definition_of(
         &self,

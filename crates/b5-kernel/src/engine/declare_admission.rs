@@ -570,15 +570,8 @@ impl Engine {
             if self.non_aggression_between_races(&seat.race, &other_race) {
                 return Ok(true);
             }
-            if self
-                .state
-                .pair_conflict_rules
-                .iter()
-                .flatten()
-                .any(|rule| rule.kind == crate::model::PairConflictRulesKind::CeaseFire
-                    && rule.war_only != Some(true))
-            {
-                return unsupported("blockedMilitary: cease-fire");
+            if self.cease_fire_blocks(seat_id, against, false)? {
+                return Ok(true);
             }
         }
         if self.state.civil_war_races.contains(&seat.race) {
