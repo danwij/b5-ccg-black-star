@@ -1047,11 +1047,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "canPromoteRequirements" => {
             json(engine.can_promote(arguments.seat(0)?, arguments.card(1)?, true)?)
         }
-        "promotionCost" => json(participation::number(engine.promotion_cost(
-            arguments.seat(0)?,
-            arguments.card(1)?,
-            None,
-        )?)?),
+        "promotionCost" => {
+            let seat = arguments.seat_value(0)?;
+            let cost = engine.promotion_cost(
+                &seat,
+                arguments.card(1)?,
+                arguments.optional_text(2)?,
+            )?;
+            json(participation::number(cost)?)
+        }
         "promotionPermission" => json(engine.promotion_permission(arguments.card(0)?)?),
         "promotionRestriction" => json(engine.promotion_restriction(arguments.card(0)?)?),
         "highestBid" => {
