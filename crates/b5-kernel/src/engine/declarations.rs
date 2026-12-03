@@ -770,6 +770,7 @@ impl Engine {
                     | "action"
                     | "aftermath"
                     | "aftermath-target"
+                    | "homeworld-bonus"
                     | "casualty-aftermath"
                     | "casualty-selection"
                     | "target"
