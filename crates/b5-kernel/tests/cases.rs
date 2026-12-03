@@ -1072,6 +1072,32 @@ impl Run<'_> {
         self.substitute(arg)
     }
 
+    /// Resolve a case's definition argument without reducing its printing to an instance ID.
+    fn definition_argument(&mut self, definition: &Value) -> Step<Value> {
+        if let Some(id) = definition.get("$card") {
+            let id = as_text(&self.substitute(id)?);
+            return self.slot()?.catalog.get(&id).cloned().ok_or_else(|| {
+                Stop::Failed(format!("no catalog definition {id}"))
+            });
+        }
+        if let Some(path) = definition.get("$ref").and_then(Value::as_str) {
+            return self.value(path);
+        }
+        if let Some(nested) = definition.get("$invoke") {
+            let Some([card]) = nested.get("args").and_then(Value::as_array).map(Vec::as_slice) else {
+                return unsupported("unsupported definition invocation");
+            };
+            if nested.get("method").and_then(Value::as_str) != Some("def")
+                || nested.get("path").is_some()
+            {
+                return unsupported("unsupported definition invocation");
+            }
+            let card = self.argument(card)?;
+            return Self::read_helper_probe(&self.engine()?, "def", &[card]);
+        }
+        self.argument(definition)
+    }
+
     fn step(&mut self, index: usize, step: &Value) -> Step<()> {
         // `each`: the step once per element of that list, with the element bound as `item`.
         if let Some(each) = step.get("each") {
@@ -1458,28 +1484,8 @@ impl Run<'_> {
                 }
                 let card = self.argument(card)?;
                 let ability = self.argument(ability)?;
-                let engine = self.engine()?;
-                let definition = if let Some(id) = definition.get("$card") {
-                    let id = as_text(&self.substitute(id)?);
-                    self.slot()?.catalog.get(&id).cloned().ok_or_else(|| {
-                        Stop::Failed(format!("currentAbility: no catalog definition {id}"))
-                    })?
-                } else if let Some(nested) = definition.get("$invoke") {
-                    let Some([arg]) = nested.get("args").and_then(Value::as_array).map(Vec::as_slice) else {
-                        return unsupported("currentAbility: unsupported definition invocation");
-                    };
-                    if nested.get("method").and_then(Value::as_str) != Some("def")
-                        || nested.get("path").is_some()
-                    {
-                        return unsupported("currentAbility: unsupported definition invocation");
-                    }
-                    Self::read_helper_probe(&engine, "def", &[self.argument(arg)?])?
-                } else if let Some(path) = definition.get("$ref").and_then(Value::as_str) {
-                    self.value(path)?
-                } else {
-                    self.argument(definition)?
-                };
-                Self::read_helper_probe(&engine, "stats.currentAbility", &[card, ability, definition])?
+                let definition = self.definition_argument(definition)?;
+                Self::read_helper_probe(&self.engine()?, "stats.currentAbility", &[card, ability, definition])?
             }
             ("stats.powerOf", [seat, state, catalog]) if is_state(state) && is_catalog(catalog) => {
                 let Some(path) = seat.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with("state.factions[")) else {
@@ -1545,9 +1551,20 @@ impl Run<'_> {
             if method == "psiCorpsCard" && index == 0 && let Some(id) = arg.get("$card") {
                 return self.substitute(id);
             }
+            if method == "sponsorCost" && index == 1 {
+                return self.definition_argument(arg);
+            }
             let value = self.argument(arg)?;
             if method == "psiCorpsCard" && index == 1 {
                 return Ok(value.get("seatId").cloned().unwrap_or(value));
+            }
+            if method == "sponsorCost"
+                && matches!(index, 2..=4)
+                && value.as_object().is_some_and(|fields| {
+                    fields.len() == 1 && fields.get("$undefined") == Some(&Value::Bool(true))
+                })
+            {
+                return Ok(Value::Null);
             }
             Ok(value)
         }).collect::<Step<Vec<_>>>()?;

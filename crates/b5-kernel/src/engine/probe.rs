@@ -17,7 +17,7 @@ use crate::model::{
 };
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
-use std::{error::Error, fmt};
+use std::{borrow::Cow, error::Error, fmt};
 
 /// The TypeScript names of the methods [`call`] can run.
 pub const METHODS: &[&str] = &[
@@ -380,6 +380,22 @@ impl<'a> Arguments<'a> {
             .iter()
             .find(|seat| seat.seat_id == id)
             .ok_or_else(|| self.error(index, format!("no seat {id}")))
+    }
+
+    /// Cases can pass a detached faction object while shadow probes pass a seat ID.
+    fn seat_value(&self, index: usize) -> Result<Cow<'a, FactionState>, ProbeError> {
+        if self.values.get(index).is_some_and(Value::is_object) {
+            return self.parsed(index).map(Cow::Owned);
+        }
+        self.seat(index).map(Cow::Borrowed)
+    }
+
+    fn optional_text(&self, index: usize) -> Result<Option<&'a str>, ProbeError> {
+        self.values
+            .get(index)
+            .filter(|value| !value.is_null())
+            .map(|_| self.text(index))
+            .transpose()
     }
 
     /// A card and its catalog definition (`catalog.get(card.definitionId)!`).
@@ -830,8 +846,25 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.sponsor_base_cost(arguments.seat(0)?, &definition, None, None, false)?)
         }
         "sponsorCost" => {
-            let definition = engine.def(arguments.card(1)?)?;
-            json(engine.sponsor_cost(arguments.seat(0)?, &definition, None, None, 0.0)?)
+            let seat = arguments.seat_value(0)?;
+            let definition = if args.get(1).is_some_and(Value::is_object) {
+                Cow::Owned(arguments.parsed::<CardDefinition>(1)?)
+            } else {
+                engine.def(arguments.card(1)?)?
+            };
+            let additional_discount = args
+                .get(4)
+                .filter(|value| !value.is_null())
+                .map(|_| arguments.parsed::<JsNumber>(4))
+                .transpose()?
+                .map_or(0.0, |discount| discount.0);
+            json(engine.sponsor_cost(
+                &seat,
+                &definition,
+                arguments.optional_text(2)?,
+                arguments.optional_text(3)?,
+                additional_discount,
+            )?)
         }
         "sponsorInstanceCost" => json(engine.sponsor_instance_cost(
             arguments.seat(0)?,
@@ -1196,9 +1229,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.psi_corps_card(definition, seat)?)
         }
         "entryPolicies" => json(engine.entry_policies(arguments.parsed(0)?)),
-        "factionMarkTotal" => json(JsNumber(
-            engine.faction_mark_total(arguments.seat(0)?, arguments.parsed(1)?)?,
-        )),
+        "factionMarkTotal" => {
+            let seat = arguments.seat_value(0)?;
+            json(JsNumber(engine.faction_mark_total(&seat, arguments.parsed(1)?)?))
+        }
         "factionMaySponsor" => {
             json(engine.faction_may_sponsor(arguments.seat(0)?, arguments.card(1)?)?)
         }
