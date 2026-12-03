@@ -7,6 +7,8 @@
 //! Options: `B5_CASES_ONLY=heuristic,politics` (files whose name contains any listed text),
 //! `B5_CASES_THREADS=n` (workers; default the cores, at most 16), `B5_CASES_RESUME=1` (skip the files
 //! listed in `generated/rust-cases-progress.txt`, which every run fills as files finish).
+//! `B5_CASES_BASES_DIR` supplies read-only snapshots missing from the checkout's `bases/`.
+//! `B5_CASES_OUT` sets the directory for the progress file and report, defaulting to `generated/`.
 #![forbid(unsafe_code)]
 
 use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent};
@@ -444,6 +446,7 @@ struct Shared {
     /// Parsed bases, for the current case file only. Kept for the whole run, they and a per-base copy of
     /// the reference content grew to about 20 GB (5,000+ bases).
     bases: HashMap<String, Arc<Value>>,
+    fallback_bases: Option<PathBuf>,
     /// The content built from the unpatched reference catalog, shared by every base without patches.
     reference_content: Option<Arc<Content>>,
     /// `generated/base-index.json`: "file|test|step" to the base file of a fixture base step.
@@ -458,7 +461,14 @@ impl Shared {
         if let Some(base) = self.bases.get(name) {
             return Ok(base.clone());
         }
-        let text = std::fs::read_to_string(cases_dir().join("bases").join(name))?;
+        let text = std::fs::read_to_string(cases_dir().join("bases").join(name)).or_else(|error| {
+            if let Some(directory) = &self.fallback_bases
+                && error.kind() == std::io::ErrorKind::NotFound
+            {
+                return std::fs::read_to_string(directory.join(name));
+            }
+            Err(error)
+        })?;
         let base = Arc::new(serde_json::from_str::<Value>(&text)?);
         self.bases.insert(name.to_owned(), base.clone());
         Ok(base)
@@ -1632,6 +1642,9 @@ fn select_files(mut files: Vec<(String, PathBuf)>, only: Option<&str>, finished:
 
 fn run_all() -> Fallible<()> {
     let directory = cases_dir();
+    let fallback_bases = std::env::var_os("B5_CASES_BASES_DIR").map(PathBuf::from);
+    let output_directory = std::env::var_os("B5_CASES_OUT")
+        .map_or_else(|| directory.join("generated"), PathBuf::from);
     let catalog_file = directory.join("generated/catalog.json");
     if !catalog_file.exists() {
         return Err("packages/rules-fixtures/cases/generated/catalog.json is missing: run `npm run cases:bases`".into());
@@ -1670,9 +1683,10 @@ fn run_all() -> Fallible<()> {
         }
     }
     let only = std::env::var("B5_CASES_ONLY").ok().filter(|only| !only.is_empty());
-    // `generated/rust-cases-progress.txt` lists each finished file, one per line, as the run goes.
+    // The progress log lists each finished file, one per line, as the run goes.
     // `B5_CASES_RESUME=1` skips the files listed there (an interrupted run) and keeps appending.
-    let progress_file = directory.join("generated/rust-cases-progress.txt");
+    std::fs::create_dir_all(&output_directory)?;
+    let progress_file = output_directory.join("rust-cases-progress.txt");
     let resume = std::env::var("B5_CASES_RESUME").is_ok_and(|value| value == "1");
     let finished: HashSet<String> = if resume {
         std::fs::read_to_string(&progress_file).unwrap_or_default().lines().map(str::to_owned).collect()
@@ -1707,9 +1721,10 @@ fn run_all() -> Fallible<()> {
         let mut workers = Vec::new();
         for _ in 0..threads {
             let (queue, progress, reference, index, decks) = (&queue, &progress, reference.clone(), index.clone(), decks.clone());
+            let fallback_bases = fallback_bases.clone();
             // The engine's recursion needs more than a thread's default stack, as on the runner thread.
             let worker = std::thread::Builder::new().stack_size(256 * 1024 * 1024).spawn_scoped(scope, move || -> Result<Vec<(usize, Vec<TestResult>, usize)>, String> {
-                let mut shared = Shared { reference, bases: HashMap::new(), reference_content: None, index, decks };
+                let mut shared = Shared { reference, bases: HashMap::new(), fallback_bases, reference_content: None, index, decks };
                 let mut out = Vec::new();
                 loop {
                     let next = queue.lock().map_err(|_| "the case queue was poisoned".to_owned())?.pop_front();
@@ -1751,12 +1766,12 @@ fn run_all() -> Fallible<()> {
         return Err(format!("{missing} matrix targets were not found").into());
     }
     let report_name = match (targets.is_some(), only.is_some() || resume, matrix_only) {
-        (true, _, _) => "generated/rust-cases-matrix-selected.json",
-        (false, true, _) => "generated/rust-cases-only.json",
-        (false, false, true) => "generated/rust-cases-matrix.json",
-        (false, false, false) => "generated/rust-cases.json",
+        (true, _, _) => "rust-cases-matrix-selected.json",
+        (false, true, _) => "rust-cases-only.json",
+        (false, false, true) => "rust-cases-matrix.json",
+        (false, false, false) => "rust-cases.json",
     };
-    std::fs::write(directory.join(report_name), serde_json::to_string_pretty(&out)?)?;
+    std::fs::write(output_directory.join(report_name), serde_json::to_string_pretty(&out)?)?;
     if failures.is_empty() {
         Ok(())
     } else {
