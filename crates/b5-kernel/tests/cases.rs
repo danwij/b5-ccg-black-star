@@ -50,11 +50,13 @@ fn unsupported<T>(message: impl Into<String>) -> Step<T> {
 /// Probe methods that answer with card IDs where the TypeScript method returns the cards, as
 /// `tools/kernel-parity/shadow-probes.ts` maps them: (method, field). An empty field means the
 /// list's elements are the cards; otherwise that field of each element (or of the one object) is.
-const CARD_ID_RESULTS: [(&str, &str); 8] = [
+const CARD_ID_RESULTS: [(&str, &str); 10] = [
     ("attackTargets", ""),
     ("outsideAttackTargets", ""),
     ("agendaRoundSources", ""),
     ("continuitySources", ""),
+    ("deck", ""),
+    ("hand", ""),
     ("legalSponsors", ""),
     ("targetsFor", ""),
     ("alternatePricingPlans", "card"),
@@ -1399,7 +1401,16 @@ impl Run<'_> {
             return unsupported("`invoke` with engine flags");
         }
         let method = as_text(&step.get("method").cloned().unwrap_or(Value::Null));
-        let args = step.get("args").and_then(Value::as_array).into_iter().flatten().map(|arg| self.argument(arg)).collect::<Step<Vec<_>>>()?;
+        let args = step.get("args").and_then(Value::as_array).into_iter().flatten().enumerate().map(|(index, arg)| {
+            if method == "psiCorpsCard" && index == 0 && let Some(id) = arg.get("$card") {
+                return self.substitute(id);
+            }
+            let value = self.argument(arg)?;
+            if method == "psiCorpsCard" && index == 1 {
+                return Ok(value.get("seatId").cloned().unwrap_or(value));
+            }
+            Ok(value)
+        }).collect::<Step<Vec<_>>>()?;
         let engine = self.engine()?;
         let throws = step.get("throws").map(|pattern| self.substitute(pattern)).transpose()?.map(|pattern| as_text(&pattern));
         match probe::call(&engine, &method, &args) {

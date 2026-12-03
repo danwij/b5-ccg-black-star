@@ -66,6 +66,7 @@ pub const METHODS: &[&str] = &[
     "calculateInitiative",
     "calculateSponsorCost",
     "canAssist",
+    "canBecomeAmbassador",
     "canHeal",
     "canParticipate",
     "canPromote",
@@ -93,6 +94,7 @@ pub const METHODS: &[&str] = &[
     "copiedApplicationCapacity",
     "copiedEventPayment",
     "currentVictoryCandidates",
+    "deck",
     "declareThrough",
     "def",
     "defenseTreatyAuthority",
@@ -127,6 +129,7 @@ pub const METHODS: &[&str] = &[
     "fleetLeaderAllowed",
     "forfeitsFreeDraw",
     "forgetDeckOrder",
+    "hand",
     "freeDrawCounts",
     "hasActivePreeminence",
     "healAnswer",
@@ -191,8 +194,10 @@ pub const METHODS: &[&str] = &[
     "promotionRestriction",
     "prompt",
     "promptConflict",
+    "psiCorpsCard",
     "pump",
     "purgeMark",
+    "race",
     "reactionReconcile",
     "reconcileAttachedMarkPurges",
     "reconcileContinuityCards",
@@ -251,6 +256,7 @@ pub const METHODS: &[&str] = &[
     "takeOverBlocks",
     "targetsFor",
     "timeJumpForecast",
+    "turnOrder",
     "vorlonDreamPotential",
     "warConflictEnemySeats",
     "warTargetCosts",
@@ -1106,6 +1112,31 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "hasActivePreeminence" => json(engine.has_active_preeminence(arguments.card(0)?)?),
         "leadersWorldTheoAllowed" => json(engine.leaders_world_theo_allowed(arguments.card(0)?)?),
         "def" => json(engine.def(arguments.card(0)?)?.as_ref()),
+        "turnOrder" => json(engine.turn_order()),
+        "hand" => json(
+            engine
+                .hand(arguments.text(0)?)?
+                .iter()
+                .map(|card| &card.id)
+                .collect::<Vec<_>>(),
+        ),
+        "deck" => json(engine.deck(arguments.text(0)?)),
+        "race" => json(engine.race(arguments.card(0)?)?),
+        "canBecomeAmbassador" => {
+            json(engine.can_become_ambassador(arguments.text(0)?, arguments.card(1)?)?)
+        }
+        "psiCorpsCard" => {
+            let id = arguments.text(0)?;
+            let definition = engine
+                .content
+                .definition(id)
+                .ok_or_else(|| arguments.error(0, format!("no definition {id}")))?;
+            let seat = match arguments.values.get(1) {
+                None | Some(Value::Null) => None,
+                Some(_) => Some(arguments.seat(1)?),
+            };
+            json(engine.psi_corps_card(definition, seat)?)
+        }
         "entryPolicies" => json(engine.entry_policies(arguments.parsed(0)?)),
         "factionMarkTotal" => json(JsNumber(
             engine.faction_mark_total(arguments.seat(0)?, arguments.parsed(1)?)?,
