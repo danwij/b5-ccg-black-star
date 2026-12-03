@@ -1299,17 +1299,39 @@ counts above are read from the report only; no test was rerun.
   participation suites. The authored failed/ISA vote case passed the earlier ordinary-vote
   portion and reached its separate ISA guard nine steps later.
 
-  **Restart here.** Cycle 4, batch 7 uses `cycle-04-batch-06-20261203/candidate` as
-  `-PreviousRun`. This is the first 60-change-set batch, with ten changes from each of the six
-  agents. Early archived candidates include
-  [Accommodations and Right Makes Might](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-modifier-recovery/),
-  [Things to Come](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-things-to-come/),
-  [Buy New Resources](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-buy-new-resources/),
-  [Conspiracy!](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-conspiracy/),
-  and the [ten native query probe allocations](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-07-ten-set-allocation/).
-  Work continues in six ten-set lanes covering host/Council and conditions, modifiers/recovery,
-  inspection/Ready, typed probes, entry policies, and structural visibility and queries. The resident track has
-  [eight exact mutated opening oracles](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-raw-war-oracles/).
+- **Cycle 4, batch 7 of 10** — Merged at `7ae4e3dd`. This first 60-change-set batch used
+  ten changes from each of the six agents. The [verified run](../.b5-experiments/rust-port-lanes/cycle-04-batch-07-fixture-retry-20261203/)
+  compared 8,019 fixed cases across 95 files. It added 701 passes, advanced 222 cases to later
+  steps, and changed 214 guards within a step. There were no earlier stops, failed assertions,
+  lost passes, or inventory changes. Focused pass rate was **53.45%**, up **8.74 percentage
+  points** from **44.71%** on the same fixtures. The baseline took 247.52 seconds, the shared
+  rebuild took 4.47 seconds, and candidate tests took 286.15 seconds. The candidate executable
+  SHA-256 was `B3B6FC81D865CF06A5F6A9AC7FA768A78AE242922546ADDC651292C0D3D6948B`.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-04-batch-07-fixture-retry-20261203/witness-comparison.json)
+
+  The native cases gained inspection coverage for Things to Come, Buy New Resources,
+  Conspiracy!, Reducing Risk, and Portents. Recovery passes include Empire Builder, Mother
+  Ship Alpha, and Shai. Conflict modifiers and reversals include Accommodations, Battle
+  Momentum, and Holo-Demons. Host and Council work advanced Planetary Defenses, Fifth Column,
+  Doomsday Weapon, Growing Conspiracy, and Political Pull. The native reconstruction visibility
+  assertion passed. Roam the Stars now reaches the independent conflict resolution text guard
+  and Taking Sides reaches `politicsSideOptions` in both restart variants.
+
+  The [assembly archive](../.b5-experiments/rust-port-lanes/cycle-04-batch-07-assembly-20261203/)
+  records the exact six ten-set contributions, first compile corrections, and the fixture-runner
+  fixes for signed slices and live `addConflict` results. It retains the failing compile and
+  assertion attempts in their own result directories. GPT-6.2 Sol low handled four implementation
+  lanes and peer review. GPT-6 Luna low handled frontier and structural query implementation,
+  with independent review by other owners.
+
+  **Restart here.** Cycle 4, batch 8 uses `cycle-04-batch-07-fixture-retry-20261203/candidate` as
+  `-PreviousRun`. Draft stacks cover [recovery](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-08-recovery-allocation/ordered-7ae4e3dd/),
+  [Council and host actions](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-08-allocation/ordered-7ae4e3dd-with-replacement/),
+  [inspection and Ready](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-08-inspection-ready-allocation/),
+  [typed probes](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-08-ten-set-allocation/ordered-7ae4e3dd/),
+  and [reviewer-owned coverage](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-08-reviewer-allocation/).
+  The resident track added [four history oracles](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-raw-opening-history-oracles/)
+  and [four injury oracles](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-raw-opening-injury-oracles/).
   The 46 translated resident scenarios and final TypeScript parity remain unverified.
 
 ## 10. Merge coverage ledger
@@ -1501,6 +1523,11 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
 - **`3460f669`, cycle 4 batch 6 of 10** — 1,733 cases. **587 passing (+124), 1,146 unsupported
   (−124), zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-06-20261203/candidate/frontier.json)
+
+- **`7ae4e3dd`, cycle 4 batch 7 of 10** — 8,019 cases. **4,286 passing (+701), 3,733 unsupported
+  (−701), zero failures or regressions**. Focused coverage **53.45% (+8.74 percentage points)**.
+  Last full-suite coverage **28.56%** at `567bfb98`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-07-fixture-retry-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
