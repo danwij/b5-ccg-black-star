@@ -1536,18 +1536,33 @@ impl Run<'_> {
                 let mark = self.argument(mark)?;
                 Self::read_helper_probe(&self.engine()?, "stats.characterMarkCount", &[card, mark])?
             }
-            ("stats.currentAbility" | "currentAbility", [state, card, definition, ability, catalog])
+            ("stats.currentAbility" | "currentAbility" | "stats.preDamageAbility", [state, card, definition, ability, catalog])
                 if is_state(state) && is_catalog(catalog) =>
             {
                 if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
                     path.starts_with("state.instances.") || path.starts_with("state.instances[")
                 }) {
-                    return unsupported("currentAbility: card outside the current state");
+                    let helper = if function == "stats.preDamageAbility" { "preDamageAbility" } else { "currentAbility" };
+                    return unsupported(format!("{helper}: card outside the current state"));
                 }
                 let card = self.argument(card)?;
                 let ability = self.argument(ability)?;
                 let definition = self.definition_argument(definition)?;
-                Self::read_helper_probe(&self.engine()?, "stats.currentAbility", &[card, ability, definition])?
+                let method = if function == "currentAbility" { "stats.currentAbility" } else { function };
+                Self::read_helper_probe(&self.engine()?, method, &[card, ability, definition])?
+            }
+            ("stats.effectiveLoyalties", [card, definition, state, catalog])
+            | ("stats.effectiveTraits", [state, card, definition, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported(format!("{function}: card outside the current state"));
+                }
+                let card = self.argument(card)?;
+                let definition = self.definition_argument(definition)?;
+                Self::read_helper_probe(&self.engine()?, function, &[card, definition])?
             }
             ("stats.baseAbility" | "stats.effectivePrintedAbility", [card, definition, ability, state, catalog])
                 if is_state(state) && is_catalog(catalog) =>

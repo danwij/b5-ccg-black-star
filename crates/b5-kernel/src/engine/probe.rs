@@ -423,9 +423,10 @@ impl<'a> Arguments<'a> {
 
     fn card_with_optional_definition(
         &self,
+        definition_index: usize,
     ) -> Result<(&'a CardInstance, Cow<'a, CardDefinition>), ProbeError> {
-        if self.values.get(2).is_some() {
-            let definition = self.parsed(2)?;
+        if self.values.get(definition_index).is_some() {
+            let definition = self.parsed(definition_index)?;
             return Ok((self.card(0)?, Cow::Owned(definition)));
         }
         let (card, definition) = self.card_definition(0)?;
@@ -1334,30 +1335,18 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "stats.cardTextBlanked" => json(engine.reader().card_text_blanked(arguments.card(0)?)?),
         "stats.declarationBlanks" => json(engine.reader().declaration_blanks(arguments.card(0)?)?),
         "stats.effectiveLoyalties" => {
-            let card = arguments.card(0)?;
-            let definition = engine
-                .content
-                .definition(&card.definition_id)
-                .ok_or_else(|| {
-                    arguments.error(0, format!("no definition {}", card.definition_id))
-                })?;
-            json(engine.reader().effective_loyalties(card, definition)?)
+            let (card, definition) = arguments.card_with_optional_definition(1)?;
+            json(engine.reader().effective_loyalties(card, &definition)?)
         }
         "stats.effectiveTraits" => {
-            let card = arguments.card(0)?;
-            let definition = engine
-                .content
-                .definition(&card.definition_id)
-                .ok_or_else(|| {
-                    arguments.error(0, format!("no definition {}", card.definition_id))
-                })?;
-            json(engine.reader().effective_traits(card, definition)?)
+            let (card, definition) = arguments.card_with_optional_definition(1)?;
+            json(engine.reader().effective_traits(card, &definition)?)
         }
         "ambassadorAbility" => json(JsNumber(
             engine.ambassador_ability(arguments.seat(0)?, arguments.parsed(1)?)?,
         )),
         "stats.baseAbility" => {
-            let (card, definition) = arguments.card_with_optional_definition()?;
+            let (card, definition) = arguments.card_with_optional_definition(2)?;
             json(JsNumber(engine.reader().base_ability(
                 card,
                 &definition,
@@ -1370,7 +1359,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .character_mark_count(arguments.card(0)?, arguments.parsed(1)?)?,
         )),
         "stats.currentAbility" => {
-            let (card, definition) = arguments.card_with_optional_definition()?;
+            let (card, definition) = arguments.card_with_optional_definition(2)?;
             json(JsNumber(engine.reader().current_ability(
                 card,
                 &definition,
@@ -1383,7 +1372,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .effective_influence_rating(arguments.seat(0)?)?,
         )),
         "stats.effectivePrintedAbility" => {
-            let (card, definition) = arguments.card_with_optional_definition()?;
+            let (card, definition) = arguments.card_with_optional_definition(2)?;
             json(JsNumber(engine.reader().effective_printed_ability(
                 card,
                 &definition,
@@ -1396,10 +1385,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .faction_mark_count(arguments.seat(0)?, arguments.parsed(1)?)?,
         )),
         "stats.preDamageAbility" => {
-            let (card, definition) = arguments.card_definition(0)?;
+            let (card, definition) = arguments.card_with_optional_definition(2)?;
             json(JsNumber(engine.reader().pre_damage_ability(
                 card,
-                definition,
+                &definition,
                 arguments.parsed(1)?,
                 &[],
             )?))
