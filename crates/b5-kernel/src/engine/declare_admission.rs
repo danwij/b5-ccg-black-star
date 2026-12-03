@@ -15,10 +15,11 @@ use super::{
 use crate::model::{
     AbilityName, AgendaBehaviorAgendaRoundPolicy, CardInstance, CardType, ConflictBehavior,
     ConflictBehaviorConditionConflict, ConflictBehaviorConference, ConflictBehaviorConflictControl,
-    ConflictBehaviorFactionService, ConflictBehaviorSettlement, ConflictBehaviorTargetFaction,
-    ConflictBehaviorTargetFactionTensionBasis, ConflictBehaviorTargetLocation,
-    ConflictStateRecurringKind, ConflictStateStatus, ContinuityCardPolicy, EffectOpObject70Kind,
-    FactionState, MarkName, PhaseName, ResponseCardPolicy, TurnRuleKind, ZoneName,
+    ConflictBehaviorFactionService, ConflictBehaviorRacialTreaty, ConflictBehaviorSettlement,
+    ConflictBehaviorTargetFaction, ConflictBehaviorTargetFactionTensionBasis,
+    ConflictBehaviorTargetLocation, ConflictStateRecurringKind, ConflictStateStatus,
+    ContinuityCardPolicy, EffectOpObject70Kind, FactionState, MarkName, PhaseName, ResponseCardPolicy,
+    TurnRuleKind, ZoneName,
 };
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
@@ -283,7 +284,7 @@ impl Engine {
     /// A free-trade treaty under a monopoly source is not translated.
     fn ongoing_trade_pact_target(&self, spec: Option<&ConflictBehavior>) -> EngineResult<bool> {
         if spec.is_none_or(|spec| {
-            spec.racial_treaty != Some(crate::model::ConflictBehaviorRacialTreaty::FreeTrade)
+            spec.racial_treaty != Some(ConflictBehaviorRacialTreaty::FreeTrade)
         }) {
             return Ok(true);
         }
@@ -379,8 +380,10 @@ impl Engine {
         }
         let own = faction(&self.state, actor)?;
         let actor_race = own.race.as_str();
-        if spec.is_some_and(|s| s.racial_treaty.is_some()) {
-            return unsupported("racialTreatyTargetLegal");
+        if let Some(treaty) = spec.and_then(|s| s.racial_treaty)
+            && !self.racial_treaty_target_legal(own, entry, treaty)?
+        {
+            return Ok(false);
         }
         if gate.require_contingency == Some(true) {
             let mut found = false;
@@ -441,6 +444,62 @@ impl Engine {
         }
         Ok(partial.conflict_type != "military"
             || !self.blocked_military(actor, Some(&entry.seat_id))?)
+    }
+
+    // ts: Engine.racialTreatyTargetLegal
+    fn racial_treaty_target_legal(
+        &self,
+        actor: &FactionState,
+        entry: &FactionState,
+        treaty: ConflictBehaviorRacialTreaty,
+    ) -> EngineResult<bool> {
+        let kind = match treaty {
+            ConflictBehaviorRacialTreaty::Alliance => "alliance",
+            ConflictBehaviorRacialTreaty::FreeTrade => "free-trade",
+            ConflictBehaviorRacialTreaty::Neutrality => "neutrality",
+            ConflictBehaviorRacialTreaty::OfficerExchange => {
+                return Ok(
+                    self.tension_toward_seat(&actor.seat_id, &entry.seat_id)? <= 2.0
+                        && self.tension_toward_seat(&entry.seat_id, &actor.seat_id)? <= 2.0,
+                );
+            }
+        };
+        let from = self.political_race(actor);
+        let to = self.political_race(entry);
+        let tension = |from: &str, to: &str| {
+            self.state
+                .tensions
+                .get(&super::sponsor_costs::tension_key(from, to))
+                .copied()
+                .unwrap_or(2)
+        };
+        let forward = tension(&from, &to);
+        let reverse = tension(&to, &from);
+        if treaty == ConflictBehaviorRacialTreaty::Alliance && (forward != 1 || reverse != 1) {
+            return Ok(false);
+        }
+        if treaty == ConflictBehaviorRacialTreaty::FreeTrade && (forward > 3 || reverse > 3) {
+            return Ok(false);
+        }
+        for relation in self
+            .state
+            .relations
+            .iter()
+            .filter(|relation| relation.kind == kind)
+        {
+            let party_has_race = |race: &str| -> EngineResult<bool> {
+                for id in &relation.parties {
+                    if faction(&self.state, id)?.race == race {
+                        return Ok(true);
+                    }
+                }
+                Ok(false)
+            };
+            if party_has_race(&actor.race)? && party_has_race(&entry.race)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 
     fn has_major_agenda(&self, seat_id: &str) -> EngineResult<bool> {
