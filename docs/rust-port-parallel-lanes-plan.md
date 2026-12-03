@@ -902,11 +902,33 @@ counts above are read from the report only; no test was rerun.
   development balance of four and reached `stats.applyInfluence`; Personal Sacrifice
   checked the host restriction and reached the separate commitment argument contract.
 
-  **Restart here.** Cycle 3, batch 4 uses `cycle-03-batch-03-20261203/candidate`
+  Cycle 3, batch 4 used `cycle-03-batch-03-20261203/candidate`
   as `-PreviousRun`. Start with the
   [serialized restore draft](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-04-restore/)
   and the [first rotated supporter record](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-04-first-rotated-supporter/).
-  Restricted promotion payments and generation-bound replacement treatments are in preparation.
+  The remaining changes were [restricted promotion payments](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-batch-04-development-payment/)
+  and [generation-bound faction mark treatment](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-04-replacement-treatment/).
+
+- **Cycle 3, batch 4 of 10** — Merged at `ec8ee823`. The
+  [shared gate](../.b5-experiments/rust-port-lanes/cycle-03-batch-04-20261203/)
+  retained 953 cases, added five passes, advanced 99 cases to later fixture steps,
+  and changed four guards within a step. The archived baseline took 45.40 seconds, the
+  shared build took 52.04 seconds, and candidate tests took 43.76 seconds.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-03-batch-04-20261203/witness-comparison.json)
+
+  Human Security Fleet passed the serialized target answer, and command checkpoint
+  isolation passed. Telepathic Scan passed the foreign-supporter exclusion; 60 cases
+  advanced to the private inspection reward guard. Two faction-mark replacement cases
+  passed, and 35 cases reached `markGainAllowed`. Goods and Services checked a native
+  promotion and the restricted balance falling from eight to six before the stats mutator.
+  Its focused runtime witness does not compare the payment receipt fields.
+
+  **Restart here.** Cycle 3, batch 5 uses `cycle-03-batch-04-20261203/candidate`
+  as `-PreviousRun`. Drafts include
+  [direct non-attack damage probe](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-05-damage-probe/)
+  [rotation and neutralization replacement treatment](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-05-rotate-neutralize-replacement/),
+  and [direct payment helpers](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-batch-05-fixture-payment/).
+  Commitment input normalization and the private inspection continuation are in preparation.
 
 ## 10. Merge coverage ledger
 
@@ -1050,6 +1072,9 @@ cases, 580 reached a later step and 610 changed guards within a step. Zero stopp
 - **`49320ed9`, cycle 3 batch 3 of 10** — 1,279 cases. **366 passing (+70), 913 unsupported (−70),
   zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-03-20261203/candidate/frontier.json)
+- **`ec8ee823`, cycle 3 batch 4 of 10** — 953 cases. **92 passing (+5), 861 unsupported (−5),
+  zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-04-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
