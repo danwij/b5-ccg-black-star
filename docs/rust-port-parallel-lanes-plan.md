@@ -1,7 +1,8 @@
 # Rust port: parallel porting lanes once the Rust engine tests cover the engine
 
-Implementation started 2026-12-03. The shared TypeScript and Rust case suite is in place. The integrator is
-working through the probe registry and harness prerequisites in section 7 before assigning guard clusters.
+Implementation started 2026-12-03. The shared TypeScript and Rust case suite is in place. Three fixed
+lanes are working on the next guard and harness claims. Sections 9 and 10 record the current handoff,
+the native case results, and the evidence for each merge.
 
 Goal: several agents port at once, spending as little time as possible rerunning tests, while every
 change is still checked against TypeScript.
@@ -394,6 +395,49 @@ counts above are read from the report only; no test was rerun.
   [54-file runner](../.b5-experiments/rust-lanes-shadow-20261203/run-shadow-gate.ps1) started
   after the snapshot native gate released the heavy-run lock. The sample is against treaty
   checkpoint `2b591100`, which is the recorded addon and TypeScript workspace source.
+- The [shadow sample report](../.b5-experiments/rust-lanes-shadow-20261203/shadow/summary.json)
+  records 54 passing Vitest files and 2,118 tests. The structural kernel matched all
+  9,351 setup commands and 7,489 of 7,698 sampled gameplay commands. The other 209 gameplay
+  commands stopped at named unsupported paths. All 54 files produced CPU profiles. The
+  query-probe verdict flagged five mocked
+  [heuristic rankings](../.b5-experiments/rust-lanes-shadow-20261203/heuristic-rank-triage.md)
+  and five monitored authoring projections missing `ballots`.
+- A [focused rerun](../.b5-experiments/rust-lanes-shadow-fixes-20261203/) covers public action
+  sandbox and three monitored-deal files, including reconstruction to exercise recipient filtering.
+  The candidate exposes an empty ballot list only
+  inside the existing visible authoring view when there is no open vote. The shadow harness
+  compares ranking whenever the TypeScript prototype still has the captured real method.
+  The original 54-file artifact and its separate native addon are preserved. The focused run's
+  [archived addon](../.b5-experiments/rust-lanes-shadow-fixes-20261203/shadow-candidate-addon.node)
+  passed its recorded SHA-256 check. The new validation workspace is sealed and its dependency
+  smoke test passed all 103 tests. The [full native gate](../.b5-experiments/rust-lanes-shadow-fixes-20261203/full/frontier.json)
+  also passed with 8,193 passes, 31,680 unsupported and zero failures or regressions.
+  The [focused shadow summary](../.b5-experiments/rust-lanes-shadow-fixes-20261203/shadow/summary.json)
+  records 66 tests passing in all four files, 280 matching seat projections with 35 named
+  unsupported paths, and 52 matching rankings with three named unsupported paths. Both probes
+  recorded zero divergences and zero errors. All 346 matched structural gameplay commands also
+  matched their seat projections, while 11 more gameplay commands reached named unsupported paths.
+  The legacy resident summary still lists one command naming a different match, a failure category
+  also present in the 54-file sample. The run produced four CPU profiles. These results cover the
+  four-file retry of the findings from the historical 54-file sample. The fixes landed in `cc715fdb`.
+
+#### Next claims in progress
+
+- **Named replacement offers** — [Lane 1 claim](../.b5-experiments/rust-port-lanes/lane-1-evidence/named-replacement-next-claim.md).
+  Start with ordinary same-seat offers where TypeScript omits the public preview. The full
+  `canNamedReplace` group has 1,562 first stops. The narrow claim records two exact menu
+  assertions and three defensive predicate mutations. The clean and planted patches are in the
+  [lane 1 evidence folder](../.b5-experiments/rust-port-lanes/lane-1-evidence/named-replacement-implementation/).
+  The clean patch is applied in lane 1 for the focused native build.
+- **Activation target eligibility** — [Lane 2 claim](../.b5-experiments/rust-port-lanes/lane-2-evidence/activation-next-claim.md).
+  Start with `requireTeep` and `requireNeutralTeep` for Psi Academy and Underground Railroad,
+  within the 2,377-stop ability-field group. The implementation and separate probe bridge are
+  staged in the [lane 2 evidence folder](../.b5-experiments/rust-port-lanes/lane-2-evidence/activation-implementation/)
+  and applied in lane 2 for the focused native build.
+- **Remaining helper signatures** — [Lane 3 claim](../.b5-experiments/rust-port-lanes/lane-3-evidence/harness-contracts-next-claim.md).
+  Start with `sponsorCost` (728 first stops) and `factionMarkTotal` (288 first stops).
+  The helper patch is applied in lane 3 and the focused case binary is building. The
+  discard-ledger injection has 859 stops and its own mutation contract.
 
 ## 10. Merge coverage ledger
 
@@ -423,6 +467,10 @@ merge with its full-suite report and keep failed candidate runs separate.
 - **`4fcaa035` snapshots and attack-target probe filters** — 8,193 passed, 31,680 unsupported,
   zero failures. **+905 passes, −905 unsupported, +2.27 percentage points, 20.55% coverage**.
   [Full case report](../.b5-experiments/rust-port-lanes/lane-2-evidence/snapshot-retry-after-treaty/full/rust-cases.json)
+- **`cc715fdb` monitored authoring and shadow reference parity** — 8,193 passed, 31,680 unsupported,
+  zero failures. **No case-count change, 20.55% coverage**.
+  [Full case report](../.b5-experiments/rust-lanes-shadow-fixes-20261203/full/rust-cases.json) and
+  [focused shadow summary](../.b5-experiments/rust-lanes-shadow-fixes-20261203/shadow/summary.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
