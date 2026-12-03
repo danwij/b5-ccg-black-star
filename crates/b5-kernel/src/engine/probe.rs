@@ -81,6 +81,7 @@ pub const METHODS: &[&str] = &[
     "canAssist",
     "canBecomeAmbassador",
     "canHeal",
+    "cannotDeclareAttack",
     "canNamedReplace",
     "canParticipate",
     "canPromote",
@@ -121,6 +122,7 @@ pub const METHODS: &[&str] = &[
     "definitionPlayedMark",
     "discardHand",
     "distrustOpposition",
+    "drakhSponsorshipPlan",
     "drawRound",
     "drawsForbidden",
     "effectiveBabylonInfluence",
@@ -256,6 +258,7 @@ pub const METHODS: &[&str] = &[
     "recordConflictTurnObligations",
     "reverseBenefit",
     "removeInstance",
+    "repairInfluenceCost",
     "replaceAnswer",
     "replacementInfluenceCost",
     "requiredDraw",
@@ -1080,6 +1083,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.probe_pre_attack_response(&attacker.id, &target.id)?)
         }
         "canRepair" => json(engine.can_repair(arguments.seat(0)?, arguments.card(1)?)?),
+        "repairInfluenceCost" => {
+            let card = arguments.card(0)?;
+            let amount = match arguments.values.get(1) {
+                None => f64::NAN,
+                Some(Value::Null) => 0.0,
+                Some(_) => arguments.parsed::<JsNumber>(1)?.0,
+            };
+            json(JsNumber(engine.repair_influence_cost(card, amount)?))
+        }
         "canRepairHarmed" => {
             let id = arguments.card(0)?.id.clone();
             let damage = arguments.parsed(1)?;
@@ -1694,6 +1706,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.identity_allows(&definition, seat)?)
         }
         "paymentSpendable" => json(engine.payment_spendable(arguments.seat(0)?)?),
+        "drakhSponsorshipPlan" if args.len() == 2 => {
+            match engine.drakh_sponsorship_plan(arguments.text(0)?, arguments.card(1)?)? {
+                Some((cost, sponsors)) => json(serde_json::json!({
+                    "cost": JsNumber(cost),
+                    "sponsors": sponsors,
+                })),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
+        }
         "drawsForbidden" => json(engine.draws_forbidden(arguments.text(0)?)?),
         "forfeitsFreeDraw" => json(engine.forfeits_free_draw(arguments.text(0)?)?),
         "freeDrawCounts" => {
@@ -1780,6 +1801,13 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             arguments.conflict(1)?,
             arguments.parsed(2)?,
         )?),
+        "cannotDeclareAttack" => {
+            let conflict = arguments
+                .optional_text(1)?
+                .map(|_| arguments.conflict(1))
+                .transpose()?;
+            json(engine.cannot_declare_attack(arguments.card(0)?, conflict)?)
+        }
         "attackTargets" => {
             let attacker = arguments.card(0)?;
             let payer = if args.get(2).is_some() {

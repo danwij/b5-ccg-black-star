@@ -283,6 +283,77 @@ impl Engine {
         Ok(count < limit.0)
     }
 
+    // ts: Engine.drakhSponsorshipPlanWithEntryBudget
+    pub(crate) fn drakh_sponsorship_plan<'a>(
+        &'a self,
+        actor: &str,
+        card: &CardInstance,
+    ) -> EngineResult<Option<(f64, Vec<&'a CardInstance>)>> {
+        use crate::model::AgendaBehaviorAgendaRoundPolicy;
+
+        let seat = faction(&self.state, actor)?;
+        let quoted = seat
+            .reaction_budget_quote
+            .as_ref()
+            .is_some_and(|quote| quote.card_id == card.id);
+        if !quoted && !self.reaction_card_budget_is_zero(card)? {
+            return Err(EngineError::Unsupported("reactionShadowBudget"));
+        }
+        let definition = self.def(card)?;
+        if seat.drakh
+            || self.ongoing_sponsorship_banned(actor, card)?
+            || self.faction_mark_gain_blocked(actor, MarkName::Shadow)?
+        {
+            return Ok(None);
+        }
+        if !self.behavior(card)?.is_some_and(|behavior| {
+            behavior.character.as_ref().is_some_and(|character| flag(character.drakh_ambassador))
+        }) && !(definition.subtypes.iter().any(|value| value == "Drakh")
+            && definition.bold_traits.iter().any(|value| value == "Ambassador"))
+        {
+            return Ok(None);
+        }
+        let Some(printed_cost) = definition.printed_cost else {
+            return Ok(None);
+        };
+        if flag(definition.undefined_influence_cost)
+            || !self.identity_allows(&definition, None)?
+            || self.faction_mark_total(seat, MarkName::Vorlon)? > 0.0
+        {
+            return Ok(None);
+        }
+
+        let cost = self.agenda_round_fee(actor)?
+            + js::max(
+                0.0,
+                printed_cost as f64 + self.shadow_card_surcharge(seat, &definition)?
+                    - seat.banked_sponsorship_discount.unwrap_or(0) as f64,
+            );
+        let mut sponsors = Vec::new();
+        for source in self.legal_sponsors(seat, Some("sponsor"))? {
+            if self.def(source)?.primary_type != CardType::Character
+                || self.loyal_to(source, Some("Drakh"))?
+            {
+                continue;
+            }
+            let mobilization = !self
+                .agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Mobilization, Some(actor))?
+                .is_empty();
+            if !mobilization && !self.can_rotate_card_for_cost(source)? {
+                continue;
+            }
+            let rotation_cost = if mobilization {
+                0.0
+            } else {
+                self.host_rotate_influence_cost(source)?
+            };
+            if self.payment_spendable(seat)? >= cost + rotation_cost {
+                sponsors.push(source);
+            }
+        }
+        Ok((!sponsors.is_empty()).then_some((cost, sponsors)))
+    }
+
     // ts: Engine.ongoingSponsorshipBanned
     pub(crate) fn ongoing_sponsorship_banned(
         &self,

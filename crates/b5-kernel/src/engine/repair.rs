@@ -114,7 +114,11 @@ impl Engine {
     }
 
     // ts: Engine.repairInfluenceCost
-    fn repair_influence_cost(&self, card: &CardInstance, amount: f64) -> EngineResult<f64> {
+    pub(super) fn repair_influence_cost(
+        &self,
+        card: &CardInstance,
+        amount: f64,
+    ) -> EngineResult<f64> {
         if self
             .active_host_enhancements(card)?
             .iter()

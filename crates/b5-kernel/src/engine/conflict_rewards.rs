@@ -15,9 +15,9 @@ use crate::model::{
     AbilityName,
     Behavior, CardInstance, CardType, CharacterPenalties, ConflictBehavior, ConflictState,
     ConflictStateStatus,
-    ContinuityCardPolicy, DirectedChangeRecord, DrawRecordKind, EffectOp, GroupServiceTargets,
+    ContinuityCardPolicy, DirectedChangeRecord, DrawRecordKind, EffectOp, EffectOpObject210, EffectOpObject210Op, GroupServiceTargets,
     JsNumber,
-    LeadersWorldConflictLosses, MarkName, OngoingCardPolicy, OperationRecord, PhaseName,
+    LeadersWorldConflictLosses, MarkName, OngoingCardPolicy, OperationRecord, PendingChoice, PhaseName,
     ResponseCardPolicy, TurnRuleKind, ZoneName, js, js::contains_word_ignore_ascii_case,
 };
 use serde_json::{Value, json};
@@ -933,6 +933,7 @@ impl Engine {
                         | "scheduleReadyPayment"
                         | "loseTurnGains"
                         | "neutralizeReversibly"
+                        | "conflictBenefit"
                         | "agendaRoundNeutralize"
                         | "growingDistrust"
                         | "drawCrusadeCards"
@@ -1572,6 +1573,11 @@ impl Engine {
         };
         let who = op.get("who").and_then(Value::as_str);
         match kind {
+            "conflictBenefit" => self.prompt_neutralization_benefit(
+                actor,
+                source_id,
+                op.get("kind").and_then(Value::as_str),
+            ),
             "repairPerBaseMilitary" => {
                 let per = op
                     .get("per")
@@ -1968,6 +1974,150 @@ impl Engine {
                 }
             }
         }
+    }
+
+    // ts: Engine.promptConflictBenefit (Night and Ghost Ship)
+    fn prompt_neutralization_benefit(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        kind: Option<&str>,
+    ) -> EngineResult<()> {
+        use serde_json::Map;
+
+        let kind = kind
+            .filter(|kind| matches!(*kind, "night" | "ghost"))
+            .ok_or_else(|| EngineError::Unsupported("applyOps: conflictBenefit"))?;
+        let ghost = kind == "ghost";
+        let conflict_id = self.context.conflict_reward_context_id.as_deref()
+            .ok_or_else(|| EngineError::Invariant("Conflict benefit context is missing."))?;
+        let conflict = self.conflict(conflict_id)?;
+        let Some(target_seat) = conflict.target_faction_seat.as_deref() else {
+            return Ok(());
+        };
+        let maximum = if ghost {
+            2
+        } else {
+            (((conflict.support - conflict.opposition) as f64).max(0.0) / 5.0).floor() as usize
+        };
+        if maximum == 0 {
+            return Ok(());
+        }
+
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in controlled(&self.state.instances, target_seat) {
+            if !self.in_play(card) || card.neutralized {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Character
+                || ghost && definition.primary_type == CardType::Fleet
+            {
+                options.push(json!({"id": card.id, "label": definition.name}));
+                entries.insert(card.id.clone(), json!(card.entry_generation));
+            }
+        }
+        if options.is_empty() {
+            return Ok(());
+        }
+
+        let max = maximum.min(options.len());
+        let prompt = if ghost {
+            "Choose up to one character and one fleet to neutralize, or none."
+        } else {
+            "Choose characters to neutralize, or choose none."
+        };
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": prompt,
+            "publicPrompt": format!("{} is selecting neutralization rewards.", self.name(actor)),
+            "options": options,
+            "min": 0,
+            "max": max,
+        });
+        let resume = Map::from_iter([
+            ("flow".to_owned(), json!("conflict-benefit")),
+            ("kind".to_owned(), json!(kind)),
+            ("actor".to_owned(), json!(actor)),
+            ("sourceId".to_owned(), json!(source_id)),
+            ("generation".to_owned(), json!(self.instance(source_id)?.entry_generation)),
+            ("conflictId".to_owned(), json!(conflict_id)),
+            ("maximum".to_owned(), json!(maximum)),
+            ("entries".to_owned(), Value::Object(entries)),
+        ]);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, conflict-benefit (Night and Ghost Ship)
+    pub(super) fn finish_neutralization_benefit(
+        &mut self,
+        pending: &PendingChoice,
+        option_ids: &[String],
+    ) -> EngineResult<()> {
+        let data = &pending.resume;
+        let ghost = match data.get("kind").and_then(Value::as_str) {
+            Some("ghost") => true,
+            Some("night") => false,
+            _ => return Err(EngineError::Unsupported("resolveOptionNative: conflict-benefit")),
+        };
+        let changed = || EngineError::Rejected("That conflict reward changed.".to_owned());
+        let source_id = data.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let conflict_id = data.get("conflictId").and_then(Value::as_str).ok_or_else(changed)?;
+        let actor = data.get("actor").and_then(Value::as_str).ok_or_else(changed)?;
+        let source = self.state.instances.get(source_id).ok_or_else(changed)?;
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id)
+            .ok_or_else(changed)?;
+        if Some(source.entry_generation) != data.get("generation").and_then(Value::as_i64)
+            || conflict.won != Some(true)
+            || conflict.reward_threshold_met != Some(true)
+        {
+            return Err(changed());
+        }
+
+        let invalid = || EngineError::Rejected("Choose current controlled characters.".to_owned());
+        if data.get("maximum").and_then(Value::as_u64)
+            .is_none_or(|maximum| option_ids.len() as u64 > maximum)
+        {
+            return Err(invalid());
+        }
+        let mut seen_types = Vec::new();
+        for id in option_ids {
+            let card = self.state.instances.get(id).ok_or_else(invalid)?;
+            let generation = data.get("entries").and_then(|entries| entries.get(id))
+                .and_then(Value::as_i64);
+            let card_type = self.def(card)?.primary_type;
+            if ghost && seen_types.contains(&card_type) {
+                return Err(EngineError::Rejected(
+                    "Choose at most one character and one fleet.".to_owned(),
+                ));
+            }
+            if generation != Some(card.entry_generation)
+                || conflict.target_faction_seat.as_deref() != Some(card.controller_seat.as_str())
+                || !self.in_play(card)
+                || card.neutralized
+                || card_type != CardType::Character && !(ghost && card_type == CardType::Fleet)
+            {
+                return Err(invalid());
+            }
+            seen_types.push(card_type);
+        }
+
+        let op = EffectOp::Object210(EffectOpObject210 {
+            op: EffectOpObject210Op::NeutralizeReversibly,
+        });
+        self.with_conflict_benefit(conflict_id, |engine| {
+            for id in option_ids {
+                engine.apply_ops(actor, source_id, std::slice::from_ref(&op), std::slice::from_ref(id))?;
+            }
+            Ok(())
+        })?;
+        self.continue_resolved_conflict(conflict_id)
     }
 
     // ts: Engine.applyCouncilOutcome, the Expelled branch

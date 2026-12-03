@@ -1387,7 +1387,22 @@ impl Engine {
                 .is_some_and(|c| c.drakh_ambassador.unwrap_or(false))
                 || (definition.subtypes.iter().any(|s| s == "Drakh")
                     && definition.bold_traits.iter().any(|t| t == "Ambassador"));
-            guard(!seat.drakh && drakh_ambassador, "drakhSponsorshipPlan")?;
+            if !seat.drakh && drakh_ambassador
+                && let Some((cost, sponsors)) = self.drakh_sponsorship_plan(actor, card)?
+            {
+                let mut quotes = Vec::new();
+                for sponsor in sponsors {
+                    quotes.push(json!({
+                        "sponsorRef": sponsor.id,
+                        "cost": JsNumber(cost + self.host_rotate_influence_cost(sponsor)?),
+                    }));
+                }
+                collected.options.push(json!({
+                    "id": format!("drakh:{}", card.id),
+                    "sponsorshipQuotes": quotes,
+                    "label": "Sponsor the Drakh ambassador by its special method.",
+                }));
+            }
         }
         Ok(())
     }

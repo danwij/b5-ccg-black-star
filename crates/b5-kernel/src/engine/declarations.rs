@@ -835,6 +835,7 @@ impl Engine {
                     | "attack-hand-discard"
                     | "attack-mark-choice"
                     | "final-premonition-replay"
+                    | "conflict-benefit"
             )
         ) {
             return unsupported(match flow {
@@ -889,6 +890,9 @@ impl Engine {
         }
         if matches!(flow, Some("attack-hand-discard" | "attack-mark-choice")) {
             return self.finish_attack_reveal_choice(actor, pending, option_ids);
+        }
+        if flow == Some("conflict-benefit") {
+            return self.finish_neutralization_benefit(pending, option_ids);
         }
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
         if flow == Some("search-outcome") {
