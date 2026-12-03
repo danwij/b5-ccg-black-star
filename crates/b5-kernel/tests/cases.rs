@@ -519,6 +519,8 @@ struct Run<'s> {
     slots: HashMap<String, Slot>,
     current: String,
     bindings: HashMap<String, Value>,
+    /// Live addConflict results reference the creating slot's conflict by its generated ID.
+    live_conflicts: HashMap<String, (String, String)>,
     saved: HashMap<String, Value>,
     result: Value,
     serial: u64,
@@ -528,6 +530,26 @@ struct Run<'s> {
 }
 
 impl Run<'_> {
+    fn bind_value(&mut self, name: String, value: Value) {
+        self.live_conflicts.remove(&name);
+        self.bindings.insert(name, value);
+    }
+
+    fn detach_live_conflicts(&mut self, slot_name: &str) -> Step<()> {
+        let names: Vec<_> = self.live_conflicts.iter()
+            .filter(|(_, (slot, _))| slot == slot_name)
+            .map(|(name, _)| name.clone())
+            .collect();
+        for name in names {
+            match self.value(&format!("${name}")) {
+                Ok(value) => self.bind_value(name, value),
+                Err(Stop::Unsupported(_)) => self.bind_value(name, json!({"$undefined": true})),
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(())
+    }
+
     fn slot(&self) -> Step<&Slot> {
         match self.slots.get(&self.current) {
             Some(slot) => Ok(slot),
@@ -601,6 +623,18 @@ impl Run<'_> {
                 }
             }
             other => match other.strip_prefix('$') {
+                Some(name) if self.live_conflicts.contains_key(name) => {
+                    let (slot, id) = self.live_conflicts.get(name)
+                        .ok_or_else(|| Stop::Failed(format!("unbound name {other}")))?;
+                    let live = self.slots.get(slot).and_then(|slot| slot.state.get("conflicts"))
+                        .and_then(|conflicts| conflicts.as_array())
+                        .and_then(|conflicts| conflicts.iter().find(|conflict| {
+                            conflict.get("id").and_then(Value::as_str) == Some(id.as_str())
+                        }));
+                    live.cloned().ok_or_else(|| {
+                        Stop::Unsupported(format!("live addConflict binding {other} left its creating slot"))
+                    })?
+                }
                 Some(name) => match self.bindings.get(name) {
                     Some(value) => value.clone(),
                     None => return failed(format!("unbound name {other}")),
@@ -783,9 +817,14 @@ impl Run<'_> {
                 continue;
             }
             if let Some(from) = segment.strip_prefix("$from:") {
-                let start = from.parse::<usize>().ok();
+                // Match TypeScript's Array.slice for the authored integer offsets.
+                let start = from.parse::<i64>().ok();
                 current = match (current, start) {
-                    (Some(Value::Array(items)), Some(start)) => Some(Value::Array(items.into_iter().skip(start).collect())),
+                    (Some(Value::Array(items)), Some(start)) => {
+                        let offset = usize::try_from(start.unsigned_abs()).unwrap_or(usize::MAX);
+                        let index = if start < 0 { items.len().saturating_sub(offset) } else { offset };
+                        Some(Value::Array(items.into_iter().skip(index).collect()))
+                    }
                     (Some(_) | None, _) => None,
                 };
                 continue;
@@ -874,7 +913,17 @@ impl Run<'_> {
         let mut current = if root == "state" {
             &mut self.slot_mut()?.state
         } else if let Some(name) = root.strip_prefix('$') {
-            match self.bindings.get_mut(name) {
+            let live = self.live_conflicts.get(name).and_then(|(slot, id)| {
+                self.slots.get_mut(slot).and_then(|slot| slot.state.get_mut("conflicts"))
+                    .and_then(Value::as_array_mut)
+                    .and_then(|conflicts| conflicts.iter_mut().find(|conflict| {
+                        conflict.get("id").and_then(Value::as_str) == Some(id.as_str())
+                    }))
+            });
+            if live.is_none() && self.live_conflicts.contains_key(name) {
+                return unsupported(format!("live addConflict binding {root} left its creating slot"));
+            }
+            match live.or_else(|| self.bindings.get_mut(name)) {
                 Some(value) => value,
                 None => return failed(format!("unbound name {root}")),
             }
@@ -1003,7 +1052,7 @@ impl Run<'_> {
             (Err(AgentError::Engine(error @ EngineError::Unsupported(_))), _) => unsupported(error.to_string()),
             (Ok(value), None) => {
                 if let Some(name) = step.get("as").and_then(Value::as_str) {
-                    self.bindings.insert(name.to_owned(), value);
+                    self.bind_value(name.to_owned(), value);
                 }
                 Ok(())
             }
@@ -1040,6 +1089,9 @@ impl Run<'_> {
         match engine.apply(actor, &command) {
             Ok(result) => {
                 self.result = serde_json::to_value(&result)?;
+                if self.result.get("ok") != Some(&Value::Bool(true)) {
+                    self.detach_live_conflicts(&self.current.clone())?;
+                }
                 self.store(&engine)?;
                 if !allow_error && self.result.get("ok") != Some(&Value::Bool(true)) {
                     return failed(format!("command {kind} failed: {}", self.result));
@@ -1113,7 +1165,7 @@ impl Run<'_> {
                 fields.remove("each");
             }
             for item in items {
-                self.bindings.insert("item".to_owned(), item);
+                self.bind_value("item".to_owned(), item);
                 self.step(index, &single)?;
             }
             return Ok(());
@@ -1158,9 +1210,10 @@ impl Run<'_> {
                     offers: NativeOffers::default(),
                 };
                 for (key, value) in base.get("bindings").and_then(Value::as_object).into_iter().flatten() {
-                    self.bindings.insert(key.clone(), value.clone());
+                    self.bind_value(key.clone(), value.clone());
                 }
                 let as_name = step.get("as").and_then(Value::as_str).unwrap_or("main").to_owned();
+                self.detach_live_conflicts(&as_name)?;
                 self.slots.insert(as_name.clone(), slot);
                 self.current = as_name;
                 let content = self.content()?;
@@ -1177,6 +1230,7 @@ impl Run<'_> {
                 let slot = self.slot()?;
                 let copy = Slot { state: state.unwrap_or_else(|| slot.state.clone()), catalog: slot.catalog.clone(), content: slot.content.clone(), offers: NativeOffers::default() };
                 let as_name = step.get("as").and_then(Value::as_str).unwrap_or("main").to_owned();
+                self.detach_live_conflicts(&as_name)?;
                 self.slots.insert(as_name.clone(), copy);
                 self.current = as_name;
             }
@@ -1187,6 +1241,7 @@ impl Run<'_> {
             "restore" => {
                 let name = text("name")?;
                 let Some(state) = self.saved.get(&name).cloned() else { return failed(format!("nothing saved as {name}")) };
+                self.detach_live_conflicts(&self.current.clone())?;
                 let slot = self.slot_mut()?;
                 slot.state = state;
                 slot.offers = NativeOffers::default();
@@ -1305,7 +1360,7 @@ impl Run<'_> {
                 if let Some(object) = slot.state.as_object_mut() {
                     object.insert("nextSerial".to_owned(), json!(current + 1));
                 }
-                self.bindings.insert(name, json!(current));
+                self.bind_value(name, json!(current));
             }
             "defineCard" | "patchCard" => {
                 let id = text("id")?;
@@ -1350,13 +1405,13 @@ impl Run<'_> {
                         && zone.as_deref().is_none_or(|zone| card.get("zone").and_then(Value::as_str) == Some(zone))
                 }).nth(skip).and_then(|card| card.get("id").cloned());
                 let Some(id) = found else { return failed(format!("find: no {definition}")) };
-                self.bindings.insert(text("as")?, id);
+                self.bind_value(text("as")?, id);
             }
             "bind" => {
                 // `value` instead of `path`: a literal.
                 if let Some(value) = step.get("value") {
                     let value = self.substitute(value)?;
-                    self.bindings.insert(text("as")?, value);
+                    self.bind_value(text("as")?, value);
                     return Ok(());
                 }
                 if step.get("where").is_some() {
@@ -1367,7 +1422,7 @@ impl Run<'_> {
                     Some(default) if found.get("$undefined").is_some() => self.substitute(default)?,
                     _ => found,
                 };
-                self.bindings.insert(text("as")?, value);
+                self.bind_value(text("as")?, value);
             }
             "invoke" => self.invoke(index, step)?,
             "agent" => self.agent(index, step)?,
@@ -1393,7 +1448,7 @@ impl Run<'_> {
                     loop {
                         for ((name, values), &position) in lists.iter().zip(&positions) {
                             if let Some(value) = values.get(position) {
-                                self.bindings.insert(name.clone(), value.clone());
+                                self.bind_value(name.clone(), value.clone());
                             }
                         }
                         for inner in &steps {
@@ -1490,7 +1545,7 @@ impl Run<'_> {
                 Stop::Failed(format!("inject: no card ID for {id}"))
             })?;
             if let Some(name) = step.get("as").and_then(Value::as_str) {
-                self.bindings.insert(name.to_owned(), binding);
+                self.bind_value(name.to_owned(), binding);
             }
             return Ok(());
         }
@@ -1505,7 +1560,7 @@ impl Run<'_> {
         let Some(instances) = state.get_mut("instances").and_then(Value::as_object_mut) else { return failed("no instances") };
         instances.insert(id.clone(), card);
         if let Some(name) = step.get("as").and_then(Value::as_str) {
-            self.bindings.insert(name.to_owned(), json!(id));
+            self.bind_value(name.to_owned(), json!(id));
         }
         Ok(())
     }
@@ -1674,7 +1729,7 @@ impl Run<'_> {
             _ => return unsupported(format!("`call` of the TypeScript helper {function}")),
         };
         if let Some(name) = step.get("as").and_then(Value::as_str) {
-            self.bindings.insert(name.to_owned(), result);
+            self.bind_value(name.to_owned(), result);
         }
         Ok(())
     }
@@ -1943,6 +1998,9 @@ impl Run<'_> {
                 let result = match value {
                     probe::ProbeValue::Mutated { result, state } => {
                         let state: Value = serde_json::from_str(state.get()).map_err(|error| Stop::Failed(format!("{method}: mutated state: {error}")))?;
+                        if method == "restore" {
+                            self.detach_live_conflicts(&self.current.clone())?;
+                        }
                         let slot = self.slot_mut()?;
                         slot.state = state;
                         if method == "restore" {
@@ -1970,7 +2028,17 @@ impl Run<'_> {
                     }
                 }
                 if let Some(name) = step.get("as").and_then(Value::as_str) {
-                    self.bindings.insert(name.to_owned(), result);
+                    let live_id = if method == "addConflict" && step.get("live") == Some(&Value::Bool(true)) {
+                        Some(result.get("id").and_then(Value::as_str)
+                            .ok_or_else(|| Stop::Failed("addConflict: live result has no conflict ID".to_owned()))?
+                            .to_owned())
+                    } else {
+                        None
+                    };
+                    self.bind_value(name.to_owned(), result);
+                    if let Some(id) = live_id {
+                        self.live_conflicts.insert(name.to_owned(), (self.current.clone(), id));
+                    }
                 }
                 Ok(())
             }
@@ -2280,7 +2348,7 @@ fn run_file(shared: &mut Shared, name: &str, case: &Value, mut targets: Option<&
             continue;
         }
         let mut run = Run {
-            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(),
+            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(),
             saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
         };
         let mut stop = None;
