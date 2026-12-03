@@ -12,7 +12,7 @@ use super::minor_action_probes::ActionAnswerProbe;
 use super::{Engine, error::EngineError, participation};
 use crate::model::{
     CardDefinition, CardInstance, CardInstanceSponsorActionMode, CardType, ConflictState,
-    ConflictStateStatus, FactionState, JsNumber, PhaseName, SponsorOrPromote, ZoneName,
+    ConflictStateStatus, EffectOp, FactionState, JsNumber, PhaseName, SponsorOrPromote, ZoneName,
 };
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -31,6 +31,7 @@ pub const METHODS: &[&str] = &[
     "activeAgenda",
     "activeIsaMembers",
     "activeParticipantPolicies",
+    "addConflict",
     "aftermathLegal",
     "agendaRevealAnswer",
     "agendaRoundControlAllowed",
@@ -46,6 +47,7 @@ pub const METHODS: &[&str] = &[
     "anyContingencyMatches",
     "appliedSponsorshipDiscount",
     "applyAttachEnhancement",
+    "applyOps",
     "assistAnswer",
     "assumeSinclairReplacement",
     "attack",
@@ -54,6 +56,7 @@ pub const METHODS: &[&str] = &[
     "attackTargets",
     "beginActivate",
     "beginActivateReadied",
+    "beginDraw",
     "beginPlay",
     "beginPlayReadied",
     "beginResolution",
@@ -160,6 +163,7 @@ pub const METHODS: &[&str] = &[
     "monitoredSupportCheckpoint",
     "monitoredTargetSeats",
     "motivePayments",
+    "moveZone",
     "name",
     "observeContextualMarkGains",
     "observeMarkedCardPlays",
@@ -193,6 +197,8 @@ pub const METHODS: &[&str] = &[
     "promotionPermission",
     "promotionRestriction",
     "prompt",
+    "promptAction",
+    "promptAftermath",
     "promptConflict",
     "psiCorpsCard",
     "pump",
@@ -215,13 +221,16 @@ pub const METHODS: &[&str] = &[
     "recordBabylonMilestone",
     "removeInstance",
     "replaceAnswer",
+    "replacementInfluenceCost",
     "resist",
     "resolveDeclare",
+    "resolveNextConflict",
     "responseEventLegal",
     "roundControlAllowed",
     "roundDefinitionAllowed",
     "roundEventLegal",
     "roundPlayAllowed",
+    "scoreConflict",
     "setDeckOrder",
     "sharedActivationAvailable",
     "sponsorActionTargets",
@@ -941,7 +950,32 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let seat = arguments.text(0)?;
             mutate(engine, |copy| copy.action_options(seat))
         }
+        "promptAction" => {
+            let mercenary = arguments.parsed(0)?;
+            mutate(engine, |copy| copy.prompt_action(mercenary))
+        }
+        "promptAftermath" => mutate(engine, Engine::prompt_aftermath),
         "promptConflict" => mutate(engine, Engine::prompt_conflict),
+        "beginDraw" => mutate(engine, Engine::begin_draw),
+        "resolveNextConflict" => mutate(engine, Engine::resolve_next_conflict),
+        "addConflict" => {
+            let partial = arguments.parsed(0)?;
+            mutate(engine, |copy| {
+                let id = copy.add_conflict(&partial)?;
+                Ok(copy.conflict(&id)?.clone())
+            })
+        }
+        "scoreConflict" => {
+            let id = &arguments.conflict(0)?.id;
+            mutate(engine, |copy| copy.score_conflict(id))
+        }
+        "applyOps" => {
+            let actor = arguments.text(0)?;
+            let source = &arguments.card(1)?.id;
+            let ops: Vec<EffectOp> = arguments.parsed(2)?;
+            let targets: Vec<String> = arguments.parsed(3)?;
+            mutate(engine, |copy| copy.apply_ops(actor, source, &ops, &targets))
+        }
         "beginResolutionForced" => {
             let outcome = arguments.text(0)?;
             let win = outcome.starts_with("win");
@@ -1016,6 +1050,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let (card, zone) = (arguments.text(0)?, arguments.parsed(1)?);
             mutate(engine, |copy| copy.remove_instance(card, zone))
         }
+        "moveZone" => {
+            let id = &arguments.card(0)?.id;
+            let zone = arguments.parsed(1)?;
+            mutate(engine, |copy| copy.move_zone(id, zone))
+        }
+        "replacementInfluenceCost" => json(JsNumber(
+            engine.replacement_influence_cost(arguments.card(0)?, arguments.card(1)?)?,
+        )),
         // As answering the Action Round prompt would, the pending choice is cleared first.
         "beginResolution" => mutate(engine, |copy| {
             copy.state.pending = None;
@@ -1193,7 +1235,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .character_mark_count(arguments.card(0)?, arguments.parsed(1)?)?,
         )),
         "stats.currentAbility" => {
-            let (card, definition) = arguments.card_definition(0)?;
+            let explicit_definition: Option<CardDefinition> =
+                args.get(2).map(|_| arguments.parsed(2)).transpose()?;
+            let (card, definition) = match explicit_definition.as_ref() {
+                Some(definition) => (arguments.card(0)?, definition),
+                None => arguments.card_definition(0)?,
+            };
             json(JsNumber(engine.reader().current_ability(
                 card,
                 definition,
@@ -1408,7 +1455,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         )),
         "purgeMark" => {
             let (actor, card) = (arguments.text(0)?, arguments.card(1)?.id.clone());
-            let op: crate::model::EffectOp = arguments.parsed(2)?;
+            let op: EffectOp = arguments.parsed(2)?;
             mutate(engine, |copy| {
                 copy.apply_ops(actor, &card, &[op], std::slice::from_ref(&card))
             })

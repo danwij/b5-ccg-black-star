@@ -274,7 +274,10 @@ impl Engine {
         conflict.insert("selectedFilter".to_owned(), Value::Null);
         conflict.insert("status".to_owned(), json!(status));
         conflict.insert("targetLocationId".to_owned(), Value::Null);
-        conflict.insert("targetFactionSeat".to_owned(), Value::Null);
+        conflict.insert(
+            "targetFactionSeat".to_owned(),
+            partial.get("targetFactionSeat").cloned().unwrap_or(Value::Null),
+        );
         conflict.insert("targetCardId".to_owned(), Value::Null);
         for key in [
             "alternateParticipationAbilities",

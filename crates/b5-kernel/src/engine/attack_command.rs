@@ -429,6 +429,15 @@ impl Engine {
         {
             return rejected("That outside attack is no longer legal.");
         }
+        let source = if source == AbilityName::Psi
+            && ability != AbilityName::Psi
+            && self.snapshot_half_psi(&attack.attacker, ability)?
+        {
+            ability
+        } else {
+            source
+        };
+        let target = self.attack_card(&attack.target)?;
         // `noteTrapAttack`
         guard(
             attacker_type == CardType::Fleet

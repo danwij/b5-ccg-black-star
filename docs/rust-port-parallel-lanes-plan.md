@@ -266,7 +266,11 @@ counts above are read from the report only; no test was rerun.
   exact undefined sentinels in object equality as the TypeScript harness does. It also preserves
   a supplied `targetFactionSeat` in `addConflict`, found on source review. It runs the two affected
   case files first. The focused run and all-target, all-feature Clippy passed, and the full gate
-  started on the same binary.
+  passed on the same binary in 335.43 s. The report records **7,225 passed, 32,648 unsupported,
+  and zero failures** across all 39,873 cases. All 5,521 prior passes still pass, and 1,704
+  previously unsupported cases pass. The Renegade case now passes all eight checks. The
+  presidency case passed the corrected snapshot assertion and stopped at the next
+  `public-action-sandbox.exportPublicHealing` helper. Use this report as the next integration baseline.
   [Candidate-3 run](../.b5-experiments/rust-port-lanes/prerequisites-20261203/candidate-3/).
 - The worktrees have identical generated inputs, recorded in `fixture-input-sha256.txt`.
   Their first independent Cargo builds and pre-integration source patches are in the lane evidence

@@ -111,7 +111,7 @@ impl Engine {
     /// For a replacement paid by the target's controller. TypeScript charges the replacement's
     /// owner for a `replaceForeignNamed` card; that payer is not translated, so it is refused here
     /// as well as by the callers (`canNamedReplace`, `finishReplace: a foreign replacement`).
-    fn replacement_influence_cost(
+    pub(crate) fn replacement_influence_cost(
         &self,
         target: &CardInstance,
         replacement: &CardInstance,

@@ -12,7 +12,7 @@
 #![forbid(unsafe_code)]
 
 use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent};
-use b5_kernel::engine::content::Content;
+use b5_kernel::engine::content::{Content, get_behavior};
 use b5_kernel::engine::error::EngineError;
 use b5_kernel::engine::{Engine, NativeOffers, probe};
 use b5_kernel::model::{MatchCommand, MatchState};
@@ -315,12 +315,32 @@ fn same(left: &Value, right: &Value) -> bool {
         (Value::Number(a), Value::Number(b)) => a.as_f64() == b.as_f64(),
         (Value::Array(a), Value::Array(b)) => a.len() == b.len() && a.iter().zip(b).all(|(x, y)| same(x, y)),
         (Value::Object(a), Value::Object(b)) => {
-            let present = |map: &Map<String, Value>| map.iter().filter(|(_, item)| !item.is_null()).count();
-            present(a) == present(b)
-                && a.iter().all(|(key, item)| item.is_null() || b.get(key).is_some_and(|other| same(item, other)))
+            // The TypeScript harness drops object fields whose value is JavaScript undefined.
+            let present = |item: &Value| {
+                !item.is_null()
+                    && !item.as_object().is_some_and(|fields| {
+                        fields.len() == 1 && fields.get("$undefined") == Some(&Value::Bool(true))
+                    })
+            };
+            a.values().filter(|item| present(item)).count() == b.values().filter(|item| present(item)).count()
+                && a.iter().filter(|(_, item)| present(item)).all(|(key, item)| {
+                    b.get(key).is_some_and(|other| present(other) && same(item, other))
+                })
         }
         _ => left == right,
     }
+}
+
+#[test]
+fn object_equality_omits_undefined_properties() {
+    let snapshot = json!({"turn": 1});
+    let no_actor = json!({"turn": 1, "actor": {"$undefined": true}});
+    assert!(same(&snapshot, &no_actor));
+    assert!(!same(&json!({"turn": 1, "actor": "seat-narn"}), &no_actor));
+    assert!(!same(
+        &snapshot,
+        &json!({"turn": 1, "actor": {"$undefined": true, "value": "seat-narn"}}),
+    ));
 }
 
 /// `toMatchObject`: every key of `expected` matches, recursively.
@@ -1309,7 +1329,7 @@ impl Run<'_> {
             "invoke" => self.invoke(index, step)?,
             "agent" => self.agent(index, step)?,
             "engineFlag" => return unsupported(format!("engine flag {}", as_text(&field("name")))),
-            "call" => return unsupported(format!("`call` of the TypeScript helper {}", as_text(&field("function")))),
+            "call" => self.call_helper(step)?,
             "scope" => return unsupported("`scope`: steps inside a TypeScript callback"),
             "spy" | "unspy" | "watch" | "unwatch" => return unsupported("`spy`/`watch`: TypeScript call and read recorders"),
             // Every combination of the `over` lists, in key order (the last varies fastest), each name
@@ -1403,6 +1423,90 @@ impl Run<'_> {
             self.bindings.insert(name.to_owned(), json!(id));
         }
         Ok(())
+    }
+
+    fn call_helper(&mut self, step: &Value) -> Step<()> {
+        let function = step.get("function").and_then(Value::as_str).unwrap_or_default();
+        let args = step.get("args").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+        let is_state = |arg: &Value| arg.get("$ref").and_then(Value::as_str) == Some("state");
+        let is_catalog = |arg: &Value| arg.get("$catalog") == Some(&Value::Bool(true));
+        if step.get("live") == Some(&Value::Bool(true)) || step.get("throws").is_some() {
+            return unsupported(format!("`call` with a live result or exception assertion: {function}"));
+        }
+        let result = match (function, args) {
+            ("stats.currentAbility" | "currentAbility", [state, card, definition, ability, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("currentAbility: card outside the current state");
+                }
+                let card = self.argument(card)?;
+                let ability = self.argument(ability)?;
+                let engine = self.engine()?;
+                let definition = if let Some(id) = definition.get("$card") {
+                    let id = as_text(&self.substitute(id)?);
+                    self.slot()?.catalog.get(&id).cloned().ok_or_else(|| {
+                        Stop::Failed(format!("currentAbility: no catalog definition {id}"))
+                    })?
+                } else if let Some(nested) = definition.get("$invoke") {
+                    let Some([arg]) = nested.get("args").and_then(Value::as_array).map(Vec::as_slice) else {
+                        return unsupported("currentAbility: unsupported definition invocation");
+                    };
+                    if nested.get("method").and_then(Value::as_str) != Some("def")
+                        || nested.get("path").is_some()
+                    {
+                        return unsupported("currentAbility: unsupported definition invocation");
+                    }
+                    Self::read_helper_probe(&engine, "def", &[self.argument(arg)?])?
+                } else if let Some(path) = definition.get("$ref").and_then(Value::as_str) {
+                    self.value(path)?
+                } else {
+                    self.argument(definition)?
+                };
+                Self::read_helper_probe(&engine, "stats.currentAbility", &[card, ability, definition])?
+            }
+            ("stats.powerOf", [seat, state, catalog]) if is_state(state) && is_catalog(catalog) => {
+                let Some(path) = seat.get("$ref").and_then(Value::as_str).filter(|path| path.starts_with("state.factions[")) else {
+                    return unsupported("powerOf: faction outside the current state");
+                };
+                let seat = self.value(path)?.get("seatId").cloned().ok_or_else(|| {
+                    Stop::Failed(format!("powerOf: no faction at {path}"))
+                })?;
+                Self::read_helper_probe(&self.engine()?, "stats.powerOf", &[seat])?
+            }
+            ("card-behaviors.getBehavior", [id]) => {
+                let id = self.argument(id)?;
+                let reference = id.as_str();
+                if reference.is_none() && !id.is_null() && id.get("$undefined").is_none() {
+                    return unsupported("getBehavior: reference is not a string");
+                }
+                match get_behavior(reference) {
+                    Ok(Some(behavior)) => serde_json::to_value(behavior.as_ref())?,
+                    Ok(None) => json!({"$undefined": true}),
+                    Err(error @ EngineError::Unsupported(_)) => return unsupported(error.to_string()),
+                    Err(error) => return failed(format!("{function}: {error}")),
+                }
+            }
+            _ => return unsupported(format!("`call` of the TypeScript helper {function}")),
+        };
+        if let Some(name) = step.get("as").and_then(Value::as_str) {
+            self.bindings.insert(name.to_owned(), result);
+        }
+        Ok(())
+    }
+
+    fn read_helper_probe(engine: &Engine, method: &str, args: &[Value]) -> Step<Value> {
+        match probe::call(engine, method, args) {
+            Ok(probe::ProbeValue::Plain(value)) => Ok(value),
+            Ok(probe::ProbeValue::Mutated { .. }) => failed(format!("{method}: a read helper changed state")),
+            Err(error) if error.is_unsupported() => unsupported(error.to_string()),
+            Err(error @ probe::ProbeError::Argument { .. }) => {
+                unsupported(format!("probe argument contract: {error}"))
+            }
+            Err(error) => failed(format!("{method}: {error}")),
+        }
     }
 
     /// An engine method through the probe registry, which maps TypeScript names to the translation.
