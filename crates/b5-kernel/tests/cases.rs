@@ -2050,7 +2050,7 @@ impl Run<'_> {
         match probe::call(&engine, &method, &args) {
             Ok(value) => {
                 if method == "tryDiscardRetrieveContingencies"
-                    && matches!(&value, ProbeValue::Mutated { result: Value::Bool(true), .. })
+                    && matches!(&value, probe::ProbeValue::Mutated { result: Value::Bool(true), .. })
                 {
                     self.slot_mut()?.retrieving_card_id = None;
                 }
