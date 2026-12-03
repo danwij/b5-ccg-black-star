@@ -10,14 +10,16 @@ use super::{
     Engine,
     content::get_behavior,
     error::{EngineError, EngineResult},
-    helpers::faction,
+    helpers::{controlled, faction, literal, safe_integer},
     stat_reads::led_fleet_ids,
     traits::babylon5_fleet,
 };
 use crate::model::{
-    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictStateStatus, ContinuityCardPolicy, OngoingCardPolicy,
+    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictStateStatus, ContinuityCardPolicy, MarkName, OngoingCardPolicy,
     PhaseName, ZoneName, js,
 };
+
+use serde_json::json;
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -945,6 +947,106 @@ impl Engine {
         })
     }
 
+    // ts: Engine.reconcileReplacementTreatments
+    fn reconcile_replacement_treatments(&mut self) -> EngineResult<()> {
+        use crate::model::CardType;
+
+        const PENDING: &str = "factionMarkTreatmentPending";
+
+        let source_ids: Vec<_> = self.state.instances.keys().cloned().collect();
+        for source_id in source_ids {
+            let source = self.instance(&source_id)?;
+            let mark = self.behavior(source)?.and_then(|behavior| {
+                behavior.character.as_ref()?.entry_purge_faction_mark
+            });
+            let Some(mark) = mark else { continue };
+            if source.effect_counters.as_ref().and_then(|counters| counters.get(PENDING))
+                != Some(&source.entry_generation)
+                || !self.in_play(source)
+                || self.host_text_blanked(source)?
+            {
+                continue;
+            }
+
+            let actor = source.controller_seat.clone();
+            if let Some(counters) = self.instance_mut(&source_id)?.effect_counters.as_mut() {
+                counters.remove(PENDING);
+            }
+            let mut holders = Vec::new();
+            for card in controlled(&self.state.instances, &actor) {
+                if self.in_play(card)
+                    && matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location)
+                {
+                    holders.push(card.id.clone());
+                }
+            }
+
+            let mut purged = 0.0;
+            let mut physical_purged = 0.0;
+            for holder_id in holders {
+                let holder = self.instance(&holder_id)?;
+                let before = self.mark_total(holder, mark)?;
+                let physical_before = self.raw_mark_total(holder, mark)?;
+                if !js::truthy_number(before) || self.purge_mark_blocked(mark)? {
+                    continue;
+                }
+                let actor = self.instance(&source_id)?.controller_seat.clone();
+                let op = literal(json!({
+                    "op": "purgeMark",
+                    "mark": mark,
+                    "amount": safe_integer(before, "replacement treatment purge")?,
+                    "upTo": true,
+                }))?;
+                self.apply_ops(&actor, &source_id, &[op], std::slice::from_ref(&holder_id))?;
+                let holder = self.instance(&holder_id)?;
+                purged += js::max(0.0, before - self.mark_total(holder, mark)?);
+                physical_purged += js::max(0.0, physical_before - self.raw_mark_total(holder, mark)?);
+            }
+
+            if js::truthy_number(purged) {
+                let actor = self.instance(&source_id)?.controller_seat.clone();
+                let elder = if mark == MarkName::Shadow { "loseShadowInfluence" } else { "loseVorlonInfluence" };
+                let ops = [
+                    literal(json!({ "op": elder, "amount": purged }))?,
+                    literal(json!({
+                        "op": "continuousAbility",
+                        "ability": "diplomacy",
+                        "amount": safe_integer(physical_purged, "replacement treatment Diplomacy")?,
+                        "until": "permanent",
+                    }))?,
+                ];
+                self.apply_ops(&actor, &source_id, &ops, std::slice::from_ref(&source_id))?;
+            }
+
+            self.with_discard_batch(|engine| {
+                let actor = engine.instance(&source_id)?.controller_seat.clone();
+                let mut removed = Vec::new();
+                for card in controlled(&engine.state.instances, &actor) {
+                    if engine.in_play(card)
+                        && (engine.def(card)?.printed_marks.get(mark).unwrap_or(0) > 0
+                            || engine.definition_played_mark(engine.content.definition(&card.definition_id), mark)?)
+                    {
+                        removed.push(card.id.clone());
+                    }
+                }
+                for id in removed {
+                    engine.remove_instance(&id, ZoneName::Removed)?;
+                }
+                Ok(())
+            })?;
+        }
+
+        for source in self.state.instances.values() {
+            if source.replacement_treatment_pending == Some(true)
+                && self.in_play(source)
+                && !self.host_text_blanked(source)?
+            {
+                return unsupported("reconcileReplacementTreatments: rotate and neutralize");
+            }
+        }
+        Ok(())
+    }
+
     /// The rating and policy reconciles in the middle of the pump loop.
     fn pump_rating_reconciles(&mut self) -> EngineResult<()> {
         // ts: Engine.reconcileDrakhEnhancementCustody
@@ -967,25 +1069,7 @@ impl Engine {
             }
         }
         self.reconcile_ambassador_character_requirements()?;
-        // ts: Engine.reconcileReplacementTreatments
-        for source in self.state.instances.values() {
-            let pending = source
-                .effect_counters
-                .as_ref()
-                .and_then(|counters| counters.get("factionMarkTreatmentPending"))
-                == Some(&source.entry_generation);
-            if pending
-                && self.behavior(source)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.entry_purge_faction_mark.is_some())
-                })
-                && self.in_play(source)
-                && !self.host_text_blanked(source)?
-            {
-                return unsupported("reconcileReplacementTreatments");
-            }
-        }
+        self.reconcile_replacement_treatments()?;
         // ts: Engine.reconcileOngoingPromotions
         if self
             .state

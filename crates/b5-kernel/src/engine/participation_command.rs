@@ -11,7 +11,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, literal},
+    helpers::{controlled, literal, safe_integer},
     monitored_contracts::{Action, wire},
     participation::{
         Chosen, ability_named, ability_text, conflict_part, printed_conflict, role_text,
@@ -21,6 +21,7 @@ use super::{
 use crate::model::{
     AftermathBehaviorRecoveryService, CardInstance, CardType, CombatSearchPolicy, Commitment,
     CommitmentRole, ConflictBehaviorInspectionReward, ConflictState,
+    ConflictStateFirstRotatedSupporter,
     ContingencyBehaviorRecoveryService, ContinuityCardPolicy, EventBehaviorRoundEvent, IdGeneration,
     MonitoredPsi, MonitoredPsiEntries, NativeCharacterActionKind, PendingActiveSeat, PendingChoice, PhaseName,
     SupportOrOppose, TurnRuleKind, ZoneName,
@@ -162,14 +163,24 @@ impl Engine {
         }
         let printed = printed_conflict(&conflict)?;
         let rule = conflict_part(&printed);
-        guard(
-            rule.is_some_and(|rule| {
-                rule.inspection_reward == Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard)
-            }) && actor == conflict.initiator_seat
-                && role == SupportOrOppose::Support
-                && self.def(&card)?.primary_type == CardType::Character,
-            "participate: a first rotated supporter",
-        )?;
+        if rule.is_some_and(|rule| {
+            rule.inspection_reward == Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard)
+        }) && actor == conflict.initiator_seat
+            && role == SupportOrOppose::Support
+            && self.def(&card)?.primary_type == CardType::Character
+            && conflict.first_rotated_supporter.is_none()
+        {
+            let base_psi = safe_integer(
+                self.resting_ability(&card, crate::model::AbilityName::Psi)?,
+                "basePsi",
+            )?;
+            self.conflict_mut(&conflict.id)?.first_rotated_supporter =
+                Some(ConflictStateFirstRotatedSupporter {
+                    id: card.id.clone(),
+                    generation: card.entry_generation,
+                    base_psi,
+                });
+        }
         guard(
             role == SupportOrOppose::Support
                 && conflict.multi_side

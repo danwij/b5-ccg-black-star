@@ -1763,7 +1763,11 @@ impl Run<'_> {
                 let result = match value {
                     probe::ProbeValue::Mutated { result, state } => {
                         let state: Value = serde_json::from_str(state.get()).map_err(|error| Stop::Failed(format!("{method}: mutated state: {error}")))?;
-                        self.slot_mut()?.state = state;
+                        let slot = self.slot_mut()?;
+                        slot.state = state;
+                        if method == "restore" {
+                            slot.offers = NativeOffers::default();
+                        }
                         result
                     }
                     probe::ProbeValue::Plain(value) => value,

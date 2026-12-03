@@ -256,6 +256,7 @@ pub const METHODS: &[&str] = &[
     "resolveNextConflict",
     "responseEventLegal",
     "restingAbility",
+    "restore",
     "revealConflicts",
     "roundControlAllowed",
     "roundDefinitionAllowed",
@@ -1326,6 +1327,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.set_tension(key, proposed.0, causer))
         }
         "snapshot" => json(&engine.state),
+        "restore" if args.len() == 1 => {
+            let snapshot = arguments.parsed(0)?;
+            mutate(engine, |copy| copy.restore_snapshot(snapshot))
+        }
         "setDeckOrder" => {
             let (seat, order) = (arguments.text(0)?, arguments.parsed(1)?);
             mutate(engine, |copy| copy.set_deck_order(seat, order))

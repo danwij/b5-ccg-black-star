@@ -442,15 +442,7 @@ impl Engine {
         {
             return rejected("Apply at least the ordinary promotion amount.");
         }
-        // ts: Engine.payDevelopmentInfluence. Without restored influence it is the ordinary
-        // payment.
-        guard(
-            seat.restricted_restorations
-                .as_ref()
-                .is_some_and(|grants| !grants.is_empty()),
-            "payDevelopmentInfluence: restored influence",
-        )?;
-        if let Some(error) = self.pay_influence(actor, cost)? {
+        if let Some(error) = self.pay_development_influence(actor, cost)? {
             return rejected(error);
         }
         // ts: Engine.consumeNextSponsorDiscount

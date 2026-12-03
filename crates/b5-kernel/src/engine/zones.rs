@@ -11,8 +11,8 @@ use super::{
     setup::CommandError,
 };
 use crate::model::{
-    CardInstance, CardType, CharacterBehaviorCharacterPolicy, CharacterBehaviorRoundCharacter,
-    ConflictStateStatus, DiscardOrderBatchOwners, DiscardOrderBatchOwnersCards,
+    AbilityName, CardInstance, CardType, CharacterBehaviorCharacterPolicy, CharacterBehaviorRoundCharacter,
+    ConflictState, ConflictStateStatus, DiscardOrderBatchOwners, DiscardOrderBatchOwnersCards,
     EnhancementBehaviorMagePolicy, FactionStateRoundGambler, JsRecord,
     OngoingCardPolicy, ZoneName, js,
 };
@@ -228,6 +228,10 @@ impl Engine {
         {
             card.row_revision = Some(card.row_revision.unwrap_or(0) + 1);
         }
+        if leaving_play {
+            self.remember_departing_first_supporter(id)?;
+        }
+        let card = self.instance_mut_ref(id)?;
         if zone == ZoneName::Hand {
             card.event_mode = None;
             card.selected_attack_id = None;
@@ -285,6 +289,30 @@ impl Engine {
         Ok(())
     }
 
+    /// Save an inspection conflict's first supporter while its original entry is still in play.
+    fn remember_departing_first_supporter(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.instance_ref(id)?;
+        let generation = card.entry_generation;
+        let uses_entry = |conflict: &ConflictState| {
+            matches!(
+                conflict.status,
+                ConflictStateStatus::Initiated | ConflictStateStatus::Declared
+            ) && conflict
+                .first_rotated_supporter
+                .as_ref()
+                .is_some_and(|supporter| supporter.id == id && supporter.generation == generation)
+        };
+        if self.state.conflicts.iter().any(uses_entry) {
+            let base_psi = safe_integer(self.resting_ability(card, AbilityName::Psi)?, "basePsi")?;
+            for conflict in self.state.conflicts.iter_mut().filter(|conflict| uses_entry(conflict)) {
+                if let Some(supporter) = &mut conflict.first_rotated_supporter {
+                    supporter.base_psi = base_psi;
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// The reactions of a card leaving play that come before its state is cleared. Each is a
     /// guard that holds whenever TypeScript could act.
     fn leaving_play_guards(&self, id: &str, zone: ZoneName) -> EngineResult<()> {
@@ -336,16 +364,6 @@ impl Engine {
                     "oppositionAbilities",
                 )?;
             }
-            refuse(
-                matches!(
-                    conflict.status,
-                    ConflictStateStatus::Initiated | ConflictStateStatus::Declared
-                ) && conflict
-                    .first_rotated_supporter
-                    .as_ref()
-                    .is_some_and(|s| s.id == id && s.generation == card.entry_generation),
-                "restingAbility",
-            )?;
         }
         refuse(
             card.provided_host_marks_state.is_some() || card.provided_ambassador_marks.is_some(),

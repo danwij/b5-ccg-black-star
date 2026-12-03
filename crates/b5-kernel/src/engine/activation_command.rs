@@ -1448,8 +1448,26 @@ impl Engine {
         actor: &str,
         amount: f64,
     ) -> EngineResult<Option<String>> {
+        self.pay_action_influence(actor, amount, false)
+    }
+
+    // ts: Engine.payDevelopmentInfluence, for native promotion during the Action round.
+    pub(super) fn pay_development_influence(
+        &mut self,
+        actor: &str,
+        amount: f64,
+    ) -> EngineResult<Option<String>> {
+        self.pay_action_influence(actor, amount, true)
+    }
+
+    fn pay_action_influence(
+        &mut self,
+        actor: &str,
+        amount: f64,
+        development: bool,
+    ) -> EngineResult<Option<String>> {
         if self.context.copied_payment_bypass {
-            return self.pay_activation_with_policy(actor, amount);
+            return self.pay_activation_with_policy(actor, amount, development);
         }
         guard(
             self.copied_event_payment()
@@ -1457,7 +1475,7 @@ impl Engine {
             "applyCopiedApplication",
         )?;
         let before = self.state.payment_receipts.as_ref().map_or(0, Vec::len);
-        let error = self.pay_activation_with_policy(actor, amount)?;
+        let error = self.pay_activation_with_policy(actor, amount, development)?;
         if error.is_none() {
             let paid = self.paid_since(actor, before);
             self.note_event_application(actor, paid, 0);
@@ -1511,7 +1529,13 @@ impl Engine {
         &mut self,
         actor: &str,
         amount: f64,
+        development: bool,
     ) -> EngineResult<Option<String>> {
+        let apply = if development {
+            super::payments::apply_development_influence
+        } else {
+            super::payments::apply_influence
+        };
         let hooks = self.final_payment_hooks();
         let context = self.context.character_payment_context.clone();
         let seat = faction(&self.state, actor)?;
@@ -1521,7 +1545,7 @@ impl Engine {
             .is_none_or(|current| current.is_empty())
         {
             let seat = self.activation_payer(actor)?;
-            return super::payments::apply_influence(seat, amount);
+            return apply(seat, amount);
         }
         if !amount.is_finite() || amount < 0.0 {
             return Ok(Some(
@@ -1533,8 +1557,9 @@ impl Engine {
         }
         // With a credit row or an attached chip the capacity is refused by name; with a
         // corporation it exceeds the seat's own spendable influence.
-        let capacity = self.payment_capacity(seat, &hooks, context.as_ref(), false)?;
-        let own = super::payments::spendable(seat);
+        let capacity = self.payment_capacity(seat, &hooks, context.as_ref(), development)?;
+        let own = super::payments::spendable(seat)
+            + if development { super::payments::restricted_restored(seat) } else { 0.0 };
         let row = context.as_ref().is_some_and(|context| {
             self.state
                 .character_payments
@@ -1571,14 +1596,37 @@ impl Engine {
         let entry = self.activation_payer(actor)?;
         let before_applied = entry.applied_influence;
         let before_temporary = entry.temporary_influence;
-        if let Some(error) = super::payments::apply_influence(entry, amount)? {
+        let grants = if development {
+            entry.restricted_restorations.clone()
+        } else {
+            None
+        };
+        if let Some(error) = apply(entry, amount)? {
             return Ok(Some(error));
         }
-        let ordinary = entry.applied_influence - before_applied;
-        let temporary = before_temporary - entry.temporary_influence;
         let paid = crate::model::JsNumber(amount)
             .to_safe_integer()
             .ok_or_else(|| EngineError::Unrepresentable(format!("a payment {amount}")))?;
+        let mut restricted = Vec::new();
+        let mut restricted_paid = 0;
+        for grant in grants.into_iter().flatten() {
+            let remaining = entry
+                .restricted_restorations
+                .iter()
+                .flatten()
+                .find(|current| current.id == grant.id)
+                .map_or(0, |current| current.remaining);
+            let spent = grant.remaining - remaining;
+            if spent > 0 {
+                restricted_paid += spent;
+                restricted.push(crate::model::IdAmount {
+                    id: grant.id,
+                    amount: crate::model::JsNumber(spent as f64),
+                });
+            }
+        }
+        let ordinary = entry.applied_influence - before_applied - restricted_paid;
+        let temporary = before_temporary - entry.temporary_influence;
         let serial = self.state.next_serial;
         self.state.next_serial += 1;
         let receipt = PaymentReceipts {
@@ -1588,7 +1636,7 @@ impl Engine {
             amount: paid,
             ordinary,
             temporary,
-            restricted: Vec::new(),
+            restricted,
             turn,
             sequence,
             character_id: context.as_ref().map(|context| context.card_id.clone()),

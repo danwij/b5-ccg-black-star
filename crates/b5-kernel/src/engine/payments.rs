@@ -133,6 +133,52 @@ pub(crate) fn apply_influence(
     Ok(None)
 }
 
+// ts: applyDevelopmentInfluence (stats.ts)
+pub(super) fn apply_development_influence(
+    entry: &mut FactionState,
+    amount: f64,
+) -> EngineResult<Option<String>> {
+    if amount < 0.0 || !amount.is_finite() {
+        return Ok(Some("Influence costs cannot be negative.".to_owned()));
+    }
+    let mut next = entry.clone();
+    super::post_dispatch::reconcile_restricted_influence(&mut next);
+    let restored = restricted_restored(&next);
+    if spendable(&next) + restored < amount {
+        return Ok(Some("Not enough influence.".to_owned()));
+    }
+    if next
+        .continuity_application
+        .as_ref()
+        .and_then(|application| application.limit.map(|limit| limit - application.applied))
+        .is_some_and(|capacity| amount > capacity as f64)
+    {
+        return Ok(Some("Balance prevents this influence application.".to_owned()));
+    }
+    JsNumber(amount)
+        .to_safe_integer()
+        .ok_or_else(|| EngineError::Unrepresentable(format!("a payment {amount}")))?;
+    let restricted = amount.min(restored);
+    let used = JsNumber(restricted)
+        .to_safe_integer()
+        .ok_or_else(|| EngineError::Unrepresentable(format!("a restricted payment {restricted}")))?;
+    if let Some(error) = apply_influence(&mut next, amount - restricted)? {
+        return Ok(Some(error));
+    }
+    let mut remaining = used;
+    for grant in next.restricted_restorations.iter_mut().flatten() {
+        let spent = grant.remaining.min(remaining);
+        grant.remaining -= spent;
+        remaining -= spent;
+    }
+    if let Some(application) = next.continuity_application.as_mut() {
+        application.applied += used;
+    }
+    next.applied_influence += used;
+    *entry = next;
+    Ok(None)
+}
+
 /// ts: the data fields of `PaymentHooks` (final-payments.ts) that `finalPaymentHooks` fills.
 #[derive(Debug, Clone)]
 pub(crate) struct PaymentHooks {

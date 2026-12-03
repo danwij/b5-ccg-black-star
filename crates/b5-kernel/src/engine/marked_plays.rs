@@ -39,6 +39,28 @@ fn side_name(side: ShadowOrVorlon) -> &'static str {
 }
 
 impl Engine {
+    // ts: Engine.restore
+    pub(super) fn restore_snapshot(
+        &mut self,
+        snapshot: crate::model::MatchState,
+    ) -> EngineResult<()> {
+        self.state = snapshot;
+        // The performer records belong to the old state object.
+        self.offers = super::NativeOffers::default();
+        if self.state.observed_marked_plays.is_none() {
+            let mut observed: Vec<_> = self
+                .marked_play_records()?
+                .into_iter()
+                .map(|record| record.key)
+                .collect();
+            if !observed.is_empty() {
+                observed.sort_by(|a, b| js::compare_utf16(a, b));
+                self.state.observed_marked_plays = Some(observed);
+            }
+        }
+        Ok(())
+    }
+
     // ts: Engine.markedPlayRecords
     fn marked_play_records(&self) -> EngineResult<Vec<PlayRecord>> {
         let record = |key: String, definition_id: &str, turn: Option<i64>, seat: &str| PlayRecord {

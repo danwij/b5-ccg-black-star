@@ -271,7 +271,7 @@ impl Engine {
     }
 
     // ts: Engine.rawMarkTotal, without `unsuppressed`
-    fn raw_mark_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
+    pub(super) fn raw_mark_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
         let definition = self.def(card)?;
         if unstuck_placeholder(Some(card)) {
             return Ok(if definition.pictured_marks_only {
