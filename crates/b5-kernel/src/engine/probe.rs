@@ -480,6 +480,28 @@ fn mutate<T: Serialize>(
     })
 }
 
+/// Settle one new discard during raw case setup, without admitting a gameplay command.
+#[doc(hidden)]
+pub fn inject_discard_fixture(engine: &mut Engine, card: CardInstance) -> Result<(), EngineError> {
+    if card.zone != ZoneName::Discard
+        || card.entry_generation != 1
+        || card.owner_seat != card.controller_seat
+        || engine.state.instances.contains_key(&card.id)
+    {
+        return Err(EngineError::Invariant("discard fixture needs a new discarded card for its owner"));
+    }
+    engine.reconcile_discard_ledger()?;
+    engine.state.next_serial = engine.state.next_serial.checked_add(1).ok_or_else(|| {
+        EngineError::Unrepresentable(format!(
+            "cannot allocate discard fixture after serial {}",
+            engine.state.next_serial
+        ))
+    })?;
+    let id = card.id.clone();
+    engine.state.instances.insert(id.clone(), card)?;
+    engine.settle_discard_batch(&[id])
+}
+
 /// The three `sponsorAnswer` probes differ only in the arguments the harness gives them.
 fn sponsor_answer(engine: &Engine, arguments: &Arguments<'_>) -> Result<ProbeValue, ProbeError> {
     let seat = arguments.text(0)?;

@@ -1430,11 +1430,12 @@ impl Run<'_> {
         let seat = as_text(&self.substitute(&step.get("seat").cloned().unwrap_or(Value::Null))?);
         let definition_id = as_text(&self.substitute(&step.get("definition").cloned().unwrap_or(Value::Null))?);
         let zone = step.get("zone").map(|zone| self.substitute(zone)).transpose()?.map_or_else(|| "support".to_owned(), |zone| as_text(&zone));
-        if zone == "discard" {
-            return unsupported("inject into discard (the discard ledger)");
-        }
-        let set = step.get("set").map(|set| self.substitute(set)).transpose()?;
-        let slot = self.slot_mut()?;
+        let set = if zone == "discard" {
+            None
+        } else {
+            step.get("set").map(|set| self.substitute(set)).transpose()?
+        };
+        let slot = self.slot()?;
         let Some(definition) = slot.catalog.get(&definition_id).cloned() else { return failed(format!("inject: no card {definition_id}")) };
         let serial = slot.state.get("nextSerial").and_then(Value::as_u64).unwrap_or_default();
         let id = format!("matrix-{}-{serial}", definition_id.replace(':', "-"));
@@ -1450,11 +1451,52 @@ impl Run<'_> {
             "suppressedUntilTurn": null, "temporaryUntilEndOfTurn": false, "dustNeutralizeAtEot": false, "dustStartedZeroPsi": false,
             "storedInstanceIds": [], "storedOnInstanceId": null, "lastEntryMethod": if zone == "hand" { Value::Null } else { json!("putIntoPlay") },
         });
+        if zone == "discard" {
+            let typed_card = serde_json::from_value(card.clone()).map_err(|error| {
+                Stop::Unsupported(format!("discard fixture card outside the typed model: {error}"))
+            })?;
+            let mut engine = self.engine()?;
+            match probe::inject_discard_fixture(&mut engine, typed_card) {
+                Ok(()) => {}
+                Err(error @ EngineError::Unsupported(_)) => return unsupported(error.to_string()),
+                Err(error) => return failed(format!("inject into discard: {error}")),
+            }
+            let ledgers = [
+                ("discardOrder", engine.state.discard_order.as_ref().map(serde_json::to_value).transpose()?),
+                ("discardUnknown", engine.state.discard_unknown.as_ref().map(serde_json::to_value).transpose()?),
+            ];
+            let Some(state) = self.slot_mut()?.state.as_object_mut() else { return failed("state is an object") };
+            let Some(instances) = state.get_mut("instances").and_then(Value::as_object_mut) else { return failed("no instances") };
+            instances.insert(id.clone(), card);
+            state.insert("nextSerial".to_owned(), json!(engine.state.next_serial));
+            for (field, value) in ledgers {
+                if let Some(value) = value {
+                    state.insert(field.to_owned(), value);
+                }
+            }
+            // The TypeScript harness applies the raw overlay after the card is ordered.
+            let set = step.get("set").map(|set| self.substitute(set)).transpose()?;
+            let inserted = self.slot_mut()?.state.get_mut("instances")
+                .and_then(|instances| instances.get_mut(id.as_str()))
+                .and_then(Value::as_object_mut)
+                .ok_or_else(|| Stop::Failed(format!("inject: no stored discard fixture {id}")))?;
+            if let Some(Value::Object(fields)) = set {
+                inserted.extend(fields);
+            }
+            let binding = inserted.get("id").cloned().ok_or_else(|| {
+                Stop::Failed(format!("inject: no card ID for {id}"))
+            })?;
+            if let Some(name) = step.get("as").and_then(Value::as_str) {
+                self.bindings.insert(name.to_owned(), binding);
+            }
+            return Ok(());
+        }
         if let (Some(object), Some(fields)) = (card.as_object_mut(), set.as_ref().and_then(Value::as_object)) {
             for (key, value) in fields {
                 object.insert(key.clone(), value.clone());
             }
         }
+        let slot = self.slot_mut()?;
         let Some(state) = slot.state.as_object_mut() else { return failed("state is an object") };
         state.insert("nextSerial".to_owned(), json!(serial + 1));
         let Some(instances) = state.get_mut("instances").and_then(Value::as_object_mut) else { return failed("no instances") };
