@@ -1324,15 +1324,42 @@ counts above are read from the report only; no test was rerun.
   lanes and peer review. GPT-6 Luna low handled frontier and structural query implementation,
   with independent review by other owners.
 
-  **Restart here.** Cycle 4, batch 8 uses `cycle-04-batch-07-fixture-retry-20261203/candidate` as
-  `-PreviousRun`. Draft stacks cover [recovery](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-08-recovery-allocation/ordered-7ae4e3dd/),
-  [Council and host actions](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-08-allocation/ordered-7ae4e3dd-with-replacement/),
-  [inspection and Ready](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-08-inspection-ready-allocation/),
-  [typed probes](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-08-ten-set-allocation/ordered-7ae4e3dd/),
-  and [reviewer-owned coverage](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-08-reviewer-allocation/).
-  The resident track added [four history oracles](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-raw-opening-history-oracles/)
-  and [four injury oracles](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-raw-opening-injury-oracles/).
-  The 46 translated resident scenarios and final TypeScript parity remain unverified.
+- **Cycle 4, batch 8 of 10** — Merged at `d9150392`. All six agents contributed ten
+  change-sets. The [verified run](../.b5-experiments/rust-port-lanes/cycle-04-batch-08-council-retry-20261203/)
+  compared 2,763 cases in 46 files. It added 245 passes, advanced 149 cases to later steps,
+  and changed 131 guards within a step. There were no earlier stops, failed assertions,
+  lost passes, or inventory changes. Focused pass rate was **41.59%**, up **8.87 percentage
+  points** from **32.72%** on the same fixtures. The baseline took 202.99 seconds, the shared
+  rebuild took 46.75 seconds, and candidate tests took 194.27 seconds. The candidate executable
+  SHA-256 was `637F899F5892555984668DF24C74161180003967571853455733C48B8DB39096`.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-04-batch-08-council-retry-20261203/witness-comparison.json)
+
+  Council gains include the actual Spirit of Cooperation League ballot and Nay-Sayer count,
+  Centauri Festival, Diplomatic Payoff, and Affirmation of Peace. Pushing Limits, Pulling Strings,
+  Universal Enemy, Schism, and Guarded Resource reached authored live behaviors. Imperial Telepaths
+  gained ten passes for private menus, activation and sponsor forecasts, and bottom order. Restored
+  recovery includes Return to Ideals, Triple-cross, and EVA Salvaging. The War Footing reward at
+  margins 10 and 11 and Conscription at unrest five both pass. Mercy advanced to the separate
+  initiated-conflict construction guard, and the damaged-fleet Ready query now reaches `finishReady`.
+
+  The [assembly archive](../.b5-experiments/rust-port-lanes/cycle-04-batch-08-assembly-20261203/)
+  records each of the 60 sets, mixed-source corrections for all 26 compilation diagnostics, and
+  the exact linked Spirit event cleanup needed to reach the intended ballot assertion. It preserves
+  the failed compile and the earlier focused comparison in their own result directories.
+  GPT-6.2 Sol low handled four implementation lanes and peer review. GPT-6 Luna low handled
+  frontier and structural query implementation with independent peer review.
+
+  **Restart here.** Cycle 4, batch 9 uses `cycle-04-batch-08-council-retry-20261203/candidate` as
+  `-PreviousRun`. Draft sets are archived for [Council and host actions](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-09-allocation/ordered-d9150392/),
+  [inspection and Ready](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-09-inspection-ready-allocation/),
+  [recovery](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-09-recovery-claims/provisional-6d25885a/),
+  [typed probes](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-09-ten-set-allocation/),
+  [frontier](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-09-frontier/),
+  and [reviewer-owned coverage](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-09-reviewer-allocation/).
+  The resident track has 27 of 28 exact mutated opening oracles archived. The
+  [latest source notes](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-raw-opening-payment-entry-oracles/)
+  trace the remaining malformed pending action `min` checkpoint and its separate decision validation
+  contract. The 46 translated resident scenarios and final TypeScript parity remain unverified.
 
 ## 10. Merge coverage ledger
 
@@ -1528,6 +1555,11 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
   (−701), zero failures or regressions**. Focused coverage **53.45% (+8.74 percentage points)**.
   Last full-suite coverage **28.56%** at `567bfb98`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-07-fixture-retry-20261203/candidate/frontier.json)
+
+- **`d9150392`, cycle 4 batch 8 of 10** — 2,763 cases. **1,149 passing (+245), 1,614 unsupported
+  (−245), zero failures or regressions**. Focused coverage **41.59% (+8.87 percentage points)**.
+  Last full-suite coverage **28.56%** at `567bfb98`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-08-council-retry-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
