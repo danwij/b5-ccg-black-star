@@ -1787,6 +1787,49 @@ impl Engine {
                 }
                 Ok(())
             }
+            "conditionConflict" if op.get("kind").and_then(Value::as_str) == Some("blockade") => {
+                let Some(target_id) = self
+                    .current_resolving()?
+                    .and_then(|conflict| conflict.target_faction_seat.as_deref())
+                    .filter(|id| !id.is_empty())
+                else {
+                    return Ok(());
+                };
+                let target = faction(&self.state, target_id)?;
+                let endpoint = self.political_race(target);
+                let seats: Vec<String> = active_factions(&self.state)
+                    .filter(|seat| self.political_race(seat) == endpoint)
+                    .map(|seat| seat.seat_id.clone())
+                    .collect();
+                for seat_id in seats {
+                    let seat = faction(&self.state, &seat_id)?;
+                    let turn = self.state.turn;
+                    let rating = self.reader().effective_influence_rating(seat)?;
+                    let beginning = seat
+                        .beginning_turn_rating
+                        .as_ref()
+                        .filter(|beginning| beginning.turn == turn)
+                        .map_or(rating, |beginning| beginning.rating as f64);
+                    let loss = js::max(0.0, rating - js::max(10.0, beginning));
+                    if js::truthy_number(loss) {
+                        let op = literal(json!({"op":"loseInfluence", "amount":loss}))?;
+                        self.apply_ops(actor, source_id, &[op], &[format!("seat:{seat_id}")])?;
+                    }
+                    let serial = self.state.next_serial;
+                    self.state.next_serial += 1;
+                    let rule = literal(json!({
+                        "id": format!("blockade-{serial}"),
+                        "kind": "influence-gain-ban",
+                        "sourceId": source_id,
+                        "targetSeat": seat_id,
+                        "startTurn": turn,
+                        "endTurn": turn,
+                        "passedSeats": [],
+                    }))?;
+                    self.state.turn_rules.get_or_insert_default().push(rule);
+                }
+                Ok(())
+            }
             "conditionConflict" if op.get("kind").and_then(Value::as_str) == Some("out-sky") => {
                 let Some(conflict) = self.current_resolving()? else {
                     return Ok(());
@@ -2610,14 +2653,22 @@ impl Engine {
                 && !self.ongoing_sources(OngoingCardPolicy::Worth)?.is_empty(),
             "gainInfluence: a table policy",
         )?;
+        if gaining
+            && self.state.turn_rules.iter().flatten().any(|rule| {
+                rule.kind == TurnRuleKind::InfluenceGainBan
+                    && rule.target_seat.as_deref() == Some(seat)
+                    && rule.start_turn <= turn
+                    && rule.end_turn >= turn
+            })
+        {
+            return Ok(());
+        }
         guard(
             gaining
                 && self.state.turn_rules.iter().flatten().any(|rule| {
                     matches!(
                         rule.kind,
-                        TurnRuleKind::InfluenceGainBan
-                            | TurnRuleKind::AlliesIncomeBan
-                            | TurnRuleKind::NoConflictIncome
+                        TurnRuleKind::AlliesIncomeBan | TurnRuleKind::NoConflictIncome
                     ) && rule.start_turn <= turn
                         && rule.end_turn >= turn
                 }),

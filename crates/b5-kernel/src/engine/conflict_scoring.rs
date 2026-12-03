@@ -349,7 +349,7 @@ impl Engine {
         conflict.reward_threshold_met = Some(threshold_met);
         self.score_outcome_rules(id)?;
         self.record_agenda_conflict_outcomes(id)?;
-        self.settlement_obligation_guards(id)?;
+        self.settle_pre_reward_obligations(id)?;
         self.apply_conflict_card_rewards(id)?;
         self.after_reward_guards(id)?;
         self.apply_outcome_unrest(id)
@@ -739,8 +739,8 @@ impl Engine {
         Ok(())
     }
 
-    /// The penalties and policies settled before the rewards, and the winner's agenda mark.
-    fn settlement_obligation_guards(&self, id: &str) -> EngineResult<()> {
+    /// Settle pre-reward obligations and remove the live source of a won challenge.
+    fn settle_pre_reward_obligations(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         let turn = self.state.turn;
         guard(
@@ -780,10 +780,16 @@ impl Engine {
                 }
             }
         }
-        guard(
-            won && conflict.discard_source_on_win.is_some(),
-            "scoreConflict: discarding the source",
-        )?;
+        if won
+            && let Some(reference) = conflict.discard_source_on_win.as_ref()
+            && let Some(source) = self.state.instances.get(&reference.id)
+            && source.entry_generation == reference.generation
+            && self.in_play(source)
+        {
+            let source_id = source.id.clone();
+            self.remove_instance(&source_id, ZoneName::Discard)?;
+        }
+        let conflict = self.conflict(id)?;
         guard(
             !truthy(conflict.declaration_blanked_at_reveal)
                 && conflict.target_faction_seat.is_some()

@@ -1028,7 +1028,7 @@ impl Engine {
     }
 
     // ts: Engine.victoryCheckBlockedUncached
-    fn victory_check_blocked(&self, seat: &FactionState) -> EngineResult<bool> {
+    pub(crate) fn victory_check_blocked(&self, seat: &FactionState) -> EngineResult<bool> {
         if !self
             .active_turn_rules(TurnRuleKind::NoVictoryChecks)
             .is_empty()

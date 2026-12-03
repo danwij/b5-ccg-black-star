@@ -296,6 +296,7 @@ pub const METHODS: &[&str] = &[
     "targetsFor",
     "timeJumpForecast",
     "turnOrder",
+    "victoryCheckBlocked",
     "vorlonDreamPotential",
     "warConflictEnemySeats",
     "warTargetCosts",
@@ -1780,6 +1781,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.probe_declare_through(actor, option))
         }
         "currentVictoryCandidates" => json(engine.current_victory_candidates()?),
+        "victoryCheckBlocked" if args.len() == 1 => {
+            let seat = arguments.seat_value(0)?;
+            json(engine.victory_check_blocked(&seat)?)
+        }
         "stats.powerOf" => json(JsNumber(engine.power_of(arguments.seat(0)?)?)),
         "drawRound" => {
             let discard = arguments.text(0)? == "discard";
