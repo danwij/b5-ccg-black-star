@@ -7,13 +7,15 @@
 //! enum its TypeScript string. [`METHODS`] lists the methods a probe can call; the harness probes
 //! the methods both sides know.
 
+use super::activation_options::supported;
 use super::casualty_probes::CasualtySetup;
 use super::declare_admission::DeclaredKind;
 use super::minor_action_probes::ActionAnswerProbe;
 use super::{Engine, error::EngineError, participation};
 use crate::model::{
-    CardDefinition, CardInstance, CardInstanceSponsorActionMode, CardType, ConflictState,
-    ConflictStateStatus, EffectOp, FactionState, JsNumber, PhaseName, SponsorOrPromote, ZoneName,
+    ActivatedBehavior, CardDefinition, CardInstance, CardInstanceSponsorActionMode, CardType,
+    ConflictState, ConflictStateStatus, EffectOp, FactionState, JsNumber, PhaseName, SponsorOrPromote,
+    ZoneName,
 };
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -146,6 +148,7 @@ pub const METHODS: &[&str] = &[
     "hostTextBlanked",
     "identityAllows",
     "inPlay",
+    "isTeep",
     "lead",
     "leadCommitted",
     "leadReadied",
@@ -392,11 +395,15 @@ impl<'a> Arguments<'a> {
     }
 
     fn optional_text(&self, index: usize) -> Result<Option<&'a str>, ProbeError> {
-        self.values
-            .get(index)
-            .filter(|value| !value.is_null())
-            .map(|_| self.text(index))
-            .transpose()
+        match self.values.get(index) {
+            None | Some(Value::Null) => Ok(None),
+            Some(Value::Object(fields))
+                if fields.len() == 1 && fields.get("$undefined") == Some(&Value::Bool(true)) =>
+            {
+                Ok(None)
+            }
+            Some(_) => self.text(index).map(Some),
+        }
     }
 
     /// A card and its catalog definition (`catalog.get(card.definitionId)!`).
@@ -508,6 +515,32 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
     };
     match method {
         "activatedTargetLegal" => {
+            // Cases call TypeScript's actor/source/ability form. The shadow sends a choice index.
+            if matches!(args, [Value::String(_), Value::String(_), Value::Object(_), ..])
+                && args.len() <= 5
+            {
+                let actor = arguments.text(0)?;
+                let source = arguments.card(1)?;
+                let ability: ActivatedBehavior = arguments.parsed(2)?;
+                let target = arguments
+                    .optional_text(3)?
+                    .map(|id| engine.instance(id))
+                    .transpose()?;
+                // TypeScript's targetId default applies to undefined, but not explicit null.
+                let target_id = match args.get(4) {
+                    Some(Value::Null) => None,
+                    _ => arguments
+                        .optional_text(4)?
+                        .or_else(|| target.map(|card| card.id.as_str())),
+                };
+                return json(engine.activation_target_legal(
+                    actor,
+                    source,
+                    supported(&ability)?,
+                    target,
+                    target_id,
+                )?);
+            }
             let id = arguments.card(0)?.id.as_str();
             let index: usize = arguments.parsed(1)?;
             let target: Option<String> = arguments.parsed(2)?;
@@ -1247,6 +1280,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.faction_may_sponsor(arguments.seat(0)?, arguments.card(1)?)?)
         }
         "inPlay" => json(engine.in_play(arguments.card(0)?)),
+        "isTeep" => json(engine.is_teep(arguments.card(0)?)?),
         "legalSponsors" => {
             let action: Option<String> = arguments.parsed(1)?;
             let sources = engine.legal_sponsors(arguments.seat(0)?, action.as_deref())?;
