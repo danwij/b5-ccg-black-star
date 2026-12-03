@@ -97,7 +97,6 @@ fn reward_op_path(op: &str) -> &'static str {
         "convertMark" => "applyOps: convertMark",
         "drawCards" => "applyOps: drawCards",
         "transferInfluenceFromTarget" => "applyOps: transferInfluenceFromTarget",
-        "returnConflictToHand" => "applyOps: returnConflictToHand",
         "cosmicConflict" => "applyOps: cosmicConflict",
         "conditionConflict" => "applyOps: conditionConflict",
         "councilOutcome" => "applyOps: councilOutcome",
@@ -857,6 +856,7 @@ impl Engine {
                         | "discardEnhancementReversibly"
                         | "promoteReversibly"
                         | "conflictStrength"
+                        | "conditionConflict"
                         | "playerIntervention"
                         | "scheduleTemporaryInfluence"
                         | "casualtyAftermath"
@@ -1649,6 +1649,51 @@ impl Engine {
                 }
                 Ok(())
             }
+            "returnConflictToHand" => {
+                let conflict = self
+                    .current_resolving()?
+                    .or_else(|| {
+                        let context = self.context.conflict_reward_context_id.as_deref()?;
+                        self.state.conflicts.iter().find(|row| row.id == context)
+                    })
+                    .or_else(|| {
+                        self.state.conflicts.iter().find(|row| {
+                            matches!(
+                                row.status,
+                                ConflictStateStatus::Resolved | ConflictStateStatus::Initiated
+                            )
+                        })
+                    });
+                let card_id = conflict
+                    .and_then(|row| row.card_instance_id.as_deref())
+                    .filter(|id| !id.is_empty())
+                    .unwrap_or(source_id)
+                    .to_owned();
+                let card = self.state.instances.get(&card_id).ok_or_else(|| {
+                    EngineError::Rejected("There is no conflict card to return.".to_owned())
+                })?;
+                let faction_targets: Vec<&str> = targets
+                    .iter()
+                    .filter_map(|target| target.strip_prefix("seat:"))
+                    .collect();
+                if self.effect_source_applies(
+                    self.instance(source_id)?,
+                    card,
+                    Some(actor),
+                    &faction_targets,
+                )? {
+                    self.move_zone(&card_id, ZoneName::Hand)?;
+                }
+                let card = self.instance_mut(&card_id)?;
+                card.face_down = false;
+                card.controller_seat = card.owner_seat.clone();
+                card.attached_to = None;
+
+                let card = self.instance(&card_id)?;
+                let owner = self.name(&card.owner_seat);
+                let name = &self.def(card)?.name;
+                self.log("public", &format!("{name} returns to {owner}'s hand."), None)
+            }
             "gainBabylonInfluence" => {
                 if self
                     .state
@@ -1739,6 +1784,39 @@ impl Engine {
                             }))?;
                         }
                     }
+                }
+                Ok(())
+            }
+            "conditionConflict" if op.get("kind").and_then(Value::as_str) == Some("out-sky") => {
+                let Some(conflict) = self.current_resolving()? else {
+                    return Ok(());
+                };
+                let Some(target_id) = conflict
+                    .target_faction_seat
+                    .as_deref()
+                    .filter(|id| !id.is_empty())
+                else {
+                    return Ok(());
+                };
+                let target_id = faction(&self.state, target_id)?.seat_id.clone();
+                guard(
+                    self.context.aftermath_play_context_id.is_some()
+                        && conflict
+                            .aftermath_outcome
+                            .as_ref()
+                            .is_some_and(|outcome| outcome.margin.is_some()),
+                    "conditionConflict: an aftermath-adjusted margin",
+                )?;
+                if conflict.support >= 60 {
+                    let target = self.faction_mut(&target_id)?;
+                    target.eliminated = true;
+                    target.forfeit_cause = Some("out-of-my-sky".to_owned());
+                    let name = self.name(&target_id);
+                    self.log(
+                        "public",
+                        &format!("{name} is eliminated by Out of My Sky."),
+                        None,
+                    )?;
                 }
                 Ok(())
             }

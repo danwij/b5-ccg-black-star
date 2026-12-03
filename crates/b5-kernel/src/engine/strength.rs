@@ -7,7 +7,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{action_active, active_factions, faction},
+    helpers::{action_active, active_factions, controlled, faction},
     participation::{conflict_part, printed_conflict},
     stat_reads::conflict_targets_controller,
 };
@@ -150,14 +150,6 @@ impl Engine {
     /// The mechanisms that only change strength in the Resolution round.
     fn resolution_strength_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
         guard(
-            !conflict.multi_side
-                && self
-                    .active_turn_rules(TurnRuleKind::GrowingDistrust)
-                    .iter()
-                    .any(|rule| rule.conflict_id.as_deref() == Some(conflict.id.as_str())),
-            "distrustOpposition",
-        )?;
-        guard(
             filled(&conflict.modifiers),
             "conflictStrength: conflict modifiers",
         )?;
@@ -295,16 +287,56 @@ impl Engine {
             * (self.state.vorlon_influence as f64 + self.effective_babylon_influence()?.0))
     }
 
+    // ts: Engine.distrustOpposition
+    pub(crate) fn distrust_opposition(&self, conflict: &ConflictState) -> EngineResult<f64> {
+        if self.state.phase != PhaseName::Resolution || conflict.multi_side {
+            return Ok(0.0);
+        }
+        let count = self
+            .active_turn_rules(TurnRuleKind::GrowingDistrust)
+            .into_iter()
+            .filter(|rule| rule.conflict_id.as_deref() == Some(conflict.id.as_str()))
+            .count();
+        if count == 0 {
+            return Ok(0.0);
+        }
+
+        let participants = self.resolution_participant_entries(conflict);
+        let mut initiated = conflict.clone();
+        initiated.status = ConflictStateStatus::Initiated;
+        let mut tension = 0.0;
+        for faction in active_factions(&self.state) {
+            if participants.iter().any(|entry| entry.seat_id == faction.seat_id) {
+                continue;
+            }
+            for card in controlled(&self.state.instances, &faction.seat_id) {
+                if !self.in_play(card)
+                    || !matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet)
+                {
+                    continue;
+                }
+                let mut candidate = card.clone();
+                candidate.rotated = false;
+                if self.can_participate(&candidate, &initiated, SupportOrOppose::Support, &faction.seat_id)?
+                    || self.can_participate(&candidate, &initiated, SupportOrOppose::Oppose, &faction.seat_id)?
+                {
+                    tension += self.tension_toward_seat(&faction.seat_id, &conflict.initiator_seat)?;
+                    break;
+                }
+            }
+        }
+        Ok(count as f64 * tension)
+    }
+
     // ts: Engine.conflictStrength
     /// The support and opposition totals.
     pub(crate) fn conflict_strength(&self, conflict: &ConflictState) -> EngineResult<(f64, f64)> {
         self.strength_scope_guard(conflict)?;
         let mut support = conflict.initiation_automatic_support.unwrap_or(0) as f64;
-        // `distrustOpposition` is zero outside the Resolution round.
-        let mut opposition = conflict.automatic_opposition as f64;
+        let distrust = self.distrust_opposition(conflict)?;
         let (adjusted_support, adjusted_opposition) = self.strength_adjustment_totals(conflict)?;
         support += adjusted_support;
-        opposition += adjusted_opposition;
+        let mut opposition = distrust + adjusted_opposition + conflict.automatic_opposition as f64;
         let resolution = self.state.phase == PhaseName::Resolution;
         for source in self.state.instances.values() {
             if resolution

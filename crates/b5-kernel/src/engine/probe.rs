@@ -112,6 +112,7 @@ pub const METHODS: &[&str] = &[
     "defenseTreatyAuthority",
     "definitionPlayedMark",
     "discardHand",
+    "distrustOpposition",
     "drawRound",
     "drawsForbidden",
     "effectiveBabylonInfluence",
@@ -184,6 +185,7 @@ pub const METHODS: &[&str] = &[
     "name",
     "observeContextualMarkGains",
     "observeMarkedCardPlays",
+    "offerBuy",
     "omenDirectValues",
     "omenPrimeDirectProviders",
     "ongoingKind",
@@ -869,6 +871,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "contribution" => json(JsNumber(
             engine.contribution_probe(&arguments.parsed(0)?, &arguments.parsed(1)?)?,
         )),
+        "distrustOpposition" => json(JsNumber(
+            engine.distrust_opposition(arguments.conflict(0)?)?,
+        )),
         "participationOptions" => json(
             engine
                 .participation_options(arguments.text(0)?, arguments.conflict(1)?)?
@@ -1127,6 +1132,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .transpose()?
                 .map(|count| count.0);
             mutate(engine, |copy| copy.required_draw(actor, remaining))
+        }
+        "offerBuy" if args.len() == 1 => {
+            let actor = arguments.text(0)?;
+            mutate(engine, |copy| copy.offer_buy(actor))
         }
         "beginDraw" => mutate(engine, Engine::begin_draw),
         "resolveNextConflict" => mutate(engine, Engine::resolve_next_conflict),
