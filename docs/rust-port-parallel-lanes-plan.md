@@ -1,7 +1,7 @@
 # Rust port: parallel porting lanes once the Rust engine tests cover the engine
 
-Implementation started 2026-12-03. The shared TypeScript and Rust case suite is in place. Three fixed
-lanes are working on the next guard and harness claims. Sections 9 and 10 record the current handoff,
+Implementation started 2026-12-03. The shared TypeScript and Rust case suite is in place. Six concurrent
+sub-agent slots are verified for the current work. Sections 9 and 10 record the current handoff,
 the native case results, and the evidence for each merge.
 
 Goal: several agents port at once, spending as little time as possible rerunning tests, while every
@@ -125,10 +125,11 @@ a separate record of mutations masked by another failed check.
 
 ## 6. Who does what
 
-- **Porting lanes (up to three concurrent sub-agents in the current session):** mechanical 1:1
+- **Four implementation lanes:** mechanical 1:1
   translation against fixed tests. Reuse an available slot for read-only review or the next batch.
 - **Integrator:** task list, claims, merge queue, per-merge checks, gates, `RUST_PORT_COMPLETION_PLAN.md`.
-- **A read-only reviewer per merge** (cheaper model, no builds): compares each diff to the TypeScript
+- **Frontier analysis and independent review** use the other two sub-agent slots. The reviewer
+  compares each diff to the TypeScript
   method its locator names. Catches translations that drift from TypeScript and that the tests miss.
 - **Merge** each verified batch as soon as its shared gate passes. Other lanes sync at their next
   task start so conflicts stay small.
@@ -1220,7 +1221,7 @@ counts above are read from the report only; no test was rerun.
   caught a Rust lifetime mismatch in the Strange Happenings type fallback. The retry kept
   the fallback borrow local to the contribution calculation.
 
-  **Restart here.** Cycle 4, batch 5 uses `cycle-04-batch-04-type-fallback-20261203/candidate`
+  Cycle 4, batch 5 used `cycle-04-batch-04-type-fallback-20261203/candidate`
   as `-PreviousRun`. The reviewed packages are
   [Stealing Secrets](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-public-type-reveal/),
   [Blue Narn Ready-end](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-05-blue-narn/)
@@ -1234,6 +1235,42 @@ counts above are read from the report only; no test was rerun.
   Implementation and cross-reviews used GPT-6.2 Sol low. GPT-6 Luna low handled additional
   frontier and resident adapter review. The strict wrong-match resident boundary is being
   separated from the final TypeScript shadow protocol, which must continue to follow `Engine.apply`.
+
+- **Cycle 4, batch 5 of 10** — Merged at `73370931`. The
+  [verified run](../.b5-experiments/rust-port-lanes/cycle-04-batch-05-ready-imports-20261203/)
+  compared 1,587 fixed cases. It added 130 passes, advanced three cases to later steps,
+  and changed two guards within a step. There were no earlier stops, failed assertions,
+  lost passes, or inventory changes. The baseline took 78.65 seconds, the shared build took
+  65 seconds, and candidate tests took 90.01 seconds. The candidate executable SHA-256 was
+  `6A8FD7409DC0CF8B923588A61255C15EF563BA6B704CC6697F120C86B6B6CF83`.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-04-batch-05-ready-imports-20261203/witness-comparison.json)
+
+  Stealing Secrets added 63 passes, including exact public hand disclosure, re-entry concealment,
+  and seeded shuffle replay. Two other authored cases completed their effect checks and reached
+  the fixture regex matcher guard. You Have No Power Here added 41 passes for paid recovery,
+  current top-discard admission and the rating floor. Past Victories added 23 passes, including
+  stale source, host and target, and restart. Blue Narn passed the paid Ready-end action-count
+  and restart checks. Its decline and insufficient-funds case reached the ordinary Action
+  activation guard. Paid Zathras passed recreation of the prior card with cleared temporary
+  control and text suppression. Safe-board chooser planning for that return remains separate.
+
+  The [first build](../.b5-experiments/rust-port-lanes/cycle-04-batch-05-20261203/)
+  rejected six duplicate path qualifications after combining Ready changes. The retry uses
+  the existing imports. Past Victories' menu insertion was rebased around the independent
+  discard-recovery option so the two authored actions keep their order.
+
+  **Restart here.** Cycle 4, batch 6 uses `cycle-04-batch-05-ready-imports-20261203/candidate`
+  as `-PreviousRun`. Next candidates are
+  [ordinary Blue Narn](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-06-blue-narn-action/),
+  [Heroic Aid forward](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-heroic-aid-rebase/),
+  [Elder Statesman](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-06-elder-statesman/),
+  [the native event reversal probe](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-reverse-event-play-probe/),
+  and [At Any Cost](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-06-at-any-cost/).
+  Heroic Aid reversal is archived separately and lacks a dedicated fixed reversal witness.
+  The resident track now has [four exact tampered-opening oracle mappings](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-raw-oracle-layered/)
+  and an opt-in strict match check that leaves the final shadow route unchanged. The 46
+  scenarios and final TypeScript parity remain pending. GPT-6.2 Sol low handled implementations
+  and peer reviews, and GPT-6 Luna low handled frontier and resident oracle review.
 
 ## 10. Merge coverage ledger
 
@@ -1418,6 +1455,9 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
 - **`e39ea577`, cycle 4 batch 4 of 10** — 1,616 cases. **444 passing (+248), 1,172 unsupported
   (−248), zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-04-type-fallback-20261203/candidate/frontier.json)
+- **`73370931`, cycle 4 batch 5 of 10** — 1,587 cases. **477 passing (+130), 1,110 unsupported
+  (−130), zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-05-ready-imports-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
