@@ -663,6 +663,16 @@ counts above are read from the report only; no test was rerun.
   [conflict-return and Out of My Sky](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-next-claim/),
   [Growing Distrust](../.b5-experiments/rust-port-lanes/lane-1-evidence/growing-distrust-next/), and
   [Draw purchase offers](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-offer-buy-probe/).
+- **Cycle 2, batch 3 of 10** — The [combined Rust gate](../.b5-experiments/rust-port-lanes/cycle-02-batch-03-20261203/)
+  confirmed both conflict-return cases, both authored Out of My Sky cases, eleven Growing Distrust
+  cases, and four Draw purchase cases. One shared build took 46.44 seconds. The focused case run
+  took 22.84 seconds. The batch merged at `50d524f3`.
+  To resume, use `cycle-02-batch-03-20261203/candidate` as `-PreviousRun`. Initial batch 4 patches
+  and witnesses are in [source discard after scoring](../.b5-experiments/rust-port-lanes/lane-1-evidence/score-discard-live-source-next/)
+  and [victory blocking](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-victory-check-probe/).
+  A [Blockade draft](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-next-claim/blockade.patch)
+  also passed its strict apply check against the batch 3 source. Batch 4 still needs review and its
+  shared Rust gate.
 
 ## 10. Merge coverage ledger
 
@@ -765,6 +775,9 @@ reasons and retired 25. These counts describe the next known frontier.
 - **`f1c084df`, cycle 2 batch 2 of 10** — Five files, 274 cases. **128 passing (+9), 146 unsupported (−9),
   zero failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-02-20261203/candidate/frontier.json)
+- **`50d524f3`, cycle 2 batch 3 of 10** — 260 cases. **60 passing (+19), 200 unsupported (−19), zero
+  failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-03-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
