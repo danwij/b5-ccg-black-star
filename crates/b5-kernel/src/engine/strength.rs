@@ -484,11 +484,14 @@ impl Engine {
             && commitment.seat_id == conflict.initiator_seat
         {
             for modifier in conflict.modifiers.iter().flatten() {
+                let modifier_type = match modifier.new_type {
+                    Some(ability) => ability_text(ability),
+                    None => conflict.r#type.as_str(),
+                };
                 if modifier.kind == ConflictModifierKind::Strange
                     && modifier.canceled != Some(true)
                     && modifier.turn == self.state.turn
-                    && modifier.new_type.map_or(conflict.r#type.as_str(), ability_text)
-                        == ability_text(commitment.as_ability)
+                    && modifier_type == ability_text(commitment.as_ability)
                 {
                     value *= 2.0;
                 }
