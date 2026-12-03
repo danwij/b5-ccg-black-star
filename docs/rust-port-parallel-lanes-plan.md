@@ -84,8 +84,9 @@ its three build jobs and three focused workers. The full-suite cadence stays at 
 
 Each integration fast-forward gets one progress line with the merge SHA, included changes,
 passing, unsupported, and failed by the scope actually run. Focused batches carry forward the
-last measured full-suite percentage with its checkpoint SHA. The full-suite change is measured
-at the next complete run. Per-change evidence comes from its focused witnesses.
+last measured full-suite percentage with its checkpoint SHA. Report focused results in case counts
+and count changes. Measure the full-suite change at the next complete run. Per-change evidence
+comes from its focused witnesses.
 
 | When | What runs | Who |
 |---|---|---|
@@ -1303,8 +1304,7 @@ counts above are read from the report only; no test was rerun.
   ten changes from each of the six agents. The [verified run](../.b5-experiments/rust-port-lanes/cycle-04-batch-07-fixture-retry-20261203/)
   compared 8,019 fixed cases across 95 files. It added 701 passes, advanced 222 cases to later
   steps, and changed 214 guards within a step. There were no earlier stops, failed assertions,
-  lost passes, or inventory changes. Focused pass rate was **53.45%**, up **8.74 percentage
-  points** from **44.71%** on the same fixtures. The baseline took 247.52 seconds, the shared
+  lost passes, or inventory changes. The baseline took 247.52 seconds, the shared
   rebuild took 4.47 seconds, and candidate tests took 286.15 seconds. The candidate executable
   SHA-256 was `B3B6FC81D865CF06A5F6A9AC7FA768A78AE242922546ADDC651292C0D3D6948B`.
   [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-04-batch-07-fixture-retry-20261203/witness-comparison.json)
@@ -1328,8 +1328,7 @@ counts above are read from the report only; no test was rerun.
   change-sets. The [verified run](../.b5-experiments/rust-port-lanes/cycle-04-batch-08-council-retry-20261203/)
   compared 2,763 cases in 46 files. It added 245 passes, advanced 149 cases to later steps,
   and changed 131 guards within a step. There were no earlier stops, failed assertions,
-  lost passes, or inventory changes. Focused pass rate was **41.59%**, up **8.87 percentage
-  points** from **32.72%** on the same fixtures. The baseline took 202.99 seconds, the shared
+  lost passes, or inventory changes. The baseline took 202.99 seconds, the shared
   rebuild took 46.75 seconds, and candidate tests took 194.27 seconds. The candidate executable
   SHA-256 was `637F899F5892555984668DF24C74161180003967571853455733C48B8DB39096`.
   [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-04-batch-08-council-retry-20261203/witness-comparison.json)
@@ -1349,13 +1348,31 @@ counts above are read from the report only; no test was rerun.
   GPT-6.2 Sol low handled four implementation lanes and peer review. GPT-6 Luna low handled
   frontier and structural query implementation with independent peer review.
 
-  **Restart here.** Cycle 4, batch 9 uses `cycle-04-batch-08-council-retry-20261203/candidate` as
-  `-PreviousRun`. Draft sets are archived for [Council and host actions](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-09-allocation/ordered-d9150392/),
-  [inspection and Ready](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-09-inspection-ready-allocation/),
-  [recovery](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-09-recovery-claims/provisional-6d25885a/),
-  [typed probes](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-09-ten-set-allocation/),
-  [frontier](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-09-frontier/),
-  and [reviewer-owned coverage](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-09-reviewer-allocation/).
+- **Cycle 4, batch 9 of 10** — Merged at `93f4408b`. Six agents delivered ten
+  change-sets each. The [verified run](../.b5-experiments/rust-port-lanes/cycle-04-batch-09-receipts-retry-20261203/)
+  compared 4,281 cases across 57 fixture files. It added 546 passes, advanced 147 cases to
+  later steps, and changed 111 guards within a step. There were zero earlier stops, failures,
+  lost passes, or inventory changes. The baseline took 240.35 seconds, the shared build took
+  39.81 seconds, and candidate tests took 274.04 seconds. The candidate executable SHA-256
+  was `1DB240848ABADA5B2430669BA17BA7A0A872466D05488F3F3578CDFB744AA40D`.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-04-batch-09-receipts-retry-20261203/witness-comparison.json)
+
+  Native cases passed Right Contacts decline without a private reveal, State Visit's severe
+  damage reversal, Oversight resistance, Bureaucratic Controls threshold changes, and Government
+  Aid's request to include blanked sources. The Underutilized Resources mandatory current-hand
+  discard passed after its conflict receipts were recorded. Its independent reversal witness
+  reached the remaining `reverseBenefit` guard after binding the actual receipt.
+
+  The [assembly archive](../.b5-experiments/rust-port-lanes/cycle-04-batch-09-assembly-20261203/)
+  records the sixty scopes and their source patches, two failed builds, and the compiled
+  fixture attempt with two failed receipt assertions. Four GPT-6.2 Sol low agents and two
+  GPT-6 Luna low agents implemented the changes, with independent review.
+
+  **Restart here.** Cycle 4, batch 10 uses `cycle-04-batch-09-receipts-retry-20261203/candidate`
+  as `-PreviousRun` and
+  `cycle-03-batch-10-pawn-source-20261203/full/rust-cases.json` as `-FullBaseline`.
+  This batch tests its focused cohort and all 39,873 fixed cases with the same optimized
+  binary. Set full-run workers to the host's available logical processor count of 20.
   The resident track has 27 of 28 exact mutated opening oracles archived. The
   [latest source notes](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-raw-opening-payment-entry-oracles/)
   trace the remaining malformed pending action `min` checkpoint and its separate decision validation
@@ -1552,14 +1569,18 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-06-20261203/candidate/frontier.json)
 
 - **`7ae4e3dd`, cycle 4 batch 7 of 10** — 8,019 cases. **4,286 passing (+701), 3,733 unsupported
-  (−701), zero failures or regressions**. Focused coverage **53.45% (+8.74 percentage points)**.
+  (−701), zero failures or regressions**.
   Last full-suite coverage **28.56%** at `567bfb98`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-07-fixture-retry-20261203/candidate/frontier.json)
 
 - **`d9150392`, cycle 4 batch 8 of 10** — 2,763 cases. **1,149 passing (+245), 1,614 unsupported
-  (−245), zero failures or regressions**. Focused coverage **41.59% (+8.87 percentage points)**.
+  (−245), zero failures or regressions**.
   Last full-suite coverage **28.56%** at `567bfb98`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-08-council-retry-20261203/candidate/frontier.json)
+
+- **`93f4408b`, cycle 4 batch 9 of 10** — 4,281 cases. **1,605 passing (+546), 2,676 unsupported
+  (−546), zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-09-receipts-retry-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
