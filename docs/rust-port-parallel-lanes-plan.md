@@ -691,6 +691,23 @@ counts above are read from the report only; no test was rerun.
   [influence transfer](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-next-claim/transfer-influence-from-target.patch), and
   [Ready effects](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-ready-effects-probe/).
   Use the batch 5 `candidate` directory as `-PreviousRun` when the batch 6 changes are reviewed.
+- **Cycle 2, batch 6 of 10** — Seven multi-side scoring cases and eight Ready cases became
+  passing. Fourteen other cases moved to later guards. First Contact Protocols checked its win
+  and both influence ratings before reaching its later `activeTurnRules` probe guard. Review of
+  the [first candidate](../.b5-experiments/rust-port-lanes/cycle-02-batch-06-20261203/) found that
+  printed hand-discard and Demonstrative reward dispatch still runs when the declaration is
+  blanked. The [guarded rerun](../.b5-experiments/rust-port-lanes/cycle-02-batch-06-guard-20261203/)
+  kept those paths unsupported and matched all 410 initial focused outcomes. Its build took
+  33.32 seconds and candidate tests took 10.82 seconds. The reviewed batch merged at `b174c6ca`.
+
+  **Restart here.** Start cycle 2, batch 7. Use `cycle-02-batch-06-guard-20261203/candidate` as
+  `-PreviousRun`. Drafts awaiting review and a shared gate are
+  [internal replacement offer refresh](../.b5-experiments/rust-port-lanes/lane-3-evidence/replacement-internal-offer-refresh/),
+  [Expelled council outcome](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-next-claim/expelled-council-outcome.md), and
+  [Illegal Raid search](../.b5-experiments/rust-port-lanes/lane-1-evidence/illegal-raid-search-next/).
+  The replacement draft affects the internal offer refresh only. Its potential impact is unmeasured,
+  and the [public quote port](../.b5-experiments/rust-port-lanes/lane-3-evidence/replacement-public-quote-frontier.md)
+  remains open. Verify the new session's six-sub-agent setting before assigning additional lanes.
 
 ## 10. Merge coverage ledger
 
@@ -802,6 +819,9 @@ reasons and retired 25. These counts describe the next known frontier.
 - **`8e747142`, cycle 2 batch 5 of 10** — 598 cases. **45 passing (+4), 553 unsupported (−4), zero
   failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-05-20261203/candidate/frontier.json)
+- **`b174c6ca`, cycle 2 batch 6 of 10** — 410 cases. **156 passing (+15), 254 unsupported (−15), zero
+  failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-06-guard-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
