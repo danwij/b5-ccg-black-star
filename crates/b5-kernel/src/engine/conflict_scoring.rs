@@ -365,11 +365,12 @@ impl Engine {
                 rule.ranked_resolution.is_some()
                     || rule.multilateral_outcome.is_some()
                     || rule.reward_support_extremes.is_some()
+                    // The reward dispatch still runs for these printed rules when blanked.
+                    || truthy(rule.unique_leading_hand_discard)
+                    || rule.continuity_policy == Some(ContinuityCardPolicy::Demonstrative)
                     || (!truthy(conflict.declaration_blanked_at_reveal)
                         && (rule.late_conflict_kind.is_some()
                             || rule.conflict_control.is_some()
-                            || truthy(rule.unique_leading_hand_discard)
-                            || rule.continuity_policy == Some(ContinuityCardPolicy::Demonstrative)
                             || rule.resolution_package == Some(ConflictBehaviorResolutionPackage::MicroHelper)))
             }),
             "scoreConflict: a special multi-side outcome",
