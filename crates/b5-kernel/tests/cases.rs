@@ -1648,6 +1648,13 @@ impl Run<'_> {
                     Err(error) => return failed(format!("{function}: {error}")),
                 }
             }
+            ("stats.developmentSpendable", [faction]) => {
+                let faction = self.argument(faction)?;
+                if !faction.is_object() {
+                    return unsupported("developmentSpendable: expected a faction object");
+                }
+                Self::read_helper_probe(&self.engine()?, function, &[faction])?
+            }
             ("stats.spendable", [faction]) => {
                 let faction = self.argument(faction)?;
                 if !faction.is_object() {

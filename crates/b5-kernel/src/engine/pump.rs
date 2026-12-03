@@ -917,6 +917,34 @@ impl Engine {
         Ok(psi > 0.0)
     }
 
+    // ts: Engine.reconcileAmbassadorCharacterRequirements
+    pub(crate) fn reconcile_ambassador_character_requirements(&mut self) -> EngineResult<()> {
+        self.with_discard_batch(|engine| {
+            let ids: Vec<_> = engine.state.instances.keys().cloned().collect();
+            for id in ids {
+                let card = engine.instance(&id)?;
+                let behavior = engine.behavior(card)?;
+                let race = behavior
+                    .as_ref()
+                    .and_then(|behavior| behavior.character.as_ref())
+                    .and_then(|character| character.require_ambassador_race_in_play.as_deref())
+                    .filter(|race| !race.is_empty());
+                let Some(race) = race else { continue };
+                if !engine.in_play(card) || engine.host_text_blanked(card)? {
+                    continue;
+                }
+                let seat = faction(&engine.state, &card.controller_seat)?;
+                if let Some(ambassador) = engine.ambassador_card(seat)
+                    && engine.loyal_to(ambassador, Some(race))?
+                {
+                    continue;
+                }
+                engine.remove_instance(&id, ZoneName::Discard)?;
+            }
+            Ok(())
+        })
+    }
+
     /// The rating and policy reconciles in the middle of the pump loop.
     fn pump_rating_reconciles(&mut self) -> EngineResult<()> {
         // ts: Engine.reconcileDrakhEnhancementCustody
@@ -938,21 +966,7 @@ impl Engine {
                 return unsupported("reconcileDrakhEnhancementCustody");
             }
         }
-        // ts: Engine.reconcileAmbassadorCharacterRequirements
-        self.with_discard_batch(|engine| {
-            for card in engine.state.instances.values() {
-                if engine.behavior(card)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.require_ambassador_race_in_play.is_some())
-                }) && engine.in_play(card)
-                    && !engine.host_text_blanked(card)?
-                {
-                    return unsupported("reconcileAmbassadorCharacterRequirements");
-                }
-            }
-            Ok(())
-        })?;
+        self.reconcile_ambassador_character_requirements()?;
         // ts: Engine.reconcileReplacementTreatments
         for source in self.state.instances.values() {
             let pending = source

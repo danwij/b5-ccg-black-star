@@ -158,6 +158,7 @@ pub const METHODS: &[&str] = &[
     "highestBid",
     "homeworldAnswer",
     "homeworldReplacementLegal",
+    "hostBlocksAbilityIncreases",
     "hostTextBlanked",
     "identityAllows",
     "inPlay",
@@ -230,6 +231,7 @@ pub const METHODS: &[&str] = &[
     "purgeMark",
     "race",
     "reactionReconcile",
+    "reconcileAmbassadorCharacterRequirements",
     "reconcileAttachedMarkPurges",
     "reconcileContinuityCards",
     "reconcileCultureUnrestFloors",
@@ -296,6 +298,7 @@ pub const METHODS: &[&str] = &[
     "stats.powerOf",
     "stats.preDamageAbility",
     "stats.shadowWarThreshold",
+    "stats.developmentSpendable",
     "stats.spendable",
     "stats.tableEnhancements",
     "strifeAttackDamage",
@@ -1266,6 +1269,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             copy.begin_resolution()
         }),
         "reactionReconcile" => mutate(engine, Engine::reaction_reconcile),
+        "reconcileAmbassadorCharacterRequirements" => {
+            mutate(engine, Engine::reconcile_ambassador_character_requirements)
+        }
         "reconcileAttachedMarkPurges" => mutate(engine, Engine::reconcile_attached_mark_purges),
         "reconcileContinuityCards" => mutate(engine, Engine::reconcile_continuity_cards),
         "reconcileCultureUnrestFloors" => mutate(engine, Engine::reconcile_culture_unrest_floors),
@@ -1325,6 +1331,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.set_deck_order(seat, order))
         }
         "stats.shadowWarThreshold" => json(engine.reader().shadow_war_threshold()?),
+        "stats.developmentSpendable" => {
+            let seat = arguments.seat_value(0)?;
+            json(JsNumber(
+                super::payments::spendable(&seat) + super::payments::restricted_restored(&seat),
+            ))
+        }
         "stats.spendable" => {
             let seat = arguments.seat_value(0)?;
             json(JsNumber(super::payments::spendable(&seat)))
@@ -1439,6 +1451,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "restingAbility" => json(JsNumber(
             engine.resting_ability(arguments.card(0)?, arguments.parsed(1)?)?,
         )),
+        "hostBlocksAbilityIncreases" => {
+            json(engine.host_blocks_ability_increases(arguments.card(0)?)?)
+        }
         "hostTextBlanked" => json(engine.host_text_blanked(arguments.card(0)?)?),
         "stats.cardTextBlanked" => json(engine.reader().card_text_blanked(arguments.card(0)?)?),
         "stats.declarationBlanks" => json(engine.reader().declaration_blanks(arguments.card(0)?)?),
@@ -1728,7 +1743,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             arguments.parsed(1)?,
             arguments.parsed(2)?,
             arguments.parsed(3)?,
-            Some(arguments.card(4)?),
+            arguments.optional_text(4)?.map(|_| arguments.card(4)).transpose()?,
             arguments.parsed(5)?,
         )?)),
         "markTotal" => json(JsNumber(

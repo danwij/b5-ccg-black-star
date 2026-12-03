@@ -734,16 +734,17 @@ impl<'a> Reader<'a> {
 
     // ts: ongoingActionActive (action-lifetime.ts)
     /// Completed results and permanent changes are outside this lifetime.
-    fn ongoing_action_active(&self, modifier: &ContinuousMod) -> bool {
+    pub(super) fn ongoing_action_active(
+        &self,
+        source_id: &str,
+        card_action_id: Option<&str>,
+        until: ContinuousModUntil,
+    ) -> bool {
         let state = self.state;
-        let Some(action_id) = modifier
-            .card_action_id
-            .as_deref()
-            .filter(|id| !id.is_empty())
-        else {
+        let Some(action_id) = card_action_id.filter(|id| !id.is_empty()) else {
             return true;
         };
-        if modifier.until == ContinuousModUntil::Permanent {
+        if until == ContinuousModUntil::Permanent {
             return true;
         }
         let Some(action) = state
@@ -754,13 +755,13 @@ impl<'a> Reader<'a> {
         else {
             return false;
         };
-        if action.source_id != modifier.source_id
+        if action.source_id != source_id
             || action.canceled
             || action.stopped.unwrap_or(false)
         {
             return false;
         }
-        if modifier.until == ContinuousModUntil::EndOfTurn {
+        if until == ContinuousModUntil::EndOfTurn {
             return true;
         }
         let Some(source) = state.instances.get(&action.source_id) else {
@@ -777,7 +778,7 @@ impl<'a> Reader<'a> {
         {
             return false;
         }
-        if modifier.until == ContinuousModUntil::WhileSourceInPlay {
+        if until == ContinuousModUntil::WhileSourceInPlay {
             return card_in_play(source);
         }
         active(source)
@@ -797,7 +798,11 @@ impl<'a> Reader<'a> {
         {
             return Ok(false);
         }
-        if !self.ongoing_action_active(modifier) {
+        if !self.ongoing_action_active(
+            &modifier.source_id,
+            modifier.card_action_id.as_deref(),
+            modifier.until,
+        ) {
             return Ok(false);
         }
         if matches!(

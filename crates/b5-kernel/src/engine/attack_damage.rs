@@ -1,7 +1,9 @@
 //! How much an attack deals: the damage proposal, resistance and the attacker's modifiers. A lead
 //! preview's threats and the attack command's damage batch read them. Gestalt shares, shield nets,
-//! sustained actions, Weakness aids, Right of Command bonuses, support affinities and agenda teep
-//! resistance are reported as untranslated.
+//! Weakness aids, Right of Command bonuses, support affinities and agenda teep resistance are
+//! reported as untranslated.
+
+use std::collections::HashSet;
 
 use super::{
     Engine,
@@ -14,7 +16,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, ActionGrantKind, CardInstance, CardType, CombatRestriction, CommitmentRole,
-    ConflictPolicyKind, ConflictState, ConflictStateStatus, DamageProposal,
+    ConflictPolicyKind, ConflictState, ConflictStateStatus, ContinuousModUntil, DamageProposal,
     EnhancementBehaviorFleetPolicy, EnhancementBehaviorMagePolicy, JsNumber, MarkName,
     PublicCardMarks, ResponseCardPolicy, SevereOrNormal, TurnRuleKind, ZoneName,
 };
@@ -1352,20 +1354,60 @@ impl Engine {
                 emit(trace.as_deref_mut(), Some(source), amount, None, "resistance")?;
             }
         }
-        // `sustainedResistanceSources` and `sustainedActions`
-        guard(
-            self.state
-                .source_actions
-                .iter()
-                .flatten()
-                .any(|action| action.boost.is_some())
-                || self
-                    .state
-                    .instances
-                    .values()
-                    .any(|source| source.sustained_ability.is_some()),
-            "dynamicAttackResistance: a sustained action",
-        )?;
+        // ts: sustainedResistanceSources includes legacy and departed sources.
+        let actions = || self.state.source_actions.iter().flatten();
+        let resistance_sources: HashSet<&str> = actions()
+            .filter(|action| {
+                action
+                    .boost
+                    .as_ref()
+                    .and_then(|boost| boost.spec.damage_resist)
+                    .is_some_and(|amount| amount != 0)
+            })
+            .map(|action| action.source_id.as_str())
+            .collect();
+        for source in self.state.instances.values() {
+            if !resistance_sources.contains(source.id.as_str())
+                && source
+                    .sustained_ability
+                    .as_ref()
+                    .and_then(|boost| boost.spec.damage_resist)
+                    .is_none_or(|amount| amount == 0)
+            {
+                continue;
+            }
+            for boost in self.sustained_actions(source) {
+                let Some(amount) = boost.spec.damage_resist.filter(|amount| *amount != 0) else {
+                    continue;
+                };
+                if !boost.targets.iter().any(|target| {
+                    target.id == card.id && target.generation == card.entry_generation
+                }) {
+                    continue;
+                }
+                let Some(record) = actions().find(|action| {
+                    action.boost.as_ref().is_some_and(|entry| entry.id == boost.id)
+                }) else {
+                    continue;
+                };
+                let until = if boost.spec.while_rotated == Some(true) {
+                    ContinuousModUntil::WhileSourceRotated
+                } else {
+                    ContinuousModUntil::EndOfTurn
+                };
+                if reader.ongoing_action_active(&source.id, Some(&record.id), until) {
+                    let amount = amount as f64;
+                    result += amount;
+                    emit(
+                        trace.as_deref_mut(),
+                        Some(source),
+                        amount,
+                        Some("While the sustained action remains active"),
+                        "resistance",
+                    )?;
+                }
+            }
+        }
         if !self.host_text_blanked(card)? {
             let behavior = self.behavior(card)?;
             let fleet = behavior.as_ref().and_then(|b| b.fleet.as_ref());
