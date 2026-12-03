@@ -1117,7 +1117,7 @@ counts above are read from the report only; no test was rerun.
   mutation. The retry fixed both. Cargo also reported an unused local `guard` in
   `card_target_ops.rs`, which can be removed with the next source change.
 
-  **Restart here.** Cycle 4, batch 2 uses `cycle-04-batch-01-storage-20261203/candidate`
+  Cycle 4, batch 2 used `cycle-04-batch-01-storage-20261203/candidate`
   as `-PreviousRun`. Next candidates include
   [ready-skip receipt reversal](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-ready-skip-reversal/),
   [Emergency Repairs target legality](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-emergency-repair-target/),
@@ -1128,6 +1128,35 @@ counts above are read from the report only; no test was rerun.
   structural transport and exact expectations for the 28 tampered opening checkpoints.
   Implementation and peer review used GPT-6.2 Sol low. GPT-6 Luna low handled frontier
   and read-only review.
+
+- **Cycle 4, batch 2 of 10** — Merged at `6485c4ab`. The
+  [verified run](../.b5-experiments/rust-port-lanes/cycle-04-batch-02-20261203/)
+  compared 485 fixed cases. It added three passes. Twenty-three cases changed guards within
+  a fixture step, and no cases moved to a later or earlier step. There were no assertion failures,
+  lost passes, or inventory changes. The baseline took 13.96 seconds, the shared build took 41.90
+  seconds, and candidate tests took 14.48 seconds. The candidate executable SHA-256 was
+  `45788433A64B1FD3D66EE9E6D19524FDDFE43B4CC33CCF3101E0B6F566D5F288`.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-04-batch-02-20261203/witness-comparison.json)
+
+  Disenchantment now passes its independent-skip and repeated-reversal assertions. Glitch
+  followed by Not Meant To Be restores Egyptian God's event protection. Approval of the Grey
+  now passes its promotion and attachment assertions after the empty Leadership development quote.
+  Emergency Repairs passes the native target predicate and proceeds to its recovery quote or
+  amount prompt. The authored payment, shared cap, and reversal cases remain unsupported.
+  The frontier tool now reports unsupported step changes separately and retains the prior failure,
+  regression, and inventory exit rules. Its counts were checked against archived passing and
+  regressing full comparisons.
+
+  **Restart here.** Cycle 4, batch 3 uses `cycle-04-batch-02-20261203/candidate` as
+  `-PreviousRun`. Review the archived
+  [ordinary Council vote](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-native-council-vote/),
+  [Imperial Telepaths operation and answers](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-imperial-telepaths-native-operation/),
+  and [Emergency Repairs menu and continuation](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-emergency-repair-amount/).
+  Conflict declaration and initiation probes are in preparation. The Council draft excludes
+  special ballot policies. Imperial Telepaths still needs chooser planning and sponsor/action
+  quotes. Emergency Repairs needs its canonical payment, damage, and refund continuation.
+  GPT-6.2 Sol low handled implementations and wider peer checks, and GPT-6 Luna low reviewed the
+  compact reversals and repair target.
 
 ## 10. Merge coverage ledger
 
@@ -1303,6 +1332,9 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
 - **`5de61e62`, cycle 4 batch 1 of 10** — 412 cases. **105 passing (+17), 307 unsupported (−17),
   zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-01-storage-20261203/candidate/frontier.json)
+- **`6485c4ab`, cycle 4 batch 2 of 10** — 485 cases. **191 passing (+3), 294 unsupported (−3),
+  zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-02-20261203/step-frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
