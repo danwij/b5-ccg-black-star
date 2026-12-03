@@ -85,7 +85,13 @@ impl Engine {
         let source = source.ok_or(EngineError::Unsupported("Telepathic Scan: no inspection source"))?;
         let titles = titles.join(", ");
         self.log("chooser", &format!("You show {}: {titles}.", self.name(&actor)), Some(&seat))?;
-        if let Some(play) = self.state.event_plays.iter_mut().rev().find(|play| play.source_instance_id == source) {
+        if let Some(play) = self
+            .state
+            .event_plays
+            .iter_mut()
+            .rev()
+            .find(|play| play.source_instance_id.as_deref() == Some(source.as_str()))
+        {
             play.irreversible_reason = Some("Private information cannot be unrevealed (REV03).".to_owned());
         }
         self.log("chooser", &format!("Shown cards: {titles}."), Some(&actor))?;
