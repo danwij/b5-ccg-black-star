@@ -272,6 +272,7 @@ counts above are read from the report only; no test was rerun.
   presidency case passed the corrected snapshot assertion and stopped at the next
   `public-action-sandbox.exportPublicHealing` helper. Use this report as the next integration baseline.
   [Candidate-3 run](../.b5-experiments/rust-port-lanes/prerequisites-20261203/candidate-3/).
+  Candidate 3 landed on `rust-port` in `62768c90`.
 - The worktrees have identical generated inputs, recorded in `fixture-input-sha256.txt`.
   Their first independent Cargo builds and pre-integration source patches are in the lane evidence
   directories. All three library builds passed. Lane 1 needed a qualified-call correction found by
@@ -316,3 +317,47 @@ counts above are read from the report only; no test was rerun.
   [snapshot patch](../.b5-experiments/rust-port-lanes/prerequisites-20261203/snapshot-probe.patch)
   passed `git apply --check` and awaits native verification. Start with
   `clone-match-data,command-checkpoint,attack-reveal-regressions,phase4-outside-attacks,phase4-racial-attacks`.
+
+#### First lane gate results
+
+- **Lane 1** — 1 pass, 168 unsupported, zero failures or lost passes in the original focused run.
+  The treaty guard cleared, and later checks still needed registry support. The focused
+  [proof run](../.b5-experiments/rust-port-lanes/lane-1-evidence/proof-62768c90/) adds only the
+  separate integrator proof bindings in this worktree. The
+  [engine-only patch](../.b5-experiments/rust-port-lanes/lane-1-evidence/pre-integration.patch)
+  remains the lane's merge candidate. The proof run recorded 6 passes, 163 unsupported, and zero
+  failures or lost passes against the current baseline. Alliance and Trade Pact passed all three
+  threshold assertions. Officer Exchange passed the assertion before stopping at treaty creation.
+  Keep the two patches separate when checking merge scope.
+- **Lane 2** — 50 passes, 199 unsupported, zero failures or lost passes, and 43 newly passing
+  cases in the [original focused run](../.b5-experiments/rust-port-lanes/lane-2-evidence/clean-57c6adfa/).
+  The merged source passed Clippy and the
+  [full merge gate](../.b5-experiments/rust-port-lanes/lane-2-evidence/integration-62768c90/)
+  against `62768c90`. It recorded **7,268 passes, 32,605 unsupported, zero failures**.
+  All 7,225 prior passes remain and 43 previously unsupported cases now pass. The
+  [aligned planted run](../.b5-experiments/rust-port-lanes/lane-2-evidence/planted-62768c90/)
+  reported all three intended witnesses and one additional full-path smoke failure. It restored
+  the clean source and checked its SHA-256. The engine-only patch landed on `rust-port` in
+  `5590828c`, and the lane worktree fast-forwarded to the same commit.
+- **Lane 3** — 66 passes, 1,291 unsupported, zero failures or lost passes, and four newly passing
+  cases in the [original focused run](../.b5-experiments/rust-port-lanes/lane-3-evidence/clean-57c6adfa/).
+  The [proof run](../.b5-experiments/rust-port-lanes/lane-3-evidence/proof-62768c90/) applies
+  the isolated initializer follow-up and recorded 71 passes, 1,286 unsupported, and zero failures
+  or lost passes against the current baseline. The departing-supporter case reaches zone
+  movement, then stops at `applyConflictCardRewards: an inspection reward` before its assertions.
+  The zone mutation still needs a witness. Keep the initializer distinct from the original
+  resting ability claim.
+
+- **Snapshot probe** — The two-line probe patch is now in the primary integration checkout,
+  based on `5590828c`. Its
+  [targeted and full gates](../.b5-experiments/rust-port-lanes/prerequisites-20261203/snapshot-5590828c/)
+  use the 7,268-pass Mob Violence report as the baseline. Clippy passed.
+- **Combined lane 1 and lane 3 mutations** — One
+  [native build](../.b5-experiments/rust-port-lanes/lane-1-evidence/combined-plants-62768c90/)
+  checks the three [treaty thresholds](../.b5-experiments/rust-port-lanes/lane-1-evidence/threshold-mutation-witnesses.md)
+  and three [resting ability and aftermath witnesses](../.b5-experiments/rust-port-lanes/lane-3-evidence/planted-resting-and-aftermath.patch).
+  The narrowed [lane 3 merge patch](../.b5-experiments/rust-port-lanes/lane-3-evidence/resting-and-aftermath-integration.patch)
+  keeps the shared calculation, aftermath eligibility, and direct probe. Its zone and participation
+  changes remain separate until fixed cases reach assertions past the inspection reward guard.
+  The combined run temporarily applies the narrowed lane 3 patch to lane 1, plants both sets, then
+  reverses all three patches and checks the original lane 1 sources by SHA-256.
