@@ -121,10 +121,20 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
 - **Harness and reachability first** (checked 2026-12-03). These stops are not "before any engine code":
   they come at step 8-9 on average, after the base and earlier commands ran, and about 30% of those tests
   had already checked some expectations. The reasons to clear them first are different:
-  - **They are cheap and broad.** Of the 17 most frequent "no translated method" names, 15 are already
-    translated (`// ts:` locators in `engine/`) and only missing from the probe registry; only
-    `snapshot` and `characterSearchMatches` have no translation. One registry entry unblocks up to
-    2,131 tests (`turnOrder`). The helper calls (`stats.currentAbility`, `getBehavior`, `powerOf`)
+  - **They are cheap and broad.** Of the 17 most frequent "no translated method" names, 15 have a
+    whole-method Rust translation (`// ts: Engine.<method>` on a function of that name) that is only
+    missing from the probe registry; `snapshot` and `characterSearchMatches` have none. Checked
+    one by one (2026-12-03):
+
+    | Group | Methods | To expose |
+    |---|---|---|
+    | Whole, no guards, call fits | `turnOrder`, `hand`, `race`, `psiCorpsCard`, `canBecomeAmbassador` | a registry entry |
+    | Whole, result differs in shape | `deck` (Rust IDs, TypeScript cards) | registry entry plus a `CARD_ID_RESULTS` row |
+    | Partial, named guards inside | `promptAction` (5), `moveZone` (2), `addConflict` (4), `scoreConflict` (2), `resolveNextConflict` (3), `promptAftermath` (3), `beginDraw` (4), `applyOps` (1, plus its per-op guards) | a registry entry; tests then stop at those guards, so fewer pass than the stop counts suggest |
+    | Narrower than TypeScript, unguarded | `replacementInfluenceCost` (always charges the target's controller; TypeScript charges the replacement's owner for `replaceForeignNamed`) | a guard first, or a direct call silently differs |
+
+    So one registry entry unblocks up to 2,131 tests (`turnOrder`), but for the partial group it
+    mostly reveals the next guard rather than a pass. The helper calls (`stats.currentAbility`, `getBehavior`, `powerOf`)
     need a binding in `cases.rs` to the existing Rust function.
   - **Every stop hides what follows in its test**, engine guards included; but these hide it at the
     lowest cost, so clearing them gives the lanes a much truer guard list for little work.
