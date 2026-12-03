@@ -877,7 +877,7 @@ counts above are read from the report only; no test was rerun.
   checked equality and the strict current-Diplomacy threshold before the attachment-action
   options guard.
 
-  **Restart here.** Cycle 3, batch 3 uses `cycle-03-batch-02-20261203/candidate`
+  Cycle 3, batch 3 used `cycle-03-batch-02-20261203/candidate`
   as `-PreviousRun`. Drafts are
   [sustained attack resistance and optional opponent](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-03-sustained-attack-resistance/),
   [ambassador character requirements](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-03-ambassador-requirements/),
@@ -887,6 +887,26 @@ counts above are read from the report only; no test was rerun.
   remains guarded pending continuity-choice command reentry and deferred Draw purge support.
   Treat the resident transport drafts as unverified until their full scenario
   assertions run exclusively through the translated engine.
+
+- **Cycle 3, batch 3 of 10** — Merged at `49320ed9`. The
+  [shared gate](../.b5-experiments/rust-port-lanes/cycle-03-batch-03-20261203/)
+  retained 1,279 cases, added 70 passes, and advanced 51 more cases to later fixture
+  steps. The archived baseline took 45.65 seconds, the shared build took 50.11 seconds,
+  and candidate tests took 47.78 seconds.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-03-batch-03-20261203/witness-comparison.json)
+
+  Vorlon Cruiser checked its resistance in both attack directions before the direct
+  non-attack `damage` probe. Sixty cases passed across the affected Babylon Fleet,
+  replacement service and succession matrices. Ivanova's authored cases passed effective
+  loyalty, species, blanking and neutralization checks. Goods and Services checked a
+  development balance of four and reached `stats.applyInfluence`; Personal Sacrifice
+  checked the host restriction and reached the separate commitment argument contract.
+
+  **Restart here.** Cycle 3, batch 4 uses `cycle-03-batch-03-20261203/candidate`
+  as `-PreviousRun`. Start with the
+  [serialized restore draft](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-04-restore/)
+  and the [first rotated supporter record](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-04-first-rotated-supporter/).
+  Restricted promotion payments and generation-bound replacement treatments are in preparation.
 
 ## 10. Merge coverage ledger
 
@@ -1027,6 +1047,9 @@ cases, 580 reached a later step and 610 changed guards within a step. Zero stopp
 - **`ba304cf2`, cycle 3 batch 2 of 10** — 783 cases. **232 passing (+35), 551 unsupported (−35),
   zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-02-20261203/candidate/frontier.json)
+- **`49320ed9`, cycle 3 batch 3 of 10** — 1,279 cases. **366 passing (+70), 913 unsupported (−70),
+  zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-03-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
