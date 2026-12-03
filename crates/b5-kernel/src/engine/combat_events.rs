@@ -748,6 +748,15 @@ impl Engine {
         }
         for id in leaders {
             let leader = self.instance(&id)?;
+            if combat
+                && !self.host_text_blanked(leader)?
+                && self.behavior(leader)?.is_some_and(|behavior| {
+                    behavior.character.as_ref()
+                        .is_some_and(|character| character.starkiller_retaliation == Some(true))
+                })
+            {
+                continue;
+            }
             if self.reader().action_grant_amount(
                 leader,
                 crate::model::ActionGrantKind::ProtectLeader,

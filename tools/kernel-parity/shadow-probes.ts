@@ -1125,8 +1125,8 @@ export const PROBES: readonly ProbeSpec[] = [
       .flatMap(card => ["support", "oppose"].map(role => [{ ts: card, rust: card.id }, { ts: conflict, rust: conflict.id }, same(role)]))),
   },
   { method: "conflictStrength", calls: engine => engine.state.conflicts.map(conflict => [{ ts: conflict, rust: conflict.id }]), run: (engine: Engine, conflict: unknown) => {
-    const totals = internal(engine).conflictStrength!(conflict) as { support: number; opposition: number };
-    return { support: totals.support, opposition: totals.opposition };
+    const totals = internal(engine).conflictStrength!(conflict) as { support: number; opposition: number; opposingParticipants: number };
+    return { support: totals.support, opposition: totals.opposition, opposingParticipants: totals.opposingParticipants };
   } },
   { method: "observeMarkedCardPlays", calls: () => [[]], mutates: true },
   // Activation options (gameplay spine, milestone 18): each ability of a card on the board against

@@ -1267,10 +1267,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             )?)
         }
         "conflictStrength" => {
-            let (support, opposition) = engine.conflict_strength(arguments.conflict(0)?)?;
+            let conflict = arguments.conflict(0)?;
+            let (support, opposition) = engine.conflict_strength(conflict)?;
             Ok(serde_json::json!({
                 "support": participation::number(support)?,
                 "opposition": participation::number(opposition)?,
+                "opposingParticipants": engine.conflict_opposing_participants(conflict)?,
             })
             .into())
         }
