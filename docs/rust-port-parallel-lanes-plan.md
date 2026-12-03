@@ -1,8 +1,7 @@
 # Rust port: parallel porting lanes once the Rust engine tests cover the engine
 
-Status: proposal (2026-12-02, starting point added 2026-12-03), not started. Assumes the TypeScript engine tests have been ported to
-Rust as shared test configs run by both a TypeScript and a Rust harness (the approved "engine tests as
-config" plan).
+Implementation started 2026-12-03. The shared TypeScript and Rust case suite is in place. The integrator is
+working through the probe registry and harness prerequisites in section 7 before assigning guard clusters.
 
 Goal: several agents port at once, spending as little time as possible rerunning tests, while every
 change is still checked against TypeScript.
@@ -184,3 +183,132 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
 
 Not verified: the lane and core counts are estimates, not measurements. The
 counts above are read from the report only; no test was rerun.
+
+## 9. Progress and handoff
+
+### 2026-12-03 — Registry and harness prerequisites
+
+- Fast-forwarded the primary checkout to `c883d482` (`origin/rust-port`) to start from the
+  post-merge case fixes and the foreign named replacement guard.
+- This batch owns `Engine.turnOrder`, `Engine.hand`, `Engine.deck`, `Engine.race`,
+  `Engine.canBecomeAmbassador`, and `Engine.psiCorpsCard`. The registry lives in
+  [crates/b5-kernel/src/engine/probe.rs](../crates/b5-kernel/src/engine/probe.rs).
+  Argument and result adapters live in [crates/b5-kernel/tests/cases.rs](../crates/b5-kernel/tests/cases.rs).
+- Added the six registry entries and case adapters. The baseline report records 3,061 first
+  stops across those methods. Some cases will reach another unsupported path after the probe runs.
+  The verified batch landed on `rust-port` in `1cb9120b`.
+- The native case binary built in 7m 47s with
+  `cargo test --locked --offline --manifest-path crates/b5-kernel/Cargo.toml --profile probe --test cases --no-run`.
+  The full suite ran in 276.37 s with that build and 16 case workers.
+  **39,873 cases across 827 files: 5,521 passed, 34,352 unsupported, zero failures.**
+  All 5,403 baseline passes still pass, and 118 previously unsupported cases now pass.
+  Clippy passed with `--all-targets --all-features -- -D warnings`.
+- The run directory is [`.b5-experiments/rust-lanes-registry-20261203/`](../.b5-experiments/rust-lanes-registry-20261203/).
+  It holds the [baseline report](../.b5-experiments/rust-lanes-registry-20261203/baseline-rust-cases.json),
+  [new case report](../.b5-experiments/rust-lanes-registry-20261203/rust-cases.json),
+  [comparison by method](../.b5-experiments/rust-lanes-registry-20261203/registry-comparison.json),
+  [remaining stops grouped by reason and case file](../.b5-experiments/rust-lanes-registry-20261203/unsupported-by-reason-and-case-file.json),
+  and [Cargo log](../.b5-experiments/rust-lanes-registry-20261203/cargo-cases.log).
+- The run used the catalog, decks, and base index from the fixed merge worktree. The baseline
+  index references 3,627 snapshots absent from the primary checkout. For a rerun in this checkout,
+  stage files listed in `staged-base-snapshots.txt` from the run directory's `staged-baseline-bases/`
+  into `packages/rules-fixtures/cases/bases/` before invoking Cargo. An interrupted `cases:bases`
+  attempt produced 895 other snapshots, archived separately in `regenerated-bases/`.
+- The next registry entries to prioritize are `promptAction` (2,329 first stops) and
+  `moveZone` (1,150). The largest remaining helper binding is `stats.currentAbility` (2,654).
+  Other registry candidates remain `addConflict`, `scoreConflict`, `resolveNextConflict`,
+  `promptAftermath`, `beginDraw`, `applyOps`, and
+  `replacementInfluenceCost`. Check the `addConflict` result adapter alongside that registry entry.
+  Rust returns the new conflict ID while the TypeScript method returns the conflict object.
+
+### 2026-12-03 — Parallel lane setup
+
+- Created three permanent Git worktrees under
+  [`.b5-experiments/rust-port-lanes/`](../.b5-experiments/rust-port-lanes/).
+  They started at `c883d482` on local branches `codex/rust-port-lane-1` through
+  `codex/rust-port-lane-3`. Each uses its own `crates/b5-kernel/target/` and local generated
+  case catalog, decks, and base index. The primary checkout is the integration worktree for this batch.
+- Sub-agent claims for the prerequisites are **registry** for the nine methods listed above,
+  **harness** for the case helper bindings and isolated input/output paths, and **frontier** for
+  source comparison, the first engine claim, and the proof cases. The root agent owns integration,
+  case runs, and this handoff. Lane 1 has claimed `Engine.racialTreatyTargetLegal` in
+  `engine/declare_admission.rs`. Candidate claims for lanes 2 and 3 are
+  `Engine.sameRaceAttackBonus` and `Engine.restingAbility`.
+- Use [`rust-case-frontier.mjs`](../tools/kernel-parity/rust-case-frontier.mjs) with the full case
+  report followed by its baseline report. Redirect stdout to `frontier.json` in the run directory.
+  The command groups stops by reason and case file and exits nonzero for failed cases, lost passes,
+  or changes to the complete case inventory. It reproduced the previous report's 118 newly passing
+  cases and 835 stop groups. The reverse comparison detected all 118 losses and returned exit 1.
+  The tool landed on `rust-port` in `d2f897fa`. Land each subsequent verified batch on `rust-port`
+  as its own integration finishes. Evidence for the prerequisite batch lives in
+  [`.b5-experiments/rust-port-lanes/prerequisites-20261203/`](../.b5-experiments/rust-port-lanes/prerequisites-20261203/).
+- The prerequisite candidate exposes the nine additional methods and binds `stats.currentAbility`,
+  `stats.powerOf`, and `card-behaviors.getBehavior`. The harness accepts an absolute
+  `B5_CASES_BASES_DIR` for fallback snapshots and an absolute `B5_CASES_OUT` for the report and live
+  progress file. Use the prior run's `staged-baseline-bases/` as the fallback root. Use a fresh
+  output directory for each run. Each lane selects its named case files through `B5_CASES_ONLY`
+  with `B5_CASES_THREADS=3` and `CARGO_BUILD_JOBS=3`. The 16-worker integration case runs hold
+  the file lock at `.b5-experiments/rust-port-lanes/heavy-run.lock`. The independently verified
+  case path support landed on `rust-port` in `57c6adfa` and is available to the lanes now.
+  The probe name order correction landed in `e8ada97a`.
+- `candidate-1` stopped at an unused qualified type name after importing `EffectOp`. The
+  qualification was removed. Clippy then flagged the enum wildcard in the behavior binding.
+  The binding now reads string references directly, and all-target, all-feature Clippy passed.
+  `candidate-2` retains its source patches, base revision, Cargo output, exit code, and case
+  frontier when complete. The case gate compares against the 5,521-pass report from the first
+  registry batch.
+- Candidate 2 passed all five harness self-tests. The 39,873-case run recorded 7,224 passes,
+  32,647 unsupported, and 2 failures. All 5,521 prior passes still pass, and 1,703 previously
+  unsupported cases pass. The result remains outside `rust-port` while the agents resolve the
+  two newly reached assertions in `phase4-participation-growth-five.json` and
+  `public-action-sandbox.json`. See [candidate-2 frontier](../.b5-experiments/rust-port-lanes/prerequisites-20261203/candidate-2/frontier.json).
+- Candidate 3 restores the half-Psi attack snapshot used by Renegade and makes the harness omit
+  exact undefined sentinels in object equality as the TypeScript harness does. It also preserves
+  a supplied `targetFactionSeat` in `addConflict`, found on source review. It runs the two affected
+  case files first. The focused run and all-target, all-feature Clippy passed, and the full gate
+  started on the same binary.
+  [Candidate-3 run](../.b5-experiments/rust-port-lanes/prerequisites-20261203/candidate-3/).
+- The worktrees have identical generated inputs, recorded in `fixture-input-sha256.txt`.
+  Their first independent Cargo builds and pre-integration source patches are in the lane evidence
+  directories. All three library builds passed. Lane 1 needed a qualified-call correction found by
+  its first compile. Each lane is in its focused case run on the verified branch baseline.
+
+#### Active engine claims
+
+- **Lane 1 / frontier** — `Engine.racialTreatyTargetLegal` in
+  `crates/b5-kernel/src/engine/declare_admission.rs`. Candidate in `lane-1/`. The paired review
+  found the same political-race tension lookup, treaty thresholds, and printed-race relation
+  matching as TypeScript. Use `B5_CASES_ONLY=diplomatic-states,human-completion-five`.
+  [Lane 1 evidence](../.b5-experiments/rust-port-lanes/lane-1-evidence/).
+  To reach all three threshold assertions, expose the existing `setTension` and
+  `factionConflictTargetLegal` methods and support the read-only nested
+  `behavior(card).conflict.targetFaction` argument. The duplicate-treaty assertion also reaches
+  untranslated `createRacialTreaty`, so use Officer Exchange for the third threshold mutation.
+  The unapplied [proof binding patch](../.b5-experiments/rust-port-lanes/lane-1-evidence/registry-proof-bindings.patch)
+  passes `git apply --check` against candidate 3.
+- **Lane 2 / registry** — `Engine.sameRaceAttackBonus` in
+  `crates/b5-kernel/src/engine/attack_command.rs`. Candidate in `lane-2/`. The case probe entry
+  is in the lane on top of the verified `57c6adfa` baseline.
+  Use `B5_CASES_ONLY=turn-event-policies,turn-event-fixtures`.
+  [Lane 2 evidence](../.b5-experiments/rust-port-lanes/lane-2-evidence/).
+  The independent review found the three fixtures distinguish Neutral, shared loyalty, and
+  target-controller unrest. It also checked the attack hunk applies alongside the half-Psi fix.
+  The [integration patch](../.b5-experiments/rust-port-lanes/lane-2-evidence/integrate-after-candidate-3.patch)
+  accounts for the newer probe registry.
+- **Lane 3 / harness** — `Engine.restingAbility` in
+  `crates/b5-kernel/src/engine/conflict_rewards.rs` and its aftermath and zone callers. Candidate
+  in `lane-3/`. The lane found the calculation already inlined inside `repair_base_military`
+  and extracted it for the callers. The lane also registers a direct `restingAbility` probe.
+  Use the focused selector in its evidence directory.
+  [Lane 3 evidence](../.b5-experiments/rust-port-lanes/lane-3-evidence/).
+  The existing zone-exit proof reaches the `participate: a first rotated supporter` guard before
+  zone movement. The direct `restingAbility` probe can cover the calculation while that
+  participation initializer is queued. See the unapplied
+  [initializer patch](../.b5-experiments/rust-port-lanes/lane-3-evidence/first-rotated-supporter.patch)
+  and the [integration patch](../.b5-experiments/rust-port-lanes/lane-3-evidence/integrate-after-candidate-3.patch).
+
+- **Next registry candidate** — TypeScript `snapshot()` is a clone of `MatchState`. Its 1,988
+  first stops make it the highest-volume missing probe in candidate 2. A read-only
+  [snapshot patch](../.b5-experiments/rust-port-lanes/prerequisites-20261203/snapshot-probe.patch)
+  passed `git apply --check` and awaits native verification. Start with
+  `clone-match-data,command-checkpoint,attack-reveal-regressions,phase4-outside-attacks,phase4-racial-attacks`.
