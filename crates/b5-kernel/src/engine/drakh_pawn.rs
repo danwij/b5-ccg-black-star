@@ -13,13 +13,13 @@ impl Engine {
             || source.rotated
             || source.neutralized
             || source.neutralized_at_turn == Some(self.state.turn)
+            || !self.behavior(source)?.is_some_and(|b| {
+                b.agenda.as_ref().is_some_and(|agenda| agenda.secret_masters == Some(true))
+            })
             || self.host_text_blanked(source)?
             || !self.can_rotate_card_for_cost(source)?
             || self.action_banned(source, "activate:default")?
             || self.payment_spendable(faction(&self.state, actor)?)? < self.host_rotate_influence_cost(source)?
-            || !self.behavior(source)?.is_some_and(|b| {
-                b.agenda.as_ref().is_some_and(|agenda| agenda.secret_masters == Some(true))
-            })
             || !self.active_turn_rules(TurnRuleKind::NoConflicts).is_empty()
         {
             return Ok(false);
