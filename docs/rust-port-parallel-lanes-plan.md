@@ -971,12 +971,38 @@ counts above are read from the report only; no test was rerun.
   case, and its other case now reaches `checkNeutralization`. Garibaldi's Quarantine
   option read advanced to the separate participation-enhancement guard.
 
-  **Restart here.** Cycle 3, batch 7 uses `cycle-03-batch-06-20261203/candidate`
+  Cycle 3, batch 7 used `cycle-03-batch-06-20261203/candidate`
   as `-PreviousRun`. Drafts include
   [the fixture aftermath filter](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-07-aftermath-filter/)
   and [the generated conflict token's spectator label](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-07-generated-token-viewer/).
-  Native fleet repair and Quarantine movement are in preparation. Remove the now-unused
-  conflict lookup left by the former War guard in the next shared candidate.
+  The remaining changes were [native fleet repair](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-batch-07-fleet-repair/),
+  [threshold neutralization probe](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-07-check-neutralization/),
+  and [direct War tension probe](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-07-war-tension-probe/).
+
+- **Cycle 3, batch 7 of 10** — Merged at `bfa7d14c`. The
+  [shared gate](../.b5-experiments/rust-port-lanes/cycle-03-batch-07-20261203/)
+  retained 1,060 cases, added 151 passes, advanced one case to a later step, and changed
+  one guard within a step. The archived baseline took 51.82 seconds, the shared build took
+  50.12 seconds, and candidate tests took 61.07 seconds. The candidate removed the unused
+  lookup remaining from the earlier War guard.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-03-batch-07-20261203/witness-comparison.json)
+
+  Goods and Services paid for a native fleet repair. War Council passed partial
+  amount, snapshot, and mark revalidation cases. Both native and four direct War
+  tension cases passed. Enlightened G'Kar's full mechanism now passes its restart
+  view checks. The independent pawn-generated privacy cases still require native
+  Drakh pawn declaration. Telepathic Scan passed the exact one-card discard and
+  exposed the separate hand-discard reversal guard. The two Personal Sacrifice cases
+  passed their contribution and neutralization checks.
+
+  **Restart here.** Cycle 3, batch 8 uses `cycle-03-batch-07-20261203/candidate`
+  as `-PreviousRun`. Use the combined
+  [Galen activation option](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-batch-08-galen-options/),
+  [Quarantine movement](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-08-quarantine-movement/),
+  and [Quarantine participation](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-08-quarantine-participation/)
+  drafts. Hand-discard reversal and a bounded faction-mark purge are in preparation.
+  [Drakh pawn prerequisites](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-08-generated-conflict-prerequisites/)
+  explain why an option-only change cannot reach the generated-token privacy fixtures.
 
 ## 10. Merge coverage ledger
 
@@ -1129,6 +1155,9 @@ cases, 580 reached a later step and 610 changed guards within a step. Zero stopp
 - **`bf20003b`, cycle 3 batch 6 of 10** — 1,177 cases. **247 passing (+44), 930 unsupported (−44),
   zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-06-20261203/candidate/frontier.json)
+- **`bfa7d14c`, cycle 3 batch 7 of 10** — 1,060 cases. **280 passing (+151), 780 unsupported (−151),
+  zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-07-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
