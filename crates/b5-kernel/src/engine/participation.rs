@@ -175,7 +175,6 @@ impl Engine {
                     || rule.multilateral_outcome.is_some()
                     || truthy(rule.original_race_characters_only)
                     || rule.participant_any_traits.is_some()
-                    || truthy(rule.pawn_conflict)
                     || truthy(rule.single_highest_participation)
                     || rule.highest_trait_participation.is_some()
                     || rule.targeted_resolution.is_some()
@@ -1079,6 +1078,13 @@ impl Engine {
 
     // ts: Engine.oppositionAbilities, outside a pawn conflict
     pub(crate) fn opposition_abilities(&self, conflict: &ConflictState) -> EngineResult<Vec<AbilityName>> {
+        if self.live_pawn_conflict(conflict)? {
+            return if let Some(target) = self.live_conflict_card_target(conflict) {
+                self.pawn_printed_opposition_abilities(target)
+            } else {
+                Ok(conflict.alternate_opposition_abilities.clone().unwrap_or_default())
+            };
+        }
         let mut abilities: Vec<AbilityName> = Vec::new();
         let granted = self
             .state
@@ -1323,6 +1329,14 @@ impl Engine {
             if !listed.contains(&effective) && !opposing {
                 return Ok(false);
             }
+        }
+        if self.live_pawn_conflict(conflict)?
+            && match role {
+                SupportOrOppose::Oppose => !self.opposition_abilities(conflict)?.contains(&effective),
+                SupportOrOppose::Support => !matches!(effective, AbilityName::Intrigue | AbilityName::Psi),
+            }
+        {
+            return Ok(false);
         }
         if self.participation_ability_banned()? {
             return Ok(false);

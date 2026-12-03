@@ -770,6 +770,7 @@ impl Engine {
                     | "action"
                     | "aftermath"
                     | "aftermath-target"
+                    | "drakh-pawn-target"
                     | "repair-amount"
                     | "homeworld-bonus"
                     | "casualty-aftermath"
@@ -1047,6 +1048,9 @@ impl Engine {
         }
         if flow == Some("aftermath") {
             return self.resolve_aftermath(actor, &option);
+        }
+        if flow == Some("drakh-pawn-target") {
+            return self.finish_drakh_pawn_target(actor, &option, pending);
         }
         if let Some(
             flow @ ("faction-conflict-target"

@@ -669,11 +669,13 @@ impl Engine {
     /// conflict, or a printed source, is not translated.
     pub(crate) fn conflict_public_name(&self, conflict: &ConflictState) -> EngineResult<String> {
         let printed = printed_conflict(conflict)?;
+        if conflict_part(&printed).is_some_and(|r| truthy(r.pawn_conflict)) {
+            return Ok("The Secret Masters".to_owned());
+        }
         guard(
             conflict_part(&printed).is_some_and(|r| {
-                truthy(r.pawn_conflict)
-                    || (conflict.chosen_participation_abilities.is_some()
-                        && truthy(r.choose_participation_abilities))
+                conflict.chosen_participation_abilities.is_some()
+                    && truthy(r.choose_participation_abilities)
             }) || conflict.target_conflict_id.is_some()
                 || conflict.printed_source.is_some(),
             "conflictPublicName",

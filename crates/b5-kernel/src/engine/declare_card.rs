@@ -15,7 +15,7 @@ use super::{
 use crate::model::{
     CardType, ConflictBehavior, ConflictBehaviorAutomaticOppositionFrom,
     ConflictBehaviorConditionConflict, ConflictBehaviorConference, ConflictBehaviorConflictControl,
-    ConflictBehaviorMultilateralOutcome, IdentityClass, JsNumber,
+    ConflictBehaviorMultilateralOutcome, ConflictBehaviorTargetFaction, IdentityClass, JsNumber,
     PendingChoice, PhaseName, TurnRuleKind, ZoneName,
 };
 use serde_json::{Map, Value, json};
@@ -190,7 +190,7 @@ impl Engine {
 
     // ts: Engine.payStandstillInitiateCost
     /// At a Standstill: rotating an Inner Circle character to initiate is not translated.
-    fn pay_standstill_initiate_cost(&self, actor: &str) -> EngineResult<()> {
+    pub(super) fn pay_standstill_initiate_cost(&self, actor: &str) -> EngineResult<()> {
         let Some(ambassador) = faction(&self.state, actor)?
             .ambassador_instance_id
             .as_deref()
@@ -814,8 +814,8 @@ impl Engine {
         if spec.target_any_in_play == Some(true) {
             return self.prompt_any_in_play_conflict_target(actor, partial, spec);
         }
-        if spec.target_faction.is_some() {
-            return self.prompt_faction_conflict_target(actor, partial, spec);
+        if let Some(gate) = &spec.target_faction {
+            return self.prompt_faction_conflict_target(actor, partial, gate);
         }
         if spec.civic_outcome.is_some_and(|civic| {
             matches!(
@@ -1063,16 +1063,12 @@ impl Engine {
     }
 
     // ts: Engine.promptFactionConflictTarget
-    fn prompt_faction_conflict_target(
+    pub(crate) fn prompt_faction_conflict_target(
         &mut self,
         actor: &str,
         partial: Map<String, Value>,
-        spec: &ConflictBehavior,
+        gate: &ConflictBehaviorTargetFaction,
     ) -> EngineResult<()> {
-        let gate = spec
-            .target_faction
-            .as_ref()
-            .ok_or(EngineError::Invariant("a faction gate"))?;
         let conflict_type = partial_text(&partial, "type").to_owned();
         let behavior_id = partial_text(&partial, "behaviorId").to_owned();
         let kind = DeclaredKind {

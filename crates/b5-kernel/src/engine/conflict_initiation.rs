@@ -209,7 +209,13 @@ impl Engine {
             }
         }
         let status = text(partial, "status").unwrap_or("declared").to_owned();
-        if status != "declared" {
+        if status != "declared"
+            && !(status == "initiated"
+                && text(partial, "origin") == Some("agenda")
+                && text(partial, "behaviorId") == Some("conflict.secret-masters-pawn")
+                && !war
+                && partial.get("generatedSource").is_some_and(Value::is_object))
+        {
             return unsupported("addConflict: an initiated conflict");
         }
         if self.state.unexpected_declaration.is_some() {
@@ -331,6 +337,8 @@ impl Engine {
         );
         if let Some(value) = partial.get("initiatedTurn") {
             conflict.insert("initiatedTurn".to_owned(), value.clone());
+        } else if text(partial, "status") == Some("initiated") {
+            conflict.insert("initiatedTurn".to_owned(), json!(self.state.turn));
         }
         if !partial.contains_key("initiationInfluenceCost") {
             conflict.insert(

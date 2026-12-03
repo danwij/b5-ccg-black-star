@@ -50,6 +50,7 @@ mod declarations;
 mod definitions;
 mod discard_order;
 mod draw;
+mod drakh_pawn;
 mod effect_scope;
 mod enhancement_attach;
 mod entry;

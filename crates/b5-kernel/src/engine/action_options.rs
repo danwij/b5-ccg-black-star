@@ -515,6 +515,7 @@ impl Engine {
         self.pass_duties_guard(actor)?;
         collected.push("pass".to_owned(), "Pass".to_owned());
         self.batch_and_foreign_actions_guard(actor)?;
+        collected.options.extend(self.drakh_pawn_conflict_options(actor)?);
         collected.options.extend(foreign);
         // messiahRemoval
         guard(
@@ -626,14 +627,10 @@ impl Engine {
         guard(
             self.any_live_behavior(|card, behavior| {
                 card.controller_seat == actor
-                    && (behavior
+                    && behavior
                         .group
                         .as_ref()
                         .is_some_and(|g| g.drakh_entire.is_some())
-                        || behavior
-                            .agenda
-                            .as_ref()
-                            .is_some_and(|a| a.secret_masters.is_some()))
             })?,
             "drakhBatchActions",
         )?;

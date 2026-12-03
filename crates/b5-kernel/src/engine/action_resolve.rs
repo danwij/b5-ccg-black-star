@@ -211,6 +211,10 @@ impl Engine {
             }
             return Err(EngineError::Rejected("That duplicate search is unavailable.".to_owned()));
         }
+        if option.starts_with("drakh-pawn-conflict:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_drakh_pawn_conflict(actor, option);
+        }
         if option != "pass" {
             return self.resolve_minor_action(actor, option);
         }

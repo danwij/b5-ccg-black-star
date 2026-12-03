@@ -131,6 +131,7 @@ pub const METHODS: &[&str] = &[
     "enhancementAttachmentLegal",
     "enhancementSponsorLegal",
     "entryPolicies",
+    "enterPlay",
     "eventActionLegal",
     "eventEffectTextCost",
     "eventGlobalCostSurcharge",
@@ -234,6 +235,7 @@ pub const METHODS: &[&str] = &[
     "promptAction",
     "promptAftermath",
     "promptConflict",
+    "promptFactionConflictTarget",
     "psiCorpsCard",
     "pump",
     "purgeMark",
@@ -1169,6 +1171,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "promptAftermath" => mutate(engine, Engine::prompt_aftermath),
         "promptConflict" => mutate(engine, Engine::prompt_conflict),
+        "promptFactionConflictTarget" if args.len() == 3 => {
+            let actor = arguments.text(0)?;
+            let partial = arguments.parsed(1)?;
+            let gate = arguments.parsed(2)?;
+            mutate(engine, |copy| {
+                copy.prompt_faction_conflict_target(actor, partial, &gate)
+            })
+        }
         "beginReady" => mutate(engine, Engine::begin_ready),
         "applyReadyEffects" if args.is_empty() => mutate(engine, Engine::apply_ready_effects),
         "expireEndOfTurn" => mutate(engine, Engine::expire_end_of_turn),
@@ -1312,6 +1322,36 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "removeInstance" => {
             let (card, zone) = (arguments.text(0)?, arguments.parsed(1)?);
             mutate(engine, |copy| copy.remove_instance(card, zone))
+        }
+        "enterPlay" => {
+            if !(3..=4).contains(&args.len())
+                || args.get(3).is_some_and(|method| method != "putIntoPlay")
+            {
+                return Err(EngineError::Unsupported("enterPlay: direct entry method or options").into());
+            }
+            let card = arguments.card(0)?;
+            if engine.in_play(card) {
+                return Err(EngineError::Unsupported("enterPlay: already in play").into());
+            }
+            let zone = arguments.parsed(1)?;
+            if !matches!(
+                zone,
+                crate::model::ZoneName::Support
+                    | crate::model::ZoneName::InnerCircle
+                    | crate::model::ZoneName::Agenda
+            ) {
+                return Err(EngineError::Unsupported("enterPlay: direct entry destination").into());
+            }
+            let controller = arguments.text(2)?;
+            mutate(engine, |copy| {
+                copy.enter_play_by(
+                    &card.id,
+                    zone,
+                    controller,
+                    controller,
+                    super::entry::EntryMethod::PutIntoPlay,
+                )
+            })
         }
         "moveZone" => {
             let id = &arguments.card(0)?.id;
@@ -1799,7 +1839,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "participationTextAllows" => json(engine.participation_text_allows(
             arguments.card(0)?,
             arguments.conflict(1)?,
-            arguments.parsed(2)?,
+            match args.get(2) {
+                None => false,
+                Some(Value::Object(fields))
+                    if fields.len() == 1
+                        && fields.get("$undefined") == Some(&Value::Bool(true)) =>
+                {
+                    false
+                }
+                Some(_) => arguments.parsed(2)?,
+            },
         )?),
         "cannotDeclareAttack" => {
             let conflict = arguments
