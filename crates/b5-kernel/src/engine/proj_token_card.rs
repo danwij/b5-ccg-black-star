@@ -2,7 +2,7 @@
 use super::{
     Engine,
     content::get_behavior,
-    error::{EngineError, EngineResult},
+    error::EngineResult,
     participation::ability_named,
 };
 use crate::model::{
@@ -83,13 +83,10 @@ impl Engine {
             listed.extend(self.opposition_abilities(conflict)?);
             dedupe(listed)
         };
-        let target_seat = if replay {
-            conflict.initiator_seat.as_str()
-        } else {
-            // A null seat compares unequal to every seat, which the Rust label cannot express.
-            you.ok_or(EngineError::Unsupported("generatedConflictCard: publicConflictTargetLabel without a seat"))?
-        };
-        let target = self.public_conflict_target_label(conflict, target_seat)?.filter(|label| !label.is_empty());
+        let viewer = if replay { Some(conflict.initiator_seat.as_str()) } else { you };
+        let target = self
+            .public_conflict_target_label_for_viewer(conflict, viewer)?
+            .filter(|label| !label.is_empty());
         let source_text = definition.map(|definition| {
             definition
                 .effective_text_by_ruleset

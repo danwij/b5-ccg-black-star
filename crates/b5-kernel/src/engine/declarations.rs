@@ -770,6 +770,7 @@ impl Engine {
                     | "action"
                     | "aftermath"
                     | "aftermath-target"
+                    | "repair-amount"
                     | "homeworld-bonus"
                     | "casualty-aftermath"
                     | "casualty-selection"
@@ -777,6 +778,7 @@ impl Engine {
                     | "event-chosen-influence"
                     | "hand-inspection"
                     | "follow-discard"
+                    | "filter"
                     | "participation-ability"
                     | "event-strength-choice"
                     | "event-rotation-cost"
@@ -917,6 +919,7 @@ impl Engine {
             Some("participation-ability") => {
                 return self.finish_participation_ability(actor, &option, pending);
             }
+            Some("filter") => return self.answer_aftermath_filter(pending, &option),
             Some("hand-inspection" | "follow-discard") => {
                 return self.answer_telepathic_scan(actor, pending, &option);
             }
@@ -942,6 +945,9 @@ impl Engine {
         }
         if flow == Some("aftermath-target") {
             return self.finish_aftermath_target(actor, &option, pending);
+        }
+        if flow == Some("repair-amount") {
+            return self.finish_fleet_repair_amount(actor, &option, pending);
         }
         if flow == Some("homeworld-bonus") {
             return self.finish_homeworld_bonus(actor, &option, pending);

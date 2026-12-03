@@ -75,6 +75,7 @@ pub const METHODS: &[&str] = &[
     "beginSponsorReadied",
     "behavior",
     "bluffRevealBanned",
+    "bumpWarTension",
     "calculateInitiative",
     "calculateSponsorCost",
     "canAssist",
@@ -96,6 +97,7 @@ pub const METHODS: &[&str] = &[
     "casualtyTreatment",
     "chainOfCommandBlocksLead",
     "characterSearchMatches",
+    "checkNeutralization",
     "checkShadowWarThreshold",
     "checkVictory",
     "chrysalisWaiver",
@@ -1163,6 +1165,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let conflict = arguments.conflict(0)?;
             mutate(engine, |copy| copy.apply_conflict_card_rewards(&conflict.id))
         }
+        "checkNeutralization" => {
+            let card = arguments.card(0)?;
+            if args.len() > 1 {
+                return Err(EngineError::Unsupported(
+                    "checkNeutralization: attributed damage or aftermath context",
+                )
+                .into());
+            }
+            mutate(engine, |copy| copy.check_neutralization(&card.id))
+        }
         "cleanupConflict" => {
             let conflict = arguments.text(0)?;
             mutate(engine, |copy| copy.cleanup_conflict(conflict))
@@ -1190,6 +1202,13 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "beginDraw" => mutate(engine, Engine::begin_draw),
         "resolveNextConflict" => mutate(engine, Engine::resolve_next_conflict),
+        "bumpWarTension" if args.len() == 1 => {
+            let conflict = arguments.conflict(0)?;
+            if !conflict.war {
+                return Err(EngineError::Unsupported("bumpWarTension: a non-war conflict").into());
+            }
+            mutate(engine, |copy| copy.bump_war_tension(&conflict.id))
+        }
         "addConflict" => {
             let partial = arguments.parsed(0)?;
             mutate(engine, |copy| {

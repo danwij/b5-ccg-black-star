@@ -248,9 +248,10 @@ impl Engine {
     fn resolve_minor_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         type Answer = fn(&mut Engine, &str, &str) -> EngineResult<()>;
         // `true` hands the answer the whole option, otherwise what follows the prefix.
-        let answers: [(&str, bool, Answer); 9] = [
+        let answers: [(&str, bool, Answer); 10] = [
             ("assist:", true, Engine::assist),
             ("heal:", false, Engine::heal),
+            ("repair:", false, Engine::begin_fleet_repair),
             ("promote:", false, Engine::begin_promote),
             ("action-duty:", true, Engine::pay_action_duty),
             ("place:", false, Engine::place_contingency),

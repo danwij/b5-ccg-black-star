@@ -1,14 +1,13 @@
-//! Repairing damaged fleets and locations in the action menu: `canRepair`, the free Drakh repair
-//! and their recovery previews (gameplay spine, milestone 15). The repair command itself is not
-//! translated.
+//! Native fleet repair and the action menu's fleet and location repair previews.
 
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction, safe_integer},
+    helpers::{controlled, faction, literal, safe_integer},
 };
 use crate::model::{
-    CardInstance, CardType, EnhancementBehaviorUnmarkedFleetServices, FactionState, MarkName, js,
+    CardInstance, CardType, EnhancementBehaviorUnmarkedFleetServices, FactionState, MarkName,
+    PendingChoice, PhaseName, ZoneName, js,
 };
 use serde_json::{Value, json};
 
@@ -179,29 +178,159 @@ impl Engine {
         }))
     }
 
-    // ts: Engine.repairRecoveryChoices
-    pub(crate) fn repair_recovery_choices(&self, card: &CardInstance) -> EngineResult<Vec<Value>> {
-        // ts: Engine.repairAmountOptions
-        let maximum = self.repair_maximum(card)?;
+    // ts: Engine.repairAmountOptions
+    fn repair_amount_options(&self, card: &CardInstance) -> EngineResult<(i64, Vec<i64>)> {
+        let maximum = safe_integer(self.repair_maximum(card)?, "a repair amount")?;
         let controller = faction(&self.state, &card.controller_seat)?;
         let mut affordable = Vec::new();
-        for step in 1..=safe_integer(maximum, "a repair amount")? {
-            let amount = step as f64;
-            if self.repair_spendable(controller, card)? >= self.repair_influence_cost(card, amount)?
+        for amount in 1..=maximum {
+            if self.repair_spendable(controller, card)?
+                >= self.repair_influence_cost(card, amount as f64)?
             {
                 affordable.push(amount);
             }
         }
-        // Mirror the native action's amount prompt: otherwise it executes the full repair.
-        let prompted = maximum > 1.0
-            && (self.repair_influence_cost(card, maximum)? == 0.0
+        Ok((maximum, affordable))
+    }
+
+    fn repair_prompts_for_amount(
+        &self,
+        card: &CardInstance,
+        maximum: i64,
+        affordable: &[i64],
+    ) -> EngineResult<bool> {
+        Ok(maximum > 1
+            && (self.repair_influence_cost(card, maximum as f64)? == 0.0
                 || !self.unmarked_fleet_services(&card.controller_seat)?.is_empty()
-                || !affordable.contains(&maximum));
-        let amounts = if prompted { affordable } else { vec![maximum] };
+                || !affordable.contains(&maximum)))
+    }
+
+    // ts: Engine.repairRecoveryChoices
+    pub(crate) fn repair_recovery_choices(&self, card: &CardInstance) -> EngineResult<Vec<Value>> {
+        let (maximum, affordable) = self.repair_amount_options(card)?;
+        let amounts = if self.repair_prompts_for_amount(card, maximum, &affordable)? {
+            affordable
+        } else {
+            vec![maximum]
+        };
         amounts
             .into_iter()
-            .map(|amount| self.repair_recovery_preview(card, amount))
+            .map(|amount| self.repair_recovery_preview(card, amount as f64))
             .collect()
+    }
+
+    pub(super) fn begin_fleet_repair(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        self.repair_fleet(actor, id, None)
+    }
+
+    pub(super) fn finish_fleet_repair_amount(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let id = pending.resume.get("instanceId").and_then(Value::as_str);
+        let generation = pending.resume.get("generation").and_then(Value::as_i64);
+        let card = id
+            .and_then(|id| self.state.instances.get(id))
+            .filter(|card| {
+                Some(card.entry_generation) == generation && card.controller_seat == actor
+            })
+            .ok_or_else(|| EngineError::Rejected("That repair target has changed.".to_owned()))?;
+        let id = card.id.clone();
+        let amount = option.parse().map_err(|_| {
+            EngineError::Rejected("That repair amount is not legal.".to_owned())
+        })?;
+        self.repair_fleet(actor, &id, Some(amount))
+    }
+
+    // ts: Engine.repair, with a fleet in the Action round
+    fn repair_fleet(&mut self, actor: &str, id: &str, chosen: Option<i64>) -> EngineResult<()> {
+        let card = self.state.instances.get(id)
+            .ok_or_else(|| EngineError::Rejected("That repair is not legal.".to_owned()))?;
+        if self.state.phase != PhaseName::Action || self.def(card)?.primary_type != CardType::Fleet {
+            return Err(EngineError::Unsupported("repair: outside native fleet repair"));
+        }
+        if card.controller_seat != actor
+            || !self.in_play(card)
+            || !self.can_repair(faction(&self.state, actor)?, card)?
+        {
+            return Err(EngineError::Rejected("That repair is not legal.".to_owned()));
+        }
+        let (maximum, affordable) = self.repair_amount_options(card)?;
+        if chosen.is_none() && self.repair_prompts_for_amount(card, maximum, &affordable)? {
+            let name = &self.def(card)?.name;
+            let mut options = Vec::new();
+            for amount in affordable {
+                let preview = self.repair_recovery_preview(card, amount as f64)?;
+                let cost = self.repair_influence_cost(card, amount as f64)?;
+                options.push(json!({
+                    "id": amount.to_string(),
+                    "label": format!("Repair {amount} normal damage ({cost} influence)"),
+                    "recoveryChoices": [preview],
+                }));
+            }
+            let generation = card.entry_generation;
+            let choice = self.choice(
+                json!({
+                    "chooserSeat": actor, "kind": "amount", "optional": false,
+                    "visibility": "public",
+                    "prompt": format!("How much normal damage should {name} repair?"),
+                    "publicPrompt": format!("{name} is choosing a repair amount."),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                literal(json!({"flow": "repair-amount", "instanceId": id, "generation": generation}))?,
+            )?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        let amount = chosen.unwrap_or(maximum);
+        if amount <= 0 || amount > maximum {
+            return Err(EngineError::Rejected("That repair amount is not legal.".to_owned()));
+        }
+        let cost = self.repair_influence_cost(card, amount as f64)?;
+        if let Some(error) = self.pay_development_influence(actor, cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        self.mark_rotated_for_cost(id)?;
+        self.begin_card_action(id, "repair")?;
+        let card = self.instance_mut(id)?;
+        card.normal_damage -= amount;
+        card.normal_damage_removed_this_turn =
+            Some(card.normal_damage_removed_this_turn.unwrap_or(0) + amount);
+        self.discard_aftermaths_on_fully_repaired_fleet(id)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.discardAftermathsOnHostFullyRepaired, for native repair
+    fn discard_aftermaths_on_fully_repaired_fleet(&mut self, host_id: &str) -> EngineResult<()> {
+        let host = self.instance(host_id)?;
+        if host.normal_damage + host.severe_damage > 0 {
+            return Ok(());
+        }
+        self.with_discard_batch(|engine| {
+            let ids: Vec<_> = engine.state.instances.keys().cloned().collect();
+            for id in ids {
+                let attached = engine.instance(&id)?;
+                if attached.attached_to.as_deref() != Some(host_id)
+                    || attached.neutralized
+                    || !matches!(attached.zone, ZoneName::InnerCircle | ZoneName::Support)
+                    || !engine.behavior(attached)?.is_some_and(|behavior| {
+                        behavior.aftermath.as_ref()
+                            .is_some_and(|after| after.discard_when_host_fully_repaired == Some(true))
+                    })
+                {
+                    continue;
+                }
+                engine.remove_instance(&id, ZoneName::Discard)?;
+                engine.instance_mut(&id)?.face_down = false;
+                let aftermath = &engine.def(engine.instance(&id)?)?.name;
+                let fleet = &engine.def(engine.instance(host_id)?)?.name;
+                engine.log("public", &format!("{aftermath} is discarded ({fleet} fully repaired)."), None)?;
+            }
+            Ok(())
+        })
     }
 
     // ts: Engine.freeRepairSources

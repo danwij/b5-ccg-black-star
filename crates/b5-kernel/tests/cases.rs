@@ -1771,6 +1771,16 @@ impl Run<'_> {
             if method == "psiCorpsCard" && index == 0 && let Some(id) = arg.get("$card") {
                 return self.substitute(id);
             }
+            if method == "bumpWarTension"
+                && index == 0
+                && !arg.get("$ref")
+                    .and_then(Value::as_str)
+                    .and_then(|path| path.strip_prefix("state.conflicts["))
+                    .and_then(|path| path.strip_suffix(']'))
+                    .is_some_and(|selector| !selector.is_empty() && !selector.contains('[') && !selector.contains(']'))
+            {
+                return unsupported("bumpWarTension: conflict outside the current state");
+            }
             if matches!(method.as_str(), "cleanupConflict" | "applyConflictCardRewards")
                 && index == 0
                 && !arg.get("$ref").and_then(Value::as_str).is_some_and(|path| {

@@ -13,7 +13,8 @@ use super::{
 use crate::model::{
     AbilityName, AgendaBehaviorFactionService, CardInstance, CardType, Commitment, CommitmentRole,
     ConflictBehaviorRankedResolution, ConflictBehaviorResolutionPackage, ConflictBehaviorSearchOutcome,
-    ConflictState, ConflictStateStatus, ContinuityCardPolicy, DiscardOrderBatchOwnersCards,
+    ConflictState, ConflictStateSelectedFilter, ConflictStateStatus, ContinuityCardPolicy,
+    DiscardOrderBatchOwnersCards,
     EffectOpObject70Kind, JsRecord, OngoingCardPolicy, OperationKind, PendingChoice,
     ProlongedTalksStage, ResponseCardPolicy, ZoneName,
 };
@@ -992,7 +993,7 @@ impl Engine {
     }
 
     // ts: Engine.bumpWarTension
-    fn bump_war_tension(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn bump_war_tension(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         if let Some(target) = conflict.target_faction_seat.as_deref()
             .filter(|target| conflict.war && !target.is_empty())
@@ -1009,7 +1010,6 @@ impl Engine {
     }
 
     fn settle_pre_reward_obligations(&mut self, id: &str) -> EngineResult<()> {
-        let conflict = self.conflict(id)?;
         let turn = self.state.turn;
         guard(
             self.state
@@ -1172,16 +1172,59 @@ impl Engine {
                 )?;
             }
         }
-        guard(
-            self.conflict(id)?.selected_filter.is_none()
-                && self.state.instances.values().any(|card| {
-                    card.definition_id == "fixture.aftermath.destined"
-                        && card.zone == ZoneName::Hand
+        if self.conflict(id)?.selected_filter.is_none()
+            && self.state.instances.values().any(|card| {
+                card.definition_id == "fixture.aftermath.destined" && card.zone == ZoneName::Hand
+            })
+        {
+            let chooser = self.conflict(id)?.initiator_seat.clone();
+            let options: Vec<_> = ["diplomacy", "intrigue", "psi", "military", "leadership"]
+                .into_iter()
+                .flat_map(|kind| {
+                    [
+                        json!({"id":format!("filter:{kind}:won"),"label":format!("Won {kind}")}),
+                        json!({"id":format!("filter:{kind}:lost"),"label":format!("Lost {kind}")}),
+                    ]
+                })
+                .collect();
+            let choice = self.choice(
+                json!({
+                    "chooserSeat":chooser,"kind":"filter","optional":false,"visibility":"public",
+                    "prompt":"Select the aftermath type and result.",
+                    "publicPrompt":"An aftermath filter is being selected.","options":options,"min":1,"max":1
                 }),
-            "continueResolvedConflict: an aftermath filter",
-        )?;
+                literal(json!({"flow":"filter","conflictId":id}))?,
+            )?;
+            self.prompt(choice);
+            return Ok(());
+        }
         self.leaders_world_roam_guard(id)?;
         self.open_aftermath(id)
+    }
+
+    // ts: Engine.resolveOptionNative, kind "filter". The printed destined-filter is separate.
+    pub(super) fn answer_aftermath_filter(
+        &mut self,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        guard(pending.kind != "filter", "resolveOptionNative: a different filter")?;
+        let current = self.current_resolving()?
+            .ok_or(EngineError::Unsupported("openAftermath: no resolving conflict"))?
+            .id.clone();
+        if let Some(id) = pending.resume.get("conflictId").and_then(Value::as_str)
+            && let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| conflict.id == id)
+            && let Some(suffix) = option.strip_prefix("filter:")
+        {
+            let Some((kind, result)) = suffix.split_once(':') else {
+                return unsupported("aftermath filter: an invalid option");
+            };
+            conflict.selected_filter = Some(ConflictStateSelectedFilter {
+                r#type: kind.to_owned(),
+                won: result == "won",
+            });
+        }
+        self.open_aftermath(&current)
     }
 
     /// The prompts between scoring and `promptTimingResolution`.
