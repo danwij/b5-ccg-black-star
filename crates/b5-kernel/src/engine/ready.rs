@@ -1305,7 +1305,7 @@ impl Engine {
             {
                 continue;
             }
-            let resume = super::helpers::literal(serde_json::json!({"flow": "ordered-discard-ready", "queue": &queue[index..]}))?;
+            let resume = literal(serde_json::json!({"flow": "ordered-discard-ready", "queue": &queue[index..]}))?;
             let choice = self.choice(serde_json::json!({
                 "questionSourceId": entry.id, "chooserSeat": actor, "kind": "list",
                 "optional": true, "visibility": "public",
@@ -1352,9 +1352,9 @@ impl Engine {
     }
 
     pub(super) fn answer_ordered_discard_ready(
-        &mut self, actor: &str, pending: &crate::model::PendingChoice, option: &str,
+        &mut self, actor: &str, pending: &PendingChoice, option: &str,
     ) -> EngineResult<()> {
-        let queue: Vec<crate::model::IdGeneration> = super::helpers::literal(pending.resume.get("queue").cloned().unwrap_or(serde_json::Value::Null))?;
+        let queue: Vec<crate::model::IdGeneration> = literal(pending.resume.get("queue").cloned().unwrap_or(serde_json::Value::Null))?;
         let source = queue.first().ok_or(EngineError::Invariant("an empty Ready discard queue"))?;
         if option == "decline" {
             return self.prompt_ordered_discard_end_ready(Some(queue[1..].to_vec()));
@@ -1378,7 +1378,7 @@ impl Engine {
             }));
             entries.push(serde_json::json!({"id": card.id, "generation": card.entry_generation, "owner": card.owner_seat}));
         }
-        let resume = super::helpers::literal(serde_json::json!({
+        let resume = literal(serde_json::json!({
             "flow": "ordered-discard-target",
             "sourceId": source.id,
             "sourceGeneration": source.generation,
@@ -1396,13 +1396,13 @@ impl Engine {
     }
 
     pub(super) fn finish_ready_ordered_discard(
-        &mut self, actor: &str, pending: &crate::model::PendingChoice, target: &str,
+        &mut self, actor: &str, pending: &PendingChoice, target: &str,
     ) -> EngineResult<()> {
         let Some(ready_queue) = pending.resume.get("readyQueue") else {
             return unsupported("ordered-discard-target: an Action round ability");
         };
         let changed = || EngineError::Rejected("That discard source or target changed.".to_owned());
-        let queue: Vec<crate::model::IdGeneration> = super::helpers::literal(ready_queue.clone())?;
+        let queue: Vec<crate::model::IdGeneration> = literal(ready_queue.clone())?;
         let source = queue.first().ok_or_else(changed)?;
         if pending.resume.get("sourceId").and_then(serde_json::Value::as_str) != Some(source.id.as_str())
             || pending.resume.get("sourceGeneration").and_then(serde_json::Value::as_i64) != Some(source.generation)
