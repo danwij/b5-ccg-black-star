@@ -885,28 +885,34 @@ impl Engine {
             }),
             "sanctityActions",
         )?;
-        // recoveryActions
-        for source in self.character_action_sources(actor, None)? {
-            guard(
-                self.behaves(source, |b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.recovery_service.is_some())
-                        || b.enhancement
+        // recoveryActions filters serviceSourceReady before inspecting service kinds.
+        if self.state.phase == PhaseName::Action {
+            for source in self
+                .character_action_sources(actor, None)?
+                .into_iter()
+                .filter(|source| self.in_play(source))
+            {
+                guard(
+                    self.behaves(source, |b| {
+                        b.character
                             .as_ref()
-                            .is_some_and(|e| e.recovery_service.is_some())
-                        || b.aftermath
-                            .as_ref()
-                            .is_some_and(|a| a.recovery_service.is_some())
-                        || b.agenda
-                            .as_ref()
-                            .is_some_and(|a| a.faction_service.is_some())
-                        || b.group
-                            .as_ref()
-                            .is_some_and(|g| g.recovery_service.is_some())
-                })?,
-                "recoveryActions",
-            )?;
+                            .is_some_and(|c| c.recovery_service.is_some())
+                            || b.enhancement
+                                .as_ref()
+                                .is_some_and(|e| e.recovery_service.is_some())
+                            || b.aftermath
+                                .as_ref()
+                                .is_some_and(|a| a.recovery_service.is_some())
+                            || b.agenda
+                                .as_ref()
+                                .is_some_and(|a| a.faction_service.is_some())
+                            || b.group
+                                .as_ref()
+                                .is_some_and(|g| g.recovery_service.is_some())
+                    })?,
+                    "recoveryActions",
+                )?;
+            }
         }
         // oblivionActions
         guard(
@@ -986,14 +992,9 @@ impl Engine {
                 })?,
             "lowerTensionSupportOptions",
         )?;
-        // duplicateDrakhSearchLegal
         for card in self.hand(actor)? {
             guard(
-                self.behaves(card, |b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.duplicate_drakh_hand_search.is_some())
-                })?,
+                self.duplicate_drakh_search_legal(actor, card)?,
                 "duplicateDrakhSearchLegal",
             )?;
         }

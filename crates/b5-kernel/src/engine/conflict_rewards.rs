@@ -190,12 +190,15 @@ impl Engine {
     // ts: Engine.applyConflictCardRewards
     pub(crate) fn apply_conflict_card_rewards(&mut self, id: &str) -> EngineResult<()> {
         self.recurring_rewards(id)?;
-        self.conflict_reward_guards(id)?;
+        let inspection_without_review = self.conflict_reward_guards(id)?;
         self.apply_vital_interests(id)?;
         self.record_conflict_turn_obligations(id)?;
         self.character_outcome_reward_guard(id)?;
         self.record_conflict_victory(id)?;
         self.generated_reward_guard(id)?;
+        if inspection_without_review {
+            self.conflict_mut(id)?.inspection_reward_done = Some(true);
+        }
         let conflict = self.conflict(id)?;
         let Some(card_id) = conflict.card_instance_id.clone() else {
             return Ok(());
@@ -209,13 +212,17 @@ impl Engine {
     }
 
     /// The reward branches of `applyConflictCardRewards` that are not translated, in order:
-    /// each refuses whenever its own conditions could hold.
-    fn conflict_reward_guards(&self, id: &str) -> EngineResult<()> {
+    /// each refuses whenever its own conditions could hold. Returns whether to settle a
+    /// Telepathic Scan win that provides no cards to review.
+    fn conflict_reward_guards(&self, id: &str) -> EngineResult<bool> {
+        use crate::model::ConflictBehaviorInspectionReward;
+
         let conflict = self.conflict(id)?;
         let printed = get_behavior(Some(&conflict.behavior_id))?;
         let rule = printed.as_ref().and_then(|b| b.conflict.as_ref());
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
         let won = truthy(conflict.won);
+        let mut inspection_without_review = false;
         guard(
             conflict.alien_transfer.is_some() || rule.is_some_and(|r| r.conflict_control.is_some()),
             "controlConflictOutcome",
@@ -248,9 +255,18 @@ impl Engine {
                 won && !blanked && truthy(rule.psi_attack_sustain),
                 "applyConflictCardRewards: a psi lock",
             )?;
+            let inspection_due = won
+                && !blanked
+                && conflict.status != ConflictStateStatus::Canceled
+                && !truthy(conflict.inspection_reward_done)
+                && (rule.inspection_verdict.is_some() || rule.inspection_reward.is_some());
+            // TS beginFollowInspection gets zero cards without the first rotated supporter.
+            inspection_without_review = inspection_due
+                && rule.inspection_verdict.is_none()
+                && rule.inspection_reward == Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard)
+                && (conflict.target_faction_seat.is_none() || conflict.first_rotated_supporter.is_none());
             guard(
-                won && !blanked
-                    && (rule.inspection_verdict.is_some() || rule.inspection_reward.is_some()),
+                inspection_due && !inspection_without_review,
                 "applyConflictCardRewards: an inspection reward",
             )?;
             guard(
@@ -278,7 +294,7 @@ impl Engine {
             conflict.deck_inspection_reward.is_some() && won,
             "applyConflictCardRewards: a deck inspection",
         )?;
-        Ok(())
+        Ok(inspection_without_review)
     }
 
     fn apply_vital_interests(&mut self, id: &str) -> EngineResult<()> {
@@ -845,6 +861,7 @@ impl Engine {
                             || kind == "loseShadowInfluence"
                             || kind == "loseVorlonInfluence"
                             || kind == "gainInfluence"
+                            || kind == "gainInfluenceIfRatingBelow"
                             || kind == "loseInfluence"
                             || kind == "transferInfluenceFromTarget"
                             || kind == "adjustUnrest"

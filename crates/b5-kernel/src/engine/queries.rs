@@ -30,6 +30,34 @@ impl Engine {
         card_in_play(card)
     }
 
+    // ts: Engine.duplicateDrakhSearchLegal
+    pub(crate) fn duplicate_drakh_search_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<bool> {
+        if self.zone_seat(source) != actor
+            || source.zone != ZoneName::Hand
+            || !self.behavior(source)?.is_some_and(|behavior| {
+                behavior.character.as_ref().is_some_and(|character| {
+                    character.duplicate_drakh_hand_search == Some(true)
+                })
+            })
+        {
+            return Ok(false);
+        }
+        let name = &self.def(source)?.name;
+        for other in self.state.instances.values() {
+            if other.controller_seat != actor
+                && self.in_play(other)
+                && self.def(other)?.name == *name
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.characterSearchMatches
     pub(crate) fn character_search_matches<'a>(
         &'a self,

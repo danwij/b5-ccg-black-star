@@ -10,13 +10,15 @@ use super::{
     Engine,
     blanking::unstuck_placeholder,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, controlled, faction},
+    helpers::{action_active, active_factions, controlled, faction},
+    participation::ability_named,
     post_dispatch::names_g_quan,
 };
 use crate::model::{
     AgendaBehaviorAgendaRoundPolicy, CardDefinition, CardInstance, CardType,
     CharacterBehaviorLeadersWorldCharacter, CharacterBehaviorRoundCharacter,
-    CoincidenceOrPremonition, CombatSearchPolicy, ConflictStateStatus, EventBehavior,
+    CoincidenceOrPremonition, CombatSearchPolicy, ConflictModifierKind, ConflictState,
+    ConflictStateStatus, EventBehavior,
     EventBehaviorChooseInfluence, EventBehaviorConditionEvent, EventBehaviorEffectTextCost,
     EventBehaviorEntryEconomy, EventBehaviorModes, EventBehaviorParticipationEvent, EventBehaviorPoliticalIntervention,
     EventBehaviorRacialChoice, EventBehaviorRecoveryService, EventBehaviorRoundEvent,
@@ -1265,6 +1267,99 @@ impl Engine {
         Ok(targets)
     }
 
+    // ts: Engine.modifierTargetLegal
+    pub(crate) fn modifier_target_legal(
+        &self,
+        actor: &str,
+        kind: ConflictModifierKind,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if conflict.status != ConflictStateStatus::Initiated {
+            return Ok(false);
+        }
+        let own = conflict.initiator_seat == actor;
+        match kind {
+            ConflictModifierKind::Duel => Ok(conflict.war && own),
+            ConflictModifierKind::Allow => Ok(true),
+            ConflictModifierKind::Change => {
+                for entry in &conflict.commitments {
+                    if !action_active(&self.state, entry.card_action_id.as_deref()) {
+                        continue;
+                    }
+                    if let Some(card) = self.state.instances.get(&entry.instance_id)
+                        && self.in_play(card)
+                        && card.controller_seat == actor
+                        && self.def(card)?.primary_type == CardType::Character
+                        && conflict.commitments.iter().any(|entry| {
+                            entry.instance_id == card.id
+                                && entry.entry_generation.is_none_or(|generation| {
+                                    generation == card.entry_generation
+                                })
+                        })
+                    {
+                        return Ok(true);
+                    }
+                }
+                Ok(false)
+            }
+            ConflictModifierKind::Accommodations => Ok(!own && !conflict.multi_side),
+            ConflictModifierKind::Momentum => {
+                if !conflict.war {
+                    return Ok(false);
+                }
+                let mut targets = Vec::new();
+                for seat in active_factions(&self.state) {
+                    if self.conflict_targets_controller(conflict, &seat.seat_id)? {
+                        targets.push(seat.seat_id.as_str());
+                    }
+                }
+                Ok(!targets.is_empty()
+                    && !self.state.conflicts.iter().any(|other| {
+                        other.initiated_turn == Some(self.state.turn)
+                            && matches!(
+                                other.status,
+                                ConflictStateStatus::Initiated
+                                    | ConflictStateStatus::Resolved
+                                    | ConflictStateStatus::Canceled
+                            )
+                            && targets.contains(&other.initiator_seat.as_str())
+                    }))
+            }
+            ConflictModifierKind::Demons => {
+                if !own {
+                    return Ok(false);
+                }
+                let eligible = |traits: &[String]| {
+                    traits.iter().any(|title| {
+                        let title = title.to_ascii_lowercase();
+                        title.contains("crusade") || title.contains("legacy")
+                    })
+                };
+                if let Some(traits) = conflict.initiating_card_traits.as_deref() {
+                    return Ok(eligible(traits));
+                }
+                if let Some(card) = conflict
+                    .card_instance_id
+                    .as_deref()
+                    .filter(|id| !id.is_empty())
+                    .and_then(|id| self.state.instances.get(id))
+                {
+                    return Ok(eligible(&self.def(card)?.bold_traits));
+                }
+                Ok(false)
+            }
+            ConflictModifierKind::Right => {
+                let seat = faction(&self.state, actor)?;
+                Ok(self.faction_mark_total(seat, MarkName::Destiny)?
+                    + self.faction_mark_total(seat, MarkName::Vorlon)?
+                    >= 3.0)
+            }
+            ConflictModifierKind::Strange | ConflictModifierKind::Cost => {
+                Ok(!own && ability_named(&conflict.r#type).is_some())
+            }
+        }
+    }
+
     // ts: Engine.eventPlayLegalWithBudgetQuote
     /// Whether `actor` may play the event `card` now: its behavior gates in order, its identity,
     /// round and response gates, and whether some target makes it affordable.
@@ -1378,11 +1473,19 @@ impl Engine {
         if behavior.participant_tactic.is_some() {
             return unsupported("participantTacticPlans");
         }
-        if behavior.conflict_modifier.is_some() {
-            if self.state.conflicts.is_empty() {
+        if let Some(kind) = behavior.conflict_modifier {
+            let mut legal_target = false;
+            for conflict in &self.state.conflicts {
+                if self.modifier_target_legal(actor, kind, conflict)?
+                    && !self.event_host_protected(actor, Some(&conflict.id), Some("conflict"), None)?
+                {
+                    legal_target = true;
+                    break;
+                }
+            }
+            if !legal_target {
                 return Ok(false);
             }
-            return unsupported("modifierTargetLegal");
         }
         match behavior.entry_economy {
             Some(

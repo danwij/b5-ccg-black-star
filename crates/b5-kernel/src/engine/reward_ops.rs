@@ -55,6 +55,12 @@ impl Engine {
         targets: &[String],
     ) -> EngineResult<bool> {
         match text(op, "op")? {
+            "gainInfluenceIfRatingBelow" => {
+                let rating = faction(&self.state, actor)?.influence_rating as f64;
+                if rating < number(op, "below")? {
+                    self.gain_from_source(source_id, actor, number(op, "amount")?)?;
+                }
+            }
             "reverseLastGain" => self.reverse_last_gain(actor)?,
             "tryReverseBuild" => self.try_reverse_build(actor)?,
             "scheduleReadyPayment" => {

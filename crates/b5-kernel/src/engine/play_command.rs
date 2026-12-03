@@ -371,7 +371,11 @@ impl Engine {
             {
                 continue;
             }
-            guard(event.conflict_modifier.is_some(), "modifierTargetLegal")?;
+            if let Some(kind) = event.conflict_modifier
+                && !self.modifier_target_legal(actor, kind, conflict)?
+            {
+                continue;
+            }
             guard(event.participation_event.is_some(), "vipConflictLegal")?;
             guard(set(event.require_war_or_shadow_military), "eyesConflictLegal")?;
             guard(
@@ -787,7 +791,17 @@ impl Engine {
         if !self.identity_allows(&definition, None)? {
             return rejected("That event identity cannot be played again.");
         }
-        guard(event.conflict_modifier.is_some(), "modifierTargetLegal")?;
+        if let Some(kind) = event.conflict_modifier {
+            let Some(conflict) = target_id
+                .and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id))
+            else {
+                return rejected("Choose a legal conflict for this event.");
+            };
+            if !self.modifier_target_legal(actor, kind, conflict)? {
+                return rejected("Choose a legal conflict for this event.");
+            }
+            return Err(EngineError::Unsupported("addConflictModifier"));
+        }
         guard(set(event.require_war_or_shadow_military), "eyesConflictLegal")?;
         guard(event.select_own_fleets_up_to.is_some(), "finishPlay: fleet selection")?;
         guard(set(event.after_attack_participation), "afterAttackChoices")?;

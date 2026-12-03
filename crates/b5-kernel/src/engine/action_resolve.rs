@@ -198,6 +198,19 @@ impl Engine {
             };
             return self.begin_character_retrieval(actor, &source, None);
         }
+        if option.starts_with("duplicate-drakh-search:") {
+            guard(self.state.substep == "mercenary", "duplicateDrakhSearchLegal")?;
+            self.action_answer_preamble(actor, option)?;
+            let source = self.hand(actor)?.into_iter().find(|card| {
+                option == format!("duplicate-drakh-search:{}:{}", card.id, card.entry_generation)
+            });
+            if let Some(card) = source
+                && self.duplicate_drakh_search_legal(actor, card)?
+            {
+                return unsupported("duplicateDrakhSearchLegal");
+            }
+            return Err(EngineError::Rejected("That duplicate search is unavailable.".to_owned()));
+        }
         if option != "pass" {
             return self.resolve_minor_action(actor, option);
         }
