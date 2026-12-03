@@ -1977,7 +1977,7 @@ impl Engine {
                 }
             }
         }
-        self.character_replacement_guard(actor, &hand)?;
+        self.character_replacement_options(actor, &hand, collected)?;
         guard(
             self.any_live_behavior(|card, behavior| {
                 !card.neutralized
@@ -2050,9 +2050,13 @@ impl Engine {
         Ok(true)
     }
 
-    /// `canFreeReplace` and `canNamedReplace`: neither holds without a naming route between the
-    /// replacement and the target.
-    fn character_replacement_guard(&self, actor: &str, hand: &[&CardInstance]) -> EngineResult<()> {
+    // ts: Engine.collectActionOptions, ordinary paid replacement with no public quote
+    fn character_replacement_options(
+        &self,
+        actor: &str,
+        hand: &[&CardInstance],
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
         for target in self.state.instances.values() {
             if !matches!(target.zone, ZoneName::Support | ZoneName::InnerCircle)
                 || self.def(target)?.primary_type != CardType::Character
@@ -2098,7 +2102,25 @@ impl Engine {
                                 .as_ref()
                                 .is_some_and(|terms| terms.name == definition.name)
                     });
-                guard(free || named || by_target, "canNamedReplace")?;
+                if !free && !named && !by_target {
+                    continue;
+                }
+                guard(free, "canFreeReplace: an action option")?;
+                guard(replacement.owner_seat != actor, "canNamedReplace: another hand owner")?;
+                if !self.can_named_replace(target, replacement)? {
+                    continue;
+                }
+                guard(self.public_development_quote_safe(), "replacementPreview: a public quote")?;
+                let cost = self.replacement_influence_cost(target, replacement)?;
+                let price = if js::truthy_number(cost) {
+                    format!(" (apply {} influence)", number_to_string(cost))
+                } else {
+                    String::new()
+                };
+                collected.push(
+                    format!("replace:{}:{}", target.id, replacement.id),
+                    format!("Replace {} with {}{price}.", self.def(target)?.name, definition.name),
+                );
             }
         }
         Ok(())

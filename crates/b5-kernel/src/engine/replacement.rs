@@ -291,7 +291,7 @@ impl Engine {
 
     // ts: Engine.canNamedReplace, outside a search
     /// Citizen G'Kar, Chrysalis, Zathras and the Disillusioned are not translated.
-    fn can_named_replace(
+    pub(crate) fn can_named_replace(
         &self,
         target: &CardInstance,
         replacement: &CardInstance,
@@ -300,6 +300,10 @@ impl Engine {
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let own = self.behavior(target)?;
         let target_character = own.as_ref().and_then(|b| b.character.as_ref());
+        guard(
+            character.is_some_and(|c| c.replace_foreign_named.is_some()),
+            "canNamedReplace: a foreign named replacement",
+        )?;
         guard(
             [character, target_character].iter().any(|entry| {
                 entry

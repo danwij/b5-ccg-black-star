@@ -72,6 +72,7 @@ pub const METHODS: &[&str] = &[
     "canAssist",
     "canBecomeAmbassador",
     "canHeal",
+    "canNamedReplace",
     "canParticipate",
     "canPromote",
     "canPromoteRequirements",
@@ -1213,6 +1214,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         ),
         "deck" => json(engine.deck(arguments.text(0)?)),
         "race" => json(engine.race(arguments.card(0)?)?),
+        "canNamedReplace" => {
+            if let Some(value) = arguments.values.get(2)
+                && !value.is_null()
+                && arguments.parsed::<bool>(2)?
+            {
+                return Err(EngineError::Unsupported("canNamedReplace: a search").into());
+            }
+            json(engine.can_named_replace(arguments.card(0)?, arguments.card(1)?)?)
+        }
         "canBecomeAmbassador" => {
             json(engine.can_become_ambassador(arguments.text(0)?, arguments.card(1)?)?)
         }
