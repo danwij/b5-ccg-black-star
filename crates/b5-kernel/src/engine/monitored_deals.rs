@@ -172,6 +172,18 @@ impl Engine {
         Ok(())
     }
 
+    /// The public authoring facts, including the empty ballot list outside an open vote.
+    pub(crate) fn monitored_authoring_facts(&self) -> EngineResult<Value> {
+        self.monitored_ballot_guard()?;
+        let mut facts = serde_json::to_value(self.monitored_deal_facts()?)
+            .map_err(|error| EngineError::Unrepresentable(format!("facts: {error}")))?;
+        facts
+            .as_object_mut()
+            .ok_or(EngineError::Invariant("facts did not serialize as an object"))?
+            .insert("ballots".to_owned(), Value::Array(Vec::new()));
+        Ok(facts)
+    }
+
     // ts: Engine.monitoredAcceptanceOpen
     pub(crate) fn monitored_acceptance_open(&self) -> EngineResult<bool> {
         let state = &self.state;
@@ -1106,18 +1118,6 @@ impl Engine {
 /// The monitored-deal probes: a deal state the harness supplies is installed first, so the
 /// observation, negotiation and fulfillment paths run from any probed state.
 impl Engine {
-    /// `monitoredDealFacts`, with the empty ballot list of a state without an open vote.
-    pub(crate) fn probe_monitored_facts(&self) -> EngineResult<Value> {
-        self.monitored_ballot_guard()?;
-        let mut facts = serde_json::to_value(self.monitored_deal_facts()?)
-            .map_err(|error| EngineError::Unrepresentable(format!("facts: {error}")))?;
-        facts
-            .as_object_mut()
-            .ok_or(EngineError::Invariant("facts did not serialize as an object"))?
-            .insert("ballots".to_owned(), Value::Array(Vec::new()));
-        Ok(facts)
-    }
-
     /// Prime the supplied deals, age what was seen as `edit` says, and observe.
     pub(crate) fn probe_monitored_observe(
         &mut self,

@@ -63,7 +63,7 @@ impl Engine {
             );
         }
         if !contexts.is_empty() || !drafts.is_empty() {
-            projection.insert("authoring".to_owned(), serialized(&self.monitored_deal_facts()?)?);
+            projection.insert("authoring".to_owned(), self.monitored_authoring_facts()?);
         }
         if let Some(seat) = recipient {
             if let Some(breach) = self

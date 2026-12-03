@@ -17,6 +17,9 @@ import { getBehavior } from "../../packages/card-behaviors/src";
 import { monitoredFingerprint } from "../../packages/engine-kernel/src/monitored-contracts";
 import type { MonitoredClause, MonitoredDealState, MonitoredTerms } from "@b5/rules-api";
 
+// Mocked rankings do not provide a TypeScript reference for the Rust probe.
+const heuristicRankReference = HeuristicAgent.prototype.rank;
+
 const PAIR_CONFLICTS = ["conflict.stop-hostilities", "conflict.severed-ties", "conflict.war-protesters", "conflict.peacekeeping", "conflict.non-aggression-pact"];
 
 export type ProbeArgument = { ts: unknown; rust: unknown };
@@ -1509,7 +1512,8 @@ export const PROBES: readonly ProbeSpec[] = [
   // The seat projection: every seat and a spectator. Computer seats read only this.
   { method: "project", calls: engine => [...engine.state.factions.map(seat => [same(seat.seatId)]), [same("spectator")]] },
   // The heuristic computer player's ranking, for the seat that must answer (run on its own projection).
-  { method: "heuristicRank", calls: engine => engine.state.pending ? [[same(engine.state.pending.chooserSeat)]] : [], run: (engine: Engine, seat: string) => {
+  { method: "heuristicRank", calls: engine => engine.state.pending && HeuristicAgent.prototype.rank === heuristicRankReference
+    ? [[same(engine.state.pending.chooserSeat)]] : [], run: (engine: Engine, seat: string) => {
     const observation = engine.project(seat);
     return new HeuristicAgent(catalog(engine).values()).rank({ observation, decision: observation.pending?.decision ?? null, rememberedEvents: [], budget: { maxSteps: 1, deadlineMs: 1000 } });
   } },

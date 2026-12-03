@@ -1521,7 +1521,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             })
         }
         "monitoredAcceptanceOpen" => json(engine.monitored_acceptance_open()?),
-        "monitoredDealFacts" => json(engine.probe_monitored_facts()?),
+        "monitoredDealFacts" => json(engine.monitored_authoring_facts()?),
         "monitoredTargetSeats" => json(engine.monitored_target_seats(arguments.conflict(0)?)?),
         "monitoredFulfillmentChoices" => {
             let (deals, actor) = (arguments.parsed(0)?, arguments.text(1)?);
