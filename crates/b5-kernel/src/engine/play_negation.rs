@@ -112,6 +112,12 @@ impl Engine {
             None => declared
                 .target_id
                 .filter(|id| !id.is_empty())
+                .or_else(|| {
+                    card.recovery_event_choice.as_ref()
+                        .filter(|choice| choice.generation == card.entry_generation
+                            && choice.plan.kind == crate::model::RecoveryEventKind::Heroic)
+                        .map(|choice| choice.plan.target_id.as_str())
+                })
                 .map(str::to_owned)
                 .into_iter()
                 .collect(),

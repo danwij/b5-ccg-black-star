@@ -766,12 +766,14 @@ impl Engine {
             flow,
             Some(
                 "declare"
+                    | "participant-tactic-target"
                     | "crusade-pile"
                     | "action"
                     | "aftermath"
                     | "aftermath-target"
                     | "drakh-pawn-target"
                     | "repair-amount"
+                    | "recovery-plan"
                     | "variable-influence"
                     | "homeworld-bonus"
                     | "zathras-replacement-return"
@@ -908,7 +910,7 @@ impl Engine {
         }
         if flow == Some("ordered-discard-target") {
             let option = option_ids.first().map_or("", String::as_str);
-            return self.finish_ready_ordered_discard(actor, pending, option);
+            return self.finish_blue_narn_discard(actor, pending, option);
         }
         if flow == Some("discard-command-order") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -992,11 +994,18 @@ impl Engine {
         if flow == Some("repair-amount") {
             return self.finish_fleet_repair_amount(actor, &option, pending);
         }
+        if flow == Some("recovery-plan") {
+            return self.finish_heroic_aid_plan(actor, &option, pending);
+        }
         if flow == Some("variable-influence") {
             return self.finish_variable_repair(actor, &option, pending);
         }
         if flow == Some("homeworld-bonus") {
             return self.finish_homeworld_bonus(actor, &option, pending);
+        }
+        if flow == Some("participant-tactic-target") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.answer_at_any_cost(actor, pending, option);
         }
         if flow == Some("casualty-aftermath") {
             return self.finish_casualty_aftermath_choice(actor, option_ids, pending);

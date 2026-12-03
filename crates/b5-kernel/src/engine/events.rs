@@ -1444,8 +1444,14 @@ impl Engine {
         if behavior.condition_event == Some(EventBehaviorConditionEvent::NightwatchPurge) {
             return unsupported("nightwatchMajority");
         }
-        if behavior.recovery_event.is_some() {
-            return unsupported("recoveryEventPlans");
+        match behavior.recovery_event {
+            Some(crate::model::RecoveryEventKind::Heroic) => {
+                if self.heroic_aid_plans(actor, card)?.is_empty() {
+                    return Ok(false);
+                }
+            }
+            Some(_) => return unsupported("recoveryEventPlans"),
+            None => {}
         }
         if behavior.combat_search_policy == Some(CombatSearchPolicy::FirstOne) {
             return unsupported("combatSearchFirstOneReady");
@@ -1470,8 +1476,13 @@ impl Engine {
                 }
             }
         }
-        if behavior.participant_tactic.is_some() {
-            return unsupported("participantTacticPlans");
+        if let Some(tactic) = behavior.participant_tactic {
+            if tactic != crate::model::ParticipantTacticKind::Cost {
+                return unsupported("participantTacticPlans");
+            }
+            if self.at_any_cost_plans(actor)?.is_empty() {
+                return Ok(false);
+            }
         }
         if let Some(kind) = behavior.conflict_modifier {
             let mut legal_target = false;

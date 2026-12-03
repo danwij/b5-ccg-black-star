@@ -623,7 +623,7 @@ impl Engine {
     }
 
     // ts: Engine.joinFleetLeaders
-    fn join_fleet_leaders(&mut self, index: usize, fleet_id: &str) -> EngineResult<()> {
+    pub(super) fn join_fleet_leaders(&mut self, index: usize, fleet_id: &str) -> EngineResult<()> {
         let fleet = self.joiner(fleet_id)?;
         if self.def(fleet)?.primary_type != CardType::Fleet {
             return Ok(());

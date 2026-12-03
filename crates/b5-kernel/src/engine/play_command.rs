@@ -740,12 +740,25 @@ impl Engine {
             event.choose_influence == Some(EventBehaviorChooseInfluence::Retributive),
             "retributionPrepared",
         )?;
-        guard(event.recovery_event.is_some(), "prepareRecoveryEvent")?;
+        match event.recovery_event {
+            Some(crate::model::RecoveryEventKind::Heroic) => {
+                if self.prepare_heroic_aid(actor, card_id)? {
+                    return Ok(None);
+                }
+            }
+            Some(_) => return Err(EngineError::Unsupported("prepareRecoveryEvent")),
+            None => {}
+        }
         guard(event.tactical_event.is_some(), "prepareTacticalEvent")?;
         guard(event.combat_search_policy.is_some(), "finishPlay: a combat search")?;
         guard(event.entry_policy_event.is_some(), "prepareEntryPolicyEvent")?;
         guard(event.faction_event.is_some(), "prepareFactionEvent")?;
-        guard(event.participant_tactic.is_some(), "prepareParticipantTactic")?;
+        if let Some(tactic) = event.participant_tactic {
+            guard(tactic != crate::model::ParticipantTacticKind::Cost, "prepareParticipantTactic")?;
+            if self.prepare_at_any_cost(actor, card_id)? {
+                return Ok(None);
+            }
+        }
         guard(event.political_intervention.is_some(), "preparePoliticalEvent")?;
         guard(event.assembly.is_some(), "prepareAssembly")?;
         guard(event.entry_economy.is_some(), "prepareEntryEconomy")?;

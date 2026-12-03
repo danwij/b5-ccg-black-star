@@ -1430,7 +1430,7 @@ impl Engine {
                 .modifiers
                 .iter()
                 .flatten()
-                .any(|modifier| modifier.kind != ConflictModifierKind::Strange),
+                .any(|modifier| !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost)),
             "openAftermath: conflict modifiers",
         )?;
         // ts: Engine.discardAftermathsFlaggedForNextRound; a flagged card is not translated.

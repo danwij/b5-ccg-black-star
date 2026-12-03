@@ -149,7 +149,7 @@ impl Engine {
             "participation: admissions",
         )?;
         guard(
-            conflict.modifiers.iter().flatten().any(|modifier| modifier.kind != ConflictModifierKind::Strange),
+            conflict.modifiers.iter().flatten().any(|modifier| !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost)),
             "participation: conflict modifiers",
         )?;
         guard(

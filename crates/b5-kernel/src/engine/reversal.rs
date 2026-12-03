@@ -271,7 +271,7 @@ impl Engine {
         &mut self,
         actor: &str,
         play_id: Option<&str>,
-        source_id: &str,
+        source_id: Option<&str>,
     ) -> EngineResult<()> {
         let found = self
             .state
@@ -324,10 +324,12 @@ impl Engine {
             let start = self.state.operations.len();
             self.reverse_benefit(id)?;
             let turn = self.state.turn;
-            for gain in self.state.operations.iter_mut().skip(start) {
-                if gain.kind == OperationKind::GainInfluence {
-                    gain.source_instance_id = Some(source_id.to_owned());
-                    gain.effect_turn = Some(turn);
+            if let Some(source_id) = source_id {
+                for gain in self.state.operations.iter_mut().skip(start) {
+                    if gain.kind == OperationKind::GainInfluence {
+                        gain.source_instance_id = Some(source_id.to_owned());
+                        gain.effect_turn = Some(turn);
+                    }
                 }
             }
         }
@@ -487,6 +489,21 @@ impl Engine {
                         .text_suppressions
                         .get_or_insert_default()
                         .retain(|effect| Some(effect.id.as_str()) != receipt_id);
+                }
+            }
+            OperationKind::NeutralizationState => {
+                if let Some(id) = target
+                    && live.is_some_and(|card| {
+                        self.in_play(card)
+                            && same_entry(card)
+                            && Some(card.neutralized) == op.neutralization_after
+                            && card.neutralized_at_sequence == op.neutralization_sequence
+                    })
+                {
+                    let before = op.neutralization_before.ok_or_else(|| {
+                        EngineError::Invariant("a neutralization reversal without its prior state")
+                    })?;
+                    self.instance_mut(id)?.neutralized = before;
                 }
             }
             OperationKind::DamageRemoval if target.is_some() => {
@@ -652,6 +669,21 @@ impl Engine {
                     seat.applied_influence += grant.remaining.min(unapplied);
                     grant.remaining = 0;
                 }
+            }
+            OperationKind::ConflictModifier => {
+                let modifier = self.state.conflicts.iter_mut()
+                    .find(|conflict| Some(conflict.id.as_str()) == op.target_conflict_id.as_deref())
+                    .and_then(|conflict| conflict.modifiers.as_mut())
+                    .and_then(|modifiers| modifiers.iter_mut().find(|modifier| {
+                        Some(modifier.id.as_str()) == op.rule_effect_id.as_deref()
+                    }))
+                    .filter(|modifier| modifier.kind == crate::model::ConflictModifierKind::Cost)
+                    .ok_or(EngineError::Unsupported("reverseBenefit: another operation"))?;
+                modifier.canceled = Some(op.amount > 0);
+                self.record_benefit(json!({
+                    "kind": "conflictModifier", "seatId": op.seat_id, "amount": -op.amount,
+                    "ruleEffectId": op.rule_effect_id, "targetConflictId": op.target_conflict_id,
+                }))?;
             }
             OperationKind::ForcedApplication | OperationKind::EffectTextApplication => {
                 self.refund_effect_application(&op)?;

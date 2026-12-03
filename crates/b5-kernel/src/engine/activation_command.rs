@@ -466,13 +466,22 @@ impl Engine {
     }
 
     // ts: Engine.beginActivateWithChoice
-    /// `alwynAbility`, `repairLedFleet` and `orderedDiscard` are not command fields.
+    /// Only Blue Narn is admitted through the dedicated ordered-discard path.
     pub(super) fn begin_activate_with_choice(
         &mut self,
         actor: &str,
         instance_id: &str,
         activated: ActivatedBehavior,
     ) -> EngineResult<()> {
+        if activated.ordered_discard == Some(crate::model::ActivatedBehaviorOrderedDiscard::TopToDeck)
+            && activated.end_ready_influence_cost.is_some_and(|cost| cost.0 == 7.0)
+        {
+            let card = self.instance(instance_id)?;
+            if !self.can_rotate_for_activation(card, actor)? {
+                return rejected("Unrest prevents rotating that location.");
+            }
+            return self.begin_blue_narn_discard(actor, instance_id);
+        }
         let supported = self.command_ability(&activated)?;
         let Some(card) = self.state.instances.get(instance_id) else {
             return rejected("That ability is not available while its text is blanked.");

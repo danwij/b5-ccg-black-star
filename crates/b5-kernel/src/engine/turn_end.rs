@@ -41,7 +41,7 @@ impl Engine {
         self.end_turn_duty_guards()?;
         self.expire_ongoing_cards()?;
         self.expire_promotions()?;
-        self.conflict_cost_modifier_guard()?;
+        self.expire_conflict_cost_modifiers()?;
         self.expire_temporary_babylon();
         self.peace_income_guard()?;
         self.discard_enhancement_rule_guard()?;
@@ -161,25 +161,33 @@ impl Engine {
     }
 
     /// "At Any Cost" removes a character it paid with.
-    fn conflict_cost_modifier_guard(&self) -> EngineResult<()> {
+    fn expire_conflict_cost_modifiers(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
-        for conflict in &self.state.conflicts {
-            for modifier in conflict.modifiers.iter().flatten() {
-                if modifier.canceled == Some(true)
-                    || modifier.turn != turn
-                    || modifier.kind != ConflictModifierKind::Cost
-                {
-                    continue;
+        let modifiers: Vec<_> = self.state.conflicts.iter()
+            .flat_map(|conflict| conflict.modifiers.iter().flatten())
+            .filter(|modifier| {
+                modifier.canceled != Some(true)
+                    && modifier.turn == turn
+                    && modifier.kind == ConflictModifierKind::Cost
+            })
+            .cloned()
+            .collect();
+        for modifier in modifiers {
+            let Some(recipient) = &modifier.recipient else {
+                continue;
+            };
+            if self.state.instances.get(&recipient.id).is_some_and(|card| {
+                card.entry_generation == recipient.generation && self.in_play(card)
+            }) {
+                self.remove_instance(&recipient.id, ZoneName::Removed)?;
+                if let Some(play) = self.state.event_plays.iter_mut().find(|play| {
+                    play.source_instance_id.as_deref() == Some(modifier.source_id.as_str())
+                        && play.turn == Some(turn)
+                }) {
+                    play.irreversible_reason = Some(
+                        "At Any Cost removed a character from the game (R2:p81:e11).".to_owned(),
+                    );
                 }
-                let Some(recipient) = modifier.recipient.as_ref() else {
-                    continue;
-                };
-                guard(
-                    self.state.instances.get(&recipient.id).is_some_and(|card| {
-                        card.entry_generation == recipient.generation && self.in_play(card)
-                    }),
-                    "expireEndOfTurn: a cost modifier's removal",
-                )?;
             }
         }
         Ok(())

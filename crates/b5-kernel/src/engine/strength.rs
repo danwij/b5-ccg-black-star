@@ -150,7 +150,7 @@ impl Engine {
     /// The mechanisms that only change strength in the Resolution round.
     fn resolution_strength_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
         guard(
-            conflict.modifiers.iter().flatten().any(|modifier| modifier.kind != ConflictModifierKind::Strange),
+            conflict.modifiers.iter().flatten().any(|modifier| !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost)),
             "conflictStrength: conflict modifiers",
         )?;
         guard(
@@ -607,6 +607,21 @@ impl Engine {
             && conflict_targets_controller(&self.state, conflict, &card.controller_seat)
         {
             value *= 2.0;
+        }
+        for modifier in conflict.modifiers.iter().flatten() {
+            if modifier.kind == ConflictModifierKind::Cost
+                && modifier.canceled != Some(true)
+                && modifier.turn == self.state.turn
+                && modifier.recipient.as_ref().is_some_and(|recipient| {
+                    recipient.id == card.id && recipient.generation == card.entry_generation
+                })
+            {
+                guard(
+                    self.state.abandoned_sources.iter().flatten().next().is_some(),
+                    "conflictStrength: a scoped cost modifier",
+                )?;
+                value *= 2.0;
+            }
         }
         if card.resolution_double {
             value *= 2.0;

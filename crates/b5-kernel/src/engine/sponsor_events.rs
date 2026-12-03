@@ -1018,7 +1018,7 @@ impl Engine {
             answered.push(json!(self.reversal_previews(&reverser, self.instance(&held)?)?));
         }
         let source = source.ok_or(EngineError::Invariant("a probed event: its source"))?;
-        self.reverse_event_play(&reverser, Some(&play_id), &source)?;
+        self.reverse_event_play(&reverser, Some(&play_id), Some(&source))?;
         Ok(answered)
     }
 

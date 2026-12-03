@@ -161,9 +161,12 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
         .as_object()
         .ok_or(EngineError::Invariant("an activated ability: an object"))?;
     guard(
-        fields
-            .keys()
-            .any(|key| !SUPPORTED_KEYS.contains(&key.as_str())),
+        fields.keys().any(|key| {
+            !(SUPPORTED_KEYS.contains(&key.as_str())
+                || key == "endReadyInfluenceCost"
+                    && ability.ordered_discard == Some(ActivatedBehaviorOrderedDiscard::TopToDeck)
+                    && ability.end_ready_influence_cost.is_some_and(|cost| cost.0 == 7.0))
+        }),
         "activation options: an untranslated ability field",
     )?;
     let mut repairs_per_military = false;

@@ -54,7 +54,6 @@ impl Engine {
                 }) || behavior.enhancement.as_ref().is_some_and(|value| {
                     value.leaders_world_backroom == Some(true)
                         || value.vorlon_proxy == Some(true)
-                        || value.host_diplomacy_per_council_yes == Some(true)
                         || value.host_diplomacy_per_council_no == Some(true)
                 }) || behavior.aftermath.as_ref().is_some_and(|value| {
                     value.next_council_race_abstention == Some(true)
@@ -125,15 +124,24 @@ impl Engine {
         let Some(seat) = order.get(index) else {
             let mut yes = 0i128;
             let mut no = 0i128;
+            let mut no_races = Vec::new();
             for seat in order {
-                let weight = i128::from(faction(&self.state, seat)?.vote_weight) + 1;
+                let faction = faction(&self.state, seat)?;
+                let weight = i128::from(faction.vote_weight) + 1;
                 match votes.get(seat).map(String::as_str) {
                     Some("yes") => yes += weight,
-                    Some("no") => no += weight,
+                    Some("no") => {
+                        no += weight;
+                        if !no_races.contains(&faction.race) {
+                            no_races.push(faction.race.clone());
+                        }
+                    }
                     _ => {}
                 }
             }
-            let message = if yes > no { "The measure passes." } else { "The measure fails." };
+            let passed = yes > no;
+            self.apply_ordinary_council_outcome(passed, no_races)?;
+            let message = if passed { "The measure passes." } else { "The measure fails." };
             self.log("public", message, None)?;
             self.state.vote_round = None;
             return Ok(());
@@ -155,6 +163,70 @@ impl Engine {
             "min": 1, "max": 1,
         }), resume)?;
         self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.noteVoteResult, ordinary Council Yes passives only.
+    fn apply_ordinary_council_outcome(
+        &mut self,
+        passed: bool,
+        no_races: Vec<String>,
+    ) -> EngineResult<()> {
+        let round = self.state.vote_round.as_mut()
+            .ok_or(EngineError::Invariant("a Council vote round"))?;
+        round.passed = Some(passed);
+        let races = round.no_races.get_or_insert_default();
+        for race in no_races {
+            if !races.contains(&race) {
+                races.push(race);
+            }
+        }
+        // The ordinary guard excludes No passives.
+        round.no_passives_applied = Some(true);
+        if !passed || round.passives_applied == Some(true) {
+            return Ok(());
+        }
+        round.passives_applied = Some(true);
+        let yes = round.yes_ambassadors.clone();
+        let sources: Vec<_> = self.state.instances.values().map(|card| card.id.clone()).collect();
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            if !self.in_play(source)
+                || source.face_down
+                || source.neutralized
+                || !self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref()
+                        .is_some_and(|effect| effect.host_diplomacy_per_council_yes == Some(true))
+                })
+                || self.host_text_blanked(source)?
+            {
+                continue;
+            }
+            let Some(host) = source.attached_to.as_deref()
+                .and_then(|id| self.state.instances.get(id))
+                .filter(|host| self.in_play(host))
+            else {
+                continue;
+            };
+            let seat = faction(&self.state, &source.controller_seat)?;
+            let Some(ambassador) = self.ambassador_card(seat) else {
+                continue;
+            };
+            if !yes.iter().any(|vote| {
+                vote.id == ambassador.id
+                    && vote.generation == ambassador.entry_generation
+                    && vote.seat_id == source.controller_seat
+            }) {
+                continue;
+            }
+            let host_id = host.id.clone();
+            let counters = self.instance_mut(&source_id)?.effect_counters.get_or_insert_default();
+            let previous = counters.get("councilYes").copied().unwrap_or(0);
+            let next = previous.checked_add(1)
+                .ok_or(EngineError::Invariant("a Council Yes counter overflowed"))?;
+            counters.insert("councilYes".to_owned(), next)?;
+            self.check_neutralization(&host_id)?;
+        }
         Ok(())
     }
 

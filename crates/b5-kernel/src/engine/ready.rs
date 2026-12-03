@@ -1365,6 +1365,27 @@ impl Engine {
         if option != "use" || self.payment_spendable(faction(&self.state, actor)?)? < cost {
             return Err(EngineError::Rejected("That discard ability is unavailable.".to_owned()));
         }
+        self.prompt_blue_narn_discard_target(actor, source, Some(&queue))
+    }
+
+    pub(super) fn begin_blue_narn_discard(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        guard(self.state.phase != PhaseName::Action, "ordered-discard-target: outside Action")?;
+        let source = crate::model::IdGeneration {
+            id: id.to_owned(),
+            generation: self.instance(id)?.entry_generation,
+        };
+        if self.ready_discard_source(actor, &source)?.is_none() {
+            return Err(EngineError::Rejected("That discard ability is unavailable.".to_owned()));
+        }
+        self.prompt_blue_narn_discard_target(actor, &source, None)
+    }
+
+    fn prompt_blue_narn_discard_target(
+        &mut self,
+        actor: &str,
+        source: &crate::model::IdGeneration,
+        queue: Option<&[crate::model::IdGeneration]>,
+    ) -> EngineResult<()> {
         let candidates = self.ordered_discard_candidates(actor, crate::model::ActivatedBehaviorOrderedDiscard::TopToDeck)?;
         if candidates.is_empty() {
             return Err(EngineError::Rejected("No eligible ordered discard card.".to_owned()));
@@ -1378,13 +1399,15 @@ impl Engine {
             }));
             entries.push(serde_json::json!({"id": card.id, "generation": card.entry_generation, "owner": card.owner_seat}));
         }
-        let resume = literal(serde_json::json!({
+        let mut resume: serde_json::Map<String, serde_json::Value> = literal(serde_json::json!({
             "flow": "ordered-discard-target",
             "sourceId": source.id,
             "sourceGeneration": source.generation,
             "entries": entries,
-            "readyQueue": queue,
         }))?;
+        if let Some(queue) = queue {
+            resume.insert("readyQueue".to_owned(), serde_json::json!(queue));
+        }
         let choice = self.choice(serde_json::json!({
             "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
             "prompt": "Choose a discard card.",
@@ -1395,21 +1418,26 @@ impl Engine {
         Ok(())
     }
 
-    pub(super) fn finish_ready_ordered_discard(
+    pub(super) fn finish_blue_narn_discard(
         &mut self, actor: &str, pending: &PendingChoice, target: &str,
     ) -> EngineResult<()> {
-        let Some(ready_queue) = pending.resume.get("readyQueue") else {
-            return unsupported("ordered-discard-target: an Action round ability");
-        };
         let changed = || EngineError::Rejected("That discard source or target changed.".to_owned());
-        let queue: Vec<crate::model::IdGeneration> = literal(ready_queue.clone())?;
-        let source = queue.first().ok_or_else(changed)?;
-        if pending.resume.get("sourceId").and_then(serde_json::Value::as_str) != Some(source.id.as_str())
-            || pending.resume.get("sourceGeneration").and_then(serde_json::Value::as_i64) != Some(source.generation)
-        {
+        let queue: Option<Vec<crate::model::IdGeneration>> = pending.resume.get("readyQueue").cloned()
+            .map(literal).transpose()?;
+        guard(
+            queue.is_none() && self.state.phase != PhaseName::Action,
+            "ordered-discard-target: outside Action",
+        )?;
+        let source = crate::model::IdGeneration {
+            id: pending.resume.get("sourceId").and_then(serde_json::Value::as_str)
+                .ok_or_else(changed)?.to_owned(),
+            generation: pending.resume.get("sourceGeneration").and_then(serde_json::Value::as_i64)
+                .ok_or_else(changed)?,
+        };
+        if queue.as_ref().is_some_and(|queue| queue.first() != Some(&source)) {
             return Err(changed());
         }
-        let (_, cost) = self.ready_discard_source(actor, source)?.ok_or_else(changed)?;
+        let (_, cost) = self.ready_discard_source(actor, &source)?.ok_or_else(changed)?;
         let card = self.ordered_discard_candidates(actor, crate::model::ActivatedBehaviorOrderedDiscard::TopToDeck)?
             .into_iter().find(|card| card.id == target).ok_or_else(changed)?;
         if !pending.resume.get("entries").and_then(serde_json::Value::as_array).is_some_and(|entries| {
@@ -1424,10 +1452,13 @@ impl Engine {
         let owner = card.owner_seat.clone();
         let name = self.def(card)?.name.clone();
         let source_name = self.def(self.instance(&source.id)?)?.name.clone();
-        if let Some(error) = self.pay_influence(actor, cost)? {
+        if queue.is_some() && let Some(error) = self.pay_influence(actor, cost)? {
             return Err(EngineError::Rejected(error));
         }
         self.rotate_for_cost(&source.id, actor)?;
+        if queue.is_none() {
+            self.begin_card_action(&source.id, "activate:default")?;
+        }
         let mut order = self.state.deck_order.get(&owner).cloned().unwrap_or_default();
         order.retain(|id| id != target);
         order.push(target.to_owned());
@@ -1440,7 +1471,12 @@ impl Engine {
         card.secret_key = format!("deck-{owner}-{serial}");
         self.set_deck_order(&owner, order)?;
         self.log("public", &format!("{source_name} retrieves {name} from its owner's discard pile."), None)?;
-        self.prompt_ordered_discard_end_ready(Some(queue[1..].to_vec()))
+        if let Some(queue) = queue {
+            self.prompt_ordered_discard_end_ready(Some(queue[1..].to_vec()))
+        } else {
+            self.note_chance(actor, true)?;
+            self.defer(actor, true, crate::model::PremonitionReplaysResumeStackType::AfterAction)
+        }
     }
 
     // ts: Engine.leaveReady

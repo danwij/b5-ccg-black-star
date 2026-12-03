@@ -925,6 +925,12 @@ impl Engine {
                 self.check_shadow_war_threshold()?;
                 continue;
             }
+            if let EffectOp::Object102(tactic) = op
+                && tactic.kind == crate::model::ParticipantTacticKind::Cost
+            {
+                self.apply_at_any_cost(actor, source_id)?;
+                continue;
+            }
             if op.op() == "transferInfluenceFromTarget"
                 && !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
             {
@@ -959,6 +965,7 @@ impl Engine {
                         | "promoteReversibly"
                         | "conflictStrength"
                         | "conflictModifier"
+                        | "recoveryEvent"
                         | "conditionConflict"
                         | "conditionAftermath"
                         | "councilOutcome"
@@ -1713,6 +1720,9 @@ impl Engine {
                 self.repair_per_base_military(actor, source_id, amount()?, per, targets)
             }
             "removeDamage" => self.remove_effect_damage(op, targets, amount()?),
+            "recoveryEvent" if op.get("kind").and_then(Value::as_str) == Some("heroic") => {
+                self.apply_heroic_aid(actor, source_id)
+            }
             "conflictModifier" if op.get("kind").and_then(Value::as_str) == Some("strange") => {
                 let target = targets.first().map_or("", String::as_str);
                 self.add_strange_conflict_modifier(actor, source_id, target)
@@ -1731,7 +1741,7 @@ impl Engine {
             "cancelConflict" => self.cancel_effect_conflict(targets),
             "suppressTextUntilEot" => self.suppress_text(source_id, op, targets),
             "reverseEventPlay" => {
-                self.reverse_event_play(actor, targets.first().map(String::as_str), source_id)
+                self.reverse_event_play(actor, targets.first().map(String::as_str), Some(source_id))
             }
             "conflictStrength" => self.add_conflict_strength(actor, source_id, op, targets),
             "playerIntervention" => {

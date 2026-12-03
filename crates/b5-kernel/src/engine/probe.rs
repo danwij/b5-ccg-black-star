@@ -143,6 +143,7 @@ pub const METHODS: &[&str] = &[
     "eventInfluenceCost",
     "eventInfluenceCostBeforeAid",
     "eventPlayLegal",
+    "recoveryEventPlans",
     "eventPlayLegalWithBudgetQuote",
     "expireEndOfTurn",
     "factionConflictTargetLegal",
@@ -263,6 +264,7 @@ pub const METHODS: &[&str] = &[
     "recordBabylonMilestone",
     "recordConflictTurnObligations",
     "reverseBenefit",
+    "reverseEventPlay",
     "removeInstance",
     "repairInfluenceCost",
     "replaceAnswer",
@@ -1430,6 +1432,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "reconcileDiscardLedger" => mutate(engine, Engine::reconcile_discard_ledger),
         "reconcileFiniteInfluence" => mutate(engine, Engine::reconcile_finite_influence),
         "recordBabylonMilestone" => mutate(engine, Engine::record_babylon_milestone),
+        "reverseEventPlay" if args.len() == 2 => {
+            let actor = &arguments.seat(0)?.seat_id;
+            let play = arguments.text(1)?;
+            mutate(engine, |copy| copy.reverse_event_play(actor, Some(play), None))
+        }
         "reverseBenefit" if args.len() == 1 => {
             let id = arguments.text(0)?;
             use crate::model::OperationKind;
@@ -1752,6 +1759,13 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 arguments.card(1)?,
                 target.as_deref(),
             )?)
+        }
+        "recoveryEventPlans" if args.len() == 3 && arguments.text(2)? == "heroic" => {
+            let source = arguments.card(1)?;
+            if !engine.behavior(source)?.is_some_and(|behavior| behavior.id == "event.heroic-aid") {
+                return Err(EngineError::Unsupported("recoveryEventPlans: another source").into());
+            }
+            json(engine.heroic_aid_plans(arguments.text(0)?, source)?)
         }
         "eventPlayLegal" => json(engine.event_play_legal(arguments.text(0)?, arguments.card(1)?)?),
         "eventPlayLegalWithBudgetQuote" => json(
