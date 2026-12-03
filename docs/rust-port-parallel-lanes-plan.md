@@ -1077,7 +1077,7 @@ counts above are read from the report only; no test was rerun.
   and includes the Vorlon fleet suite in the focused comparison. The leadership case
   passed, and the final full comparison had no regressions.
 
-  **Restart here.** Cycle 4, batch 1 uses `cycle-03-batch-10-pawn-source-20261203/candidate`
+  Cycle 4, batch 1 used `cycle-03-batch-10-pawn-source-20261203/candidate`
   as `-PreviousRun`. The independently reviewed drafts are
   [The Trap Is Sprung](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-condition-aftermath/),
   [ongoing aftermath promotion](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-ongoing-aftermath-promotion/),
@@ -1094,6 +1094,40 @@ counts above are read from the report only; no test was rerun.
   Implementation and peer reviews used GPT-6.2 Sol low. Frontier analysis and dedicated
   read-only reviews also used GPT-6 Luna low. Six sub-agent slots were available and
   reused for next-batch preparation during the shared gates.
+
+- **Cycle 4, batch 1 of 10** — Merged at `5de61e62`. The
+  [verified run](../.b5-experiments/rust-port-lanes/cycle-04-batch-01-storage-20261203/)
+  compared 412 fixed cases. It added 17 passes, with zero failures, lost passes, or
+  later or earlier fixture steps. One case changed guards within a step.
+  The archived baseline took 6.15 seconds, the shared build took 60 seconds, and the
+  candidate tests took 28.01 seconds. The candidate executable SHA-256 was
+  `C28E833C7ECB5EF8E459CBC47E18CF9F9D3D9536BF31CDE2CBE627B96076B893`.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-04-batch-01-storage-20261203/witness-comparison.json)
+
+  The Trap Is Sprung passed both native and restart cases, both authored return-attack
+  cases, and eight matrix cases. Robert Conner passed all five fixed activation cases,
+  including the shared repair cap, aftermath disposal, and preservation of severe damage.
+  Approval of the Grey now reaches `abilityDevelopmentPreview: a Leadership gain` within
+  the same step. Its complete lifecycle assertions remain pending. A separate native
+  assertion passed for structural concession, seat authority, the winner and event receipt,
+  duplicate commands, and a fresh command on an already finished match.
+
+  The [first build](../.b5-experiments/rust-port-lanes/cycle-04-batch-01-20261203/) retained
+  Rust errors for the boxed promotion grant and an immutable lookup that spanned attack
+  mutation. The retry fixed both. Cargo also reported an unused local `guard` in
+  `card_target_ops.rs`, which can be removed with the next source change.
+
+  **Restart here.** Cycle 4, batch 2 uses `cycle-04-batch-01-storage-20261203/candidate`
+  as `-PreviousRun`. Next candidates include
+  [ready-skip receipt reversal](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-ready-skip-reversal/),
+  [Emergency Repairs target legality](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-emergency-repair-target/),
+  [frontier step comparisons](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-10-later-step-frontier/),
+  and the bounded [ordinary Council vote](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-02-call-vote/)
+  and [Imperial Telepaths](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-imperial-telepaths/)
+  work. The latter two remain in preparation. The 46 resident scenarios still need the
+  structural transport and exact expectations for the 28 tampered opening checkpoints.
+  Implementation and peer review used GPT-6.2 Sol low. GPT-6 Luna low handled frontier
+  and read-only review.
 
 ## 10. Merge coverage ledger
 
@@ -1266,6 +1300,9 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
 - **`567bfb98`, cycle 3 batch 10 of 10** — 633 cases. **362 passing (+19), 271 unsupported (−19),
   zero failures or regressions**. The full checkpoint above measured **28.56%**.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-10-pawn-source-20261203/candidate/frontier.json)
+- **`5de61e62`, cycle 4 batch 1 of 10** — 412 cases. **105 passing (+17), 307 unsupported (−17),
+  zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-01-storage-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
