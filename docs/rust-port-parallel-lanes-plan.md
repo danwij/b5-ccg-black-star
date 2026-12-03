@@ -1,6 +1,6 @@
 # Rust port: parallel porting lanes once the Rust engine tests cover the engine
 
-Status: proposal (2026-12-02), not started. Assumes the TypeScript engine tests have been ported to
+Status: proposal (2026-12-02, starting point added 2026-12-03), not started. Assumes the TypeScript engine tests have been ported to
 Rust as shared test configs run by both a TypeScript and a Rust harness (the approved "engine tests as
 config" plan).
 
@@ -87,12 +87,38 @@ about 2-3 builds per lane.
 - **Merge** as each lane finishes, not in pairs. Other lanes rebase at their next task start, so
   conflicts stay small.
 
-## 7. Open before starting
+## 7. Starting point (the post-merge Rust case run, 2026-12-02 23:14)
 
-1. How long the full Rust case suite takes on a warm build. Under about 5 minutes: agents run everything
-   before handing in. Otherwise: filtered cases for agents, everything at merge.
-2. How much state the configs assert, which sets how often the shadow gate must run.
-3. Which model the extra limit is on, for the lane sessions.
+From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge worktree, at `d9525392`:
 
-Not verified: the speed of the Rust harness and how much state the configs assert; the lane and core counts are
-estimates, not measurements.
+- **39,873 tests in 827 case files:** 5,382 pass (13%), 34,461 unsupported, **30 fail**. 24,858 of the
+  tests are card-matrix cases (3,245 pass); the other 15,015 are the ported engine tests (2,137 pass).
+- **The configs assert chosen paths, not the whole state.** A passing test checks a median of 4
+  expectations (10% check only 1). So the shadow gate (section 5) stays the check for unasserted state.
+- **The 30 failures come first**, before any lane starts: each is either a real Rust difference or a
+  config/harness error, and either way a lane would otherwise trip over it. Examples:
+  `attachment-query`, `clark-home`, `phase4-agenda-rounds-five`, `phase4-fleet-services-five`,
+  `heuristic-complex-replacements` (`missing field faceDown`).
+- **Three kinds of unsupported, which become three kinds of task:**
+
+  | Kind | Tests | Largest | Task |
+  |---|---|---|---|
+  | Harness gaps | 6,789 | `call` of TypeScript helpers `stats.currentAbility` (2,509), `card-behaviors.getBehavior` (950), `stats.powerOf` (310); probe argument contracts (`sponsorCost` 611); discard-ledger injection (825) | bind an existing Rust function to the harness; small, one owner (the harness file), done before the lanes |
+  | Method not reachable | 13,067 | `turnOrder` (2,131), `promptAction` (1,906), `moveZone` (1,023), `addConflict` (765), `scoreConflict` (626), `resolveNextConflict` (498), `snapshot`, `hand`, `deck`, `race` | a test calls an engine method directly: expose the translated one, or translate it if it is missing |
+  | Engine guards | 14,605 | activation ability fields (1,677) and effect ops (998), `canNamedReplace` (1,294), reward ops (1,206), card targets (601), special conflict participation (284), `finishPlay: a chosen influence` (280) | the lane work proper, one guard cluster per lane |
+
+  822 distinct stop reasons in all; the report has them per test, so the task list is a grouping of it.
+- **Harness and reachability first.** Those 19,856 tests stop before any engine code runs, so their
+  real engine guards are hidden. Clearing them first (by one owner, since they share `cases.rs` and
+  `probe`) gives the lanes a true guard list.
+- **Selecting a lane's tests:** the report lists the stop reason per test, so a lane runs only the files
+  whose tests stop on its guards (`B5_CASES_ONLY=<file names>`).
+
+## 8. Still open
+
+1. How long the full Rust case suite took on the warm build (not in the report). Under about 5 minutes:
+   agents run everything before handing in. Otherwise: filtered files for agents, everything at merge.
+2. Which model the extra limit is on, for the lane sessions.
+
+Not verified: the suite's run time; the lane and core counts are estimates, not measurements. The
+counts above are read from the report only; no test was rerun.
