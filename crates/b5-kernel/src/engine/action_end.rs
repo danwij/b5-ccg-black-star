@@ -11,7 +11,6 @@ use super::{
 use crate::model::{
     Behavior, CardInstance, ContinuityCardPolicy, DrawRoundStart, FreeDrawForfeits,
     JsNumber, JsRecord, OngoingCardPolicy, PhaseName, TurnRuleKind, ZoneName,
-    js,
 };
 use serde_json::json;
 
@@ -299,7 +298,7 @@ impl Engine {
             let Some(amount) = self
                 .behavior(source)?
                 .and_then(|behavior| behavior.enhancement.as_ref().and_then(|effect| effect.babylon_draw_loss))
-                .filter(|amount| js::truthy_number(amount.0))
+                .filter(|amount| crate::model::js::truthy_number(amount.0))
             else {
                 continue;
             };
