@@ -346,12 +346,17 @@ counts above are read from the report only; no test was rerun.
   or lost passes against the current baseline. The departing-supporter case reaches zone
   movement, then stops at `applyConflictCardRewards: an inspection reward` before its assertions.
   The zone mutation still needs a witness. Keep the initializer distinct from the original
-  resting ability claim.
+  resting ability claim. The [Telepathic Scan handoff](../.b5-experiments/rust-port-lanes/lane-3-evidence/inspection-reward-follow-up.md)
+  identifies the first private prompt and existing match shuffle needed to reach the departed-base assertion.
 
-- **Snapshot probe** — The two-line probe patch is now in the primary integration checkout,
-  based on `5590828c`. Its
+- **Snapshot probe** — The two-line probe patch was checked against `5590828c`. Its
   [targeted and full gates](../.b5-experiments/rust-port-lanes/prerequisites-20261203/snapshot-5590828c/)
-  use the 7,268-pass Mob Violence report as the baseline. Clippy passed.
+  use the 7,268-pass Mob Violence report as the baseline. Clippy passed. The focused run checked
+  864 cases across six files with 776 passes, 88 unsupported, zero failures, and 706 new passes.
+  The full suite reached 8,169 passes and exposed three failures. The primary checkout
+  dropped the trial so the resting-ability merge could proceed on the verified branch.
+  Lane 2 owns the retry with the native attack-target contract and canonical array dot-index
+  lookup. See the [focused retry](../.b5-experiments/rust-port-lanes/lane-2-evidence/snapshot-retry-targeted-5590828c/).
 - **Combined lane 1 and lane 3 mutations** — One
   [native build](../.b5-experiments/rust-port-lanes/lane-1-evidence/combined-plants-62768c90/)
   checks the three [treaty thresholds](../.b5-experiments/rust-port-lanes/lane-1-evidence/threshold-mutation-witnesses.md)
@@ -361,3 +366,45 @@ counts above are read from the report only; no test was rerun.
   changes remain separate until fixed cases reach assertions past the inspection reward guard.
   The combined run temporarily applies the narrowed lane 3 patch to lane 1, plants both sets, then
   reverses all three patches and checks the original lane 1 sources by SHA-256.
+  All six intended errors were caught, and the lane returned to its original source hashes.
+  The narrowed [lane 3 full gate](../.b5-experiments/rust-port-lanes/lane-3-evidence/integration-5590828c/)
+  is running on the verified Mob Violence baseline. The
+  [treaty candidate](../.b5-experiments/rust-port-lanes/lane-1-evidence/integration-with-resting-no-snapshot/)
+  is prebuilding with those resting-ability changes and the separate proof bindings so its full
+  gate can follow. Both use the 18.23% verified baseline.
+
+- **Shadow gate input** — The historical [54-file list](../.b5-experiments/spine-20261125/spine11-20261126/wide-files.txt)
+  contains 54 paths that still exist in the primary checkout. The previous
+  [sample runner](../.b5-experiments/spine-20261125/merge31-32-20261129/run.sh) records the
+  probe-every-ten configuration. Use the current integration source and a fresh output directory
+  when the merge cadence calls for the sample.
+
+## 10. Merge coverage ledger
+
+Coverage is passing cases divided by the fixed **39,873-case** inventory. Percentage-point changes
+use that same denominator and compare against the previous verified baseline. Append each verified
+merge with its full-suite report and keep failed candidate runs separate.
+
+### Verified coverage
+
+- **`c883d482` baseline** — 5,403 passed, 34,470 unsupported, zero failures. Coverage **13.55%**.
+  [Full case report](../.b5-experiments/rust-lanes-registry-20261203/baseline-rust-cases.json)
+- **`1cb9120b` first six case probes** — 5,521 passed, 34,352 unsupported, zero failures.
+  **+118 passes, −118 unsupported, +0.30 percentage points, 13.85% coverage**.
+  [Full case report](../.b5-experiments/rust-lanes-registry-20261203/rust-cases.json)
+- **`62768c90` registry and helper prerequisites** — 7,225 passed, 32,648 unsupported,
+  zero failures. **+1,704 passes, −1,704 unsupported, +4.27 percentage points, 18.12% coverage**.
+  [Full case report](../.b5-experiments/rust-port-lanes/prerequisites-20261203/candidate-3/rust-cases.json)
+- **`5590828c` Mob Violence same-race attack damage** — 7,268 passed, 32,605 unsupported,
+  zero failures. **+43 passes, −43 unsupported, +0.11 percentage points, 18.23% coverage**.
+  [Full case report](../.b5-experiments/rust-port-lanes/lane-2-evidence/integration-62768c90/rust-cases.json)
+
+The frontier tooling, case path isolation, registry order, and documentation commits contributed
+zero change to the case counts.
+
+### Pending candidate
+
+- **Snapshot probe on `5590828c`** — 8,169 passed, 31,701 unsupported, and three failures in the
+  full run. **+901 passes, −904 unsupported, +3 failures, +2.26 percentage points, 20.49%
+  candidate coverage**. Integration is pending and verified coverage remains 18.23%.
+  [Full case report](../.b5-experiments/rust-port-lanes/prerequisites-20261203/snapshot-5590828c/rust-cases.json)
