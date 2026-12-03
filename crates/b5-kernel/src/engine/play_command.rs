@@ -3499,7 +3499,28 @@ impl Engine {
                 || state
                     .council_vote_effect
                     .as_ref()
-                    .is_some_and(|effect| effect.source_id == card_id)
+                    .is_some_and(|effect| {
+                        if effect.source_id != card_id {
+                            return false;
+                        }
+                        let linked_spirit = effect.after_conflict_id.is_none()
+                            && effect.aftermath_play_id.is_none()
+                            && effect.source_snapshot.as_ref().is_some_and(|source| {
+                                source.id == card_id && source.definition_id == "owner:1385"
+                                    && state.instances.get(card_id).is_some_and(|live| {
+                                        live.definition_id == source.definition_id
+                                            && live.entry_generation == source.entry_generation
+                                    })
+                            })
+                            && effect.event_play_id.as_ref().is_some_and(|play_id| {
+                                state.event_plays.iter().any(|play| {
+                                    play.id == *play_id && play.definition_id == "owner:1385"
+                                        && play.source_instance_id.as_deref() == Some(card_id)
+                                        && play.player_seat == effect.actor_seat
+                                })
+                            });
+                        !linked_spirit
+                    })
                 || state.pending.as_ref().is_some_and(|pending| {
                     matches!(
                         pending.resume.get("flow").and_then(Value::as_str),
