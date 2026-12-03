@@ -1040,15 +1040,60 @@ counts above are read from the report only; no test was rerun.
   continuation. Quarantine cases checked the native attack restriction and reached
   the omitted `participationTextAllows` argument contract.
 
-  **Restart here.** Cycle 3, batch 10 uses `cycle-03-batch-09-20261203/candidate`
+  Cycle 3, batch 10 used `cycle-03-batch-09-20261203/candidate`
   as `-PreviousRun` and `cycle-02-batch-10-20261203/full/rust-cases.json`
   as `-FullBaseline`. Available drafts include
   [direct put-into-play](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-10-enter-play-probe/),
   [faction-target prompt](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-10-faction-conflict-prompt/),
   and [Secret Masters Pawn](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-09-secret-masters-pawn/).
-  The omitted participation argument is in preparation. Telepathic Scan's new-entry
+  The [omitted participation argument](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-10-participation-text-optional/)
+  was included. Telepathic Scan's new-entry
   case still requires `returnToPlay`. The [Emergency Repairs blocker](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-10-emergency-repairs/README.md)
   records the separate variable payment, native repair, and refund requirements.
+
+- **Cycle 3, batch 10 of 10** — Merged at `567bfb98`. The
+  [verified checkpoint](../.b5-experiments/rust-port-lanes/cycle-03-batch-10-pawn-source-20261203/)
+  retained 633 focused cases, added 19 passes, advanced six cases to later steps,
+  and changed one guard within a step. The archived baseline took 25.03 seconds,
+  the shared optimized build took 96 seconds, and focused tests took 7.10 seconds.
+  The same executable ran all 39,873 fixed cases with 20 workers under the shared lock
+  in 671.20 seconds. Its SHA-256 was
+  `D95F34BD8E0A0934718008234AAAC72B44CA2336308A9987253C6CFFC3D4159D`.
+  [Focused witnesses](../.b5-experiments/rust-port-lanes/cycle-03-batch-10-pawn-source-20261203/witness-comparison.json)
+  [Full witnesses](../.b5-experiments/rust-port-lanes/cycle-03-batch-10-pawn-source-20261203/full/witness-comparison.json)
+
+  Three generated-token cases passed, including ordinary Secret Masters activation
+  with no physical conflict card and concealment of unrevealed conflicts, private
+  provenance and hidden targets. Quarantine passed native movement, restart, the
+  fourth-copy rejection and stale-target rejection. General NaTok passed direct entry
+  without replacement-style attachment transfer. Attack the Underlings passed its
+  purge and post-purge faction-target rejection.
+
+  The [first attempt](../.b5-experiments/rust-port-lanes/cycle-03-batch-10-20261203/)
+  retained the failed lint build. The [first full run](../.b5-experiments/rust-port-lanes/cycle-03-batch-10-entry-20261203/)
+  found one lost pass in the Vorlon Strike Fleet leadership case and no failed assertions.
+  Pawn option enumeration was calling rotation eligibility on other cards before checking
+  the Secret Masters behavior. The final candidate selects the source behavior first
+  and includes the Vorlon fleet suite in the focused comparison. The leadership case
+  passed, and the final full comparison had no regressions.
+
+  **Restart here.** Cycle 4, batch 1 uses `cycle-03-batch-10-pawn-source-20261203/candidate`
+  as `-PreviousRun`. The independently reviewed drafts are
+  [The Trap Is Sprung](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-condition-aftermath/),
+  [ongoing aftermath promotion](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-ongoing-aftermath-promotion/),
+  [effect normal repair](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-effect-normal-repair/),
+  and [native finishGame](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-finish-game/)
+  with its [separate native acceptance check](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-finish-game-acceptance/).
+  The extra native check uses the existing Human–Narn base and preserves all fixed
+  fixture rows. The [structural checkpoint drafts](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-resident-checkpoints/)
+  and [opening checkpoint draft](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-opening-checkpoints/)
+  remain unverified against the final 46 scenarios. Compared with the legacy runtime,
+  those scenarios still need the fail-closed structural transport, wrong-match check,
+  typed loading for remaining checkpoints, and exact downstream command support.
+
+  Implementation and peer reviews used GPT-6.2 Sol low. Frontier analysis and dedicated
+  read-only reviews also used GPT-6 Luna low. Six sub-agent slots were available and
+  reused for next-batch preparation during the shared gates.
 
 ## 10. Merge coverage ledger
 
@@ -1073,6 +1118,11 @@ Cycle 2 batch 10's [full inventory comparison](../.b5-experiments/rust-port-lane
 measured 26.72% passing and 1,047 first-stop reasons across 29,217 unsupported cases. The 38
 reasons with at least 100 cases each account for 13,395 stops (45.8%). Of the unsupported
 cases, 580 reached a later step and 610 changed guards within a step. Zero stopped earlier.
+
+Cycle 3 batch 10's [full inventory comparison](../.b5-experiments/rust-port-lanes/cycle-03-batch-10-pawn-source-20261203/full/frontier.json)
+measured 28.56% passing and 1,069 first-stop reasons across 28,487 unsupported cases. The 37
+reasons with at least 100 cases each account for 12,699 stops (44.6%). Of the unsupported
+cases, 585 reached a later step and 592 changed guards within a step. Zero stopped earlier.
 
 ### Verified coverage
 
@@ -1120,6 +1170,9 @@ cases, 580 reached a later step and 610 changed guards within a step. Zero stopp
 - **`9e5bbe5d`, cycle 2 batch 10 of 10** — 10,656 passed, 29,217 unsupported, zero failures.
   **+1,043 passes, −1,043 unsupported, +2.62 percentage points, 26.72% coverage** since `5741c5f6`.
   [Full case report](../.b5-experiments/rust-port-lanes/cycle-02-batch-10-20261203/full/rust-cases.json)
+- **`567bfb98`, cycle 3 batch 10 of 10** — 11,386 passed, 28,487 unsupported, zero failures.
+  **+730 passes, −730 unsupported, +1.83 percentage points, 28.56% coverage** since `9e5bbe5d`.
+  [Full case report](../.b5-experiments/rust-port-lanes/cycle-03-batch-10-pawn-source-20261203/full/rust-cases.json)
 
 ### Focused batch ledger
 
@@ -1210,6 +1263,9 @@ cases, 580 reached a later step and 610 changed guards within a step. Zero stopp
 - **`860476b3`, cycle 3 batch 9 of 10** — 603 cases. **297 passing (+52), 306 unsupported (−52),
   zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-09-20261203/candidate/frontier.json)
+- **`567bfb98`, cycle 3 batch 10 of 10** — 633 cases. **362 passing (+19), 271 unsupported (−19),
+  zero failures or regressions**. The full checkpoint above measured **28.56%**.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-10-pawn-source-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
