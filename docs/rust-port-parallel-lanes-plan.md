@@ -87,6 +87,31 @@ about 2-3 builds per lane.
 - **Merge** as each lane finishes, not in pairs. Other lanes rebase at their next task start, so
   conflicts stay small.
 
+### Models (Codex, suggested 2026-12-03)
+
+The extra limit is on Codex, with GPT-6.1 Luna and GPT-6.2 Sol available. OpenAI positions Sol for
+demanding coding and agent work and Luna for focused, high-volume tasks.
+
+| Role | Model | Effort |
+|---|---|---|
+| Registry and harness owner (expose the 15 methods, helper bindings) | 6.1 Luna | medium |
+| Read-only reviewer per merge | 6.1 Luna | medium |
+| Engine lanes (1:1 translation of guarded paths) | 6.2 Sol | medium |
+| Hard guards (`continuityRuleDecision`, `canNamedReplace`, negation and replay) | 6.2 Sol | high |
+| Integrator (merges, full suite, planted errors) | 6.2 Sol, or Claude | medium |
+
+To stretch the limit:
+- Start a lane on Luna; move a task to Sol only after it fails its target files twice. Escalate the
+  task, not the lane. A larger tier (Astra) only for a hard guard that Sol at high fails twice.
+- Sol at medium by default; high only for the hard-guard list. Effort costs about as much as the model.
+- Luna lanes are safe because of the reviewer: its job is catching drift from the TypeScript method,
+  the likeliest mistake of a cheaper model.
+- Short briefs that point at this file plus one task line; keep lane sessions running between tasks
+  so they do not relearn the harness and the `// ts:` conventions.
+
+Not verified: the price gap between the two models on this account, and how Luna copes with this
+repository's long Rust files. A one-day trial with two Luna lanes would show both.
+
 ## 7. Starting point (the post-merge Rust case run, 2026-12-02 23:14)
 
 From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge worktree, at `d9525392`:
@@ -155,7 +180,7 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
 
 ## 8. Still open
 
-1. Which model the extra limit is on, for the lane sessions.
+1. The one-day Luna trial (section 6, Models) before committing the limit.
 
 Not verified: the lane and core counts are estimates, not measurements. The
 counts above are read from the report only; no test was rerun.
