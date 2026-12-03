@@ -230,6 +230,7 @@ pub const METHODS: &[&str] = &[
     "roundDefinitionAllowed",
     "roundEventLegal",
     "roundPlayAllowed",
+    "sameRaceAttackBonus",
     "scoreConflict",
     "setDeckOrder",
     "sharedActivationAvailable",
@@ -1452,6 +1453,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         )),
         "strifeAttackDamage" => json(JsNumber(
             engine.strife_attack_damage(arguments.card(0)?, Some(arguments.card(1)?))?,
+        )),
+        "sameRaceAttackBonus" => json(JsNumber(
+            engine.same_race_attack_bonus(arguments.card(0)?, arguments.card(1)?)?,
         )),
         "purgeMark" => {
             let (actor, card) = (arguments.text(0)?, arguments.card(1)?.id.clone());

@@ -1794,6 +1794,30 @@ impl Engine {
         })
     }
 
+    // ts: Engine.sameRaceAttackBonus
+    pub(crate) fn same_race_attack_bonus(
+        &self,
+        attacker: &CardInstance,
+        target: &CardInstance,
+    ) -> EngineResult<f64> {
+        let rules = self.active_turn_rules(TurnRuleKind::SameRaceAttackDamage);
+        if rules.is_empty() {
+            return Ok(0.0);
+        }
+        let race = self.race(attacker)?;
+        if self.def(attacker)?.primary_type == CardType::Character
+            && self.def(target)?.primary_type == CardType::Character
+            && crate::model::js::truthy_str(race.as_deref())
+            && !self.loyal_to(attacker, Some("Neutral"))?
+            && self.share_loyalty(attacker, target)?
+        {
+            let unrest = faction(&self.state, &target.controller_seat)?.unrest;
+            Ok(rules.len() as f64 * unrest as f64)
+        } else {
+            Ok(0.0)
+        }
+    }
+
     // ts: Engine.currentAttackStrengths
     fn current_attack_strengths(&self) -> EngineResult<(f64, f64)> {
         let context = self
@@ -1855,13 +1879,7 @@ impl Engine {
                 )?;
             }
         }
-        // `sameRaceAttackBonus` and `rabbleAttackBonus`
-        guard(
-            !self
-                .active_turn_rules(TurnRuleKind::SameRaceAttackDamage)
-                .is_empty(),
-            "sameRaceAttackBonus",
-        )?;
+        outgoing += self.same_race_attack_bonus(attacker, target)?;
         guard(
             self.state
                 .rabble_bonuses
