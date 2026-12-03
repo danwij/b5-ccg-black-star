@@ -1618,7 +1618,17 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(event.ready_target.is_some(), "eventAdditionalTargetLegal: a ready target")?;
+        if let Some(spec) = event.ready_target.as_ref() {
+            if target.rotated || target.neutralized {
+                return Ok(false);
+            }
+            if let Some(ability) = spec.ability
+                && self.reader().current_ability(target, &definition, ability)?
+                    <= spec.above.map_or(0.0, |minimum| minimum.0)
+            {
+                return Ok(false);
+            }
+        }
         guard(set(event.require_ready_positive_psi_target), "preDamageAbility")?;
         if set(event.promote_own_loyal_conspiracy)
             && (!own
