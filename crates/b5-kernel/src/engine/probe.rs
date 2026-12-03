@@ -167,6 +167,7 @@ pub const METHODS: &[&str] = &[
     "log",
     "loyalTo",
     "markNeutralized",
+    "markRequiredPlayDiscount",
     "markTotal",
     "monitoredAcceptanceOpen",
     "monitoredClosingAction",
@@ -253,6 +254,7 @@ pub const METHODS: &[&str] = &[
     "scoreConflict",
     "setDeckOrder",
     "setTension",
+    "shadowCardSurcharge",
     "sharedActivationAvailable",
     "snapshot",
     "sponsorActionTargets",
@@ -931,6 +933,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "sponsorBaseCost" => {
             let definition = engine.def(arguments.card(1)?)?;
             json(engine.sponsor_base_cost(arguments.seat(0)?, &definition, None, None, false)?)
+        }
+        "markRequiredPlayDiscount" | "shadowCardSurcharge" if args.len() == 2 => {
+            let seat = arguments.seat_value(0)?;
+            let definition: CardDefinition = arguments.parsed(1)?;
+            let amount = if method == "markRequiredPlayDiscount" {
+                engine.mark_required_play_discount(&seat, &definition)?
+            } else {
+                engine.shadow_card_surcharge(&seat, &definition)?
+            };
+            json(JsNumber(amount))
         }
         "sponsorCost" => {
             let seat = arguments.seat_value(0)?;

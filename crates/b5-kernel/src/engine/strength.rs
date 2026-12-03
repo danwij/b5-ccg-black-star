@@ -420,10 +420,9 @@ impl Engine {
         conflict: &ConflictState,
     ) -> EngineResult<f64> {
         self.strength_scope_guard(conflict)?;
-        // The Resolution path can double bonuses that TypeScript adds after doubling.
         guard(
-            self.state.phase != PhaseName::Action,
-            "contribution: outside the Action round",
+            !matches!(self.state.phase, PhaseName::Action | PhaseName::Resolution),
+            "contribution: outside the Action and Resolution rounds",
         )?;
         self.contribution(commitment, conflict)
     }
@@ -468,6 +467,10 @@ impl Engine {
         if conflict.status == ConflictStateStatus::Canceled {
             return Ok(0.0);
         }
+        let resolution = self.state.phase == PhaseName::Resolution;
+        if resolution {
+            value = self.resolution_contribution(commitment, conflict, card, value)?;
+        }
         if commitment.role == CommitmentRole::Support && source == AbilityName::Diplomacy {
             for attached in self.state.instances.values() {
                 if attached.attached_to.as_deref() == Some(card.id.as_str())
@@ -484,6 +487,15 @@ impl Engine {
                 }
             }
         }
+        if resolution && commitment.role == CommitmentRole::Support {
+            value += conflict
+                .fleet_resolution_bonuses
+                .iter()
+                .flatten()
+                .filter(|bonus| bonus.id == card.id && bonus.generation == card.entry_generation)
+                .map(|bonus| bonus.amount as f64)
+                .sum::<f64>();
+        }
         if commitment.role == CommitmentRole::Oppose {
             let initiator = faction(&self.state, &conflict.initiator_seat)?;
             for seat in active_factions(&self.state) {
@@ -498,9 +510,6 @@ impl Engine {
                     value += bonus.0;
                 }
             }
-        }
-        if self.state.phase == PhaseName::Resolution {
-            value = self.resolution_contribution(commitment, conflict, card, value)?;
         }
         let character = definition.primary_type == CardType::Character;
         if character {
@@ -587,15 +596,6 @@ impl Engine {
                 }),
             "conflictStrength: fleet resolution support",
         )?;
-        if commitment.role == CommitmentRole::Support {
-            value += conflict
-                .fleet_resolution_bonuses
-                .iter()
-                .flatten()
-                .filter(|bonus| bonus.id == card.id && bonus.generation == card.entry_generation)
-                .map(|bonus| bonus.amount as f64)
-                .sum::<f64>();
-        }
         Ok(value)
     }
 

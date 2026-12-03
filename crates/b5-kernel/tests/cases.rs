@@ -1705,6 +1705,23 @@ impl Run<'_> {
             {
                 return unsupported(format!("{method}: conflict outside the current state"));
             }
+            if matches!(method.as_str(), "markRequiredPlayDiscount" | "shadowCardSurcharge") {
+                if index == 1 {
+                    return self.definition_argument(arg);
+                }
+                if index == 0 {
+                    let Some(path) = arg.get("$ref").and_then(Value::as_str).filter(|path| {
+                        path.starts_with("state.factions[") && path.ends_with(']')
+                    }) else {
+                        return unsupported(format!("{method}: faction outside the current state"));
+                    };
+                    let seat = self.value(path)?;
+                    if !seat.get("seatId").is_some_and(Value::is_string) {
+                        return unsupported(format!("{method}: expected a faction record"));
+                    }
+                    return Ok(seat);
+                }
+            }
             if method == "sponsorCost" && index == 1 {
                 return self.definition_argument(arg);
             }
