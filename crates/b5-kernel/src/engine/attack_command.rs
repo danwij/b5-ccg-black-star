@@ -2029,7 +2029,7 @@ impl Engine {
         &mut self,
         attack: &Attack,
         next: AttackStage,
-        proposals: Vec<crate::model::DamageProposal>,
+        proposals: Vec<DamageProposal>,
     ) -> EngineResult<()> {
         let batch = AttackDamageBatch {
             actor: attack.actor.clone(),
@@ -2049,7 +2049,7 @@ impl Engine {
     /// `damageProtectionOptions` besides the Direct Link branch and the allocations, which are not
     /// translated: nothing else that could offer one may be present for a packet that would deal
     /// damage.
-    fn damage_protection_guard(&self, proposal: &crate::model::DamageProposal) -> EngineResult<()> {
+    fn damage_protection_guard(&self, proposal: &DamageProposal) -> EngineResult<()> {
         let Some(recipient) = self.state.instances.get(&proposal.recipient_id) else {
             return Ok(());
         };
@@ -2535,7 +2535,7 @@ impl Engine {
     /// The neutralization pass of the batch for one packet.
     fn apply_neutralization(
         &mut self,
-        proposal: &crate::model::DamageProposal,
+        proposal: &DamageProposal,
         amount: f64,
         history_id: Option<&str>,
     ) -> EngineResult<()> {
@@ -2909,7 +2909,7 @@ impl Engine {
             == Some("multiple");
         let printed = {
             let reader = self.reader();
-            let mut printed = serde_json::Map::new();
+            let mut printed = Map::new();
             for (name, ability) in [
                 ("diplomacy", AbilityName::Diplomacy),
                 ("intrigue", AbilityName::Intrigue),

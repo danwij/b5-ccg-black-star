@@ -2327,7 +2327,7 @@ impl Engine {
             "politicalEvent" if op.get("kind").and_then(Value::as_str) == Some("truce") => {
                 let source = self.instance(source_id)?;
                 if !self.behavior(source)?.is_some_and(|behavior| behavior.id == "event.truce") {
-                    return unsupported("politicalEvent: another Truce source");
+                    return Err(EngineError::Unsupported("politicalEvent: another Truce source"));
                 }
                 let choice = source.political_event_choice.as_ref().ok_or_else(|| {
                     EngineError::Rejected("Choose political targets first.".to_owned())

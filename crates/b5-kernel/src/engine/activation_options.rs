@@ -1415,7 +1415,7 @@ impl Engine {
         }
         let behavior = self.behavior(source)?;
         let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "character.doctor-franklin")
-            .and_then(activated_of).filter(|ability| doctor_standard_healing(ability))
+            .and_then(|behavior| activated_of(behavior)).filter(|ability| doctor_standard_healing(ability))
         else { return Ok(None); };
         if !self.shared_activation_available(actor, source, ability)? {
             return Ok(None);

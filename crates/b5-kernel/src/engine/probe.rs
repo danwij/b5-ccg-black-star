@@ -2391,7 +2391,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     if option.half {
                         fields.insert("half".into(), Value::Bool(true));
                     }
-                    value
+                    Value::Object(fields)
                 })
                 .collect::<Vec<_>>();
             json(values)

@@ -553,7 +553,7 @@ impl Engine {
             let candidate = copy.uncontrolled_global != Some(true)
                 && copy.controller_seat == actor
                 && self.in_play(copy)
-                && definition.primary_type == crate::model::CardType::Aftermath
+                && definition.primary_type == CardType::Aftermath
                 && definition.identity_key == identity;
             let expected = generations.and_then(|generations| generations.get(id));
             if !candidate || !self.entry_is(id, expected) {
