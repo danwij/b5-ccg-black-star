@@ -1516,6 +1516,15 @@ impl Run<'_> {
             return unsupported(format!("`call` with a live result or exception assertion: {function}"));
         }
         let result = match (function, args) {
+            ("stats.cardTextBlanked", [state, card, catalog]) if is_state(state) && is_catalog(catalog) => {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("cardTextBlanked: card outside the current state");
+                }
+                let card = self.argument(card)?;
+                Self::read_helper_probe(&self.engine()?, "stats.cardTextBlanked", &[card])?
+            }
             ("stats.currentAbility" | "currentAbility", [state, card, definition, ability, catalog])
                 if is_state(state) && is_catalog(catalog) =>
             {
