@@ -493,6 +493,7 @@ impl Engine {
         let target_controller = target.controller_seat.clone();
         // ts: Engine.noteTrapAttack, before rotation or damage
         if attacker_type == CardType::Fleet && target_type == CardType::Fleet {
+            let attacker = self.attack_card(&attack.attacker)?;
             let attacker_entry = IdGeneration {
                 id: attacker.id.clone(),
                 generation: attacker.entry_generation,

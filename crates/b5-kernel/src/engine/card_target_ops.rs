@@ -312,7 +312,7 @@ impl Engine {
                     controller_seat: target.controller_seat.clone(),
                     active: true,
                 };
-                self.instance_mut(source_id)?.ongoing_promotion = Some(grant);
+                self.instance_mut(source_id)?.ongoing_promotion = Some(Box::new(grant));
             }
             format!("{name} is promoted to the Inner Circle.")
         } else {
