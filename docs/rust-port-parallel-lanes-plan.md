@@ -94,9 +94,39 @@ Each lane saves its planted changes as a small patch file. If mutation testing i
 compatible patches together in one isolated build and restore the clean source afterward. Keep
 a separate record of mutations masked by another failed check.
 
+### Continuous batch loop
+
+1. Resume from the last merged commit and full-suite report in section 10. Run
+   `node tools/kernel-parity/rust-case-frontier.mjs` on the report to rank first stops. Include a
+   high-impact rules gap when a fixed witness reaches it, and group independent small changes
+   around it. Give each sub-agent an exact base revision, owned paths, and witness selectors.
+2. While the lanes prepare patches, use read-only review to check source semantics, existing Rust
+   guards, and the fixture assertions that distinguish the behavior. Use Luna low, Luna medium,
+   Sol low, then Sol medium as needed. Keep each reviewed change separately identifiable in the
+   fixed integration worktree and combine the selectors before compiling.
+3. Use [`run-rust-batch.ps1`](../tools/kernel-parity/run-rust-batch.ps1) with PowerShell 7 from the primary checkout.
+   Pass `-Lane`, `-PreviousRun` (the prior candidate directory with `binary.txt` and
+   `source-revision.txt`), a fresh `-Output` under `.b5-experiments/rust-port-lanes/`, the read-only
+   `-Bases` fallback directory, the comma-separated `-Selector`, and `-Batch` from 1 to 10. Pass
+   `-FullBaseline` on batch 10 with the last complete report. The runner captures the exact focused
+   baseline using the old executable before compiling the new candidate once. It saves the source,
+   executable and its hash, logs, counts, and comparisons. Batch 10 runs the full inventory on that
+   same candidate executable using all logical processors. The shared lock serializes the runs.
+4. Inspect the intended assertions and the candidate comparison before a local fast-forward to
+   `rust-port`. Report one merge line with passing, unsupported, failed, delta, and the percentage
+   and revision of the latest full result. Update section 10 and retain candidate failures in fresh
+   run directories. A case that advances to a later guard is progress toward a pass and should be
+   reported separately from newly passing cases. Pick the next claims as soon as the batch merges.
+5. Continue until the full Rust inventory passes the in-scope assertions and the acceptance gates
+   in [`RUST_PORT_COMPLETION_PLAN.md`](../RUST_PORT_COMPLETION_PLAN.md) hold. Verify the 46 resident
+   scenarios on the translated engine before retiring the legacy board-gated modules as specified
+   there. Run the single final TypeScript parity verification and record its result before closing
+   the migration.
+
 ## 6. Who does what
 
-- **Porting lanes (the extra model limit, 4-5 sessions):** mechanical 1:1 translation against fixed tests.
+- **Porting lanes (up to three concurrent sub-agents in the current session):** mechanical 1:1
+  translation against fixed tests. Reuse an available slot for read-only review or the next batch.
 - **Integrator:** task list, claims, merge queue, per-merge checks, gates, `RUST_PORT_COMPLETION_PLAN.md`.
 - **A read-only reviewer per merge** (cheaper model, no builds): compares each diff to the TypeScript
   method its locator names. Catches translations that drift from TypeScript and that the tests miss.
@@ -622,6 +652,17 @@ counts above are read from the report only; no test was rerun.
   and gained 36 passes with zero failures or regressions. Vital Interests and both Altruism cases
   reached the intended assertions. The passive economy promotion case passed. The batch merged
   at `8fd8580a`.
+- **Cycle 2, batch 2 of 10** — The [Rust gate](../.b5-experiments/rust-port-lanes/cycle-02-batch-02-20261203/)
+  combines Resolution contribution ordering with probes for marked-play discounts and Shadow
+  surcharges. Nine cases became passing and five reached later guards after the economy probes.
+  The [supplemental ordering witness](../.b5-experiments/rust-port-lanes/cycle-02-batch-02-20261203/resolution-witness-pinned/)
+  used the archived candidate binary and the authored Personal Sacrifice base to assert that the
+  Resolution doubling precedes the attached Diplomacy bonus. Its first attempt used a scratch
+  filename without a base-index entry. The pinned-base rerun passed all three assertions and the
+  fixed inventory was unchanged. Batch 3 candidates are archived separately for
+  [conflict-return and Out of My Sky](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-next-claim/),
+  [Growing Distrust](../.b5-experiments/rust-port-lanes/lane-1-evidence/growing-distrust-next/), and
+  [Draw purchase offers](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-offer-buy-probe/).
 
 ## 10. Merge coverage ledger
 
@@ -721,6 +762,9 @@ reasons and retired 25. These counts describe the next known frontier.
 - **`8fd8580a`, cycle 2 batch 1 of 10** — Nine files, 413 cases. **150 passing (+36), 263 unsupported (−36),
   zero failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-01-20261203/candidate/rust-cases-only.json)
+- **`f1c084df`, cycle 2 batch 2 of 10** — Five files, 274 cases. **128 passing (+9), 146 unsupported (−9),
+  zero failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-02-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
