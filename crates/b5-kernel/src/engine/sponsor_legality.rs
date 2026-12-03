@@ -707,7 +707,7 @@ impl Engine {
     }
 
     // ts: Engine.responseFirstOne
-    fn response_first_one(&self, actor: &str) -> EngineResult<bool> {
+    pub(super) fn response_first_one(&self, actor: &str) -> EngineResult<bool> {
         for source in self.response_sources(ResponseCardPolicy::FirstOne)? {
             if self
                 .faction_enhancement_targets(source)?
@@ -748,6 +748,60 @@ impl Engine {
             }
         }
         Ok(result)
+    }
+
+    pub(crate) fn valarius_sponsorship_options(&self, actor: &str) -> EngineResult<Vec<serde_json::Value>> {
+        let sources = self.valarius_sources(actor)?;
+        if sources.is_empty() {
+            return Ok(Vec::new());
+        }
+        let hand = self.hand(actor)?;
+        let mut options = Vec::new();
+        for source in sources {
+            for card in &hand {
+                let definition = self.def(card)?;
+                if definition.primary_type != CardType::Enhancement || definition.printed_cost.is_none()
+                    || definition.undefined_influence_cost == Some(true)
+                    || !self.definition_behavior(&definition)?.is_some_and(|behavior| {
+                        behavior.enhancement.as_ref().is_some_and(|enhancement| {
+                            js_name(&enhancement.attach_to).as_deref() == Some("fleet")
+                                && enhancement.cannot_become_faction_enhancement != Some(true)
+                        })
+                    })
+                {
+                    continue;
+                }
+                let mut live_copy = false;
+                for other in self.state.instances.values() {
+                    if self.in_play(other) && other.valarius_faction.as_ref().is_some_and(|grant| {
+                        grant.generation == other.entry_generation && grant.seat_id == actor
+                    }) && self.def(other)?.identity_key == definition.identity_key
+                    {
+                        live_copy = true;
+                        break;
+                    }
+                }
+                if live_copy {
+                    continue;
+                }
+                let mut quote = Engine::new(self.state.clone(), self.content.clone());
+                quote.instance_mut(&card.id)?.valarius_faction = Some(Box::new(crate::model::CardInstanceValariusFaction {
+                    generation: card.entry_generation,
+                    seat_id: actor.to_owned(),
+                    source_id: source.id.clone(),
+                    source_generation: source.entry_generation,
+                }));
+                let quoted_card = quote.instance(&card.id)?;
+                let seat = faction(&quote.state, actor)?;
+                if quote.can_sponsor(seat, quoted_card, false, false)? {
+                    options.push(serde_json::json!({
+                        "id":format!("valarius-sponsor:{}:{}:{}:{}",card.id,card.entry_generation,source.id,source.entry_generation),
+                        "label":format!("Use Valarius to sponsor {} as a faction enhancement",definition.name),
+                    }));
+                }
+            }
+        }
+        Ok(options)
     }
 
     // ts: Engine.lateConflictSanctioned

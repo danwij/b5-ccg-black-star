@@ -241,18 +241,23 @@ impl Engine {
     ) -> EngineResult<bool> {
         let behavior = self.behavior(replacement)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
-        guard(
-            character.is_some_and(|c| yes(c.entry_promotion_president)),
-            "replacementTermsLegal: an entry promotion",
-        )?;
-        guard(
-            character
-                .and_then(|c| c.round_character.as_ref())
-                .and_then(js_name)
-                .as_deref()
-                == Some("forsaken"),
-            "replacementTermsLegal: Forsaken",
-        )?;
+        if character.is_some_and(|c| yes(c.entry_promotion_president)) {
+            let name = &self.def(target)?.name;
+            if target.controller_seat != replacement.owner_seat
+                || !matches!(name.as_str(), "John Sheridan" | "Sheridan Reborn")
+                || (name == "John Sheridan" && self.mark_total(target, MarkName::Destiny)? < 9.0)
+            {
+                return Ok(false);
+            }
+        }
+        if character.and_then(|c| c.round_character.as_ref()).and_then(js_name).as_deref()
+            == Some("forsaken")
+            && (target.controller_seat != replacement.owner_seat
+                || self.def(target)?.name != "G'Kar"
+                || self.mark_total(target, MarkName::Shadow)? < 1.0)
+        {
+            return Ok(false);
+        }
         guard(
             character.is_some_and(|c| yes(c.entilzha_entry_gate)),
             "replacementTermsLegal: Entil'zha",

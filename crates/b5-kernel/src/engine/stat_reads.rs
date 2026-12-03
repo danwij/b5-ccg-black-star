@@ -217,6 +217,93 @@ fn json_number(value: &Value, field: &str) -> Option<f64> {
     value.get(field).and_then(Value::as_f64)
 }
 
+// ts: conflictCanRewardFaction (conflict-outcomes.ts)
+pub(crate) fn conflict_can_reward_faction(
+    state: &MatchState, conflict: &ConflictState, seat: &str,
+) -> EngineResult<bool> {
+    use crate::model::{ConflictBehaviorRacialTreaty, ConflictBehaviorVerdict};
+    if conflict.declaration_blanked_at_reveal == Some(true) {
+        return Ok(false);
+    }
+    let behavior = get_behavior(Some(&conflict.behavior_id))?;
+    let rule = behavior.as_ref().and_then(|behavior| behavior.conflict.as_ref());
+    let actor = conflict.initiator_seat.as_str();
+    let race = |seat: &str| state.factions.iter().find(|faction| faction.seat_id == seat)
+        .map(|faction| faction.race.as_str());
+    let faction_target = conflict.target_faction_seat.as_deref();
+    let target_race = conflict.target_race.as_deref().or_else(|| faction_target.and_then(race));
+    if let Some(rule) = rule {
+        if rule.late_conflict_kind == Some(ConflictBehaviorLateConflictKind::Machine)
+            || (seat == actor && (
+                rule.racial_fleet_skirmish == Some(true)
+                    || rule.limited_strike == Some(true)
+                    || rule.knowledge_power_choice == Some(true)
+                    || rule.targeted_resolution == Some(ConflictBehaviorTargetedResolution::Serendipity)
+                    || rule.elder_target_reward.as_ref().is_some_and(|reward| reward.gain.0 > 0.0)
+                    || rule.verdict.is_some()))
+            || rule.reward_unique_leading_side_influence.is_some_and(|amount| amount.0 > 0.0)
+            || rule.reward_support_extremes.as_ref().is_some_and(|reward| reward.gain.0 > 0.0)
+        {
+            return Ok(true);
+        }
+        if rule.gunboat_diplomacy == Some(true) {
+            if seat == actor {
+                return Ok(true);
+            }
+            if let Some(race) = race(seat)
+                && Some(race) == target_race
+                && (!state.civil_war_races.iter().any(|entry| entry == race) || Some(seat) == faction_target)
+            {
+                return Ok(true);
+            }
+        }
+    }
+    let target = faction_target.or_else(|| {
+        conflict.target_card_id.as_ref().or(conflict.target_location_id.as_ref())
+            .and_then(|id| state.instances.get(id))
+            .filter(|card| card.uncontrolled_global != Some(true))
+            .map(|card| card.controller_seat.as_str())
+    });
+    let is_target = Some(seat) == target;
+    if (conflict.war && conflict.target_location_id.is_none() && target.is_some() && seat == actor)
+        || rule.is_some_and(|rule| {
+            ((rule.exchange_outcome_influence == Some(true)
+                || rule.racial_treaty == Some(ConflictBehaviorRacialTreaty::Alliance))
+                && (seat == actor || is_target))
+                || (rule.verdict == Some(ConflictBehaviorVerdict::SaberRattling) && is_target)
+        })
+    {
+        return Ok(true);
+    }
+    let transfer_target = target.or_else(|| state.factions.iter()
+        .find(|faction| faction.seat_id != actor && !faction.eliminated)
+        .map(|faction| faction.seat_id.as_str()));
+    Ok(conflict_result_ops(conflict)?.iter().any(|op| {
+        let positive = json_number(op, "amount").is_some_and(|amount| amount > 0.0);
+        match op.get("op").and_then(Value::as_str) {
+            Some("gainInfluence" | "gainInfluenceIfRatingBelow" | "transferInfluenceFromTarget") => {
+                positive && seat == actor
+            }
+            Some("transferInfluence") => positive && Some(seat) == transfer_target,
+            Some("gainInfluenceOtherFactionsOfTargetRace") => {
+                positive && !is_target && race(seat) == target.and_then(race)
+            }
+            Some("councilVote") => ["pass", "fail", "always"].into_iter()
+                .flat_map(|key| op.get("spec").and_then(|spec| spec.get(key))
+                    .and_then(Value::as_array).into_iter().flatten())
+                .any(|outcome| {
+                    let recipient = match outcome.get("kind").and_then(Value::as_str) {
+                        Some("actorInfluence") => Some(actor),
+                        Some("targetInfluence") => target,
+                        _ => None,
+                    };
+                    recipient == Some(seat) && json_number(outcome, "amount").is_some_and(|amount| amount > 0.0)
+                }),
+            _ => false,
+        }
+    }))
+}
+
 // ts: conflictCanChangeBabylon (conflict-outcomes.ts)
 pub(crate) fn conflict_can_change_babylon(
     conflict: &ConflictState,

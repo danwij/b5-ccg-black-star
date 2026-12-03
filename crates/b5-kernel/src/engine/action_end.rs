@@ -301,21 +301,27 @@ impl Engine {
             {
                 continue;
             }
-            let race = faction(&self.state, first)?.race.clone();
-            if race == faction(&self.state, second)?.race && self.state.civil_war_races.contains(&race) {
-                self.end_armistice_civil_war(actor, &race)?;
-                continue;
-            }
-            for removed in self.state.relations.clone() {
-                if removed.kind == "war" && self.relation_matches_pair(&removed, [first, second])? {
-                    let seat = removed.parties.first()
-                        .ok_or(EngineError::Invariant("a settled Armistice war has no party"))?;
-                    self.state.relations.retain(|live| live.id != removed.id);
-                    self.record_benefit(json!({
-                        "kind": "relationRemoval", "seatId": seat,
-                        "amount": 1, "removedRelation": removed,
-                    }))?;
-                }
+            self.end_diplomatic_war(actor, [first, second])?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn end_diplomatic_war(&mut self, actor: &str, [first, second]: [&str; 2]) -> EngineResult<()> {
+        let race = faction(&self.state, first)?.race.clone();
+        if race == faction(&self.state, second)?.race && self.state.civil_war_races.contains(&race) {
+            return self.end_armistice_civil_war(actor, &race);
+        }
+        for removed in self.state.relations.clone() {
+            if removed.kind == "war" && self.relation_matches_pair(&removed, [first, second])?
+                && self.state.relations.iter().any(|live| live.id == removed.id)
+            {
+                let seat = removed.parties.first()
+                    .ok_or(EngineError::Invariant("a settled war has no party"))?;
+                self.state.relations.retain(|live| live.id != removed.id);
+                self.record_benefit(json!({
+                    "kind": "relationRemoval", "seatId": seat,
+                    "amount": 1, "removedRelation": removed,
+                }))?;
             }
         }
         Ok(())

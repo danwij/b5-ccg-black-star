@@ -190,7 +190,7 @@ impl Engine {
                 .participation_effects
                 .iter()
                 .flatten()
-                .any(|effect| effect.source_seat == actor),
+                .any(|effect| effect.source_seat == actor && !self.milashi_participation_effect(effect)),
             "activateParticipationBans",
         )?;
         if self.action_option_banned(option)? {

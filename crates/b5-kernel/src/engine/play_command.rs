@@ -3681,7 +3681,7 @@ impl Engine {
             recycled_hand_key: None,
         };
         if let Some(effect) = self.state.council_vote_effect.as_mut()
-            && effect.source_id == card_id && matches!(play.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851")
+            && effect.source_id == card_id && matches!(play.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073")
         {
             effect.event_play_id = Some(play.id.clone());
         }
@@ -3744,7 +3744,7 @@ impl Engine {
                         let linked_spirit = effect.after_conflict_id.is_none()
                             && effect.aftermath_play_id.is_none()
                             && effect.source_snapshot.as_ref().is_some_and(|source| {
-                                source.id == card_id && matches!(source.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851")
+                                source.id == card_id && matches!(source.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073")
                                     && state.instances.get(card_id).is_some_and(|live| {
                                         live.definition_id == source.definition_id
                                             && live.entry_generation == source.entry_generation

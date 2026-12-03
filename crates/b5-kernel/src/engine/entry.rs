@@ -148,10 +148,15 @@ impl Engine {
         {
             return rejected("That card identity cannot reenter play.");
         }
-        guard(
-            character.is_some_and(|c| yes(c.assumes_sinclair_replacement)),
-            "assumeSinclairReplacement",
-        )?;
+        if character.is_some_and(|c| yes(c.assumes_sinclair_replacement)) {
+            for other in self.state.instances.values() {
+                if other.id != card.id && self.in_play(other)
+                    && self.def(other)?.name == "Jeffrey Sinclair"
+                {
+                    return rejected("Jeffrey Sinclair is already in play.");
+                }
+            }
+        }
         if !self.ranger_one_available(&definition)? {
             return rejected("Only one Ranger One may be in play.");
         }
@@ -304,6 +309,11 @@ impl Engine {
         let behavior = self.behavior(card)?;
         let b = behavior.as_deref();
         let definition = self.def(card)?.into_owned();
+        if b.and_then(|behavior| behavior.character.as_ref())
+            .is_some_and(|character| yes(character.assumes_sinclair_replacement))
+        {
+            self.assume_sinclair_replacement();
+        }
         if method.sponsored() && !self.context.preserve_sponsor_discounts {
             self.consume_sponsor_discounts(sponsoring, &definition)?;
         }
@@ -667,10 +677,14 @@ impl Engine {
         {
             self.apply_ops(controller, id, ops, &[])?;
         }
-        guard(
-            sponsored && enhancement.is_some_and(|e| yes(e.something_in_air)),
-            "reconcileAirTensions",
-        )?;
+        if sponsored && enhancement.is_some_and(|effect| yes(effect.something_in_air))
+        {
+            let generation = self.instance(id)?.entry_generation;
+            if let Some(partner) = self.instance_mut(id)?.designated_player.as_mut() {
+                partner.generation = generation;
+                self.reconcile_air_tensions()?;
+            }
+        }
         guard(
             sponsored && enhancement.is_some_and(|e| yes(e.presidential_coup)),
             "enterPlay: Presidential Coup",
@@ -694,10 +708,24 @@ impl Engine {
         if sponsored && primary == CardType::Character {
             self.sponsored_race_loss_guard(id)?;
         }
-        guard(
-            character.is_some_and(|c| c.discard_named_and_ban_on_entry.is_some()),
-            "enterPlay: named cards discarded on entry",
-        )?;
+        if let Some(names) = character.and_then(|character| character.discard_named_and_ban_on_entry.as_ref()) {
+            let names: Vec<_> = names.iter().map(|name| name.to_lowercase()).collect();
+            for definition in self.content.definitions() {
+                if names.contains(&definition.name.to_lowercase())
+                    && !self.state.banned_identity_keys.contains(&definition.identity_key)
+                {
+                    self.state.banned_identity_keys.push(definition.identity_key.clone());
+                }
+            }
+            for prior_id in self.instance_ids() {
+                let prior = self.instance(&prior_id)?;
+                if prior.id != id && self.in_play(prior)
+                    && names.contains(&self.def(prior)?.name.to_lowercase())
+                {
+                    self.remove_instance(&prior_id, ZoneName::Discard)?;
+                }
+            }
+        }
         if let Some(names) = remove_named_on_entry {
             let names: Vec<_> = names.iter().map(|name| name.to_lowercase()).collect();
             for definition in self.content.definitions() {
@@ -1059,18 +1087,48 @@ impl Engine {
                     .is_empty(),
             "applySponsoredAbilityRules",
         )?;
+        if self.instance_psi_corps(card)? {
+            for source in controlled(&self.state.instances, sponsoring) {
+                guard(
+                    source.zone == ZoneName::Agenda
+                        && source.id != id
+                        && !source.face_down
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.agenda.as_ref().is_some_and(|a| a.sponsor_corps_income_below.is_some())
+                        }),
+                    "enterPlay: Psi Corps income",
+                )?;
+            }
+        }
+        self.other_loyal_card_sponsored(sponsoring, id)
+    }
+
+    pub(crate) fn other_loyal_card_sponsored(&mut self, sponsoring: &str, id: &str) -> EngineResult<()> {
+        let card = self.instance(id)?;
+        let primary = self.def(card)?.primary_type;
+        let ranked = matches!(primary, CardType::Character | CardType::Fleet);
+        let mut air = Vec::new();
         if ranked || primary == CardType::Location {
             for source in self.state.instances.values() {
-                guard(
-                    source.designated_player.is_some()
-                        && self.in_play(source)
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.enhancement
-                                .as_ref()
-                                .is_some_and(|e| yes(e.something_in_air))
-                        }),
-                    "otherLoyalCardSponsored: Something in the Air",
-                )?;
+                let Some(partner) = source.designated_player.as_ref().filter(|partner| {
+                    partner.generation == source.entry_generation
+                }) else { continue; };
+                if !self.in_play(source) || self.host_text_blanked(source)?
+                    || !self.behavior(source)?.is_some_and(|behavior| {
+                        behavior.enhancement.as_ref().is_some_and(|effect| yes(effect.something_in_air))
+                    })
+                {
+                    continue;
+                }
+                let recipient = if sponsoring == source.controller_seat { &partner.seat_id }
+                    else if sponsoring == partner.seat_id { &source.controller_seat }
+                    else { continue; };
+                air.push(crate::model::AirRestorationOffers {
+                    source_id: source.id.clone(),
+                    generation: crate::model::JsNumber(source.entry_generation as f64),
+                    recipient: recipient.clone(),
+                    turn: crate::model::JsNumber(self.state.turn as f64),
+                });
             }
         }
         let mut chaos: Vec<(String, i64)> = Vec::new();
@@ -1102,20 +1160,8 @@ impl Engine {
                 }
             }
         }
-        if self.instance_psi_corps(card)? {
-            for source in controlled(&self.state.instances, sponsoring) {
-                guard(
-                    source.zone == ZoneName::Agenda
-                        && source.id != id
-                        && !source.face_down
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.agenda
-                                .as_ref()
-                                .is_some_and(|a| a.sponsor_corps_income_below.is_some())
-                        }),
-                    "enterPlay: Psi Corps income",
-                )?;
-            }
+        if !air.is_empty() {
+            self.state.air_restoration_offers.get_or_insert_default().extend(air);
         }
         for (source, amount) in chaos {
             self.instance_mut(&source)?.chaos += amount;

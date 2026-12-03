@@ -176,7 +176,9 @@ impl Engine {
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let enhancement = behavior.as_ref().and_then(|b| b.enhancement.as_ref());
         let policy = character.and_then(|c| js_name(&c.character_policy));
-        guard(policy.as_deref() == Some("sprach"), "beginSponsor: Sprach")?;
+        if policy.as_deref() == Some("sprach") {
+            return self.finish_sponsor(actor, instance_id, "faction", actor);
+        }
         self.isa_enhancement_hosts_guard(card)?;
         // A card with a chosen faction destination is not asked again.
         if card.sponsorship_faction_destination.is_none() {
@@ -762,7 +764,10 @@ impl Engine {
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let enhancement = behavior.as_ref().and_then(|b| b.enhancement.as_ref());
         let policy = character.and_then(|c| js_name(&c.character_policy));
-        guard(policy.as_deref() == Some("sprach"), "finishSponsor: Sprach")?;
+        let sprach = policy.as_deref() == Some("sprach");
+        if sprach && (sponsor_id != "faction" || !self.faction_may_sponsor(seat, card)?) {
+            return rejected("All Inner Circle characters must rotate to sponsor Kevin Sprach.");
+        }
         guard(policy.as_deref() == Some("talia"), "finishSponsor: Talia")?;
         guard(
             card.valarius_faction
@@ -770,10 +775,7 @@ impl Engine {
                 .is_some_and(|shared| shared.generation == card.entry_generation),
             "finishSponsor: a shared fleet",
         )?;
-        guard(
-            enhancement.is_some_and(|e| e.something_in_air == Some(true)),
-            "finishSponsor: Something in the Air",
-        )?;
+        let something_in_air = enhancement.is_some_and(|e| e.something_in_air == Some(true));
         let mode = card.sponsor_action_mode;
         guard(free_agenda_entry && (mode.is_some() || card.sponsorship_host_id.is_some()
             || card.sponsorship_faction_destination.is_some()),
@@ -824,6 +826,36 @@ impl Engine {
         };
         if !legal {
             return rejected("That sponsorship is not legal.");
+        }
+        if something_in_air && card.designated_player.as_ref()
+            .is_none_or(|partner| partner.generation != card.entry_generation)
+        {
+            let options: Vec<_> = super::helpers::active_factions(&self.state)
+                .filter(|faction| faction.seat_id != actor)
+                .map(|faction| json!({"id":faction.seat_id, "label":faction.display_name}))
+                .collect();
+            if options.is_empty() {
+                return rejected("Designate another player.");
+            }
+            let mut resume = Map::from_iter([
+                ("flow".to_owned(), json!("air-partner")),
+                ("sourceId".to_owned(), json!(instance_id)),
+                ("generation".to_owned(), json!(card.entry_generation)),
+                ("sponsorId".to_owned(), json!(sponsor_id)),
+                ("destinationSeat".to_owned(), json!(destination)),
+                ("turn".to_owned(), json!(self.state.turn)),
+            ]);
+            if let Some(sponsor) = sponsor {
+                resume.insert("sponsorGeneration".to_owned(), json!(sponsor.entry_generation));
+            }
+            let choice = self.choice(json!({
+                "chooserSeat":actor, "kind":"target", "optional":false, "visibility":"public",
+                "prompt":"Designate another player for Something in the Air.",
+                "publicPrompt":format!("{} is designating another player.", self.name(actor)),
+                "options":options, "min":1, "max":1,
+            }), resume)?;
+            self.prompt(choice);
+            return Ok(());
         }
         if definition.subtypes.iter().any(|trait_| trait_ == "Drakh") {
             return rejected("Drakh cards cannot enter by ordinary sponsorship.");
@@ -882,7 +914,18 @@ impl Engine {
         // The copies TypeScript quotes are not the state's seats, so each is just its spendable.
         let mut quoted = seat.clone();
         quoted.reaction_budget_quote = None;
-        if payable > self.payment_spendable(&quoted)? {
+        let mut sprach_sponsors = Vec::new();
+        let mut sprach_rotation_cost = 0.0;
+        if sprach
+            && self.agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Mobilization, Some(actor))?.is_empty()
+        {
+            for sponsor in self.sprach_sponsors(actor)? {
+                sprach_rotation_cost += self.host_rotate_influence_cost(sponsor)?;
+                sprach_sponsors.push(sponsor.id.clone());
+            }
+        }
+        let spendable = self.payment_spendable(&quoted)?;
+        if sprach_rotation_cost > spendable || payable + sprach_rotation_cost > spendable {
             return rejected("The required rotations are unaffordable.");
         }
         self.pay_sponsor_action_event(actor, instance_id)?;
@@ -898,6 +941,10 @@ impl Engine {
         let uses = if free_agenda_entry { Vec::new() } else { self.state.acolyte_uses.clone().unwrap_or_default() };
         let (acolyte_rotations, discards) = self.apply_acolyte_uses(actor, &uses)?;
         self.consume_sponsorship_allowances(actor, instance_id, sponsor_id, cost, &definition)?;
+        for sponsor in sprach_sponsors {
+            self.rotate_for_sponsorship(&sponsor)?;
+            self.begin_card_action(&sponsor, "sponsor")?;
+        }
         let mut rotations = Vec::new();
         if affirm {
             rotations.push(self.rotate_ambassador_for_action(actor, SponsorOrPromote::Sponsor)?);
@@ -1009,6 +1056,35 @@ impl Engine {
             return Ok(());
         }
         self.after_sponsorship(actor, instance_id, destination, faction_destination, host_id)
+    }
+
+    pub(super) fn finish_air_partner(
+        &mut self, actor: &str, choice: &crate::model::PendingChoice, selected: &str,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That sponsorship designation changed.".to_owned());
+        let text = |key| choice.resume.get(key).and_then(Value::as_str).ok_or_else(changed);
+        let id = text("sourceId")?;
+        let sponsor = text("sponsorId")?;
+        let destination = text("destinationSeat")?;
+        let card = self.must_control_hand(actor, id)?;
+        if Some(card.entry_generation) != choice.resume.get("generation").and_then(Value::as_i64)
+            || choice.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || choice.resume.get("sponsorGeneration").and_then(Value::as_i64).is_some_and(|generation| {
+                self.state.instances.get(sponsor).is_none_or(|card| card.entry_generation != generation)
+            })
+            || !super::helpers::active_factions(&self.state)
+                .any(|seat| seat.seat_id == selected && selected != actor)
+            || !self.behavior(card)?.is_some_and(|behavior| {
+                behavior.enhancement.as_ref().is_some_and(|effect| effect.something_in_air == Some(true))
+            })
+        {
+            return Err(changed());
+        }
+        let generation = card.entry_generation;
+        self.instance_mut(id)?.designated_player = Some(Box::new(crate::model::GenerationSeatId {
+            generation, seat_id: selected.to_owned(),
+        }));
+        self.finish_sponsor(actor, id, sponsor, destination)
     }
 
     /// What follows the entry: a vote round, a faction destination, an enhancement's own prompt

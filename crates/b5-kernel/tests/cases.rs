@@ -15,7 +15,7 @@ use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent};
 use b5_kernel::engine::content::{Content, get_behavior};
 use b5_kernel::engine::error::EngineError;
 use b5_kernel::engine::{Engine, NativeOffers, probe};
-use b5_kernel::model::{FactionState, MatchCommand, MatchState};
+use b5_kernel::model::{FactionState, MatchCommand, MatchState, ZoneName};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::error::Error;
@@ -73,6 +73,74 @@ const CARD_ID_RESULTS: [(&str, &str); 13] = [
 /// the test is unsupported rather than failed.
 fn typed_state(state: &Value) -> Step<MatchState> {
     MatchState::from_value(state.clone()).or_else(|error| unsupported(format!("state outside the typed model: {error}")))
+}
+
+// TypeScript's invariants.invariantProblems on a representable match state.
+fn invariant_problems(state: &MatchState) -> Vec<&'static str> {
+    let mut problems = Vec::new();
+    for seat in state.factions.iter().filter(|seat| {
+        !seat.eliminated && seat.forfeit_cause.as_deref().is_none_or(str::is_empty)
+    }) {
+        if seat.influence_rating < 3 {
+            problems.push("faction floor");
+        }
+        if seat.applied_influence < 0 || seat.applied_influence > seat.influence_rating {
+            problems.push("applied influence");
+        }
+        if !(1..=5).contains(&seat.unrest) {
+            problems.push("unrest");
+        }
+    }
+    if state.babylon5_influence < 0 || state.shadow_influence < 0 || state.vorlon_influence < 0 {
+        problems.push("non-player influence");
+    }
+    for tension in state.tensions.values() {
+        if !(1..=5).contains(tension) {
+            problems.push("tension");
+        }
+    }
+    let mut instances = HashSet::new();
+    for card in state.instances.values() {
+        if !instances.insert(card.id.as_str()) {
+            problems.push("duplicate instance");
+        }
+        // A representable ZoneName is always present and truthy.
+        if card.owner_seat.is_empty() {
+            problems.push("zone or owner");
+        }
+    }
+    if let Some(discard_order) = state.discard_order.as_ref() {
+        let mut indexed = HashSet::new();
+        let piles = [(Some(discard_order), "duplicate discard entry", "discard owner or zone"),
+            (state.discard_unknown.as_ref(), "duplicate unknown discard entry", "unknown discard owner or zone")];
+        for (orders, duplicate, wrong_location) in piles {
+            for (owner, pile) in orders.into_iter().flat_map(|orders| orders.iter()) {
+                for id in pile {
+                    if !indexed.insert(id.as_str()) {
+                        problems.push(duplicate);
+                    }
+                    if state.instances.get(id).is_none_or(|card| {
+                        card.zone != ZoneName::Discard || card.owner_seat != *owner
+                    }) {
+                        problems.push(wrong_location);
+                    }
+                }
+            }
+        }
+        let waiting = state.discard_command_continuation.as_ref()
+            .and_then(|continuation| continuation.pending_ids.as_ref())
+            .or_else(|| state.damage_command_continuation.as_ref()
+                .and_then(|continuation| continuation.unsettled_discard_ids.as_ref()));
+        for card in state.instances.values() {
+            if card.zone == ZoneName::Discard
+                && !indexed.contains(card.id.as_str())
+                && !waiting.is_some_and(|ids| ids.contains(&card.id))
+            {
+                problems.push("unindexed discard");
+            }
+        }
+    }
+    problems
 }
 
 fn cases_dir() -> PathBuf {
@@ -1657,6 +1725,11 @@ impl Run<'_> {
             return unsupported(format!("`call` with a live result or exception assertion: {function}"));
         }
         let result = match (function, args) {
+            ("conflict-outcomes.conflictCanRewardFaction", [state, conflict, seat]) if is_state(state) => {
+                let conflict = self.argument(conflict)?;
+                let seat = self.argument(seat)?;
+                Self::read_helper_probe(&self.engine()?, function, &[conflict, seat])?
+            }
             ("stats.hasCharacterTrait", [card, definition, trait_name]) => {
                 if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
                     path.starts_with("state.instances.") || path.starts_with("state.instances[")
@@ -1671,6 +1744,11 @@ impl Run<'_> {
                     function,
                     &[card, definition, trait_name],
                 )?
+            }
+            ("conflict-outcomes.conflictCanChangeBabylon", [conflict, direction]) => {
+                let conflict = self.argument(conflict)?;
+                let direction = self.argument(direction)?;
+                Self::read_helper_probe(&self.engine()?, function, &[conflict, direction])?
             }
             ("stats.agendaPowerAllowed", [state, seat, definition, catalog])
                 if is_state(state) && is_catalog(catalog) =>
@@ -1762,6 +1840,10 @@ impl Run<'_> {
                     return unsupported("ledFleetIds: card outside the current state");
                 }
                 Self::read_helper_probe(&self.engine()?, function, &[self.argument(card)?])?
+            }
+            ("invariants.invariantProblems", [state]) if is_state(state) => {
+                let state = typed_state(&self.slot()?.state)?;
+                json!(invariant_problems(&state))
             }
             ("action-lifetime.setActionDisposition", [state, card, preserve]) if is_state(state) => {
                 if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {

@@ -546,6 +546,11 @@ impl Engine {
         };
         if let Some(mode) = mode {
             let Some(conflict) = self.current_resolving()? else { return Ok(false) };
+            if trigger == ContingencyTrigger::HostConflictResolved
+                && contingency.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences)
+            {
+                return self.dire_consequences_eligible(card, conflict);
+            }
             return self.resolution_reveal_eligible(card, conflict, mode);
         }
         if trigger == ContingencyTrigger::DiscardRetrieve
@@ -749,6 +754,51 @@ impl Engine {
         }
     }
 
+    pub(super) fn dire_consequences_eligible(
+        &self, source: &CardInstance, conflict: &crate::model::ConflictState,
+    ) -> EngineResult<bool> {
+        let actor = source.controller_seat.as_str();
+        let totals = conflict.resolved_opposition_by_seat.as_ref();
+        let mine = totals.and_then(|totals| totals.get(actor)).copied().unwrap_or(0);
+        Ok(conflict.status == crate::model::ConflictStateStatus::Resolved
+            && conflict.won != Some(true) && conflict.initiator_seat != actor
+            && mine > 0
+            && totals.is_some_and(|totals| totals.iter().all(|(seat, amount)| seat == actor || mine > *amount))
+            && source.face_down
+            && self.contingency_host_live(source).is_some()
+            && self.reveal_affordable(source)?
+            && !self.host_text_blanked(source)?
+            && self.conflict_targets_controller(conflict, actor)?)
+    }
+
+    fn reveal_dire_consequences(
+        &mut self, actor: &str, id: &str, initiator: &str,
+    ) -> EngineResult<()> {
+        let source = self.instance(id)?;
+        let definition_id = source.definition_id.clone();
+        let name = self.def(source)?.name.clone();
+        let gain: crate::model::EffectOp = super::helpers::literal(json!({"op":"gainInfluence","amount":1}))?;
+        let loss: crate::model::EffectOp = super::helpers::literal(json!({"op":"loseInfluence","amount":1}))?;
+        let checkpoint = self.clone();
+        let result: EngineResult<()> = (|| {
+            self.state.revealed_this_trigger.push(definition_id);
+            self.agenda_round_reveal(id, actor)?;
+            self.instance_mut(id)?.face_down = false;
+            self.remove_instance(id, ZoneName::Discard)?;
+            self.instance_mut(id)?.attached_to = None;
+            self.log("public", &format!("{} reveals {name}.", self.name(actor)), None)?;
+            self.apply_ops(actor, id, &[gain], &[])?;
+            self.apply_ops(actor, id, &[loss], &[format!("seat:{initiator}")])?;
+            self.prompt_board_response(ContingencyTrigger::HostConflictResolved)
+        })();
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled | EngineError::Rejected(_))
+        }) {
+            *self = checkpoint;
+        }
+        result
+    }
+
     fn reveal_resolution_window_card(
         &mut self, actor: &str, id: &str, pending: &PendingChoice, trigger: ContingencyTrigger,
     ) -> EngineResult<()> {
@@ -763,6 +813,22 @@ impl Engine {
                 .and_then(|entries| entries.get(id)).and_then(Value::as_i64) == Some(source.entry_generation)
         }).ok_or_else(invalid)?;
         let conflict = self.current_resolving()?.ok_or_else(invalid)?;
+        if trigger == ContingencyTrigger::HostConflictResolved
+            && self.behavior(source)?.is_some_and(|behavior| {
+                behavior.contingency.as_ref().is_some_and(|rule| {
+                    rule.trigger == trigger
+                        && rule.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences)
+                })
+            })
+        {
+            if self.state.revealed_this_trigger.contains(&source.definition_id)
+                || !self.dire_consequences_eligible(source, conflict)?
+            {
+                return Err(invalid());
+            }
+            let initiator = conflict.initiator_seat.clone();
+            return self.reveal_dire_consequences(actor, id, &initiator);
+        }
         if self.state.revealed_this_trigger.contains(&source.definition_id)
             || !self.resolution_reveal_eligible(source, conflict, mode)?
         {

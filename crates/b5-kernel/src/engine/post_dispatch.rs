@@ -229,12 +229,53 @@ impl Engine {
 
     // ts: Engine.observeContextualMarkGains
     pub(crate) fn observe_contextual_mark_gains(&mut self) -> EngineResult<()> {
-        if self.state.instances.values().any(|host| {
-            host.contextual_mark_grants
-                .as_ref()
-                .is_some_and(|grants| !grants.is_empty())
-        }) {
+        for host in self.instance_ids() {
+            let count = self.instance(&host)?.contextual_mark_grants.as_ref().map_or(0, Vec::len);
+            for index in 0..count {
+                self.observe_conflict_strife_gain(&host, index)?;
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn observe_conflict_strife_gain(&mut self, host_id: &str, index: usize) -> EngineResult<()> {
+        let host = self.instance(host_id)?;
+        let grant = host.contextual_mark_grants.as_ref().and_then(|grants| grants.get(index))
+            .ok_or(EngineError::Invariant("a contextual mark grant is missing"))?;
+        if grant.mark != crate::model::MarkName::Strife
+            || grant.source.is_some() || grant.attacking.is_some() || grant.thomas.is_some()
+            || grant.shared_controller.is_some() || grant.until_turn.is_some()
+            || grant.max_printed_military.is_some() || grant.origin_id.is_some()
+            || !grant.participating_in.as_deref().is_some_and(|id| {
+                self.state.conflicts.iter().find(|conflict| conflict.id == id)
+                    .is_some_and(|conflict| conflict.participation_mark_grants.iter().flatten().any(|source| {
+                        source.id == grant.id && source.mark == grant.mark && source.amount == grant.amount
+                    }))
+            })
+        {
             return Err(EngineError::Unsupported("observeContextualMarkGain"));
+        }
+        let active = self.reader().contextual_mark_active(host, grant)?;
+        let gained = active && grant.gain_was_active != Some(true)
+            && (grant.gain_was_active.is_some() || grant.gain_pending == Some(true));
+        let mut purge = 0;
+        if gained {
+            let amount = (grant.amount - grant.purged).max(0);
+            if !self.mark_gain_allowed(host, grant.mark)? {
+                purge = amount;
+            } else if amount > 0 && self.continuity_sources(crate::model::ContinuityCardPolicy::Unsung, false)?
+                .iter().any(|source| source.attached_to.as_deref() == Some(host_id))
+            {
+                return Err(EngineError::Unsupported("observeContextualMarkGain: Unsung Hero"));
+            }
+        }
+        let grant = self.instance_mut(host_id)?.contextual_mark_grants.as_mut()
+            .and_then(|grants| grants.get_mut(index))
+            .ok_or(EngineError::Invariant("a contextual mark grant is missing"))?;
+        grant.gain_was_active = Some(active);
+        if gained {
+            grant.gain_pending = Some(false);
+            grant.purged += purge;
         }
         Ok(())
     }

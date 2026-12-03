@@ -382,6 +382,121 @@ pub(super) fn lethke_retains_top(ability: &ActivatedBehavior) -> bool {
         && ability.choice_id.is_none()
 }
 
+pub(super) fn lurkers_activation(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::AnyInPlay
+        && ability.validate_targets == Some(true)
+        && ability.target_participating_conflict_type.as_deref() == Some("intrigue")
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object42(op)] if !op.attack && op.amount.0 == 1.0)
+}
+
+pub(super) fn first_squadron_activation(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::Fleet
+        && ability.fleet_target_any_faction == Some(true)
+        && ability.forbid_own_target == Some(true)
+        && ability.validate_targets == Some(true)
+        && ability.target_shares_host_conflict == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object42(op)] if !op.attack && op.amount.0 == 1.0)
+}
+
+pub(super) fn deep_agent_draw_ban(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::Faction
+        && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_some_and(|cost| cost.0 == 4.0)
+        && ability.require_source_trait.as_deref() == Some("Nightwatch")
+        && ability.target_foreign_faction_race == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object119(op)]
+            if op.kind == TurnRuleKind::NoFreeDraws && op.next_turn.is_none()
+                && op.race.is_none() && op.from_race.is_none())
+}
+
+pub(super) fn nejokk_opposition(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_some_and(|cost| cost.0 == 3.0)
+        && ability.conflict_initiator_marks.as_ref().is_some_and(|gate| {
+            gate.mark == MarkName::Conspiracy && gate.minimum.0 == 3.0
+        })
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object97(op)]
+            if op.mark == MarkName::Conspiracy)
+}
+
+pub(super) fn underground_leader_opposition(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.validate_targets == Some(true)
+        && ability.conflict_targets_non_corps_teep == Some(true)
+        && ability.opposition_only == Some(true)
+        && ability.ops.is_empty()
+        && matches!(
+            ability.chosen_conflict_strength.as_ref(),
+            Some(crate::model::ActivatedBehaviorChosenConflictStrength::Object0(spec))
+                if matches!(&spec.amount, crate::model::ActivatedBehaviorChosenConflictStrengthObject0Amount::Number(amount)
+                    if amount.0 == 7.0)
+        )
+}
+
+pub(super) fn milashi_suppression(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Character
+        && ability.validate_targets == Some(true)
+        && ability.require_opposing_own_conflict.as_deref() == Some("diplomacy")
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object226(_)])
+}
+
+pub(super) fn repeating_lasers_ready(ability: &ActivatedBehavior) -> Option<&crate::model::ReadyActionSpec> {
+    use crate::model::{EffectOp, ReadyActionSpec};
+    let spec = ability.ready_action.as_ref()?;
+    let [EffectOp::Object108(op)] = ability.ops.as_slice() else { return None; };
+    let expected = ReadyActionSpec {
+        preserve: true, own: Some(true), cost: None, withdraw: Some(true), inner_circle: None,
+        other_controller: None, withdraw_only_conflict: None, no_repeat_only_conflict: None,
+        no_repeat_conflict: Some(true), ban_previous_action: None,
+    };
+    (ability.rotate && ability.validate_targets == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Fleet
+        && ability.target_attached_host == Some(true)
+        && ability.require_host_attack_this_turn == Some(true)
+        && op.spec == expected && *spec == expected)
+        .then_some(spec)
+}
+
+pub(super) fn med_lab_healing(ability: &ActivatedBehavior) -> bool {
+    use crate::model::ActivatedBehaviorHealing as Healing;
+    !ability.rotate && ability.any_player == Some(true) && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Character && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_some_and(|cost| cost.0 == 6.0)
+        && ability.healing_no_elder_marks == Some(true) && ability.ops.is_empty()
+        && matches!(
+            (ability.choice_id.as_deref(), ability.healing, ability.healing_ready_target),
+            (Some("normal"), Some(Healing::Normal), Some(true))
+                | (Some("severe"), Some(Healing::Severe), None)
+        )
+}
+
+pub(super) fn hobbs_variable_healing(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Character
+        && ability.validate_targets == Some(true) && ability.choice_id.is_none()
+        && ability.influence_cost.is_none() && ability.ops.is_empty()
+        && matches!(ability.variable_influence.as_ref(), Some(crate::model::VariableInfluenceSpec::RemoveSevere(spec))
+            if spec.per_point.0 == 3.0)
+}
+
+pub(super) fn kullenbrak_event_gain(ability: &ActivatedBehavior) -> bool {
+    use crate::model::EffectOp;
+    !ability.rotate
+        && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Faction
+        && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_some_and(|cost| cost.0 == 5.0)
+        && ability.require_target_event_influence_gain == Some(true)
+        && ability.once_per_target_per_turn == Some(true)
+        && matches!(ability.ops.as_slice(), [EffectOp::Object129(loss), EffectOp::Object128(gain)]
+            if loss.amount.0 == 1.0 && loss.who.is_none() && gain.amount.0 == 1.0)
+}
+
 pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'_>> {
     let value = ability_value(ability)?;
     let fields = value
@@ -391,6 +506,17 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
         fields.keys().any(|key| {
             !(SUPPORTED_KEYS.contains(&key.as_str())
                 || key == "conditionAction" && quest_activation(ability)
+                || matches!(key.as_str(), "requireTargetEventInfluenceGain" | "oncePerTargetPerTurn")
+                    && kullenbrak_event_gain(ability)
+                || key == "variableInfluence" && hobbs_variable_healing(ability)
+                || key == "requireOpposingOwnConflict" && milashi_suppression(ability)
+                || matches!(key.as_str(), "conflictTargetsNonCorpsTeep" | "oppositionOnly")
+                    && underground_leader_opposition(ability)
+                || key == "conflictInitiatorMarks" && nejokk_opposition(ability)
+                || matches!(key.as_str(), "requireSourceTrait" | "targetForeignFactionRace")
+                    && deep_agent_draw_ban(ability)
+                || key == "targetSharesHostConflict" && first_squadron_activation(ability)
+                || key == "targetParticipatingConflictType" && lurkers_activation(ability)
                 || key == "hiddenCardAction" && lethke_retains_top(ability)
                 || key == "beneficiaryOnly" && shadow_medallion_search(ability)
                 || key == "medicalService" && fleet_support_base_repair(ability)
@@ -407,11 +533,15 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                 || key == "brakiriStrength" && ability.brakiri_strength == Some(true)
                     && ability.target == ActivatedBehaviorTarget::NoneValue && ability.ops.is_empty()
                 || key == "readyAction" && sector_90_ready(ability).is_some()
+                || matches!(key.as_str(), "readyAction" | "requireHostAttackThisTurn")
+                    && repeating_lasers_ready(ability).is_some()
                 || key == "targetParticipantInInfluenceTransfer"
                     && ability.target_participant_in_influence_transfer == Some(true)
                     && ability.target == ActivatedBehaviorTarget::ControlledCharacter
                 || matches!(key.as_str(), "healing" | "chooseNormalHealing") && matheson_healing(ability)
                 || key == "healing" && doctor_standard_healing(ability)
+                || matches!(key.as_str(), "healing" | "healingNoElderMarks" | "healingReadyTarget")
+                    && med_lab_healing(ability)
                 || matches!(key.as_str(), "healing" | "targetActorAmbassadorInjured")
                     && stephen_healing(ability)
                 || (key == "requireLeadingFleet" && lennan_repair(ability))
@@ -447,11 +577,16 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
         guard(
             (!SUPPORTED_OPS.contains(&name) && !movekk_rotate && !wisdom && !galen_storage && !psi_bottom && !ranger_reveal && !centauri_inspection && !abbut_inspection(ability) && !lennan_repair(ability) && !looking_ahead_inspection(ability) && !quest_activation_op(ability, op)
-                && !(name == "readyAction" && sector_90_ready(ability).is_some())
+                && !(name == "readyAction" && (sector_90_ready(ability).is_some()
+                    || repeating_lasers_ready(ability).is_some()))
                 && !(name == "temporaryMark"
                     && (thug_mark_activation(ability) || silent_majority_activation(ability)))
                 && !(name == "medicalService" && fleet_support_base_repair(ability))
-                && !(name == "filteredDeckSearch" && shadow_medallion_search(ability)))
+                && !(name == "filteredDeckSearch" && shadow_medallion_search(ability))
+                && !(name == "turnRule" && deep_agent_draw_ban(ability))
+                && !(name == "oppositionPerInitiatorMarks" && nejokk_opposition(ability))
+                && !(name == "suppressOppositionAtResolution" && milashi_suppression(ability))
+                && !(name == "loseInfluence" && kullenbrak_event_gain(ability)))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activation options: an untranslated effect op",
         )?;
@@ -744,6 +879,18 @@ impl Engine {
             }
             guard(self.healing_influence_cost(target, 1.0)? != 0.0, "Stephen Franklin: a paid healing target")?;
         }
+        if med_lab_healing(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !self.behavior(source)?.is_some_and(|behavior| behavior.id == "enhancement.med-lab")
+                || !self.in_play(target) || self.def(target)?.primary_type != CardType::Character
+                || (flag(ability.healing_ready_target) && (target.rotated || target.neutralized))
+                || self.mark_total(target, MarkName::Shadow)? > 0.0
+                || self.mark_total(target, MarkName::Vorlon)? > 0.0
+            {
+                return Ok(false);
+            }
+            guard(self.healing_influence_cost(target, 1.0)? > 0.0, "Med Lab: an additional healing fee")?;
+        }
         if matheson_healing(ability) {
             let Some(target) = target else { return Ok(false); };
             if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {
@@ -892,6 +1039,106 @@ impl Engine {
                 && !self.action_banned(source, "activate:default")?
                 && self.can_rotate_for_activation(source, actor)?
                 && self.lethke_has_current_tops()?);
+        }
+        if lurkers_activation(ability)
+            && (!behavior.is_some_and(|behavior| behavior.id == "group.lurkers")
+                || !target.is_some_and(|target| self.state.conflicts.iter().any(|conflict| {
+                    conflict.status == ConflictStateStatus::Initiated && conflict.r#type == "intrigue"
+                        && conflict.commitments.iter().any(|entry| entry.instance_id == target.id)
+                })))
+        {
+            return Ok(false);
+        }
+        if first_squadron_activation(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "enhancement.first-squadron")
+                || !self.first_squadron_conflict_target(source, target)?
+            {
+                return Ok(false);
+            }
+        }
+        if deep_agent_draw_ban(ability) {
+            let Some(target_id) = target_id else { return Ok(false); };
+            let seat_id = self.target_seat(&[target_id], actor);
+            let owner = faction(&self.state, actor)?;
+            if !behavior.is_some_and(|behavior| behavior.id == "character.deep-agent")
+                || !self.has_character_trait(Some(source), self.def(source)?.as_ref(), "Nightwatch")?
+                || !active_factions(&self.state).any(|seat| {
+                    seat.seat_id == seat_id && seat.race != owner.race
+                })
+            {
+                return Ok(false);
+            }
+        }
+        if nejokk_opposition(ability)
+            && (!behavior.is_some_and(|behavior| behavior.id == "character.nejokk")
+                || self.nejokk_conflict_strength(target_id)?.is_none_or(|amount| amount < 3.0))
+        {
+            return Ok(false);
+        }
+        if underground_leader_opposition(ability) {
+            let Some(conflict) = self.conflict_by_id(target_id).filter(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated && !conflict.multi_side
+            }) else { return Ok(false); };
+            let Some(recipient) = self.live_conflict_card_target(conflict) else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "character.underground-leader")
+                || self.def(recipient)?.primary_type != CardType::Character
+                || !self.is_teep(recipient)?
+                || self.instance_psi_corps(recipient)?
+            {
+                return Ok(false);
+            }
+        }
+        if milashi_suppression(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "character.milashi-voktal")
+                || !self.state.conflicts.iter().any(|conflict| {
+                    conflict.status == ConflictStateStatus::Initiated && conflict.initiator_seat == actor
+                        && conflict.r#type == "diplomacy" && conflict.commitments.iter().any(|entry| {
+                            entry.instance_id == target.id && entry.role == crate::model::CommitmentRole::Oppose
+                                && entry.entry_generation.is_none_or(|generation| generation == target.entry_generation)
+                                && action_active(&self.state, entry.card_action_id.as_deref())
+                        })
+                })
+            {
+                return Ok(false);
+            }
+        }
+        if let Some(spec) = repeating_lasers_ready(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+            else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "enhancement.repeating-lasers")
+                || !self.state.source_actions.iter().flatten().any(|action| {
+                    action.source_id == host.id && action.generation == host.entry_generation
+                        && action.turn == self.state.turn && action.key == "attack" && !action.canceled
+                })
+                || !self.ready_target_legal(actor, spec, target)?
+            {
+                return Ok(false);
+            }
+        }
+        if hobbs_variable_healing(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "character.lilian-hobbs")
+                || !self.in_play(target) || self.def(target)?.primary_type != CardType::Character
+            {
+                return Ok(false);
+            }
+            guard(self.healing_influence_cost(target, 1.0)? > 0.0, "Lilian Hobbs: an additional healing fee")?;
+        }
+        if kullenbrak_event_gain(ability) {
+            let Some(target_id) = target_id else { return Ok(false); };
+            let seat = self.target_seat(&[target_id], actor);
+            if !behavior.is_some_and(|behavior| behavior.id == "character.kullenbrak")
+                || !active_factions(&self.state).any(|faction| faction.seat_id == seat && seat != actor)
+                || source.activation_target_uses.iter().flatten().any(|entry| {
+                    entry.turn == self.state.turn && entry.generation == source.entry_generation && entry.seat_id == seat
+                })
+                || !self.kullenbrak_current_event_gain(&seat)?
+            {
+                return Ok(false);
+            }
         }
         if flag(ability.require_conflict_is_babylon4) {
             let Some(conflict) = self.conflict_by_id(target_id) else {
@@ -1358,6 +1605,35 @@ impl Engine {
         Ok(candidates)
     }
 
+    pub(super) fn nejokk_conflict_strength(&self, id: Option<&str>) -> EngineResult<Option<f64>> {
+        let Some(conflict) = self.conflict_by_id(id).filter(|conflict| {
+            conflict.status == ConflictStateStatus::Initiated && !conflict.multi_side
+        }) else { return Ok(None); };
+        self.faction_mark_total(faction(&self.state, &conflict.initiator_seat)?, MarkName::Conspiracy).map(Some)
+    }
+
+    fn kullenbrak_current_event_gain(&self, seat: &str) -> EngineResult<bool> {
+        for operation in &self.state.operations {
+            if operation.kind != crate::model::OperationKind::GainInfluence
+                || operation.seat_id != seat || operation.amount <= 0 || operation.reversed
+            {
+                continue;
+            }
+            if operation.effect_turn == Some(self.state.turn)
+                && let Some(source) = operation.source_instance_id.as_deref().and_then(|id| self.state.instances.get(id))
+                && self.def(source)?.primary_type == CardType::Event
+            {
+                return Ok(true);
+            }
+            if self.state.event_plays.iter().any(|play| {
+                play.turn == self.state.turn && !play.reversed && play.operation_ids.contains(&operation.id)
+            }) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     /// The `requireConflictTrait` clause of `activatedTargetLegal`.
     fn initiated_conflict_has_trait(&self, id: Option<&str>, wanted: &str) -> EngineResult<bool> {
         let Some(conflict) = self.conflict_by_id(id) else {
@@ -1377,6 +1653,35 @@ impl Engine {
         let wanted = wanted.to_lowercase();
         Ok(conflict.status == ConflictStateStatus::Initiated
             && traits.iter().any(|name| name.to_lowercase().contains(&wanted)))
+    }
+
+    fn first_squadron_conflict_target(
+        &self, source: &CardInstance, target: &CardInstance,
+    ) -> EngineResult<bool> {
+        if !self.in_play(target) {
+            return Ok(false);
+        }
+        let current_fleet = |entry: &crate::model::Commitment, fleet: &CardInstance| {
+            entry.instance_id == fleet.id && entry.role != crate::model::CommitmentRole::Leader
+                && entry.entry_generation.is_none_or(|generation| generation == fleet.entry_generation)
+                && action_active(&self.state, entry.card_action_id.as_deref())
+        };
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated
+                || !conflict.commitments.iter().any(|entry| current_fleet(entry, target))
+            {
+                continue;
+            }
+            for entry in &conflict.commitments {
+                if let Some(host) = self.state.instances.get(&entry.instance_id)
+                    && current_fleet(entry, host)
+                    && self.shared_enhancement_host_listed(source, host)?
+                {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
     }
 
     // ts: Engine.sharedEnhancementHosts, as a membership test
@@ -1707,6 +2012,50 @@ impl Engine {
         Ok((!quotes.is_empty()).then_some(Value::Array(quotes)))
     }
 
+    // ts: Engine.doctorRecoveryChoices for Med Lab's two fixed treatments.
+    pub(super) fn med_lab_recovery_choices(
+        &self, actor: &str, source: &CardInstance, selected: Option<&ActivatedBehavior>,
+        target_id: Option<&str>,
+    ) -> EngineResult<Option<Value>> {
+        if source.face_down || source.neutralized || !self.in_play(source) || self.host_text_blanked(source)? {
+            return Ok(None);
+        }
+        let behavior = self.behavior(source)?;
+        let Some(behavior) = behavior.as_deref().filter(|behavior| behavior.id == "enhancement.med-lab")
+        else { return Ok(None); };
+        let choices = selected.map_or_else(|| activation_choices(behavior), |choice| vec![choice]);
+        let mut quotes = Vec::new();
+        for ability in choices {
+            if !med_lab_healing(ability) || !self.shared_activation_available(actor, source, ability)? {
+                continue;
+            }
+            let checked = supported(ability)?;
+            for target in self.state.instances.values() {
+                if target.controller_seat != actor || target.face_down || target_id.is_some_and(|id| id != target.id)
+                    || !self.activation_target_legal(actor, source, checked, Some(target), Some(&target.id))?
+                {
+                    continue;
+                }
+                let blocked = self.fleet_damage_removal_blocked(target)?;
+                let severe = ability.healing == Some(crate::model::ActivatedBehaviorHealing::Severe);
+                let normal = if severe || blocked { 0.0 } else {
+                    js::max(0.0, target.normal_damage as f64 - self.normal_damage_floor(target)?)
+                };
+                guard(normal > 0.0 && self.state.conflicts.iter().any(|conflict| {
+                    !conflict.face_down && !conflict.multi_side && conflict.status == ConflictStateStatus::Initiated
+                }), "doctorRecoveryChoices: live conflict deltas")?;
+                quotes.push(json!({
+                    "sourceRef":source.id,"targetRef":target.id,"rotatesSource":false,
+                    "survivalThreatsAvoided":0,"conflictGains":[],
+                    "normalRemoved":crate::model::JsNumber(normal),
+                    "severeRemoved":i64::from(severe && !blocked && target.severe_damage > 0),
+                    "unneutralizes":false,"influenceCost":6,
+                }));
+            }
+        }
+        Ok((!quotes.is_empty()).then_some(Value::Array(quotes)))
+    }
+
     // ts: Engine.doctorRecoveryChoices, standard healing outside a live ordinary conflict.
     pub(super) fn doctor_standard_recovery_choices(
         &self, actor: &str, source: &CardInstance, target_id: Option<&str>,
@@ -1907,7 +2256,8 @@ impl Engine {
                 .any(|choice| choice.healing.is_some()
                     && (id != "character.doctor-franklin" || !doctor_standard_healing(choice))
                     && (id != "character.john-matheson" || !matheson_healing(choice))
-                    && (id != "character.stephen-franklin" || !stephen_healing(choice))),
+                    && (id != "character.stephen-franklin" || !stephen_healing(choice))
+                    && (id != "enhancement.med-lab" || !med_lab_healing(choice))),
             "doctorRecoveryChoices",
         )?;
         if let Some(activated) = activated_of(behavior) {
@@ -2345,6 +2695,12 @@ impl Engine {
             fields.insert("recoveryChoices".to_owned(), recovery);
         }
         if !self.context.offers_only
+            && let Some(recovery) = self.med_lab_recovery_choices(actor, card, None, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("recoveryChoices".to_owned(), recovery);
+        }
+        if !self.context.offers_only
             && let Some(development) = self.ability_development_preview(actor, card, None)?
             && let Some(fields) = option.as_object_mut()
         {
@@ -2573,6 +2929,11 @@ impl Engine {
                         if !found {
                             return Ok(());
                         }
+                    }
+                }
+                ActivatedBehaviorTarget::Faction if deep_agent_draw_ban(ability) => {
+                    if !self.activation_has_target(actor, card, ability)? {
+                        return Ok(());
                     }
                 }
                 ActivatedBehaviorTarget::Character

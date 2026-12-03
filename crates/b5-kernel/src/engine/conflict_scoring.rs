@@ -324,7 +324,14 @@ impl Engine {
     /// A two-sided conflict that is not a war.
     pub(crate) fn score_conflict(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
-        let checkpoint = if conflict.war && self.has_war_margin_agenda(&conflict.initiator_seat)? {
+        let has_extreme_rewards = conflict.multi_side
+            && !truthy(conflict.declaration_blanked_at_reveal)
+            && get_behavior(Some(&conflict.behavior_id))?
+                .is_some_and(|behavior| behavior.conflict.as_ref()
+                    .is_some_and(|rule| rule.reward_support_extremes.is_some()));
+        let checkpoint = if has_extreme_rewards || conflict.behavior_id == "conflict.peacekeeping"
+            || conflict.war && self.has_war_margin_agenda(&conflict.initiator_seat)?
+        {
             Some(self.clone())
         } else {
             None
@@ -414,7 +421,6 @@ impl Engine {
             printed.is_some_and(|rule| {
                 rule.ranked_resolution.is_some()
                     || rule.multilateral_outcome.is_some()
-                    || rule.reward_support_extremes.is_some()
                     // The reward dispatch still runs for these printed rules when blanked.
                     || truthy(rule.unique_leading_hand_discard)
                     || rule.continuity_policy == Some(ContinuityCardPolicy::Demonstrative)
@@ -426,6 +432,10 @@ impl Engine {
             "scoreConflict: a special multi-side outcome",
         )?;
 
+        let extremes = printed
+            .and_then(|rule| rule.reward_support_extremes.as_ref())
+            .filter(|_| !truthy(conflict.declaration_blanked_at_reveal));
+        let initiator = conflict.initiator_seat.clone();
         let card_behavior = match conflict
             .card_instance_id
             .as_ref()
@@ -464,6 +474,19 @@ impl Engine {
                 add_total(&mut sides, seat, amount.0);
             }
         }
+        let extreme_seats = extremes.map(|reward| {
+            let seats: Vec<_> = active_factions(&self.state)
+                .map(|seat| seat.seat_id.clone())
+                .collect();
+            for seat in &seats {
+                if !sides.iter().any(|(side, _)| side == seat) {
+                    sides.push((seat.clone(), 0.0));
+                }
+            }
+            let high = sides.iter().map(|(_, amount)| *amount).fold(f64::NEG_INFINITY, f64::max);
+            let low = sides.iter().map(|(_, amount)| *amount).fold(f64::INFINITY, f64::min);
+            (reward, seats, high, low)
+        });
         let support = sides.iter().find(|(seat, _)| seat == &conflict.initiator_seat)
             .map_or(0.0, |(_, amount)| *amount);
         let best = sides.iter().fold(0.0_f64, |best, (_, amount)| best.max(*amount));
@@ -485,6 +508,21 @@ impl Engine {
             }
             contested_sides += usize::from(active);
         }
+        let extremes = extreme_seats.map(|(reward, seats, high, low)| {
+            let mut winners = Vec::new();
+            let mut losers = Vec::new();
+            for seat in seats {
+                if let Some((_, amount)) = sides.iter().find(|(side, _)| side == &seat) {
+                    if *amount == high {
+                        winners.push(seat.clone());
+                    }
+                    if *amount == low {
+                        losers.push(seat);
+                    }
+                }
+            }
+            (reward.gain.0, reward.loss.0, winners, losers)
+        });
         let sides = seat_record(sides)?;
         let support = safe_integer(support, "conflict support")?;
         let conflict = self.conflict_mut(id)?;
@@ -517,6 +555,25 @@ impl Engine {
             }
         }
 
+        if let Some((gain, loss, winners, losers)) = extremes {
+            let first_receipt = self.state.operations.len();
+            for seat in winners {
+                self.gain_under_policies(&seat, gain, Some(id), None)?;
+            }
+            let mut initiator_lost = false;
+            for seat in losers {
+                let lost = self.lose_rating_from(&seat, loss, 3.0, Some(Some(id.to_owned())))?;
+                initiator_lost |= seat == initiator && lost > 0;
+            }
+            let gained = self.state.operations.iter().skip(first_receipt).any(|receipt| {
+                receipt.kind == OperationKind::GainInfluence
+                    && receipt.seat_id == initiator
+                    && receipt.amount > 0
+            });
+            let conflict = self.conflict_mut(id)?;
+            conflict.won = Some(gained && !initiator_lost);
+            conflict.reward_threshold_met = Some(false);
+        }
         self.record_agenda_conflict_outcomes(id)?;
         self.apply_outcome_unrest(id)?;
         self.after_reward_guards(id)
@@ -1392,9 +1449,14 @@ impl Engine {
                     c.trigger == crate::model::ContingencyTrigger::HostConflictResolved
                         && c.resolution_reaction.is_some()
                 });
+                let dire = behavior.as_ref().and_then(|b| b.contingency.as_ref()).is_some_and(|rule| {
+                    rule.trigger == crate::model::ContingencyTrigger::HostConflictResolved
+                        && rule.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences)
+                });
                 let attached = card.is_some() && source.attached_to == card;
-                guard(reacts || (attached && !fate), "openResponses: hostConflictResolved")?;
-                opens |= attached && fate;
+                guard(!dire && (reacts || (attached && !fate)), "openResponses: hostConflictResolved")?;
+                opens |= attached && (fate || dire)
+                    || dire && self.dire_consequences_eligible(source, self.conflict(id)?)?;
             }
             self.conflict_mut(id)?.contingency_responses_done = Some(true);
             if opens {
@@ -1546,7 +1608,7 @@ impl Engine {
     }
 
     /// The prompts and marks between `promptTimingResolution` and the contingency responses.
-    fn post_score_outcome_guards(&self, id: &str) -> EngineResult<()> {
+    fn post_score_outcome_guards(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         let won = truthy(conflict.won);
         let blanked = truthy(conflict.declaration_blanked_at_reveal);
@@ -1591,12 +1653,36 @@ impl Engine {
                 && self.printed_conflict_is(id, |c| c.ranked_resolution.is_some())?,
             "beginRankedResolution",
         )?;
-        guard(
-            !blanked
-                && !truthy(conflict.verdict_done)
-                && self.printed_conflict_is(id, |c| c.verdict.is_some())?,
-            "promptConflictVerdict",
-        )?;
+        if !blanked
+            && conflict.status == ConflictStateStatus::Resolved
+            && !truthy(conflict.verdict_done)
+            && let Some(source) = conflict.card_instance_id.as_deref()
+                .filter(|source| self.state.instances.contains_key(*source))
+            && let Some(verdict) = get_behavior(Some(&conflict.behavior_id))?
+                .and_then(|behavior| behavior.conflict.as_ref().and_then(|rule| rule.verdict))
+        {
+            guard(verdict != crate::model::ConflictBehaviorVerdict::Rally, "promptConflictVerdict")?;
+            let opposition = if conflict.multi_side {
+                conflict.sides.iter().filter(|(seat, _)| *seat != &conflict.initiator_seat)
+                    .fold(conflict.opposition, |highest, (_, amount)| highest.max(*amount))
+            } else {
+                conflict.opposition
+            };
+            let amount = ((conflict.support as f64 - opposition as f64) / 15.0).floor();
+            let source = source.to_owned();
+            let initiator = conflict.initiator_seat.clone();
+            self.conflict_mut(id)?.verdict_done = Some(true);
+            if won && amount != 0.0 {
+                let op = literal(json!({
+                    "op": "gainInfluence", "amount": amount,
+                }))?;
+                let previous = self.context.conflict_reward_context_id.replace(id.to_owned());
+                let result = self.apply_ops(&initiator, &source, &[op], &[]);
+                self.context.conflict_reward_context_id = previous;
+                result?;
+            }
+        }
+        let conflict = self.conflict(id)?;
         guard(
             !blanked
                 && !truthy(conflict.participant_tension_offered)

@@ -755,7 +755,9 @@ impl Engine {
             "createRacialTreaty",
         )?;
         guard(
-            is_won && rule.pair_target.is_some() && self.conflict(id)?.pair_targets.is_some(),
+            is_won && rule.pair_target.is_some()
+                && self.conflict(id)?.behavior_id != "conflict.peacekeeping"
+                && self.conflict(id)?.pair_targets.is_some(),
             "createNonAggression",
         )?;
         if truthy(rule.exchange_outcome_influence)
@@ -887,6 +889,10 @@ impl Engine {
                 let value = serde_json::to_value(op).map_err(|error| {
                     EngineError::Unrepresentable(format!("War diplomacy op: {error}"))
                 })?;
+                if value.get("kind").and_then(Value::as_str) == Some("peace-win") {
+                    self.apply_peacekeeping(actor, source_id)?;
+                    continue;
+                }
                 if value.get("kind").and_then(Value::as_str) == Some("cease-fire") {
                     self.apply_cease_fire(actor, source_id)?;
                     continue;
@@ -1139,6 +1145,11 @@ impl Engine {
                                 || kind == "discardOtherPlayersCardsWithTrait"
                                 || kind == "gainInfluenceOtherFactionsOfTargetRace"
                                 || kind == "scheduleMarginInfluence"
+                                || kind == "addMarksPerOutcomeMargin"
+                                || kind == "purgeOneOfEachRepeatedMark"
+                                || kind == "reduceAllAbilities"
+                                || kind == "wifeDestinyBoost"
+                                || kind == "convertMark"
                                 || kind == "scheduleDrawObligation"
                                 || kind == "discardEnhancementReversibly"
                                 || kind == "promoteReversibly"
@@ -1317,7 +1328,7 @@ impl Engine {
                 continue;
             }
             if op.op() == "councilVote" && (affirmation
-                || matches!(self.instance(source_id)?.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851"))
+                || matches!(self.instance(source_id)?.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073"))
             {
                 let spec = value.get("spec").ok_or(EngineError::Invariant("a named Council vote spec"))?;
                 self.open_named_council_vote(actor, source_id, spec, targets)?;
@@ -2111,6 +2122,27 @@ impl Engine {
         }))
     }
 
+    fn apply_peacekeeping(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let id = self.context.conflict_reward_context_id.as_deref()
+            .or(self.state.resolving_conflict_id.as_deref())
+            .ok_or_else(|| EngineError::Rejected("Diplomacy requires its resolved conflict.".to_owned()))?;
+        let conflict = self.conflict(id)?;
+        if conflict.behavior_id != "conflict.peacekeeping"
+            || conflict.card_instance_id.as_deref() != Some(source)
+            || conflict.initiator_seat != actor
+        {
+            return Err(EngineError::Unsupported("applyOps: another peace-win conflict"));
+        }
+        let (first, second) = conflict.pair_targets.clone()
+            .ok_or_else(|| EngineError::Rejected("That conflict has no faction pair.".to_owned()))?;
+        let loss: EffectOp = literal(json!({ "op": "loseInfluence", "amount": 2 }))?;
+        self.end_diplomatic_war(actor, [&first, &second])?;
+        for target in [&first, &second] {
+            self.apply_ops(target, source, std::slice::from_ref(&loss), &[])?;
+        }
+        Ok(())
+    }
+
     fn apply_cease_fire(&mut self, actor: &str, source: &str) -> EngineResult<()> {
         let id = self.context.conflict_reward_context_id.as_deref()
             .or(self.state.resolving_conflict_id.as_deref())
@@ -2370,7 +2402,7 @@ impl Engine {
         Ok(())
     }
 
-    fn apply_reward_op(
+    pub(super) fn apply_reward_op(
         &mut self,
         actor: &str,
         source_id: &str,
@@ -2580,6 +2612,256 @@ impl Engine {
             }
             "grantAbilityConversion" => self.grant_ability_conversion(source_id, op, targets),
             "participationPolicy" => self.add_participation_policy(actor, source_id, op, targets),
+            "addMarksPerOutcomeMargin" => {
+                let conflict_id = self.context.conflict_reward_context_id.as_deref()
+                    .ok_or_else(|| EngineError::Rejected("Outcome marks need a resolving conflict.".to_owned()))?;
+                let conflict = self.conflict(conflict_id)?;
+                let margin = (conflict.support as f64 - conflict.opposition as f64).abs();
+                let base = op.get("base").and_then(Value::as_f64)
+                    .ok_or(EngineError::Invariant("an outcome-mark base is missing"))?;
+                let divisor = op.get("per").and_then(Value::as_f64).filter(|value| *value > 0.0)
+                    .ok_or(EngineError::Unsupported("addMarksPerOutcomeMargin: invalid divisor"))?;
+                let mark = op.get("mark").ok_or(EngineError::Invariant("an outcome mark is missing"))?;
+                let amount = safe_integer(base + (margin / divisor).floor(), "outcome marks")?;
+                let grant = literal(json!({ "op": "addMark", "mark": mark, "amount": amount }))?;
+                self.apply_ops(actor, source_id, &[grant], targets)
+            }
+            "purgeOneOfEachRepeatedMark" => {
+                let target = targets.first().and_then(|id| self.state.instances.get(id))
+                    .ok_or_else(|| EngineError::Rejected("Choose an in-play character.".to_owned()))?;
+                if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {
+                    return Err(EngineError::Rejected("Choose an in-play character.".to_owned()));
+                }
+                let id = target.id.clone();
+                let mut repeated = Vec::new();
+                for mark in [MarkName::Destiny, MarkName::Doom, MarkName::Conspiracy, MarkName::Strife, MarkName::Shadow, MarkName::Vorlon] {
+                    if self.mark_total(target, mark)? >= 2.0 && !self.purge_mark_blocked(mark)? {
+                        repeated.push(mark);
+                    }
+                }
+                for mark in repeated {
+                    let purge = literal(json!({ "op": "purgeMark", "mark": mark, "amount": 1 }))?;
+                    self.apply_ops(actor, source_id, &[purge], std::slice::from_ref(&id))?;
+                }
+                Ok(())
+            }
+            "repeatAmbassadorShadowVorlonMarks" => {
+                let mut grants = Vec::new();
+                for seat in active_factions(&self.state) {
+                    let Some(host) = self.ambassador_card(seat) else {
+                        continue;
+                    };
+                    for mark in [MarkName::Shadow, MarkName::Vorlon] {
+                        if self.mark_total(host, mark)? > 0.0 {
+                            grants.push((host.controller_seat.clone(), host.id.clone(), mark));
+                        }
+                    }
+                }
+                for (controller, host, mark) in grants {
+                    let grant = literal(json!({ "op": "addMark", "mark": mark, "amount": 1 }))?;
+                    self.apply_ops(&controller, source_id, &[grant], &[host])?;
+                }
+                Ok(())
+            }
+            "discardAllSoulHunters" => {
+                for id in self.instance_ids() {
+                        let card = self.instance(&id)?;
+                        if self.in_play(card)
+                            && self.def(card)?.primary_type == CardType::Character
+                            && self.behavior(card)?.is_some_and(|behavior| {
+                                behavior.character.as_ref().is_some_and(|character| character.soul_hunter == Some(true))
+                            })
+                            && !self.state.factions.iter().any(|seat| seat.ambassador_instance_id.as_deref() == Some(id.as_str()))
+                        {
+                            self.remove_instance(&id, ZoneName::Discard)?;
+                        }
+                    }
+                Ok(())
+            }
+            "atLeastOutcomeMargin" => {
+                let id = self.context.conflict_reward_context_id.as_deref()
+                    .ok_or_else(|| EngineError::Rejected("An outcome is required.".to_owned()))?;
+                let conflict = self.conflict(id)?;
+                let margin = conflict.support as f64 - conflict.opposition as f64;
+                let minimum = op.get("minimum").and_then(Value::as_f64)
+                    .ok_or(EngineError::Invariant("an outcome threshold is missing"))?;
+                if margin >= minimum {
+                    let nested = literal::<Vec<EffectOp>>(op.get("ops").cloned()
+                        .ok_or(EngineError::Invariant("threshold outcome effects are missing"))?)?;
+                    self.apply_ops(actor, source_id, &nested, targets)?;
+                }
+                Ok(())
+            }
+            "reduceAllAbilities" => {
+                let target = targets.first().and_then(|id| self.state.instances.get(id))
+                    .ok_or_else(|| EngineError::Rejected("Choose a character.".to_owned()))?;
+                let target_id = target.id.clone();
+                let until = op.get("until").ok_or(EngineError::Invariant("an ability loss duration is missing"))?;
+                let factor = match op.get("perTargetFactionMark") {
+                    Some(mark) => self.faction_mark_total(faction(&self.state, &target.controller_seat)?, literal(mark.clone())?)?,
+                    None => 1.0,
+                };
+                let delta = safe_integer(-amount()?.abs() * factor, "ability reduction")?;
+                for ability in super::participation::ABILITIES {
+                    let reduction = literal(json!({
+                        "op": "continuousAbility", "ability": ability, "amount": delta, "until": until,
+                        "createsPsi": ability == AbilityName::Psi,
+                    }))?;
+                    self.apply_ops(actor, source_id, &[reduction], std::slice::from_ref(&target_id))?;
+                }
+                self.check_neutralization(&target_id)
+            }
+            "wifeDestinyBoost" => {
+                let Some(host) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+                    return Ok(());
+                };
+                let definition = self.def(host)?;
+                let id = host.id.clone();
+                let mut abilities = Vec::new();
+                for ability in super::participation::ABILITIES {
+                    if self.reader().current_ability(host, &definition, ability)? > 0.0 {
+                        abilities.push(ability);
+                    }
+                }
+                let mut destiny = 0.0;
+                for card in self.state.instances.values().filter(|card| self.in_play(card)) {
+                    let definition = self.def(card)?;
+                    if definition.primary_type == CardType::Character && (
+                        definition.personality_key.as_deref() == Some("londo-mollari")
+                        || matches!(definition.name.as_str(), "Londo Mollari" | "Lord Mollari"
+                            | "Prime Minister Mollari" | "Emperor Mollari" | "Emperor Mollari II")
+                    ) {
+                        destiny += self.mark_total(card, MarkName::Destiny)?;
+                    }
+                }
+                let amount = safe_integer(destiny, "Londo-family Destiny")?;
+                for ability in abilities {
+                    let grant = literal(json!({
+                        "op": "continuousAbility", "ability": ability, "amount": amount,
+                        "until": "endOfTurn", "requiresExistingPsi": ability == AbilityName::Psi,
+                    }))?;
+                    self.apply_ops(actor, source_id, &[grant], std::slice::from_ref(&id))?;
+                }
+                Ok(())
+            }
+            "convertMark" => {
+                if op.get("from").and_then(Value::as_str) != Some("destiny")
+                    || op.get("to").and_then(Value::as_str) != Some("doom")
+                    || !self.behavior(self.instance(source_id)?)?
+                        .is_some_and(|behavior| behavior.id == "aftermath.contact-first-ones")
+                {
+                    return Err(EngineError::Unsupported("convertMark: another conversion"));
+                }
+                let target = targets.first().and_then(|id| self.state.instances.get(id))
+                    .ok_or(EngineError::Invariant("a mark conversion recipient is missing"))?;
+                let id = target.id.clone();
+                let amount = safe_integer(amount()?.min(self.mark_total(target, MarkName::Destiny)?), "converted Destiny")?;
+                if amount > 0 && !self.mark_gain_allowed(target, MarkName::Doom)? {
+                    return Err(EngineError::Rejected("That converted mark is not compatible.".to_owned()));
+                }
+                let purge = literal(json!({ "op": "purgeMark", "mark": "destiny", "amount": amount, "exactQuantity": true }))?;
+                let grant = literal(json!({ "op": "addMark", "mark": "doom", "amount": amount, "suppressFirstNewBonus": true }))?;
+                self.apply_ops(actor, source_id, &[purge], std::slice::from_ref(&id))?;
+                self.apply_ops(actor, source_id, &[grant], &[id])
+            }
+            "grantAlternateOpposition" => {
+                if op.get("ability").and_then(Value::as_str) != Some("psi")
+                    || op.get("half").and_then(Value::as_bool) != Some(true)
+                    || self.ongoing_action_id(source_id)?.is_some()
+                {
+                    return Err(EngineError::Unsupported("grantAlternateOpposition: another grant"));
+                }
+                let conflict = targets.first().and_then(|id| self.state.conflicts.iter().find(|conflict| &conflict.id == id))
+                    .or_else(|| self.state.conflicts.iter().find(|conflict| conflict.status == ConflictStateStatus::Initiated))
+                    .ok_or_else(|| EngineError::Rejected("Choose a conflict.".to_owned()))?;
+                let id = conflict.id.clone();
+                let ability = AbilityName::Psi;
+                let prior = self.state.operations.iter().find(|entry| {
+                    entry.kind == crate::model::OperationKind::OppositionPermission
+                        && entry.target_conflict_id.as_deref() == Some(id.as_str())
+                        && entry.ability == Some(ability) && !entry.reversed
+                });
+                let opposition = prior.and_then(|entry| entry.opposition_baseline)
+                    .unwrap_or_else(|| conflict.alternate_opposition_abilities.as_ref().is_some_and(|abilities| abilities.contains(&ability)));
+                let half = prior.and_then(|entry| entry.half_opposition_baseline)
+                    .unwrap_or_else(|| conflict.half_alternate_opposition_abilities.as_ref().is_some_and(|abilities| abilities.contains(&ability)));
+                self.record_benefit(json!({
+                    "kind": "oppositionPermission", "seatId": actor, "amount": 1,
+                    "ability": ability, "targetConflictId": id, "halfOppositionGrant": true,
+                    "oppositionBaseline": opposition, "halfOppositionBaseline": half,
+                }))?;
+                let conflict = self.conflict_mut(&id)?;
+                for abilities in [&mut conflict.alternate_opposition_abilities, &mut conflict.half_alternate_opposition_abilities] {
+                    let abilities = abilities.get_or_insert_default();
+                    if !abilities.contains(&ability) {
+                        abilities.push(ability);
+                    }
+                }
+                Ok(())
+            }
+            "spreadUnrestFromShadowInfluence" => {
+                let amount = safe_integer((self.play_shadow_influence(self.instance(source_id)?)? / 10.0 + 0.5).floor(), "spread unrest")?;
+                let mut recipients = Vec::new();
+                for seat in active_factions(&self.state) {
+                    if self.faction_mark_total(seat, MarkName::Shadow)? == 0.0
+                        && self.faction_mark_total(seat, MarkName::Vorlon)? == 0.0
+                    {
+                        recipients.push(seat.seat_id.clone());
+                    }
+                }
+                for recipient in recipients {
+                    let start = self.state.change_log.len();
+                    let adjustment = literal(json!({ "op": "adjustUnrest", "who": "target", "amount": amount }))?;
+                    self.apply_ops(actor, source_id, &[adjustment], &[format!("seat:{recipient}")])?;
+                    let entries: Vec<_> = self.state.change_log.iter().skip(start)
+                        .map(|change| (change.id.clone(), change.amount)).collect();
+                    for (id, amount) in entries {
+                        self.record_benefit(json!({
+                            "kind": "directedChange", "seatId": actor, "amount": amount, "ruleEffectId": id,
+                        }))?;
+                    }
+                }
+                Ok(())
+            }
+            "conflictParticipationMark" => {
+                if op.get("mark").and_then(Value::as_str) != Some("strife") {
+                    return Err(EngineError::Unsupported("conflictParticipationMark: another mark"));
+                }
+                let conflict_id = targets.first().filter(|id| {
+                    self.state.conflicts.iter().any(|conflict| &conflict.id == *id
+                        && conflict.status == ConflictStateStatus::Initiated)
+                }).ok_or_else(|| EngineError::Rejected("Choose a current conflict.".to_owned()))?;
+                let amount = safe_integer(amount()?, "conflict participation marks")?;
+                if amount <= 0 {
+                    return Err(EngineError::Rejected("A mark grant requires a positive integer amount.".to_owned()));
+                }
+                let mut recipients = Vec::new();
+                for card in self.state.instances.values() {
+                    if self.in_play(card) && self.def(card)?.primary_type == CardType::Character
+                        && self.mark_gain_allowed(card, MarkName::Strife)?
+                    {
+                        recipients.push((card.id.clone(), card.entry_generation));
+                    }
+                }
+                let id = format!("conflict-mark-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                self.conflict_mut(conflict_id)?.participation_mark_grants.get_or_insert_default()
+                    .push(literal(json!({ "id": id, "mark": "strife", "amount": amount }))?);
+                for (host, generation) in recipients {
+                    let grant = literal(json!({
+                        "id": id, "mark": "strife", "amount": amount, "purged": 0, "gainPending": true,
+                        "recipientGeneration": generation, "participatingIn": conflict_id,
+                    }))?;
+                    let entries = self.instance_mut(&host)?.contextual_mark_grants.get_or_insert_default();
+                    let index = entries.len();
+                    entries.push(grant);
+                    self.observe_conflict_strife_gain(&host, index)?;
+                }
+                self.record_benefit(json!({
+                    "kind": "conflictParticipationMark", "seatId": actor, "amount": amount, "mark": "strife",
+                    "targetConflictId": conflict_id, "combatRestrictionId": id,
+                }))
+            }
             "addMark" => self.add_mark_op(actor, source_id, op, targets, amount()?),
             "addConstructionToken" => self.add_construction_token(source_id),
             "bankSponsorshipDiscount" => self.bank_sponsorship_discount(actor, op, amount()?),
@@ -3525,7 +3807,10 @@ impl Engine {
         amount: f64,
     ) -> EngineResult<()> {
         guard(
-            op.get("ongoing").is_some() || op.get("suppressFirstNewBonus").is_some(),
+            op.get("ongoing").is_some()
+                || (op.get("suppressFirstNewBonus").is_some()
+                    && !self.behavior(self.instance(source_id)?)?
+                        .is_some_and(|behavior| behavior.id == "aftermath.contact-first-ones")),
             "addMark: a lasting or unboosted grant",
         )?;
         let mark: MarkName = literal(
@@ -3598,6 +3883,7 @@ impl Engine {
             .get(&host_id)
             .ok_or(EngineError::Invariant("a mark recipient"))?;
         if gained > 0
+            && op.get("suppressFirstNewBonus").and_then(Value::as_bool) != Some(true)
             && self.in_play(host)
             && self.mark_total(host, mark)? == 0.0
             && !self.host_text_blanked(host)?
@@ -4368,11 +4654,21 @@ impl Engine {
             "setUnrest: Connections",
         )?;
         let source = self.state.instances.get(source_id);
-        if let Some(source) = source {
-            guard(
-                self.def(source)?.primary_type == CardType::Event && actor != seat,
-                "setUnrest: an event against another faction",
-            )?;
+        if let Some(source) = source
+            && self.def(source)?.primary_type == CardType::Event && actor != seat
+        {
+            guard(!self.behavior(source)?.is_some_and(|behavior| behavior.id == "event.spread-unrest"),
+                "setUnrest: an event against another faction")?;
+            for agenda in controlled(&self.state.instances, seat) {
+                if agenda.zone == ZoneName::Agenda && !agenda.face_down && !self.host_text_blanked(agenda)?
+                    && self.behavior(agenda)?.is_some_and(|behavior| {
+                        behavior.agenda.as_ref().and_then(|agenda| agenda.faction_service)
+                            == Some(crate::model::AgendaBehaviorFactionService::Eye)
+                    })
+                {
+                    return Ok(());
+                }
+            }
         }
         if raising && proposed > 5.0 {
             for source in self.state.instances.values() {

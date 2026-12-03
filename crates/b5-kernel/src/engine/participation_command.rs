@@ -748,7 +748,8 @@ impl Engine {
             )?;
         }
         // `applyFleetEntryHazards`
-        if definition.primary_type == CardType::Fleet {
+        let fleet = definition.primary_type == CardType::Fleet;
+        if fleet {
             guard(
                 self.state
                     .conflict_entry_policies
@@ -756,17 +757,6 @@ impl Engine {
                     .is_some_and(|policies| !policies.is_empty()),
                 "applyFleetEntryHazards: an entry policy",
             )?;
-            if conflict.war {
-                for source in self.state.instances.values() {
-                    guard(
-                        self.in_play(source)
-                            && self.behavior(source)?.is_some_and(|b| {
-                                b.enhancement.as_ref().is_some_and(|e| e.mines.is_some())
-                            }),
-                        "applyFleetEntryHazards: mines",
-                    )?;
-                }
-            }
         }
         let sequence = self.state.next_serial;
         self.state.next_serial += 1;
@@ -799,6 +789,34 @@ impl Engine {
         if fulfilled {
             self.queue_monitored_psi(id)?;
             self.state.monitored_fulfillment = None;
+        }
+        if fleet && conflict.war {
+            self.apply_participation_minefields(conflict, id)?;
+        }
+        Ok(())
+    }
+
+    fn apply_participation_minefields(&mut self, conflict: &ConflictState, joining: &str) -> EngineResult<()> {
+        let damage = literal(json!({"op":"dealDamage","amount":1,"attack":false}))?;
+        let sources = self.instance_ids();
+        for id in sources {
+            let Some(source) = self.state.instances.get(&id) else { continue; };
+            if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)?
+                || !self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref().is_some_and(|effect| effect.mines == Some(true))
+                })
+            {
+                continue;
+            }
+            let seat = source.enhanced_faction_seat.as_deref().unwrap_or(&source.controller_seat);
+            if seat == conflict.initiator_seat || !self.conflict_targets_controller(conflict, seat)? {
+                continue;
+            }
+            let fleet = self.joiner(joining)?;
+            if self.in_play(fleet) && !self.loyal_to(fleet, Some(faction(&self.state, seat)?.race.as_str()))? {
+                let actor = seat.to_owned();
+                self.apply_ops(&actor, &id, std::slice::from_ref(&damage), &[joining.to_owned()])?;
+            }
         }
         Ok(())
     }

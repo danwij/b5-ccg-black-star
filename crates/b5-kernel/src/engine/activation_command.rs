@@ -149,7 +149,12 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                         || super::activation_options::silent_majority_activation(ability)))
                 && !(name == "medicalService" && super::activation_options::fleet_support_base_repair(ability))
                 && !(name == "filteredDeckSearch" && super::activation_options::shadow_medallion_search(ability))
-                && !(name == "readyAction" && super::activation_options::sector_90_ready(ability).is_some())
+                && !(name == "turnRule" && super::activation_options::deep_agent_draw_ban(ability))
+                && !(name == "oppositionPerInitiatorMarks" && super::activation_options::nejokk_opposition(ability))
+                && !(name == "suppressOppositionAtResolution" && super::activation_options::milashi_suppression(ability))
+                && !(name == "loseInfluence" && super::activation_options::kullenbrak_event_gain(ability))
+                && !(name == "readyAction" && (super::activation_options::sector_90_ready(ability).is_some()
+                    || super::activation_options::repeating_lasers_ready(ability).is_some()))
                 && !super::activation_options::abbut_inspection(ability))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activate: an untranslated effect op",
@@ -433,6 +438,11 @@ impl Engine {
             {
                 fields.insert("recoveryChoices".to_owned(), recovery);
             }
+            if let Some(recovery) = self.med_lab_recovery_choices(actor, card, Some(choice), None)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("recoveryChoices".to_owned(), recovery);
+            }
             options.push(option);
         }
         let generation = card.entry_generation;
@@ -487,6 +497,21 @@ impl Engine {
                 .keys()
                 .any(|key| !(COMMAND_KEYS.contains(&key.as_str())
                     || (key == "conditionAction" && super::activation_options::quest_activation(ability))
+                    || (matches!(key.as_str(), "requireTargetEventInfluenceGain" | "oncePerTargetPerTurn")
+                        && super::activation_options::kullenbrak_event_gain(ability))
+                    || (key == "variableInfluence" && super::activation_options::hobbs_variable_healing(ability))
+                    || (matches!(key.as_str(), "healing" | "healingNoElderMarks" | "healingReadyTarget")
+                        && super::activation_options::med_lab_healing(ability))
+                    || (key == "requireOpposingOwnConflict" && super::activation_options::milashi_suppression(ability))
+                    || (matches!(key.as_str(), "conflictTargetsNonCorpsTeep" | "oppositionOnly")
+                        && super::activation_options::underground_leader_opposition(ability))
+                    || (key == "conflictInitiatorMarks" && super::activation_options::nejokk_opposition(ability))
+                    || (matches!(key.as_str(), "requireSourceTrait" | "targetForeignFactionRace")
+                        && super::activation_options::deep_agent_draw_ban(ability))
+                    || (key == "targetSharesHostConflict"
+                        && super::activation_options::first_squadron_activation(ability))
+                    || (key == "targetParticipatingConflictType"
+                        && super::activation_options::lurkers_activation(ability))
                     || (key == "hiddenCardAction" && super::activation_options::lethke_retains_top(ability))
                     || (key == "beneficiaryOnly" && super::activation_options::shadow_medallion_search(ability))
                     || (key == "medicalService" && super::activation_options::fleet_support_base_repair(ability))
@@ -508,6 +533,8 @@ impl Engine {
                     || (key == "brakiriStrength" && ability.brakiri_strength == Some(true)
                         && ability.target == ActivatedBehaviorTarget::NoneValue && ability.ops.is_empty())
                     || (key == "readyAction" && super::activation_options::sector_90_ready(ability).is_some())
+                    || (matches!(key.as_str(), "readyAction" | "requireHostAttackThisTurn")
+                        && super::activation_options::repeating_lasers_ready(ability).is_some())
                     || (key == "targetParticipantInInfluenceTransfer"
                         && ability.target_participant_in_influence_transfer == Some(true)
                         && ability.target == ActivatedBehaviorTarget::ControlledCharacter)
@@ -651,6 +678,11 @@ impl Engine {
                 fields.insert("recoveryChoices".to_owned(), recovery);
             }
             if let Some(recovery) = self.stephen_recovery_choices(actor, card, Some(&activated), Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("recoveryChoices".to_owned(), recovery);
+            }
+            if let Some(recovery) = self.med_lab_recovery_choices(actor, card, Some(&activated), Some(id))?
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("recoveryChoices".to_owned(), recovery);
@@ -817,7 +849,9 @@ impl Engine {
                 }
             }
             ActivatedBehaviorTarget::Faction
-                if (super::activation_options::abbut_inspection(ability) && behavior.id == "character.abbut")
+                if (super::activation_options::deep_agent_draw_ban(ability) && behavior.id == "character.deep-agent")
+                    || (super::activation_options::kullenbrak_event_gain(ability) && behavior.id == "character.kullenbrak")
+                    || (super::activation_options::abbut_inspection(ability) && behavior.id == "character.abbut")
                     || (super::activation_options::ranger_reveal_activation(ability) && behavior.id == "group.ranger-operations")
                     || (super::activation_options::centauri_hand_top_activation(ability) && behavior.id == "character.centauri-telepath") =>
             {
@@ -1025,6 +1059,37 @@ impl Engine {
         {
             self.quest_trait_benefit_guard(self.instance(target_id)?)?;
         }
+        let hobbs_target = if super::activation_options::hobbs_variable_healing(activated) {
+            let target = self.instance(target_id.ok_or_else(|| {
+                EngineError::Rejected("Choose a legal target.".to_owned())
+            })?)?;
+            let maximum = super::helpers::safe_integer(
+                self.payment_spendable(faction(&self.state, actor)?)?.floor(), "Lilian Hobbs payment maximum",
+            )?;
+            let Some(paid) = variable_amount else {
+                let options: Vec<_> = (0..=maximum).map(|amount| json!({
+                    "id":amount.to_string(),"label":format!("Apply {amount} influence"),
+                })).collect();
+                let choice = self.choice(json!({
+                    "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                    "prompt":"Choose influence to apply.",
+                    "publicPrompt":format!("{} is choosing an influence payment.", self.name(actor)),
+                    "options":options,"min":1,"max":1,
+                }),super::helpers::literal(json!({
+                    "flow":"variable-influence","instanceId":card.id,"targetId":target.id,
+                    "sourceGeneration":card.entry_generation,"targetGeneration":target.entry_generation,"mode":"activate",
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            if paid.fract() != 0.0 || paid < 0.0 || paid > maximum as f64 {
+                return rejected("That influence amount cannot be applied.");
+            }
+            guard(self.host_rotate_influence_cost(card)? > 0.0, "Lilian Hobbs: a rotation cost")?;
+            Some((target.id.clone(), target.entry_generation, paid))
+        } else {
+            None
+        };
         let doctor_target = if super::activation_options::doctor_standard_healing(activated) {
             if !behavior.as_deref().is_some_and(|behavior| behavior.id == "character.doctor-franklin") {
                 return Err(EngineError::Unsupported("standard healing: a different source"));
@@ -1074,6 +1139,15 @@ impl Engine {
                 js::MAX_SAFE_INTEGER
             };
             Some((target.id.clone(), target.entry_generation, severe, amount))
+        } else {
+            None
+        };
+        let med_lab_target = if super::activation_options::med_lab_healing(activated) {
+            let target = self.instance(target_id.ok_or_else(|| {
+                EngineError::Rejected("Choose a character to heal.".to_owned())
+            })?)?;
+            let severe = activated.healing == Some(crate::model::ActivatedBehaviorHealing::Severe);
+            Some((target.id.clone(), target.entry_generation, severe))
         } else {
             None
         };
@@ -1130,6 +1204,11 @@ impl Engine {
             if let Some(error) = self.pay_influence(actor, (amount / cost.divisor.0).ceil())? {
                 return Err(EngineError::Rejected(error));
             }
+        }
+        if let Some((_, _, paid)) = hobbs_target.as_ref()
+            && let Some(error) = self.pay_influence(actor, *paid)?
+        {
+            return rejected(error);
         }
         let influence = activated.influence_cost.map_or(0.0, |cost| cost.0);
         if js::truthy_number(influence) || super::activation_options::sector_90_ready(activated).is_some() {
@@ -1193,6 +1272,28 @@ impl Engine {
             {
                 let op = super::helpers::literal(json!({
                     "op":"removeDamage","kind":if severe {"severe"} else {"normal"},"amount":amount,
+                }))?;
+                self.apply_ops(actor, instance_id, &[op], &[id])?;
+            }
+            if let Some((id, generation, severe)) = med_lab_target
+                && self.state.instances.get(&id).is_some_and(|target| {
+                    target.entry_generation == generation
+                        && matches!(target.zone, ZoneName::Support | ZoneName::InnerCircle)
+                })
+            {
+                let op = super::helpers::literal(json!({
+                    "op":"removeDamage","kind":if severe {"severe"} else {"normal"},
+                    "amount":if severe {1.0} else {js::MAX_SAFE_INTEGER},
+                }))?;
+                self.apply_ops(actor, instance_id, &[op], &[id])?;
+            }
+            if let Some((id, generation, paid)) = hobbs_target
+                && self.state.instances.get(&id).is_some_and(|target| {
+                    target.entry_generation == generation && self.in_play(target)
+                })
+            {
+                let op = super::helpers::literal(json!({
+                    "op":"removeDamage","kind":"severe","amount":(paid / 3.0).floor(),"repair":false,
                 }))?;
                 self.apply_ops(actor, instance_id, &[op], &[id])?;
             }
@@ -1360,7 +1461,9 @@ impl Engine {
         }
         let targets: Vec<String> = if super::activation_options::abbut_conversion(activated) {
             vec![instance_id.to_owned()]
-        } else if super::activation_options::abbut_inspection(activated)
+        } else if super::activation_options::deep_agent_draw_ban(activated)
+            || super::activation_options::kullenbrak_event_gain(activated)
+            || super::activation_options::abbut_inspection(activated)
             || super::activation_options::ranger_reveal_activation(activated)
             || super::activation_options::centauri_hand_top_activation(activated)
         {
@@ -1388,12 +1491,43 @@ impl Engine {
             .get(instance_id)
             .ok_or(EngineError::Invariant("an activation: the source"))?;
         // Without ops, `applyOps` still records a group source's targets.
+        let kullenbrak_use = if super::activation_options::kullenbrak_event_gain(activated) {
+            let id = target_id.ok_or_else(|| EngineError::Rejected("Choose an active faction.".to_owned()))?;
+            Some(crate::model::CardInstanceActivationTargetUses {
+                turn:self.state.turn, generation:source.entry_generation, seat_id:self.target_seat(&[id], actor),
+            })
+        } else {
+            None
+        };
         if super::activation_options::fleet_support_base_repair(activated) {
             self.apply_fleet_support_repairs(actor, instance_id)?;
         } else if super::activation_options::shadow_medallion_search(activated) {
             self.open_shadow_medallion_search(actor, instance_id)?;
+        } else if super::activation_options::nejokk_opposition(activated) {
+            let strength = self.nejokk_conflict_strength(target_id)?
+                .ok_or_else(|| EngineError::Rejected("Choose an opposable conflict.".to_owned()))?;
+            let amount = super::helpers::safe_integer(strength, "Nejokk's opposition strength")?;
+            let op = super::helpers::literal(json!({"op":"conflictStrength","role":"oppose","amount":amount}))?;
+            self.apply_ops(actor, instance_id, &[op], &targets)?;
+        } else if super::activation_options::milashi_suppression(activated) {
+            let target = self.instance(target_id.ok_or_else(|| {
+                EngineError::Rejected("Choose an opposing character.".to_owned())
+            })?)?;
+            let id = format!("participation-effect-{}", self.state.next_serial);
+            let effect = super::helpers::literal(json!({
+                "id":id,"kind":"suppress-opposition","sourceId":instance_id,
+                "sourceGeneration":source.entry_generation,"sourceSeat":actor,"turn":self.state.turn,
+                "targetId":target.id,"generation":target.entry_generation,"active":true,
+                "actionId":self.ongoing_action_id(instance_id)?.ok_or(EngineError::Invariant("Milashi: card action"))?,
+            }))?;
+            self.state.next_serial += 1;
+            self.state.participation_effects.get_or_insert_default().push(effect);
+            self.record_benefit(json!({"kind":"participationEffect","seatId":actor,"amount":1,"ruleEffectId":id}))?;
         } else if !activated.ops.is_empty() || self.def(source)?.primary_type == CardType::Group {
             self.apply_ops(actor, instance_id, &activated.ops, &targets)?;
+        }
+        if let Some(entry) = kullenbrak_use {
+            self.instance_mut(instance_id)?.activation_target_uses.get_or_insert_default().push(entry);
         }
         if flag(activated.discard_self) {
             self.remove_instance(instance_id, ZoneName::Discard)?;
@@ -1432,8 +1566,12 @@ impl Engine {
             .instances
             .get(instance_id)
             .ok_or(EngineError::Invariant("an activation: the source"))?;
-        // `oppositionOnly` is not a command field.
-        let roles: Vec<(&str, Option<String>)> = if conflict.multi_side {
+        let roles: Vec<(&str, Option<String>)> = if super::activation_options::underground_leader_opposition(activated) {
+            if conflict.multi_side {
+                return rejected("Choose an opposable conflict.");
+            }
+            vec![("oppose", None)]
+        } else if conflict.multi_side {
             super::helpers::active_factions(&self.state)
                 .map(|seat| ("support", Some(seat.seat_id.clone())))
                 .collect()

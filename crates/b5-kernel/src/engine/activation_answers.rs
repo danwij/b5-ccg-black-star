@@ -247,6 +247,27 @@ impl Engine {
         self.finish_activate(actor, &source, Some(&target), &ability, Some(amount as f64))
     }
 
+    pub(super) fn finish_hobbs_payment(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source = js_string(pending.resume.get("instanceId"))?;
+        let target = js_string(pending.resume.get("targetId"))?;
+        if !self.entry_is(&source, pending.resume.get("sourceGeneration"))
+            || !self.entry_is(&target, pending.resume.get("targetGeneration"))
+        {
+            return rejected("That payment's source or target has left play.");
+        }
+        let behavior = self.behavior(self.instance(&source)?)?;
+        let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "character.lilian-hobbs")
+            .and_then(|behavior| activated_of(behavior)).filter(|ability| super::activation_options::hobbs_variable_healing(ability)).cloned()
+        else {
+            return Err(EngineError::Unsupported("variable-influence: a different activation"));
+        };
+        let amount = option.parse::<i64>()
+            .map_err(|_| EngineError::Rejected("Choose an influence amount.".to_owned()))?;
+        self.finish_activate(actor, &source, Some(&target), &ability, Some(amount as f64))
+    }
+
     // ts: the normal-heal-amount branch of Engine.resolveOptionNative
     pub(super) fn finish_matheson_healing(
         &mut self, actor: &str, option: &str, pending: &PendingChoice,

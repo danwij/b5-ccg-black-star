@@ -31,6 +31,13 @@ fn truthy(flag: Option<bool>) -> bool {
     flag.unwrap_or(false)
 }
 
+fn matching_sourceless_psi_ban(effect: &crate::model::ParticipationEffect) -> bool {
+    effect.kind == crate::model::ParticipationEffectKind::BanAbility
+        && effect.ability == Some(AbilityName::Psi)
+        && effect.source_id.is_none()
+        && effect.action_id.is_none()
+}
+
 fn filled<T>(list: &Option<Vec<T>>) -> bool {
     list.as_ref().is_some_and(|entries| !entries.is_empty())
 }
@@ -43,6 +50,17 @@ fn elder_name(elder: ShadowOrVorlon) -> &'static str {
 }
 
 impl Engine {
+    pub(super) fn milashi_participation_effect(&self, effect: &crate::model::ParticipationEffect) -> bool {
+        effect.kind == crate::model::ParticipationEffectKind::SuppressOpposition
+            && effect.source_id.as_deref().and_then(|id| self.state.instances.get(id))
+                .is_some_and(|source| source.definition_id == "owner:901")
+            && effect.source_generation.is_some() && effect.target_id.is_some()
+            && effect.generation.is_some() && effect.action_id.is_some()
+            && effect.active == Some(true) && effect.conflict_id.is_none()
+            && effect.immediate.is_none() && effect.ability.is_none()
+            && effect.trigger_action_id.is_none() && effect.consumed.is_none()
+    }
+
     /// State, conflict and board mechanisms that change strength and are not translated.
     pub(super) fn strength_scope_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
         let state = &self.state;
@@ -55,7 +73,9 @@ impl Engine {
                 .iter()
                 .flatten()
                 .any(|effect| effect.turn == state.turn
-                    && effect.kind != crate::model::ParticipationEffectKind::ResolutionPsi),
+                    && effect.kind != crate::model::ParticipationEffectKind::ResolutionPsi
+                    && !self.milashi_participation_effect(effect)
+                    && !matching_sourceless_psi_ban(effect)),
             "conflictStrength: participation effects",
         )?;
         guard(
@@ -74,8 +94,7 @@ impl Engine {
         let printed = printed_conflict(conflict)?;
         if let Some(rule) = conflict_part(&printed) {
             guard(
-                truthy(rule.support_babylon_half)
-                    || truthy(rule.death_of_kosh)
+                truthy(rule.death_of_kosh)
                     || rule.cosmic_outcome.is_some()
                     // Outside the Resolution round only these two continuity conflicts change
                     // strength.
@@ -362,6 +381,12 @@ impl Engine {
         let distrust = self.distrust_opposition(conflict)?;
         let (adjusted_support, adjusted_opposition) = self.strength_adjustment_totals(conflict)?;
         support += adjusted_support;
+        if !truthy(conflict.declaration_blanked_at_reveal)
+            && conflict_part(&printed_conflict(conflict)?)
+                .is_some_and(|rule| truthy(rule.support_babylon_half))
+        {
+            support += (self.effective_babylon_influence()?.0 / 2.0).ceil();
+        }
         let mut opposition = distrust + adjusted_opposition + conflict.automatic_opposition as f64;
         let resolution = self.state.phase == PhaseName::Resolution;
         for source in self.state.instances.values() {
@@ -529,6 +554,18 @@ impl Engine {
         {
             return Ok(0.0);
         }
+        if self.state.phase == PhaseName::Resolution && commitment.role == CommitmentRole::Oppose
+            && self.state.participation_effects.iter().flatten().any(|effect| {
+                effect.turn == self.state.turn && self.milashi_participation_effect(effect)
+                    && effect.target_id.as_deref() == Some(card.id.as_str())
+                    && effect.generation == Some(card.entry_generation)
+                    && action_active(&self.state, effect.action_id.as_deref())
+            })
+        {
+            guard(self.state.abandoned_sources.iter().flatten().next().is_some(),
+                "conflictStrength: a scoped Milashi effect")?;
+            return Ok(0.0);
+        }
         let definition = self.def(card)?;
         let substitute_psi = self.state.phase == PhaseName::Resolution
             && self.state.participation_effects.iter().flatten().any(|effect| {
@@ -544,6 +581,16 @@ impl Engine {
         }
         let source = if substitute_psi { AbilityName::Psi } else { commitment.source_ability };
         let as_ability = if substitute_psi { AbilityName::Psi } else { commitment.as_ability };
+        if (source == AbilityName::Psi || as_ability == AbilityName::Psi)
+            && self.state.participation_effects.iter().flatten().any(|effect| {
+                matching_sourceless_psi_ban(effect)
+                    && effect.turn == self.state.turn
+                    && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+                    && effect.active == Some(true)
+            })
+        {
+            return Ok(0.0);
+        }
         let mut value = self.reader().current_ability(card, &definition, source)?;
         if self.state.phase == PhaseName::Resolution
             && commitment.role == CommitmentRole::Support

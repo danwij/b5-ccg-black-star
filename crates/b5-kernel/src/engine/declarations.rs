@@ -1050,6 +1050,8 @@ impl Engine {
                     | "event-mark-cost"
                     | "discard"
                     | "enhancement-draw-upkeep"
+                    | "air-partner"
+                    | "air-restore"
                     | "buy"
                     | "vote"
                     | "council-vote-order"
@@ -1259,6 +1261,14 @@ impl Engine {
         if flow == Some("discard") {
             return self.finish_discard(actor, option_ids);
         }
+        if matches!(flow, Some("air-partner" | "air-restore")) {
+            let option = option_ids.first().map_or("", String::as_str);
+            return if flow == Some("air-partner") {
+                self.finish_air_partner(actor, pending, option)
+            } else {
+                self.finish_air_restoration(actor, pending, option)
+            };
+        }
         if flow == Some("enhancement-draw-upkeep") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_enhancement_upkeep(actor, option, pending);
@@ -1430,6 +1440,9 @@ impl Engine {
             return self.finish_paid_recovery_return(actor, id, &option);
         }
         if flow == Some("variable-influence") {
+            if pending.resume.get("mode").and_then(Value::as_str) == Some("activate") {
+                return self.finish_hobbs_payment(actor, &option, pending);
+            }
             return self.finish_variable_repair(actor, &option, pending);
         }
         if flow == Some("duel-return") {

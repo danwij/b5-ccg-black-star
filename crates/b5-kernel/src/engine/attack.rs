@@ -397,7 +397,7 @@ impl Engine {
                     .participation_effects
                     .iter()
                     .flatten()
-                    .any(|effect| effect.turn == turn),
+                    .any(|effect| effect.turn == turn && !self.milashi_participation_effect(effect)),
                 "attackTargets: participation effects",
             )?;
             if !self.participation_text_allows(card, conflict, false)? {

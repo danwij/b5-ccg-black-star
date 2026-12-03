@@ -379,6 +379,7 @@ impl Engine {
         // An untranslated recovery operation may fail after taking the choice or applying
         // part of its cost. Keep the current decision intact for a retry.
         let recovery_checkpoint = (recovery_checkpoint_command(command, &self.state)
+            || self.minefield_participation_checkpoint(command, &self.state)
             || (command.kind == "submitChoice"
                 && self.state.pending.as_ref().and_then(|pending| pending.flow()) == Some("guarded-discard"))
             || (command.kind == "submitChoice"
@@ -391,6 +392,7 @@ impl Engine {
                     == Some("discard-command-order")
                 && self.state.discard_command_continuation.as_ref().is_some_and(|frame| {
                     recovery_checkpoint_command(&frame.command, &frame.checkpoint)
+                        || self.minefield_participation_checkpoint(&frame.command, &frame.checkpoint)
                 })))
         .then(|| self.clone());
         let outcome = self.execute_command_body(actor, command).and_then(|error| {
@@ -407,6 +409,34 @@ impl Engine {
             *self = checkpoint;
         }
         outcome
+    }
+
+    fn minefield_participation_checkpoint(&self, command: &MatchCommand, state: &crate::model::MatchState) -> bool {
+        let join = |choice: &str| choice.starts_with("support:") || choice.starts_with("oppose:");
+        let participating = command.kind == "participate"
+            || command.kind == "submitChoice" && state.pending.as_ref().is_some_and(|pending| {
+                match pending.flow() {
+                    Some("action") => command.args.get("optionIds").and_then(Value::as_array)
+                        .is_some_and(|ids| ids.first().and_then(Value::as_str).is_some_and(join)),
+                    Some("participation-ability" | "participation-side") => true,
+                    _ => false,
+                }
+            });
+        if !participating || !state.conflicts.iter().any(|conflict| conflict.war) {
+            return false;
+        }
+        let has_mines = |engine: &Engine| engine.state.instances.values().any(|source| {
+            engine.in_play(source) && (source.definition_id == "owner:918"
+                || engine.behavior(source).is_ok_and(|behavior| {
+                    behavior.is_some_and(|behavior| behavior.enhancement.as_ref()
+                        .is_some_and(|effect| effect.mines == Some(true)))
+                }))
+        });
+        if std::ptr::eq(state, &self.state) {
+            has_mines(self)
+        } else {
+            has_mines(&Engine::new(state.clone(), self.content.clone()))
+        }
     }
 
     /// `apply`'s `fail()`: restore the checkpoint and record the failure receipt.
@@ -496,15 +526,28 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
     {
         return true;
     }
-    let heavy_source = match (command.kind.as_str(), pending.flow()) {
+    if command.kind == "submitChoice" && matches!(pending.flow(), Some("air-partner" | "air-restore")) {
+        return true;
+    }
+    let sponsored_source = match (command.kind.as_str(), pending.flow()) {
         ("sponsor", Some("action")) => command.args.get("instanceId").and_then(Value::as_str),
         ("submitChoice", Some("action")) => first.and_then(|id| id.strip_prefix("sponsor:")),
-        ("submitChoice", Some("sponsor-pick" | "sponsor-destination")) => pending.resume.get("instanceId").and_then(Value::as_str),
+        ("submitChoice", Some("sponsor-pick" | "sponsor-destination" | "acolyte-use" | "acolyte-discard")) => {
+            pending.resume.get("instanceId").and_then(Value::as_str)
+        }
         ("submitChoice", _) => state.council_vote_effect.as_ref().map(|effect| effect.source_id.as_str()),
         _ => None,
     };
-    if heavy_source.and_then(|id| state.instances.get(id))
-        .is_some_and(|source| source.definition_id == "owner:627")
+    if sponsored_source.and_then(|id| state.instances.get(id))
+        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:627" | "owner:749" | "owner:1377"))
+        || (sponsored_source.is_some() && state.instances.values().any(|source| {
+            source.definition_id == "owner:1377"
+                && source.designated_player.as_ref().is_some_and(|partner| {
+                    partner.generation == source.entry_generation
+                })
+        }))
+        || (command.kind == "submitChoice" && state.air_restoration_offers.as_ref()
+            .is_some_and(|offers| !offers.is_empty()))
     {
         return true;
     }

@@ -277,7 +277,7 @@ impl Engine {
     }
 
     // ts: Engine.reconcileAirTensions
-    fn reconcile_air_tensions(&mut self) -> EngineResult<()> {
+    pub(crate) fn reconcile_air_tensions(&mut self) -> EngineResult<()> {
         let ids: Vec<String> = self.state.instances.keys().cloned().collect();
         self.with_discard_batch(|engine| {
             for id in &ids {

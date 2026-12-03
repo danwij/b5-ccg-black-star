@@ -527,6 +527,44 @@ impl Engine {
                 let applied = op.ordinary_applied.unwrap_or(0);
                 self.faction_mut(&op.seat_id)?.applied_influence += applied;
             }
+            OperationKind::OppositionPermission => {
+                if let (Some(conflict_id), Some(ability)) = (op.target_conflict_id.as_deref(), op.ability) {
+                    let remaining = self.state.operations.iter().filter(|entry| {
+                        entry.id != op.id && entry.kind == OperationKind::OppositionPermission
+                            && entry.target_conflict_id.as_deref() == Some(conflict_id)
+                            && entry.ability == Some(ability) && !entry.reversed
+                    });
+                    let opposition = op.opposition_baseline == Some(true) || remaining.clone().next().is_some();
+                    let half = op.half_opposition_baseline == Some(true)
+                        || remaining.clone().any(|entry| entry.half_opposition_grant == Some(true));
+                    if let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| conflict.id == conflict_id) {
+                        for (abilities, keep) in [
+                            (&mut conflict.alternate_opposition_abilities, opposition),
+                            (&mut conflict.half_alternate_opposition_abilities, half),
+                        ] {
+                            let abilities = abilities.get_or_insert_default();
+                            abilities.retain(|candidate| *candidate != ability);
+                            if keep {
+                                abilities.push(ability);
+                            }
+                        }
+                    }
+                }
+            }
+            OperationKind::ConflictParticipationMark => {
+                if let Some(grant_id) = op.combat_restriction_id.as_deref() {
+                    if let Some(conflict) = self.state.conflicts.iter_mut()
+                        .find(|conflict| Some(conflict.id.as_str()) == op.target_conflict_id.as_deref())
+                    {
+                        conflict.participation_mark_grants.get_or_insert_default().retain(|grant| grant.id != grant_id);
+                    }
+                    for host in self.state.instances.values_mut() {
+                        if let Some(grants) = host.contextual_mark_grants.as_mut() {
+                            grants.retain(|grant| grant.id != grant_id && grant.origin_id.as_deref() != Some(grant_id));
+                        }
+                    }
+                }
+            }
             OperationKind::ForcedRotation => {
                 let restore = live.is_some_and(|card| {
                     self.in_play(card)

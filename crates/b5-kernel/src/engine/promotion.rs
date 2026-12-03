@@ -149,7 +149,7 @@ impl Engine {
     // ts: Engine.calculatePromotionCost
     /// `forging_pricing` is the engine's `agendaRoundForgingPricing` while the Forging price is
     /// compared with the regular one.
-    fn calculate_promotion_cost(
+    pub(super) fn calculate_promotion_cost(
         &self,
         seat: &FactionState,
         card: &CardInstance,

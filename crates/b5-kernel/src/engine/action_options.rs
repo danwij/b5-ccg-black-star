@@ -1697,11 +1697,109 @@ impl Engine {
                 "freePromotionLocations",
             )?;
             guard(
-                self.response_kind(Some(card))? == Some(ResponseCardPolicy::Lorien),
+                self.lorien_may_offer_promotion(actor, card)?,
                 "responseLorienPromotionOptions",
             )?;
         }
         Ok(())
+    }
+
+    // Prove the existing action graph has no custom Lorien promotion in this state.
+    fn lorien_may_offer_promotion(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+        if self.response_kind(Some(card))? != Some(ResponseCardPolicy::Lorien)
+            || !self.response_first_one(actor)?
+            || card.controller_seat != actor
+            || card.zone != ZoneName::Support
+            || card.rotated
+            || card.neutralized
+            || card.neutralized_at_turn == Some(self.state.turn)
+            || self.promotion_restriction(card)? && !self.promotion_permission(card)?
+        {
+            return Ok(false);
+        }
+        let seat = faction(&self.state, actor)?;
+        let mut demotions = Vec::new();
+        for other in controlled(&self.state.instances, actor) {
+            if other.zone == ZoneName::InnerCircle
+                && Some(other.id.as_str()) != seat.ambassador_instance_id.as_deref()
+                && self.def(other)?.primary_type == CardType::Character
+            {
+                demotions.push(other.id.as_str());
+            }
+        }
+        if demotions.is_empty() {
+            return Ok(false);
+        }
+        let spendable = self.payment_spendable(seat)?;
+        for payer in self.legal_sponsors(seat, Some("promote"))? {
+            if demotions.iter().any(|id| *id != payer.id.as_str())
+                && self.can_rotate_card_for_cost(payer)?
+                && spendable >= self.host_rotate_influence_cost(payer)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // Read the installment choices independently of dispatching their costs or movement.
+    pub(crate) fn delenn_entry_promotion_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let seat = faction(&self.state, actor)?;
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card) && !card.face_down && !card.rotated && !card.neutralized
+                && !self.host_text_blanked(card)?
+                && self.behavior(card)?.is_some_and(|behavior| {
+                    behavior.group.as_ref().is_some_and(|group| group.entry_promotion_rumors == Some(true))
+                })
+            {
+                return Err(EngineError::Unsupported("entryPromotionActions: Rumors"));
+            }
+        }
+        let mut out = Vec::new();
+        for source in controlled(&self.state.instances, actor) {
+            if !self.in_play(source) || source.face_down || source.neutralized || self.host_text_blanked(source)?
+                || !self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.character.as_ref().is_some_and(|effect| effect.entry_promotion_delenn == Some(true))
+                })
+            {
+                continue;
+            }
+            for target in controlled(&self.state.instances, actor) {
+                if !self.can_promote(seat, target, true)? {
+                    continue;
+                }
+                for sponsor in self.legal_sponsors(seat, Some("promote"))? {
+                    let cost = self.calculate_promotion_cost(
+                        seat, target, Some(&sponsor.id), self.context.agenda_round_forging_pricing,
+                    )?;
+                    let first = (cost / 2.0).ceil();
+                    if cost.is_finite() && self.payment_spendable(seat)? >= first + self.host_rotate_influence_cost(sponsor)? {
+                        out.push(json!({
+                            "id":format!("entry-promotion:start:{}:{}:{}:{}:{}:{}",
+                                source.id,source.entry_generation,sponsor.id,sponsor.entry_generation,target.id,target.entry_generation),
+                            "label":format!("Rotate {}: apply {} now, {} next turn to promote {}",
+                                self.def(sponsor)?.name, number_to_string(first), number_to_string(cost-first), self.def(target)?.name),
+                        }));
+                    }
+                }
+            }
+        }
+        for due in self.state.entry_promotion_installments.iter().flatten() {
+            let Some(target) = self.state.instances.get(&due.target_id) else { continue; };
+            if due.actor == actor && due.due == self.state.turn
+                && target.entry_generation == due.generation && target.controller_seat == actor
+                && super::helpers::action_active(&self.state, Some(&due.card_action_id))
+                && self.can_promote(seat, target, true)?
+                && self.payment_development_spendable(seat, &self.final_payment_hooks(), None)?
+                    >= due.remaining as f64 + self.agenda_round_fee(actor)?
+            {
+                out.push(json!({
+                    "id":format!("entry-promotion:finish:{}",due.id),
+                    "label":format!("Apply {} plus current requirements to promote {}", due.remaining,self.def(target)?.name),
+                }));
+            }
+        }
+        Ok(out)
     }
 
     // ts: Engine.canBuild

@@ -135,7 +135,7 @@ impl Engine {
                 .participation_effects
                 .iter()
                 .flatten()
-                .any(|effect| effect.turn == state.turn),
+                .any(|effect| effect.turn == state.turn && !self.milashi_participation_effect(effect)),
             "participation: participation effects",
         )?;
         guard(
@@ -179,7 +179,6 @@ impl Engine {
                     || truthy(rule.psi_attack_sustain)
                     || truthy(rule.limited_strike)
                     || rule.multilateral_outcome.is_some()
-                    || truthy(rule.original_race_characters_only)
                     || rule.participant_any_traits.is_some()
                     || truthy(rule.single_highest_participation)
                     || rule.highest_trait_participation.is_some()
@@ -1028,6 +1027,23 @@ impl Engine {
         let ignore_race =
             self.citizen_permission(card)? || self.mobilization_president(card, conflict)?;
         if !truthy(conflict.declaration_blanked_at_reveal)
+            && rule.is_some_and(|rule| truthy(rule.original_race_characters_only))
+        {
+            if self.def(card)?.primary_type != CardType::Character {
+                return Ok(false);
+            }
+            let master_permission = card.master_race_permission.iter().flatten().any(|grant| {
+                grant.conflict_id == conflict.id && grant.generation.0 == card.entry_generation as f64
+                    && grant.turn.0 == self.state.turn as f64
+            });
+            let initiator = faction(&self.state, &conflict.initiator_seat)?;
+            if !ignore_race && !master_permission
+                && !self.loyal_to(card, Some(&initiator.original_race))?
+            {
+                return Ok(false);
+            }
+        }
+        if !truthy(conflict.declaration_blanked_at_reveal)
             && rule.is_some_and(|r| truthy(r.racial_fleet_skirmish))
             && !self.skirmish_card_allowed(card, conflict, joining_as_leader)?
         {
@@ -1405,7 +1421,7 @@ impl Engine {
                 .participation_effects
                 .iter()
                 .flatten()
-                .any(|effect| effect.turn == turn
+                .any(|effect| effect.turn == turn && !self.milashi_participation_effect(effect)
                     && effect.kind != crate::model::ParticipationEffectKind::ResolutionPsi),
             "participation: participation effects",
         )?;

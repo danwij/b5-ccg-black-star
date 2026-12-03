@@ -397,7 +397,7 @@ impl Engine {
                 .participation_effects
                 .iter()
                 .flatten()
-                .any(|effect| effect.source_seat == actor),
+                .any(|effect| effect.source_seat == actor && !self.milashi_participation_effect(effect)),
             "activateParticipationBans",
         )
     }
@@ -644,10 +644,9 @@ impl Engine {
             card.shadow_play = None;
             card.vorlon_play = None;
         }
-        guard(
-            waiting(&self.state.air_restoration_offers),
-            "afterAction: an air restoration offer",
-        )?;
+        if self.prompt_air_restoration(actor, substantive)? {
+            return Ok(());
+        }
         guard(
             self.state.attack_context.is_none()
                 && (self.state.coordinated_attack.is_some()
@@ -756,6 +755,51 @@ impl Engine {
     }
 
     /// The Thirdspace eliminations and Trade Windfall gains `afterAction` makes first.
+    fn prompt_air_restoration(&mut self, actor: &str, substantive: bool) -> EngineResult<bool> {
+        loop {
+            let Some(queue) = self.state.air_restoration_offers.as_mut() else { return Ok(false); };
+            if queue.is_empty() {
+                return Ok(false);
+            }
+            let offer = queue.remove(0);
+            let Some(seat) = self.state.factions.iter().find(|seat| seat.seat_id == offer.recipient && !seat.eliminated)
+            else { continue; };
+            if offer.turn.0 != self.state.turn as f64 || seat.applied_influence == 0 {
+                continue;
+            }
+            let choice = self.choice(json!({
+                "questionSourceId":offer.source_id, "chooserSeat":seat.seat_id, "kind":"list",
+                "optional":true, "visibility":"public",
+                "prompt":"Something in the Air: restore 1 applied influence?",
+                "publicPrompt":format!("{} may restore 1 influence.", seat.display_name),
+                "options":[{"id":"restore","label":"Restore 1 influence"},{"id":"decline","label":"Decline"}],
+                "min":1, "max":1,
+            }), super::helpers::literal(json!({
+                "flow":"air-restore", "turn":self.state.turn, "actionActor":actor, "substantive":substantive,
+            }))?)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+    }
+
+    pub(super) fn finish_air_restoration(
+        &mut self, actor: &str, choice: &crate::model::PendingChoice, answer: &str,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That restoration opportunity changed.".to_owned());
+        if !matches!(answer, "restore" | "decline")
+            || choice.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+        {
+            return Err(changed());
+        }
+        let action_actor = choice.resume.get("actionActor").and_then(Value::as_str).ok_or_else(changed)?;
+        let substantive = choice.resume.get("substantive").and_then(Value::as_bool).ok_or_else(changed)?;
+        if answer == "restore" {
+            let seat = self.faction_mut(actor)?;
+            seat.applied_influence = (seat.applied_influence - 1).max(0);
+        }
+        self.after_action(action_actor, substantive)
+    }
+
     fn after_action_sources_guard(&self) -> EngineResult<()> {
         self.recurring_thirdspace_guard()?;
         let mut monopoly = false;

@@ -85,7 +85,7 @@ impl Engine {
             || self.state.council_vote_effect.as_ref().is_some_and(|effect| {
                 !resolving_vote && !Self::spirit_effect(effect) && !Self::affirmation_support_effect(effect)
                     && !Self::machiavellian_effect(effect) && !Self::censure_effect(effect)
-                    && !Self::heavy_resistance_effect(effect)
+                    && !Self::heavy_resistance_effect(effect) && !Self::peace_accord_effect(effect)
             })
             || self.state.monitored_deals.is_some()
         {
@@ -146,6 +146,58 @@ impl Engine {
             && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:40")
     }
 
+    fn peace_accord_effect(effect: &CouncilVoteEffect) -> bool {
+        effect.after_conflict_id.is_none()
+            && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:1073")
+            && json!(effect.spec) == json!({
+                "pass":[{"kind":"tensions","amount":-1,"minimum":1}],
+                "fail":[{"kind":"babylon","amount":-2}],
+            })
+    }
+
+    fn finish_peace_accord_vote(&mut self, passed: bool) -> EngineResult<()> {
+        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
+        let source = self.state.instances.get(&effect.source_id)
+            .or(effect.source_snapshot.as_ref()).ok_or(SPECIAL)?;
+        let controller = source.controller_seat.clone();
+        let start = self.state.operations.len();
+        let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
+        let action = std::mem::replace(&mut self.context.current_source_action_id, effect.action_id.clone());
+        let result: EngineResult<()> = (|| {
+            if passed {
+                let first_change = self.state.change_log.len();
+                let tensions: Vec<_> = self.state.tensions.iter()
+                    .filter(|(_, before)| **before > 1)
+                    .map(|(key, before)| (key.clone(), *before))
+                    .collect();
+                for (key, before) in tensions {
+                    let after = self.set_tension(&key, (before - 1) as f64, Some(&controller))?;
+                    self.record_tension_change(&key, (after - before) as f64)?;
+                }
+                let changes: Vec<_> = self.state.change_log.iter().skip(first_change)
+                    .map(|change| (change.id.clone(), change.amount)).collect();
+                for (id, amount) in changes {
+                    self.record_benefit(json!({
+                        "kind":"directedChange", "seatId":effect.actor_seat,
+                        "amount":amount, "ruleEffectId":id,
+                    }))?;
+                }
+            } else {
+                self.apply_reward_op(&effect.actor_seat, &effect.source_id,
+                    &json!({"op":"loseBabylonInfluence","amount":2}), &[])?;
+                self.check_shadow_war_threshold()?;
+                self.record_babylon_milestone()?;
+            }
+            Ok(())
+        })();
+        self.context.current_source_action_id = action;
+        self.context.recording_event_effects = recording;
+        result?;
+        self.link_council_event_operations(&effect, start, false);
+        self.state.council_vote_effect = None;
+        Ok(())
+    }
+
     fn machiavellian_effect(effect: &CouncilVoteEffect) -> bool {
         effect.after_conflict_id.is_none()
             && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:851")
@@ -200,7 +252,7 @@ impl Engine {
             conflict.behavior_id == "conflict.affirmation-of-peace"
                 && conflict.card_instance_id.as_deref() == Some(source)
         });
-        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:627") {
+        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:627" | "owner:1073") {
             return Err(SPECIAL);
         }
         let mut chair = actor;
@@ -1216,6 +1268,9 @@ impl Engine {
         if self.state.council_vote_effect.as_ref().is_some_and(Self::heavy_resistance_effect) {
             self.finish_heavy_resistance_vote(passed)?;
         }
+        if self.state.council_vote_effect.as_ref().is_some_and(Self::peace_accord_effect) {
+            self.finish_peace_accord_vote(passed)?;
+        }
         let parent = self.finish_affirmation_vote(passed)?;
         if passed && self.state.vote_round.as_ref().is_some_and(|round| round.kind == VoteRoundKind::Council)
             && self.has_hidden_council_contingencies()?
@@ -1797,6 +1852,7 @@ impl Engine {
         if !self.affirmation_effect(effect) && !Self::spirit_effect(effect)
             && !Self::affirmation_support_effect(effect) && !Self::machiavellian_effect(effect)
             && !Self::censure_effect(effect) && !Self::heavy_resistance_effect(effect)
+            && !Self::peace_accord_effect(effect)
         {
             return Err(SPECIAL);
         }
