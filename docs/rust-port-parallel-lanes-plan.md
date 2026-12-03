@@ -1147,7 +1147,7 @@ counts above are read from the report only; no test was rerun.
   regression, and inventory exit rules. Its counts were checked against archived passing and
   regressing full comparisons.
 
-  **Restart here.** Cycle 4, batch 3 uses `cycle-04-batch-02-20261203/candidate` as
+  Cycle 4, batch 3 used `cycle-04-batch-02-20261203/candidate` as
   `-PreviousRun`. Review the archived
   [ordinary Council vote](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-native-council-vote/),
   [Imperial Telepaths operation and answers](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-imperial-telepaths-native-operation/),
@@ -1157,6 +1157,46 @@ counts above are read from the report only; no test was rerun.
   quotes. Emergency Repairs needs its canonical payment, damage, and refund continuation.
   GPT-6.2 Sol low handled implementations and wider peer checks, and GPT-6 Luna low reviewed the
   compact reversals and repair target.
+
+- **Cycle 4, batch 3 of 10** — Merged at `33729d0b`. The
+  [verified run](../.b5-experiments/rust-port-lanes/cycle-04-batch-03-20261203/)
+  compared 4,669 fixed cases. It added 85 passes, advanced 107 cases to later steps,
+  and changed 95 guards within a step. There were no earlier stops, failed assertions,
+  lost passes, or inventory changes. The baseline took 327.15 seconds, the shared
+  build took 79 seconds, and candidate tests took 320.90 seconds. The candidate
+  executable SHA-256 was
+  `9E1326A48FF71FE05888606508B9D22CDD170D712B7B2A43235926247ACCF488`.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-04-batch-03-20261203/witness-comparison.json)
+
+  Ordinary Council passed VOT01 with a neutralized and rotated ambassador and the
+  discarded Payoff-host case. The confirmed slice uses ordinary ballots and leaves
+  Elder Statesman and special ballot rules guarded. Imperial Telepaths passed 22 authored
+  cases and 51 matrix cases, including real sponsorship, exact return order, stale generation,
+  key and custody checks, restart, nonchooser privacy, and exhausted-deck sacrifice and forfeiture.
+  The planning quotes in `heuristic-imperial-filtering` still stop at the owner-preview path.
+  Conflict initiation probes use the existing typed declaration and initiation methods and
+  added ten passes across lifecycle, passive participation, targeted, and lasting outcomes.
+  The joint gate exercised the existing property replay matrix.
+
+  **Restart here.** Cycle 4, batch 4 uses `cycle-04-batch-03-20261203/candidate` as
+  `-PreviousRun`. The source-reviewed drafts are
+  [Emergency Repairs settlement and refund](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-emergency-repair-settlement/),
+  [Strange Happenings](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-04-strange-modifier/),
+  [Zathras eligibility](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-04-zathras-eligibility/),
+  [The Mind's Eye private inspection](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-04-inspection/),
+  and [single-assistant sustain](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-04-assistant-sustain/).
+  Subsequent candidate paths include
+  [paid Zathras finish](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-04-zathras-paid-finish/),
+  [Stealing Secrets](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-public-type-reveal/),
+  [Blue Narn Ready-end](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-05-blue-narn/),
+  and [paid self-recovery](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-self-discard-recovery/).
+
+  The resident acceptance track archived an exact
+  [wrong-match transport response](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-wrong-match-transport/),
+  an independent [unsupported-action oracle](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-unsupported-action-oracle/),
+  and the first exact [tampered-opening oracle](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-corrupt-gambler-oracle/).
+  The 46 scenarios remain unverified. Implementation and cross-reviews used GPT-6.2 Sol low,
+  and frontier and transport work used GPT-6 Luna low.
 
 ## 10. Merge coverage ledger
 
@@ -1335,6 +1375,9 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
 - **`6485c4ab`, cycle 4 batch 2 of 10** — 485 cases. **191 passing (+3), 294 unsupported (−3),
   zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-02-20261203/step-frontier.json)
+- **`33729d0b`, cycle 4 batch 3 of 10** — 4,669 cases. **3,342 passing (+85), 1,327 unsupported
+  (−85), zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-03-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
