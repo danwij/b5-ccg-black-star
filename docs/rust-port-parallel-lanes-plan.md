@@ -68,10 +68,11 @@ Cold builds cost 1,000-1,800 s, and today every milestone starts from a new, emp
 
 After the in-flight activation and discard gates, gather the independently reviewed lane patches
 into one integration candidate before compiling. Keep the individual patches identifiable and record each
-change’s fixed witnesses. Compile each candidate once and run the union of focused selectors.
-Every tenth batch, use that same binary for the complete 39,873-case Rust inventory. Keep
-mutation patches for investigating a mismatch or checking an uncertain witness. Run a narrower
-selector when a failure needs isolation.
+change’s fixed witnesses. Compile each candidate once. For batches 1–9, run the union of focused
+selectors on the previous and candidate executables. For batch 10, run the complete 39,873-case
+Rust inventory on the candidate and compare it with the last verified full report. Keep mutation
+patches for investigating a mismatch or checking an uncertain witness. Run a narrower selector
+when a failure needs isolation.
 
 Starting with cycle 4 batch 7, each of the six agents contributes ten change-sets per batch,
 for 60 total. The frontier and review agents also contribute implementation patches. Assign
@@ -79,8 +80,8 @@ every patch a reviewer other than its author. Record each change-set's owner, ex
 archived patch, fixed witness, and review. Count substantive changes with distinct acceptance
 witnesses. Keep prerequisites and corrective hunks with their owning change-set. Replace any
 deferred item with an independently reviewed change-set from the same owner before assembling
-the next candidate. The single shared gate uses the union of all affected selectors and retains
-its three build jobs and three focused workers. The full-suite cadence stays at every tenth merged batch.
+the next candidate. The single shared gate retains three build jobs. Batches 1–9 use three
+workers for their selected cases. Every tenth batch runs the full inventory once.
 
 Each integration fast-forward gets one progress line with the merge SHA, included changes,
 passing, unsupported, and failed by the scope actually run. Focused batches carry forward the
@@ -91,14 +92,13 @@ comes from its focused witnesses.
 | When | What runs | Who |
 |---|---|---|
 | While translating | prepare the selectors and fixed witnesses for each lane | lane agent |
-| Before a batch merge | the union of focused cases on one clean build | integrator |
-| Every tenth batch | all native cases on the same clean build | integrator, under the lock |
+| Batches 1–9 | the same focused cases on the previous and candidate builds | integrator |
+| Batch 10 | all native cases once on the optimized candidate build | integrator, under the lock |
 | End of the Rust migration | one final TypeScript shadow verification | integrator |
 
 Run the full Rust inventory with `B5_CASES_THREADS` set to the process’s available logical CPU
-count. The current host reports 20. The batch 10 run finished with its original 16-worker setting.
-The focused and full Rust commands both read the existing case files. The final shadow verification
-executes TypeScript fixtures to obtain the complete command, state, and projection reference for Rust.
+count. The current host reports 20. The final shadow verification executes TypeScript fixtures to
+obtain the complete command, state, and projection reference for Rust.
 
 Each lane saves its planted changes as a small patch file. If mutation testing is needed, run the
 compatible patches together in one isolated build and restore the clean source afterward. Keep
@@ -115,13 +115,13 @@ a separate record of mutations masked by another failed check.
    Sol low, then Sol medium as needed. Keep each reviewed change separately identifiable in the
    fixed integration worktree and combine the selectors before compiling.
 3. Use [`run-rust-batch.ps1`](../tools/kernel-parity/run-rust-batch.ps1) with PowerShell 7 from the primary checkout.
-   Pass `-Lane`, `-PreviousRun` (the prior candidate directory with `binary.txt` and
-   `source-revision.txt`), a fresh `-Output` under `.b5-experiments/rust-port-lanes/`, the read-only
-   `-Bases` fallback directory, the comma-separated `-Selector`, and `-Batch` from 1 to 10. Pass
-   `-FullBaseline` on batch 10 with the last complete report. The runner captures the exact focused
-   baseline using the old executable before compiling the new candidate once. It saves the source,
-   executable and its hash, logs, counts, and comparisons. Batch 10 runs the full inventory on that
-   same candidate executable using all logical processors. The shared lock serializes the runs.
+   Pass `-Lane`, `-PreviousRun` (the prior candidate directory), a fresh `-Output` under
+   `.b5-experiments/rust-port-lanes/`, the read-only `-Bases` fallback directory, and `-Batch`
+   from 1 to 10. For batches 1–9, pass the comma-separated `-Selector`. The runner captures the
+   focused baseline using the archived previous executable and runs the same cases on the candidate.
+   For batch 10, pass `-FullBaseline` with the last complete report. The runner builds the optimized
+   candidate and runs the full inventory using all logical processors. It saves the source revision,
+   executable and hash, logs, counts, and comparison. The shared lock serializes the runs.
 4. Inspect the intended assertions and the candidate comparison before a local fast-forward to
    `rust-port`. Report one merge line with passing, unsupported, failed, delta, and the percentage
    and revision of the latest full result. Update section 10 and retain candidate failures in fresh
@@ -1368,15 +1368,50 @@ counts above are read from the report only; no test was rerun.
   fixture attempt with two failed receipt assertions. Four GPT-6.2 Sol low agents and two
   GPT-6 Luna low agents implemented the changes, with independent review.
 
-  **Restart here.** Cycle 4, batch 10 uses `cycle-04-batch-09-receipts-retry-20261203/candidate`
-  as `-PreviousRun` and
-  `cycle-03-batch-10-pawn-source-20261203/full/rust-cases.json` as `-FullBaseline`.
-  This batch tests its focused cohort and all 39,873 fixed cases with the same optimized
-  binary. Set full-run workers to the host's available logical processor count of 20.
-  The resident track has 27 of 28 exact mutated opening oracles archived. The
-  [latest source notes](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-raw-opening-payment-entry-oracles/)
-  trace the remaining malformed pending action `min` checkpoint and its separate decision validation
-  contract. The 46 translated resident scenarios and final TypeScript parity remain unverified.
+- **Cycle 4, batch 10 of 10** — Merged at `433d557d` with 60 change-sets, ten
+  from each of the six agents. The optimized candidate ran the full fixed inventory once
+  on 20 workers. All 39,873 cases remained in the comparison. **14,737 passed (+3,351),
+  25,136 were unsupported (−3,351), with zero failures and zero regressions. Full coverage
+  was 36.96%.** Another 1,141 cases reached a later step and 1,209 reached a different guard
+  within the same step. The shared build took 4 minutes 3 seconds, and the full run took
+  394.88 seconds. The candidate executable SHA-256 was
+  `F5BF9A889CF3BFAB7AD1E705344D8596196B0B46B0D3DD00C1A5593F413DE28C`.
+  [Full Rust report](../.b5-experiments/rust-port-lanes/cycle-04-batch-10-full-retry-20261203/full/frontier.json)
+
+  The 2,735 cases selected earlier in the batch were recovered directly from the full
+  report and compared with the archived B9 result for those cases. **1,022 passed (+338),
+  1,713 were unsupported (−338), with zero failures and zero regressions.** Another 128
+  reached a later step and 139 reached a different guard within that step.
+  [Selected cases from the full report](../.b5-experiments/rust-port-lanes/cycle-04-batch-10-full-retry-20261203/selected-from-full-frontier.json)
+
+  The retained attempts capture the compile corrections, preserving Ready leadership, the
+  Brakiri score probe, and the Starkiller fleet-combat exemption. The full retry passed the
+  twelve assertions recorded as failures by its predecessor. Right Contacts passed its
+  wrong-type reveal and decline witnesses. Direct Link passed its return-damage interception
+  without changing the outgoing packet. Shadow War Fleet's authored rotation query still
+  needs live-card ID ingress for the new conflict-purpose path.
+  [Assembly and retries](../.b5-experiments/rust-port-lanes/cycle-04-batch-10-assembly-20261203/)
+  [Rotation probe follow-through](../.b5-experiments/rust-port-lanes/cycle-04-batch-10-ready-retry-20261203/can-rotate-card-live-id-follow-through.patch)
+
+  Future full checkpoints use the full-only mode exercised by this retry. A runner smoke
+  check verified one build and one full invocation, clearing an inherited fixture filter.
+  It also verified that a focused batch still runs the previous and candidate binaries on
+  the same selector with three workers each.
+  [Runner smoke evidence](../.b5-experiments/rust-port-lanes/runner-mode-smoke-20261203/)
+
+  **Restart here.** Cycle 5, batch 1 uses
+  `cycle-04-batch-10-full-retry-20261203/candidate` as `-PreviousRun` and ranks the new
+  [complete frontier](../.b5-experiments/rust-port-lanes/cycle-04-batch-10-full-retry-20261203/full/frontier.json).
+  Refresh the provisional witnesses before drafting for
+  [Council and dual-conflict declaration](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-05-batch-01-dual-conflict-allocation/),
+  [recovery and continuity](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-05-batch-01-recovery-allocation/),
+  [activation and Ready](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-05-batch-01-activation-inspection-ready-allocation/),
+  [typed effects and probes](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-05-batch-01-ten-set-allocation/),
+  and [reviewer-owned fixed contracts](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-05-batch-01-reviewer-allocation/).
+  The remaining opening-checkpoint source drafts preserve the malformed decision refusal and
+  normal command comparison. The 46 translated resident scenarios and final TypeScript parity
+  still require verification.
+  [Resident checkpoint draft](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-invalid-action-checkpoint/)
 
 ## 10. Merge coverage ledger
 
@@ -1581,6 +1616,11 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
 - **`93f4408b`, cycle 4 batch 9 of 10** — 4,281 cases. **1,605 passing (+546), 2,676 unsupported
   (−546), zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-09-receipts-retry-20261203/candidate/frontier.json)
+
+- **`433d557d`, cycle 4 batch 10 of 10** — Full 39,873 cases. **14,737 passing (+3,351),
+  25,136 unsupported (−3,351), zero failures or regressions, 36.96% coverage**.
+  The selected subset comparison had 1,022 passing (+338) and 1,713 unsupported (−338).
+  [Full Rust report](../.b5-experiments/rust-port-lanes/cycle-04-batch-10-full-retry-20261203/full/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.

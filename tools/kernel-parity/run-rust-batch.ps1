@@ -3,17 +3,18 @@ param(
     [Parameter(Mandatory)][string]$PreviousRun,
     [Parameter(Mandatory)][string]$Output,
     [Parameter(Mandatory)][string]$Bases,
-    [Parameter(Mandatory)][string]$Selector,
+    [string]$Selector,
     [Parameter(Mandatory)][ValidateRange(1, 10)][int]$Batch,
     [string]$FullBaseline
 )
 
 $ErrorActionPreference = 'Stop'
-if (($Batch -eq 10) -ne [bool]$FullBaseline) {
+$runFull = $Batch -eq 10
+if ($runFull -ne [bool]$FullBaseline) {
     throw 'Supply the last full report for batch 10.'
 }
-$filters = @($Selector.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-if (!$filters) { throw 'Supply at least one focused fixture selector.' }
+$filters = @($Selector -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+if (!$runFull -and !$filters) { throw 'Supply at least one focused fixture selector.' }
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $lanePath = (Resolve-Path -LiteralPath $Lane).Path
@@ -45,10 +46,6 @@ function Compare-CaseRun($directory, $report, $previousReport) {
 $lock = [IO.File]::Open($lockPath, 'OpenOrCreate', 'ReadWrite', 'None')
 try {
     $oldRevision = (Get-Content -LiteralPath (Join-Path $previous 'source-revision.txt') -Raw).Trim()
-    $oldBinary, $oldHash = Get-Content -LiteralPath (Join-Path $previous 'binary.txt')
-    if ((Get-FileHash -LiteralPath $oldBinary).Hash -ne $oldHash) {
-        throw 'The previous case executable no longer matches its saved hash.'
-    }
     $revision = git -C $lanePath rev-parse HEAD
     if ($LASTEXITCODE -ne 0) { throw 'Could not resolve the candidate revision.' }
     $laneStatus = git -C $lanePath status --porcelain
@@ -61,40 +58,52 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'The existing fixture inventory must stay fixed for this comparison.' }
 
     $out = (New-Item -ItemType Directory -Path $Output).FullName
-    $baseline = (New-Item -ItemType Directory -Path (Join-Path $out 'baseline')).FullName
     $candidate = (New-Item -ItemType Directory -Path (Join-Path $out 'candidate')).FullName
-    $profile = if ($Batch -eq 10) { 'probe' } else { 'test' }
-    @{ batch = $Batch; base = $oldRevision; candidate = $revision; profile = $profile; selector = $Selector } |
-        ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'batch.json')
+    $profile = if ($runFull) { 'probe' } else { 'test' }
+    $metadata = @{ batch = $Batch; base = $oldRevision; candidate = $revision; profile = $profile }
+    if ($runFull) {
+        $metadata.fullBaseline = $fullReport
+    } else {
+        $metadata.selector = $Selector
+    }
+    $metadata | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'batch.json')
     $patch = git -C $lanePath diff --binary "$oldRevision..$revision"
     if ($LASTEXITCODE -ne 0) { throw 'Could not capture the candidate patch.' }
     Set-Content -LiteralPath (Join-Path $out 'candidate.patch') -Value $patch
-    if ((Split-Path -Parent $oldBinary) -ne $previous) {
-        $backup = Join-Path $baseline (Split-Path -Leaf $oldBinary)
-        Copy-Item -LiteralPath $oldBinary -Destination $backup
-        $oldBinary = $backup
-    }
-    $oldBinary, $oldHash | Set-Content -LiteralPath (Join-Path $baseline 'binary.txt')
-    Set-Content -LiteralPath (Join-Path $baseline 'source-revision.txt') -Value $oldRevision
     Set-Content -LiteralPath (Join-Path $candidate 'source-revision.txt') -Value $revision
 
     $env:B5_CASES_BASES_DIR = $fallback
-    $env:B5_CASES_ONLY = $filters -join ','
-    Remove-Item Env:B5_CASES_RESUME, Env:B5_CASES_MATRIX_ONLY, Env:B5_CASES_MATRIX_TARGETS -ErrorAction SilentlyContinue
+    Remove-Item Env:B5_CASES_ONLY, Env:B5_CASES_RESUME, Env:B5_CASES_MATRIX_ONLY, Env:B5_CASES_MATRIX_TARGETS -ErrorAction SilentlyContinue
     $env:CARGO_BUILD_JOBS = '3'
     $env:CARGO_PROFILE_TEST_DEBUG = '0'
     $env:CARGO_TARGET_DIR = Join-Path $lanePath 'crates/b5-kernel/target'
 
-    $baselineReport = Join-Path $baseline 'rust-cases-only.json'
-    if ((Invoke-CaseRun $oldBinary $baseline 3 $baselineReport) -ne 0) {
-        throw "The previous binary failed the focused baseline. See $baseline/cargo-cases.log."
-    }
+    if (!$runFull) {
+        $oldBinary, $oldHash = Get-Content -LiteralPath (Join-Path $previous 'binary.txt')
+        if ((Get-FileHash -LiteralPath $oldBinary).Hash -ne $oldHash) {
+            throw 'The previous case executable no longer matches its saved hash.'
+        }
+        $baseline = (New-Item -ItemType Directory -Path (Join-Path $out 'baseline')).FullName
+        if ((Split-Path -Parent $oldBinary) -ne $previous) {
+            $backup = Join-Path $baseline (Split-Path -Leaf $oldBinary)
+            Copy-Item -LiteralPath $oldBinary -Destination $backup
+            $oldBinary = $backup
+        }
+        $oldBinary, $oldHash | Set-Content -LiteralPath (Join-Path $baseline 'binary.txt')
+        Set-Content -LiteralPath (Join-Path $baseline 'source-revision.txt') -Value $oldRevision
 
-    $tests = (Get-Content -LiteralPath $baselineReport -Raw | ConvertFrom-Json).tests
-    $files = @($tests.file | Sort-Object -Unique)
-    foreach ($filter in $filters) {
-        if (!($files | Where-Object { $_.Contains($filter) })) {
-            throw "Focused selector '$filter' matched no report rows."
+        $env:B5_CASES_ONLY = $filters -join ','
+        $baselineReport = Join-Path $baseline 'rust-cases-only.json'
+        if ((Invoke-CaseRun $oldBinary $baseline 3 $baselineReport) -ne 0) {
+            throw "The previous binary failed the focused baseline. See $baseline/cargo-cases.log."
+        }
+
+        $tests = (Get-Content -LiteralPath $baselineReport -Raw | ConvertFrom-Json).tests
+        $files = @($tests.file | Sort-Object -Unique)
+        foreach ($filter in $filters) {
+            if (!($files | Where-Object { $_.Contains($filter) })) {
+                throw "Focused selector '$filter' matched no report rows."
+            }
         }
     }
 
@@ -115,17 +124,17 @@ try {
     $binary = $archivedBinary
     $binary, (Get-FileHash -LiteralPath $binary).Hash | Set-Content -LiteralPath (Join-Path $candidate 'binary.txt')
 
-    $focusedReport = Join-Path $candidate 'rust-cases-only.json'
-    $focusedStatus = Invoke-CaseRun $binary $candidate 3 $focusedReport
-    Compare-CaseRun $candidate $focusedReport $baselineReport
-    if ($focusedStatus -ne 0) { throw 'The focused Rust runner failed.' }
-    if ($Batch -eq 10) {
-        Remove-Item -LiteralPath Env:B5_CASES_ONLY
+    if ($runFull) {
         $full = (New-Item -ItemType Directory -Path (Join-Path $out 'full')).FullName
         $report = Join-Path $full 'rust-cases.json'
         $fullStatus = Invoke-CaseRun $binary $full ([Environment]::ProcessorCount) $report
         Compare-CaseRun $full $report $fullReport
         if ($fullStatus -ne 0) { throw 'The full Rust runner failed.' }
+    } else {
+        $focusedReport = Join-Path $candidate 'rust-cases-only.json'
+        $focusedStatus = Invoke-CaseRun $binary $candidate 3 $focusedReport
+        Compare-CaseRun $candidate $focusedReport $baselineReport
+        if ($focusedStatus -ne 0) { throw 'The focused Rust runner failed.' }
     }
 } finally {
     $lock.Dispose()
