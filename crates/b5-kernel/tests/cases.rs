@@ -1525,6 +1525,17 @@ impl Run<'_> {
                 let card = self.argument(card)?;
                 Self::read_helper_probe(&self.engine()?, "stats.cardTextBlanked", &[card])?
             }
+            ("stats.characterMarkCount", [state, card, mark, catalog]) if is_state(state) && is_catalog(catalog) =>
+            {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("characterMarkCount: card outside the current state");
+                }
+                let card = self.argument(card)?;
+                let mark = self.argument(mark)?;
+                Self::read_helper_probe(&self.engine()?, "stats.characterMarkCount", &[card, mark])?
+            }
             ("stats.currentAbility" | "currentAbility", [state, card, definition, ability, catalog])
                 if is_state(state) && is_catalog(catalog) =>
             {
