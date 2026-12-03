@@ -102,11 +102,13 @@ pub const METHODS: &[&str] = &[
     "conversionDeclarationAllowed",
     "copiedApplicationCapacity",
     "copiedEventPayment",
+    "crusadeProtected",
     "currentVictoryCandidates",
     "deck",
     "declareThrough",
     "def",
     "defenseTreatyAuthority",
+    "definitionPlayedMark",
     "discardHand",
     "drawRound",
     "drawsForbidden",
@@ -162,6 +164,7 @@ pub const METHODS: &[&str] = &[
     "legalSponsors",
     "log",
     "loyalTo",
+    "markNeutralized",
     "markTotal",
     "monitoredAcceptanceOpen",
     "monitoredClosingAction",
@@ -1080,6 +1083,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.cleanup_conflict(conflict))
         }
         "instancePsiCorps" => json(engine.instance_psi_corps(arguments.card(0)?)?),
+        "markNeutralized" if args.len() == 1 => {
+            let card = arguments.card(0)?;
+            mutate(engine, |copy| copy.mark_neutralized(&card.id))
+        }
         "beginDraw" => mutate(engine, Engine::begin_draw),
         "resolveNextConflict" => mutate(engine, Engine::resolve_next_conflict),
         "addConflict" => {
@@ -1292,6 +1299,13 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "hasActivePreeminence" => json(engine.has_active_preeminence(arguments.card(0)?)?),
         "leadersWorldTheoAllowed" => json(engine.leaders_world_theo_allowed(arguments.card(0)?)?),
         "effectiveBoldTraits" => json(engine.effective_bold_traits(arguments.card(0)?)?),
+        "crusadeProtected" if args.len() == 1 => {
+            json(engine.crusade_protected(arguments.card(0)?)?)
+        }
+        "definitionPlayedMark" if args.len() == 2 => {
+            let definition = engine.content.definition(arguments.text(0)?);
+            json(engine.definition_played_mark(definition, arguments.parsed(1)?)?)
+        }
         "def" => json(engine.def(arguments.card(0)?)?.as_ref()),
         "turnOrder" => json(engine.turn_order()),
         "hand" => json(
