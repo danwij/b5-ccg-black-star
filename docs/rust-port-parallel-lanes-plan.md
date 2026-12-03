@@ -823,7 +823,7 @@ counts above are read from the report only; no test was rerun.
   checked contribution before advancing into later probe gaps. The focused run did not
   independently assert a null spectator's exact target label.
 
-  **Restart here.** Cycle 3, batch 1 uses `cycle-02-batch-10-20261203/candidate` as
+  Cycle 3, batch 1 used `cycle-02-batch-10-20261203/candidate` as
   `-PreviousRun`. Its drafted claims are
   [recovery-source readiness](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-recovery-action-readiness/),
   [modifier target admission](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-modifier-target/),
@@ -838,6 +838,28 @@ counts above are read from the report only; no test was rerun.
   maps all nine exchange operations. Manual legacy checkpoints still need their full catalogs and
   offers, the structural command endpoint still needs its wrong-match check, and downstream
   commands and assertions have yet to pass on that transport.
+
+- **Cycle 3, batch 1 of 10** — Merged at `62c9e800`. The
+  [shared gate](../.b5-experiments/rust-port-lanes/cycle-03-batch-01-20261203/) retained
+  all 3,470 selected cases. The optimized archived baseline took 11.86 seconds, the shared
+  build took 47.32 seconds, and candidate tests took 45.54 seconds. Five cases became passing,
+  six reached later fixture steps, and 203 changed guards within a step.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-03-batch-01-20261203/witness-comparison.json)
+
+  Illegal Raid now passes the authored multi-option eligibility check, including the
+  Natchok Var exception. Accommodations, Battle Momentum and Right Makes Might reject their
+  ineligible targets as authored. Rapid Growth passes the no-award branch. Its below-cutoff
+  payout has no direct witness in this run. Airlock Mishap still reaches the untreated
+  damage operation. Of the same-step advances, 179 reached `addConflictModifier` and 22
+  reached `drakhSponsorshipPlan`. Telepathic Scan without an initiating supporter reached
+  the later aftermath-filter guard.
+
+  **Restart here.** Cycle 3, batch 2 uses `cycle-03-batch-01-20261203/candidate`
+  as `-PreviousRun` and the established read-only bases. Drafts include
+  [Human Security Fleet non-attack damage](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-02-non-attack-activation-damage/)
+  and [Disillusioned Garibaldi named replacement admission](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-02-disillusioned-replacement/).
+  Attack protection rewards and Goods and Services restricted restoration are also in preparation.
+  Recheck each authored claim against the same executable baseline before fast-forwarding.
 
 ## 10. Merge coverage ledger
 
@@ -972,6 +994,9 @@ cases, 580 reached a later step and 610 changed guards within a step. Zero stopp
 - **`9e5bbe5d`, cycle 2 batch 10 of 10** — 1,186 cases. **324 passing (+97), 862 unsupported (−97),
   zero failures or regressions**. The full checkpoint above measured **26.72%**.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-10-20261203/candidate/frontier.json)
+- **`62c9e800`, cycle 3 batch 1 of 10** — 3,470 cases. **2,680 passing (+5), 790 unsupported (−5),
+  zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-01-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
