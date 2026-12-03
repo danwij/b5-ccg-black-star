@@ -732,14 +732,42 @@ counts above are read from the report only; no test was rerun.
   Six sub-agents ran concurrently. Implementation used GPT-6.2 Sol low, and the fixture frontier and
   independent batch review used GPT-6 Luna low.
 
-  **Restart here.** Use `cycle-02-batch-07-20261203/candidate` as the batch 8 `-PreviousRun`.
-  Drafts are [ISA membership and blocked Join ISA admission](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-08-isa-membership-probe/),
+  Batch 8 used `cycle-02-batch-07-20261203/candidate` as `-PreviousRun`. Its constituent drafts were
+  [ISA membership and blocked Join ISA admission](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-08-isa-membership-probe/),
   [Unrest Draw loss](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-batch-08-unrest-draw/),
   and [Homeworld conflict income](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-batch-08-homeworld-income/).
   Successful Join ISA and accepting a Campaign allowance remain guarded. The
   [conflict turn obligations draft](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-conflict-turn-obligations/)
-  targets `phase4-obligation-five`. Public replacement
-  planning still requires the reconstruction boundary above.
+  targets `phase4-obligation-five`.
+
+- **Cycle 2, batch 8 of 10** — Merged at `3eab7095`. The
+  [verified gate](../.b5-experiments/rust-port-lanes/cycle-02-batch-08-homeworld-answers-20261203/)
+  used the batch 7 executable baseline and the same read-only bases. Its archived baseline,
+  shared build, and candidate tests took 9.70, 56.31, and 12.02 seconds respectively. All 187
+  cases were retained. Forty-one cases became passing and five reached a later fixture step.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-02-batch-08-homeworld-answers-20261203/witness-comparison.json)
+
+  Thirty Homeworld cases passed, covering payment, decline, blanking, save/resume, changed
+  controller or entry generation, and independent bonuses. Three Expelled cases passed,
+  including the blocked Join ISA event before payment. Six obligation cases passed,
+  including Despair stacking, source departure, and expiry. Unrest's actual Draw transition
+  and once-per-turn save/resume passed. Its blanking witness checked the unchanged station
+  rating before the separate `generatedDiscardTypes` probe guard. Continued Progress reaches
+  the Draw collection guard. Campaign allowance acceptance remains guarded.
+
+  The [first attempt](../.b5-experiments/rust-port-lanes/cycle-02-batch-08-20261203/) retained a
+  failed build due to two redundant path qualifiers introduced by the Unrest import. The
+  [second attempt](../.b5-experiments/rust-port-lanes/cycle-02-batch-08-qualification-20261203/)
+  compiled and passed the numerical gate but exposed the missing Homeworld answer allowlist
+  entry. The final candidate includes both corrections and preserves the earlier attempts.
+
+  **Restart here.** Use `cycle-02-batch-08-homeworld-answers-20261203/candidate` as batch 9
+  `-PreviousRun`. Its claims are
+  [Draw obligations](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-02-batch-09-draw-obligations/),
+  [Corwin activation and probes](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-02-batch-09-corwin-activation/),
+  [optional identity seat](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-09-identity-allows/),
+  and [character search matches](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-02-batch-09-character-search-matches/).
+  Public replacement planning still requires the reconstruction boundary above.
 
 ## 10. Merge coverage ledger
 
@@ -857,6 +885,9 @@ reasons and retired 25. These counts describe the next known frontier.
 - **`531a4890`, cycle 2 batch 7 of 10** — 616 cases. **43 passing (+15), 573 unsupported (−15), zero
   failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-07-20261203/candidate/frontier.json)
+- **`3eab7095`, cycle 2 batch 8 of 10** — 187 cases. **94 passing (+41), 93 unsupported (−41), zero
+  failures or regressions**. Last full-suite coverage **24.11%** at `5741c5f6`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-02-batch-08-homeworld-answers-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
