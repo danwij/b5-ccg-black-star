@@ -917,7 +917,7 @@ impl Engine {
     }
 
     // ts: Engine.orderedDiscardSourceLegal
-    fn ordered_discard_source_legal(
+    pub(super) fn ordered_discard_source_legal(
         &self,
         actor: &str,
         source: &CardInstance,
@@ -940,8 +940,16 @@ impl Engine {
         actor: &str,
         kind: ActivatedBehaviorOrderedDiscard,
     ) -> EngineResult<bool> {
+        Ok(!self.ordered_discard_candidates(actor, kind)?.is_empty())
+    }
+
+    pub(super) fn ordered_discard_candidates(
+        &self,
+        actor: &str,
+        kind: ActivatedBehaviorOrderedDiscard,
+    ) -> EngineResult<Vec<&CardInstance>> {
         let own_pile = kind == ActivatedBehaviorOrderedDiscard::BottomToDeck;
-        let mut found = false;
+        let mut candidates = Vec::new();
         for seat in active_factions(&self.state) {
             if own_pile != (seat.seat_id == actor)
                 || self
@@ -1006,9 +1014,9 @@ impl Engine {
                 ActivatedBehaviorOrderedDiscard::TopToDeck
                 | ActivatedBehaviorOrderedDiscard::BottomToDeck => {}
             }
-            found = true;
+            candidates.push(card);
         }
-        Ok(found)
+        Ok(candidates)
     }
 
     pub(super) fn has_crusade_host(&self, actor: &str) -> bool {

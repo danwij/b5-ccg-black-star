@@ -732,14 +732,11 @@ impl Engine {
                 return unsupported("character search or reaction prompts");
             }
         }
-        // ts: promptZathrasReturn, promptJupharDraw, promptZathrasEntryTransfer, promptEntryMarkPurge
-        if (self.pending_flow() != Some("zathras-replacement-return")
-            && self
-                .state
-                .zathras_replacement_returns
-                .as_ref()
-                .is_some_and(|q| !q.is_empty()))
-            || (self.pending_flow() != Some("juphar-draw")
+        if self.prompt_zathras_return()? {
+            return Ok(true);
+        }
+        // ts: promptJupharDraw, promptZathrasEntryTransfer, promptEntryMarkPurge
+        if (self.pending_flow() != Some("juphar-draw")
                 && self
                     .state
                     .juphar_draws

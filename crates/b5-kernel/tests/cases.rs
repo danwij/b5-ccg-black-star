@@ -1756,6 +1756,23 @@ impl Run<'_> {
         }
         let method = as_text(&step.get("method").cloned().unwrap_or(Value::Null));
         let args = step.get("args").and_then(Value::as_array).into_iter().flatten().enumerate().map(|(index, arg)| {
+            if method == "promptOrderedDiscardEndReady"
+                && index == 0
+                && let Some(entries) = arg.as_array()
+            {
+                let queue = entries
+                    .iter()
+                    .map(|entry| {
+                        let mut entry = self.substitute(entry)?;
+                        let Some(generation) = entry.get_mut("generation") else {
+                            return unsupported("promptOrderedDiscardEndReady: a queue entry without generation");
+                        };
+                        *generation = self.argument(generation)?;
+                        Ok(entry)
+                    })
+                    .collect::<Step<Vec<_>>>()?;
+                return Ok(Value::Array(queue));
+            }
             if method == "factionConflictTargetLegal"
                 && index == 2
                 && let Some(nested) = arg.get("$invoke")

@@ -859,6 +859,7 @@ impl Engine {
                             || kind == "grantAbilityConversion"
                             || kind == "participationPolicy"
                             || kind == "addMark"
+                            || kind == "revealCardType"
                             || kind == "repairPerBaseMilitary"
                             || kind == "removeDamage"
                             || kind == "removeNormalDamage"
@@ -929,7 +930,9 @@ impl Engine {
             {
                 continue;
             }
-            if let EffectOp::Object33(filter) = op {
+            if let EffectOp::Object2(reveal) = op {
+                self.reveal_selected_card_type(actor, reveal, targets)?;
+            } else if let EffectOp::Object33(filter) = op {
                 self.draw_then_bottom_hand(actor, source_id, filter.draw.0, filter.bottom.0)?;
             } else if let EffectOp::Object126(repair) = op {
                 let target = targets

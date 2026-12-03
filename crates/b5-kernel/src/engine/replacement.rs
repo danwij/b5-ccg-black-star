@@ -13,9 +13,9 @@ use super::{
 use crate::model::{
     AbilityName, Behavior, CardInstance, CardType, CharacterBehaviorNamedSuccessor, ChoiceOptionReplacement,
     ConflictStateStatus, IdGeneration, JsNumber, MarkName, PremonitionReplaysResumeStackType,
-    ZoneName, js,
+    PendingChoice, ZathrasReplacementReturns, ZoneName, js,
 };
-use serde_json::json;
+use serde_json::{Value, json};
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -559,10 +559,21 @@ impl Engine {
             self.replacement_discard_requirement(target, actor)? != 0.0,
             "finishReplace: an additional discard cost",
         )?;
-        guard(
-            self.is_zathras(self.def(target)?.as_ref()),
-            "finishReplace: a replaced Zathras",
-        )?;
+        let outgoing_zathras = self.is_zathras(self.def(target)?.as_ref());
+        let return_zathras = outgoing_zathras && !free
+            && character.is_some_and(|c| yes(c.zathras_replacement) && !yes(c.entry_destiny_transfer));
+        guard(outgoing_zathras && !return_zathras, "finishReplace: a replaced Zathras")?;
+        let zathras_return = if return_zathras {
+            Some(ZathrasReplacementReturns {
+                actor: actor.to_owned(),
+                target_id: target.id.clone(),
+                generation: target.entry_generation,
+                owner: target.owner_seat.clone(),
+                family_discard: Some(self.family_zathras_active(actor)?),
+            })
+        } else {
+            None
+        };
         guard(
             character.is_some_and(|c| {
                 c.excluded_replacement_marks
@@ -821,6 +832,9 @@ impl Engine {
             self.instance_mut(replacement_id)?.replacement_treatment_pending = Some(true);
             self.reconcile_replacement_treatments()?;
         }
+        if let Some(entry) = zathras_return {
+            self.state.zathras_replacement_returns.get_or_insert_default().push(entry);
+        }
         if character
             .and_then(|c| c.character_policy.as_ref())
             .and_then(js_name)
@@ -837,6 +851,124 @@ impl Engine {
             incoming.name
         );
         self.log("public", &summary, None)
+    }
+
+    fn family_zathras_active(&self, actor: &str) -> EngineResult<bool> {
+        for source in controlled(&self.state.instances, actor) {
+            if self.in_play(source) && !source.neutralized && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.group.as_ref().is_some_and(|group| yes(group.family_zathras))
+                })
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    fn settle_zathras_decline(&mut self, entry: &ZathrasReplacementReturns) -> EngineResult<()> {
+        let discard = match entry.family_discard {
+            Some(discard) => discard,
+            None => self.family_zathras_active(&entry.actor)?,
+        };
+        if discard && self.state.instances.get(&entry.target_id).is_some_and(|target| {
+            target.zone == ZoneName::Removed && target.entry_generation == entry.generation
+        }) {
+            self.move_zone(&entry.target_id, ZoneName::Discard)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.promptZathrasReturn
+    pub(crate) fn prompt_zathras_return(&mut self) -> EngineResult<bool> {
+        if self.pending_flow() == Some("zathras-replacement-return") {
+            return Ok(false);
+        }
+        while let Some(entry) = self.state.zathras_replacement_returns.as_ref()
+            .and_then(|entries| entries.first()).cloned()
+        {
+            if self.payment_spendable(faction(&self.state, &entry.actor)?)? < 3.0 {
+                self.settle_zathras_decline(&entry)?;
+                self.state.zathras_replacement_returns.get_or_insert_default().remove(0);
+                continue;
+            }
+            let mut resume = serde_json::Map::new();
+            resume.insert("flow".to_owned(), json!("zathras-replacement-return"));
+            resume.extend(literal::<serde_json::Map<String, Value>>(json!(entry))?);
+            resume.insert("previous".to_owned(), json!(self.state.pending));
+            let choice = self.choice(json!({
+                "chooserSeat": entry.actor, "kind": "list", "optional": true, "visibility": "public",
+                "prompt": "Apply 3 influence to return the replaced Zathras to its owner's hand?",
+                "publicPrompt": format!("{} may return the replaced Zathras.", self.name(&entry.actor)),
+                "options": [
+                    {"id": "pay", "label": "Apply 3 influence and return Zathras"},
+                    {"id": "decline", "label": "Leave Zathras removed"}
+                ],
+                "min": 1, "max": 1
+            }), resume)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.finishZathrasReturn
+    pub(super) fn answer_zathras_return(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let unavailable = || EngineError::Rejected("That replaced Zathras is no longer available.".to_owned());
+        let entry = self.state.zathras_replacement_returns.as_ref()
+            .and_then(|entries| entries.first()).cloned().ok_or_else(unavailable)?;
+        if entry.actor != actor
+            || pending.resume.get("targetId").and_then(Value::as_str) != Some(entry.target_id.as_str())
+            || pending.resume.get("generation").and_then(Value::as_i64) != Some(entry.generation)
+            || pending.resume.get("owner").and_then(Value::as_str) != Some(entry.owner.as_str())
+        {
+            return Err(unavailable());
+        }
+        if option == "pay" {
+            let target = self.state.instances.get(&entry.target_id).filter(|target| {
+                target.zone == ZoneName::Removed && target.entry_generation == entry.generation
+                    && target.owner_seat == entry.owner && target.zathras_removed_by_effect != Some(true)
+            }).ok_or_else(unavailable)?;
+            let definition = self.def(target)?;
+            if !self.is_zathras(definition.as_ref()) {
+                return Err(unavailable());
+            }
+            let definition_id = target.definition_id.clone();
+            let name = definition.name.clone();
+            if let Some(error) = self.pay_influence(actor, 3.0)? {
+                return rejected(error);
+            }
+            let fresh_id = self.make_instance(&entry.owner, &definition_id, ZoneName::Hand)?;
+            let mut fresh = self.state.instances.remove(&fresh_id)
+                .ok_or(EngineError::Invariant("a fresh returned Zathras"))?;
+            fresh.id = entry.target_id.clone();
+            fresh.entry_generation = entry.generation + 1;
+            fresh.face_down = false;
+            fresh.revealed_hand_key = Some(fresh.secret_key.clone());
+            self.state.instances.insert(entry.target_id.clone(), fresh)?;
+            self.log("public", &format!("{name} returns to {}'s hand.", self.name(&entry.owner)), None)?;
+        } else if option == "decline" {
+            self.settle_zathras_decline(&entry)?;
+        } else {
+            return rejected("Choose whether to pay for the returned Zathras.");
+        }
+        self.state.zathras_replacement_returns.get_or_insert_default().remove(0);
+        let previous: Option<PendingChoice> = literal(
+            pending.resume.get("previous").cloned().unwrap_or(Value::Null),
+        )?;
+        if let Some(previous) = previous {
+            if previous.flow() == Some("action") {
+                self.state.pending = Some(previous);
+                return self.prompt_action(false);
+            }
+            self.prompt(previous);
+        }
+        Ok(())
     }
 
     /// One attached card moving to the replacement, with what is bound to its host.

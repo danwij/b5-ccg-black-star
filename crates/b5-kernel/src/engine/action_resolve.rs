@@ -152,6 +152,16 @@ impl Engine {
             }
             return self.start_foreign_character_action(actor, option);
         }
+        if let Some(hosted) = option.strip_prefix("host-tool:") {
+            self.next_action_duties_guard(actor)?;
+            self.participation_bans_guard(actor)?;
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected(
+                    "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
+                ));
+            }
+            return self.begin_past_victories(actor, hosted);
+        }
         if let Some(id) = option.strip_prefix("activate:") {
             self.next_action_duties_guard(actor)?;
             self.participation_bans_guard(actor)?;
@@ -210,6 +220,10 @@ impl Engine {
                 return unsupported("duplicateDrakhSearchLegal");
             }
             return Err(EngineError::Rejected("That duplicate search is unavailable.".to_owned()));
+        }
+        if let Some(recovery) = option.strip_prefix("recovery:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_self_discard_recovery(actor, recovery);
         }
         if option.starts_with("drakh-pawn-conflict:") {
             self.action_answer_preamble(actor, option)?;

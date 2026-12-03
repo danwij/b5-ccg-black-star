@@ -533,7 +533,9 @@ impl Engine {
         collected.options.extend(self.attachment_action_options(actor)?);
         self.zone_actions(actor, &mut collected)?;
         self.character_retrieval_options(actor, &mut collected)?;
+        self.past_victories_options(actor, &mut collected)?;
         self.character_recovery_plans_guard(actor)?;
+        collected.options.extend(self.self_discard_recovery_options(actor)?);
         self.hand_options(actor, seat, &mut collected)?;
         self.duty_options(actor, &mut collected)?;
         self.build_options(seat, &mut collected)?;
@@ -1287,7 +1289,9 @@ impl Engine {
                     || (js::truthy_str(card.attached_to.as_deref())
                         && (behavior.enhancement.as_ref().is_some_and(|e| {
                             e.host_boost.is_some()
-                                || e.host_tool.is_some()
+                                || e.host_tool.is_some_and(|kind| {
+                                    kind != crate::model::EnhancementBehaviorHostTool::PastVictories
+                                })
                                 || e.host_ability_action.is_some()
                         }) || behavior
                             .aftermath
@@ -1327,6 +1331,9 @@ impl Engine {
                     .iter()
                     .flatten()
                     .any(|action| {
+                        if super::discard_recovery::self_discard_recovery(&behavior.id, action) {
+                            return false;
+                        }
                         if action.from_discard.unwrap_or(false) {
                             card.owner_seat == actor && card.zone == ZoneName::Discard
                         } else {

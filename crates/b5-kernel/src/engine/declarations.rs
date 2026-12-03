@@ -774,6 +774,7 @@ impl Engine {
                     | "repair-amount"
                     | "variable-influence"
                     | "homeworld-bonus"
+                    | "zathras-replacement-return"
                     | "casualty-aftermath"
                     | "casualty-selection"
                     | "target"
@@ -783,6 +784,7 @@ impl Engine {
                     | "draw-bottom-exhaustion"
                     | "bottom-hand-card"
                     | "follow-discard"
+                    | "host-tool-choice"
                     | "filter"
                     | "attachment-action"
                     | "participation-ability"
@@ -797,6 +799,8 @@ impl Engine {
                     | "vote"
                     | "forfeit-pick"
                     | "discard-command-order"
+                    | "ordered-discard-ready"
+                    | "ordered-discard-target"
                     | "faction-conflict-target"
                     | "character-conflict-target"
                     | "location-conflict-target"
@@ -858,9 +862,17 @@ impl Engine {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_card_play_negation(actor, pending, option);
         }
+        if flow == Some("host-tool-choice") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_past_victories(actor, pending, option);
+        }
         if flow == Some("conscript-entry") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_conscript_entry(actor, pending, option);
+        }
+        if flow == Some("zathras-replacement-return") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.answer_zathras_return(actor, pending, option);
         }
         if flow == Some("event-mode") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -889,6 +901,14 @@ impl Engine {
         }
         if flow == Some("crusade-pile") {
             return self.finish_crusade_pile(actor, &pending.resume, option_ids);
+        }
+        if flow == Some("ordered-discard-ready") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.answer_ordered_discard_ready(actor, pending, option);
+        }
+        if flow == Some("ordered-discard-target") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_ready_ordered_discard(actor, pending, option);
         }
         if flow == Some("discard-command-order") {
             let option = option_ids.first().map_or("", String::as_str);

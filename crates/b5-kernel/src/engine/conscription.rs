@@ -218,7 +218,7 @@ impl Engine {
     }
 
     // ts: Engine.shuffleOwnedDeck, with Engine.markConflictIrreversible
-    fn shuffle_owned_deck(&mut self, actor: &str, label: &str) -> EngineResult<()> {
+    pub(super) fn shuffle_owned_deck(&mut self, actor: &str, label: &str) -> EngineResult<()> {
         if self.context.aftermath_play_context_id.is_none()
             && let Some(context) = self.context.conflict_reward_context_id.as_deref()
             && let Some(conflict) = self

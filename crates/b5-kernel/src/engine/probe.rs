@@ -69,6 +69,7 @@ pub const METHODS: &[&str] = &[
     "beginPlay",
     "beginPlayReadied",
     "beginReady",
+    "promptOrderedDiscardEndReady",
     "beginResolution",
     "beginResolutionForced",
     "beginResolutionRound",
@@ -1191,6 +1192,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             })
         }
         "beginReady" => mutate(engine, Engine::begin_ready),
+        "promptOrderedDiscardEndReady" if args.len() <= 1 => {
+            let queue = args.first().map(|_| arguments.parsed(0)).transpose()?;
+            mutate(engine, |copy| copy.prompt_ordered_discard_end_ready(queue))
+        }
         "applyReadyEffects" if args.is_empty() => mutate(engine, Engine::apply_ready_effects),
         "expireEndOfTurn" => mutate(engine, Engine::expire_end_of_turn),
         "revealConflicts" => mutate(engine, Engine::reveal_conflicts),
