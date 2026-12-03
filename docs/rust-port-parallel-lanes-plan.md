@@ -1178,7 +1178,7 @@ counts above are read from the report only; no test was rerun.
   added ten passes across lifecycle, passive participation, targeted, and lasting outcomes.
   The joint gate exercised the existing property replay matrix.
 
-  **Restart here.** Cycle 4, batch 4 uses `cycle-04-batch-03-20261203/candidate` as
+  Cycle 4, batch 4 used `cycle-04-batch-03-20261203/candidate` as
   `-PreviousRun`. The source-reviewed drafts are
   [Emergency Repairs settlement and refund](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-emergency-repair-settlement/),
   [Strange Happenings](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-04-strange-modifier/),
@@ -1197,6 +1197,43 @@ counts above are read from the report only; no test was rerun.
   and the first exact [tampered-opening oracle](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-structural-corrupt-gambler-oracle/).
   The 46 scenarios remain unverified. Implementation and cross-reviews used GPT-6.2 Sol low,
   and frontier and transport work used GPT-6 Luna low.
+
+- **Cycle 4, batch 4 of 10** — Merged at `e39ea577`. The
+  [verified run](../.b5-experiments/rust-port-lanes/cycle-04-batch-04-type-fallback-20261203/)
+  compared 1,616 fixed cases. It added 248 passes, advanced 13 cases to later steps,
+  and changed 318 guards within a step. There were no earlier stops, failed assertions,
+  lost passes, or inventory changes. The baseline took 56.21 seconds, the shared build
+  took 53.04 seconds, and candidate tests took 67.29 seconds. The candidate executable
+  SHA-256 was `B1312B585951A1C47BFB6EE76DCFE99A17BC62662E4ED237F5441543FDE6A49B`.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-04-batch-04-type-fallback-20261203/witness-comparison.json)
+
+  Emergency Repairs passed 24 cases, including zero and whole amounts, saved generation,
+  the shared repair cap, scoped reversal, and both reserved-pool and mixed-payment refunds.
+  The Mind's Eye passed 56 cases, including live Psi and ready-payer checks, private inspection,
+  stale entries, and restart and source departure. Strange Happenings passed 22 cases,
+  including the printed type cycle and multiple occurrences retaining their recorded types.
+  Assistant sustain passed 145 cases, including five restart cases and decline teardown.
+  The Zathras eligibility case passed controlled-owner rejection. The global-cap case checked
+  eligibility and reached two steps later at a separate activation guard.
+
+  The [first build](../.b5-experiments/rust-port-lanes/cycle-04-batch-04-20261203/)
+  caught a Rust lifetime mismatch in the Strange Happenings type fallback. The retry kept
+  the fallback borrow local to the contribution calculation.
+
+  **Restart here.** Cycle 4, batch 5 uses `cycle-04-batch-04-type-fallback-20261203/candidate`
+  as `-PreviousRun`. The reviewed packages are
+  [Stealing Secrets](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-public-type-reveal/),
+  [Blue Narn Ready-end](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-batch-05-blue-narn/)
+  with its narrow nested-generation fixture adapter, [paid self-recovery](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-self-discard-recovery/),
+  [Past Victories](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-05-past-victories/),
+  and [the rebased paid Zathras finish](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-04-zathras-paid-finish/).
+  Retain ordinary Action-round Blue Narn and safe-board Zathras return planning as separate
+  verification limits. Next archived packages include
+  [Heroic Aid](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-04-heroic-aid/)
+  and [Elder Statesman](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-04-batch-06-elder-statesman/).
+  Implementation and cross-reviews used GPT-6.2 Sol low. GPT-6 Luna low handled additional
+  frontier and resident adapter review. The strict wrong-match resident boundary is being
+  separated from the final TypeScript shadow protocol, which must continue to follow `Engine.apply`.
 
 ## 10. Merge coverage ledger
 
@@ -1378,6 +1415,9 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
 - **`33729d0b`, cycle 4 batch 3 of 10** — 4,669 cases. **3,342 passing (+85), 1,327 unsupported
   (−85), zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-03-20261203/candidate/frontier.json)
+- **`e39ea577`, cycle 4 batch 4 of 10** — 1,616 cases. **444 passing (+248), 1,172 unsupported
+  (−248), zero failures or regressions**. Last full-suite coverage **28.56%** at `567bfb98`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-04-batch-04-type-fallback-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
