@@ -388,7 +388,12 @@ impl Engine {
             }
             canceled = Some(entries);
         }
-        let blocked = self.host_readying_blocked(self.instance(target_id)?)?;
+        let target = self.instance(target_id)?;
+        let blocked = if spec.preserve {
+            self.ready_target_blocked_except_led_fleet(target)?
+        } else {
+            self.host_readying_blocked(target)?
+        };
         let mut guard_id = None;
         let mut ban_id = None;
         if !blocked {
