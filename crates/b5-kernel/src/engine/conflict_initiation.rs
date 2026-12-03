@@ -555,7 +555,7 @@ impl Engine {
 
     // ts: Engine.determineDeclarationConflict
     /// R2:p28:e7: declaration determines conflict effects at reveal, not resolution.
-    fn determine_declaration_conflict(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn determine_declaration_conflict(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         let Some(card_id) = conflict
             .card_instance_id
@@ -680,7 +680,7 @@ impl Engine {
     // ts: Engine.applyInitiationSupport
     /// Treaty opposition, initiation text, plague species, late raids, the virus, arrogance,
     /// Death of Kosh, Force Majeure and taking sides are not translated.
-    fn apply_initiation_support(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn apply_initiation_support(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         let behavior = crate::engine::content::get_behavior(Some(&conflict.behavior_id))?;
         let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());

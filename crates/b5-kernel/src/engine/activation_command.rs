@@ -78,7 +78,7 @@ const COMMAND_KEYS: [&str; 44] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 24] = [
+const COMMAND_OPS: [&str; 25] = [
     "addConstructionToken",
     "addMark",
     "continuityCard",
@@ -86,6 +86,7 @@ const COMMAND_OPS: [&str; 24] = [
     "retrieveTopNamedDiscard",
     "bankSponsorshipDiscount",
     "drawCards",
+    "drawThenBottomHand",
     "dealDamage",
     "gainInfluence",
     "grantCombatRestriction",

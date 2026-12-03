@@ -778,6 +778,8 @@ impl Engine {
                     | "target"
                     | "event-chosen-influence"
                     | "hand-inspection"
+                    | "draw-bottom-exhaustion"
+                    | "bottom-hand-card"
                     | "follow-discard"
                     | "filter"
                     | "attachment-action"
@@ -790,6 +792,7 @@ impl Engine {
                     | "event-mark-cost"
                     | "discard"
                     | "buy"
+                    | "vote"
                     | "forfeit-pick"
                     | "discard-command-order"
                     | "faction-conflict-target"
@@ -845,6 +848,9 @@ impl Engine {
                 Some("chaos") => "resolveOptionNative: chaos",
                 _ => "resolveOptionNative: an untranslated flow",
             });
+        }
+        if flow == Some("vote") {
+            return self.finish_ordinary_council_vote(actor, pending, option_ids);
         }
         if flow == Some("card-play-negation") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -929,6 +935,9 @@ impl Engine {
                 return self.finish_participation_ability(actor, &option, pending);
             }
             Some("filter") => return self.answer_aftermath_filter(pending, &option),
+            Some("draw-bottom-exhaustion" | "bottom-hand-card") => {
+                return self.answer_bottom_hand(actor, pending, &option);
+            }
             Some("hand-inspection" | "follow-discard") => {
                 return self.answer_telepathic_scan(actor, pending, &option);
             }

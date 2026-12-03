@@ -38,6 +38,7 @@ mod command;
 pub mod content;
 mod continuity;
 mod conflict_rewards;
+mod council_vote;
 mod conflict_scoring;
 mod conscription;
 mod combat_events;

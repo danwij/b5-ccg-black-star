@@ -911,7 +911,9 @@ impl Engine {
             {
                 continue;
             }
-            if let EffectOp::Object126(repair) = op {
+            if let EffectOp::Object33(filter) = op {
+                self.draw_then_bottom_hand(actor, source_id, filter.draw.0, filter.bottom.0)?;
+            } else if let EffectOp::Object126(repair) = op {
                 let target = targets
                     .first()
                     .and_then(|id| self.state.instances.get(id))
@@ -1699,6 +1701,7 @@ impl Engine {
             "continuousAbility" => self.add_continuous_ability(source_id, op, targets),
             "printedAbility" => self.change_printed_ability(source_id, op, targets),
             "discardTarget" => self.discard_effect_target(targets),
+            "callVote" => self.open_ordinary_council_vote(actor),
             "skipNextReady" => self.skip_next_ready(targets),
             "promoteTargetToInnerCircle" => {
                 self.move_effect_character(actor, source_id, targets, true)

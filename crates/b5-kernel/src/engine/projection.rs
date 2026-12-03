@@ -535,6 +535,8 @@ impl Engine {
             return Err(EngineError::Unsupported("resolutionAftermathPreview"));
         }
         if flow == "bottom-hand-card"
+            && chooser
+            && self.public_development_quote_safe()
             && let Some(source) = source_of("sourceId")
             && self.behavior(source)?.is_some_and(|behavior| behavior.id == "group.imperial-telepaths")
         {

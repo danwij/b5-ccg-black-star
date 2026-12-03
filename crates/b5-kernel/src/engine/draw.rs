@@ -10,8 +10,8 @@ use super::{
     helpers::{controlled, faction, length_i64, literal},
 };
 use crate::model::{
-    DrawRecord, DrawRecordKind, DrawRecordPile, EnhancementBehaviorPaidDrawCost, JsNumber,
-    JsRecord, PaymentReceipts, PhaseName, TurnRuleKind, ZoneName, js,
+    CardInstance, CardType, DrawRecord, DrawRecordKind, DrawRecordPile, EnhancementBehaviorPaidDrawCost, JsNumber,
+    JsRecord, PaymentReceipts, PendingChoice, PhaseName, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 
@@ -435,6 +435,166 @@ impl Engine {
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
         Ok(())
+    }
+
+    // ts: Engine.drawThenBottomHand, Imperial Telepaths
+    pub(super) fn draw_then_bottom_hand(
+        &mut self,
+        actor: &str,
+        source: &str,
+        draw: f64,
+        bottom: f64,
+    ) -> EngineResult<()> {
+        guard(
+            draw != 2.0 || bottom != 3.0
+                || !self.behavior(self.instance(source)?)?.is_some_and(|b| b.id == "group.imperial-telepaths"),
+            "drawThenBottomHand: a different effect",
+        )?;
+        let original: Vec<_> = self.hand(actor)?.iter().map(|card| card.id.clone()).collect();
+        let available = self.deck(actor).len().min(2);
+        for _ in 0..available {
+            let deck = self.deck(actor);
+            self.draw_one(actor, &deck, DrawKind {
+                kind: DrawRecordKind::CardEffect,
+                influence_paid: None,
+            })?;
+        }
+        if available == 2 {
+            return self.prompt_bottom_hand(actor, source, 3, 0, &original);
+        }
+        let mut generations = Map::new();
+        let mut options = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.bottom_draw_sacrifice(actor, card)? {
+                generations.insert(card.id.clone(), json!(card.entry_generation));
+                options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            }
+        }
+        if options.is_empty() {
+            let seat = self.faction_mut(actor)?;
+            seat.eliminated = true;
+            seat.forfeit_cause = Some("deck-exhaustion".to_owned());
+            return self.log("public", &format!("{} forfeits after failing to draw.", self.name(actor)), None);
+        }
+        let resume = Map::from_iter([
+            ("flow".to_owned(), json!("draw-bottom-exhaustion")),
+            ("sourceId".to_owned(), json!(source)),
+            ("bottom".to_owned(), json!(3)),
+            ("filteringOriginalHandRefs".to_owned(), json!(original)),
+            ("generations".to_owned(), Value::Object(generations)),
+        ]);
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "forfeit-pick", "optional": false,
+            "visibility": "public", "options": options, "min": 1, "max": 1,
+            "prompt": "Your deck is empty, so you could not draw. Discard an Inner Circle character other than your ambassador.",
+            "publicPrompt": format!("{} could not draw because their deck is empty and must discard an Inner Circle character other than their ambassador.", self.name(actor)),
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    fn bottom_draw_sacrifice(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+        Ok(card.zone == ZoneName::InnerCircle
+            && card.controller_seat == actor
+            && card.uncontrolled_global != Some(true)
+            && faction(&self.state, actor)?.ambassador_instance_id.as_deref() != Some(card.id.as_str())
+            && self.def(card)?.primary_type == CardType::Character)
+    }
+
+    fn prompt_bottom_hand(
+        &mut self, actor: &str, source: &str, remaining: i64, placed: i64, original: &[String],
+    ) -> EngineResult<()> {
+        let cards = self.hand(actor)?;
+        let count = remaining.min(length_i64(cards.len(), "bottom hand count")?);
+        if count <= 0 || faction(&self.state, actor)?.eliminated {
+            return Ok(());
+        }
+        let mut options = Vec::new();
+        let mut entries = Vec::new();
+        for card in cards {
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.push(json!({"id": card.id, "key": card.secret_key, "generation": card.entry_generation}));
+        }
+        let resume = Map::from_iter([
+            ("flow".to_owned(), json!("bottom-hand-card")),
+            ("sourceId".to_owned(), json!(source)),
+            ("remaining".to_owned(), json!(count)),
+            ("placed".to_owned(), json!(placed)),
+            ("filteringOriginalHandRefs".to_owned(), json!(original)),
+            ("entries".to_owned(), json!(entries)),
+        ]);
+        let choice = self.choice(json!({
+            "chooserSeat": actor, "kind": "list", "optional": false,
+            "visibility": "chooser", "options": options, "min": 1, "max": 1,
+            "prompt": format!("Choose card {} of {} for the bottom of your deck. Earlier choices will be drawn first.", placed + 1, placed + count),
+            "publicPrompt": format!("{} is choosing a hand card to place on the bottom of their deck.", self.name(actor)),
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn answer_bottom_hand(
+        &mut self, actor: &str, pending: &PendingChoice, selected: &str,
+    ) -> EngineResult<()> {
+        let malformed = || EngineError::Invariant("a draw-bottom choice is missing its resume data");
+        let resume = &pending.resume;
+        let source = resume.get("sourceId").and_then(Value::as_str).ok_or_else(malformed)?;
+        let original: Vec<String> = literal(
+            resume.get("filteringOriginalHandRefs").cloned().ok_or_else(malformed)?,
+        )?;
+        let exhaustion = pending.flow() == Some("draw-bottom-exhaustion");
+        let invalid = || EngineError::Rejected(if exhaustion {
+            "That failed-draw discard changed."
+        } else {
+            "That hand card changed."
+        }.to_owned());
+        let card = self.state.instances.get(selected).ok_or_else(invalid)?;
+        if exhaustion {
+            let generation = resume.get("generations").and_then(|entries| entries.get(selected))
+                .and_then(Value::as_i64);
+            if generation != Some(card.entry_generation) || !self.bottom_draw_sacrifice(actor, card)? {
+                return Err(invalid());
+            }
+            let bottom = resume.get("bottom").and_then(Value::as_i64).ok_or_else(malformed)?;
+            self.remove_instance(selected, ZoneName::Discard)?;
+            return self.prompt_bottom_hand(actor, source, bottom, 0, &original);
+        }
+        let valid = card.zone == ZoneName::Hand && self.zone_seat(card) == actor
+            && resume.get("entries").and_then(Value::as_array).is_some_and(|entries| {
+                entries.iter().any(|entry| {
+                    entry.get("id").and_then(Value::as_str) == Some(selected)
+                        && entry.get("key").and_then(Value::as_str) == Some(card.secret_key.as_str())
+                        && entry.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+                })
+            });
+        if !valid {
+            return Err(invalid());
+        }
+        let remaining = resume.get("remaining").and_then(Value::as_i64).ok_or_else(malformed)?;
+        let placed = resume.get("placed").and_then(Value::as_i64).ok_or_else(malformed)?;
+        let definition = card.definition_id.clone();
+        let mut order = self.state.deck_order.get(actor).cloned().unwrap_or_default();
+        order.retain(|id| id != selected);
+        let position = length_i64(order.len(), "bottom hand position")?;
+        order.push(selected.to_owned());
+        let mut known: Vec<_> = self.state.deck_observations.as_ref()
+            .and_then(|observers| observers.get(actor))
+            .and_then(|decks| decks.get(actor))
+            .into_iter().flatten()
+            .map(|entry| (entry.position, entry.definition_id.clone()))
+            .collect();
+        self.move_zone(selected, ZoneName::Deck)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self.instance_mut(selected)?;
+        card.face_down = true;
+        card.controller_seat = card.owner_seat.clone();
+        card.secret_key = format!("deck-{actor}-{serial}");
+        self.set_deck_order(actor, order)?;
+        known.push((position, definition));
+        self.remember_deck_positions(actor, actor, &known)?;
+        self.log("public", &format!("{} places a hand card on the bottom of their deck.", self.name(actor)), None)?;
+        self.prompt_bottom_hand(actor, source, remaining - 1, placed + 1, &original)
     }
 
     // ts: Engine.deck

@@ -51,6 +51,7 @@ pub const METHODS: &[&str] = &[
     "appliedSponsorshipDiscount",
     "applyAttachEnhancement",
     "applyConflictCardRewards",
+    "applyInitiationSupport",
     "applyOps",
     "applyReadyEffects",
     "applyTableDrawLosses",
@@ -121,6 +122,7 @@ pub const METHODS: &[&str] = &[
     "def",
     "defenseTreatyAuthority",
     "definitionPlayedMark",
+    "determineDeclarationConflict",
     "discardHand",
     "distrustOpposition",
     "drakhSponsorshipPlan",
@@ -1192,6 +1194,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "applyReadyEffects" if args.is_empty() => mutate(engine, Engine::apply_ready_effects),
         "expireEndOfTurn" => mutate(engine, Engine::expire_end_of_turn),
         "revealConflicts" => mutate(engine, Engine::reveal_conflicts),
+        "determineDeclarationConflict" if args.len() == 1 => {
+            let id = &arguments.conflict(0)?.id;
+            mutate(engine, |copy| copy.determine_declaration_conflict(id))
+        }
+        "applyInitiationSupport" if args.len() == 1 => {
+            let id = &arguments.conflict(0)?.id;
+            mutate(engine, |copy| copy.apply_initiation_support(id))
+        }
         "applyConflictCardRewards" if args.len() == 1 => {
             let conflict = arguments.conflict(0)?;
             mutate(engine, |copy| copy.apply_conflict_card_rewards(&conflict.id))
