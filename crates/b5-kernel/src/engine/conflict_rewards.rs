@@ -3685,7 +3685,7 @@ impl Engine {
                 if self.in_play(source) && self.behavior(source)?.is_some_and(|behavior| {
                     behavior.enhancement.as_ref().is_some_and(|rule| rule.insurrection == Some(true))
                 }) && !self.host_text_blanked(source)? {
-                    return unsupported("setUnrest: Insurrection pressure");
+                    return Err(EngineError::Unsupported("setUnrest: Insurrection pressure"));
                 }
             }
         }

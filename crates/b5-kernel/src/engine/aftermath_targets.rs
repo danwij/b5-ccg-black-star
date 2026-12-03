@@ -32,12 +32,12 @@ fn text<T: serde::Serialize>(value: &T) -> EngineResult<String> {
     }
 }
 
-const ABILITIES: [crate::model::AbilityName; 5] = [
-    crate::model::AbilityName::Diplomacy,
-    crate::model::AbilityName::Intrigue,
-    crate::model::AbilityName::Psi,
-    crate::model::AbilityName::Leadership,
-    crate::model::AbilityName::Military,
+const ABILITIES: [AbilityName; 5] = [
+    AbilityName::Diplomacy,
+    AbilityName::Intrigue,
+    AbilityName::Psi,
+    AbilityName::Leadership,
+    AbilityName::Military,
 ];
 
 const MARKS: [MarkName; 6] = [
@@ -1084,7 +1084,7 @@ impl Engine {
                     if self.reader().current_ability(
                         fleet,
                         &definition,
-                        crate::model::AbilityName::Military,
+                        AbilityName::Military,
                     )? != exact.0
                     {
                         continue;
@@ -1115,7 +1115,7 @@ impl Engine {
     fn used_ability(
         &self,
         commitment: &crate::model::Commitment,
-    ) -> EngineResult<crate::model::AbilityName> {
+    ) -> EngineResult<AbilityName> {
         // ts: Engine.resolutionPsiApplies; a recorded policy is not translated.
         guard(
             self.state
@@ -1326,7 +1326,7 @@ impl Engine {
         let definition = self.def(card)?;
         let psi = definition
             .printed_abilities
-            .get(crate::model::AbilityName::Psi)
+            .get(AbilityName::Psi)
             .unwrap_or(0);
         if truthy(effect.require_target_mundane) && psi > 0 {
             return Ok(false);

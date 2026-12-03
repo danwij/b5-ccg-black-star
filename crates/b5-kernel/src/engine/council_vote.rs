@@ -6,7 +6,7 @@ use super::{
     helpers::{active_factions, faction, literal},
     sponsor_costs::js_name,
 };
-use crate::model::{CardType, ContingencyTrigger, CouncilVoteEffect, EffectOp, JsRecord, ZoneName, PendingChoice, PhaseName, VoteRoundKind, VoteRoundPhase, VoteRoundYesAmbassadors, ZoneName};
+use crate::model::{CardType, ContingencyTrigger, CouncilVoteEffect, EffectOp, JsRecord, ZoneName, PendingChoice, PhaseName, VoteRoundKind, VoteRoundPhase, VoteRoundYesAmbassadors};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
@@ -387,7 +387,7 @@ impl Engine {
                     _ => {}
                 }
             }
-            let yes_seats: Vec<_> = order.iter().filter(|id| votes.get(id).is_some_and(|vote| vote == "yes"))
+            let yes_seats: Vec<_> = order.iter().filter(|id| votes.get(id.as_str()).is_some_and(|vote| vote == "yes"))
                 .map(|id| self.council_ballot_owner(id).to_owned()).collect();
             if !league && yes == no && self.open_league_tie_break(yes, no, &no_races, &yes_seats)? {
                 return Ok(());
@@ -527,11 +527,12 @@ impl Engine {
         } else {
             let mut rows = Vec::new();
             let mut entries = Map::new();
-            for id in self.hand(&effect.actor_seat)? {
-                if id == effect.source_id { continue; }
-                let card = self.instance(&id)?;
-                rows.push(json!({"id": id, "label": self.def(card)?.name}));
-                entries.insert(id, json!(card.entry_generation));
+            for card in self.hand(&effect.actor_seat)? {
+                if card.id == effect.source_id {
+                    continue;
+                }
+                rows.push(json!({"id": card.id, "label": self.def(card)?.name}));
+                entries.insert(card.id.clone(), json!(card.entry_generation));
             }
             let count = rows.len().min(2);
             if count > 0 {

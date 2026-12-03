@@ -272,7 +272,7 @@ impl Engine {
         &mut self,
         actor: &str,
         option: &str,
-        pending: &crate::model::PendingChoice,
+        pending: &PendingChoice,
     ) -> EngineResult<()> {
         const ILLEGAL: &str = "That aftermath target is not legal.";
         let conflict_id = pending
@@ -769,15 +769,16 @@ impl Engine {
         if choices.len() > limit {
             return rejected("Choose eligible recovery entries.");
         }
-        let mut entries = Vec::with_capacity(choices.len());
+        let mut entries: Vec<IdGeneration> = Vec::with_capacity(choices.len());
         for selected in choices {
             let generation = offered.get(selected).and_then(Value::as_i64);
             let Some(entry) = pool.iter().find(|entry| entry.id == *selected && Some(entry.generation) == generation)
+                .cloned()
                 .filter(|entry| !entries.contains(entry))
             else {
                 return rejected("Choose eligible recovery entries.");
             };
-            entries.push(entry.clone());
+            entries.push(entry);
         }
         if self.behavior(source)?.is_some_and(|b| b.id == "aftermath.eva-salvaging") {
             let (_, _, [character_quota, fleet_quota]) =

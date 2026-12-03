@@ -1206,11 +1206,11 @@ impl Engine {
                 && !self.host_text_blanked(source)?
             {
                 let marked = match self.state.instances.get(host_id) {
-                    Some(host) => self.mark_total(host, crate::model::MarkName::Destiny)? >= 1.0,
+                    Some(host) => self.mark_total(host, MarkName::Destiny)? >= 1.0,
                     None => false,
                 };
                 if !marked {
-                    self.remove_instance(&source_id, crate::model::ZoneName::Discard)?;
+                    self.remove_instance(&source_id, ZoneName::Discard)?;
                     continue;
                 }
             }

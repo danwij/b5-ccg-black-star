@@ -2414,7 +2414,7 @@ impl Engine {
         for id in selected {
             let generation = entries.get(id).and_then(Value::as_i64)
                 .ok_or_else(|| EngineError::Rejected("A selected rotation cost changed.".to_owned()))?;
-            costs.push(crate::model::IdGeneration { id: id.clone(), generation });
+            costs.push(IdGeneration { id: id.clone(), generation });
         }
         self.instance_mut(source)?.inspection_rotation_costs = Some(costs);
         self.finish_play(actor, source, None)

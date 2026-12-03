@@ -919,7 +919,7 @@ impl Engine {
         }
         let influence = activated.influence_cost.map_or(0.0, |cost| cost.0);
         if js::truthy_number(influence) {
-            let cost = self.activation_cost(card, supported)?;
+            let cost = self.activation_cost(self.instance(instance_id)?, supported)?;
             if let Some(error) = self.pay_activation_influence(actor, cost)? {
                 return Err(EngineError::Rejected(error));
             }

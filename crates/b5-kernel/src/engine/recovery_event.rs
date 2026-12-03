@@ -478,16 +478,16 @@ impl Engine {
             pending.resume.get("tokens").cloned().ok_or_else(changed)?
         )?;
         let available = self.not_dead_yet_recycle_tokens(actor)?;
-        let mut chosen = Vec::with_capacity(3);
+        let mut chosen: Vec<CardInstanceRecoveryEventChoiceMarks> = Vec::with_capacity(3);
         if answers.len() != 3 {
             return rejected("The chosen mark payment changed.");
         }
         for answer in answers {
-            let token = answer.parse::<usize>().ok().and_then(|index| saved.get(index));
+            let token = answer.parse::<usize>().ok().and_then(|index| saved.get(index)).cloned();
             let Some(token) = token.filter(|token| available.contains(token) && !chosen.contains(token)) else {
                 return rejected("The chosen mark payment changed.");
             };
-            chosen.push(token.clone());
+            chosen.push(token);
         }
         let source_id = source.id.clone();
         let generation = source.entry_generation;

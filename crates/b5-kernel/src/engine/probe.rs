@@ -2255,9 +2255,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.probe_discard_hand(seat))
         }
         "offerEndTurnEventReturns" => mutate(engine, Engine::offer_paid_recovery_returns),
-        "finishEndTurnEventReturn" => mutate(engine, |copy| {
-            copy.finish_paid_recovery_return(arguments.text(0)?, arguments.text(1)?, arguments.text(2)?)
-        }),
+        "finishEndTurnEventReturn" => {
+            let actor = arguments.text(0)?;
+            let id = arguments.text(1)?;
+            let destination = arguments.text(2)?;
+            mutate(engine, |copy| copy.finish_paid_recovery_return(actor, id, destination))
+        }
         "checkVictory" => {
             let mode = arguments.text(0)?;
             mutate(engine, |copy| {
