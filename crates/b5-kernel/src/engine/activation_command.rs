@@ -29,7 +29,7 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 40] = [
+const COMMAND_KEYS: [&str; 41] = [
     "targetNonIrrevocableEnhancement",
     "choiceId",
     "label",
@@ -53,6 +53,7 @@ const COMMAND_KEYS: [&str; 40] = [
     "targetFleetRaces",
     "targetParticipantUsing",
     "forbidOwnTarget",
+    "requireTargetMark",
     "sustainedBoost",
     "targetActorRace",
     "targetNonAmbassadorCharacter",
