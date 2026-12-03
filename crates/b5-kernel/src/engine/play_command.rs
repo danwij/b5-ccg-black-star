@@ -17,7 +17,7 @@ use crate::model::{
     AbilityName, ApplicationPaymentRefund, CardInstance, CardType, ConflictStateStatus,
     ContinuityCardPolicy, EffectOp, EventApplicationContext, EventBehavior,
     EventBehaviorChooseInfluence, EventBehaviorDamageEvent, EventBehaviorTarget, EventPlayRecord,
-    IdentityClass, MarkName, OngoingCardPolicy, SupportOrOppose,
+    FactionStateRestrictedRestorations, IdentityClass, MarkName, OngoingCardPolicy, SupportOrOppose,
     PremonitionReplaysResumeStackType,
     ResponseCardPolicy, ZoneName, js,
 };
@@ -1057,7 +1057,9 @@ impl Engine {
         };
         let printed = influence - effect_text;
         let mut influence = influence;
-        if event.choose_influence.is_some() {
+        if event.choose_influence.is_some()
+            && event.choose_influence != Some(EventBehaviorChooseInfluence::RestoreServices)
+        {
             let paid = variable.unwrap_or_default();
             effect_text += paid;
             influence += paid;
@@ -1225,6 +1227,7 @@ impl Engine {
                     | "aid-vorlon"
                     | "over-brink"
                     | "hire-raiders"
+                    | "restore-services"
             ),
             "finishPlay: a chosen influence",
         )?;
@@ -1240,7 +1243,11 @@ impl Engine {
         let seat = faction(&self.state, actor)?;
         if amount.fract() != 0.0
             || amount < 0.0
-            || amount > self.payment_spendable(seat)? - influence
+            || amount > if mode == "restore-services" {
+                js::min(seat.applied_influence as f64, self.effective_babylon_influence()?.0)
+            } else {
+                self.payment_spendable(seat)? - influence
+            }
         {
             return rejected("Choose an affordable whole influence payment.");
         }
@@ -1751,7 +1758,6 @@ impl Engine {
                 mode.as_str(),
                 "per-player-inspection"
                     | "first-one"
-                    | "restore-services"
                     | "draw-return"
                     | "reveal-agendas"
                     | "return-half"
@@ -1765,12 +1771,19 @@ impl Engine {
             "hire-raiders" => self.rotation_intrigue(rotation_cost_id)?,
             _ => f64::INFINITY,
         };
-        let spendable = (self.payment_spendable(seat)? - influence_paid).floor();
-        let maximum = js::max(0.0, js::min(spendable, limit));
+        let maximum = if mode == "restore-services" {
+            js::min(seat.applied_influence as f64, self.effective_babylon_influence()?.0).floor()
+        } else {
+            let spendable = (self.payment_spendable(seat)? - influence_paid).floor();
+            js::max(0.0, js::min(spendable, limit))
+        };
         let maximum = whole(maximum, "an influence payment")?;
         let mut options = Vec::new();
         for amount in 0..=maximum {
             let label = match mode.as_str() {
+                "restore-services" => {
+                    format!("Restore {amount} influence for promotion or fleet repair")
+                }
                 "fireball" => format!("Apply {amount} influence: {amount} damage"),
                 "aid-shadow" | "aid-vorlon" => format!(
                     "Apply {amount} influence: {} elder influence",
@@ -2603,6 +2616,30 @@ impl Engine {
                     "amount": whole((paid / 3.0).floor(), "a next-turn gain")?,
                 }))?;
                 self.apply_ops(actor, card_id, &[op], &[])
+            }
+            "restore-services" => {
+                let amount = whole(paid, "restricted restoration")?;
+                let generation = self.instance(card_id)?.entry_generation;
+                let turn = self.state.turn;
+                let id = format!("restricted-restoration-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                let seat = self.faction_mut(actor)?;
+                seat.applied_influence -= amount;
+                seat.restricted_restorations
+                    .get_or_insert_default()
+                    .push(FactionStateRestrictedRestorations {
+                        id: id.clone(),
+                        source_id: card_id.to_owned(),
+                        source_generation: generation,
+                        remaining: amount,
+                        turn,
+                    });
+                self.record_benefit(json!({
+                    "kind": "restrictedRestoration",
+                    "seatId": actor,
+                    "amount": amount,
+                    "ruleEffectId": id,
+                }))
             }
             "aid-shadow" => self.apply_elder_aid(actor, card_id, ShadowOrVorlon::Shadow, paid),
             "aid-vorlon" => self.apply_elder_aid(actor, card_id, ShadowOrVorlon::Vorlon, paid),

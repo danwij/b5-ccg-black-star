@@ -844,6 +844,8 @@ impl Engine {
                                 || kind == "discardEnhancementReversibly"
                                 || kind == "promoteReversibly"
                             || kind == "grantCombatRestriction"
+                            || kind == "grantCannotBeAttacked"
+                            || kind == "grantHalfDamageWhenAttacked"
                             || kind == "grantAbilityConversion"
                             || kind == "participationPolicy"
                             || kind == "addMark"

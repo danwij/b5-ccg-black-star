@@ -9,7 +9,8 @@ use super::{
     helpers::{active_factions, controlled, faction, literal, safe_integer},
 };
 use crate::model::{
-    AbilityName, CardType, CommitmentRole, ConflictState, ConflictStateStatus, DrawRecordKind,
+    AbilityName, ActionGrant, ActionGrantKind, CardType, CommitmentRole, ConflictState,
+    ConflictStateStatus, DrawRecordKind,
     EffectOp, EffectOpObject335, EffectOpObject335FleetDestination, MarkName,
     OperationKind, TurnRuleKind, ZoneName, js,
 };
@@ -60,6 +61,15 @@ impl Engine {
                 if rating < number(op, "below")? {
                     self.gain_from_source(source_id, actor, number(op, "amount")?)?;
                 }
+            }
+            "grantCannotBeAttacked" => {
+                let target = self.damage_target(targets, "Choose a target.")?;
+                if text(op, "until")? == "endOfTurn" {
+                    self.instance_mut(&target)?.cannot_be_attacked_until_eot = Some(true);
+                }
+            }
+            "grantHalfDamageWhenAttacked" => {
+                self.grant_half_damage_when_attacked(source_id, op, targets)?;
             }
             "reverseLastGain" => self.reverse_last_gain(actor)?,
             "tryReverseBuild" => self.try_reverse_build(actor)?,
@@ -194,6 +204,43 @@ impl Engine {
             .filter(|id| self.state.instances.contains_key(id.as_str()))
             .cloned()
             .ok_or_else(|| EngineError::Rejected(missing.to_owned()))
+    }
+
+    // ts: Engine.applyApplicableOps grantHalfDamageWhenAttacked and Engine.grantActionEffect
+    fn grant_half_damage_when_attacked(
+        &mut self,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let target_id = self.damage_target(targets, "Choose a target.")?;
+        if text(op, "until")? != "endOfTurn" {
+            return Ok(());
+        }
+        let target = self.instance(&target_id)?;
+        if !self.effect_source_applies(self.instance(source_id)?, target, None, &[])? {
+            return Ok(());
+        }
+        let ability = op.get("ability").cloned().map(literal).transpose()?;
+        if let Some(action_id) = self.ongoing_action_id(source_id)? {
+            let grant = ActionGrant {
+                action_id,
+                target_id,
+                generation: target.entry_generation,
+                turn: self.state.turn,
+                kind: ActionGrantKind::HalfDamage,
+                sustain_action_id: None,
+                amount: Some(1),
+                ability,
+                seat_id: None,
+            };
+            self.state.action_grants.get_or_insert_default().push(grant);
+        } else {
+            let target = self.instance_mut(&target_id)?;
+            target.half_damage_when_attacked_until_eot = Some(true);
+            target.half_damage_ability_filter_until_eot = Some(ability);
+        }
+        Ok(())
     }
 
     /// TypeScript skips a recipient the source or its effect scope does not reach; a skip is not

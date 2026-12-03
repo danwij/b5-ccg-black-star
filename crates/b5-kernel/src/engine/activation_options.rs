@@ -88,12 +88,13 @@ const SUPPORTED_KEYS: [&str; 57] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `retrieveTopNamedDiscard`, `responseCard` and a repairing
 /// `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 25] = [
+const SUPPORTED_OPS: [&str; 26] = [
     "addConstructionToken",
     "addMark",
     "bankSponsorshipDiscount",
     "continuousAbility",
     "damagePerTargetDoomAndLostAftermath",
+    "dealDamage",
     "drawCards",
     "drawCrusadeCards",
     "gainInfluence",
@@ -172,7 +173,8 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
     {
         let name = op.get("op").and_then(Value::as_str).unwrap_or("");
         guard(
-            !SUPPORTED_OPS.contains(&name),
+            !SUPPORTED_OPS.contains(&name)
+                || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activation options: an untranslated effect op",
         )?;
         repairs_per_military |= name == "repairPerBaseMilitary";

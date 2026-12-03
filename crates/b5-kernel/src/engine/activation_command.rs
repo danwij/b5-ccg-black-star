@@ -78,7 +78,7 @@ const COMMAND_KEYS: [&str; 44] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 22] = [
+const COMMAND_OPS: [&str; 23] = [
     "addConstructionToken",
     "addMark",
     "continuityCard",
@@ -86,6 +86,7 @@ const COMMAND_OPS: [&str; 22] = [
     "retrieveTopNamedDiscard",
     "bankSponsorshipDiscount",
     "drawCards",
+    "dealDamage",
     "gainInfluence",
     "grantCombatRestriction",
     "participationPolicy",
@@ -127,7 +128,8 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
     for op in value.as_array().into_iter().flatten() {
         let name = op.get("op").and_then(Value::as_str).unwrap_or("");
         guard(
-            !COMMAND_OPS.contains(&name),
+            !COMMAND_OPS.contains(&name)
+                || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activate: an untranslated effect op",
         )?;
     }

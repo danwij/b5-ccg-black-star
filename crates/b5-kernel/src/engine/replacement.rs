@@ -11,7 +11,7 @@ use super::{
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
-    Behavior, CardInstance, CardType, CharacterBehaviorNamedSuccessor, ChoiceOptionReplacement,
+    AbilityName, Behavior, CardInstance, CardType, CharacterBehaviorNamedSuccessor, ChoiceOptionReplacement,
     ConflictStateStatus, IdGeneration, JsNumber, MarkName, PremonitionReplaysResumeStackType,
     ZoneName, js,
 };
@@ -363,7 +363,7 @@ impl Engine {
     }
 
     // ts: Engine.canNamedReplace, outside a search
-    /// Citizen G'Kar, Chrysalis, Zathras and the Disillusioned are not translated.
+    /// Citizen G'Kar, Chrysalis and Zathras remain guarded.
     pub(crate) fn can_named_replace(
         &self,
         target: &CardInstance,
@@ -389,9 +389,7 @@ impl Engine {
         )?;
         guard(
             character.is_some_and(|c| {
-                yes(c.chrysalis_required)
-                    || c.zathras_replacement.is_some()
-                    || c.disillusioned_replacement.is_some()
+                yes(c.chrysalis_required) || c.zathras_replacement.is_some()
             }),
             "canNamedReplace: a special replacement",
         )?;
@@ -410,6 +408,36 @@ impl Engine {
             && self.faction_mark_total(seat, mark)? > 0.0
         {
             return Ok(false);
+        }
+        let disillusioned = character.filter(|character| yes(character.disillusioned_replacement));
+        if let Some(disillusioned) = disillusioned
+            && self.loyal_to(target, Some("Human"))?
+        {
+            let definition = self.def(target)?;
+            if disillusioned
+                .personality_names
+                .as_ref()
+                .is_some_and(|names| names.contains(&definition.name))
+            {
+                let doom = self.mark_total(target, MarkName::Doom)?;
+                let mut lost = 0.0;
+                for card in self.state.instances.values() {
+                    if card.attached_to.as_deref() == Some(target.id.as_str())
+                        && self.in_play(card)
+                        && self.def(card)?.name == "Lost"
+                    {
+                        lost += 1.0;
+                    }
+                }
+                let diplomacy = self.reader().current_ability(
+                    target,
+                    &definition,
+                    AbilityName::Diplomacy,
+                )?;
+                if doom + lost > diplomacy {
+                    return Ok(true);
+                }
+            }
         }
         let target_name = self.def(target)?.name.to_lowercase();
         let name = self.def(replacement)?.name.to_lowercase();
