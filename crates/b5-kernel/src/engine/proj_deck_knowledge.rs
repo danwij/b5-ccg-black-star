@@ -20,6 +20,24 @@ struct KnownCard {
 }
 
 impl Engine {
+    // ts: Engine.handFilteringPreviews passes the authorized reconstruction's original ownership.
+    pub(super) fn imperial_quote_deck_knowledge(
+        &self, actor: &str, authorized: &Self,
+    ) -> EngineResult<DeckKnowledge> {
+        let known: Vec<_> = authorized.state.instances.values().map(|card| KnownCard {
+            view_ref: card.id.clone(),
+            owner_seat: card.owner_seat.clone(),
+            zone: card.zone,
+            definition_id: card.definition_id.clone(),
+        }).collect();
+        let total = i64::try_from(self.deck(actor).len())
+            .map_err(|_| EngineError::Unrepresentable("deck length".to_owned()))?;
+        let submitted = self.state.submitted_deck_lists.as_ref().and_then(|lists| lists.get(actor));
+        let positions = self.state.deck_observations.as_ref().and_then(|all| all.get(actor))
+            .and_then(|decks| decks.get(actor)).map(Vec::as_slice).unwrap_or_default();
+        Ok(remaining_deck_knowledge(actor, submitted, &known, total, positions))
+    }
+
     // ts: Engine.projectDeckKnowledge
     pub(crate) fn project_deck_knowledge(
         &self,

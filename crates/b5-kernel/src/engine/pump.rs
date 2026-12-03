@@ -1201,6 +1201,19 @@ impl Engine {
                 continue;
             };
             let enhancement = behavior.enhancement.as_ref();
+            let pulling_strings = behavior.id == "enhancement.pulling-strings";
+            if pulling_strings && let Some(host_id) = source.attached_to.as_deref()
+                && !self.host_text_blanked(source)?
+            {
+                let marked = match self.state.instances.get(host_id) {
+                    Some(host) => self.mark_total(host, crate::model::MarkName::Destiny)? >= 1.0,
+                    None => false,
+                };
+                if !marked {
+                    self.remove_instance(&source_id, crate::model::ZoneName::Discard)?;
+                    continue;
+                }
+            }
             let aftermath = behavior.aftermath.as_ref();
             let character = behavior.character.as_ref();
             let fleet = behavior.fleet.as_ref();
@@ -1211,7 +1224,7 @@ impl Engine {
                     || e.mage_policy.is_some()
                     || e.discard_when_host_inner_circle == Some(true)
                     || e.discard_at_unrest_at_most.is_some()
-                    || e.discard_unless_host_mark.is_some()
+                    || (e.discard_unless_host_mark.is_some() && !pulling_strings)
                     || e.discard_at_target_unrest_at_most.is_some()
                     || e.block_fleet_repair.is_some()
             }) || aftermath.is_some_and(|a| a.discard_without_host_mark.is_some())

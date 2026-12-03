@@ -1433,7 +1433,7 @@ impl Engine {
     }
 
     // ts: Engine.sponsorshipConspiracy
-    fn sponsorship_conspiracy(
+    pub(crate) fn sponsorship_conspiracy(
         &self,
         seat: &FactionState,
         definition: &CardDefinition,

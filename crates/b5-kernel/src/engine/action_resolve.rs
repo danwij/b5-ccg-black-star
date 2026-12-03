@@ -79,6 +79,15 @@ impl Engine {
         actor: &str,
         option: &str,
     ) -> EngineResult<()> {
+        let duties = self.krantz_duties(actor)?;
+        if !duties.is_empty() {
+            self.next_action_duties_guard(actor)?;
+            if !duties.iter().any(|duty| duty == option) {
+                return Err(EngineError::Rejected(
+                    "Major Krantz must oppose a Babylon 4 conflict as your first action.".to_owned(),
+                ));
+            }
+        }
         if option.starts_with("attack:") {
             self.next_action_duties_guard(actor)?;
             return self.attack_option(actor, option);
@@ -151,6 +160,16 @@ impl Engine {
                 ));
             }
             return self.start_foreign_character_action(actor, option);
+        }
+        if option.starts_with("host-boost:") {
+            self.next_action_duties_guard(actor)?;
+            self.participation_bans_guard(actor)?;
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected(
+                    "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
+                ));
+            }
+            return self.use_host_boost(actor, option);
         }
         if let Some(hosted) = option.strip_prefix("host-tool:") {
             self.next_action_duties_guard(actor)?;
@@ -316,8 +335,7 @@ impl Engine {
         )
     }
 
-    /// `feintSheridans`, `agendaVictoryWarCrimesDue` and `krantzDuties`: the duties that bind a
-    /// seat's next action.
+    /// Other untranslated duties that bind a seat's next action.
     pub(crate) fn next_action_duties_guard(&self, actor: &str) -> EngineResult<()> {
         let acting = self.state.phase == PhaseName::Action;
         guard(
@@ -338,20 +356,6 @@ impl Engine {
                 }),
             "agendaVictoryWarCrimesDue",
         )?;
-        if acting && self.state.substep != "mercenary" && self.action_chance_ordinal(actor) == 0 {
-            for card in controlled(&self.state.instances, actor) {
-                guard(
-                    self.in_play(card)
-                        && self.behavior(card)?.is_some_and(|behavior| {
-                            behavior.character.as_ref().is_some_and(|character| {
-                                serde_json::to_value(character.condition_character)
-                                    .is_ok_and(|value| value == "krantz")
-                            })
-                        }),
-                    "krantzDuties",
-                )?;
-            }
-        }
         Ok(())
     }
 
@@ -539,10 +543,9 @@ impl Engine {
             self.state.pending.is_none() && waiting(&self.state.holo_payment_queue),
             "promptQueuedHolo",
         )?;
-        guard(
-            self.state.event_ready_queue.is_some(),
-            "continueEventReadies",
-        )?;
+        if self.state.event_ready_queue.is_some() {
+            self.continue_not_dead_yet_ready()?;
+        }
         if self.state.pending.is_some() || !self.state.response_queue.is_empty() {
             return Ok(());
         }
@@ -563,7 +566,9 @@ impl Engine {
             self.state.tactical_attack.is_some(),
             "continueTacticalAttack",
         )?;
-        guard(self.state.recovery_recycle.is_some(), "offerRecoveryRecycle")?;
+        if self.offer_not_dead_yet_recycle()? {
+            return Ok(());
+        }
         guard(waiting(&self.state.enhancement_draw_queue), "continueDrawAwards")?;
         self.state.ongoing_consents = None;
         self.state.media_permissions = None;

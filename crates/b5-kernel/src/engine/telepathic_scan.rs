@@ -137,6 +137,111 @@ impl Engine {
         self.begin_inspection_review(actor, source, &cards, &names, zone)
     }
 
+    pub(super) fn begin_abbut_deck_review(
+        &mut self, actor: &str, source: &str, deck_seat: &str,
+    ) -> EngineResult<()> {
+        let deck = self.state.deck_order.get(deck_seat).into_iter().flatten()
+            .filter_map(|id| self.state.instances.get(id))
+            .filter(|card| card.zone == ZoneName::Deck && card.owner_seat == deck_seat)
+            .collect::<Vec<_>>();
+        let mut entries = Vec::new();
+        let mut names = Vec::new();
+        for card in deck.iter().skip(deck.len().saturating_sub(10)) {
+            entries.push(IdGenerationKey { id: card.id.clone(), key: card.secret_key.clone(),
+                generation: card.entry_generation });
+            names.push(self.def(card)?.name.clone());
+        }
+        self.begin_inspection_review(actor, source, &entries, &names, DeckOrHand::Deck)
+    }
+
+    // ts: Engine.beginTypedHandDiscard, exclusively the printed Uncertain Futures effect.
+    pub(super) fn prompt_uncertain_futures_discard(
+        &mut self, actor: &str, source: &str, target: &str, remaining: i64,
+    ) -> EngineResult<()> {
+        if remaining <= 0 {
+            return Ok(());
+        }
+        let mut options = Vec::new();
+        let mut entries = Vec::new();
+        let mut names = Vec::new();
+        for card in self.hand(target)?.into_iter().filter(|card| card.id != source) {
+            let definition = self.def(card)?;
+            if definition.primary_type == crate::model::CardType::Aftermath {
+                options.push(json!({"id":card.id,"label":definition.name}));
+            }
+            entries.push(IdGenerationKey { id: card.id.clone(), key: card.secret_key.clone(),
+                generation: card.entry_generation });
+            names.push(definition.name.clone());
+        }
+        if !options.is_empty() {
+            let choice = self.choice(json!({
+                "chooserSeat":target,"kind":"hand-discard","optional":false,"visibility":"chooser",
+                "prompt":format!("Choose a aftermath to discard ({remaining} remaining)."),
+                "publicPrompt":format!("{} is choosing cards to discard.", self.name(target)),
+                "options":options,"min":1,"max":1
+            }),object(json!({"flow":"typed-hand-discard","sourceId":source,"effectActor":actor,
+                "cardType":"aftermath","remaining":remaining}))?)?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        if entries.is_empty() || actor == target {
+            return Ok(());
+        }
+        if let Some(play) = self.state.event_plays.iter_mut().rev()
+            .find(|play| play.source_instance_id.as_deref() == Some(source))
+        {
+            play.irreversible_reason = Some("Private hand information cannot be unrevealed (REV03).".to_owned());
+        }
+        self.log("chooser", &format!("{} shows: {}.", self.name(target), names.join(", ")), Some(actor))?;
+        self.prompt_inspection_review(actor, source, &entries, 0, DeckOrHand::Hand, None)
+    }
+
+    pub(super) fn finish_uncertain_futures_discard(
+        &mut self, actor: &str, selected: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source = resume.get("sourceId").and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("a typed discard source is missing"))?;
+        let owner = resume.get("effectActor").and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("a typed discard effect actor is missing"))?;
+        if resume.get("cardType").and_then(Value::as_str) != Some("aftermath")
+            || !self.behavior(self.instance(source)?)?.is_some_and(|behavior| behavior.id == "event.uncertain-futures")
+        {
+            return Err(EngineError::Unsupported("typed-hand-discard: a different effect"));
+        }
+        let rejected = || EngineError::Rejected("Choose a matching card from your hand.".to_owned());
+        let card = self.state.instances.get(selected).filter(|card|
+            selected != source && card.zone == ZoneName::Hand && self.zone_seat(card) == actor
+        ).ok_or_else(rejected)?;
+        let definition = self.def(card)?.into_owned();
+        if definition.primary_type != crate::model::CardType::Aftermath {
+            return Err(rejected());
+        }
+        let play = self.state.event_plays.iter().rposition(|play|
+            play.source_instance_id.as_deref() == Some(source) && !play.reversed && play.player_seat == owner
+        ).ok_or_else(|| EngineError::Rejected("That event play is unavailable.".to_owned()))?;
+        let remaining = resume.get("remaining").and_then(Value::as_i64)
+            .filter(|remaining| *remaining > 0).ok_or(EngineError::Invariant("a typed discard amount is missing"))?;
+        self.move_zone(selected, ZoneName::Discard)?;
+        let card = self.instance_mut(selected)?;
+        card.face_down = false;
+        card.controller_seat = card.owner_seat.clone();
+        let generation = card.entry_generation;
+        let before = self.state.operations.len();
+        let prior = std::mem::replace(&mut self.context.recording_event_effects, true);
+        let receipt = self.record_benefit(json!({
+            "kind":"handDiscard","seatId":actor,"targetInstanceId":selected,
+            "targetEntryGeneration":generation,"amount":1,"sourceInstanceId":source
+        }));
+        self.context.recording_event_effects = prior;
+        receipt?;
+        let ids: Vec<_> = self.state.operations.iter().skip(before).map(|op| op.id.clone()).collect();
+        self.state.event_plays.get_mut(play).ok_or(EngineError::Invariant("a typed discard event play is missing"))?
+            .operation_ids.extend(ids);
+        self.log("public", &format!("{} discards {}.", self.name(actor), definition.name), None)?;
+        self.prompt_uncertain_futures_discard(owner, source, actor, remaining - 1)
+    }
+
     fn begin_inspection_review(
         &mut self,
         actor: &str,
@@ -383,10 +488,43 @@ impl Engine {
     pub(super) fn begin_psi_intelligence_inspection(
         &mut self, actor: &str, source: &str,
     ) -> EngineResult<()> {
+        self.begin_pci_deck_inspection(actor, source, actor, 2, None)
+    }
+
+    pub(super) fn begin_pci_conflict_inspection(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if conflict.behavior_id != "conflict.psi-corps-inspection"
+            || conflict.status == crate::model::ConflictStateStatus::Canceled
+            || conflict.won != Some(true)
+        {
+            return Ok(());
+        }
+        let Some(reward) = conflict.deck_inspection_reward.as_ref().filter(|reward| reward.applied != Some(true)) else {
+            return Ok(());
+        };
+        if conflict.inspection_source_id.as_deref() != Some(reward.source_id.as_str())
+            || conflict.target_faction_seat.as_deref() != Some(reward.deck_seat.as_str())
+            || reward.amount != 4
+        {
+            return Err(EngineError::Unsupported("applyConflictCardRewards: a different deck inspection"));
+        }
+        let actor = conflict.initiator_seat.clone();
+        let source = reward.source_id.clone();
+        let deck = reward.deck_seat.clone();
+        let after = (self.state.phase == PhaseName::Resolution
+            && self.state.resolving_conflict_id.as_deref() == Some(id)).then_some(id);
+        self.conflict_mut(id)?.deck_inspection_reward.as_mut()
+            .ok_or(EngineError::Invariant("a PCI deck inspection reward is missing"))?.applied = Some(true);
+        self.begin_pci_deck_inspection(&actor, &source, &deck, 4, after)
+    }
+
+    fn begin_pci_deck_inspection(
+        &mut self, actor: &str, source: &str, deck_seat: &str, amount: usize, after: Option<&str>,
+    ) -> EngineResult<()> {
         let mut entries = Vec::new();
         let mut names = Vec::new();
         let mut known = Vec::new();
-        for (position, id) in self.deck(actor).into_iter().take(2).enumerate() {
+        for (position, id) in self.deck(deck_seat).into_iter().take(amount).enumerate() {
             let card = self.instance(&id)?;
             known.push((i64::try_from(position).map_err(|_| EngineError::Invariant("invalid deck position"))?,
                 card.definition_id.clone()));
@@ -396,12 +534,16 @@ impl Engine {
         if entries.is_empty() {
             return Ok(());
         }
-        self.remember_deck_positions(actor, actor, &known)?;
+        self.remember_deck_positions(actor, deck_seat, &known)?;
         self.begin_inspection_review(actor, source, &entries, &names, DeckOrHand::Deck)?;
         let pending = self.state.pending.as_mut().ok_or(EngineError::Invariant("inspection review is missing"))?;
-        pending.resume.insert("inspectionNext".to_owned(), json!({
-            "kind":"bottom","deckSeat":actor,"entries":entry_refs(&entries)
+        let mut next = object(json!({
+            "kind":"bottom","deckSeat":deck_seat,"entries":entry_refs(&entries)
         }))?;
+        if let Some(after) = after {
+            next.insert("afterConflictId".to_owned(), json!(after));
+        }
+        pending.resume.insert("inspectionNext".to_owned(), Value::Object(next))?;
         Ok(())
     }
 
@@ -413,25 +555,47 @@ impl Engine {
         })
     }
 
+    fn pci_inspection_supported(
+        &self, actor: &str, source: &str, deck_seat: &str, after: Option<&str>,
+    ) -> EngineResult<bool> {
+        if actor == deck_seat && after.is_none() {
+            return self.is_psi_intelligence_inspection(source);
+        }
+        Ok(self.state.conflicts.iter().any(|conflict| {
+            conflict.behavior_id == "conflict.psi-corps-inspection"
+                && conflict.initiator_seat == actor && conflict.won == Some(true)
+                && conflict.status != crate::model::ConflictStateStatus::Canceled
+                && after.is_none_or(|id| id == conflict.id.as_str())
+                && conflict.deck_inspection_reward.as_ref().is_some_and(|reward|
+                    reward.applied == Some(true) && reward.amount == 4
+                        && reward.source_id == source && reward.deck_seat == deck_seat)
+        }))
+    }
+
     fn prompt_psi_inspected_bottom(
-        &mut self, actor: &str, source: &str, entries: &[IdGenerationKey],
+        &mut self, actor: &str, source: &str, deck_seat: &str, after: Option<&str>,
+        entries: &[IdGenerationKey],
     ) -> EngineResult<()> {
         let live: Vec<_> = entries.iter()
-            .filter(|entry| self.deck_inspection_entry_live(actor, entry)).cloned().collect();
+            .filter(|entry| self.deck_inspection_entry_live(deck_seat, entry)).cloned().collect();
         if live.is_empty() {
-            return Ok(());
+            return after.map_or(Ok(()), |id| self.finish_telepathic_inspection(id));
         }
         let mut options = vec![json!({"id":"decline","label":"Leave the deck in its original order"})];
         for entry in &live {
             options.push(json!({"id":entry.id,"label":self.def(self.instance(&entry.id)?)?.name}));
+        }
+        let mut resume = object(json!({"flow":"inspection-bottom","sourceId":source,"deckSeat":deck_seat,
+            "entries":entry_refs(&live)}))?;
+        if let Some(after) = after {
+            resume.insert("afterConflictId".to_owned(), json!(after));
         }
         let choice = self.choice(json!({
             "chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
             "prompt":"You may place one inspected card at the bottom of that deck.",
             "publicPrompt":format!("{} is finishing a deck inspection.",self.name(actor)),
             "options":options,"min":1,"max":1
-        }),object(json!({"flow":"inspection-bottom","sourceId":source,"deckSeat":actor,
-            "entries":entry_refs(&live)}))?)?;
+        }),resume)?;
         self.prompt(choice);
         Ok(())
     }
@@ -442,20 +606,20 @@ impl Engine {
         let resume = &pending.resume;
         let source = resume.get("sourceId").and_then(Value::as_str)
             .ok_or(EngineError::Unsupported("inspection-bottom: missing source"))?;
-        if resume.get("deckSeat").and_then(Value::as_str) != Some(actor)
-            || resume.get("afterConflictId").is_some()
-            || !self.is_psi_intelligence_inspection(source)?
-        {
+        let deck_seat = resume.get("deckSeat").and_then(Value::as_str)
+            .ok_or(EngineError::Unsupported("inspection-bottom: missing deck seat"))?;
+        let after = resume.get("afterConflictId").and_then(Value::as_str);
+        if !self.pci_inspection_supported(actor, source, deck_seat, after)? {
             return Err(EngineError::Unsupported("inspection-bottom: a different deck inspection"));
         }
         if selected == "decline" {
-            return Ok(());
+            return after.map_or(Ok(()), |id| self.finish_telepathic_inspection(id));
         }
         let entries: Vec<IdGenerationKey> = literal(resume.get("entries").cloned().unwrap_or(Value::Null))?;
-        if !entries.iter().any(|entry| entry.id == selected && self.deck_inspection_entry_live(actor, entry)) {
+        if !entries.iter().any(|entry| entry.id == selected && self.deck_inspection_entry_live(deck_seat, entry)) {
             return Err(EngineError::Rejected("That inspected card changed.".to_owned()));
         }
-        let mut order = self.state.deck_order.get(actor).cloned().unwrap_or_default();
+        let mut order = self.state.deck_order.get(deck_seat).cloned().unwrap_or_default();
         order.retain(|id| id != selected);
         order.push(selected.to_owned());
         let mut known = Vec::new();
@@ -465,8 +629,9 @@ impl Engine {
         }
         let last = i64::try_from(order.len()).map_err(|_| EngineError::Invariant("invalid deck position"))? - 1;
         known.push((last, self.instance(selected)?.definition_id.clone()));
-        self.set_deck_order(actor, order)?;
-        self.remember_deck_positions(actor, actor, &known)
+        self.set_deck_order(deck_seat, order)?;
+        self.remember_deck_positions(actor, deck_seat, &known)?;
+        after.map_or(Ok(()), |id| self.finish_telepathic_inspection(id))
     }
 
     pub(super) fn prompt_portents_hand(
@@ -550,7 +715,7 @@ impl Engine {
             && self.definition_behavior(self.def(card)?.as_ref())?
                 .is_some_and(|behavior| matches!(
                     (behavior.id.as_str(), zone),
-                    ("event.minds-eye" | "event.conspiracy", DeckOrHand::Hand) | ("event.things-to-come", DeckOrHand::Deck)
+                    ("event.minds-eye" | "event.conspiracy" | "event.uncertain-futures", DeckOrHand::Hand) | ("event.things-to-come" | "character.abbut", DeckOrHand::Deck)
                 ))
         {
             if option == "done" {
@@ -583,10 +748,11 @@ impl Engine {
         if review
             && zone == Some(DeckOrHand::Deck)
             && context.get("kind").and_then(Value::as_str) == Some("bottom")
-            && context.get("deckSeat").and_then(Value::as_str) == Some(actor)
-            && context.get("afterConflictId").is_none()
+            && let Some(deck_seat) = context.get("deckSeat").and_then(Value::as_str)
             && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
-            && self.is_psi_intelligence_inspection(source)?
+            && self.pci_inspection_supported(
+                actor, source, deck_seat, context.get("afterConflictId").and_then(Value::as_str),
+            )?
         {
             if option != "done" {
                 let page = inspection_page(option)?;
@@ -594,7 +760,9 @@ impl Engine {
                 return self.prompt_inspection_review(actor, source, &cards, page, DeckOrHand::Deck, Some(context));
             }
             let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(Value::Null))?;
-            return self.prompt_psi_inspected_bottom(actor, source, &entries);
+            return self.prompt_psi_inspected_bottom(
+                actor, source, deck_seat, context.get("afterConflictId").and_then(Value::as_str), &entries,
+            );
         }
         if review
             && zone == Some(DeckOrHand::Hand)

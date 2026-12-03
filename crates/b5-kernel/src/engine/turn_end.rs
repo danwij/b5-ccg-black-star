@@ -299,22 +299,29 @@ impl Engine {
         let mut uses = self.state.host_boost_uses.take().unwrap_or_default();
         uses.retain(|used| used.turn > turn);
         self.state.host_boost_uses = Some(uses);
-        let mut damage = self
-            .state
-            .delayed_character_damage
-            .take()
-            .unwrap_or_default();
+        let mut damage = self.state.delayed_character_damage.take().unwrap_or_default();
+        let mut due = Vec::new();
         for entry in &damage {
-            guard(
-                entry.turn.0 == turn_number
-                    && self.state.instances.get(&entry.id).is_some_and(|host| {
-                        host.entry_generation as f64 == entry.generation.0 && self.in_play(host)
-                    }),
-                "expireEndOfTurn: delayed character damage",
-            )?;
+            if entry.turn.0 != turn_number {
+                continue;
+            }
+            let Some(host) = self.state.instances.get(&entry.id).filter(|host| {
+                host.entry_generation as f64 == entry.generation.0 && self.in_play(host)
+            }) else {
+                continue;
+            };
+            guard(entry.id != entry.source_id || entry.amount.0 != 2.0,
+                "expireEndOfTurn: delayed character damage")?;
+            if self.effect_source_applies(host, host, None, &[])? {
+                due.push(host.id.clone());
+            }
         }
         damage.retain(|entry| entry.turn.0 > turn_number);
         self.state.delayed_character_damage = Some(damage);
+        for id in due {
+            self.add_direct_damage(&id, 2.0)?;
+            self.check_neutralization(&id)?;
+        }
         if let Some(penalties) = self.state.character_penalties.as_mut() {
             penalties.retain(|penalty| penalty.turn.0 > turn_number);
         }

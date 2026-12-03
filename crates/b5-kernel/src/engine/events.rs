@@ -28,6 +28,17 @@ use crate::model::{
 };
 use serde_json::Value;
 
+// ts: Engine.eventStrengthConflictLegal
+pub(super) fn event_strength_conflict_legal(
+    conflict: &ConflictState,
+    kind: Option<&str>,
+    oppose: bool,
+) -> bool {
+    conflict.status == ConflictStateStatus::Initiated
+        && kind.is_none_or(|kind| kind.is_empty() || conflict.r#type == kind)
+        && !(conflict.multi_side && oppose)
+}
+
 /// `EventBehavior["target"]` as the string `targetsFor` receives.
 pub(crate) fn target_name(target: EventBehaviorTarget) -> &'static str {
     match target {
@@ -52,6 +63,29 @@ pub(crate) fn target_name(target: EventBehaviorTarget) -> &'static str {
 const CHOSEN_EXCLUDED_RACES: &[&str] = &["Centauri", "Human", "Minbari", "Narn"];
 
 impl Engine {
+    // ts: Engine.uniqueFewestInnerCircleSeat
+    pub(crate) fn unique_fewest_inner_circle_seat(&self) -> EngineResult<Option<&str>> {
+        let mut fewest = None;
+        let mut unique = None;
+        for seat in active_factions(&self.state) {
+            let mut count = 0;
+            for card in controlled(&self.state.instances, &seat.seat_id) {
+                if card.zone == ZoneName::InnerCircle
+                    && self.def(card)?.primary_type == CardType::Character
+                {
+                    count += 1;
+                }
+            }
+            if fewest.is_none_or(|minimum| count < minimum) {
+                fewest = Some(count);
+                unique = Some(seat.seat_id.as_str());
+            } else if fewest == Some(count) {
+                unique = None;
+            }
+        }
+        Ok(unique)
+    }
+
     // ts: Engine.ambassadorCard
     pub(crate) fn ambassador_card(&self, seat: &FactionState) -> Option<&CardInstance> {
         let id = seat
@@ -1447,6 +1481,71 @@ impl Engine {
         }
     }
 
+    /// Whether `politicalEventPairs` would offer at least one pair to this event.
+    fn has_political_event_pair(
+        &self,
+        kind: EventBehaviorPoliticalIntervention,
+    ) -> EngineResult<bool> {
+        let popular_war = match kind {
+            EventBehaviorPoliticalIntervention::Truce => false,
+            EventBehaviorPoliticalIntervention::PopularWar => true,
+            _ => return Ok(false),
+        };
+        let seats: Vec<_> = active_factions(&self.state).collect();
+        for (index, first) in seats.iter().enumerate() {
+            for (other_index, second) in seats.iter().enumerate() {
+                if (popular_war && index == other_index)
+                    || (!popular_war && other_index <= index)
+                {
+                    continue;
+                }
+                let mut at_war = false;
+                for relation in &self.state.relations {
+                    if relation.kind == "war"
+                        && self.relation_matches_pair(
+                            relation,
+                            [first.seat_id.as_str(), second.seat_id.as_str()],
+                        )?
+                    {
+                        at_war = true;
+                        break;
+                    }
+                }
+                if popular_war {
+                    if first.unrest >= 3
+                        && self.political_race(first) != self.political_race(second)
+                        && self.tension_toward_seat(&first.seat_id, &second.seat_id)? == 5.0
+                        && !at_war
+                    {
+                        // The TypeScript seen-set only deduplicates results; this call needs only nonempty.
+                        return Ok(true);
+                    }
+                } else if at_war {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
+    fn early_racial_cancel_target_legal(&self, conflict: &ConflictState) -> EngineResult<bool> {
+        if conflict.status != ConflictStateStatus::Initiated || conflict.face_down {
+            return Ok(false);
+        }
+        let initiator = faction(&self.state, &conflict.initiator_seat)?;
+        let card = conflict.card_instance_id.as_deref()
+            .filter(|id| !id.is_empty())
+            .and_then(|id| self.state.instances.get(id));
+        let irrevocable = match card {
+            Some(card) => self.reader().card_irrevocable(card)?,
+            None => false,
+        };
+        Ok(!irrevocable
+            && ((initiator.race == "Centauri" && conflict.r#type == "intrigue")
+                || (initiator.race == "Narn" && conflict.r#type == "military"))
+            && self.faction_mark_total(initiator, MarkName::Vorlon)? < 3.0)
+    }
+
     // ts: Engine.eventPlayLegalWithBudgetQuote
     /// Whether `actor` may play the event `card` now: its behavior gates in order, its identity,
     /// round and response gates, and whether some target makes it affordable.
@@ -1547,7 +1646,16 @@ impl Engine {
                     return Ok(false);
                 }
             }
-            Some(_) => return unsupported("recoveryEventPlans"),
+            Some(crate::model::RecoveryEventKind::NotDead) => {
+                if self.not_dead_yet_plans(actor, card)?.is_empty() {
+                    return Ok(false);
+                }
+            }
+            Some(crate::model::RecoveryEventKind::Position) => {
+                if self.offer_a_position_plans(actor)?.is_empty() {
+                    return Ok(false);
+                }
+            }
             None => {}
         }
         if behavior.combat_search_policy == Some(CombatSearchPolicy::FirstOne) {
@@ -1634,15 +1742,17 @@ impl Engine {
         if behavior.purge_mark_cost == Some(MarkName::Vorlon) {
             return unsupported("factionMarkTotal");
         }
-        if matches!(
-            behavior.political_intervention,
-            Some(
+        if let Some(kind) = behavior.political_intervention {
+            if matches!(
+                kind,
                 EventBehaviorPoliticalIntervention::Truce
                     | EventBehaviorPoliticalIntervention::PopularWar
-            )
-        ) {
-            return unsupported("politicalEventPairs");
+            ) && !self.has_political_event_pair(kind)?
+            {
+                return Ok(false);
+            }
         }
+
         if behavior
             .forbid_actor_marks
             .as_ref()
@@ -2205,7 +2315,18 @@ impl Engine {
             if self.state.conflicts.is_empty() {
                 return Ok(false);
             }
-            return unsupported("conflictControlTargetLegal");
+            if behavior.conflict_control != Some(crate::model::EventBehaviorConflictControl::EarlyRacialCancel) {
+                return unsupported("conflictControlTargetLegal");
+            }
+            for conflict in &self.state.conflicts {
+                if self.early_racial_cancel_target_legal(conflict)?
+                    && !self.event_host_protected(actor, Some(&conflict.id), Some("conflict"), None)?
+                    && self.actor_spendable(actor)? >= self.event_influence_cost(actor, card, Some(&conflict.id))?
+                {
+                    return Ok(true);
+                }
+            }
+            return Ok(false);
         }
         if behavior.require_conflict_card.unwrap_or(false) {
             let mut found = false;
@@ -2299,17 +2420,11 @@ impl Engine {
                 .as_deref()
                 .filter(|kind| !kind.is_empty())
         {
-            let typed: Vec<_> = self
-                .state
-                .conflicts
-                .iter()
-                .filter(|c| c.status == ConflictStateStatus::Initiated && c.r#type == kind)
-                .collect();
-            if typed.is_empty() {
+            let oppose = behavior.anti_psi_training == Some(true);
+            if !self.state.conflicts.iter().any(|conflict| {
+                event_strength_conflict_legal(conflict, Some(kind), oppose)
+            }) {
                 return Ok(false);
-            }
-            if behavior.anti_psi_training.unwrap_or(false) {
-                return unsupported("eventStrengthConflictLegal");
             }
         }
         if behavior.anti_psi_training.unwrap_or(false)

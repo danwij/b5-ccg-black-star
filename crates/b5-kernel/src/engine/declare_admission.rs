@@ -263,21 +263,48 @@ impl Engine {
                 }
             }
         }
+        let mut extra = 0.0;
         for source in self.state.instances.values() {
-            if self.in_play(source)
-                && source.controller_seat == target_seat
-                && !self.host_text_blanked(source)?
-                && self.behavior(source)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .and_then(|c| c.targeted_mark_requirement_increase.as_ref())
-                        .is_some_and(|spec| spec.mark == need.mark)
-                })
+            if !self.in_play(source)
+                || source.controller_seat != target_seat
+                || self.host_text_blanked(source)?
             {
+                continue;
+            }
+            let behavior = self.behavior(source)?;
+            let Some(increase) = behavior
+                .as_ref()
+                .and_then(|behavior| behavior.character.as_ref())
+                .and_then(|character| character.targeted_mark_requirement_increase.as_ref())
+                .filter(|increase| increase.mark == need.mark)
+            else {
+                continue;
+            };
+            if increase.mark != MarkName::Conspiracy || increase.amount <= 0 {
                 return unsupported("targetedMarkRequirementIncrease");
             }
+            extra += increase.amount as f64;
         }
-        Ok(true)
+        if extra == 0.0 {
+            return Ok(true);
+        }
+        let actual = self.faction_mark_total(faction(&self.state, actor)?, need.mark)?;
+        let required = self.required_play_marks(need, extra)?;
+        if actual >= required {
+            return Ok(true);
+        }
+        let aid_card = self
+            .state
+            .pending
+            .as_ref()
+            .and_then(|pending| pending.resume.get("partial"))
+            .and_then(|partial| partial.get("cardInstanceId"))
+            .and_then(serde_json::Value::as_str)
+            .and_then(|id| self.state.instances.get(id));
+        if aid_card.is_some() && self.aid_active(actor)? {
+            return unsupported("targetedMarkRequirementMet: aidEntryFee");
+        }
+        Ok(false)
     }
 
     // ts: Engine.ongoingTradePactTarget
@@ -1106,8 +1133,52 @@ impl Engine {
         Ok(admitted || !self.copy_entry_shadow_sources(actor, card)?.is_empty())
     }
 
+    fn mercy_admission_available(&self, actor: &str) -> EngineResult<bool> {
+        if !self.active_isa_members().iter().any(|member| member == actor) {
+            return Ok(false);
+        }
+        let last_turn = self
+            .state
+            .turn
+            .checked_sub(1)
+            .ok_or(EngineError::Invariant("a live turn has a prior turn"))?;
+        let mut seen_races = Vec::new();
+        for seat in active_factions(&self.state) {
+            let race = self.political_race(seat);
+            if seen_races.contains(&race) {
+                continue;
+            }
+            seen_races.push(race.clone());
+            if self.corporate_race_protection(&race)? {
+                continue;
+            }
+            for conflict in &self.state.conflicts {
+                let initiated_turn = conflict.initiated_turn.or_else(|| {
+                    if matches!(
+                        conflict.status,
+                        ConflictStateStatus::Declared | ConflictStateStatus::Canceled
+                    ) {
+                        None
+                    } else {
+                        conflict.declared_turn
+                    }
+                });
+                if initiated_turn != Some(last_turn)
+                    || conflict.initiated_type.as_deref().unwrap_or(&conflict.r#type) != "military"
+                {
+                    continue;
+                }
+                let initiator = faction(&self.state, &conflict.initiator_seat)?;
+                if self.political_race(initiator) == race {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.lateConflictAdmission
-    fn late_conflict_admission(
+    pub(crate) fn late_conflict_admission(
         &self,
         actor: &str,
         card: &CardInstance,
@@ -1131,10 +1202,8 @@ impl Engine {
         }
         match kind {
             None => Ok(true),
-            Some(crate::model::ConflictBehaviorLateConflictKind::Mercy)
-                if !self.active_isa_members().iter().any(|m| m == actor) =>
-            {
-                Ok(false)
+            Some(crate::model::ConflictBehaviorLateConflictKind::Mercy) => {
+                self.mercy_admission_available(actor)
             }
             Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny)
                 if self.state.phase != PhaseName::Conflict

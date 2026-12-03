@@ -47,6 +47,52 @@ fn number(op: &Value, name: &str) -> EngineResult<f64> {
 }
 
 impl Engine {
+    // ts: Engine.applyApplicableOps grantTrait, for the Techno-mage grant.
+    pub(super) fn quest_trait_benefit_guard(&self, target: &crate::model::CardInstance) -> EngineResult<()> {
+        if self.def(target)?.bold_traits.iter().any(|text| text.to_lowercase().contains("techno-mage")) {
+            return Ok(());
+        }
+        for group in controlled(&self.state.instances, &target.controller_seat) {
+            if self.in_play(group) && !self.host_text_blanked(group)?
+                && self.behavior(group)?.is_some_and(|behavior| {
+                    behavior.group.as_ref().and_then(|group| group.acquired_trait_benefit.as_deref())
+                        .is_some_and(|text| text.eq_ignore_ascii_case("Techno-mage"))
+                })
+            {
+                return Err(EngineError::Unsupported("applyOps: a Techno-mage trait benefit"));
+            }
+        }
+        Ok(())
+    }
+
+    fn grant_quest_trait(&mut self, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let target_id = self.damage_target(targets, "Choose an in-play eligible card to acquire bold text.")?;
+        let target = self.instance(&target_id)?;
+        if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {
+            return rejected("Choose an in-play eligible card to acquire bold text.");
+        }
+        if self.effective_bold_traits(target)?.iter().any(|text| text.to_lowercase().contains("techno-mage")) {
+            return Ok(());
+        }
+        self.quest_trait_benefit_guard(target)?;
+        let generation = target.entry_generation;
+        let seat = target.controller_seat.clone();
+        let source_generation = self.instance(source_id)?.entry_generation;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let id = format!("trait-{serial}");
+        self.instance_mut(&target_id)?.acquired_traits.get_or_insert_default().push(
+            crate::model::CardInstanceAcquiredTraits {
+                id: id.clone(), r#trait: "Techno-mage".to_owned(), generation,
+                source_id: source_id.to_owned(), source_generation,
+            },
+        );
+        self.record_benefit(json!({
+            "kind": "traitGrant", "seatId": seat, "amount": 1, "targetInstanceId": target_id,
+            "targetEntryGeneration": generation, "sourceInstanceId": source_id, "ruleEffectId": id,
+        }))
+    }
+
     /// The ops of this module. `false` means the op is not one of them.
     pub(crate) fn apply_combat_reward_op(
         &mut self,
@@ -135,6 +181,11 @@ impl Engine {
             }
             "declareWarState" => self.declare_war_state(actor, source_id, targets)?,
             "neutralizeTarget" => self.neutralize_target(targets)?,
+            "grantTrait" if op.get("trait").and_then(Value::as_str) == Some("Techno-mage")
+                && op.get("allowFleet").is_none() =>
+            {
+                self.grant_quest_trait(source_id, targets)?;
+            }
             "neutralizeReversibly" => {
                 for id in targets {
                     if self.state.instances.get(id).is_some_and(|card| self.in_play(card)) {

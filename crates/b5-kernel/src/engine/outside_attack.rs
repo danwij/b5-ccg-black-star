@@ -404,7 +404,7 @@ impl Engine {
     }
 
     // ts: Engine.personalQuestExposed
-    fn personal_quest_exposed(&self, target: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn personal_quest_exposed(&self, target: &CardInstance) -> EngineResult<bool> {
         if self.def(target)?.primary_type != CardType::Character {
             return Ok(false);
         }

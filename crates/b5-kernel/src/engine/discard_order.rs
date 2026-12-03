@@ -9,7 +9,7 @@ use super::{
 };
 use crate::model::{
     BatchKeyChooserOrder, DiscardCommandContinuation, DiscardOrderBatch, DiscardOrderBatchOwners,
-    JsRecord, PendingChoice, ZoneName,
+    GuardedDiscardContinuation, IdGeneration, JsRecord, KeyChooserOptionId, PendingChoice, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -27,6 +27,141 @@ pub(crate) fn batch_card_ids(owner: &DiscardOrderBatchOwners) -> Vec<String> {
 }
 
 impl Engine {
+    fn discard_guard_entries(&self, target: &str, actor: &str) -> EngineResult<Vec<IdGeneration>> {
+        let mut entries = Vec::new();
+        for source in self.state.instances.values() {
+            if source.controller_seat != actor
+                || !source.face_down
+                || !self.in_play(source)
+                || self.contingency_host_live(source).is_none_or(|host| host.id != target)
+                || self.host_text_blanked(source)?
+            {
+                continue;
+            }
+            let Some(behavior) = self.behavior(source)?.filter(|behavior| {
+                behavior.contingency.as_ref().is_some_and(|c| c.prevent_host_discard == Some(true))
+            }) else {
+                continue;
+            };
+            if behavior.id != "contingency.guarded-resource" || self.state.card_play_window.is_some() {
+                return Err(EngineError::Unsupported("protectEnhancementDiscard: a different guard or reveal window"));
+            }
+            if self.recurring_free_reveal(source)
+                || self.actor_spendable(actor)? >= self.agenda_round_fee(actor)?
+            {
+                entries.push(IdGeneration { id: source.id.clone(), generation: source.entry_generation });
+            }
+        }
+        Ok(entries)
+    }
+
+    pub(super) fn protect_enhancement_discard(&mut self, target: &str) -> EngineResult<bool> {
+        let (Some(checkpoint), Some(executing)) = (
+            self.context.command_checkpoint.as_ref(),
+            self.context.executing_command.as_ref(),
+        ) else {
+            return Ok(false);
+        };
+        let target_card = self.instance(target)?;
+        let generation = target_card.entry_generation;
+        let name = self.def(target_card)?.name.clone();
+        for actor in self.turn_order() {
+            let entries = self.discard_guard_entries(target, &actor)?;
+            if entries.is_empty() {
+                continue;
+            }
+            let refs: Vec<_> = entries.iter().map(|entry| (&entry.id, entry.generation)).collect();
+            let key = serde_json::to_string(&(target, generation, &actor, refs))
+                .map_err(|error| EngineError::Unrepresentable(format!("guarded discard key: {error}")))?;
+            let replay = self.context.replaying_command.as_ref();
+            let answer = replay.and_then(|frame| frame.guard_answers.as_ref())
+                .and_then(|answers| answers.get(self.context.guard_answer_cursor));
+            if let Some(answer) = answer {
+                if answer.key != key || answer.chooser != actor {
+                    return rejected("The discard protection trace diverged.");
+                }
+                let option = answer.option_id.clone();
+                self.context.guard_answer_cursor += 1;
+                if option == "decline" {
+                    continue;
+                }
+                if !entries.iter().any(|entry| entry.id == option) {
+                    return rejected("That protection source changed.");
+                }
+                self.agenda_round_reveal(&option, &actor)?;
+                let guard_name = self.def(self.instance(&option)?)?.name.clone();
+                self.instance_mut(&option)?.face_down = false;
+                self.log("public", &format!("{guard_name} prevents the discard of {name}."), None)?;
+                self.remove_instance(&option, ZoneName::Discard)?;
+                return Ok(true);
+            }
+            let mut options = vec![json!({"id":"decline","label":"Do not prevent the discard"})];
+            for entry in &entries {
+                let name = &self.def(self.instance(&entry.id)?)?.name;
+                options.push(json!({"id":entry.id,"label":format!("Reveal {name}")}));
+            }
+            let question_source = match entries.as_slice() {
+                [entry] => Some(entry.id.clone()),
+                _ => None,
+            };
+            let (root_checkpoint, root_actor, root_command, answers, discard_answers, guard_answers) =
+                match replay {
+                    Some(frame) => (frame.checkpoint.clone(), frame.actor.clone(), frame.command.clone(),
+                        frame.answers.clone(), frame.discard_answers.clone(), frame.guard_answers.clone()),
+                    None => (checkpoint.clone(), executing.actor.clone(), executing.command.clone(),
+                        Vec::new(), None, None),
+                };
+            self.state.guarded_discard_continuation = Some(Box::new(GuardedDiscardContinuation {
+                checkpoint: root_checkpoint, actor: root_actor, command: root_command, answers,
+                unsettled_discard_ids: None, discard_answers, guard_answers, key: key.clone(),
+                chooser: actor.clone(), target_id: target.to_owned(), target_generation: generation,
+                guards: entries, batch: None, batch_key: None, selected: None, pending_ids: None,
+                source_id: None, generation: None, kind: None, options: None, packet: None, packet_key: None,
+            }));
+            let choice = self.choice(json!({
+                "questionSourceId":question_source,"chooserSeat":actor,"kind":"list",
+                "optional":true,"visibility":"chooser","min":1,"max":1,"options":options,
+                "prompt":format!("Reveal a contingency to prevent discarding {name}?"),
+                "publicPrompt":format!("{} may protect an enhancement.",self.name(&actor)),
+            }), super::helpers::literal(json!({"flow":"guarded-discard","key":key}))?)?;
+            self.prompt(choice);
+            return Err(EngineError::Paused);
+        }
+        Ok(false)
+    }
+
+    pub(super) fn finish_guarded_discard(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let mut frame = self.state.guarded_discard_continuation.clone()
+            .ok_or_else(|| EngineError::Rejected("That discard protection changed.".to_owned()))?;
+        if frame.chooser != actor || pending.resume.get("key").and_then(Value::as_str) != Some(frame.key.as_str()) {
+            return rejected("That discard protection changed.");
+        }
+        if self.state.instances.get(&frame.target_id)
+            .is_none_or(|target| target.entry_generation != frame.target_generation)
+        {
+            return rejected("The enhancement entry changed.");
+        }
+        if option != "decline" {
+            let current = self.discard_guard_entries(&frame.target_id, actor)?;
+            if !frame.guards.iter().any(|guard| guard.id == option && current.contains(guard)) {
+                return rejected("That contingency changed.");
+            }
+        }
+        frame.guard_answers.get_or_insert_with(Vec::new).push(KeyChooserOptionId {
+            key: frame.key.clone(), chooser: actor.to_owned(), option_id: option.to_owned(),
+        });
+        self.replay_rule_command(Box::new(DiscardCommandContinuation {
+            batch: frame.batch.unwrap_or(DiscardOrderBatch {owners: Vec::new()}),
+            batch_key: frame.batch_key.unwrap_or_default(), selected: frame.selected.unwrap_or_default(),
+            pending_ids: frame.pending_ids, checkpoint: frame.checkpoint, actor: frame.actor,
+            command: frame.command, answers: frame.answers, unsettled_discard_ids: frame.unsettled_discard_ids,
+            discard_answers: frame.discard_answers, guard_answers: frame.guard_answers, key: Some(frame.key),
+            chooser: Some(frame.chooser), target_id: Some(frame.target_id), target_generation: Some(frame.target_generation),
+            guards: Some(frame.guards), source_id: None, generation: None, kind: None, options: None,
+            packet: None, packet_key: None,
+        }))
+    }
+
     /// `finishDiscardOrder`'s validation of one owner's batch and answer.
     fn check_discard_order(
         &self,
@@ -254,17 +389,10 @@ impl Engine {
 
     // ts: Engine.replayRuleCommand
     /// Run the paused command again from its checkpoint with the answers collected so far, then
-    /// settle: the answering command does nothing after it. Only discard-order frames replay.
+    /// settle: the answering command does nothing after it.
     fn replay_rule_command(&mut self, frame: Box<DiscardCommandContinuation>) -> EngineResult<()> {
-        if !frame.answers.is_empty()
-            || frame
-                .guard_answers
-                .as_ref()
-                .is_some_and(|answers| !answers.is_empty())
-        {
-            return Err(EngineError::Unsupported(
-                "replayRuleCommand: damage or guard answers",
-            ));
+        if !frame.answers.is_empty() {
+            return Err(EngineError::Unsupported("replayRuleCommand: damage answers"));
         }
         // `monitoredNegotiationTransport` carries nothing without monitored deals.
         if self.state.monitored_deals.is_some() {
@@ -280,8 +408,10 @@ impl Engine {
         let actor = frame.actor.clone();
         let command = frame.command.clone();
         let answers = frame.discard_answers.as_ref().map_or(0, Vec::len);
+        let guard_answers = frame.guard_answers.as_ref().map_or(0, Vec::len);
         self.context.replaying_command = Some(frame);
         self.context.discard_answer_cursor = 0;
+        self.context.guard_answer_cursor = 0;
         self.context.discard_batch_serial = 0;
         let outcome = self.execute_command_body(&actor, &command);
         // `finally`: the transport fields survive the replay.
@@ -292,7 +422,7 @@ impl Engine {
         if let Some(error) = outcome? {
             return Err(EngineError::Rejected(error.message));
         }
-        if self.context.discard_answer_cursor != answers {
+        if self.context.discard_answer_cursor != answers || self.context.guard_answer_cursor != guard_answers {
             return rejected("The rule decision trace no longer matches this command.");
         }
         Err(EngineError::Settled)

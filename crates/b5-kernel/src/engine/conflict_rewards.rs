@@ -197,6 +197,7 @@ impl Engine {
         if telepathic_scan {
             self.begin_telepathic_scan(id)?;
         }
+        self.begin_pci_conflict_inspection(id)?;
         self.record_conflict_victory(id)?;
         self.generated_reward_guard(id)?;
         let conflict = self.conflict(id)?;
@@ -289,7 +290,9 @@ impl Engine {
             "applyConflictCardRewards: a hand inspection",
         )?;
         guard(
-            conflict.deck_inspection_reward.is_some() && won,
+            conflict.deck_inspection_reward.is_some()
+                && won
+                && conflict.behavior_id != "conflict.psi-corps-inspection",
             "applyConflictCardRewards: a deck inspection",
         )?;
         Ok(telepathic_scan)
@@ -825,6 +828,58 @@ impl Engine {
             self.note_group_service_targets(source_id, targets)?;
         }
         for op in ops {
+            if matches!(op, EffectOp::Object219(_))
+                && self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "group.ranger-operations")
+            {
+                let [target] = targets else {
+                    return Err(EngineError::Rejected("Choose an active faction.".to_owned()));
+                };
+                let target = target.strip_prefix("seat:").unwrap_or(target);
+                if target == actor || !active_factions(&self.state).any(|seat| seat.seat_id == target) {
+                    return Err(EngineError::Rejected("Choose an active faction.".to_owned()));
+                }
+                self.ranger_reveal_sponsorship(actor, target)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
+            if let EffectOp::Object34(discard) = op
+                && discard.card_type == crate::model::EffectOpObject34CardType::Aftermath
+                && self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "event.uncertain-futures")
+            {
+                let named: Vec<_> = targets.iter().map(String::as_str).collect();
+                let target = self.target_seat(&named, actor);
+                let remaining = safe_integer(discard.amount.0, "a typed hand discard quantity")?;
+                self.prompt_uncertain_futures_discard(actor, source_id, &target, remaining)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
+            if let EffectOp::Object121(repair) = op
+                && repair.leadership_multiplier.0 == 2.0
+                && self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "character.lennan")
+            {
+                let source = self.instance(source_id)?;
+                let led = super::stat_reads::led_fleet_ids(&self.state, source);
+                let changed = || EngineError::Rejected("That character must lead a non-neutralized fleet.".to_owned());
+                let id = targets.first().map(String::as_str).filter(|id| led.contains(id))
+                    .or_else(|| led.first().copied()).ok_or_else(changed)?;
+                let fleet = self.instance(id)?;
+                if !self.in_play(fleet) || fleet.controller_seat != actor
+                    || self.def(fleet)?.primary_type != CardType::Fleet || fleet.neutralized
+                {
+                    return Err(changed());
+                }
+                let volume = 2.0 * self.reader().current_ability(source, &*self.def(source)?, AbilityName::Leadership)?;
+                let operation: EffectOp = literal(json!({"op":"removeNormalDamage","amount":JsNumber(volume)}))?;
+                let target = id.to_owned();
+                if self.effect_source_applies(source, fleet, Some(actor), &[])? {
+                    self.apply_ops(actor, source_id, &[operation], &[target])?;
+                }
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
             if let EffectOp::Object17(inspection) = op
                 && targets.is_empty()
                 && inspection.who == crate::model::ActorOrTarget::Actor
@@ -832,6 +887,26 @@ impl Engine {
                 && self.is_psi_intelligence_inspection(source_id)?
             {
                 self.begin_psi_intelligence_inspection(actor, source_id)?;
+                self.check_shadow_war_threshold()?;
+                continue;
+            }
+            if let EffectOp::Object120(inspection) = op
+                && inspection.zone == crate::model::DeckOrHand::Deck
+                && inspection.amount.is_some_and(|amount| amount.0 == 10.0)
+                && inspection.deck_end == Some(crate::model::EffectOpObject120DeckEnd::Bottom)
+                && inspection.deck_owner == Some(crate::model::ActorOrTarget::Target)
+                && inspection.optional_other_player.is_none()
+                && self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "character.abbut")
+            {
+                let [target] = targets else {
+                    return Err(EngineError::Rejected("Choose an active faction.".to_owned()));
+                };
+                let target = target.strip_prefix("seat:").unwrap_or(target);
+                if !active_factions(&self.state).any(|seat| seat.seat_id == target) {
+                    return Err(EngineError::Rejected("Choose an active faction.".to_owned()));
+                }
+                self.begin_abbut_deck_review(actor, source_id, target)?;
                 self.check_shadow_war_threshold()?;
                 continue;
             }
@@ -888,15 +963,21 @@ impl Engine {
             let value = serde_json::to_value(op).map_err(|error| {
                 EngineError::Unrepresentable(format!("an effect op did not serialize: {error}"))
             })?;
+            let affirmation = matches!(op.op(), "councilVote" | "adjustAllTensions")
+                && self.current_resolving()?.is_some_and(|conflict| {
+                    conflict.behavior_id == "conflict.affirmation-of-peace"
+                        && conflict.card_instance_id.as_deref() == Some(source_id)
+                });
             // Only a purge, or an op that ignores its card targets, runs with one, and only when
             // the effect applies to each of them.
             if !card_targets.is_empty() {
                 guard(
-                    !minds_eye && !conspiracy && !reduces && !value
+                    !minds_eye && !conspiracy && !reduces && !affirmation && !value
                         .get("op")
                         .is_some_and(|kind| {
                             kind == "convertConflict"
                                 || kind == "timeJumpWin"
+                                || (kind == "conditionEffect" && value.get("kind").and_then(Value::as_str) == Some("schism"))
                                 || kind == "purgeMark"
                                 || kind == "purgeFactionMark"
                                 || kind == "scheduleDrawObligation"
@@ -958,6 +1039,9 @@ impl Engine {
                             || kind == "discardTopOfDeck"
                             || kind == "combatHistoryEvent"
                             || kind == "neutralizeTarget"
+                            || (kind == "grantTrait"
+                                && value.get("trait").and_then(Value::as_str) == Some("Techno-mage")
+                                && value.get("allowFleet").is_none())
                             || kind == "neutralizeReversibly"
                             || kind == "agendaRoundNeutralize"
                             || kind == "rescueNeutralizedFleetLeader"
@@ -991,9 +1075,25 @@ impl Engine {
                 self.apply_at_any_cost(actor, source_id)?;
                 continue;
             }
+            if op.op() == "conditionEffect" && value.get("kind").and_then(Value::as_str) == Some("schism") {
+                self.apply_schism(targets)?;
+                continue;
+            }
             if op.op() == "transferInfluenceFromTarget"
                 && !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
             {
+                continue;
+            }
+            if op.op() == "councilVote" && (affirmation
+                || self.instance(source_id)?.definition_id == "owner:1385")
+            {
+                let spec = value.get("spec").ok_or(EngineError::Invariant("a named Council vote spec"))?;
+                self.open_named_council_vote(actor, source_id, spec, targets)?;
+                continue;
+            }
+            if affirmation && op.op() == "adjustAllTensions" {
+                self.adjust_council_tensions(actor, -1.0, None)?;
+                self.check_shadow_war_threshold()?;
                 continue;
             }
             if let EffectOp::Object2(reveal) = op {
@@ -1518,7 +1618,7 @@ impl Engine {
     }
 
     // ts: Engine.applyApplicableOps, promoteReversibly
-    fn promote_reversibly(&mut self, actor: &str, targets: &[String]) -> EngineResult<()> {
+    pub(super) fn promote_reversibly(&mut self, actor: &str, targets: &[String]) -> EngineResult<()> {
         let missing = || {
             EngineError::Rejected("Choose a card in play or a stored contingency.".to_owned())
         };
@@ -1793,6 +1893,18 @@ impl Engine {
             "recoveryEvent" if op.get("kind").and_then(Value::as_str) == Some("heroic") => {
                 self.apply_heroic_aid(actor, source_id)
             }
+            "recoveryEvent" if op.get("kind").and_then(Value::as_str) == Some("not-dead") => {
+                self.apply_not_dead_yet_ready(actor, source_id)
+            }
+            "recoveryEvent" if op.get("kind").and_then(Value::as_str) == Some("triple") => {
+                self.apply_triple_cross(actor, source_id)
+            }
+            "recoveryEvent" if op.get("kind").and_then(Value::as_str) == Some("position") => {
+                self.apply_offer_a_position(actor, source_id)
+            }
+            "recoveryEvent" if op.get("kind").and_then(Value::as_str) == Some("ideals") => {
+                self.apply_return_to_ideals(actor, source_id)
+            }
             "conflictModifier" => {
                 let modifier = match op.get("kind").and_then(Value::as_str) {
                     Some("strange") => ConflictModifierKind::Strange,
@@ -1800,6 +1912,7 @@ impl Engine {
                     Some("right") => ConflictModifierKind::Right,
                     Some("momentum") => ConflictModifierKind::Momentum,
                     Some("demons") => ConflictModifierKind::Demons,
+                    Some("duel") => ConflictModifierKind::Duel,
                     _ => return Err(EngineError::Unsupported("addConflictModifier")),
                 };
                 let target = targets.first().map_or("", String::as_str);
@@ -3567,7 +3680,15 @@ impl Engine {
                 "setUnrest: an event against another faction",
             )?;
         }
-        guard(proposed > 5.0 && raising, "setUnrest: above five")?;
+        if raising && proposed > 5.0 {
+            for source in self.state.instances.values() {
+                if self.in_play(source) && self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref().is_some_and(|rule| rule.insurrection == Some(true))
+                }) && !self.host_text_blanked(source)? {
+                    return unsupported("setUnrest: Insurrection pressure");
+                }
+            }
+        }
         let maximum = self.politics_maximum_unrest(entry)? as f64;
         let floor = js::min(5.0, 1.0 + self.continuity_culture_count(entry)?);
         // ts: clampTension

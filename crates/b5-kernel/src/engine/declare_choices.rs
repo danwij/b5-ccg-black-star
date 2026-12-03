@@ -670,8 +670,21 @@ impl Engine {
             (mark_value(&definition.printed_marks, mark).unwrap_or(0) - already).max(0)
         };
         let removed_printed = printed.min((amount - removed).max(0));
+        let remaining = amount - removed - removed_printed;
+        // The reference counts a holder's own temporary grants in its attached-mark pool.
+        let shai_temporary_strife = remaining == 1
+            && amount == 1
+            && mark == MarkName::Strife
+            && source_id == host.id
+            && op.get("exactQuantity").and_then(Value::as_bool) == Some(true)
+            && self.behavior(host)?.is_some_and(|b| b.id == "character.shai-alyt-neroon")
+            && self.reader().attached_cards(&host.id).is_empty()
+            && host.contextual_mark_grants.iter().flatten().next().is_none()
+            && host.temporary_mark_grants.iter().flatten().any(|grant| {
+                grant.mark == mark && grant.turn >= self.state.turn && grant.amount > 0
+            });
         guard(
-            amount - removed - removed_printed > 0,
+            remaining > 0 && !shai_temporary_strife,
             "applyOps: purging attached or contextual marks",
         )?;
         let purged = removed + removed_printed;
@@ -711,6 +724,24 @@ impl Engine {
                 })
             });
             set_mark(marks, mark, already + removed_printed);
+        }
+        if shai_temporary_strife {
+            host.purged_attached_marks = Some(Box::new(PublicCardMarks {
+                conspiracy: None,
+                destiny: None,
+                doom: None,
+                strife: Some(1),
+                shadow: None,
+                vorlon: None,
+            }));
+            self.record_benefit(json!({
+                "kind": "attachedMarkPurge",
+                "seatId": seat_id,
+                "amount": 1,
+                "mark": mark,
+                "targetInstanceId": host_id,
+                "targetEntryGeneration": generation,
+            }))?;
         }
         self.record_benefit(json!({
             "kind": "markGrant",

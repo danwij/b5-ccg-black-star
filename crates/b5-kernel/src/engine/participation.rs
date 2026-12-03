@@ -152,7 +152,7 @@ impl Engine {
             conflict.modifiers.iter().flatten().any(|modifier| {
                 !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost
                     | ConflictModifierKind::Accommodations | ConflictModifierKind::Right
-                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons)
+                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons | ConflictModifierKind::Duel)
             }),
             "participation: conflict modifiers",
         )?;
@@ -272,6 +272,38 @@ impl Engine {
             }
         }
         Ok(options)
+    }
+
+    // ts: Engine.futilityParticipationCost
+    /// Each live attached Futility contributes the participant's current value in this ability.
+    pub(crate) fn futility_participation_cost(
+        &self,
+        card: &CardInstance,
+        ability: AbilityName,
+    ) -> EngineResult<f64> {
+        let mut count = 0.0;
+        for source in self.reader().attached_cards(&card.id) {
+            if source.attached_to.as_deref() != Some(card.id.as_str())
+                || !self.in_play(source)
+                || source.neutralized
+                || self.host_text_blanked(source)?
+            {
+                continue;
+            }
+            if self.behavior(source)?.is_some_and(|behavior| {
+                behavior.aftermath.as_ref().is_some_and(|aftermath| {
+                    aftermath.recovery_constraint
+                        == Some(crate::model::AftermathBehaviorRecoveryConstraint::Futility)
+                })
+            }) {
+                count += 1.0;
+            }
+        }
+        if count == 0.0 {
+            return Ok(0.0);
+        }
+        let definition = self.def(card)?;
+        Ok(count * self.reader().current_ability(card, &definition, ability)?)
     }
 
     // ts: Engine.canParticipate, without an override ability

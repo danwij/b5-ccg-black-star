@@ -129,12 +129,17 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
     })?;
     for op in value.as_array().into_iter().flatten() {
         let name = op.get("op").and_then(Value::as_str).unwrap_or("");
+        let ranger_reveal = name == "revealSponsorTopCharacter"
+            && ability.target == ActivatedBehaviorTarget::Faction;
         let psi_bottom = name == "inspectDeckAndBottom"
             && ability.target == ActivatedBehaviorTarget::NoneValue
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
         guard(
-            (!COMMAND_OPS.contains(&name) && !psi_bottom)
+            (!COMMAND_OPS.contains(&name) && !psi_bottom && !ranger_reveal
+                && !super::activation_options::lennan_repair(ability)
+                && !super::activation_options::quest_activation_op(ability, op)
+                && !super::activation_options::abbut_inspection(ability))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activate: an untranslated effect op",
         )?;
@@ -375,7 +380,7 @@ impl Engine {
         for choice in open {
             checked.push(super::activation_options::supported(choice)?);
         }
-        if grouped {
+        if grouped || open.iter().any(|choice| super::activation_options::abbut_conversion(choice)) {
             let mut any = false;
             for choice in open {
                 if self.activation_has_target(actor, card, choice)? {
@@ -397,7 +402,8 @@ impl Engine {
             if (rotated && !flag(choice.allow_rotated))
                 || spendable < self.activation_cost(card, supported)?
                 || (flag(choice.require_crusade_pile) && !crusade)
-                || (grouped && !self.activation_has_target(actor, card, choice)?)
+                || ((grouped || super::activation_options::abbut_conversion(choice))
+                    && !self.activation_has_target(actor, card, choice)?)
                 || (no_conflicts && super::activation_options::has_op(choice, "generateConflict")?)
             {
                 continue;
@@ -462,7 +468,12 @@ impl Engine {
         guard(
             fields
                 .keys()
-                .any(|key| !COMMAND_KEYS.contains(&key.as_str())),
+                .any(|key| !(COMMAND_KEYS.contains(&key.as_str())
+                    || (key == "conditionAction" && super::activation_options::quest_activation(ability))
+                    || (key == "requireLeadingFleet" && super::activation_options::lennan_repair(ability))
+                    || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf")
+                        && super::activation_options::abbut_conversion(ability)
+                    || key == "allowSelfFactionTarget" && super::activation_options::abbut_inspection(ability))),
             "activate: an untranslated ability field",
         )?;
         command_ops(ability)?;
@@ -500,6 +511,41 @@ impl Engine {
             && super::activation_options::has_op(&activated, "generateConflict")?
         {
             return rejected("No conflicts may be initiated this turn.");
+        }
+        if super::activation_options::lennan_repair(&activated) {
+            if !self.behavior(card)?.is_some_and(|behavior| behavior.id == "character.lennan") {
+                return Err(EngineError::Unsupported("activate-led-fleet: a different source"));
+            }
+            let fleets = self.lennan_repair_targets(actor, card)?;
+            match fleets.as_slice() {
+                [] => return rejected("No led fleet can be repaired."),
+                [fleet] => return self.finish_activate(actor, instance_id, Some(fleet), &activated, None),
+                _ => {}
+            }
+            let mut options = Vec::new();
+            let mut generations = Map::new();
+            for id in &fleets {
+                let fleet = self.instance(id)?;
+                let mut option = Map::new();
+                option.insert("id".to_owned(), json!(id));
+                option.insert("label".to_owned(), json!(self.def(fleet)?.name));
+                if let Some(quote) = self.lennan_opportunity(actor, card, Some(id))? {
+                    option.insert("actionOpportunity".to_owned(), quote);
+                }
+                options.push(Value::Object(option));
+                generations.insert(id.clone(), json!(fleet.entry_generation));
+            }
+            let resume = super::helpers::literal(json!({
+                "flow":"activate-led-fleet","instanceId":instance_id,
+                "sourceGeneration":card.entry_generation,"targetGenerations":Value::Object(generations)
+            }))?;
+            let choice = self.choice(json!({
+                "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                "prompt":"Choose a led fleet to repair.","publicPrompt":"A player is choosing a led fleet.",
+                "options":options,"min":1,"max":1
+            }),resume)?;
+            self.prompt(choice);
+            return Ok(());
         }
         if activated.target == ActivatedBehaviorTarget::NoneValue {
             return self.finish_activate(actor, instance_id, None, &activated, None);
@@ -567,6 +613,29 @@ impl Engine {
 
     /// The `(id, label)` options of a targeted ability, with TypeScript's filters. The option
     /// previews are refused beforehand, by the card names `activation_preview_guards` lists.
+    pub(super) fn finish_lennan_repair(
+        &mut self, actor: &str, selected: &str, pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That led fleet changed.".to_owned());
+        let resume = &pending.resume;
+        let source = resume.get("instanceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let leader = self.state.instances.get(source).ok_or_else(changed)?;
+        let fleet = self.state.instances.get(selected).ok_or_else(changed)?;
+        if resume.get("sourceGeneration").and_then(Value::as_i64) != Some(leader.entry_generation)
+            || resume.get("targetGenerations").and_then(|entries| entries.get(selected))
+                .and_then(Value::as_i64) != Some(fleet.entry_generation)
+            || !super::stat_reads::led_fleet_ids(&self.state, leader).contains(&selected)
+        {
+            return Err(changed());
+        }
+        let behavior = self.behavior(leader)?.filter(|behavior| behavior.id == "character.lennan")
+            .ok_or(EngineError::Unsupported("activate-led-fleet: a different source"))?;
+        let ability = super::action_options::activated_of(&behavior)
+            .filter(|ability| super::activation_options::lennan_repair(ability))
+            .ok_or_else(changed)?.clone();
+        self.finish_activate(actor, source, Some(selected), &ability, None)
+    }
+
     fn activation_target_options(
         &self,
         actor: &str,
@@ -735,7 +804,17 @@ impl Engine {
         activated: &ActivatedBehavior,
         variable_amount: Option<f64>,
     ) -> EngineResult<()> {
-        self.finish_activate_with(actor, instance_id, target_id, activated, variable_amount, None)
+        let ranger = activated.ops.iter().any(|op| matches!(op, crate::model::EffectOp::Object219(_)));
+        if !ranger {
+            return self.finish_activate_with(actor, instance_id, target_id, activated, variable_amount, None);
+        }
+        let checkpoint = self.context.command_checkpoint.as_deref().cloned()
+            .unwrap_or_else(|| self.state.clone());
+        let result = self.finish_activate_with(actor, instance_id, target_id, activated, variable_amount, None);
+        if matches!(&result, Err(EngineError::Unsupported(_))) {
+            self.state = checkpoint;
+        }
+        result
     }
 
     /// [`Engine::finish_activate`] with the answered conflict strength.
@@ -821,6 +900,23 @@ impl Engine {
             }),
             "replaceWithSheridanReborn",
         )?;
+        if super::activation_options::quest_activation(activated)
+            && let Some(target_id) = target_id
+        {
+            self.quest_trait_benefit_guard(self.instance(target_id)?)?;
+        }
+        if let Some(cost) = activated.current_ability_cost.as_ref() {
+            if !super::activation_options::abbut_conversion(activated)
+                || !behavior.as_deref().is_some_and(|behavior| behavior.id == "character.abbut")
+            {
+                return Err(EngineError::Unsupported("activate: a different variable ability cost"));
+            }
+            let definition = self.def(card)?;
+            let amount = self.reader().current_ability(card, &definition, cost.ability)?;
+            if let Some(error) = self.pay_influence(actor, (amount / cost.divisor.0).ceil())? {
+                return Err(EngineError::Rejected(error));
+            }
+        }
         let influence = activated.influence_cost.map_or(0.0, |cost| cost.0);
         if js::truthy_number(influence) {
             let cost = self.activation_cost(card, supported)?;
@@ -960,7 +1056,11 @@ impl Engine {
         if let Some(spec) = activated.sustained_boost.as_ref() {
             self.start_sustained_boost(actor, instance_id, spec, target_id)?;
         }
-        let targets: Vec<String> = target_id.map(str::to_owned).into_iter().collect();
+        let targets: Vec<String> = if super::activation_options::abbut_conversion(activated) {
+            vec![instance_id.to_owned()]
+        } else {
+            target_id.map(str::to_owned).into_iter().collect()
+        };
         if flag(activated.blank_participant_weapons)
             && let Some(conflict) = target_id
         {

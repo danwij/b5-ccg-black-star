@@ -679,6 +679,9 @@ impl Engine {
         if self.sustain_forbidden() {
             return self.finish_ready(false, None);
         }
+        if self.prompt_two_fleet_sustain()? {
+            return Ok(());
+        }
         let Some((source, _, label)) = self.single_assistant_sustain()? else {
             return self.finish_ready(true, None);
         };
@@ -698,6 +701,98 @@ impl Engine {
         }), resume)?;
         self.prompt(choice);
         Ok(())
+    }
+
+    // ts: Engine.sustainRecordOptions, one ordinary leader with two healthy led fleets.
+    fn ordinary_two_fleet_sustain(
+        &self,
+    ) -> EngineResult<Option<(&CardInstance, Vec<(&crate::model::CardActionRecord, &CardInstance)>)>> {
+        let mut candidate = None;
+        for leader in self.state.instances.values() {
+            if self.reaction_card_ready_skip(leader) || !leader.rotated || !leader.sustain_leadership
+                || leader.neutralized || !self.in_play(leader)
+            {
+                continue;
+            }
+            let fleets = led_fleet_ids(&self.state, leader);
+            if fleets.is_empty() {
+                continue;
+            }
+            if candidate.is_some() || fleets.len() != 2 || leader.face_down
+                || leader.ready_skips.iter().flatten().any(|skip|
+                    skip.turn == self.state.turn && skip.generation == leader.entry_generation)
+            {
+                return unsupported("continueReadySustain: a different leadership source");
+            }
+            self.ready_cost_guard(leader)?;
+            guard(self.state.instances.values().any(|source| {
+                source.attached_to.as_deref() == Some(leader.id.as_str())
+                    && source.aftermath_control.is_some()
+            }), "continueReadySustain: a controlled leadership source")?;
+            let mut rows = Vec::new();
+            for fleet in fleets {
+                let target = self.instance(fleet)?;
+                let action = self.state.source_actions.iter().flatten().rev().find(|action|
+                    action.source_id == leader.id && action.generation == leader.entry_generation
+                        && action.leading_fleet_id.as_deref() == Some(fleet)
+                ).ok_or(EngineError::Unsupported("continueReadySustain: unrecorded leadership"))?;
+                if action.key != "lead" || !self.fleet_leader_allowed(leader, target)? || target.normal_damage != 0
+                    || target.severe_damage != 0 || target.face_down || target.neutralized
+                    || action.half_leadership == Some(true) || action.boost.is_some()
+                    || action.leading_fleet_generation != Some(target.entry_generation)
+                {
+                    return unsupported("continueReadySustain: a different leadership record");
+                }
+                rows.push((action, target));
+            }
+            rows.sort_by_key(|(record, _)| self.state.source_actions.iter().flatten()
+                .position(|action| action.id == record.id).unwrap_or(usize::MAX));
+            candidate = Some((leader, rows));
+        }
+        if candidate.is_some() {
+            guard(self.state.instances.values().any(|card| {
+                card.rotated && !self.reaction_card_ready_skip(card)
+                    && (card.sustained_ability.is_some() || card.changeling_net.is_some())
+            }) || self.state.source_actions.iter().flatten().any(|action| {
+                action.martial_law.is_some() || (action.boost.is_some() && !action.canceled
+                    && action.stopped != Some(true))
+            }), "continueReadySustain: concurrent non-leadership actions")?;
+        }
+        Ok(candidate)
+    }
+
+    fn prompt_two_fleet_sustain(&mut self) -> EngineResult<bool> {
+        let Some((leader, rows)) = self.ordinary_two_fleet_sustain()? else {
+            return Ok(false);
+        };
+        let previews = !self.state.instances.values().any(|card| self.in_play(card) && card.face_down);
+        let definition = self.def(leader)?;
+        let leadership = self.reader().current_ability(leader, &definition, AbilityName::Leadership)?;
+        let mut options = vec![json!({"id":"sustain:none","label":"Sustain nothing"})];
+        for (action, fleet) in rows {
+            let mut option = literal::<serde_json::Map<String, serde_json::Value>>(json!({
+                "id":format!("sustain-action:{}",action.id),
+                "label":format!("{}\nLead {}",definition.name,self.def(fleet)?.name)
+            }))?;
+            if previews {
+                option.insert("leadershipSustain".to_owned(),json!({
+                    "sourceRef":leader.id,"fleets":[{
+                        "targetRef":fleet.id,"atRiskWithoutLeadership":false,
+                        "leadership":crate::model::JsNumber(leadership)
+                    }]
+                }));
+            }
+            options.push(serde_json::Value::Object(option));
+        }
+        let resume = literal(json!({"flow":"sustain","remaining":[],"keep":[],"keptActions":[]}))?;
+        let choice = self.choice(json!({
+            "chooserSeat":leader.controller_seat,"kind":"sustain","optional":true,"visibility":"public",
+            "prompt":"Check the actions you want to continue. Their cards stay rotated.",
+            "publicPrompt":"Sustain decisions are being made.",
+            "options":options,"min":1,"max":2
+        }),resume)?;
+        self.prompt(choice);
+        Ok(true)
     }
 
     fn single_assistant_sustain(&self) -> EngineResult<Option<(String, String, String)>> {
@@ -792,6 +887,35 @@ impl Engine {
             }) || self.sustain_forbidden(),
             "finishSustain: a different sustain choice",
         )?;
+        if let Some((leader, rows)) = self.ordinary_two_fleet_sustain()? {
+            let changed = || EngineError::Rejected("That sustained action changed.".to_owned());
+            if leader.controller_seat != actor {
+                return Err(changed());
+            }
+            let source = leader.id.clone();
+            if matches!(options, [only] if only == "sustain:none") {
+                return self.finish_ready(true, None);
+            }
+            let mut selected = Vec::new();
+            for option in options {
+                let id = option.strip_prefix("sustain-action:").ok_or_else(changed)?;
+                if selected.iter().any(|old| old == id)
+                    || !rows.iter().any(|(record, _)| record.id == id)
+                {
+                    return Err(changed());
+                }
+                selected.push(id.to_owned());
+            }
+            if selected.is_empty() {
+                return Err(changed());
+            }
+            for record in self.state.source_actions.iter_mut().flatten()
+                .filter(|record| selected.contains(&record.id))
+            {
+                record.boost_until_turn = Some(self.state.turn);
+            }
+            return self.finish_ready_with_leadership(true, None, Some((&source, &selected)));
+        }
         let [option] = options else {
             return Err(EngineError::Rejected("Choose actions or sustain nothing.".to_owned()));
         };
@@ -816,13 +940,23 @@ impl Engine {
 
     // ts: Engine.finishReady, with an optional single preserved assistant.
     fn finish_ready(&mut self, kept_actions: bool, assistant: Option<(&str, &str)>) -> EngineResult<()> {
+        self.finish_ready_with_leadership(kept_actions, assistant, None)
+    }
+
+    fn finish_ready_with_leadership(
+        &mut self, kept_actions: bool, assistant: Option<(&str, &str)>,
+        leadership: Option<(&str, &[String])>,
+    ) -> EngineResult<()> {
         let mut fees = Vec::new();
         for host in self.state.instances.values() {
             if host.rotated && self.in_play(host) && !host.neutralized
                 && let Some(cost) = self.fame_ready_fee(host)?.filter(|cost| *cost > 0.0)
                 && !self.host_readying_blocked(host)?
             {
-                guard(assistant.is_some(), "promptReadyRoundFees: a concurrent sustained assistant")?;
+                if leadership.is_some_and(|(source, _)| source == host.id) {
+                    continue;
+                }
+                guard(assistant.is_some() || leadership.is_some(), "promptReadyRoundFees: concurrent sustain")?;
                 fees.push(FameReadyFee {
                     id: host.id.clone(),
                     generation: host.entry_generation,
@@ -834,11 +968,12 @@ impl Engine {
         if !fees.is_empty() {
             return self.prompt_fame_ready_fee(&fees, &[], kept_actions);
         }
-        self.finish_ready_after_fees(kept_actions, assistant, &[])
+        self.finish_ready_after_fees(kept_actions, assistant, &[], leadership)
     }
 
     fn finish_ready_after_fees(
         &mut self, kept_actions: bool, assistant: Option<(&str, &str)>, kept_fame: &[String],
+        leadership: Option<(&str, &[String])>,
     ) -> EngineResult<()> {
         let turn = self.state.turn;
         self.finish_ready_guards()?;
@@ -851,6 +986,7 @@ impl Engine {
                 .enumerate()
                 .filter(|(_, action)| {
                     assistant.is_none_or(|(_, record)| action.id != record)
+                        && leadership.is_none_or(|(_, records)| !records.contains(&action.id))
                         && !self
                         .state
                         .instances
@@ -893,7 +1029,8 @@ impl Engine {
         }
         self.collect_ready_payments(ReadyOrEndReady::Ready)?;
         for id in self.instance_ids() {
-            let keep = assistant.is_some_and(|(source, _)| id == source) || kept_fame.contains(&id);
+            let keep = assistant.is_some_and(|(source, _)| id == source)
+                || leadership.is_some_and(|(source, _)| id == source) || kept_fame.contains(&id);
             self.ready_one_card(&id, turn, keep)?;
         }
         if let Some((source, _)) = assistant {
@@ -1080,7 +1217,7 @@ impl Engine {
         kept_actions: bool,
     ) -> EngineResult<()> {
         let Some(entry) = remaining.first() else {
-            return self.finish_ready_after_fees(kept_actions, None, keep);
+            return self.finish_ready_after_fees(kept_actions, None, keep, None);
         };
         let mut seat = faction(&self.state, &entry.controller)?.clone();
         seat.applied_influence = 0;
@@ -1132,8 +1269,76 @@ impl Engine {
         self.prompt_fame_ready_fee(rest, &keep, resume.get("keptActions").is_some())
     }
 
+    /// `Engine.ledFleetWouldNeutralizeOnReady` for the one Ready target query.
+    pub(crate) fn led_fleet_would_neutralize_on_ready(&self, host: &CardInstance) -> EngineResult<bool> {
+        if self.host_text_blanked(host)?
+            || !self.behavior(host)?.is_some_and(|behavior| {
+                behavior.character.as_ref().is_some_and(|character| {
+                    character.cannot_ready_if_led_fleet_would_neutralize == Some(true)
+                })
+            })
+        {
+            return Ok(false);
+        }
+
+        let fleet_ids = led_fleet_ids(&self.state, host);
+        let mut simulated = self.state.clone();
+        let simulated_host = simulated
+            .instances
+            .get_mut(&host.id)
+            .ok_or(EngineError::Invariant("a ready target instance"))?;
+        simulated_host.rotated = false;
+        simulated_host.leader_of = None;
+        simulated_host.additional_leader_of = None;
+        for action in simulated.source_actions.iter_mut().flatten() {
+            if action.source_id == host.id
+                && action.generation == host.entry_generation
+                && action.leading_fleet_id.as_deref().is_some_and(|id| !id.is_empty())
+            {
+                action.stopped = Some(true);
+            }
+        }
+
+        for fleet_id in fleet_ids {
+            let Some(fleet) = self.state.instances.get(fleet_id) else {
+                continue;
+            };
+            if !self.in_play(fleet) || fleet.neutralized || fleet.normal_damage <= 0 {
+                continue;
+            }
+            let simulated_fleet = simulated
+                .instances
+                .get(fleet_id)
+                .ok_or(EngineError::Invariant("a led fleet in the ready simulation"))?;
+            let definition = self.def(fleet)?;
+            let ability = self
+                .reader_over(&simulated)
+                .pre_damage_ability(simulated_fleet, &definition, AbilityName::Military, &[])?;
+            if fleet.normal_damage as f64 >= ability {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.hostReadyingBlocked
     pub(crate) fn host_readying_blocked(&self, host: &CardInstance) -> EngineResult<bool> {
+        self.host_readying_blocked_inner(host, true)
+    }
+
+    /// Other Ready target restrictions; this query evaluates the led-fleet clause separately.
+    pub(crate) fn ready_target_blocked_except_led_fleet(
+        &self,
+        host: &CardInstance,
+    ) -> EngineResult<bool> {
+        self.host_readying_blocked_inner(host, false)
+    }
+
+    fn host_readying_blocked_inner(
+        &self,
+        host: &CardInstance,
+        reject_led_fleet_rule: bool,
+    ) -> EngineResult<bool> {
         let turn = self.state.turn;
         if host
             .event_ready_locks
@@ -1194,15 +1399,17 @@ impl Engine {
                 "walkaboutRestriction",
             )?;
         }
-        guard(
-            !self.host_text_blanked(host)?
-                && self.behavior(host)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.cannot_ready_if_led_fleet_would_neutralize == Some(true))
-                }),
-            "ledFleetWouldNeutralizeOnReady",
-        )?;
+        if reject_led_fleet_rule {
+            guard(
+                !self.host_text_blanked(host)?
+                    && self.behavior(host)?.is_some_and(|b| {
+                        b.character.as_ref().is_some_and(|c| {
+                            c.cannot_ready_if_led_fleet_would_neutralize == Some(true)
+                        })
+                    }),
+                "ledFleetWouldNeutralizeOnReady",
+            )?;
+        }
         Ok(attached_cannot)
     }
 
@@ -1235,6 +1442,43 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.hostReadyInfluenceCost
+    /// Quotes the live Fame and host Ready fees supported by the native cost readers.
+    pub(crate) fn host_ready_influence_cost(&self, card: &CardInstance) -> EngineResult<f64> {
+        let ready_phase = self.state.phase == PhaseName::Ready;
+        if ready_phase && self.reader().has_active_group_suppression(card) {
+            return Err(EngineError::Unsupported("hostReadyInfluenceCost: group suppression"));
+        }
+        let mut cost = 0.0;
+        for attached in self.reader().attached_cards(&card.id) {
+            if attached.attached_to.as_deref() != Some(card.id.as_str())
+                || attached.neutralized
+                || !in_play_zone(attached.zone)
+            {
+                continue;
+            }
+            let Some(behavior) = self.behavior(attached)? else { continue; };
+            let aftermath = behavior.aftermath.as_ref();
+            if let Some(amount) = aftermath.and_then(|a| a.host_ready_influence_cost) {
+                cost += amount.0;
+            }
+            if self.host_text_blanked(attached)? {
+                continue;
+            }
+            if aftermath.is_some_and(|a| a.recovery_constraint == Some(AftermathBehaviorRecoveryConstraint::Fame)) {
+                cost += self.mark_total(card, crate::model::MarkName::Destiny)?;
+            }
+            if ready_phase {
+                if let Some(amount) = behavior.enhancement.as_ref().and_then(|e| e.host_ready_round_cost) {
+                    cost += amount.0;
+                }
+            }
+            if aftermath.is_some_and(|a| a.host_ready_double_printed_cost_and_discard == Some(true)) {
+                return Err(EngineError::Unsupported("hostReadyInfluenceCost: double printed cost"));
+            }
+        }
+        Ok(cost)
+    }
     // ts: the ordinary automatic normal healing in Engine.finishReady, for Drazi War Fleet.
     fn apply_automatic_ready_healing(&mut self) -> EngineResult<()> {
         for id in self.instance_ids() {

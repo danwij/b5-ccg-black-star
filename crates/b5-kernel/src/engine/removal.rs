@@ -24,6 +24,39 @@ fn truthy(flag: Option<bool>) -> bool {
 }
 
 impl Engine {
+    pub(crate) fn transfer_ordinary_character(&mut self, id: &str, recipient: &str) -> EngineResult<()> {
+        faction(&self.state, recipient)?;
+        let card = self.instance(id)?;
+        guard(self.context.effect_application.is_some(), "transferControl: an effect recipient")?;
+        guard(!self.in_play(card) || self.def(card)?.primary_type != CardType::Character,
+            "transferControl: outside the ordinary character path")?;
+        if !self.flagship_control_allowed(card, recipient)? {
+            let message = if self.behavior(card)?.is_some_and(|behavior| behavior.max_controlled_copies.is_some()) {
+                "This player may control only one copy of this card."
+            } else {
+                "You may only control one Flagship at a time."
+            };
+            return Err(EngineError::Rejected(message.to_owned()));
+        }
+        let prior = card.controller_seat.clone();
+        let name = self.def(card)?.name.clone();
+        guard(self.state.factions.iter().filter(|seat| seat.seat_id != recipient).any(|seat| {
+            seat.assistant_discounts.iter().flatten().any(|grant| {
+                grant.any_sponsor == Some(true)
+                    && grant.ambassador_id == id
+                    && grant.generation == card.entry_generation
+            })
+        }), "transferControl: a carried assistant discount")?;
+        self.instance_mut(id)?.control_until_eot_prior_seat = None;
+        self.remember_character_controllers()?;
+        self.instance_mut(id)?.controller_seat = recipient.to_owned();
+        self.remember_character_controllers()?;
+        if prior != recipient {
+            self.log("public", &format!("{} gains control of {name}.", self.name(recipient)), None)?;
+        }
+        Ok(())
+    }
+
     // ts: Engine.rememberCharacterControllers
     /// Record who has controlled each in-play character whose former controllers matter.
     pub(crate) fn remember_character_controllers(&mut self) -> EngineResult<()> {
@@ -156,20 +189,8 @@ impl Engine {
             }) {
                 return Ok(());
             }
-            if self.context.command_checkpoint.is_some() && self.context.executing_command.is_some()
-            {
-                for source in self.state.instances.values() {
-                    guard(
-                        source.face_down
-                            && self.in_play(source)
-                            && self.behavior(source)?.is_some_and(|b| {
-                                b.contingency
-                                    .as_ref()
-                                    .is_some_and(|c| truthy(c.prevent_host_discard))
-                            }),
-                        "protectEnhancementDiscard",
-                    )?;
-                }
+            if self.protect_enhancement_discard(id)? {
+                return Ok(());
             }
         }
         if let Some(context) = self.context.conflict_reward_context_id.clone() {

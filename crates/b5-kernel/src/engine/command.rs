@@ -18,6 +18,22 @@ use crate::model::{
 };
 use serde_json::Value;
 
+fn schism_choice(command: &MatchCommand, state: &crate::model::MatchState) -> bool {
+    if command.kind != "submitChoice" {
+        return false;
+    }
+    let Some(choice) = state.pending.as_ref() else { return false };
+    match choice.flow() {
+        Some("condition-choice") => choice.resume.get("kind").and_then(Value::as_str) == Some("schism"),
+        Some("card-play-negation") => state.card_play_window.as_ref().is_some_and(|frame| {
+            state.instances.get(&frame.source_id).is_some_and(|source| {
+                source.entry_generation == frame.generation && source.definition_id == "owner:1280"
+            })
+        }),
+        _ => false,
+    }
+}
+
 /// How many recent events a receipt carries (`receiptEvents`).
 const RECEIPT_EVENTS: usize = 8;
 
@@ -302,6 +318,7 @@ impl Engine {
         });
         self.context.replaying_command = None;
         self.context.discard_answer_cursor = 0;
+        self.context.guard_answer_cursor = 0;
         self.context.discard_batch_serial = 0;
         let outcome = self.run_command(actor, command);
         let result = match outcome {
@@ -338,6 +355,12 @@ impl Engine {
         actor: &str,
         command: &MatchCommand,
     ) -> EngineResult<Result<CommandResult, CommandError>> {
+        let schism_checkpoint = (schism_choice(command, &self.state)
+            || (command.kind == "submitChoice"
+                && self.state.pending.as_ref().and_then(|pending| pending.flow()) == Some("discard-command-order")
+                && self.state.discard_command_continuation.as_ref().is_some_and(|frame| {
+                    schism_choice(&frame.command, &frame.checkpoint)
+                }))).then(|| self.clone());
         let continuing = self.state.damage_command_continuation.is_some()
             || self.state.discard_command_continuation.is_some()
             || self.state.guarded_discard_continuation.is_some();
@@ -348,12 +371,14 @@ impl Engine {
         }
         // An untranslated recovery operation may fail after taking the choice or applying
         // part of its cost. Keep the current decision intact for a retry.
-        let recovery_checkpoint = (discard_recovery_choice(command, self.state.pending.as_ref())
+        let recovery_checkpoint = (recovery_checkpoint_command(command, &self.state)
+            || (command.kind == "submitChoice"
+                && self.state.pending.as_ref().and_then(|pending| pending.flow()) == Some("guarded-discard"))
             || (command.kind == "submitChoice"
                 && self.state.pending.as_ref().and_then(|pending| pending.flow())
                     == Some("discard-command-order")
                 && self.state.discard_command_continuation.as_ref().is_some_and(|frame| {
-                    discard_recovery_choice(&frame.command, frame.checkpoint.pending.as_ref())
+                    recovery_checkpoint_command(&frame.command, &frame.checkpoint)
                 })))
         .then(|| self.clone());
         let outcome = self.execute_command_body(actor, command).and_then(|error| {
@@ -362,7 +387,7 @@ impl Engine {
                 None => self.succeed(command).map(Ok),
             }
         });
-        if let Some(checkpoint) = recovery_checkpoint
+        if let Some(checkpoint) = recovery_checkpoint.or(schism_checkpoint)
             && outcome.as_ref().is_err_and(|error| {
                 !matches!(error, EngineError::Rejected(_) | EngineError::Paused | EngineError::Settled)
             })
@@ -400,6 +425,88 @@ impl Engine {
     }
 }
 
+// A Council reveal can reach an unsupported native write after paying or consuming the offer.
+fn council_reveal_checkpoint(
+    command: &MatchCommand,
+    state: &crate::model::MatchState,
+    trigger: &str,
+    definition_id: &str,
+) -> bool {
+    let Some(choice) = state.pending.as_ref().filter(|choice| {
+        choice.flow() == Some("response")
+            && choice.resume.get("trigger").and_then(Value::as_str) == Some(trigger)
+    }) else {
+        return false;
+    };
+    let Some([answer]) = command.args.get("optionIds").and_then(Value::as_array).map(Vec::as_slice) else {
+        return false;
+    };
+    let Some(id) = answer.as_str().and_then(|option| option.strip_prefix("reveal:")) else {
+        return false;
+    };
+    command.kind == "submitChoice"
+        && choice.options.iter().any(|option| Some(option.id.as_str()) == answer.as_str())
+        && state.instances.get(id).is_some_and(|source| {
+            source.definition_id == definition_id
+                && source.controller_seat == choice.chooser_seat
+                && source.face_down
+                && choice.resume.get("entries").and_then(|entries| entries.get(id))
+                    .and_then(Value::as_i64) == Some(source.entry_generation)
+        })
+}
+
+fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::MatchState) -> bool {
+    if council_reveal_checkpoint(command, state, "councilVotePassed", "owner:218")
+        || council_reveal_checkpoint(command, state, "duringCouncilVote", "owner:368")
+    {
+        return true;
+    }
+    if discard_recovery_choice(command, state.pending.as_ref()) {
+        return true;
+    }
+    let Some(pending) = state.pending.as_ref() else { return false; };
+    let first = command.args.get("optionIds").and_then(Value::as_array)
+        .and_then(|ids| ids.first()).and_then(Value::as_str);
+    let source = match (command.kind.as_str(), pending.flow()) {
+        ("playEvent", Some("action")) => command.args.get("instanceId").and_then(Value::as_str),
+        ("submitChoice", Some("action")) => first.and_then(|id| id.strip_prefix("play:")),
+        ("submitChoice", Some("aftermath")) => first.and_then(|id| id.strip_prefix("aftermath:")),
+        ("submitChoice", Some("event-rotation-cost" | "event-chosen-influence")) => {
+            pending.resume.get("instanceId").and_then(Value::as_str)
+        }
+        ("submitChoice", Some("recovery-plan" | "recovery-recycle" | "recovery-marks" | "recovery-payment" | "aftermath-recovery")) => {
+            pending.resume.get("sourceId").and_then(Value::as_str)
+        }
+        ("submitChoice", Some("end-turn-event-return")) => {
+            pending.resume.get("returnId").and_then(Value::as_str).and_then(|id| {
+                state.end_turn_event_returns.iter().flatten().find(|item| item.id == id)
+                    .map(|item| item.source_id.as_str())
+            })
+        }
+        ("submitChoice", Some("duel-return")) => pending.question_source_id.as_deref(),
+        ("submitChoice", Some("card-play-negation")) => {
+            state.card_play_window.as_ref().map(|frame| frame.source_id.as_str())
+        }
+        ("submitChoice", Some("response"))
+            if pending.resume.get("trigger").and_then(Value::as_str) == Some("discardRetrieve") =>
+        {
+            if first.and_then(|id| id.strip_prefix("reveal:"))
+                .and_then(|id| state.instances.get(id))
+                .is_some_and(|source| source.definition_id == "owner:833")
+            {
+                return true;
+            }
+            state.pending_discard_retrieval.as_ref()
+                .filter(|retrieval| retrieval.event_operation_id.is_some() || retrieval.after_duel.is_some())
+                .map(|retrieval| retrieval.card_id.as_str())
+                .or_else(|| state.aftermath_recovery_queue.as_ref().map(|queue| queue.source_id.as_str()))
+        }
+        _ => None,
+    };
+    source.and_then(|id| state.instances.get(id))
+        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418"))
+}
+
 fn discard_recovery_choice(command: &MatchCommand, pending: Option<&crate::model::PendingChoice>) -> bool {
     if command.kind != "submitChoice" {
         return false;
@@ -408,7 +515,7 @@ fn discard_recovery_choice(command: &MatchCommand, pending: Option<&crate::model
         Some("discard-recovery-payment") => true,
         Some("action") => command.args.get("optionIds").and_then(Value::as_array)
             .and_then(|ids| ids.first()).and_then(Value::as_str)
-            .is_some_and(|id| id.starts_with("recovery:")),
+            .is_some_and(|id| id.starts_with("recovery:") || id.starts_with("host-boost:")),
         _ => false,
     }
 }

@@ -122,13 +122,16 @@ struct Context {
 
 impl Engine {
     // ts: Engine.actionOpportunityOptions
-    /// Attaches the lead previews. A Krantz duty, which restricts the options, is guarded by the
-    /// caller.
+    /// Restricts the current options to mandatory opposition before adding previews.
     pub(crate) fn action_opportunity_options(
         &self,
         actor: &str,
-        options: &mut [Value],
+        options: &mut Vec<Value>,
     ) -> EngineResult<()> {
+        let duties = self.krantz_duties(actor)?;
+        if !duties.is_empty() {
+            options.retain(|option| duties.iter().any(|duty| duty == option_id(option)));
+        }
         if self.context.offers_only
             || self.context.planning_actor.is_some()
             || !self.public_development_quote_safe()
@@ -140,6 +143,7 @@ impl Engine {
             .map(|option| option_id(option).to_owned())
             .filter(|id| id.starts_with("lead:"))
             .collect();
+        let mut lennan_options = Vec::new();
         for option in options.iter() {
             let mut parts = option_id(option).split(':');
             if parts.next() != Some("activate") {
@@ -151,15 +155,23 @@ impl Engine {
             let kind = self
                 .behavior(card)?
                 .and_then(|behavior| activation_opportunity_kind(&behavior.id));
-            guard(kind.is_some(), "actionOpportunityPreview: an activation")?;
+            if kind == Some("repair-led-fleet") {
+                lennan_options.push((option_id(option).to_owned(), card));
+            } else {
+                guard(kind.is_some(), "actionOpportunityPreview: an activation")?;
+            }
         }
-        if leads.is_empty() || leads.len() > 16 {
+        let leads = if leads.len() <= 16 { leads } else { Vec::new() };
+        if leads.is_empty() && lennan_options.is_empty() {
             return Ok(());
         }
         let Some(context) = caught(self.character_opportunity_context(actor))? else {
             return Ok(());
         };
         let mut quotes = Vec::new();
+        for (id, card) in lennan_options {
+            quotes.push((id, caught(self.measure_lennan(actor, card, None, &context))?.flatten()));
+        }
         for id in &leads {
             let mut parts = id.split(':').skip(1);
             let (Some(source), fleet) = (parts.next(), parts.next()) else {
@@ -300,6 +312,297 @@ impl Engine {
             }
         };
         visible && (shown || !card.face_down || card.controller_seat == viewer || card.neutralized)
+    }
+
+    // ts: Engine.handFilteringPreviews, a paid in-play activation on an owner-visible world.
+    pub(super) fn imperial_activation_forecast(
+        &self, actor: &str, source: &CardInstance,
+    ) -> EngineResult<Option<Value>> {
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        Ok(caught(self.measure_imperial_activation(actor, source))?.flatten())
+    }
+
+    fn measure_imperial_activation(
+        &self, actor: &str, source: &CardInstance,
+    ) -> EngineResult<Option<Value>> {
+        let mut world = self.planning_world(actor)?;
+        let knowledge = self.imperial_quote_deck_knowledge(actor, &world)?;
+        let before = world.opportunity_power()?;
+        let paid = faction(&world.state, actor)?.applied_influence - faction(&world.state, actor)?.temporary_influence;
+        let baseline = world.imperial_filtering_cards(actor, &[])?;
+        let quote = self.measure_imperial_filter(
+            &mut world, actor, &source.id, &knowledge, &before, paid, &baseline, None, &[source.id.clone()],
+        )?;
+        Ok(Some(json!(quote.into_iter().collect::<Vec<_>>())))
+    }
+
+    // ts: Engine.handFilteringPreviews, recruitment branch only.
+    pub(super) fn imperial_sponsor_forecasts(
+        &self, actor: &str, source: &CardInstance,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        if self.context.planning_actor.is_some() || self.context.offers_only
+            || !self.public_development_quote_safe() || source.zone != ZoneName::Hand
+            || !self.behavior(source)?.is_some_and(|behavior| behavior.id == "group.imperial-telepaths")
+        {
+            return Ok(None);
+        }
+        caught(self.measure_imperial_sponsors(actor, source))
+    }
+
+    fn measure_imperial_sponsors(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<Value>> {
+        let mut initial = self.planning_world(actor)?;
+        let knowledge = self.imperial_quote_deck_knowledge(actor, &initial)?;
+        let before = initial.opportunity_power()?;
+        let seat = faction(&initial.state, actor)?;
+        let paid = seat.applied_influence - seat.temporary_influence;
+        let card = initial.instance(&source.id)?;
+        let definition = initial.def(card)?;
+        let mut payments = Vec::new();
+        if initial.faction_may_sponsor(seat, card)?
+            && let Some(price) = initial.sponsor_cost(seat, &definition, None, Some("faction"), 0.0)?.cost()
+            && initial.sponsor_payable(seat, &definition, price)? <= self.payment_spendable(seat)?
+        {
+            payments.push(("faction".to_owned(), vec![source.id.clone()]));
+        }
+        for sponsor in initial.sponsorship_sponsors(seat, card)? {
+            let quote = initial.sponsor_cost(seat, &definition, None, Some(&sponsor.id), 0.0)?;
+            if initial.sponsor_affordable(seat, card, sponsor, Some(quote))? {
+                let mut rotations = vec![source.id.clone()];
+                if initial.named_sponsor_discount(sponsor, &definition)? == 0.0 {
+                    rotations.push(sponsor.id.clone());
+                }
+                payments.push((sponsor.id.clone(), rotations));
+            }
+        }
+        let mut baseline = initial.imperial_filtering_cards(actor, &[])?;
+        baseline.retain(|row| row.get("card").and_then(|card| card.get("viewRef"))
+            .and_then(Value::as_str) != Some(source.id.as_str()));
+        let mut results = Vec::new();
+        for (sponsor, rotations) in payments.into_iter().take(8) {
+            let mut world = initial.clone();
+            world.finish_sponsor_phased(actor, &source.id, &sponsor, actor, true)?;
+            guard(world.state.pending.is_some() || !world.state.resume_stack.is_empty()
+                || !world.state.response_queue.is_empty(), "handFilteringPreviews: a sponsorship follow-up branch")?;
+            if let Some(quote) = self.measure_imperial_filter(
+                &mut world, actor, &source.id, &knowledge, &before, paid, &baseline, Some(&sponsor), &rotations,
+            )? {
+                results.push(quote);
+            }
+        }
+        Ok(results)
+    }
+
+    fn measure_imperial_filter(
+        &self, world: &mut Self, actor: &str, source: &str,
+        knowledge: &crate::model::DeckKnowledge, before: &[PowerRow], paid: i64,
+        baseline: &[Value], sponsor: Option<&str>, rotations: &[String],
+    ) -> EngineResult<Option<Value>> {
+        let card = world.instance(source)?;
+        let behavior = world.behavior(card)?;
+        let Some(ability) = behavior.as_deref().and_then(|behavior| super::action_options::activated_of(behavior)).cloned() else {
+            return Ok(None);
+        };
+        if !world.shared_activation_available(actor, card, &ability)? {
+            return Ok(None);
+        }
+        world.context.imperial_filtering_source = Some(source.to_owned());
+        world.finish_activate(actor, source, None, &ability, None)?;
+        if world.context.imperial_filtering_amounts != Some((2.0, 3.0)) {
+            return Ok(None);
+        }
+        guard(world.state.pending.is_some() || !world.state.resume_stack.is_empty()
+            || !world.state.response_queue.is_empty(), "handFilteringPreviews: a follow-up branch")?;
+        let unsafe_draw = knowledge.total_cards < 2;
+        let remaining = knowledge.remaining.as_ref().filter(|entries|
+            knowledge.composition_exact && entries.len() <= 64
+        );
+        if !unsafe_draw && remaining.is_none() {
+            return Ok(None);
+        }
+        let held: Vec<_> = world.hand(actor)?.iter().map(|card| card.id.clone()).collect();
+        let cards = if unsafe_draw {
+            Vec::new()
+        } else {
+            let definitions: Vec<_> = remaining.into_iter().flatten()
+                .map(|entry| entry.definition_id.as_str()).collect();
+            world.imperial_filtering_cards(actor, &definitions)?
+        };
+        let seat = faction(&world.state, actor)?;
+        let after = world.opportunity_power()?;
+        let mut power = Vec::new();
+        let mut rating = Vec::new();
+        for row in before {
+            let now = after.iter().find(|candidate| candidate.seat_id == row.seat_id)
+                .ok_or_else(|| EngineError::Rejected("A forecast faction changed.".to_owned()))?;
+            power.push(json!({"seatId":row.seat_id,"before":number(row.power)?,"after":number(now.power)?,
+                "blockedBefore":row.blocked,"blockedAfter":now.blocked}));
+            rating.push(json!({"seatId":row.seat_id,"before":row.rating,"after":now.rating}));
+        }
+        let mut quote = super::helpers::literal::<Map<String, Value>>(json!({
+            "sourceRef":source,"rotationRefs":rotations,
+            "influenceCost":0.max(seat.applied_influence-seat.temporary_influence-paid),
+            "availableInfluence":number(self.payment_spendable(seat)?)?,
+            "draw":2,"bottom":3,"unsafeDraw":unsafe_draw,"knowledge":knowledge,
+            "baseline":baseline,"cards":cards,"heldRefs":held,"power":power,"rating":rating
+        }))?;
+        if let Some(sponsor) = sponsor {
+            quote.insert("sponsorRef".to_owned(), json!(sponsor));
+        }
+        Ok(Some(Value::Object(quote)))
+    }
+
+    // ts: Engine.handFilteringBottom, on a fresh world containing the chooser's authorized cards.
+    pub(super) fn imperial_bottom_quote(
+        &self, actor: &str, pending: &crate::model::PendingChoice,
+    ) -> EngineResult<Option<Value>> {
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        caught((|| {
+            let mut world = self.planning_world(actor)?;
+            let protected = pending.resume.get("filteringOriginalHandRefs")
+                .filter(|value| value.is_array()).cloned()
+                .unwrap_or(json!(world.hand(actor)?.iter().map(|card| &card.id).collect::<Vec<_>>()));
+            let cards = world.imperial_filtering_cards(actor, &[])?;
+            let source = pending.resume.get("sourceId").and_then(Value::as_str)
+                .ok_or(EngineError::Invariant("Imperial Telepaths: missing source"))?;
+            let remaining = pending.resume.get("remaining").and_then(Value::as_i64)
+                .ok_or(EngineError::Invariant("Imperial Telepaths: missing remaining bottom choices"))?;
+            Ok(json!({"sourceRef":source,"remaining":remaining,"cards":cards,"protectedRefs":protected}))
+        })())
+    }
+
+    fn imperial_filtering_cards(&mut self, actor: &str, extra: &[&str]) -> EngineResult<Vec<Value>> {
+        if self.context.planning_actor.as_deref() != Some(actor) {
+            return Err(EngineError::Invariant("filtering requires the chooser's isolated state"));
+        }
+        let mut future = Engine::new(self.state.clone(), self.content.clone());
+        future.context.planning_actor = Some(actor.to_owned());
+        future.state.pending = None;
+        future.expire_end_of_turn()?;
+        if future.state.pending.is_some() {
+            return rejected("Unknown end-turn continuation");
+        }
+        future.state.turn += 1;
+        future.state.phase = PhaseName::Conflict;
+        for seat in &mut future.state.factions {
+            seat.applied_influence = 0;
+            seat.temporary_influence = 0;
+            seat.conflict_declared = false;
+            seat.extra_card_conflict_used = Some(false);
+            seat.extra_card_conflicts_used = Some(0);
+        }
+        self.state.pending = None;
+        let mut conflicts = Vec::new();
+        for conflict in self.state.conflicts.iter().filter(|conflict|
+            !conflict.face_down && !conflict.multi_side && conflict.status == ConflictStateStatus::Initiated
+                && conflict.initiator_seat == actor).take(8)
+        {
+            let mut capacity = 0.0;
+            for (option, _) in self.participation_options(actor, conflict)? {
+                if option_id(&option).starts_with("support:") {
+                    capacity += option.get("participationStrength").and_then(Value::as_f64).unwrap_or(0.0);
+                }
+            }
+            conflicts.push((conflict.clone(), capacity));
+        }
+        let mut inputs: Vec<_> = self.hand(actor)?.into_iter().map(|card| (card.id.clone(), None)).collect();
+        inputs.extend(extra.iter().map(|definition| (String::new(), Some(*definition))));
+        let mut cards = Vec::new();
+        for (id, definition_id) in inputs {
+            let id = match definition_id {
+                Some(definition) => self.make_instance(actor, definition, ZoneName::Hand)?,
+                None => id,
+            };
+            let card = self.instance(&id)?;
+            let seat = faction(&self.state, actor)?;
+            let definition = self.def(card)?;
+            let behavior = self.behavior(card)?;
+            let mut sponsor_cost: Option<f64> = None;
+            if matches!(definition.primary_type, CardType::Character | CardType::Fleet)
+                && self.can_sponsor(seat, card, false, false)?
+            {
+                for sponsor in self.sponsorship_sponsors(seat, card)? {
+                    let quote = self.sponsor_instance_cost(seat, card, None, Some(&sponsor.id), 0.0)?;
+                    if let Some(price) = quote.cost()
+                        && self.sponsor_affordable(seat, card, sponsor, Some(quote))?
+                    {
+                        let amount = self.sponsor_payable(seat, &definition, price)?
+                            + self.host_rotate_influence_cost(sponsor)?;
+                        sponsor_cost = Some(sponsor_cost.map_or(amount, |old| old.min(amount)));
+                    }
+                }
+                if self.faction_may_sponsor(seat, card)?
+                    && let Some(price) = self.sponsor_instance_cost(seat, card, None, Some("faction"), 0.0)?.cost()
+                {
+                    let amount = self.sponsor_payable(seat, &definition, price)?;
+                    if amount <= self.payment_spendable(seat)? {
+                        sponsor_cost = Some(sponsor_cost.map_or(amount, |old| old.min(amount)));
+                    }
+                }
+            }
+            let mut row = Map::new();
+            if let Some(cost) = sponsor_cost {
+                row.insert("sponsorCost".to_owned(), json!(number(cost)?));
+            }
+            if behavior.as_ref().and_then(|behavior| behavior.event.as_ref()).is_some_and(|event|
+                event.target == crate::model::EventBehaviorTarget::NoneValue
+                    && event.choose_influence.is_none() && event.variable_influence.is_none())
+                && self.event_play_legal(actor, card)?
+            {
+                row.insert("eventCost".to_owned(), json!(number(self.event_influence_cost(actor, card, None)?)?));
+            }
+            if let Some(saved) = future.state.instances.get_mut(&card.id) {
+                let prior = std::mem::replace(saved, card.clone());
+                let future_card = future.instance(&card.id)?;
+                let allowed = future.card_conflict_offer_legal(actor, future_card, false, future.open_conflict_declarations())?
+                    && future.declaration_source_available(actor, &format!("declare:{}", card.id))?;
+                *future.instance_mut(&card.id)? = prior;
+                row.insert("declarationAllowed".to_owned(), json!(allowed));
+            } else {
+                future.state.instances.insert(card.id.clone(), card.clone())?;
+                let future_card = future.instance(&card.id)?;
+                let allowed = future.card_conflict_offer_legal(actor, future_card, false, future.open_conflict_declarations())?
+                    && future.declaration_source_available(actor, &format!("declare:{}", card.id))?;
+                future.state.instances.remove(&card.id);
+                row.insert("declarationAllowed".to_owned(), json!(allowed));
+            }
+            row.insert("card".to_owned(), self.planning_card_view(card)?);
+            row.insert("identityAvailable".to_owned(), json!(self.identity_allows(&definition, Some(actor))?));
+            let mut live_support = Vec::new();
+            if sponsor_cost.is_some() && definition.primary_type == CardType::Character
+                && behavior.as_ref().and_then(|behavior| behavior.character.as_ref()).is_none_or(|character|
+                    serde_json::to_value(character).is_ok_and(|value| value.as_object().is_some_and(Map::is_empty)))
+                && !conflicts.is_empty()
+            {
+                let mut probe = Engine::new(self.state.clone(), self.content.clone());
+                probe.context.planning_actor = Some(actor.to_owned());
+                let virtual_card = probe.instance_mut(&card.id)?;
+                virtual_card.zone = ZoneName::Support;
+                virtual_card.face_down = false;
+                virtual_card.rotated = false;
+                virtual_card.neutralized = false;
+                for (conflict, other_support) in &conflicts {
+                    let id = format!("support:{}:{}",card.id,conflict.id);
+                    let mut amount = 0.0_f64;
+                    for (option, _) in probe.participation_options(actor, conflict)? {
+                        if option_id(&option) == id {
+                            amount = amount.max(option.get("participationStrength").and_then(Value::as_f64).unwrap_or(0.0));
+                        }
+                    }
+                    live_support.push(json!({"conflictId":conflict.id,"amount":number(amount)?,
+                        "otherSupport":number(*other_support)?}));
+                }
+            }
+            row.insert("liveSupport".to_owned(), json!(live_support));
+            cards.push(Value::Object(row));
+            if definition_id.is_some() {
+                self.state.instances.remove(&id);
+            }
+        }
+        Ok(cards)
     }
 
     // ts: Engine.characterOpportunityContext
@@ -590,6 +893,66 @@ impl Engine {
         {
             return Ok(None);
         }
+        let plan = Self::fleet_opportunity_plan(actor, fleet_id, context, &world, before_view)?;
+        Ok(Some(json!({"kind":"lead","sourceRef":source.id,"before":[],"plans":[plan]})))
+    }
+
+    pub(super) fn lennan_opportunity(
+        &self, actor: &str, source: &CardInstance, selected: Option<&str>,
+    ) -> EngineResult<Option<Value>> {
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        let Some(context) = caught(self.character_opportunity_context(actor))? else {
+            return Ok(None);
+        };
+        Ok(caught(self.measure_lennan(actor, source, selected, &context))?.flatten())
+    }
+
+    fn measure_lennan(
+        &self, actor: &str, source: &CardInstance, selected: Option<&str>, context: &Context,
+    ) -> EngineResult<Option<Value>> {
+        let initial = &context.initial;
+        let Some(card) = initial.state.instances.get(&source.id) else { return Ok(None); };
+        let behavior = initial.behavior(card)?;
+        let Some(ability) = behavior.as_deref().and_then(|behavior| super::action_options::activated_of(behavior))
+            .filter(|ability| super::activation_options::lennan_repair(ability))
+        else {
+            return Ok(None);
+        };
+        if !initial.shared_activation_available(actor, card, ability)? {
+            return Ok(None);
+        }
+        let mut targets = initial.lennan_repair_targets(actor, card)?;
+        if let Some(selected) = selected {
+            targets.retain(|id| id == selected);
+        }
+        guard(targets.len() > 16, "actionOpportunityPreview: too many led fleets")?;
+        let implicit = selected.is_none() && targets.len() == 1;
+        let mut plans = Vec::new();
+        for fleet in targets {
+            let before = initial.planning_card_view(initial.instance(&fleet)?)?;
+            let mut world = initial.clone();
+            world.finish_activate(actor, &source.id, Some(&fleet), ability, None)?;
+            guard(world.state.pending.is_some() || !world.state.response_queue.is_empty()
+                || !world.state.resume_stack.is_empty(), "actionOpportunityPreview: a led-fleet repair continuation")?;
+            if world.state.random_state != initial.state.random_state || !world.state.random_log.is_empty() {
+                return Ok(None);
+            }
+            let mut plan = Self::fleet_opportunity_plan(actor, &fleet, context, &world, before)?;
+            if implicit && let Some(fields) = plan.as_object_mut() {
+                fields.shift_remove("targetRef");
+            }
+            plans.push(plan);
+        }
+        Ok((!plans.is_empty()).then(|| json!({
+            "kind":"repair-led-fleet","sourceRef":source.id,"before":[],"plans":plans
+        })))
+    }
+
+    fn fleet_opportunity_plan(
+        actor: &str, fleet_id: &str, context: &Context, world: &Self, before_view: Value,
+    ) -> EngineResult<Value> {
         let after = world.opportunity_control(actor, &BTreeSet::new())?;
         let impact = control_delta(&context.control, &after, fleet_id)?;
         let seat = faction(&world.state, actor)?;
@@ -623,7 +986,7 @@ impl Engine {
         {
             fleet_change.insert("after".to_owned(), world.planning_card_view(card)?);
         }
-        let plan = json!({
+        Ok(json!({
             "targetRef": fleet_id,
             "outcome": {
                 "influenceCost": cost,
@@ -634,13 +997,7 @@ impl Engine {
             },
             "fleet": fleet_change,
             "recruits": [],
-        });
-        Ok(Some(json!({
-            "kind": "lead",
-            "sourceRef": source.id,
-            "before": [],
-            "plans": [plan],
-        })))
+        }))
     }
 
     // ts: damageReadout (damage-readout.ts)

@@ -449,7 +449,6 @@ impl Engine {
 
     fn scoped_action_options(&self, actor: &str, foreign: Vec<Value>) -> EngineResult<Collected> {
         let mut collected = self.collect_action_options(actor, foreign)?;
-        self.krantz_options_guard(actor)?;
         self.action_opportunity_options(actor, &mut collected.options)?;
         for (option, source) in &collected.event_sources {
             if collected.options.iter().any(|o| option_id(o) == option) {
@@ -465,24 +464,34 @@ impl Engine {
         Ok(collected)
     }
 
-    /// `krantzDuties`, which restricts `actionOpportunityOptions` to the opposing options.
-    pub(crate) fn krantz_options_guard(&self, actor: &str) -> EngineResult<()> {
-        guard(
-            self.state.phase == PhaseName::Action
-                && self.state.substep != "mercenary"
-                && self.action_chance_ordinal(actor) == 0
-                && self.any_live_behavior(|card, behavior| {
-                    card.controller_seat == actor
-                        && behavior
-                            .character
-                            .as_ref()
-                            .and_then(|c| c.condition_character.as_ref())
-                            .is_some_and(|kind| {
-                                super::sponsor_costs::js_name(kind).as_deref() == Some("krantz")
-                            })
-                })?,
-            "krantzDuties",
-        )
+    // ts: Engine.krantzDuties
+    pub(super) fn krantz_duties(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let mut duties = Vec::new();
+        if self.state.phase != PhaseName::Action
+            || self.state.substep == "mercenary"
+            || self.action_chance_ordinal(actor) != 0
+        {
+            return Ok(duties);
+        }
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card) || self.host_text_blanked(card)?
+                || !self.behavior(card)?.is_some_and(|behavior| {
+                    behavior.character.as_ref().and_then(|character| {
+                        super::sponsor_costs::js_name(&character.condition_character)
+                    }).as_deref() == Some("krantz")
+                })
+            {
+                continue;
+            }
+            for conflict in &self.state.conflicts {
+                if self.conflict_is_babylon4(conflict)?
+                    && self.can_participate(card, conflict, crate::model::SupportOrOppose::Oppose, actor)?
+                {
+                    duties.push(format!("oppose:{}:{}", card.id, conflict.id));
+                }
+            }
+        }
+        Ok(duties)
     }
 
     // ts: Engine.agendaVictoryWarCrimesDue, as the action options ask it
@@ -533,6 +542,7 @@ impl Engine {
         collected.options.extend(self.attachment_action_options(actor)?);
         self.zone_actions(actor, &mut collected)?;
         self.character_retrieval_options(actor, &mut collected)?;
+        self.host_boost_options(actor, &mut collected)?;
         self.host_tool_options(actor, &mut collected)?;
         self.character_recovery_plans_guard(actor)?;
         let recovery_start = collected.options.len();
@@ -1297,7 +1307,7 @@ impl Engine {
                     .is_some_and(|f| f.neutralized_fleet_recovery.is_some())
                     || (js::truthy_str(card.attached_to.as_deref())
                         && (behavior.enhancement.as_ref().is_some_and(|e| {
-                            e.host_boost.is_some()
+                            (e.host_boost.is_some() && behavior.id != "enhancement.pulling-strings")
                                 || e.host_tool.is_some_and(|kind| {
                                     !super::host_tools::native_host_tool(kind)
                                 })
@@ -1305,7 +1315,7 @@ impl Engine {
                         }) || behavior
                             .aftermath
                             .as_ref()
-                            .is_some_and(|a| a.host_boost.is_some())))
+                            .is_some_and(|a| a.host_boost.is_some() && behavior.id != "aftermath.pushing-limits")))
             })?,
             "host plans",
         )?;
@@ -1506,6 +1516,11 @@ impl Engine {
             "sponsorshipQuotes": sponsorship_quotes,
             "label": label,
         });
+        if let Some(quotes) = self.imperial_sponsor_forecasts(actor, card)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("handFiltering".to_owned(), json!(quotes));
+        }
         if let Some(sponsor) = discounted
             && let Some(fields) = option.as_object_mut()
         {

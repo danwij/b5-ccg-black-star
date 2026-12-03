@@ -197,6 +197,9 @@ pub(crate) struct CommandContext {
     pub(crate) agenda_round_immediate_quote: bool,
     /// ts: Engine.replacementPlanningActor: the seat whose what-if world this engine is.
     pub(crate) planning_actor: Option<String>,
+    /// ts: Engine.filteringPlanning: one scratch activation's deferred draw bundle.
+    pub(crate) imperial_filtering_source: Option<String>,
+    pub(crate) imperial_filtering_amounts: Option<(f64, f64)>,
     /// ts: Engine.entryPromotionRumorEntering: the Rumor Mongers target while it enters play.
     pub(crate) entry_promotion_rumor_entering: Option<String>,
     /// ts: Engine.executingCommand: the command `apply` is running.
@@ -213,6 +216,7 @@ pub(crate) struct CommandContext {
     pub(crate) replaying_command: Option<Box<crate::model::DiscardCommandContinuation>>,
     /// ts: Engine.discardAnswerCursor: the replayed discard orders used so far.
     pub(crate) discard_answer_cursor: usize,
+    pub(crate) guard_answer_cursor: usize,
     /// ts: Engine.discardBatchSerial: the multi-card discard batches seen in this command.
     pub(crate) discard_batch_serial: i64,
     /// ts: Engine.eventPaymentSource: the event whose influence is being paid.

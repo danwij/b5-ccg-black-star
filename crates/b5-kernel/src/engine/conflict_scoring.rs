@@ -307,6 +307,35 @@ impl Engine {
     // ts: Engine.scoreConflict
     /// A two-sided conflict that is not a war.
     pub(crate) fn score_conflict(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let checkpoint = if conflict.war && self.has_war_margin_agenda(&conflict.initiator_seat)? {
+            Some(self.clone())
+        } else {
+            None
+        };
+        let result = self.score_conflict_inner(id);
+        if let Some(checkpoint) = checkpoint
+            && !matches!(&result, Ok(()) | Err(EngineError::Paused | EngineError::Settled | EngineError::Rejected(_)))
+        {
+            *self = checkpoint;
+        }
+        result
+    }
+
+    fn has_war_margin_agenda(&self, actor: &str) -> EngineResult<bool> {
+        for agenda in controlled(&self.state.instances, actor).filter(|card| card.zone == ZoneName::Agenda) {
+            if !agenda.face_down && !self.host_text_blanked(agenda)?
+                && self.behavior(agenda)?.is_some_and(|behavior| {
+                    behavior.agenda.as_ref().is_some_and(|rule| rule.war_win_margin_influence.is_some())
+                })
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    fn score_conflict_inner(&mut self, id: &str) -> EngineResult<()> {
         self.score_entry_guards(id)?;
         self.record_own_psi_use(id)?;
         self.monitored_support_checkpoint(id)?;
@@ -736,6 +765,29 @@ impl Engine {
         conflict: &ConflictState,
         opposing_participants: usize,
     ) -> EngineResult<bool> {
+        if self.state.phase == crate::model::PhaseName::Resolution
+            && conflict.support > conflict.opposition && self.has_current_duel(conflict)
+        {
+            guard(self.state.abandoned_sources.iter().flatten().next().is_some(), "conflictContested: a scoped Duel")?;
+            let mut opposed_by_fleet = false;
+            for entry in &conflict.commitments {
+                if entry.role == CommitmentRole::Oppose
+                    && let Some(card) = self.state.instances.get(&entry.instance_id)
+                    && self.def(card)?.primary_type == CardType::Fleet
+                {
+                    if self.behavior(card)?.is_some_and(|b| b.fleet.as_ref().is_some_and(|f| f.elder_conflict_opposition.is_some())) {
+                        return unsupported("participantFleetOppositionBonus");
+                    }
+                    if self.contribution(entry, conflict)? > 0.0 {
+                        opposed_by_fleet = true;
+                        break;
+                    }
+                }
+            }
+            if !opposed_by_fleet {
+                return Ok(false);
+            }
+        }
         if conflict.strength_adjustments.iter().flatten().any(|entry| {
             truthy(entry.contests) && action_active(&self.state, entry.card_action_id.as_deref())
         }) || opposing_participants > 0
@@ -923,25 +975,43 @@ impl Engine {
     /// Settle pre-reward obligations and remove the live source of a won challenge.
     // ts: the war agenda reward and territorial outcome before council penalties.
     fn settle_won_war(&mut self, id: &str) -> EngineResult<()> {
-        let conflict = self.conflict(id)?;
+        let conflict = self.conflict(id)?.clone();
         if !conflict.war || !truthy(conflict.won) {
             return Ok(());
         }
         let actor = conflict.initiator_seat.clone();
         let contested = truthy(conflict.contested);
         let margin = conflict.support - conflict.opposition;
-        for agenda in controlled(&self.state.instances, &actor).filter(|card| card.zone == ZoneName::Agenda) {
-            if !agenda.face_down && !self.host_text_blanked(agenda)?
-                && self.behavior(agenda)?.is_some_and(|behavior| {
-                    behavior.agenda.as_ref().is_some_and(|agenda| {
-                        contested && truthy(agenda.total_war)
-                            || agenda.war_win_margin_influence.as_ref()
-                                .is_some_and(|reward| margin as f64 >= reward.minimum.0)
-                    })
-                })
-            {
-                return unsupported("applyWarAgendaRewards");
-            }
+        let agenda_ids: Vec<_> = controlled(&self.state.instances, &actor)
+            .filter(|card| card.zone == ZoneName::Agenda)
+            .map(|card| card.id.clone())
+            .collect();
+        for agenda_id in agenda_ids {
+            let amount = {
+                let Some(agenda) = self.state.instances.get(&agenda_id) else {
+                    continue;
+                };
+                if agenda.face_down || self.host_text_blanked(agenda)? {
+                    continue;
+                }
+                let behavior = self.behavior(agenda)?;
+                let Some(policy) = behavior.as_ref().and_then(|behavior| behavior.agenda.as_ref()) else {
+                    continue;
+                };
+                if contested && truthy(policy.total_war) {
+                    return unsupported("applyWarAgendaRewards: Total War");
+                }
+                let Some(reward) = policy.war_win_margin_influence.as_ref()
+                    .filter(|reward| margin as f64 >= reward.minimum.0)
+                else {
+                    continue;
+                };
+                reward.amount.0
+            };
+            let context = self.context.conflict_reward_context_id.take();
+            let result = self.gain_from_source(&agenda_id, &actor, amount);
+            self.context.conflict_reward_context_id = context;
+            result?;
         }
         guard(
             conflict.target_location_id.as_deref().is_some_and(|location| !location.is_empty()),
@@ -1060,13 +1130,49 @@ impl Engine {
             let source_id = source.id.clone();
             self.remove_instance(&source_id, ZoneName::Discard)?;
         }
+        self.resolve_fleet_skirmish_outcome(id)
+    }
+
+    fn resolve_fleet_skirmish_outcome(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
-        guard(
-            !truthy(conflict.declaration_blanked_at_reveal)
-                && conflict.target_faction_seat.is_some()
-                && self.printed_conflict_is(id, |c| truthy(c.racial_fleet_skirmish))?,
-            "scoreConflict: a fleet skirmish",
-        )
+        if truthy(conflict.declaration_blanked_at_reveal)
+            || !self.printed_conflict_is(id, |rule| truthy(rule.racial_fleet_skirmish))?
+        {
+            return Ok(());
+        }
+        let Some(target) = conflict.target_faction_seat.clone() else {
+            return Ok(());
+        };
+        let source = conflict.card_instance_id.clone()
+            .ok_or(EngineError::Unsupported("scoreConflict: a fleet skirmish without a source"))?;
+        let actor = conflict.initiator_seat.clone();
+        let uncontested = !truthy(conflict.contested);
+        let reward = conflict.won == Some(true)
+            && conflict.support.saturating_sub(conflict.opposition) >= 5;
+        let first = faction(&self.state, &actor)?;
+        let second = faction(&self.state, &target)?;
+        let (first_key, second_key) = if first.race == second.race {
+            (first.faction_id.clone(), second.faction_id.clone())
+        } else {
+            (self.political_race(first), self.political_race(second))
+        };
+        self.with_conflict_benefit(id, |engine| {
+            if uncontested {
+                let loss = literal(json!({"op":"loseInfluence","amount":1}))?;
+                engine.apply_ops(&actor, &source, &[loss], &[format!("seat:{target}")])?;
+            }
+            if reward {
+                let gain = literal(json!({"op":"gainInfluence","amount":1}))?;
+                engine.apply_ops(&actor, &source, &[gain], &[])?;
+            }
+            for (from, to) in [(&first_key, &second_key), (&second_key, &first_key)] {
+                let key = tension_key(from, to);
+                let before = engine.state.tensions.get(&key).copied().unwrap_or(2);
+                let after = engine.set_tension(&key, before as f64 + 1.0, Some(&actor))?;
+                engine.record_tension_change(&key, after as f64 - before as f64)?;
+            }
+            Ok(())
+        })
     }
 
     /// `recordEnhancementConflictWin`, `discardAftermathsOnHostFactionWin` and
@@ -1428,7 +1534,7 @@ impl Engine {
         if self.prompt_accommodation_reward(id)? {
             return Ok(());
         }
-        // `promptAllowTension` and `promptDuelReturn`
+        // `promptAllowTension` still defers to the modifier guard.
         guard(
             self.conflict(id)?
                 .modifiers
@@ -1437,10 +1543,13 @@ impl Engine {
                 .any(|modifier| !matches!(modifier.kind,
                     ConflictModifierKind::Strange | ConflictModifierKind::Cost
                     | ConflictModifierKind::Accommodations | ConflictModifierKind::Right
-                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons
+                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons | ConflictModifierKind::Duel
                 )),
             "openAftermath: conflict modifiers",
         )?;
+        if self.prompt_duel_return(id)? {
+            return Ok(());
+        }
         // ts: Engine.discardAftermathsFlaggedForNextRound; a flagged card is not translated.
         self.with_discard_batch(|engine| {
             guard(
@@ -1456,6 +1565,118 @@ impl Engine {
         self.state.aftermath_marks = Vec::new();
         self.state.cursor = 0;
         self.prompt_aftermath()
+    }
+
+    pub(super) fn has_current_duel(&self, conflict: &ConflictState) -> bool {
+        conflict.modifiers.iter().flatten().any(|modifier| modifier.kind == ConflictModifierKind::Duel
+            && modifier.turn == self.state.turn && modifier.canceled != Some(true))
+    }
+
+    fn prompt_duel_return(&mut self, id: &str) -> EngineResult<bool> {
+        let conflict = self.conflict(id)?;
+        if self.state.resolving_conflict_id.as_deref() != Some(id)
+            || !truthy(conflict.won) || conflict.support - conflict.opposition < 10
+        {
+            return Ok(false);
+        }
+        let turn = self.state.turn;
+        let offers: Vec<_> = conflict.modifiers.iter().flatten().filter(|modifier| {
+            modifier.kind == ConflictModifierKind::Duel && modifier.turn == turn
+                && modifier.canceled != Some(true) && modifier.reward_offered != Some(true)
+        }).cloned().collect();
+        for modifier in offers {
+            let current = self.conflict_mut(id)?.modifiers.iter_mut().flatten()
+                .find(|current| current.id == modifier.id)
+                .ok_or(EngineError::Invariant("Duel to the Death: modifier"))?;
+            current.reward_offered = Some(true);
+            let Some(source) = self.state.instances.get(&modifier.source_id).filter(|source| {
+                source.zone == ZoneName::Discard && Some(source.entry_generation) == modifier.source_generation
+            }) else { continue; };
+            if self.actor_spendable(&modifier.actor)? < 3.0 {
+                continue;
+            }
+            let choice = self.choice(json!({
+                "questionSourceId":source.id,"chooserSeat":modifier.actor,"kind":"list","optional":true,
+                "visibility":"public","prompt":"Apply 3 influence to return Duel to the Death to your hand?",
+                "publicPrompt":format!("{} may recover Duel to the Death.",self.name(&modifier.actor)),
+                "options":[{"id":"decline","label":"Decline"},{"id":"return","label":"Apply 3 influence and return to hand"}],
+                "min":1,"max":1,
+            }), literal(json!({
+                "flow":"duel-return","conflictId":id,"modifierId":modifier.id,
+            }))?)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    pub(super) fn answer_duel_return(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That Duel recovery changed.".to_owned());
+        let id = pending.resume.get("conflictId").and_then(Value::as_str).ok_or_else(changed)?;
+        let modifier = self.conflict(id)?.modifiers.iter().flatten().find(|modifier| {
+            Some(modifier.id.as_str()) == pending.resume.get("modifierId").and_then(Value::as_str)
+                && modifier.actor == actor && modifier.kind == ConflictModifierKind::Duel
+                && modifier.turn == self.state.turn && modifier.canceled != Some(true)
+        }).ok_or_else(changed)?;
+        let source = self.state.instances.get(&modifier.source_id).filter(|source| {
+            source.zone == ZoneName::Discard && Some(source.entry_generation) == modifier.source_generation
+        }).ok_or_else(changed)?;
+        if option != "return" {
+            return self.open_aftermath(id);
+        }
+        let source_id = source.id.clone();
+        let owner = source.owner_seat.clone();
+        let name = self.def(source)?.name.clone();
+        let generation = source.entry_generation;
+        let turn = modifier.turn;
+        if owner != actor {
+            return Err(EngineError::Rejected("Choose a card in your discard pile.".to_owned()));
+        }
+        let mut settled = self.clone();
+        let seat = faction(&settled.state, actor)?;
+        let (ordinary, temporary) = (seat.applied_influence, seat.temporary_influence);
+        if let Some(error) = settled.pay_influence(actor, 3.0)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let seat = faction(&settled.state, actor)?;
+        let ordinary_paid = seat.applied_influence - ordinary;
+        let temporary_paid = temporary - seat.temporary_influence;
+        let start = settled.state.operations.len();
+        let recording = std::mem::replace(&mut settled.context.recording_event_effects, true);
+        let receipt = settled.record_benefit(json!({
+            "kind":"effectTextApplication","seatId":actor,"amount":3,"ordinaryApplied":ordinary_paid,
+            "temporaryApplied":temporary_paid,"effectTurn":settled.state.turn,
+        }));
+        settled.context.recording_event_effects = recording;
+        receipt?;
+        settled.log("public", &format!("{} reveals {name} from discard.",settled.name(actor)), None)?;
+        let serial = settled.state.next_serial;
+        settled.state.next_serial += 1;
+        let operation_id = format!("op-{serial}");
+        settled.state.operations.push(literal(json!({
+            "id":operation_id,"kind":"discardRetrieval","seatId":actor,"amount":1,"reversible":true,
+            "reversed":false,"targetInstanceId":source_id,"sourceInstanceId":source_id,
+            "targetEntryGeneration":generation,
+        }))?);
+        let ids = settled.state.operations.iter().skip(start)
+            .filter(|op| op.causal_rule_id.as_ref().is_none_or(String::is_empty))
+            .map(|op| op.id.clone()).collect::<Vec<_>>();
+        if let Some(play) = settled.state.event_plays.iter_mut().find(|play| {
+            play.source_instance_id.as_deref() == Some(source_id.as_str()) && play.turn == Some(turn)
+        }) {
+            play.operation_ids.extend(ids);
+        }
+        settled.state.pending_discard_retrieval = Some(literal(json!({
+            "cardId":source_id,"seatId":actor,"generation":generation,"ownerSeat":owner,
+            "afterDuel":{"conflictId":id,"operationId":operation_id},
+        }))?);
+        settled.open_discard_retrieve_responses()?;
+        *self = settled;
+        Ok(())
+    }
+
+    pub(super) fn resume_after_duel(&mut self, conflict_id: &str) -> EngineResult<()> {
+        self.open_aftermath(conflict_id)
     }
 
     pub(super) fn probe_accommodation_aftermath(&mut self) -> EngineResult<()> {

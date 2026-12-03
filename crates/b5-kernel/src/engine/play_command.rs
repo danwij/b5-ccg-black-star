@@ -14,6 +14,7 @@ use super::{
     stat_reads::leaders_for_fleet,
 };
 use crate::model::{
+    IdGeneration,
     ActWarOrRamming, OperationKind, ShadowOrVorlon,
     AbilityName, ApplicationPaymentRefund, CardInstance, CardType, ConflictStateStatus,
     ContinuityCardPolicy, EffectOp, EventApplicationContext, EventBehavior,
@@ -208,6 +209,134 @@ impl Engine {
         }
     }
 
+    fn schism_limit(&self, actor: &str) -> EngineResult<i64> {
+        let seat = faction(&self.state, actor)?;
+        Ok((seat.unrest - if seat.race == "Non-Aligned" { 2 } else { 1 }).max(0))
+    }
+
+    fn schism_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut targets = Vec::new();
+        for card in self.state.instances.values() {
+            if card.controller_seat != actor
+                && card.zone == ZoneName::Support
+                && self.def(card)?.primary_type == CardType::Character
+                && self.schism_limit(&card.controller_seat)? > 0
+                && !card.acquired_traits.iter().flatten().any(|grant| grant.generation == card.entry_generation)
+                && !self.state.instances.values().any(|attachment| {
+                    attachment.attached_to.as_deref() == Some(card.id.as_str()) && self.in_play(attachment)
+                })
+                && !self.event_host_protected(actor, Some(&card.id), Some("character"), None)?
+            {
+                targets.push(card);
+            }
+        }
+        Ok(targets)
+    }
+
+    fn schism_selection_legal(&self, actor: &str, entries: &[IdGeneration]) -> EngineResult<bool> {
+        let targets = self.schism_targets(actor)?;
+        let mut ids = std::collections::BTreeSet::new();
+        let mut seat = None;
+        for entry in entries {
+            if !ids.insert(&entry.id) {
+                return Ok(false);
+            }
+            let Some(card) = targets.iter().find(|card| {
+                card.id == entry.id && card.entry_generation == entry.generation
+            }) else {
+                return Ok(false);
+            };
+            if seat.is_some_and(|previous| previous != card.controller_seat.as_str()) {
+                return Ok(false);
+            }
+            seat = Some(card.controller_seat.as_str());
+            guard(!self.attached_descendants(&entry.id)?.is_empty(),
+                "returnRankedCharacter: dormant attachments")?;
+            guard(self.state.grant_links.iter().any(|link| link.source_instance_id == entry.id),
+                "returnRankedCharacter: a linked grant")?;
+        }
+        Ok(match seat {
+            Some(seat) => super::helpers::length_i64(entries.len(), "Schism targets")? <= self.schism_limit(seat)?,
+            None => true,
+        })
+    }
+
+    fn prompt_schism(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let generation = self.instance(source)?.entry_generation;
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in self.schism_targets(actor)? {
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        let max = options.len();
+        let choice = self.choice(json!({
+            "questionSourceId": source, "chooserSeat": actor, "kind": "list",
+            "optional": true, "visibility": "public",
+            "prompt": "Choose supporting characters from one other faction (or none).",
+            "publicPrompt": format!("{} is choosing Schism targets.", self.name(actor)),
+            "options": options, "min": 0, "max": max,
+        }), literal(json!({
+            "flow": "condition-choice", "kind": "schism", "sourceId": source,
+            "generation": generation, "entries": entries,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn answer_schism(&mut self, actor: &str, pending: &crate::model::PendingChoice, choices: &[String]) -> EngineResult<()> {
+        let source = pending.resume.get("sourceId").and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("Schism choice: source"))?;
+        let card = self.must_control_hand(actor, source)?;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(card.entry_generation)
+            || !self.behavior(card)?.is_some_and(|behavior| behavior.id == "event.schism")
+        {
+            return rejected("Schism left your hand.");
+        }
+        let entries = choices.iter().map(|id| {
+            let generation = pending.resume.get("entries").and_then(|entries| entries.get(id))
+                .and_then(Value::as_i64)
+                .ok_or_else(|| EngineError::Rejected("Choose an offered Schism target.".to_owned()))?;
+            Ok(IdGeneration { id: id.clone(), generation })
+        }).collect::<EngineResult<Vec<_>>>()?;
+        if !self.schism_selection_legal(actor, &entries)? {
+            return rejected("Choose unattached supporting characters from one faction within its unrest allowance.");
+        }
+        self.instance_mut(source)?.event_treatment_targets = Some(entries);
+        self.begin_play(actor, source)
+    }
+
+    pub(super) fn apply_schism(&mut self, targets: &[String]) -> EngineResult<()> {
+        let mut owners = Vec::new();
+        for id in targets {
+            let card = self.instance(id)?;
+            let owner = card.owner_seat.clone();
+            let definition = card.definition_id.clone();
+            let generation = card.entry_generation + 1;
+            let fresh = self.make_instance(&owner, &definition, ZoneName::Hand)?;
+            let fresh = self.state.instances.remove(&fresh)
+                .ok_or(EngineError::Invariant("Schism: a fresh hand entry"))?;
+            self.move_zone(id, ZoneName::Hand)?;
+            let entry = self.instance_mut(id)?;
+            *entry = CardInstance { id: id.clone(), entry_generation: generation, ..fresh };
+            let mut deck = self.deck(&owner);
+            self.move_zone(id, ZoneName::Deck)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            self.instance_mut(id)?.secret_key = format!("deck-{owner}-{serial}");
+            deck.retain(|entry| entry != id);
+            deck.push(id.clone());
+            self.set_deck_order(&owner, deck)?;
+            if !owners.contains(&owner) {
+                owners.push(owner);
+            }
+        }
+        for owner in owners {
+            self.shuffle_owned_deck(&owner, "schism")?;
+        }
+        Ok(())
+    }
+
     // ts: Engine.beginPlay
     pub(crate) fn begin_play(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
         self.with_event_payment_source(actor, instance_id, None, |engine| {
@@ -255,7 +384,13 @@ impl Engine {
         }
         guard(event.remaining_tactics.is_some(), "remainingTacticsEventAllowed")?;
         guard(event.entry_promotion_event.is_some(), "entryPromotionPrepareEvent")?;
-        guard(event.condition_event.is_some(), "beginPlay: a condition event")?;
+        if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism) {
+            if card.event_treatment_targets.is_none() {
+                return self.prompt_schism(actor, instance_id);
+            }
+        } else {
+            guard(event.condition_event.is_some(), "beginPlay: a condition event")?;
+        }
         guard(
             event.recovery_service.is_some() && card.event_mode.as_deref() == Some("damage"),
             "prepareRetributive",
@@ -406,7 +541,9 @@ impl Engine {
             };
             let anti_psi = set(event.anti_psi_training).then_some(true);
             if [strength, anti_psi].into_iter().flatten().any(|oppose| {
-                !(initiated && !(conflict.multi_side && oppose))
+                !super::events::event_strength_conflict_legal(
+                    conflict, event.conflict_type.as_deref(), oppose,
+                )
             }) {
                 continue;
             }
@@ -674,7 +811,8 @@ impl Engine {
             "markDevelopmentPreviews",
         )?;
         guard(
-            event.variable_influence.is_some() && behavior.id != "event.emergency-repairs",
+            event.variable_influence.is_some()
+                && !matches!(behavior.id.as_str(), "event.emergency-repairs" | "event.uncertain-futures"),
             "eventRecoveryChoices",
         )?;
         guard(
@@ -727,7 +865,13 @@ impl Engine {
         if !self.round_event_legal(actor, card)? {
             return rejected("That event has no current legal timing opportunity.");
         }
-        guard(event.condition_event.is_some(), "finishPlay: a condition event")?;
+        if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism) {
+            if !self.schism_selection_legal(actor, card.event_treatment_targets.as_deref().unwrap_or(&[]))? {
+                return rejected("The Schism selection changed.");
+            }
+        } else {
+            guard(event.condition_event.is_some(), "finishPlay: a condition event")?;
+        }
         guard(
             matches!(
                 self.response_kind(Some(card))?,
@@ -746,7 +890,26 @@ impl Engine {
                     return Ok(None);
                 }
             }
-            Some(_) => return Err(EngineError::Unsupported("prepareRecoveryEvent")),
+            Some(crate::model::RecoveryEventKind::NotDead) => {
+                if self.prepare_not_dead_yet(actor, card_id)? {
+                    return Ok(None);
+                }
+            }
+            Some(crate::model::RecoveryEventKind::Triple) => {
+                if self.prepare_paid_recovery_event(actor, card_id, crate::model::RecoveryEventKind::Triple)? {
+                    return Ok(None);
+                }
+            }
+            Some(crate::model::RecoveryEventKind::Position) => {
+                if self.prepare_paid_recovery_event(actor, card_id, crate::model::RecoveryEventKind::Position)? {
+                    return Ok(None);
+                }
+            }
+            Some(crate::model::RecoveryEventKind::Ideals) => {
+                if self.prepare_return_to_ideals(actor, card_id)? {
+                    return Ok(None);
+                }
+            }
             None => {}
         }
         guard(event.tactical_event.is_some(), "prepareTacticalEvent")?;
@@ -871,7 +1034,8 @@ impl Engine {
                     | crate::model::ConflictModifierKind::Accommodations
                     | crate::model::ConflictModifierKind::Right
                     | crate::model::ConflictModifierKind::Momentum
-                    | crate::model::ConflictModifierKind::Demons),
+                    | crate::model::ConflictModifierKind::Demons
+                    | crate::model::ConflictModifierKind::Duel),
                 "addConflictModifier",
             )?;
         }
@@ -1167,6 +1331,37 @@ impl Engine {
             effect_text = js::max(0.0, amount - discount);
             influence += effect_text;
         }
+        if full.as_ref().is_some_and(|behavior| behavior.id == "event.uncertain-futures")
+            && matches!(event.variable_influence.as_ref(), Some(VariableInfluenceSpec::DiscardHand(spec))
+                if spec.card_type == crate::model::VariableInfluenceSpecDiscardHandCardType::Aftermath
+                    && spec.per_point.0 == 4.0)
+        {
+            let Some(target) = target_id.and_then(|id| self.state.instances.get(id)) else {
+                return rejected("Choose a legal target.");
+            };
+            if !self.in_play(target) || !active_factions(&self.state).any(|seat|
+                seat.ambassador_instance_id.as_deref() == Some(target.id.as_str()))
+            {
+                return rejected("Choose a legal target.");
+            }
+            let seat = faction(&self.state, actor)?;
+            let mut discount = if seat.gathering_discount_until_turn == Some(self.state.turn) { 4.0 } else { 0.0 };
+            if target.controller_seat == actor && !self.host_text_blanked(target)? {
+                discount += self.behavior(target)?.and_then(|behavior|
+                    behavior.character.as_ref()?.own_event_on_self_discount).map_or(0.0, |amount| amount.0);
+            }
+            let count = whole((self.payment_spendable(seat)?.floor() + discount).floor(), "a variable payment count")?;
+            let Some(amount) = variable else {
+                let (source, target) = ((*card).clone(), (*target).clone());
+                self.prompt_variable_repair(actor, &source, &target, event, 1, count, discount)?;
+                return Ok(None);
+            };
+            if amount < 0.0 || amount.fract() != 0.0 || amount > count as f64 {
+                return rejected("That influence amount cannot be applied.");
+            }
+            effect_text = js::max(0.0, amount - discount);
+            influence += effect_text;
+        }
         Ok(Some(PlayPrice {
             influence,
             effect_text,
@@ -1240,7 +1435,8 @@ impl Engine {
         ) else {
             return rejected("That payment's source or target has left play.");
         };
-        if !self.behavior(source)?.is_some_and(|behavior| behavior.id == "event.emergency-repairs") {
+        if !self.behavior(source)?.is_some_and(|behavior|
+            matches!(behavior.id.as_str(), "event.emergency-repairs" | "event.uncertain-futures")) {
             return Err(EngineError::Unsupported("variable-influence event"));
         }
         let Ok(amount) = option.parse::<f64>() else {
@@ -1904,6 +2100,16 @@ impl Engine {
                     return Ok(false);
                 }
             }
+            Some(VariableInfluenceSpec::DiscardHand(spec))
+                if spec.card_type == crate::model::VariableInfluenceSpecDiscardHandCardType::Aftermath
+                    && spec.per_point.0 == 4.0 =>
+            {
+                if !self.in_play(target) || !active_factions(&self.state).any(|seat|
+                    seat.ambassador_instance_id.as_deref() == Some(target.id.as_str()))
+                {
+                    return Ok(false);
+                }
+            }
             Some(_) => return Err(EngineError::Unsupported("variableTargetLegal")),
             None => {}
         }
@@ -2277,6 +2483,11 @@ impl Engine {
                     "op": "removeDamage", "kind": "normal", "amount": repaired, "repair": true
                 }))?)
             }
+            Some(VariableInfluenceSpec::DiscardHand(spec))
+                if full.as_ref().is_some_and(|behavior| behavior.id == "event.uncertain-futures")
+                    && event.ops.is_empty()
+                    && spec.card_type == crate::model::VariableInfluenceSpecDiscardHandCardType::Aftermath
+                    && spec.per_point.0 == 4.0 => None,
             Some(_) => return Err(EngineError::Unsupported("promptVariableInfluence")),
             None => None,
         };
@@ -2578,6 +2789,14 @@ impl Engine {
                 play.source_entry_generation = entry;
             }
         }
+        if event.recovery_event == Some(crate::model::RecoveryEventKind::NotDead) {
+            let generation = self.instance(card_id)?.entry_generation;
+            let play = self.state.event_plays.last().map(|play| play.id.clone());
+            if let Some(recycle) = self.state.recovery_recycle.as_mut().filter(|r| r.source_id == card_id) {
+                recycle.generation = generation;
+                recycle.play_id = play;
+            }
+        }
         self.finish_play_cleanup(card_id)?;
         guard(self.state.round_sneak.is_some(), "continueRoundSneak")?;
         guard(event.foreign_action.is_some(), "promptForeignCharacterAction")?;
@@ -2756,6 +2975,14 @@ impl Engine {
         }
         if let Some(repair) = repair {
             return self.apply_ops(actor, card_id, &[repair], targets);
+        }
+        if let Some(VariableInfluenceSpec::DiscardHand(spec)) = event.variable_influence.as_ref() {
+            let amount = variable.ok_or(EngineError::Invariant("Uncertain Futures: no selected amount"))?;
+            let discard = literal::<EffectOp>(json!({
+                "op":"discardHandTypeOrShow","cardType":"aftermath",
+                "amount":whole((amount / spec.per_point.0).floor(), "a typed hand discard quantity")?
+            }))?;
+            return self.apply_ops(actor, card_id, &[discard], targets);
         }
         self.apply_ops(actor, card_id, &event.ops, targets)
     }
@@ -3231,6 +3458,11 @@ impl Engine {
             recycled_to_hand: None,
             recycled_hand_key: None,
         };
+        if let Some(effect) = self.state.council_vote_effect.as_mut()
+            && effect.source_id == card_id && play.definition_id == "owner:1385"
+        {
+            effect.event_play_id = Some(play.id.clone());
+        }
         self.state.event_plays.push(play);
         Ok(())
     }
@@ -3262,7 +3494,7 @@ impl Engine {
                 || state
                     .recovery_recycle
                     .as_ref()
-                    .is_some_and(|recycle| recycle.source_id == card_id)
+                    .is_some_and(|recycle| recycle.source_id == card_id && recycle.play_id.is_none())
                 || state.tactical_attack.is_some()
                 || state
                     .council_vote_effect

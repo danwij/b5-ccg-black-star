@@ -353,16 +353,118 @@ impl Engine {
                 return unsupported("canDeclarePrintedConflict");
             }
             // canDeclarePsiInspection
-            let inspection = behavior
-                .group
-                .as_ref()
-                .is_some_and(|g| g.additional_psi_inspection == Some(true))
+            let inspection = (behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection == Some(true))
+                && !self.is_psi_intelligence_inspection(&source.id)?)
                 || enhancement.is_some_and(|e| e.additional_hand_inspection_conflict == Some(true));
             if inspection && !self.only_initiator_blocks(seat_id) {
                 return unsupported("canDeclarePsiInspection");
             }
         }
         Ok(())
+    }
+
+    fn pci_inspection_targets(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let mut targets = Vec::new();
+        for seat in active_factions(&self.state) {
+            if seat.seat_id != actor
+                && self.isa_declaration_allowed(
+                    actor, "psi", "conflict.psi-corps-inspection", Some(&seat.seat_id), None,
+                )?
+            {
+                targets.push(seat.seat_id.clone());
+            }
+        }
+        Ok(targets)
+    }
+
+    // ts: Engine.canDeclarePsiInspection, ordinary PCI in the Conflict Round.
+    pub(crate) fn pci_declaration_legal(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+        if self.state.phase != PhaseName::Conflict || source.controller_seat != actor
+            || !self.in_play(source) || source.rotated || source.neutralized
+            || source.neutralized_at_turn == Some(self.state.turn)
+            || self.only_initiator_blocks(actor) || !self.is_psi_intelligence_inspection(&source.id)?
+        {
+            return Ok(false);
+        }
+        let option = format!("declare-inspection:{}:{}", source.id, source.entry_generation);
+        Ok(self.declaration_source_available(actor, &option)?
+            && !self.host_text_blanked(source)? && !self.action_banned(source, "declare-inspection")?
+            && !self.no_conflicts_rule() && self.can_rotate_card_for_cost(source)?
+            && self.payment_spendable(faction(&self.state, actor)?)? >= self.host_rotate_influence_cost(source)?
+            && !self.pci_inspection_targets(actor)?.is_empty())
+    }
+
+    fn pci_declaration_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let mut options = Vec::new();
+        for source in super::helpers::controlled(&self.state.instances, actor) {
+            if self.pci_declaration_legal(actor, source)? {
+                options.push(json!({
+                    "id":format!("declare-inspection:{}:{}",source.id,source.entry_generation),
+                    "influenceCost":crate::model::JsNumber(self.host_rotate_influence_cost(source)?),
+                    "label":format!("Rotate {} to initiate an additional Psi conflict",self.def(source)?.name)
+                }));
+            }
+        }
+        Ok(options)
+    }
+
+    pub(super) fn prompt_pci_declaration(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That additional conflict is no longer legal.".to_owned());
+        let (id, generation) = option.strip_prefix("declare-inspection:")
+            .and_then(|value| value.rsplit_once(':')).ok_or_else(changed)?;
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        if !self.is_psi_intelligence_inspection(id)? {
+            return unsupported("resolveDeclare: a psi inspection");
+        }
+        if generation.parse::<i64>().ok() != Some(source.entry_generation)
+            || !self.pci_declaration_legal(actor, source)?
+        {
+            return Err(changed());
+        }
+        let options: Vec<_> = self.pci_inspection_targets(actor)?.into_iter()
+            .map(|seat| json!({"id":seat,"label":self.name(&seat)})).collect();
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+            "prompt":"Choose another player for the additional Psi conflict.",
+            "publicPrompt":format!("{} is choosing a conflict target.",self.name(actor)),
+            "options":options,"min":1,"max":1
+        }),super::helpers::literal(json!({
+            "flow":"declare-psi-inspection","sourceId":id,"generation":source.entry_generation,
+            "phase":"conflict"
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    fn finish_pci_declaration(
+        &mut self, actor: &str, target: &str, pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That additional conflict changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        if !self.is_psi_intelligence_inspection(id)? {
+            return unsupported("resolveDeclare: a psi inspection");
+        }
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
+            || pending.resume.get("phase").and_then(Value::as_str) != Some("conflict")
+            || !self.pci_declaration_legal(actor, source)?
+            || !self.pci_inspection_targets(actor)?.iter().any(|seat| seat == target)
+        {
+            return Err(changed());
+        }
+        self.pay_standstill_initiate_cost(actor)?;
+        self.rotate_for_cost(id, actor)?;
+        self.begin_card_action(id, "declare-inspection")?;
+        let generated = self.conflict_source(self.instance(id)?)?;
+        let partial = super::helpers::literal(json!({
+            "origin":"group","type":"psi","behaviorId":"conflict.psi-corps-inspection",
+            "initiatorSeat":actor,"targetFactionSeat":target,"status":"declared",
+            "cardInstanceId":null,"faceDown":false,"resolveFirst":false,"rewardMargin":null,
+            "multiSide":false,"war":false,"automaticOpposition":0,"generatedSource":generated,
+            "inspectionSourceId":id,"deckInspectionReward":{"sourceId":id,"deckSeat":target,"amount":4}
+        }))?;
+        self.add_conflict(&partial)?;
+        self.prompt_conflict()
     }
 
     // ts: Engine.searchReactionRockOpportunity
@@ -495,6 +597,7 @@ impl Engine {
             }
             options.push(Value::Object(option));
         }
+        options.extend(self.pci_declaration_options(&seat_id)?);
         if first
             && unrestricted
             && !self.war_conflict_enemy_seats(&seat_id)?.is_empty()
@@ -603,15 +706,16 @@ impl Engine {
             if printed && has_printed {
                 return unsupported("canDeclarePrintedConflict");
             }
-            if inspection
-                && (behavior
-                    .group
-                    .as_ref()
-                    .is_some_and(|g| g.additional_psi_inspection == Some(true))
-                    || enhancement
-                        .is_some_and(|e| e.additional_hand_inspection_conflict == Some(true)))
-            {
-                return unsupported("canDeclarePsiInspection");
+            if inspection {
+                let pci = self.is_psi_intelligence_inspection(&source.id)?;
+                if pci && self.pci_declaration_legal(previous, source)? {
+                    return Ok(true);
+                }
+                if (!pci && behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection == Some(true)))
+                    || enhancement.is_some_and(|e| e.additional_hand_inspection_conflict == Some(true))
+                {
+                    return unsupported("canDeclarePsiInspection");
+                }
             }
         }
         Ok(false)
@@ -766,18 +870,25 @@ impl Engine {
             flow,
             Some(
                 "declare"
+                    | "declare-psi-inspection"
                     | "participant-tactic-target"
                     | "conflict-modifier-payment"
                     | "crusade-pile"
                     | "action"
                     | "aftermath"
                     | "aftermath-target"
+                    | "aftermath-recovery"
                     | "drakh-pawn-target"
                     | "repair-amount"
                     | "ready-action-cost"
                     | "recovery-plan"
+                    | "recovery-recycle"
+                    | "recovery-marks"
+                    | "recovery-payment"
                     | "discard-recovery-payment"
+                    | "end-turn-event-return"
                     | "variable-influence"
+                    | "duel-return"
                     | "homeworld-bonus"
                     | "accommodation-reward"
                     | "zathras-replacement-return"
@@ -787,6 +898,7 @@ impl Engine {
                     | "target"
                     | "event-chosen-influence"
                     | "hand-inspection"
+                    | "typed-hand-discard"
                     | "inspection-rotation-costs"
                     | "inspection-hand-target"
                     | "inspection-bottom"
@@ -802,6 +914,7 @@ impl Engine {
                     | "host-tool-choice"
                     | "filter"
                     | "consumed-choice"
+                    | "condition-choice"
                     | "attachment-action"
                     | "participation-ability"
                     | "event-strength-choice"
@@ -813,8 +926,11 @@ impl Engine {
                     | "discard"
                     | "buy"
                     | "vote"
+                    | "council-vote-order"
+                    | "council-discard"
                     | "forfeit-pick"
                     | "discard-command-order"
+                    | "guarded-discard"
                     | "ordered-discard-ready"
                     | "ordered-discard-target"
                     | "faction-conflict-target"
@@ -845,6 +961,7 @@ impl Engine {
                     | "response"
                     | "activate-choice"
                     | "activate-target"
+                    | "activate-led-fleet"
                     | "aftermath-copies"
                     | "location-draw-keep"
                     | "location-damage-restore"
@@ -872,11 +989,24 @@ impl Engine {
                 _ => "resolveOptionNative: an untranslated flow",
             });
         }
+        if flow == Some("condition-choice") && pending.resume.get("kind").and_then(Value::as_str) == Some("schism") {
+            return self.answer_schism(actor, pending, option_ids);
+        }
         if flow == Some("inspection-rotation-costs") {
             return self.answer_portents_costs(actor, pending, option_ids);
         }
+        if flow == Some("declare-psi-inspection") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_pci_declaration(actor, option, pending);
+        }
         if flow == Some("vote") {
             return self.finish_ordinary_council_vote(actor, pending, option_ids);
+        }
+        if flow == Some("council-vote-order") {
+            return self.answer_ordinary_council_order(actor, pending, option_ids);
+        }
+        if flow == Some("council-discard") {
+            return self.answer_spirit_discard(actor, pending, option_ids);
         }
         if flow == Some("card-play-negation") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -941,6 +1071,10 @@ impl Engine {
         if flow == Some("ordered-discard-target") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_blue_narn_discard(actor, pending, option);
+        }
+        if flow == Some("guarded-discard") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_guarded_discard(actor, pending, option);
         }
         if flow == Some("discard-command-order") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -1016,6 +1150,9 @@ impl Engine {
             Some("inspection-hand-target") => {
                 return self.answer_portents_hand(actor, pending, &option);
             }
+            Some("typed-hand-discard") => {
+                return self.finish_uncertain_futures_discard(actor, &option, pending);
+            }
             Some("hand-inspection" | "follow-discard") => {
                 return self.answer_telepathic_scan(actor, pending, &option);
             }
@@ -1051,8 +1188,19 @@ impl Engine {
         if flow == Some("repair-amount") {
             return self.finish_fleet_repair_amount(actor, &option, pending);
         }
+        if flow == Some("recovery-recycle") {
+            return self.answer_not_dead_yet_recycle(actor, &option, pending);
+        }
+        if flow == Some("recovery-marks")
+            && pending.resume.get("recycle").and_then(Value::as_bool) == Some(true)
+        {
+            return self.finish_not_dead_yet_recycle(actor, option_ids, pending);
+        }
+        if matches!(flow, Some("recovery-payment" | "recovery-marks")) {
+            return self.finish_paid_recovery_selection(actor, pending, option_ids);
+        }
         if flow == Some("recovery-plan") {
-            return self.finish_heroic_aid_plan(actor, &option, pending);
+            return self.finish_recovery_plan(actor, &option, pending);
         }
         if flow == Some("discard-recovery-payment") {
             if pending.resume.get("actionId").and_then(Value::as_str) == Some("grow") {
@@ -1063,8 +1211,16 @@ impl Engine {
             }
             return self.finish_empire_builder_war(actor, &option, pending);
         }
+        if flow == Some("end-turn-event-return") {
+            let id = pending.resume.get("returnId").and_then(Value::as_str)
+                .ok_or(EngineError::Invariant("end-turn-event-return: the record"))?;
+            return self.finish_paid_recovery_return(actor, id, &option);
+        }
         if flow == Some("variable-influence") {
             return self.finish_variable_repair(actor, &option, pending);
+        }
+        if flow == Some("duel-return") {
+            return self.answer_duel_return(actor, &option, pending);
         }
         if flow == Some("homeworld-bonus") {
             return self.finish_homeworld_bonus(actor, &option, pending);
@@ -1083,6 +1239,9 @@ impl Engine {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_consumed_by_shadows(actor, pending, option);
         }
+        if flow == Some("aftermath-recovery") {
+            return self.finish_aftermath_discard_recovery(actor, pending, option_ids);
+        }
         if flow == Some("casualty-aftermath") {
             return self.finish_casualty_aftermath_choice(actor, option_ids, pending);
         }
@@ -1091,6 +1250,9 @@ impl Engine {
         }
         if flow == Some("aftermath-copies") {
             return self.finish_aftermath_copies(actor, option_ids, pending);
+        }
+        if flow == Some("activate-led-fleet") {
+            return self.finish_lennan_repair(actor, &option, pending);
         }
         if flow == Some("activate-target") {
             return self.finish_activation_target(actor, &option, pending);

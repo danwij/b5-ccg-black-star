@@ -1815,6 +1815,16 @@ impl Run<'_> {
         let method = as_text(&step.get("method").cloned().unwrap_or(Value::Null));
         let args = step.get("args").and_then(Value::as_array).into_iter().flatten().enumerate().map(|(index, arg)| {
             if method == "eventAdditionalTargetLegal" && index == 1 {
+                if let Some(nested) = arg.get("$invoke") {
+                    let Some([source]) = nested.get("args").and_then(Value::as_array).map(Vec::as_slice)
+                        .filter(|_| nested.get("method").and_then(Value::as_str) == Some("behavior")
+                            && nested.get("path").and_then(Value::as_str) == Some("event"))
+                    else {
+                        return unsupported("eventAdditionalTargetLegal: unsupported behavior invocation");
+                    };
+                    let behavior = Self::read_helper_probe(&self.engine_now()?, "behavior", &[self.argument(source)?])?;
+                    return Ok(behavior.get("event").cloned().unwrap_or_else(|| json!({"$undefined": true})));
+                }
                 let Some(path) = arg.get("$ref").and_then(Value::as_str)
                     .filter(|path| path.starts_with('$') && path.ends_with(".event"))
                 else {
@@ -1915,6 +1925,9 @@ impl Run<'_> {
                     }
                     return Ok(seat);
                 }
+            }
+            if method == "sponsorshipConspiracy" && index == 1 {
+                return self.definition_argument(arg);
             }
             if (method == "identityAllows" && index == 0)
                 || (method == "sponsorCost" && index == 1)

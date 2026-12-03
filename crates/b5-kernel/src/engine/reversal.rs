@@ -466,6 +466,7 @@ impl Engine {
                     Some("owner:1251") => Some(ConflictModifierKind::Right),
                     Some("owner:123") => Some(ConflictModifierKind::Momentum),
                     Some("owner:647") => Some(ConflictModifierKind::Demons),
+                    Some("owner:418") => Some(ConflictModifierKind::Duel),
                     _ => None,
                 };
                 let modifier = self.state.conflicts.iter_mut()
@@ -646,6 +647,14 @@ impl Engine {
                     .filter(|grant| Some(grant.id.as_str()) != rule)
                     .collect();
                 seat.scheduled_influence = Some(kept);
+            }
+            OperationKind::TraitGrant => {
+                if let Some(target) = live.filter(|card| same_entry(card)) {
+                    let target_id = target.id.clone();
+                    if let Some(grants) = self.instance_mut(&target_id)?.acquired_traits.as_mut() {
+                        grants.retain(|grant| Some(grant.id.as_str()) != op.rule_effect_id.as_deref());
+                    }
+                }
             }
             OperationKind::ReadySkip => {
                 if let Some(target) = live.filter(|card| same_entry(card)) {

@@ -68,9 +68,10 @@ impl Engine {
         target: &CardInstance,
     ) -> EngineResult<bool> {
         let own = target.controller_seat == actor;
-        // `preserve` only widens the led-fleet test, which `host_readying_blocked` refuses.
+        // `preserve` keeps the leading action, so the led fleet retains its ability.
         if !self.in_play(target)
-            || self.host_readying_blocked(target)?
+            || self.ready_target_blocked_except_led_fleet(target)?
+            || (!spec.preserve && self.led_fleet_would_neutralize_on_ready(target)?)
             || !target.rotated
             || (spec.own == Some(true) && !own)
             || (spec.other_controller == Some(true) && own)
@@ -196,7 +197,7 @@ impl Engine {
         Ok(())
     }
 
-    fn hunted_ready_cost(&self, target: &CardInstance) -> EngineResult<f64> {
+    pub(super) fn hunted_ready_cost(&self, target: &CardInstance) -> EngineResult<f64> {
         if self.reader().has_active_group_suppression(target) {
             return Err(EngineError::Unsupported("hostReadyInfluenceCost: group suppression"));
         }

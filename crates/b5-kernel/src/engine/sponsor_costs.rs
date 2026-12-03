@@ -179,6 +179,52 @@ impl Engine {
             .map_or(2.0, |tension| *tension as f64))
     }
 
+    // ts: Engine.highestPsiRaceTension
+    /// Returns directed tension toward the unique race with the highest total active character Psi.
+    pub(crate) fn highest_psi_race_tension(&self, seat: &FactionState) -> EngineResult<f64> {
+        let mut totals: Vec<(String, f64)> = Vec::new();
+        for card in self.state.instances.values() {
+            if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character {
+                continue;
+            }
+            let Some(race) = self.race(card)? else { continue; };
+            if race.is_empty() || race == "Neutral" {
+                continue;
+            }
+            let definition = self.def(card)?;
+            let reader = self.reader();
+            let loyalties = reader.effective_loyalties(card, definition.as_ref())?;
+            if !loyalties.iter().flatten().any(|loyalty| !loyalty.is_empty() && loyalty != "Neutral") {
+                continue;
+            }
+            let psi = reader.current_ability(card, definition.as_ref(), AbilityName::Psi)?;
+            for loyalty in loyalties.into_iter().flatten().filter(|loyalty| !loyalty.is_empty() && loyalty != "Neutral") {
+                if let Some((_, total)) = totals.iter_mut().find(|(candidate, _)| candidate.as_str() == loyalty.as_str()) {
+                    *total += psi;
+                } else {
+                    totals.push((loyalty, psi));
+                }
+            }
+        }
+        let mut highest: Option<(String, f64)> = None;
+        let mut tied = false;
+        for (race, total) in totals {
+            match highest.as_ref() {
+                None => highest = Some((race, total)),
+                Some((_, current)) if total > *current => {
+                    highest = Some((race, total));
+                    tied = false;
+                }
+                Some((_, current)) if total == *current => tied = true,
+                Some(_) => {}
+            }
+        }
+        let Some((race, total)) = highest else { return Ok(0.0); };
+        if total <= 0.0 || tied || race == seat.race {
+            return Ok(0.0);
+        }
+        Ok(self.state.tensions.get(&tension_key(&seat.race, &race)).map_or(2.0, |value| *value as f64))
+    }
     // ts: Engine.locationCostTextActive
     /// Melat ignores capture suppression, but not independent text blanking.
     pub(crate) fn location_cost_text_active(&self, source: &CardInstance) -> EngineResult<bool> {

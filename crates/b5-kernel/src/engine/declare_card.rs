@@ -486,9 +486,11 @@ impl Engine {
                 "actor": actor, "key": key,
             }))?);
         }
+        if option.starts_with("declare-inspection:") {
+            return self.prompt_pci_declaration(actor, option);
+        }
         for (prefix, path) in [
             ("declare-printed:", "resolveDeclare: a printed conflict"),
-            ("declare-inspection:", "resolveDeclare: a psi inspection"),
             ("declare-recapture:", "resolveDeclare: a recapture"),
         ] {
             if option.starts_with(prefix) {

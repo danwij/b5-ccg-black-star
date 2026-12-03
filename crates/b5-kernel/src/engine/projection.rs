@@ -588,8 +588,9 @@ impl Engine {
             && self.public_development_quote_safe()
             && let Some(source) = source_of("sourceId")
             && self.behavior(source)?.is_some_and(|behavior| behavior.id == "group.imperial-telepaths")
+            && let Some(quote) = self.imperial_bottom_quote(&pending.chooser_seat, pending)?
         {
-            return Err(EngineError::Unsupported("handFilteringBottom"));
+            d.insert("handFilteringBottom".into(), quote);
         }
         if flow == "inspection-bottom" {
             let deck_seat = js_string(resume.get("deckSeat"));

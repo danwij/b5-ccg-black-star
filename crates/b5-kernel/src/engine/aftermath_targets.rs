@@ -5,10 +5,10 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, controlled, faction},
+    helpers::{action_active, active_factions, controlled, faction},
 };
 use crate::model::{
-    AftermathBehavior, CardInstance, CardType, CommitmentRole, ConflictState, MarkName, ZoneName,
+    AbilityName, AftermathBehavior, CardInstance, CardType, CommitmentRole, ConflictState, MarkName, ZoneName,
 };
 
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
@@ -50,6 +50,19 @@ const MARKS: [MarkName; 6] = [
 ];
 
 impl Engine {
+    // ts: Engine.universalConflictAbility
+    pub(super) fn universal_conflict_ability(
+        &self,
+        host: &CardInstance,
+        conflict: &ConflictState,
+    ) -> Option<AbilityName> {
+        conflict.commitments.iter().find(|entry| {
+            entry.instance_id == host.id
+                && entry.entry_generation.is_none_or(|generation| generation == host.entry_generation)
+                && action_active(&self.state, entry.card_action_id.as_deref())
+        }).map(|entry| entry.as_ability)
+    }
+
     fn has_op(effect: Option<&AftermathBehavior>, name: &str) -> bool {
         effect.is_some_and(|effect| effect.ops.iter().any(|op| op.op() == name))
     }
@@ -175,16 +188,12 @@ impl Engine {
         let host = self.state.instances.get(id);
         if let Some(effect) = effect {
             guard(truthy(effect.collar_gun), "collarGunTarget")?;
-            guard(
-                effect
-                    .condition_aftermath
-                    .as_ref()
-                    .map(text)
-                    .transpose()?
-                    .as_deref()
-                    == Some("universal"),
-                "universalConflictAbility",
-            )?;
+            if effect.condition_aftermath.as_ref().map(text).transpose()?.as_deref()
+                == Some("universal")
+                && host.and_then(|card| self.universal_conflict_ability(card, conflict)).is_none()
+            {
+                return Ok(false);
+            }
             if truthy(effect.vulnerable_ambassador)
                 && host.map(|h| h.controller_seat.as_str()) != Some(conflict.initiator_seat.as_str())
             {
@@ -528,7 +537,7 @@ impl Engine {
     }
 
     // ts: Engine.dedicatedAssistantTarget
-    fn dedicated_assistant_target(
+    pub(crate) fn dedicated_assistant_target(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,

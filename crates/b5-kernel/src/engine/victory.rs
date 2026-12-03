@@ -1598,6 +1598,84 @@ impl Engine {
         Ok(found)
     }
 
+    // ts: Engine.offerEndTurnEventReturns, for hand-only paid recovery events.
+    pub(super) fn offer_paid_recovery_returns(&mut self) -> EngineResult<bool> {
+        let turn = self.state.turn;
+        let mut next = None;
+        for item in self.state.end_turn_event_returns.iter_mut().flatten() {
+            if item.resolved || item.canceled == Some(true) || item.turn != turn {
+                continue;
+            }
+            if item.hand_only != Some(true) {
+                return unsupported("offerEndTurnEventReturns");
+            }
+            let Some(card) = self.state.instances.get(&item.source_id).filter(|card| {
+                card.entry_generation == item.generation && card.zone == ZoneName::Discard
+            }) else {
+                item.canceled = Some(true);
+                continue;
+            };
+            if !matches!(card.definition_id.as_str(), "owner:1033" | "owner:1563") {
+                return unsupported("offerEndTurnEventReturns");
+            }
+            next = Some(item.clone());
+            break;
+        }
+        let Some(item) = next else { return Ok(false); };
+        let name = self.def(self.instance(&item.source_id)?)?.name.clone();
+        let choice = self.choice(json!({
+            "questionSourceId":item.source_id,"chooserSeat":item.actor,"kind":"list",
+            "optional":false,"visibility":"public",
+            "prompt":format!("Return {name} at the end of the turn?"),
+            "publicPrompt":format!("{} may recover an event.",self.name(&item.actor)),
+            "options":[{"id":"hand","label":"Return to hand"}],"min":1,"max":1,
+        }), super::helpers::literal(json!({"flow":"end-turn-event-return","returnId":item.id}))?)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    pub(super) fn finish_paid_recovery_return(&mut self, actor: &str, id: &str, destination: &str) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That end-turn return is no longer available.".to_owned());
+        let index = self.state.end_turn_event_returns.iter().flatten().position(|item| item.id == id)
+            .ok_or_else(changed)?;
+        let item = self.state.end_turn_event_returns.as_ref().and_then(|items| items.get(index))
+            .ok_or_else(changed)?;
+        if item.hand_only != Some(true) {
+            return unsupported("finishEndTurnEventReturn");
+        }
+        let card = self.state.instances.get(&item.source_id).ok_or_else(changed)?;
+        if !matches!(card.definition_id.as_str(), "owner:1033" | "owner:1563") {
+            return unsupported("finishEndTurnEventReturn");
+        }
+        if item.actor != actor || item.resolved || item.canceled == Some(true)
+            || item.turn != self.state.turn || card.entry_generation != item.generation
+            || card.zone != ZoneName::Discard || destination != "hand"
+        {
+            return Err(changed());
+        }
+        let source_id = item.source_id.clone();
+        let mut settled = self.clone();
+        let item = settled.state.end_turn_event_returns.as_mut().and_then(|items| items.get_mut(index))
+            .ok_or_else(changed)?;
+        item.resolved = true;
+        item.destination = Some(crate::model::DeckOrHand::Hand);
+        settled.move_zone(&source_id, ZoneName::Hand)?;
+        let serial = settled.state.next_serial;
+        settled.state.next_serial += 1;
+        let key = format!("hand-{actor}-{serial}");
+        let card = settled.instance_mut(&source_id)?;
+        card.face_down = true;
+        card.secret_key = key.clone();
+        let item = settled.state.end_turn_event_returns.as_mut().and_then(|items| items.get_mut(index))
+            .ok_or_else(changed)?;
+        item.return_secret_key = Some(key);
+        let result = settled.check_victory();
+        if result.is_ok() || matches!(&result, Err(EngineError::Paused | EngineError::Settled)) {
+            *self = settled;
+        }
+        result
+    }
+
     // ts: Engine.checkVictory
     /// The end of a turn: eliminations, the Shadow War, the victory check, the end-of-turn
     /// expiries, then either the finished match or the next turn's Ready round.
@@ -1607,16 +1685,8 @@ impl Engine {
         if self.state.status == Status::Finished {
             return Ok(());
         }
-        // ts: Engine.offerEndTurnEventReturns
-        let turn = self.state.turn;
-        if self
-            .state
-            .end_turn_event_returns
-            .iter()
-            .flatten()
-            .any(|item| !item.resolved && item.canceled != Some(true) && item.turn == turn)
-        {
-            return unsupported("offerEndTurnEventReturns");
+        if self.offer_paid_recovery_returns()? {
+            return Ok(());
         }
         self.check_shadow_war_threshold()?;
         let winners = match self.state.ongoing_victory_checkpoint.as_ref() {

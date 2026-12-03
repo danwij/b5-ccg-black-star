@@ -153,7 +153,7 @@ impl Engine {
             conflict.modifiers.iter().flatten().any(|modifier| {
                 !matches!(modifier.kind, ConflictModifierKind::Strange | ConflictModifierKind::Cost
                     | ConflictModifierKind::Accommodations | ConflictModifierKind::Right
-                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons)
+                    | ConflictModifierKind::Momentum | ConflictModifierKind::Demons | ConflictModifierKind::Duel)
             }),
             "conflictStrength: conflict modifiers",
         )?;
@@ -496,6 +496,15 @@ impl Engine {
                 }),
             "conflictStrength: a scoped Holo-Demons modifier",
         )?;
+        if self.state.phase == PhaseName::Resolution
+            && conflict.commitments.iter().any(|entry| std::ptr::eq(entry, commitment))
+            && commitment.seat_id != conflict.initiator_seat
+            && self.has_current_duel(conflict)
+            && !self.conflict_targets_controller(conflict, &commitment.seat_id)?
+        {
+            guard(self.state.abandoned_sources.iter().flatten().next().is_some(), "conflictStrength: a scoped Duel")?;
+            return Ok(0.0);
+        }
         if self.state.phase == PhaseName::Resolution
             && (self.momentum_suppresses(conflict, commitment)
                 || conflict.modifiers.iter().flatten().any(|modifier| {

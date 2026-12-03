@@ -1093,7 +1093,7 @@ impl Engine {
     }
 
     // ts: Engine.monkAttackDamageResist
-    fn monk_attack_damage_resist(
+    pub(crate) fn monk_attack_damage_resist(
         &self,
         card: &CardInstance,
         conflict_id: Option<&str>,
@@ -1192,7 +1192,7 @@ impl Engine {
     }
 
     // ts: Engine.coParticipantFleetResistance
-    fn co_participant_fleet_resistance(
+    pub(crate) fn co_participant_fleet_resistance(
         &self,
         fleet: &CardInstance,
         mut trace: Option<&mut ResistanceTrace<'_>>,

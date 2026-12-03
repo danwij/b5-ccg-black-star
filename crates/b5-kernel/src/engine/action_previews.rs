@@ -56,10 +56,6 @@ impl Engine {
         ) {
             return unsupported("economyProtectionPreviews");
         }
-        // handFilteringPreviews
-        if id == "group.imperial-telepaths" {
-            return unsupported("handFilteringPreviews");
-        }
         // assetOpportunityPreviews: a military agenda previews only from the hand.
         if (matches!(id, "agenda.war-footing" | "agenda.total-war") && hand)
             || id == "group.saboteurs"

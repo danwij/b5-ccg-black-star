@@ -155,6 +155,48 @@ fn ability_value(ability: &ActivatedBehavior) -> EngineResult<Value> {
         .map_err(|error| EngineError::Unrepresentable(format!("an activated ability: {error}")))
 }
 
+pub(super) fn quest_activation(ability: &ActivatedBehavior) -> bool {
+    super::sponsor_costs::js_name(&ability.condition_action).as_deref() == Some("quest")
+}
+
+pub(super) fn quest_activation_op(ability: &ActivatedBehavior, op: &Value) -> bool {
+    quest_activation(ability) && match op.get("op").and_then(Value::as_str) {
+        Some("neutralizeTarget") => true,
+        Some("grantTrait") => op.get("trait").and_then(Value::as_str) == Some("Techno-mage")
+            && op.get("allowFleet").is_none(),
+        _ => false,
+    }
+}
+
+pub(super) fn abbut_conversion(ability: &ActivatedBehavior) -> bool {
+    ability.choice_id.as_deref() == Some("conversion")
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.ops_target_self == Some(true)
+        && ability.current_ability_cost.as_ref().is_some_and(|cost|
+            cost.ability == AbilityName::Intrigue && cost.divisor.0 == 2.0)
+        && matches!(ability.ops.as_slice(), [op] if op.op() == "grantAbilityConversion")
+}
+
+pub(super) fn abbut_inspection(ability: &ActivatedBehavior) -> bool {
+    ability.choice_id.as_deref() == Some("inspect")
+        && ability.target == ActivatedBehaviorTarget::Faction
+        && ability.allow_self_faction_target == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object120(spec)]
+            if spec.zone == crate::model::DeckOrHand::Deck
+                && spec.amount.is_some_and(|amount| amount.0 == 10.0)
+                && spec.deck_end == Some(crate::model::EffectOpObject120DeckEnd::Bottom)
+                && spec.deck_owner == Some(crate::model::ActorOrTarget::Target)
+                && spec.optional_other_player.is_none())
+}
+
+pub(super) fn lennan_repair(ability: &ActivatedBehavior) -> bool {
+    ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.require_leading_fleet == Some(true)
+        && ability.discard_self == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object121(spec)]
+            if spec.leadership_multiplier.0 == 2.0)
+}
+
 pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'_>> {
     let value = ability_value(ability)?;
     let fields = value
@@ -163,6 +205,9 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
     guard(
         fields.keys().any(|key| {
             !(SUPPORTED_KEYS.contains(&key.as_str())
+                || key == "conditionAction" && quest_activation(ability)
+                || (key == "requireLeadingFleet" && lennan_repair(ability))
+                || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf") && abbut_conversion(ability)
                 || key == "endReadyInfluenceCost"
                     && ability.ordered_discard == Some(ActivatedBehaviorOrderedDiscard::TopToDeck)
                     && ability.end_ready_influence_cost.is_some_and(|cost| cost.0 == 7.0))
@@ -183,12 +228,14 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
         let galen_storage = name == "ongoingCard"
             && op.get("kind").and_then(Value::as_str) == Some("galen")
             && ability.target == ActivatedBehaviorTarget::NoneValue;
+        let ranger_reveal = name == "revealSponsorTopCharacter"
+            && ability.target == ActivatedBehaviorTarget::Faction;
         let psi_bottom = name == "inspectDeckAndBottom"
             && ability.target == ActivatedBehaviorTarget::NoneValue
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
         guard(
-            (!SUPPORTED_OPS.contains(&name) && !galen_storage && !psi_bottom)
+            (!SUPPORTED_OPS.contains(&name) && !galen_storage && !psi_bottom && !ranger_reveal && !abbut_inspection(ability) && !lennan_repair(ability) && !quest_activation_op(ability, op))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activation options: an untranslated effect op",
         )?;
@@ -437,6 +484,14 @@ impl Engine {
         target_id: Option<&str>,
     ) -> EngineResult<bool> {
         let ability = activated.ability;
+        if quest_activation(ability) {
+            let Some(card) = target else { return Ok(false) };
+            if !self.in_play(card) || card.neutralized || self.def(card)?.primary_type != CardType::Character
+                || card.controller_seat != actor || self.is_techno_mage(card)?
+            {
+                return Ok(false);
+            }
+        }
         let continuity = self.continuity_kind(source)?;
         guard(
             continuity.is_some_and(|kind| kind != ContinuityCardPolicy::Legend),
@@ -729,6 +784,16 @@ impl Engine {
             && self.fleet_repair_blocked(target)?
         {
             return Ok(false);
+        }
+        if lennan_repair(ability) {
+            let links = led_fleet_ids(&self.state, source);
+            let selected = target_id.filter(|id| links.contains(id)).or_else(|| links.first().copied());
+            let Some(fleet) = selected.and_then(|id| self.state.instances.get(id)) else {
+                return Ok(false);
+            };
+            return Ok(target.is_none_or(|target| target.id == fleet.id)
+                && self.in_play(fleet) && fleet.controller_seat == actor && !fleet.neutralized
+                && self.def(fleet)?.primary_type == CardType::Fleet && !self.fleet_repair_blocked(fleet)?);
         }
         match ability.target {
             ActivatedBehaviorTarget::NoneValue => return Ok(target.is_none()),
@@ -1033,6 +1098,21 @@ impl Engine {
             .is_some_and(|host| host.as_deref().is_some_and(|id| !id.is_empty()))
     }
 
+    pub(super) fn lennan_repair_targets(
+        &self, actor: &str, leader: &CardInstance,
+    ) -> EngineResult<Vec<String>> {
+        let mut targets = Vec::new();
+        for id in led_fleet_ids(&self.state, leader) {
+            let fleet = self.instance(id)?;
+            if self.in_play(fleet) && !fleet.neutralized && fleet.controller_seat == actor
+                && !self.fleet_repair_blocked(fleet)?
+            {
+                targets.push(id.to_owned());
+            }
+        }
+        Ok(targets)
+    }
+
     // ts: Engine.activatedChoiceHasTarget
     pub(super) fn activation_has_target(
         &self,
@@ -1221,7 +1301,6 @@ impl Engine {
                     id,
                     "group.half-damage-chars-in-int-conflict"
                         | "location.quadrant-14"
-                        | "group.imperial-telepaths"
                         | "group.saboteurs"
                         | "event.pain"
                         | "group.drakh-entire"
@@ -1671,6 +1750,13 @@ impl Engine {
             if let Some(fields) = option.as_object_mut() {
                 fields.insert("influenceCost".to_owned(), super::participation::number(cost)?);
             }
+        }
+        if !self.context.offers_only
+            && behavior.id == "group.imperial-telepaths"
+            && let Some(preview) = self.imperial_activation_forecast(actor, card)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("handFiltering".to_owned(), preview);
         }
         if !self.context.offers_only
             && let Some(development) = self.ability_development_preview(actor, card, None)?

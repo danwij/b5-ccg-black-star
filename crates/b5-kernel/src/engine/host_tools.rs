@@ -299,6 +299,126 @@ impl Engine {
         Ok(targets)
     }
 
+    fn host_boost_plans(&self, actor: &str) -> EngineResult<Vec<(&CardInstance, &CardInstance, AbilityName, String, bool)>> {
+        let mut plans = Vec::new();
+        for source in self.state.instances.values() {
+            if !self.in_play(source) || source.face_down || self.host_text_blanked(source)? {
+                continue;
+            }
+            let Some(behavior) = self.behavior(source)? else {
+                continue;
+            };
+            let source_rotates = behavior.id == "enhancement.pulling-strings";
+            let spec = match behavior.id.as_str() {
+                "aftermath.pushing-limits" => behavior.aftermath.as_ref().and_then(|effect| effect.host_boost.as_ref()),
+                "enhancement.pulling-strings" => behavior.enhancement.as_ref().and_then(|effect| effect.host_boost.as_ref()),
+                _ => None,
+            };
+            let Some(spec) = spec else {
+                continue;
+            };
+            let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
+                continue;
+            };
+            if !self.in_play(host) || self.def(host)?.primary_type != CardType::Character
+                || !self.character_action_authority(actor, host)?
+                || !self.effect_source_applies(source, host, Some(actor), &[])?
+                || self.host_blocks_ability_increases(host)?
+            {
+                continue;
+            }
+            let key = format!("activate:host-boost-{}", source.id);
+            if source_rotates {
+                if self.mark_total(host, MarkName::Destiny)? < 1.0
+                    || source.rotated || source.neutralized || source.neutralized_at_turn == Some(self.state.turn)
+                    || self.action_banned(source, &key)? || !self.can_rotate_card_for_cost(source)?
+                    || self.actor_spendable(actor)? < 2.0 + self.host_rotate_influence_cost(source)?
+                {
+                    continue;
+                }
+            } else if host.neutralized || host.neutralized_at_turn == Some(self.state.turn)
+                || self.action_banned(host, &key)?
+                || self.state.host_boost_uses.iter().flatten().any(|entry| {
+                    entry.id == source.id && entry.generation == source.entry_generation && entry.turn == self.state.turn
+                })
+            {
+                continue;
+            }
+            for &ability in &spec.abilities {
+                if ability == AbilityName::Psi && !self.is_teep(host)? {
+                    continue;
+                }
+                let name = super::sponsor_costs::js_name(&ability)
+                    .ok_or(EngineError::Invariant("host boost: an ability name"))?;
+                let option = format!("host-boost:{}:{}:{}:{}:{name}",
+                    source.id, source.entry_generation, host.id, host.entry_generation);
+                plans.push((source, host, ability, option, source_rotates));
+            }
+        }
+        Ok(plans)
+    }
+
+    pub(super) fn host_boost_options(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+        for (source, host, ability, option, source_rotates) in self.host_boost_plans(actor)? {
+            let ability = super::sponsor_costs::js_name(&ability)
+                .ok_or(EngineError::Invariant("host boost: an ability name"))?;
+            let cost = if source_rotates { "apply 2 influence, rotate enhancement" } else { "suffer 2 damage at turn end" };
+            let label = format!("{}: +2 {ability} this turn ({}, {cost}).",
+                self.def(host)?.name, self.def(source)?.name);
+            let performer = if source_rotates { source } else { host };
+            self.character_action_offer(collected, performer, json!({"id": option, "label": label}),
+                NativeCharacterActionKind::Effect, None)?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn use_host_boost(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let Some((source, host, ability, _, source_rotates)) = self.host_boost_plans(actor)?
+            .into_iter().find(|(_, _, _, id, _)| id == option)
+        else {
+            return Err(EngineError::Rejected("That hosted ability is unavailable.".to_owned()));
+        };
+        let host_id = host.id.clone();
+        let host_generation = host.entry_generation;
+        let source_id = source.id.clone();
+        let generation = source.entry_generation;
+        let turn = self.state.turn;
+        let action_source = if source_rotates {
+            let rotate_cost = self.host_rotate_influence_cost(self.instance(&source_id)?)?;
+            if let Some(error) = self.pay_influence(actor, 2.0)? {
+                return Err(EngineError::Rejected(error));
+            }
+            if rotate_cost > 0.0 && let Some(error) = self.pay_influence(actor, rotate_cost)? {
+                return Err(EngineError::Rejected(error));
+            }
+            self.mark_rotated_for_cost(&source_id)?;
+            &source_id
+        } else {
+            &host_id
+        };
+        let op = literal(json!({
+            "op": "continuousAbility", "ability": ability, "amount": 2,
+            "until": "endOfTurn", "requiresExistingPsi": ability == AbilityName::Psi,
+        }))?;
+        let action = self.begin_card_action(action_source, &format!("activate:host-boost-{source_id}"))?;
+        let previous = self.context.current_source_action_id.replace(action);
+        let applied = self.apply_ops(actor, action_source, &[op], std::slice::from_ref(&host_id));
+        self.context.current_source_action_id = previous;
+        applied?;
+        if !source_rotates {
+            self.state.host_boost_uses.get_or_insert_default().push(crate::model::IdGenerationTurn {
+                id: source_id, generation, turn,
+            });
+            self.state.delayed_character_damage.get_or_insert_default().push(crate::model::DelayedCharacterDamage {
+                id: host_id.clone(), generation: crate::model::JsNumber(host_generation as f64),
+                turn: crate::model::JsNumber(turn as f64), amount: crate::model::JsNumber(2.0),
+                source_id: host_id,
+            });
+        }
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
     pub(super) fn host_tool_options(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
         for source in self.state.instances.values() {
             let Some(kind) = self.host_tool_kind(source)?.filter(|kind| native_host_tool(*kind)) else {

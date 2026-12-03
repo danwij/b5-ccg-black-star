@@ -434,6 +434,61 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.revealSponsorTopCharacter, the printed Ranger Operations effect.
+    pub(super) fn ranger_reveal_sponsorship(&mut self, actor: &str, target: &str) -> EngineResult<()> {
+        let Some(top_id) = self.deck(target).into_iter().next() else {
+            return Ok(());
+        };
+        let disclosure_fee = self.agenda_round_fee(actor)?;
+        if disclosure_fee != 0.0 && self.pay_influence(actor, disclosure_fee)?.is_some() {
+            return Ok(());
+        }
+        let definition = self.def(self.instance(&top_id)?)?.into_owned();
+        self.log("public", &format!("{} reveals {} from the top of the deck.",
+            self.name(target), definition.name), None)?;
+        let observers: Vec<_> = super::helpers::active_factions(&self.state)
+            .map(|seat| seat.seat_id.clone()).collect();
+        for observer in observers {
+            self.remember_deck_positions(&observer, target, &[(0, definition.id.clone())])?;
+        }
+        self.note_chance(actor, true)?;
+
+        let drakh = definition.printed_race.as_deref() == Some("Drakh")
+            || definition.subtypes.iter().any(|subtype| subtype == "Drakh");
+        let seat = faction(&self.state, target)?;
+        let mut candidate = self.instance(&top_id)?.clone();
+        candidate.zone = ZoneName::Hand;
+        candidate.controller_seat = target.to_owned();
+        let fee = self.agenda_round_fee(target)?;
+        let legal = if definition.primary_type == CardType::Character && (!drakh || seat.drakh)
+            && self.can_sponsor(seat, &candidate, false, true)?
+        {
+            guard(!self.reaction_card_budget_is_zero(self.instance(&top_id)?)?,
+                "Ranger Operations: a recipient reaction budget")?;
+            let mut ordinary = seat.clone();
+            ordinary.reaction_budget_quote = None;
+            let continuity = ordinary.continuity_application.as_ref()
+                .and_then(|limit| limit.limit.map(|cap| (cap - limit.applied).max(0) as f64));
+            self.payment_spendable(&ordinary)? >= fee && continuity.is_none_or(|cap| cap >= fee)
+        } else {
+            false
+        };
+        if legal && drakh {
+            return Ok(());
+        }
+        if !legal {
+            self.remove_instance(&top_id, ZoneName::Discard)?;
+            self.instance_mut(&top_id)?.face_down = false;
+            return Ok(());
+        }
+        guard(definition.marks_granted.shadow.unwrap_or(0) != 0
+            || definition.marks_granted.vorlon.unwrap_or(0) != 0, "Ranger Operations: sponsored marks")?;
+        if let Some(error) = self.reaction_card_payment(target, &top_id, fee)? {
+            return Err(EngineError::Rejected(error));
+        }
+        self.enter_play_sponsored(&top_id, ZoneName::Support, target, target, None)
+    }
+
     // ts: Engine.drawThenBottomHand, Imperial Telepaths
     pub(super) fn draw_then_bottom_hand(
         &mut self,
@@ -447,6 +502,12 @@ impl Engine {
                 || !self.behavior(self.instance(source)?)?.is_some_and(|b| b.id == "group.imperial-telepaths"),
             "drawThenBottomHand: a different effect",
         )?;
+        if self.context.planning_actor.as_deref() == Some(actor)
+            && self.context.imperial_filtering_source.as_deref() == Some(source)
+        {
+            self.context.imperial_filtering_amounts = Some((draw, bottom));
+            return Ok(());
+        }
         let original: Vec<_> = self.hand(actor)?.iter().map(|card| card.id.clone()).collect();
         let available = self.deck(actor).len().min(2);
         for _ in 0..available {

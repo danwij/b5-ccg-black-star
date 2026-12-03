@@ -872,6 +872,11 @@ impl Engine {
         behavior: &AftermathBehavior,
         conflict: &ConflictState,
     ) -> EngineResult<bool> {
+        if behavior.recovery == Some(crate::model::AftermathBehaviorRecovery::Enhancements)
+            && !self.crystal_participant(seat_id, conflict)?
+        {
+            return Ok(false);
+        }
         if behavior.needs_participant && !truthy(behavior.any_player_may_play) {
             let mut mine = conflict
                 .commitments

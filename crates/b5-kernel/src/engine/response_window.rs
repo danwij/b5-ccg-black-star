@@ -67,6 +67,66 @@ impl Engine {
         Ok(sources)
     }
 
+    // ts: Engine.contingencyMatchesTrigger, for Newton's postAttack
+    pub(crate) fn newton_post_attack_matches(&self, source: &CardInstance) -> EngineResult<bool> {
+        if !self.behavior(source)?.is_some_and(|behavior| {
+            behavior.id == "contingency.newtons-third-law"
+                && behavior.contingency.as_ref().is_some_and(|spec| {
+                    spec.trigger == ContingencyTrigger::HostAttacksForeignCharacter
+                        && spec.continuity_policy.is_none()
+                        && spec.response_policy.is_none()
+                        && spec.damage_response.is_none()
+                })
+        }) {
+            return unsupported("contingencyMatchesTrigger: a different contingency");
+        }
+        if source.face_down && !self.recurring_free_reveal(source) {
+            if self.state.card_play_window.is_some() {
+                return unsupported("contingencyMatchesTrigger: reveal inside a card play window");
+            }
+            if self.actor_spendable(&source.controller_seat)? < self.agenda_round_fee(&source.controller_seat)? {
+                return Ok(false);
+            }
+        }
+        if self.bluff_reveal_banned(source) {
+            return Ok(false);
+        }
+        let Some(context) = self.state.attack_context.as_ref() else {
+            return Ok(false);
+        };
+        let (Some(attacker), Some(target)) = (
+            self.state.instances.get(&context.attacker_id),
+            self.state.instances.get(&context.target_id),
+        ) else {
+            return Ok(false);
+        };
+        if source.attached_to.as_deref() != Some(attacker.id.as_str())
+            || !self.in_play(attacker)
+            || context.attacker_generation.is_some_and(|generation| generation != attacker.entry_generation)
+        {
+            return Ok(false);
+        }
+        let target_type = match context.target_type {
+            Some(kind) => kind,
+            None => self.def(target)?.primary_type,
+        };
+        if target_type != CardType::Character {
+            return Ok(false);
+        }
+        let loyalties = |saved: Option<&Vec<Option<String>>>, race: Option<&Option<String>>, card| {
+            match (saved, race) {
+                (Some(saved), _) => Ok(saved.clone()),
+                (None, Some(race)) => Ok(vec![race.clone()]),
+                (None, None) => self.race(card).map(|race| vec![race]),
+            }
+        };
+        let from = loyalties(context.attacker_loyalties.as_ref(), context.attacker_race.as_ref(), attacker)?;
+        let to = loyalties(context.target_loyalties.as_ref(), context.target_race.as_ref(), target)?;
+        let is_race = |race: &str| !race.is_empty() && race != "Neutral";
+        Ok(from.iter().flatten().any(|race| is_race(race))
+            && to.iter().any(|race| race.as_deref().is_some_and(is_race) && !from.contains(race)))
+    }
+
     // ts: Engine.contingencyMatchesTrigger, for `preAttack`
     fn matches_pre_attack(
         &self,
@@ -388,7 +448,7 @@ impl Engine {
             "chooserSeat": seat_id,
             "kind": "response",
             "optional": true,
-            "visibility": if several { "chooser" } else { "public" },
+            "visibility": if several || matches!(trigger, "duringCouncilVote" | "councilVotePassed") { "chooser" } else { "public" },
             "prompt": "You may reveal a contingency.",
             "publicPrompt": "A response window is open.",
             "options": options,
@@ -459,6 +519,26 @@ impl Engine {
         if contingency.damage_response.is_some() || contingency.trigger != trigger {
             return Ok(false);
         }
+        if matches!(trigger, ContingencyTrigger::DuringCouncilVote | ContingencyTrigger::CouncilVotePassed) {
+            let Some(round) = self.state.vote_round.as_ref() else { return Ok(false) };
+            if round.kind != crate::model::VoteRoundKind::Council
+                || !self.in_play(card) || self.host_text_blanked(card)?
+                || !card.attached_to.as_deref().and_then(|host| self.state.instances.get(host))
+                    .is_some_and(|host| self.in_play(host))
+            {
+                return Ok(false);
+            }
+            return Ok(match (trigger, behavior.as_ref().map(|behavior| behavior.id.as_str())) {
+                (ContingencyTrigger::CouncilVotePassed, Some("contingency.centauri-festival")) => {
+                    round.phase == crate::model::VoteRoundPhase::Passed && round.passed == Some(true)
+                }
+                (ContingencyTrigger::DuringCouncilVote, Some("contingency.diplomatic-payoff")) => {
+                    round.phase == crate::model::VoteRoundPhase::Before
+                        && self.payoff_ambassador(&card.controller_seat)?.is_some()
+                }
+                _ => false,
+            });
+        }
         if trigger == ContingencyTrigger::DiscardRetrieve
             && contingency.require_retriever_has_doom_mark == Some(true)
             && let Some(retrieval) = self.state.pending_discard_retrieval.as_ref()
@@ -487,6 +567,80 @@ impl Engine {
         self.prompt_board_response(ContingencyTrigger::DiscardRetrieve)
     }
 
+    pub(super) fn open_council_responses(&mut self, trigger: ContingencyTrigger) -> EngineResult<()> {
+        self.state.trigger_serial += 1;
+        self.state.revealed_this_trigger = Vec::new();
+        self.state.response_queue = self.turn_order();
+        self.state.response_index = 0;
+        self.prompt_board_response(trigger)
+    }
+
+    fn reveal_council_contingency(
+        &mut self,
+        actor: &str,
+        id: &str,
+        pending: &PendingChoice,
+        trigger: ContingencyTrigger,
+    ) -> EngineResult<()> {
+        let invalid = || EngineError::Rejected("That contingency cannot be revealed.".to_owned());
+        let card = self.state.instances.get(id).filter(|card| {
+            card.controller_seat == actor && card.face_down
+                && pending.resume.get("entries").and_then(|entries| entries.get(id))
+                    .and_then(Value::as_i64) == Some(card.entry_generation)
+        }).ok_or_else(invalid)?;
+        if self.state.revealed_this_trigger.contains(&card.definition_id)
+            || !self.matches_board_trigger(card, trigger)?
+        {
+            return Err(invalid());
+        }
+        let definition_id = card.definition_id.clone();
+        let ambassador = if trigger == ContingencyTrigger::DuringCouncilVote {
+            Some(self.payoff_ambassador(actor)?
+                .ok_or_else(|| EngineError::Rejected("Your ambassador cannot pay the rotation cost.".to_owned()))?
+                .id.clone())
+        } else {
+            None
+        };
+        self.state.revealed_this_trigger.push(definition_id);
+        if let Some(ambassador) = ambassador {
+            self.rotate_for_cost(&ambassador, actor)?;
+            self.agenda_round_reveal(id, actor)?;
+            self.instance_mut(id)?.face_down = false;
+            self.remove_instance(id, ZoneName::Discard)?;
+            let cost = super::helpers::literal(json!({"op": "powerBonus", "amount": -1}))?;
+            self.apply_ops(actor, id, &[cost], &[])?;
+            return self.cancel_native_council_vote(actor);
+        }
+        self.agenda_round_reveal(id, actor)?;
+        self.instance_mut(id)?.face_down = false;
+        self.move_zone(id, ZoneName::Discard)?;
+        self.instance_mut(id)?.attached_to = None;
+        self.adjust_council_tensions(actor, -1.0, Some("Centauri"))?;
+        let name = self.def(self.instance(id)?)?.name.clone();
+        self.log("public", &format!("{} reveals {name}.", self.name(actor)), None)?;
+        self.prompt_board_response(ContingencyTrigger::CouncilVotePassed)
+    }
+
+    // ts: Engine.applyApplicableOps adjustAllTensions
+    pub(super) fn adjust_council_tensions(&mut self, actor: &str, delta: f64, toward: Option<&str>) -> EngineResult<()> {
+        let start = self.state.change_log.len();
+        let tensions: Vec<_> = self.state.tensions.iter().filter(|(key, _)| {
+            let Some(toward) = toward else { return true };
+            let race = |value: &str| self.state.factions.iter().find(|faction| faction.faction_id == value)
+                .map_or_else(|| value.to_owned(), |faction| faction.race.clone());
+            key.split_once("->").is_some_and(|(from, to)| race(to) == toward && race(from) != toward)
+        }).map(|(key, value)| (key.clone(), *value)).collect();
+        for (key, before) in tensions {
+            let after = self.set_tension(&key, before as f64 + delta, None)?;
+            self.record_tension_change(&key, (after - before) as f64)?;
+        }
+        let changes: Vec<_> = self.state.change_log[start..].iter().map(|change| (change.id.clone(), change.amount)).collect();
+        for (id, amount) in changes {
+            self.record_benefit(json!({"kind": "directedChange", "seatId": actor, "amount": amount, "ruleEffectId": id}))?;
+        }
+        Ok(())
+    }
+
     // ts: Engine.resolveResponse
     /// Reveals are translated for `preAttack` only, and every other window's answer is not.
     pub(crate) fn resolve_response(
@@ -499,12 +653,20 @@ impl Engine {
             Some("preAttack") => None,
             Some("characterSponsored") => Some(ContingencyTrigger::CharacterSponsored),
             Some("discardRetrieve") => Some(ContingencyTrigger::DiscardRetrieve),
+            Some("duringCouncilVote") => Some(ContingencyTrigger::DuringCouncilVote),
+            Some("councilVotePassed") => Some(ContingencyTrigger::CouncilVotePassed),
             _ => return unsupported("resolveOptionNative: response"),
         };
         if option.starts_with("captain-search:") {
             return unsupported("resolveResponse: a captain search");
         }
         if let Some(card_id) = option.strip_prefix("reveal:") {
+            if let Some(trigger @ (ContingencyTrigger::CouncilVotePassed | ContingencyTrigger::DuringCouncilVote)) = trigger {
+                return self.reveal_council_contingency(actor, card_id, pending, trigger);
+            }
+            if trigger == Some(ContingencyTrigger::DiscardRetrieve) {
+                return self.reveal_lost_opportunities(actor, card_id, pending);
+            }
             if trigger.is_some() {
                 return unsupported("resolveResponse: a reveal");
             }
@@ -516,6 +678,69 @@ impl Engine {
             Some(trigger) => self.prompt_board_response(trigger),
             None => self.prompt_pre_attack_response(),
         }
+    }
+
+    // ts: Engine.resolveResponse, with removeRetrievingCardFromGame.
+    fn reveal_lost_opportunities(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let rejected = |message: &str| EngineError::Rejected(message.to_owned());
+        let entries = pending.resume.get("entries");
+        let card = self.state.instances.get(card_id).filter(|card| {
+            card.controller_seat == actor && entries.is_none_or(|entries| {
+                entries.get(card_id).and_then(Value::as_i64) == Some(card.entry_generation)
+            })
+        }).ok_or_else(|| rejected("That contingency cannot be revealed."))?;
+        if !self.behavior(card)?.is_some_and(|behavior| behavior.id == "contingency.lost-opportunities") {
+            return unsupported("resolveResponse: a discard retrieval reveal");
+        }
+        let trigger = ContingencyTrigger::DiscardRetrieve;
+        let retrieval = self.state.pending_discard_retrieval.as_ref()
+            .ok_or_else(|| rejected("That contingency cannot be revealed now."))?;
+        if !self.matches_board_trigger(card, trigger)? {
+            return Err(rejected("That contingency cannot be revealed now."));
+        }
+        if self.state.revealed_this_trigger.contains(&card.definition_id) {
+            return Err(rejected("That contingency already answered this occurrence."));
+        }
+        let retrieving = self.state.instances.get(&retrieval.card_id)
+            .ok_or_else(|| rejected("There is no retrieving card."))?;
+        let removal = if retrieving.zone == ZoneName::Discard
+            && retrieval.generation.is_none_or(|generation| generation == retrieving.entry_generation)
+            && retrieval.owner_seat.as_ref().is_none_or(|owner| owner == &retrieving.owner_seat)
+        {
+            Some((retrieving.id.clone(), self.def(retrieving)?.name.clone()))
+        } else {
+            None
+        };
+        let host_id = card.attached_to.clone();
+        let definition_id = card.definition_id.clone();
+        let card_name = self.def(card)?.name.clone();
+        self.state.revealed_this_trigger.push(definition_id);
+        self.agenda_round_reveal(card_id, actor)?;
+        self.instance_mut(card_id)?.face_down = false;
+        self.move_zone(card_id, ZoneName::Discard)?;
+        self.instance_mut(card_id)?.attached_to = None;
+        let source = self.instance(card_id)?;
+        let host = host_id.as_deref().and_then(|id| self.state.instances.get(id));
+        let applies_to_host = match host {
+            Some(host) => self.effect_source_applies(source, host, Some(actor), &[])?,
+            None => true,
+        };
+        if applies_to_host {
+            if let Some((id, name)) = removal {
+                if self.effect_source_applies(source, self.instance(&id)?, Some(actor), &[])? {
+                    self.remove_instance(&id, ZoneName::Removed)?;
+                }
+                self.log("public", &format!("{name} is removed from the game (Lost Opportunities)."), None)?;
+            }
+            self.check_shadow_war_threshold()?;
+        }
+        self.log("public", &format!("{} reveals {card_name}.", self.name(actor)), None)?;
+        self.prompt_board_response(trigger)
     }
 
     // ts: the reveal of Engine.resolveResponse, with Engine.contingencyRevealTargets
@@ -870,14 +1095,21 @@ impl Engine {
         let Some(retrieval) = self.state.pending_discard_retrieval.clone() else {
             return Ok(());
         };
+        let recycle_receipt = if let Some(operation_id) = &retrieval.event_operation_id {
+            let card = self.state.instances.get(&retrieval.card_id)
+                .ok_or(EngineError::Invariant("Not Dead Yet: the retrieval target"))?;
+            if !self.behavior(card)?.is_some_and(|b| b.id == "event.not-dead-yet") {
+                return unsupported("finishResponseWindow: a retrieval follow-up");
+            }
+            Some(operation_id.clone())
+        } else {
+            None
+        };
         if retrieval.reaction_action.is_some()
-            || retrieval.event_operation_id.is_some()
-            || retrieval.after_duel.is_some()
             || retrieval.soul_return.is_some()
             || retrieval.assembly_return.is_some()
             || retrieval.after_targeted_conflict.is_some()
             || retrieval.after_roam_conflict_id.is_some()
-            || self.state.aftermath_recovery_queue.is_some()
         {
             return unsupported("finishResponseWindow: a retrieval follow-up");
         }
@@ -905,8 +1137,33 @@ impl Engine {
             card.controller_seat = card.owner_seat.clone();
             card.attached_to = None;
             card.secret_key = format!("hand-{id}-{serial}");
+            if let Some(receipt) = recycle_receipt
+                && let Some(operation) = self.state.operations.iter_mut().find(|op| op.id == receipt)
+            {
+                operation.retrieval_hand_key = Some(card.secret_key.clone());
+            }
+            if let Some(queue) = &self.state.aftermath_recovery_queue
+                && let Some(receipt) = self.state.operations.iter_mut().rev().find(|op| {
+                    op.kind == crate::model::OperationKind::DiscardRetrieval
+                        && op.target_instance_id.as_deref() == Some(id.as_str())
+                        && op.aftermath_play_id == queue.play_id && !op.reversed
+                })
+            {
+                receipt.retrieval_hand_key = Some(card.secret_key.clone());
+            }
+            if let Some(duel) = &retrieval.after_duel
+                && let Some(receipt) = self.state.operations.iter_mut().find(|op| op.id == duel.operation_id)
+            {
+                receipt.retrieval_hand_key = Some(card.secret_key.clone());
+            }
         }
         self.state.pending_discard_retrieval = None;
+        if let Some(duel) = retrieval.after_duel {
+            return self.resume_after_duel(&duel.conflict_id);
+        }
+        if self.state.aftermath_recovery_queue.is_some() {
+            return self.continue_aftermath_discard_recovery();
+        }
         Ok(())
     }
 
@@ -921,6 +1178,9 @@ impl Engine {
                 // `finishResponseWindow`: no trigger-specific step, and the attack context ends.
                 self.state.attack_context = None;
                 return Ok(());
+            }
+            if matches!(trigger, ContingencyTrigger::DuringCouncilVote | ContingencyTrigger::CouncilVotePassed) {
+                return self.finish_council_responses(trigger);
             }
             return self.finish_discard_retrieval();
         };
@@ -944,10 +1204,11 @@ impl Engine {
             entries.insert(card.id.clone(), Value::from(card.entry_generation));
             revealable.push(card.id.clone());
         }
-        let name = if sponsored {
-            "characterSponsored"
-        } else {
-            "discardRetrieve"
+        let name = match trigger {
+            ContingencyTrigger::CharacterSponsored => "characterSponsored",
+            ContingencyTrigger::DuringCouncilVote => "duringCouncilVote",
+            ContingencyTrigger::CouncilVotePassed => "councilVotePassed",
+            _ => "discardRetrieve",
         };
         self.prompt_response_choice(&seat_id, name, options, entries, &revealable)
     }

@@ -9,7 +9,8 @@ use super::{
     helpers::{faction, literal},
 };
 use crate::model::{
-    AftermathBehavior, CardType, ConflictStateStatus, EffectOp, ResponseCardPolicy, ZoneName,
+    AftermathBehavior, AftermathBehaviorRecovery, CardType, ConflictStateStatus, EffectOp, IdGeneration,
+    PendingChoice, ResponseCardPolicy, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -326,7 +327,9 @@ impl Engine {
             effect.benefit_settlement.is_some(),
             "finishAftermathPlay: a benefit settlement",
         )?;
-        guard(effect.recovery.is_some(), "finishAftermathPlay: a recovery")?;
+        guard(effect.recovery.is_some_and(|kind| !matches!(kind,
+            AftermathBehaviorRecovery::Enhancements | AftermathBehaviorRecovery::ConflictCasualties)),
+            "finishAftermathPlay: a recovery")?;
         guard(effect.settlement.is_some(), "prepareSettlement")?;
         guard(effect.attack_mark.is_some(), "attackMarkChoices")?;
         guard(
@@ -355,16 +358,6 @@ impl Engine {
         guard(
             effect.boost_ability_used_in_conflict.is_some(),
             "finishAftermathPlay: a used ability boost",
-        )?;
-        guard(
-            effect
-                .condition_aftermath
-                .as_ref()
-                .map(text)
-                .transpose()?
-                .as_deref()
-                == Some("universal"),
-            "universalConflictAbility",
         )?;
         guard(
             effect.recovery_service.is_some(),
@@ -432,7 +425,19 @@ impl Engine {
         card_id: &str,
         conflict_id: &str,
         targets: &[String],
+        choice: CasualtyChoice,
+    ) -> EngineResult<()> {
+        self.finish_aftermath_play_with_recovery(actor, card_id, conflict_id, targets, choice, None)
+    }
+
+    fn finish_aftermath_play_with_recovery(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        conflict_id: &str,
+        targets: &[String],
         mut choice: CasualtyChoice,
+        recovery: Option<Vec<IdGeneration>>,
     ) -> EngineResult<()> {
         // ts: Engine.aftermathConflictContext; a recorded outcome change is not translated.
         guard(
@@ -455,6 +460,38 @@ impl Engine {
         self.aftermath_protection(actor, targets, &effect)?;
         self.aftermath_target_recheck(actor, card_id, conflict_id, targets, &effect)?;
         Self::aftermath_play_guards(&effect)?;
+        let universal_ability = if effect.condition_aftermath.as_ref().map(text).transpose()?.as_deref()
+            == Some("universal")
+        {
+            let conflict = self.conflict(conflict_id)?;
+            let ability = targets.first()
+                .and_then(|id| self.state.instances.get(id))
+                .and_then(|host| self.universal_conflict_ability(host, conflict));
+            let Some(ability) = ability else {
+                return rejected("That aftermath target is no longer legal.");
+            };
+            Some(ability)
+        } else {
+            None
+        };
+        let recovery = if matches!(effect.recovery, Some(
+            AftermathBehaviorRecovery::Enhancements | AftermathBehaviorRecovery::ConflictCasualties))
+        {
+            guard(!matches!(behavior_id.as_str(), "aftermath.ancient-data-crystal" | "aftermath.eva-salvaging")
+                || !targets.is_empty(),
+                "finishAftermathPlay: another discard recovery")?;
+            if let Some(entries) = recovery {
+                Some(entries)
+            } else {
+                let (entries, limit) = self.aftermath_discard_recovery_pool(actor, card_id, conflict_id)?;
+                if !entries.is_empty() && limit > 0 {
+                    return self.prompt_aftermath_discard_recovery(actor, card_id, conflict_id, &entries, limit);
+                }
+                Some(Vec::new())
+            }
+        } else {
+            None
+        };
         if let Some(kind) = effect.casualty_settlement
             && !self.prepare_casualty_aftermath(
                 actor,
@@ -544,9 +581,17 @@ impl Engine {
                 .get_or_insert_default()
                 .push(entry);
         }
+        if universal_ability.is_some() {
+            self.instance_mut(card_id)?.universal_ability = universal_ability;
+        }
         let applied = self.apply_ops(actor, card_id, &ops, &effect_targets);
         self.context.aftermath_play_context_id = None;
         applied?;
+        if let Some(entries) = &recovery {
+            self.state.aftermath_recovery_queue = Some(crate::model::AftermathRecoveryQueue {
+                actor:actor.to_owned(), source_id:card_id.to_owned(), play_id:Some(play_id.clone()), entries:entries.clone(),
+            });
+        }
         if record {
             let operation_ids: Vec<String> = self
                 .state
@@ -556,7 +601,10 @@ impl Engine {
                 .map(|entry| entry.id.clone())
                 .collect();
             let mut ops_json = super::content::aftermath_ops_json(&behavior_id)?;
-            let added: Vec<Value> = settlement.into_iter().chain(consequence).collect();
+            let mut added: Vec<Value> = settlement.into_iter().chain(consequence).collect();
+            if let Some(entries) = &recovery {
+                added.push(json!({"op":"recoverSelectedCards","from":"discard","entries":entries}));
+            }
             if !added.is_empty() {
                 let mut listed: Vec<Value> = serde_json::from_str(&ops_json).map_err(|error| {
                     EngineError::Unrepresentable(format!("aftermath ops: {error}"))
@@ -595,12 +643,199 @@ impl Engine {
             &format!("{} plays {name}.", self.name(actor)),
             None,
         )?;
-        guard(
-            self.state.aftermath_recovery_queue.is_some(),
-            "continueAftermathRecovery",
-        )?;
+        if self.state.aftermath_recovery_queue.is_some() {
+            return self.continue_aftermath_discard_recovery();
+        }
         if self.state.pending.is_some() {
             return Ok(());
+        }
+        self.advance_aftermath_round()
+    }
+
+    // ts: Engine.crystalParticipant
+    pub(super) fn crystal_participant(&self, actor: &str, conflict: &crate::model::ConflictState) -> EngineResult<bool> {
+        use super::helpers::action_active;
+        if conflict.recovery_participants.iter().flatten().any(|entry| {
+            entry.seat_id == actor && action_active(&self.state, entry.action_id.as_deref())
+        }) {
+            return Ok(true);
+        }
+        for entry in &conflict.commitments {
+            if entry.seat_id != actor || !action_active(&self.state, entry.card_action_id.as_deref()) {
+                continue;
+            }
+            if let Some(card) = self.state.instances.get(&entry.instance_id)
+                && entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+                && self.def(card)?.primary_type == CardType::Character
+                && self.effective_bold_traits(card)?.iter().any(|text| {
+                    text.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').any(|word| {
+                        ["Corporate", "Crusade", "Explorer", "Legacy"].iter()
+                            .any(|trait_| word.eq_ignore_ascii_case(trait_))
+                    })
+                })
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    fn aftermath_discard_recovery_pool(&self, actor: &str, source: &str, conflict: &str)
+        -> EngineResult<(Vec<IdGeneration>, usize)>
+    {
+        let source = self.instance(source)?;
+        let (cards, limit, _) = self.discard_recovery_spec(actor, source, self.conflict(conflict)?)?;
+        Ok((cards.iter().map(|card| IdGeneration { id:card.id.clone(), generation:card.entry_generation }).collect(), limit))
+    }
+
+    fn discard_recovery_spec<'a>(
+        &'a self, actor: &str, source: &crate::model::CardInstance, conflict: &crate::model::ConflictState,
+    ) -> EngineResult<(Vec<&'a crate::model::CardInstance>, usize, [usize; 2])> {
+        use crate::model::CharacterOrFleet;
+        let kind = match self.behavior(source)?.as_ref().map(|b| b.id.as_str()) {
+            Some("aftermath.ancient-data-crystal") => AftermathBehaviorRecovery::Enhancements,
+            Some("aftermath.eva-salvaging") => AftermathBehaviorRecovery::ConflictCasualties,
+            _ => return Err(EngineError::Unsupported("aftermathRecoverySpec: another discard pool")),
+        };
+        let (mut character_quota, mut fleet_quota) = (0, 0);
+        for entry in conflict.recovery_neutralizations.iter().flatten().filter(|entry| entry.seat_id != actor) {
+            match entry.r#type {
+                CharacterOrFleet::Character => character_quota += 1,
+                CharacterOrFleet::Fleet => fleet_quota += 1,
+            }
+        }
+        let mut cards = Vec::new();
+        for card in self.state.instances.values().filter(|card| card.owner_seat == actor && card.zone == ZoneName::Discard) {
+            let category = self.def(card)?.primary_type;
+            if (kind == AftermathBehaviorRecovery::Enhancements && category == CardType::Enhancement)
+                || (kind == AftermathBehaviorRecovery::ConflictCasualties
+                    && (category == CardType::Character && character_quota > 0
+                        || category == CardType::Fleet && fleet_quota > 0))
+            {
+                cards.push(card);
+            }
+        }
+        let max = if kind == AftermathBehaviorRecovery::Enhancements { 2 } else { character_quota + fleet_quota };
+        Ok((cards, max, [character_quota, fleet_quota]))
+    }
+
+    pub(super) fn probe_aftermath_discard_recovery_spec(
+        &self, actor: &str, source: &crate::model::CardInstance, conflict: &crate::model::ConflictState,
+    ) -> EngineResult<Value> {
+        let (cards, max, [character, fleet]) = self.discard_recovery_spec(actor, source, conflict)?;
+        Ok(json!({"cards":cards,"from":"discard","quotas":{"character":character,"fleet":fleet},"min":0,"max":max}))
+    }
+
+    fn prompt_aftermath_discard_recovery(
+        &mut self, actor: &str, source: &str, conflict: &str, entries: &[IdGeneration], limit: usize,
+    ) -> EngineResult<()> {
+        let generation = self.instance(source)?.entry_generation;
+        let mut options = Vec::with_capacity(entries.len());
+        let mut offered = Map::new();
+        for entry in entries {
+            let name = &self.def(self.instance(&entry.id)?)?.name;
+            options.push(json!({"id":entry.id,"label":name}));
+            offered.insert(entry.id.clone(),json!(entry.generation));
+        }
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":true,"visibility":"public",
+            "prompt":"Choose cards to recover into your hand.",
+            "publicPrompt":format!("{} is selecting recovered cards.",self.name(actor)),
+            "options":options,"min":0,"max":limit.min(entries.len()),
+        }), literal(json!({
+            "flow":"aftermath-recovery","sourceId":source,"generation":generation,"conflictId":conflict,
+            "targets":[],"targetGenerations":{},"entries":offered,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn finish_aftermath_discard_recovery(
+        &mut self, actor: &str, pending: &PendingChoice, choices: &[String],
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That recovery source or target changed.".to_owned());
+        let source = pending.resume.get("sourceId").and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id)).ok_or_else(changed)?;
+        let conflict = pending.resume.get("conflictId").and_then(Value::as_str).ok_or_else(changed)?;
+        if source.zone != ZoneName::Hand
+            || Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
+            || !self.aftermath_legal(actor, &source.id, conflict)?
+        {
+            return Err(changed());
+        }
+        let id = source.id.clone();
+        let (pool, limit) = self.aftermath_discard_recovery_pool(actor, &id, conflict)?;
+        let offered = pending.resume.get("entries").and_then(Value::as_object).ok_or_else(changed)?;
+        if choices.len() > limit {
+            return rejected("Choose eligible recovery entries.");
+        }
+        let mut entries = Vec::with_capacity(choices.len());
+        for selected in choices {
+            let generation = offered.get(selected).and_then(Value::as_i64);
+            let Some(entry) = pool.iter().find(|entry| entry.id == *selected && Some(entry.generation) == generation)
+                .filter(|entry| !entries.contains(entry))
+            else {
+                return rejected("Choose eligible recovery entries.");
+            };
+            entries.push(entry.clone());
+        }
+        if self.behavior(source)?.is_some_and(|b| b.id == "aftermath.eva-salvaging") {
+            let (_, _, [character_quota, fleet_quota]) =
+                self.discard_recovery_spec(actor, source, self.conflict(conflict)?)?;
+            let (mut characters, mut fleets) = (0, 0);
+            for entry in &entries {
+                match self.def(self.instance(&entry.id)?)?.primary_type {
+                    CardType::Character => characters += 1,
+                    CardType::Fleet => fleets += 1,
+                    CardType::Group | CardType::Location | CardType::Enhancement | CardType::Agenda
+                    | CardType::Event | CardType::Contingency | CardType::Conflict | CardType::Aftermath => {
+                        return rejected("Choose eligible recovery entries.");
+                    }
+                }
+            }
+            if characters > character_quota || fleets > fleet_quota {
+                return rejected("Those recoveries exceed the conflict's type-specific limits.");
+            }
+        }
+        self.finish_aftermath_play_with_recovery(actor, &id, conflict, &[], CasualtyChoice::default(), Some(entries))
+    }
+
+    pub(super) fn continue_aftermath_discard_recovery(&mut self) -> EngineResult<()> {
+        let Some(mut queue) = self.state.aftermath_recovery_queue.take() else { return Ok(()); };
+        if !self.behavior(self.instance(&queue.source_id)?)?.is_some_and(|b| {
+            matches!(b.id.as_str(), "aftermath.ancient-data-crystal" | "aftermath.eva-salvaging")
+        }) {
+            self.state.aftermath_recovery_queue = Some(queue);
+            return Err(EngineError::Unsupported("continueAftermathRecovery"));
+        }
+        while !queue.entries.is_empty() {
+            let entry = queue.entries.remove(0);
+            let Some(card) = self.state.instances.get(&entry.id).filter(|card| {
+                card.entry_generation == entry.generation && card.owner_seat == queue.actor && card.zone == ZoneName::Discard
+            }) else { continue; };
+            let name = self.def(card)?.name.clone();
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let id = format!("op-{serial}");
+            let mut operation = json!({
+                "id":id,"kind":"discardRetrieval","seatId":queue.actor,"sourceInstanceId":queue.source_id,
+                "targetInstanceId":entry.id,"targetEntryGeneration":entry.generation,"amount":1,
+                "reversible":true,"reversed":false,
+            });
+            if let Some(play_id) = &queue.play_id {
+                let fields = operation.as_object_mut().ok_or(EngineError::Invariant("discard recovery operation"))?;
+                fields.insert("aftermathPlayId".to_owned(),json!(play_id));
+                if let Some(play) = self.state.aftermath_plays.iter_mut().find(|play| play.id == *play_id) {
+                    play.operation_ids.push(id);
+                }
+            }
+            self.state.operations.push(literal(operation)?);
+            self.log("public", &format!("{} retrieves {name} from discard.",self.name(&queue.actor)), None)?;
+            self.state.pending_discard_retrieval = Some(literal(json!({
+                "cardId":entry.id,"seatId":queue.actor,"generation":entry.generation,"ownerSeat":queue.actor,
+            }))?);
+            self.state.aftermath_recovery_queue = Some(queue);
+            return self.open_discard_retrieve_responses();
         }
         self.advance_aftermath_round()
     }
