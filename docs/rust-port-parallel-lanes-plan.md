@@ -995,14 +995,36 @@ counts above are read from the report only; no test was rerun.
   exposed the separate hand-discard reversal guard. The two Personal Sacrifice cases
   passed their contribution and neutralization checks.
 
-  **Restart here.** Cycle 3, batch 8 uses `cycle-03-batch-07-20261203/candidate`
+  Cycle 3, batch 8 used `cycle-03-batch-07-20261203/candidate`
   as `-PreviousRun`. Use the combined
   [Galen activation option](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-batch-08-galen-options/),
   [Quarantine movement](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-08-quarantine-movement/),
   and [Quarantine participation](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-08-quarantine-participation/)
-  drafts. Hand-discard reversal and a bounded faction-mark purge are in preparation.
+  drafts. The other changes were [Telepathic Scan hand-discard reversal](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-batch-08-telepathic-discard-reversal/)
+  and [bounded faction-mark purge](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-08-faction-mark-purge/).
   [Drakh pawn prerequisites](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-08-generated-conflict-prerequisites/)
   explain why an option-only change cannot reach the generated-token privacy fixtures.
+
+- **Cycle 3, batch 8 of 10** — Merged at `f24cfb18`. The
+  [shared gate](../.b5-experiments/rust-port-lanes/cycle-03-batch-08-20261203/)
+  retained 433 cases, added 62 passes, advanced 71 cases to later steps,
+  and changed 31 guards within a step. The archived baseline took 21.48 seconds,
+  the shared build took 54.57 seconds, and candidate tests took 28.27 seconds.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-03-batch-08-20261203/witness-comparison.json)
+
+  Quarantine rejected a newly promoted offered target before spending. The positive
+  and restart cases moved from sponsorship to the direct `cannotDeclareAttack` probe.
+  Garibaldi's threshold and attachment-transfer case passed. Telepathic Scan reversed
+  exactly the recorded discard and preserved unrelated effects. Resist Control passed
+  its mark and influence assertions. Attack the Underlings moved to the faction-target
+  prompt probe after checking its purge and payout.
+
+  **Restart here.** Cycle 3, batch 9 uses `cycle-03-batch-08-20261203/candidate`
+  as `-PreviousRun`. Available drafts are
+  [Night and Ghost Ship reward choices](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-09-neutralization-benefit/)
+  and [repair cost probe](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-09-repair-cost-probe/).
+  Other lanes are preparing the bounded Drakh sponsorship plan and pawn declaration,
+  and the Quarantine attack-legality probe.
 
 ## 10. Merge coverage ledger
 
@@ -1158,6 +1180,9 @@ cases, 580 reached a later step and 610 changed guards within a step. Zero stopp
 - **`bfa7d14c`, cycle 3 batch 7 of 10** — 1,060 cases. **280 passing (+151), 780 unsupported (−151),
   zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-07-20261203/candidate/frontier.json)
+- **`f24cfb18`, cycle 3 batch 8 of 10** — 433 cases. **118 passing (+62), 315 unsupported (−62),
+  zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-08-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
