@@ -923,12 +923,38 @@ counts above are read from the report only; no test was rerun.
   promotion and the restricted balance falling from eight to six before the stats mutator.
   Its focused runtime witness does not compare the payment receipt fields.
 
-  **Restart here.** Cycle 3, batch 5 uses `cycle-03-batch-04-20261203/candidate`
+  Cycle 3, batch 5 used `cycle-03-batch-04-20261203/candidate`
   as `-PreviousRun`. Drafts include
   [direct non-attack damage probe](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-05-damage-probe/)
   [rotation and neutralization replacement treatment](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-05-rotate-neutralize-replacement/),
   and [direct payment helpers](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-batch-05-fixture-payment/).
-  Commitment input normalization and the private inspection continuation are in preparation.
+  The remaining change was the [private Telepathic Scan continuation](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-05-telepathic-scan/).
+
+- **Cycle 3, batch 5 of 10** — Merged at `c8169db1`. The
+  [verified gate](../.b5-experiments/rust-port-lanes/cycle-03-batch-05-source-id-20261203/)
+  retained 1,135 cases, added 19 passes, advanced 89 cases to later fixture steps,
+  and changed four guards within a step. The archived baseline took 54.84 seconds, the
+  shared build took 89 seconds, and candidate tests took 56.75 seconds.
+  [Witness comparison](../.b5-experiments/rust-port-lanes/cycle-03-batch-05-source-id-20261203/witness-comparison.json)
+
+  Five Telepathic Scan cases became passing, including saved base Psi and both private
+  audiences with spectator exclusion. The discard case still reaches the aftermath filter
+  while settling the answer. Vorlon Cruiser passed both attack directions, non-attack
+  damage, and expiry on Ready. Enlightened G'Kar passed deferred treatment and one-shot
+  revival. The broader restart scenario still reaches the generated conflict label path.
+  The Goods and Services fixture passed the restricted payment checks before the separate
+  `reverseBenefit` probe. The [first candidate](../.b5-experiments/rust-port-lanes/cycle-03-batch-05-20261203/)
+  retained the failed build from comparing an optional event source ID with a string.
+  Remove the redundant deserialized `reward_kind` field in the next batch; the Scan
+  continuation already validates the wire field before deserializing.
+
+  **Restart here.** Cycle 3, batch 6 uses `cycle-03-batch-05-source-id-20261203/candidate`
+  as `-PreviousRun`. Drafts are
+  [plain War scoring](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-06-plain-war/),
+  [mark admission probes](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-06-mark-probes/),
+  [restricted restoration reversal](../.b5-experiments/rust-port-lanes/lane-2-evidence/cycle-03-batch-06-reverse-restoration/),
+  [Quarantine option read](../.b5-experiments/rust-port-lanes/lane-3-evidence/cycle-03-batch-06-quarantine-options/),
+  and [contribution argument normalization](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-03-batch-03-contribution-probe/).
 
 ## 10. Merge coverage ledger
 
@@ -1075,6 +1101,9 @@ cases, 580 reached a later step and 610 changed guards within a step. Zero stopp
 - **`ec8ee823`, cycle 3 batch 4 of 10** — 953 cases. **92 passing (+5), 861 unsupported (−5),
   zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-04-20261203/candidate/frontier.json)
+- **`c8169db1`, cycle 3 batch 5 of 10** — 1,135 cases. **243 passing (+19), 892 unsupported (−19),
+  zero failures or regressions**. Last full-suite coverage **26.72%** at `9e5bbe5d`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-03-batch-05-source-id-20261203/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
