@@ -23,7 +23,7 @@ use crate::model::{
     EventBehaviorEntryEconomy, EventBehaviorModes, EventBehaviorParticipationEvent, EventBehaviorPoliticalIntervention,
     EventBehaviorRacialChoice, EventBehaviorRecoveryService, EventBehaviorRoundEvent,
     EventBehaviorSelection, EventBehaviorSponsorAction, EventBehaviorTarget, FactionEventKind,
-    CardInstanceSponsorActionMode, FactionState, IdentityClass, MarkName, OngoingCardPolicy, ParticipationPolicyKind, PhaseName,
+    CardInstanceSponsorActionMode, FactionState, IdentityClass, MarkAmount, MarkName, OngoingCardPolicy, ParticipationPolicyKind, PhaseName,
     ResponseCardPolicy, TurnRuleKind, ZoneName, js,
 };
 use serde_json::Value;
@@ -749,20 +749,21 @@ impl Engine {
         }
         let target_only_foreign = truthy(field(&["conflict", "targetFaction", "otherFaction"]));
         let race = faction(&self.state, actor)?.race.clone();
-        self.natchok_visit(&value, target_only_foreign, &race)
+        self.natchok_visit(&value, actor, target_only_foreign, &race)
     }
 
     /// The recursive `visit` of `natchokBlocks` over the behavior's JSON.
     fn natchok_visit(
         &self,
         value: &Value,
+        actor: &str,
         target_only_foreign: bool,
         race: &str,
     ) -> EngineResult<bool> {
         match value {
             Value::Array(items) => {
                 for item in items {
-                    if self.natchok_visit(item, target_only_foreign, race)? {
+                    if self.natchok_visit(item, actor, target_only_foreign, race)? {
                         return Ok(true);
                     }
                 }
@@ -775,7 +776,12 @@ impl Engine {
                     return Ok(true);
                 }
                 if op == Some("spreadUnrest") {
-                    return Err(EngineError::Unsupported("factionMarkTotal"));
+                    let seat = faction(&self.state, actor)?;
+                    if self.faction_mark_total(seat, MarkName::Shadow)? == 0.0
+                        && self.faction_mark_total(seat, MarkName::Vorlon)? == 0.0
+                    {
+                        return Ok(true);
+                    }
                 }
                 if op == Some("adjustUnrest") {
                     let amount = match object.get("amount") {
@@ -798,7 +804,7 @@ impl Engine {
                     }
                 }
                 for item in object.values() {
-                    if self.natchok_visit(item, target_only_foreign, race)? {
+                    if self.natchok_visit(item, actor, target_only_foreign, race)? {
                         return Ok(true);
                     }
                 }
@@ -806,6 +812,22 @@ impl Engine {
             }
             Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => Ok(false),
         }
+    }
+
+    // ts: Engine.doomedSearchTargets
+    /// Whether the list is non-empty.
+    pub(crate) fn doomed_search_targets_any(
+        &self,
+        actor: &str,
+        target_seat: &str,
+    ) -> EngineResult<bool> {
+        let observer = faction(&self.state, actor)?;
+        let since = observer
+            .last_substantive_sequence
+            .max(observer.last_pass_sequence.unwrap_or(-1));
+        Ok(self.state.doomed_searches.iter().flatten().any(|row| {
+            row.actor == target_seat && row.turn == self.state.turn && row.sequence > since
+        }))
     }
 
     // ts: Engine.storedConflictForbidden
@@ -1934,7 +1956,12 @@ impl Engine {
         }
         match behavior.participation_event {
             Some(EventBehaviorParticipationEvent::AboveItAll) => {
-                return unsupported("aboveConflicts");
+                // ts: Engine.aboveConflicts
+                if !self.state.conflicts.iter().any(|conflict| {
+                    conflict.status == ConflictStateStatus::Initiated && conflict.multi_side
+                }) {
+                    return Ok(false);
+                }
             }
             Some(EventBehaviorParticipationEvent::Vip) => {
                 if self.state.conflicts.is_empty() {
@@ -1954,7 +1981,15 @@ impl Engine {
             _ => {}
         }
         if behavior.purge_mark_cost == Some(MarkName::Vorlon) {
-            return unsupported("factionMarkTotal");
+            let need = MarkAmount {
+                mark: MarkName::Vorlon,
+                amount: 1,
+            };
+            if self.faction_mark_total(faction(&self.state, actor)?, MarkName::Vorlon)?
+                < self.required_play_marks(&need, 0.0)?
+            {
+                return Ok(false);
+            }
         }
         if let Some(kind) = behavior.political_intervention
             && matches!(
@@ -1966,12 +2001,10 @@ impl Engine {
                 return Ok(false);
             }
 
-        if behavior
-            .forbid_actor_marks
-            .as_ref()
-            .is_some_and(|marks| !marks.is_empty())
-        {
-            return unsupported("factionMarkTotal");
+        for mark in behavior.forbid_actor_marks.iter().flatten() {
+            if self.faction_mark_total(faction(&self.state, actor)?, *mark)? > 0.0 {
+                return Ok(false);
+            }
         }
         if behavior.racial_choice == Some(EventBehaviorRacialChoice::Reputation)
             && self.ambassador_card(faction(&self.state, actor)?).is_none()
@@ -2317,7 +2350,13 @@ impl Engine {
             return unsupported("notAloneAttackers");
         }
         if behavior.doomed_expedition.unwrap_or(false) {
-            return unsupported("doomedSearchTargets");
+            let mut searched = false;
+            for seat in active_factions(&self.state) {
+                searched |= self.doomed_search_targets_any(actor, &seat.seat_id)?;
+            }
+            if !searched {
+                return Ok(false);
+            }
         }
         if behavior.ready_action.is_some() {
             let targets = self.targets_for(actor, target_name(behavior.target))?;

@@ -9,11 +9,12 @@ use super::error::guard_named;
 use super::{
     Engine, NativeOffer,
     activation_options::Supported,
+    draw::DrawKind,
     error::{EngineError, EngineResult},
     helpers::{controlled, faction},
 };
 use crate::model::{
-    AbilityName, ActivatedBehavior, ActivatedBehaviorChosenConflictStrength,
+    DrawRecordKind, PendingChoice, AbilityName, ActivatedBehavior, ActivatedBehaviorChosenConflictStrength,
     ActivatedBehaviorChosenConflictStrengthObject0Amount,
     ActivatedBehaviorChosenConflictStrengthObject0AmountLiteral, ActivatedBehaviorTarget, Behavior,
     CardActionRecordBoost,
@@ -201,6 +202,124 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
 }
 
 impl Engine {
+    // ts: Engine.canCycleHand
+    pub(crate) fn can_cycle_hand(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+        Ok(source.controller_seat == actor
+            && source.zone == ZoneName::Agenda
+            && !source.face_down
+            && !source.rotated
+            && !source.neutralized
+            && !self.host_text_blanked(source)?
+            && self.behavior(source)?.is_some_and(|behavior| {
+                behavior
+                    .agenda
+                    .as_ref()
+                    .is_some_and(|agenda| agenda.cycle_hand_card == Some(true))
+            })
+            && !self.hand(actor)?.is_empty())
+    }
+
+    // ts: Engine.beginCycleHand
+    fn begin_cycle_hand(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        if !self.can_cycle_hand(actor, source)? {
+            return rejected("That agenda cannot cycle a card.");
+        }
+        let generation = source.entry_generation;
+        let mut entries = Vec::new();
+        let mut options = Vec::new();
+        for card in self.hand(actor)? {
+            entries.push(json!({
+                "id": card.id,
+                "generation": card.entry_generation,
+                "key": card.secret_key,
+            }));
+            options.push(json!({ "id": card.id, "label": self.def(card)?.name }));
+        }
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "chooser",
+            "prompt": "Choose a card to put on the bottom of your deck.",
+            "publicPrompt": format!("{} is choosing a hand card.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("agenda-cycle-hand"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("sourceGeneration".to_owned(), json!(generation));
+        resume.insert("entries".to_owned(), Value::Array(entries));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishCycleHand
+    pub(crate) fn finish_cycle_hand(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str);
+        let source = self.state.instances.get(text("sourceId").unwrap_or(""));
+        let card = self.state.instances.get(option);
+        let changed = "That hand card or agenda changed.";
+        let (Some(source), Some(card)) = (source, card) else {
+            return rejected(changed);
+        };
+        let listed = pending
+            .resume
+            .get("entries")
+            .and_then(Value::as_array)
+            .is_some_and(|entries| {
+                entries.iter().any(|entry| {
+                    entry.get("id").and_then(Value::as_str) == Some(option)
+                        && entry.get("generation").and_then(Value::as_i64)
+                            == Some(card.entry_generation)
+                        && entry.get("key").and_then(Value::as_str)
+                            == Some(card.secret_key.as_str())
+                })
+            });
+        if pending.resume.get("sourceGeneration").and_then(Value::as_i64)
+            != Some(source.entry_generation)
+            || !self.can_cycle_hand(actor, source)?
+            || self.zone_seat(card) != actor
+            || card.zone != ZoneName::Hand
+            || !listed
+        {
+            return rejected(changed);
+        }
+        let source_id = source.id.clone();
+        self.mark_rotated_for_cost(&source_id)?;
+        self.move_zone(option, ZoneName::Deck)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self.instance_mut(option)?;
+        card.entry_generation += 1;
+        card.face_down = true;
+        card.secret_key = format!("deck-{serial}");
+        let mut order: Vec<String> = self.state.deck_order.get(actor).map_or_else(Vec::new, |stored| {
+            stored.iter().filter(|id| *id != option).cloned().collect()
+        });
+        order.push(option.to_owned());
+        self.set_deck_order(actor, order)?;
+        let deck = self.deck(actor);
+        self.draw_one(
+            actor,
+            &deck,
+            DrawKind {
+                kind: DrawRecordKind::CardEffect,
+                influence_paid: None,
+            },
+        )?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
     // ts: Engine.beginActivate
     pub(crate) fn begin_activate(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
         if let Some(card) = self.state.instances.get(instance_id)
@@ -244,13 +363,13 @@ impl Engine {
                 .is_some_and(|l| l.purge_mark_return_named.is_some()),
             "beginShadowShipReturn",
         )?;
-        guard(
-            behavior
-                .agenda
-                .as_ref()
-                .is_some_and(|a| flag(a.cycle_hand_card)),
-            "beginCycleHand",
-        )?;
+        if behavior
+            .agenda
+            .as_ref()
+            .is_some_and(|a| flag(a.cycle_hand_card))
+        {
+            return self.begin_cycle_hand(actor, instance_id);
+        }
         let choices = super::action_options::activation_choices(behavior);
         let mut allowed = false;
         for choice in &choices {
@@ -798,7 +917,7 @@ fields
     /// The `(id, label)` options of a targeted ability, with TypeScript's filters. The option
     /// previews are refused beforehand, by the card names `activation_preview_guards` lists.
     pub(super) fn finish_lennan_repair(
-        &mut self, actor: &str, selected: &str, pending: &crate::model::PendingChoice,
+        &mut self, actor: &str, selected: &str, pending: &PendingChoice,
     ) -> EngineResult<()> {
         let changed = || EngineError::Rejected("That led fleet changed.".to_owned());
         let resume = &pending.resume;
@@ -1705,7 +1824,7 @@ fields
         Ok(())
     }
 
-    pub(super) fn nightwatch_tension_pending(&self, pending: &crate::model::PendingChoice) -> EngineResult<bool> {
+    pub(super) fn nightwatch_tension_pending(&self, pending: &PendingChoice) -> EngineResult<bool> {
         if pending.flow() != Some("activate-own-tension-race")
             && !(pending.flow() == Some("signed-delta")
                 && pending.resume.get("mode").and_then(Value::as_str) == Some("activate")
@@ -1719,7 +1838,7 @@ fields
     }
 
     pub(super) fn answer_nightwatch_tension(
-        &mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice,
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
     ) -> EngineResult<()> {
         let source = pending.resume.get("instanceId").and_then(Value::as_str).ok_or(
             EngineError::Invariant("Nightwatch: an activation source"),
@@ -2144,7 +2263,7 @@ fields
     pub(super) fn finish_tension_destination(
         &mut self,
         actor: &str,
-        pending: &crate::model::PendingChoice,
+        pending: &PendingChoice,
         option: &str,
     ) -> EngineResult<()> {
         let changed = || EngineError::Rejected("That group entry changed.".to_owned());

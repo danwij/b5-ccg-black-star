@@ -345,6 +345,7 @@ pub const METHODS: &[&str] = &[
     "loyalTo",
     "makeInstance",
     "markCompatible",
+    "markDevelopmentPreviews",
     "markGainAllowed",
     "markNeutralized",
     "markRequiredPlayDiscount",
@@ -948,23 +949,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             let actor = arguments.text(0)?;
             let source = arguments.card(1)?;
-            let has_cycle = engine.behavior(source)?.is_some_and(|behavior| {
-                behavior
-                    .agenda
-                    .as_ref()
-                    .and_then(|agenda| agenda.cycle_hand_card)
-                    .unwrap_or(false)
-            });
-            json(
-                source.controller_seat == actor
-                    && source.zone == ZoneName::Agenda
-                    && !source.face_down
-                    && !source.rotated
-                    && !source.neutralized
-                    && !engine.host_text_blanked(source)?
-                    && has_cycle
-                    && !engine.hand(actor)?.is_empty(),
-            )
+            json(engine.can_cycle_hand(actor, source)?)
         }
         "canPayActionDuty" if args.len() == 2 => {
             let actor = arguments.text(0)?;
@@ -4015,7 +4000,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 }
                 Some(_) => arguments.text(2)?,
             };
-            json(engine.event_effect_text_cost(&source, target, actor)?)
+            json(JsNumber(engine.event_effect_text_cost(&source, target, actor)?))
         }
         "eventGlobalCostSurcharge" => json(engine.event_global_cost_surcharge()),
         "eventHostProtected" => {
@@ -4478,18 +4463,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             )?))
         }
         "markCompatible" => {
-            use crate::model::MarkName;
             let seat = arguments.seat_value(0)?;
-            let mark = arguments.parsed(1)?;
-            if engine.faction_mark_gain_blocked(&seat.seat_id, mark)? {
-                return json(false);
+            json(engine.mark_compatible(&seat, arguments.parsed(1)?)?)
+        }
+        "markDevelopmentPreviews" => {
+            match engine.mark_development_previews(arguments.text(0)?, arguments.card(1)?)? {
+                Some(quotes) => json(quotes),
+                None => json(serde_json::json!({"$undefined": true})),
             }
-            let compatible = match mark {
-                MarkName::Shadow => !engine.faction_has_mark(&seat, MarkName::Vorlon)?,
-                MarkName::Vorlon => !engine.faction_has_mark(&seat, MarkName::Shadow)?,
-                MarkName::Conspiracy | MarkName::Destiny | MarkName::Doom | MarkName::Strife => true,
-            };
-            json(compatible)
         }
         "markGainAllowed" => {
             if arguments.optional_text(2)?.is_some_and(|id| !id.is_empty()) {

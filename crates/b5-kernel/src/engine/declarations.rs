@@ -1327,6 +1327,7 @@ impl Engine {
                     | "activate-choice"
                     | "activate-target"
                     | "activate-led-fleet"
+                    | "agenda-cycle-hand"
                     | "aftermath-copies"
                     | "location-draw-keep"
                     | "location-damage-restore"
@@ -1569,6 +1570,9 @@ impl Engine {
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
         if flow == Some("search-outcome") {
             return self.finish_raid_outcome(actor, &option, pending);
+        }
+        if flow == Some("agenda-cycle-hand") {
+            return self.finish_cycle_hand(actor, &option, pending);
         }
         if flow == Some("location-draw-keep") {
             return self.finish_draw_keep(actor, option_ids, pending);

@@ -11,7 +11,7 @@ use super::{
     participation::ABILITIES,
     sponsor_costs::js_name,
 };
-use crate::model::{
+use crate::model::{FactionState, 
     CardInstance, CardType, ContinuityCardPolicy, EnhancementBehavior, MarkName, ZoneName, js,
 };
 
@@ -590,6 +590,34 @@ impl Engine {
             return Ok(false);
         }
         Ok(true)
+    }
+
+    // ts: Engine.markCompatible
+    pub(crate) fn mark_compatible(&self, seat: &FactionState, mark: MarkName) -> EngineResult<bool> {
+        Ok(!self.faction_mark_gain_blocked(&seat.seat_id, mark)?
+            && !(mark == MarkName::Shadow && self.faction_has_mark(seat, MarkName::Vorlon)?)
+            && !(mark == MarkName::Vorlon && self.faction_has_mark(seat, MarkName::Shadow)?))
+    }
+
+    // ts: Engine.markGainAmount
+    pub(crate) fn mark_gain_amount(
+        &self,
+        host: &CardInstance,
+        mark: MarkName,
+        amount: f64,
+    ) -> EngineResult<f64> {
+        let first = amount > 0.0
+            && self.in_play(host)
+            && self.mark_total(host, mark)? == 0.0
+            && !self.host_text_blanked(host)?;
+        let extra = if first {
+            self.behavior(host)?
+                .and_then(|b| b.character.as_ref().and_then(|c| c.first_new_mark_extra))
+                .map_or(0.0, |extra| extra.0)
+        } else {
+            0.0
+        };
+        Ok(amount + extra)
     }
 
     // ts: Engine.markGainAllowed, without an excluded source

@@ -7,12 +7,15 @@
 use super::{
     Engine,
     action_options::activated_of,
+    helpers::faction,
     error::{EngineError, EngineResult},
 };
 use crate::model::{
+    JsNumber, MarkName, ShadowOrVorlon,
     CardInstance, ContinuityCardPolicy, EffectOp, EventBehavior, EventBehaviorSelection,
     EventBehaviorTarget, VariableInfluenceSpec, ZoneName,
 };
+use serde_json::{Value, json};
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -140,6 +143,77 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.markDevelopmentPreviews
+    // ts: Engine.markDevelopmentPreviewsUncached
+    /// `None` is TypeScript's `undefined`: the event is not a mark development.
+    pub(crate) fn mark_development_previews(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        let Some(behavior) = self.behavior(card)? else {
+            return Ok(None);
+        };
+        let Some(event) = behavior.event.as_ref() else {
+            return Ok(None);
+        };
+        if let Some(offer) = event.ambassador_mark_offer {
+            let mark = match offer {
+                ShadowOrVorlon::Shadow => MarkName::Shadow,
+                ShadowOrVorlon::Vorlon => MarkName::Vorlon,
+            };
+            let seat = faction(&self.state, actor)?;
+            let Some(target) = self.ambassador_card(seat) else {
+                return Ok(Some(Vec::new()));
+            };
+            if !self.search_cost_character_ready(actor, target)? {
+                return Ok(Some(Vec::new()));
+            }
+            let amount = if self.mark_compatible(seat, mark)? && self.mark_gain_allowed(target, mark)? {
+                self.mark_gain_amount(target, mark, 1.0)?
+            } else {
+                0.0
+            };
+            return Ok(Some(vec![json!({
+                "targetRef": target.id,
+                "rotationRef": target.id,
+                "mark": mark,
+                "amount": JsNumber(amount),
+                "influenceCost": JsNumber(self.host_rotate_influence_cost(target)?),
+            })]));
+        }
+        if event.target != EventBehaviorTarget::ControlledCharacter
+            || event.ops.len() != 2
+            || !event
+                .ops
+                .iter()
+                .any(|op| matches!(op.op(), "gainShadowInfluence" | "gainVorlonInfluence"))
+        {
+            return Ok(None);
+        }
+        let Some(EffectOp::Object43(grant)) = event.ops.iter().find(|op| op.op() == "addMark") else {
+            return Ok(None);
+        };
+        let seat = faction(&self.state, actor)?;
+        let mut quotes = Vec::new();
+        for target in self.ordinary_event_targets(actor, card, event)? {
+            let amount = if self.mark_compatible(seat, grant.mark)?
+                && self.mark_gain_allowed(target, grant.mark)?
+            {
+                self.mark_gain_amount(target, grant.mark, grant.amount.0)?
+            } else {
+                0.0
+            };
+            quotes.push(json!({
+                "targetRef": target.id,
+                "mark": grant.mark,
+                "amount": JsNumber(amount),
+                "influenceCost": JsNumber(self.event_influence_cost(actor, card, Some(&target.id))?),
+            }));
+        }
+        Ok(Some(quotes))
+    }
+
     /// The previews of an offered event: each is absent unless the event is its mechanism.
     pub(crate) fn event_previews_guard(
         &self,
@@ -173,17 +247,6 @@ impl Engine {
             return unsupported("nextConflictPreview");
         }
         self.board_development_preview_guard(actor, source)?;
-        // markDevelopmentPreviews
-        let mark_grant = event.target == EventBehaviorTarget::ControlledCharacter
-            && event.ops.len() == 2
-            && event
-                .ops
-                .iter()
-                .any(|op| matches!(op.op(), "gainShadowInfluence" | "gainVorlonInfluence"))
-            && event.ops.iter().any(|op| op.op() == "addMark");
-        if event.ambassador_mark_offer.is_some() || mark_grant {
-            return unsupported("markDevelopmentPreviews");
-        }
         // Emergency Repairs has its own read-only quote.
         if id != "event.emergency-repairs" && source.controller_seat == actor
             && source.zone == ZoneName::Hand
