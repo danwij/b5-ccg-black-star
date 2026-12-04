@@ -1463,20 +1463,50 @@ counts above are read from the report only; no test was rerun.
   [Verified comparison](../.b5-experiments/rust-port-lanes/cycle-05-batch-02-retry-20261204/candidate/frontier.json)
   [Exact selector union](../.b5-experiments/rust-port-lanes/cycle-05-batch-02-assembly-20261203/selectors.txt)
 
-  **Restart here.** Cycle 5, batch 3 uses `cycle-05-batch-02-retry-20261204/candidate`
-  as `-PreviousRun` in the fixed lane. Its six owners have assembled 60 source change-sets.
-  Refresh case selectors from the accepted C5B2 report, then C5B1 and the last full archive
-  for uncovered rows, before the next shared gate. The last full Rust result remains **36.96%**
-  at `433d557d`, with 14,737 passing and 25,136 unsupported out of 39,873.
-  [C5B3 source and preflight](../.b5-experiments/rust-port-lanes/cycle-05-batch-03-assembly-20261204/)
-  [Last full report](../.b5-experiments/rust-port-lanes/cycle-04-batch-10-full-retry-20261203/full/frontier.json)
-
   The resident scenario inventory maps every historical function and invocation without
   changing the authored runner. The latest source drafts preserve ordered failure receipts
   and the first successful setup acknowledgment and preference operations. Structural
   resident runtime acceptance remains open.
   [Resident inventory and rejected receipts](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-05-resident-failure-receipt-order/)
   [Successful setup ordering](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-05-resident-setup-order/)
+
+- **Cycle 5, batch 3 of 10** — Merged at `f5fa0c68dbf3f2a30b12ca5d3c9c0e83ac4a37c9`
+  with 60 change-sets, ten each from Activation, Council, Recovery, Typed effects, Frontier,
+  and Reviewer. Initial integration was `b0164a6613291ce5ca8b5df84dbc245e6bd02348`.
+  The 84-file baseline ran the verified C5B2 executable. It exposed 20 failures in the
+  newly included resolution reaction file. The retry kept that complete 7,546-case report,
+  verified its hash and exact selector union, and ran the corrected candidate against it.
+  The correction preserves stale and blanked rejections, executes the translated Dire
+  Consequences route, and reports the other unported live reactions as unsupported. The
+  first shared build exposed five compiler diagnostics, fixed before the successful build.
+  [Ownership, witnesses, and patch hashes](../.b5-experiments/rust-port-lanes/cycle-05-batch-03-assembly-20261204/)
+  [Original baseline](../.b5-experiments/rust-port-lanes/cycle-05-batch-03-20261204/baseline/)
+  [First shared build](../.b5-experiments/rust-port-lanes/cycle-05-batch-03-response-retry-20261204/candidate/)
+
+  **4,564 passed (+537), 2,982 were unsupported (−517), zero failed, and zero regressed.**
+  Of the 20 baseline failures, four passed and 16 now report unsupported. Another 533
+  moved from unsupported to passing. Among the cases that remained unsupported, 156
+  reached a later step and 131 changed guard at the same step. Zero stopped earlier and zero
+  entered or left the inventory. The three-worker baseline took 379.76 seconds, the shared
+  build took 1 minute 5 seconds, and the three-worker candidate run took 398.48 seconds.
+  Candidate executable SHA-256 was
+  `A5A74251F84487CF7D6CB769D441C59FE7C81872E51333548619AD0DEA85964D`.
+  [Verified comparison](../.b5-experiments/rust-port-lanes/cycle-05-batch-03-compile-retry-20261204/candidate/frontier.json)
+  [Exact selector union](../.b5-experiments/rust-port-lanes/cycle-05-batch-03-assembly-20261204/selectors.txt)
+
+  **Restart here.** Cycle 5, batch 4 uses `cycle-05-batch-03-compile-retry-20261204/candidate`
+  as `-PreviousRun`. A provisional source archive combines 40 change-sets from four owners;
+  Frontier and Reviewer are preparing the remaining 20. Refresh the authored witnesses
+  against the accepted C5B3 focused report, then earlier verified checkpoints for uncovered
+  rows. The last full Rust result remains **36.96%** at `433d557d`, with 14,737 passing and
+  25,136 unsupported out of 39,873.
+  [C5B4 source and preflight](../.b5-experiments/rust-port-lanes/cycle-05-batch-04-assembly-20261204/)
+  [Last full report](../.b5-experiments/rust-port-lanes/cycle-04-batch-10-full-retry-20261203/full/frontier.json)
+
+  The independent resident chain now covers source ordering for native deck submission and
+  the ordinary nonfinal opening. The complete chain strictly replays on the accepted C5B2
+  base. Final opening and resident runtime acceptance remain open.
+  [Resident chain and source verification](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-05-resident-opening-order/)
 
 ## 10. Merge coverage ledger
 
@@ -1694,6 +1724,10 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
 - **`5ab5c8a0`, cycle 5 batch 2 of 10** — 10,466 cases. **5,825 passing (+960), 4,641 unsupported
   (−960), zero failures or regressions**. Last full-suite coverage **36.96%** at `433d557d`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-05-batch-02-retry-20261204/candidate/frontier.json)
+
+- **`f5fa0c68`, cycle 5 batch 3 of 10** — 7,546 cases. **4,564 passing (+537), 2,982 unsupported
+  (−517), zero failures (−20), and zero regressions**. Last full-suite coverage **36.96%** at `433d557d`.
+  [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-05-batch-03-compile-retry-20261204/candidate/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
