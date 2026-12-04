@@ -254,9 +254,15 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
   (old lane-2 tip kept as `backup/rust-port-lane-2-20261204`; its one unmerged commit is already on
   `rust-port` in another form). Deleted `card_images`, `graphics` and `rule_books` files there are from
   the cleanup; leave them. Test builds took 3-5 min per lane; lanes 1-2 also have clippy built.
-- **Two lanes from now on (lane-1, lane-2), not three.** Codex's limit is spent, so lanes run on
-  Claude; each extra lane costs context rereads and merge-worktree checks. Lane-3 stays parked at
-  `rust-port` as a spare; use it only if a lane needs isolating, not as a third parallel lane.
+- **Three lanes, by area (2026-12-05):** lane-1 `activation options`/`activate` guards, lane-2
+  `applyOps` reward and card-target guards, lane-3 bare method guards and the `probe.rs` registry.
+  Tasks come from `node tools/kernel-parity/rank-guards.mjs <report>`.
+- **Test cadence:** lanes and merges use targeted runs only (`B5_CASES_ONLY=<files the guard hits>`,
+  compared with the last full report: 0 fail, no lost passes). The full suite runs only at the end of
+  a lane round, before a shadow gate, or before a push that closes a stage.
+- **Lane hygiene found at the first merge:** commit with explicit paths, never `git add -A` (one lane
+  commit swept in the cleanup's 1,817 asset deletions); keep a file's existing line endings (lanes
+  rewrote CRLF files as LF). Merge lanes with `-X ignore-cr-at-eol`.
 - **Rule that was broken:** lane work went straight onto `rust-port`. Lanes commit on their own
   branches; only the merge worktree merges, runs the checks and pushes.
 - Items 2 (guard names) and 3 (method extractor) below are not done yet; `op-drafts.mjs` exists.
