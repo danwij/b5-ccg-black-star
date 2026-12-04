@@ -97,5 +97,5 @@
     }
   },
   "interpretation": "completed-run means the diagnostic process exited normally; inspect its run reason for victory versus decision limit. A timeout is neither a draw nor a loss. Journals contain controller commands; keep them private.",
-  "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\profile-23-scoped.json"
+  "output": "tools\\import\\out\\computer-diagnostics\\profile-23-scoped.json"
 }

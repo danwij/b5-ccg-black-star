@@ -21,7 +21,7 @@
     {
       "seed": 37,
       "order": "forward",
-      "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\suite-37-41\\37-forward.json",
+      "output": "tools\\import\\out\\computer-diagnostics\\suite-37-41\\37-forward.json",
       "status": "finished",
       "elapsedMs": 172779.0596,
       "execution": {
@@ -196,7 +196,7 @@
     {
       "seed": 37,
       "order": "reverse",
-      "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\suite-37-41\\37-reverse.json",
+      "output": "tools\\import\\out\\computer-diagnostics\\suite-37-41\\37-reverse.json",
       "status": "finished",
       "elapsedMs": 149903.4991,
       "execution": {
@@ -371,7 +371,7 @@
     {
       "seed": 41,
       "order": "forward",
-      "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\suite-37-41\\41-forward.json",
+      "output": "tools\\import\\out\\computer-diagnostics\\suite-37-41\\41-forward.json",
       "status": "finished",
       "elapsedMs": 57133.676400000004,
       "execution": {
@@ -546,7 +546,7 @@
     {
       "seed": 41,
       "order": "reverse",
-      "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\suite-37-41\\41-reverse.json",
+      "output": "tools\\import\\out\\computer-diagnostics\\suite-37-41\\41-reverse.json",
       "status": "finished",
       "elapsedMs": 55820.13250000001,
       "execution": {
