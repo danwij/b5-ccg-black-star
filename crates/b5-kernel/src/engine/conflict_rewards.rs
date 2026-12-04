@@ -1760,6 +1760,7 @@ impl Engine {
                                 && recalled_to_service)
                             || kind == "modifyPendingAttack"
                             || kind == "inspectHandForEntry"
+                            || kind == "continuityCard"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
