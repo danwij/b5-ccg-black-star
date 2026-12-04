@@ -1606,6 +1606,11 @@ impl Engine {
         if let Some(quotes) = self.reversal_previews(actor, card)? {
             option.insert("reversalChoices".to_owned(), Value::Array(quotes));
         }
+        if !self.context.offers_only
+            && let Some(quotes) = self.mark_development_previews(actor, card)?
+        {
+            option.insert("markDevelopmentChoices".to_owned(), Value::Array(quotes));
+        }
         if let Some(refs) = target_refs {
             option.insert("targetRefs".to_owned(), json!(refs));
         }
@@ -2515,18 +2520,18 @@ impl Engine {
         else {
             return Ok(());
         };
-        // canCycleHand
-        guard(
-            !agenda.face_down
-                && !agenda.rotated
-                && !agenda.neutralized
-                && self.behaves(agenda, |b| {
-                    b.agenda
-                        .as_ref()
-                        .is_some_and(|a| a.cycle_hand_card.is_some())
-                })?,
-            "canCycleHand",
-        )?;
+        if self.can_cycle_hand(actor, agenda)? {
+            self.character_action_offer(
+                collected,
+                agenda,
+                json!({
+                    "id": format!("activate:{}", agenda.id),
+                    "label": "Rotate Managed Growth: put a hand card on the bottom of your deck, then draw.",
+                }),
+                NativeCharacterActionKind::Effect,
+                None,
+            )?;
+        }
         if agenda.face_down {
             // agendaRoundRevealAffordable
             guard(agenda.plague_return.is_some(), "recurringFreeReveal")?;

@@ -5,6 +5,7 @@
 //! may refuse more than TypeScript would act on, never less.
 
 use super::error::guard_named;
+use super::helpers::action_active;
 use super::{
     payments::restricted_restored,
     play_negation::Declaration,
@@ -730,6 +731,8 @@ impl Engine {
         let card = self.instance(card_id)?;
         let mut options = Vec::with_capacity(targets.len());
         let mut generations = Map::new();
+        // Each target needs its own quote, not a fresh scan of every target.
+        let mark_quotes = self.mark_development_previews(actor, card)?;
         for id in &targets {
             let target = self.instance(id)?;
             let cost = self.event_influence_cost(actor, card, Some(id))?;
@@ -746,6 +749,16 @@ impl Engine {
                 && let Some(fields) = option.as_object_mut() {
                     fields.insert("recoveryChoices".to_owned(), Value::Array(quotes));
                 }
+            if let Some(quotes) = &mark_quotes
+                && let Some(fields) = option.as_object_mut()
+            {
+                let mine = quotes
+                    .iter()
+                    .filter(|quote| quote.get("targetRef").and_then(Value::as_str) == Some(id))
+                    .cloned()
+                    .collect();
+                fields.insert("markDevelopmentChoices".to_owned(), Value::Array(mine));
+            }
             options.push(option);
             generations.insert(id.clone(), Value::from(target.entry_generation));
         }
@@ -829,15 +842,6 @@ impl Engine {
         let Some(event) = behavior.event.as_ref() else {
             return Ok(());
         };
-        guard(event.ambassador_mark_offer.is_some(), "markDevelopmentPreviews")?;
-        guard(
-            event.target == EventBehaviorTarget::ControlledCharacter
-                && event
-                    .ops
-                    .iter()
-                    .any(|op| matches!(op.op(), "gainShadowInfluence" | "gainVorlonInfluence")),
-            "markDevelopmentPreviews",
-        )?;
         guard(
             event.variable_influence.is_some()
                 && !matches!(behavior.id.as_str(), "event.emergency-repairs" | "event.uncertain-futures"),
@@ -2101,8 +2105,25 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(set(event.require_mundane_target), "isTeep")?;
-        guard(set(event.require_source_psi_participation), "isTeep")?;
+        if set(event.require_mundane_target) && (!character || self.is_teep(target)?) {
+            return Ok(false);
+        }
+        if set(event.require_source_psi_participation)
+            && (!self.is_teep(target)?
+                || !self.state.conflicts.iter().any(|conflict| {
+                    conflict.status == ConflictStateStatus::Initiated
+                        && conflict.commitments.iter().any(|commitment| {
+                            commitment.instance_id == target.id
+                                && commitment.source_ability == AbilityName::Psi
+                                && commitment
+                                    .entry_generation
+                                    .is_none_or(|generation| generation == target.entry_generation)
+                                && action_active(&self.state, commitment.card_action_id.as_deref())
+                        })
+                }))
+        {
+            return Ok(false);
+        }
         guard(event.rotation_target_comparison.is_some(), "eventRotationCandidates")?;
         guard(set(event.require_conflict_target_character), "targetConflicts")?;
         if set(event.target_own_loyal_character)
