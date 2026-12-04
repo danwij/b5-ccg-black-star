@@ -1216,7 +1216,7 @@ impl Engine {
                 continue;
             }
             let subtypes = card.converted_subtypes.as_deref().unwrap_or(&definition.subtypes);
-            if !subtypes.iter().any(|subtype| crate::model::js::contains_word_ignore_ascii_case(subtype, "won")) {
+            if !subtypes.iter().any(|subtype| js::contains_word_ignore_ascii_case(subtype, "won")) {
                 continue;
             }
             let text = definition

@@ -1481,7 +1481,7 @@ impl Engine {
         if kind.as_deref() == Some("location-fleet-damage") {
             let targets = self.contingency_fleet_targets()?;
             let mut options = Vec::new();
-            let mut entries = serde_json::Map::new();
+            let mut entries = Map::new();
             for target in targets {
                 options.push(json!({"id":target.id,"label":self.def(target)?.name}));
                 entries.insert(target.id.clone(), json!(target.entry_generation));

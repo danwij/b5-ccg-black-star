@@ -1151,7 +1151,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 return Err(EngineError::Unsupported("actionOpportunityPreview: selected option").into());
             }
             let is_lennan_repair = engine.behavior(source)?.as_deref()
-                .and_then(super::action_options::activated_of)
+                .and_then(|behavior| super::action_options::activated_of(behavior))
                 .is_some_and(super::activation_options::lennan_repair);
             if !is_lennan_repair {
                 return Err(EngineError::Unsupported("actionOpportunityPreview: a non-Lennan opportunity").into());

@@ -1312,7 +1312,7 @@ impl Engine {
             Some(value) if value.get("$undefined") == Some(&Value::Bool(true)) => "",
             Some(_) => {
                 return Err(EngineError::Unsupported(
-                    "anyInPlayConflictTargets: behaviorId is not a string".to_owned(),
+                    "anyInPlayConflictTargets: behaviorId is not a string",
                 ));
             }
         };

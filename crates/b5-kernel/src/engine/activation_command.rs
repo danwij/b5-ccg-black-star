@@ -1412,7 +1412,7 @@ impl Engine {
             let target = self.instance(target_id.ok_or(EngineError::Invariant("Justin: a target"))?)?;
             let marks = self.mark_total(target,crate::model::MarkName::Shadow)?;
             if let Some(error) = self.pay_activation_influence(actor,5.0 * marks)? {
-                return rejected(error);
+                return rejected(&error);
             }
             Some(marks)
         } else {
