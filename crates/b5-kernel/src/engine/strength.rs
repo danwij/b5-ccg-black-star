@@ -31,6 +31,15 @@ fn truthy(flag: Option<bool>) -> bool {
     flag.unwrap_or(false)
 }
 
+fn treachery_support_effect(effect: &crate::model::ParticipationEffect) -> bool {
+    effect.kind == crate::model::ParticipationEffectKind::SuppressSupport
+        && effect.source_id.is_some() && effect.source_generation.is_some()
+        && effect.target_id.is_none() && effect.generation.is_none()
+        && effect.conflict_id.is_some() && effect.action_id.is_none()
+        && effect.immediate.is_none() && effect.active.is_none()
+        && effect.ability.is_none() && effect.trigger_action_id.is_none() && effect.consumed.is_none()
+}
+
 fn matching_sourceless_psi_ban(effect: &crate::model::ParticipationEffect) -> bool {
     effect.kind == crate::model::ParticipationEffectKind::BanAbility
         && effect.ability == Some(AbilityName::Psi)
@@ -50,6 +59,47 @@ fn elder_name(elder: ShadowOrVorlon) -> &'static str {
 }
 
 impl Engine {
+    fn resolution_psi_applies(
+        &self,
+        entry: &Commitment,
+        conflict: &ConflictState,
+    ) -> bool {
+        if self.state.phase != PhaseName::Resolution
+            || !matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
+        {
+            return false;
+        }
+        let target_generation = self
+            .state
+            .instances
+            .get(&entry.instance_id)
+            .map(|target| target.entry_generation);
+        self.state.participation_effects.iter().flatten().any(|effect| {
+            effect.kind == crate::model::ParticipationEffectKind::ResolutionPsi
+                && effect.turn == self.state.turn
+                && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+                && effect.target_id.as_deref() == Some(entry.instance_id.as_str())
+                && effect.generation == target_generation
+                && entry
+                    .entry_generation
+                    .is_none_or(|generation| effect.generation == Some(generation))
+                && action_active(&self.state, effect.action_id.as_deref())
+        })
+    }
+
+    // ts: Engine.resolvedParticipationSource
+    pub(crate) fn resolved_participation_source(
+        &self,
+        entry: &Commitment,
+        conflict: &ConflictState,
+    ) -> AbilityName {
+        if self.resolution_psi_applies(entry, conflict) {
+            AbilityName::Psi
+        } else {
+            entry.source_ability
+        }
+    }
+
     pub(super) fn milashi_participation_effect(&self, effect: &crate::model::ParticipationEffect) -> bool {
         effect.kind == crate::model::ParticipationEffectKind::SuppressOpposition
             && effect.source_id.as_deref().and_then(|id| self.state.instances.get(id))
@@ -76,6 +126,7 @@ impl Engine {
                     && effect.kind != crate::model::ParticipationEffectKind::ResolutionPsi
                     && !self.milashi_participation_effect(effect)
                     && !super::participation::sourceless_entry_ban(effect)
+                    && !treachery_support_effect(effect)
                     && !matching_sourceless_psi_ban(effect)),
             "conflictStrength: participation effects",
         )?;
@@ -542,6 +593,18 @@ impl Engine {
                         && commitment.unpaid_conflict_modifiers.iter().flatten().any(|id| id == &modifier.id)
                 }))
         {
+            return Ok(0.0);
+        }
+        if self.state.phase == PhaseName::Resolution && commitment.role == CommitmentRole::Support
+            && conflict.commitments.iter().any(|entry| std::ptr::eq(entry, commitment))
+            && self.state.participation_effects.iter().flatten().any(|effect| {
+                treachery_support_effect(effect) && effect.turn == self.state.turn
+                    && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+                    && effect.source_seat == commitment.seat_id
+            })
+        {
+            guard(self.state.abandoned_sources.iter().flatten().next().is_some(),
+                "conflictStrength: a scoped Treachery effect")?;
             return Ok(0.0);
         }
         let Some(card) = self.state.instances.get(&commitment.instance_id) else {

@@ -258,10 +258,15 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(
-            character.is_some_and(|c| yes(c.entilzha_entry_gate)),
-            "replacementTermsLegal: Entil'zha",
-        )?;
+        if character.is_some_and(|c| yes(c.entilzha_entry_gate)) {
+            guard(!self.honored_position_replacement(target, replacement, free),
+                "replacementTermsLegal: Entil'zha")?;
+            let seat = faction(&self.state, &target.controller_seat)?;
+            let need = crate::model::MarkAmount { mark: MarkName::Vorlon, amount: 3 };
+            if self.faction_mark_total(seat, need.mark)? < self.required_play_marks(&need, 0.0)? {
+                return Ok(false);
+            }
+        }
         let definition = self.def(replacement)?;
         let seat = faction(&self.state, &target.controller_seat)?;
         let ranger = definition
@@ -336,8 +341,13 @@ impl Engine {
         Ok(free || self.payment_spendable(seat)? >= self.replacement_influence_cost(target, replacement)?)
     }
 
+    pub(super) fn honored_position_replacement(&self, target: &CardInstance, replacement: &CardInstance, free: bool) -> bool {
+        free && target.definition_id == "owner:731" && replacement.definition_id == "owner:456"
+            && target.free_replace_with_name.as_deref() == Some("Entil'zha")
+    }
+
     // ts: Engine.canFreeReplace
-    fn can_free_replace(
+    pub(super) fn can_free_replace(
         &self,
         target: &CardInstance,
         replacement: &CardInstance,

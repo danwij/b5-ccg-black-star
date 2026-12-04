@@ -1129,6 +1129,10 @@ impl Engine {
             let value = serde_json::to_value(op).map_err(|error| {
                 EngineError::Unrepresentable(format!("an effect op did not serialize: {error}"))
             })?;
+            let media_restore = op.op() == "restoreAppliedInfluence"
+                && value.get("amount").and_then(Value::as_f64) == Some(1.0)
+                && self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "enhancement.yellow-journalism");
             let affirmation = matches!(op.op(), "councilVote" | "adjustAllTensions")
                 && self.current_resolving()?.is_some_and(|conflict| {
                     conflict.behavior_id == "conflict.affirmation-of-peace"
@@ -1174,6 +1178,8 @@ impl Engine {
                             || kind == "grantCombatRestriction"
                             || kind == "grantCannotBeAttacked"
                             || kind == "grantHalfDamageWhenAttacked"
+                            || kind == "ignoreNormalDamageUntilEot"
+                            || media_restore
                             || kind == "grantAbilityConversion"
                             || kind == "participationPolicy"
                             || kind == "addMark"
@@ -1201,6 +1207,9 @@ impl Engine {
                             || kind == "loseBabylonInfluence"
                             || kind == "powerBonus"
                             || kind == "dealDamage"
+                            || kind == "blankConflictTargetExtendedByMargin"
+                            || kind == "returnConflictTargetToOwnerDeck"
+                            || kind == "dealDamageEqualToWinMargin"
                             || kind == "playerIntervention"
                             || kind == "rotateTargetIfReady"
                             || kind == "casualtyAftermath"
@@ -2377,6 +2386,27 @@ impl Engine {
         }))
     }
 
+    pub(super) fn apply_current_ability_value(
+        &mut self, actor: &str, source_id: &str, id: &str, ability: AbilityName, value: f64,
+        reduce_only: bool,
+    ) -> EngineResult<()> {
+        let target = self.instance(id)?;
+        let reader = self.reader();
+        let definition = self.def(target)?;
+        let ignores_damage = target.ignore_normal_damage_until_eot == Some(true)
+            || reader.action_grant_amount(target, crate::model::ActionGrantKind::IgnoreDamage, None)? > 0
+            || (!self.host_text_blanked(target)? && self.behavior(target)?.is_some_and(|behavior| {
+                behavior.character.as_ref().is_some_and(|character| character.ignores_damage_ability_reduction == Some(true))
+            }));
+        let damage = if ignores_damage { 0.0 } else { target.normal_damage as f64 };
+        let delta = value + damage - reader.pre_damage_ability(target, &definition, ability, &[])?;
+        let change = literal(json!({
+            "op": "continuousAbility", "ability": ability, "amount": safe_integer(if reduce_only { delta.min(0.0) } else { delta }, "current ability delta")?,
+            "until": "endOfTurn", "afterModifiers": true, "requiresExistingPsi": true,
+        }))?;
+        self.apply_ops(actor, source_id, &[change], &[id.to_owned()])
+    }
+
     fn change_effect_tension(
         &mut self,
         source_id: &str,
@@ -2528,6 +2558,25 @@ impl Engine {
                     .ok_or(EngineError::Unsupported("playerIntervention: no target"))?;
                 self.begin_player_intervention(actor, source_id, kind, target)
             }
+            "damageAttackingParticipantCharactersBeforeExchange" => {
+                let amount = safe_integer(amount()?, "attack prelude amount")?;
+                guard(amount != 1 || !self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "enhancement.biased-reporting"),
+                    "damageAttackingParticipantCharactersBeforeExchange: another effect")?;
+                let card_action_id = self.ongoing_action_id(source_id)?;
+                let conflict_id = targets.first().ok_or_else(|| {
+                    EngineError::Rejected("Choose an active conflict.".to_owned())
+                })?;
+                let conflict = self.state.conflicts.iter_mut().find(|conflict| {
+                    &conflict.id == conflict_id && conflict.status == ConflictStateStatus::Initiated
+                }).ok_or_else(|| EngineError::Rejected("Choose an active conflict.".to_owned()))?;
+                conflict.attack_prelude_grants.get_or_insert_default().push(
+                    crate::model::ConflictStateAttackPreludeGrants {
+                        amount, seat_id: actor.to_owned(), turn: self.state.turn, card_action_id,
+                    },
+                );
+                Ok(())
+            }
             "rotateTargetIfReady" => self.rotate_target_if_ready(actor, source_id, op, targets),
             // ts: Engine.applyApplicableOps, readyAction and monitoredDealContext
             "readyAction" => {
@@ -2558,6 +2607,19 @@ impl Engine {
                 self.change_effect_tension(source_id, &from_race, &to_race, |before| (before / 2.0).floor())?;
                 self.change_effect_tension(source_id, &to_race, &from_race, |before| (before / 2.0).floor())?;
                 self.log("public", &format!("Tensions between {from_race} and {to_race} are halved."), None)
+            }
+            "adjustTensionFromTargetRace" => {
+                let delta = amount()?;
+                guard(!matches!(delta, -2.0 | 2.0) || !self.behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "group.nightwatch-enforcers"), "adjustTensionFromTargetRace")?;
+                let from = faction(&self.state, actor)?.race.clone();
+                let destination = targets.iter().find_map(|value| value.strip_prefix("race:"))
+                    .ok_or_else(|| EngineError::Rejected("Choose a destination race.".to_owned()))?;
+                let key = super::sponsor_costs::tension_key(&from, destination);
+                let before = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
+                self.set_tension(&key, before + delta, None)?;
+                let after = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
+                self.record_tension_change(&key, after - before)
             }
             "adjustTension" => {
                 let to = self.target_seat(&borrowed(targets), actor);
@@ -2593,6 +2655,35 @@ impl Engine {
                     }
                     Ok(())
                 })
+            }
+            "boostRaceCharacters" => {
+                let source = self.instance(source_id)?;
+                guard(!self.behavior(source)?.is_some_and(|behavior| behavior.id == "group.heralds-of-the-grey")
+                    || op.get("race").and_then(Value::as_str) != Some("Minbari")
+                    || op.get("excludeTrait").and_then(Value::as_str) != Some("Grey Council Member")
+                    || op.get("abilities") != Some(&json!(["diplomacy", "leadership"])) || amount()? != 1.0,
+                    "boostRaceCharacters: another ability")?;
+                let ids = self.instance_ids();
+                for id in ids {
+                    let target = self.instance(&id)?;
+                    if !self.in_play(target) {
+                        continue;
+                    }
+                    let definition = self.def(target)?;
+                    if definition.primary_type != CardType::Character
+                        || !self.loyal_to(target, Some("Minbari"))?
+                        || self.has_character_trait(Some(target), definition.as_ref(), "Grey Council Member")?
+                    {
+                        continue;
+                    }
+                    for ability in [AbilityName::Diplomacy, AbilityName::Leadership] {
+                        let grant = literal(json!({
+                            "op":"continuousAbility","ability":ability,"amount":1,"until":"endOfTurn",
+                        }))?;
+                        self.apply_ops(actor, source_id, &[grant], std::slice::from_ref(&id))?;
+                    }
+                }
+                Ok(())
             }
             "continuousAbility" => self.add_continuous_ability(source_id, op, targets),
             "printedAbility" => self.change_printed_ability(source_id, op, targets),
@@ -3137,20 +3228,7 @@ impl Engine {
                     .ok_or(EngineError::Invariant("a current ability is missing"))?;
                 let value = op.get("value").and_then(Value::as_f64)
                     .ok_or(EngineError::Invariant("a current ability value is missing"))?;
-                let reader = self.reader();
-                let definition = self.def(target)?;
-                let ignores_damage = target.ignore_normal_damage_until_eot == Some(true)
-                    || reader.action_grant_amount(target, crate::model::ActionGrantKind::IgnoreDamage, None)? > 0
-                    || (!self.host_text_blanked(target)? && self.behavior(target)?.is_some_and(|behavior| {
-                        behavior.character.as_ref().is_some_and(|character| character.ignores_damage_ability_reduction == Some(true))
-                    }));
-                let damage = if ignores_damage { 0.0 } else { target.normal_damage as f64 };
-                let delta = value + damage - reader.pre_damage_ability(target, &definition, ability, &[])?;
-                let change = literal(json!({
-                    "op": "continuousAbility", "ability": ability, "amount": safe_integer(delta, "current ability delta")?,
-                    "until": "endOfTurn", "afterModifiers": true, "requiresExistingPsi": true,
-                }))?;
-                self.apply_ops(actor, source_id, &[change], &[id])
+                  self.apply_current_ability_value(actor, source_id, &id, ability, value, false)
             }
             "discardConflictCard" => {
                 let conflict_id = targets.first()
@@ -3225,10 +3303,107 @@ impl Engine {
                 }
                 Ok(())
             }
+            "emptyAllDiscardsToRemoved" => {
+                for id in self.instance_ids() {
+                    if self.instance(&id)?.zone == ZoneName::Discard {
+                        self.remove_instance(&id, ZoneName::Removed)?;
+                    }
+                }
+                self.log("public", "All discard piles are removed from the game.", None)
+            }
+            "grantDoomEqualToConspiracyOnTargetFactionCharacters" => {
+                let recipient = self.target_seat(&borrowed(targets), actor);
+                for id in self.instance_ids() {
+                    let card = self.instance(&id)?;
+                    if card.controller_seat != recipient
+                        || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                        || self.def(card)?.primary_type != CardType::Character
+                    {
+                        continue;
+                    }
+                    let conspiracy = self.mark_total(card, MarkName::Conspiracy)?;
+                    if conspiracy > 0.0 && !self.faction_mark_gain_blocked(&recipient, MarkName::Doom)? {
+                        let grant: EffectOp = literal(json!({ "op": "addMark", "mark": "doom", "amount": conspiracy }))?;
+                        self.apply_ops(actor, source_id, &[grant], &[id])?;
+                    }
+                }
+                self.log(
+                    "public",
+                    &format!("{}'s characters gain Doom equal to their Conspiracy Marks.", self.name(&recipient)),
+                    None,
+                )
+            }
             "gainInfluence" => self.gain_from_source(source_id, actor, amount()?),
             "transferInfluenceFromTarget" => {
                 let donor = self.target_seat(&borrowed(targets), actor);
                 self.transfer_influence_from_target(actor, source_id, &donor, amount()?)
+            }
+            "loseInfluencePerFactionDoomMarks" | "purgeAllFactionMarks" => {
+                let recipient = if who == Some("actor") {
+                    actor.to_owned()
+                } else {
+                    self.target_seat(&borrowed(targets), actor)
+                };
+                if kind == "loseInfluencePerFactionDoomMarks" {
+                    let loss = self.faction_mark_total(faction(&self.state, &recipient)?, MarkName::Doom)?;
+                    if loss > 0.0 {
+                        self.lose_rating(&recipient, loss, 3.0)?;
+                        self.log("public", &format!("{} loses {loss} influence (Doom marks).", self.name(&recipient)), None)?;
+                    }
+                } else {
+                    if op.get("mark").and_then(Value::as_str) != Some("doom") {
+                        return Err(EngineError::Unsupported("purgeAllFactionMarks: a non-Doom mark"));
+                    }
+                    if self.purge_mark_blocked(MarkName::Doom)? {
+                        return Err(EngineError::Rejected("doom marks cannot be purged while Ulkesh Kosh is in play.".to_owned()));
+                    }
+                    for id in self.instance_ids() {
+                        let card = self.instance(&id)?;
+                        if card.controller_seat != recipient
+                            || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda)
+                            || !matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location)
+                        {
+                            continue;
+                        }
+                        let amount = self.mark_total(card, MarkName::Doom)?;
+                        let purge: EffectOp = literal(json!({
+                            "op": "purgeMark", "mark": "doom", "amount": amount, "upTo": true,
+                        }))?;
+                        self.apply_ops(actor, source_id, &[purge], &[id])?;
+                    }
+                }
+                Ok(())
+            }
+            "loseInfluencePerFactionMarks" => {
+                let recipient = if who == Some("actor") {
+                    actor.to_owned()
+                } else {
+                    self.target_seat(&borrowed(targets), actor)
+                };
+                let names = op.get("marks").and_then(Value::as_array)
+                    .ok_or(EngineError::Unsupported("loseInfluencePerFactionMarks: missing marks"))?;
+                let divisor = op.get("divisor").and_then(Value::as_f64)
+                    .filter(|value| *value > 0.0 && value.is_finite())
+                    .ok_or(EngineError::Unsupported("loseInfluencePerFactionMarks: invalid divisor"))?;
+                let mut total = 0.0;
+                let mut labels = Vec::new();
+                for name in names {
+                    let mark: MarkName = literal(name.clone())?;
+                    total += self.faction_mark_total(faction(&self.state, &recipient)?, mark)?;
+                    if let Some(label) = name.as_str() {
+                        labels.push(label);
+                    }
+                }
+                let loss = (total / divisor).floor();
+                if loss > 0.0 {
+                    self.lose_rating(&recipient, loss, 3.0)?;
+                    self.log(
+                        "public",
+                        &format!("{} loses {loss} influence ({}).", self.name(&recipient), labels.join("/")),
+                        None,
+                    )?;
+                }
+                Ok(())
             }
             "loseInfluence" => {
                 let victim = if who == Some("actor") || targets.is_empty() {
@@ -3293,6 +3468,16 @@ impl Engine {
                 let owner = self.name(&card.owner_seat);
                 let name = &self.def(card)?.name;
                 self.log("public", &format!("{name} returns to {owner}'s hand."), None)
+            }
+            "setBabylonInfluence" => {
+                let proposed = amount()?;
+                let next = if self.active_turn_rules(TurnRuleKind::ProtectBabylonLoss).is_empty() {
+                    proposed
+                } else {
+                    js::max(self.state.babylon5_influence as f64, proposed)
+                };
+                self.state.babylon5_influence = safe_integer(next, "babylon5Influence")?;
+                Ok(())
             }
             "gainBabylonInfluence" => {
                 if self
@@ -3577,6 +3762,32 @@ impl Engine {
                         &format!("{name} is eliminated by Out of My Sky."),
                         None,
                     )?;
+                }
+                Ok(())
+            }
+            "massRioting" => {
+                let power = match op.get("loss").and_then(Value::as_str) {
+                    Some("power") => true,
+                    Some("influence") => false,
+                    _ => return Err(EngineError::Unsupported("massRioting: a loss type")),
+                };
+                let recipients: Vec<_> = active_factions(&self.state)
+                    .filter_map(|seat| {
+                        let amount = match seat.unrest {
+                            5 => 3,
+                            4 => 1,
+                            _ => return None,
+                        };
+                        Some((format!("seat:{}", seat.seat_id), amount))
+                    })
+                    .collect();
+                for (target, amount) in recipients {
+                    let loss: EffectOp = if power {
+                        literal(json!({ "op": "powerBonus", "who": "target", "amount": -amount }))?
+                    } else {
+                        literal(json!({ "op": "loseInfluence", "amount": amount }))?
+                    };
+                    self.apply_ops(actor, source_id, &[loss], &[target])?;
                 }
                 Ok(())
             }

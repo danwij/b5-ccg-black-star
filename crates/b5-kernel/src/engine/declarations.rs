@@ -65,6 +65,43 @@ impl Engine {
         !self.active_turn_rules(TurnRuleKind::NoConflicts).is_empty()
     }
 
+    // ts: Engine.canDeclareFromDeck
+    pub(crate) fn can_declare_from_deck(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<bool> {
+        if self.state.phase != PhaseName::Conflict
+            || source.controller_seat != actor
+            || !self.in_play(source)
+            || source.rotated
+            || source.neutralized
+            || source.neutralized_at_turn == Some(self.state.turn)
+            || self.host_text_blanked(source)?
+            || !self.behavior(source)?.is_some_and(|behavior| {
+                behavior
+                    .character
+                    .as_ref()
+                    .is_some_and(|character| character.deck_conflict_instead_of_declaration == Some(true))
+            })
+        {
+            return Ok(false);
+        }
+        let seat = faction(&self.state, actor)?;
+        if seat.conflict_declared
+            || self.state.conflicts.iter().any(|conflict| {
+                conflict.initiator_seat == actor
+                    && conflict.declared_turn == Some(self.state.turn)
+            })
+            || !self.declaration_source_available(actor, "deck-conflict")?
+            || self.no_conflicts_rule()
+            || !self.can_rotate_card_for_cost(source)?
+        {
+            return Ok(false);
+        }
+        Ok(self.payment_spendable(seat)? >= self.host_rotate_influence_cost(source)?)
+    }
+
     // ts: Engine.hiddenAgentSources
     /// Face-up hidden agents attached to the seat's ambassador, watching an active seat.
     pub(crate) fn hidden_agent_sources(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
@@ -1064,6 +1101,9 @@ impl Engine {
                     | "political-event-amount"
                     | "forfeit-pick"
                     | "corporate-promotion"
+                    | "promotion-fleet-discount"
+                    | "ongoing-choice"
+                    | "response-card"
                     | "entry-policy-selection"
                     | "entry-economy-choice"
                     | "entry-economy-cost"
@@ -1134,6 +1174,9 @@ impl Engine {
                     | "conflict-verdict"
                     | "conflict-benefit"
                     | "conflict-declaration-tension"
+                    | "resolution-reaction-choice"
+                    | "resolution-reaction-tension"
+                    | "council-location"
             )
         ) {
             return unsupported(match flow {
@@ -1296,6 +1339,15 @@ impl Engine {
         if flow == Some("conflict-benefit") {
             return self.finish_neutralization_benefit(pending, option_ids);
         }
+        if flow == Some("council-location") {
+            return self.finish_council_recognition(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("resolution-reaction-tension") {
+            return self.finish_treachery_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("resolution-reaction-choice") {
+            return self.finish_native_resolution_choice(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
         if flow == Some("conflict-verdict") {
             return self.finish_blackmail_verdict(actor, option_ids.first().map_or("", String::as_str), pending);
         }
@@ -1335,6 +1387,11 @@ impl Engine {
         }
         if matches!(flow, Some("brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role")) {
             return self.finish_brakiri_activation(actor, &option, pending);
+        }
+        if (flow == Some("activate-own-tension-race") || flow == Some("signed-delta"))
+            && self.nightwatch_tension_pending(pending)?
+        {
+            return self.answer_nightwatch_tension(actor, &option, pending);
         }
         if flow == Some("activated-conflict-strength") {
             return self.finish_conflict_strength(actor, &option, pending);
@@ -1517,6 +1574,21 @@ impl Engine {
         }
         if flow == Some("entry-policy-selection") {
             return self.finish_charting_agenda(actor, pending, &option);
+        }
+        if flow == Some("response-card") {
+            if pending.resume.get("kind").and_then(Value::as_str) != Some("lorien-promotion") {
+                return unsupported("resolveOptionNative: response card");
+            }
+            return self.finish_lorien_promotion(actor, pending, &option);
+        }
+        if flow == Some("ongoing-choice") {
+            if pending.resume.get("kind").and_then(Value::as_str) != Some("galen-mark") {
+                return unsupported("resolveOptionNative: ongoing-card choice");
+            }
+            return self.finish_galen_mark(actor, pending, &option);
+        }
+        if flow == Some("promotion-fleet-discount") {
+            return self.finish_promotion_fleet(actor,pending,&option);
         }
         if flow == Some("corporate-promotion") {
             return self.finish_corporate_promotion(actor, pending, &option);

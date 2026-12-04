@@ -524,6 +524,7 @@ impl Engine {
         let source_of = |key: &str| text(resume.get(key)).and_then(|id| self.state.instances.get(id));
         if matches!(flow.as_str(), "activate-own-tension-race" | "activate-ability-payment")
             && instance_id.is_some_and(|id| self.state.instances.contains_key(id))
+            && !self.nightwatch_tension_pending(pending)?
         {
             return Err(EngineError::Unsupported("abilityPaymentPreview"));
         }

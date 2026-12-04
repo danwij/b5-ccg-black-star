@@ -519,6 +519,9 @@ impl Engine {
         if contingency.damage_response.is_some() || contingency.trigger != trigger {
             return Ok(false);
         }
+        if trigger == ContingencyTrigger::BuildInfluence {
+            return self.corporate_connections_eligible(card);
+        }
         if matches!(trigger, ContingencyTrigger::DuringCouncilVote | ContingencyTrigger::CouncilVotePassed) {
             let Some(round) = self.state.vote_round.as_ref() else { return Ok(false) };
             if round.kind != crate::model::VoteRoundKind::Council
@@ -550,6 +553,21 @@ impl Engine {
                 && contingency.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences)
             {
                 return self.dire_consequences_eligible(card, conflict);
+            }
+            if trigger == ContingencyTrigger::HostConflictResolving
+                && contingency.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::LastDitch)
+            {
+                return self.last_ditch_eligible(card, conflict);
+            }
+            if trigger == ContingencyTrigger::HostConflictResolving
+                && contingency.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::Treachery)
+            {
+                return self.treachery_reveal_eligible(card, conflict);
+            }
+            if trigger == ContingencyTrigger::HostConflictResolving
+                && contingency.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::JoinConflict)
+            {
+                return self.reaction_join_eligible(card, conflict);
             }
             return self.resolution_reveal_eligible(card, conflict, mode);
         }
@@ -721,6 +739,7 @@ impl Engine {
         let trigger = match pending.resume.get("trigger").and_then(Value::as_str) {
             Some("preAttack") => None,
             Some("characterSponsored") => Some(ContingencyTrigger::CharacterSponsored),
+            Some("buildInfluence") => Some(ContingencyTrigger::BuildInfluence),
             Some("hostConflictResolving") => Some(ContingencyTrigger::HostConflictResolving),
             Some("hostConflictResolved") => Some(ContingencyTrigger::HostConflictResolved),
             Some("discardRetrieve") => Some(ContingencyTrigger::DiscardRetrieve),
@@ -732,6 +751,9 @@ impl Engine {
             return unsupported("resolveResponse: a captain search");
         }
         if let Some(card_id) = option.strip_prefix("reveal:") {
+            if trigger == Some(ContingencyTrigger::BuildInfluence) {
+                return self.reveal_corporate_connections(actor, card_id, pending);
+            }
             if let Some(trigger @ (ContingencyTrigger::CouncilVotePassed | ContingencyTrigger::DuringCouncilVote)) = trigger {
                 return self.reveal_council_contingency(actor, card_id, pending, trigger);
             }
@@ -799,6 +821,472 @@ impl Engine {
         result
     }
 
+    pub(super) fn corporate_connections_eligible(&self, source: &CardInstance) -> EngineResult<bool> {
+        if !self.reveal_affordable(source)? || self.bluff_reveal_banned(source) {
+            return Ok(false);
+        }
+        Ok(self.behavior(source)?.is_some_and(|behavior| behavior.id == "contingency.corporate-connections")
+            && source.face_down
+            && self.state.building_influence.as_ref().is_some_and(|build| {
+                build.actor == source.controller_seat && build.rating_before <= 8
+            })
+            && self.contingency_host_live(source).is_some()
+            && !self.host_text_blanked(source)?)
+    }
+
+    fn reveal_corporate_connections(
+        &mut self, actor: &str, id: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let invalid = || EngineError::Rejected("That contingency cannot be revealed.".to_owned());
+        let source = self.state.instances.get(id).filter(|source| {
+            source.controller_seat == actor && pending.resume.get("entries")
+                .and_then(|entries| entries.get(id)).and_then(Value::as_i64) == Some(source.entry_generation)
+        }).ok_or_else(invalid)?;
+        if self.state.revealed_this_trigger.contains(&source.definition_id)
+            || !self.corporate_connections_eligible(source)?
+        {
+            return Err(invalid());
+        }
+        let definition_id = source.definition_id.clone();
+        let name = self.def(source)?.name.clone();
+        let gain = super::helpers::literal(json!({"op":"gainInfluence","amount":1}))?;
+        let checkpoint = self.clone();
+        let result: EngineResult<()> = (|| {
+            self.state.revealed_this_trigger.push(definition_id);
+            self.agenda_round_reveal(id, actor)?;
+            self.instance_mut(id)?.face_down = false;
+            self.move_zone(id, ZoneName::Discard)?;
+            self.instance_mut(id)?.attached_to = None;
+            self.apply_ops(actor, id, &[gain], &[])?;
+            self.log("public", &format!("{} reveals {name}.",self.name(actor)), None)?;
+            self.prompt_board_response(ContingencyTrigger::BuildInfluence)
+        })();
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled | EngineError::Rejected(_))
+        }) {
+            *self = checkpoint;
+        }
+        result
+    }
+
+    pub(super) fn treachery_reveal_eligible(
+        &self, source: &CardInstance, conflict: &crate::model::ConflictState,
+    ) -> EngineResult<bool> {
+        if !source.face_down || self.host_text_blanked(source)? || !self.reveal_affordable(source)?
+            || conflict.status != ConflictStateStatus::Initiated
+            || conflict.initiator_seat == source.controller_seat
+        {
+            return Ok(false);
+        }
+        let Some(host) = self.contingency_host_live(source) else { return Ok(false) };
+        let led_support = || conflict.commitments.iter().filter(|entry| {
+            entry.instance_id == host.id && entry.role == CommitmentRole::Leader
+                && entry.entry_generation.is_none_or(|generation| generation == host.entry_generation)
+        }).filter_map(|entry| entry.leading_fleet_id.as_deref()).any(|fleet| {
+            conflict.commitments.iter().any(|entry| entry.instance_id == fleet && entry.role == CommitmentRole::Support)
+        });
+        let participating = self.resolution_participant_entries(conflict).iter().any(|entry| {
+            entry.instance_id == host.id && (entry.role == CommitmentRole::Support
+                || entry.role == CommitmentRole::Leader && led_support())
+        });
+        if !participating {
+            return Ok(false);
+        }
+        Ok(self.resolution_preview(&conflict.id)?.get("won").and_then(Value::as_bool) == Some(true))
+    }
+
+    fn reveal_treachery(&mut self, actor: &str, id: &str, conflict_id: &str) -> EngineResult<()> {
+        let source = self.instance(id)?;
+        let name = self.def(source)?.name.clone();
+        let definition_id = source.definition_id.clone();
+        let initiator = self.conflict(conflict_id)?.initiator_seat.clone();
+        let race = faction(&self.state, actor)?.race.clone();
+        let checkpoint = self.clone();
+        let result: EngineResult<()> = (|| {
+            self.state.revealed_this_trigger.push(definition_id);
+            self.agenda_round_reveal(id, actor)?;
+            self.instance_mut(id)?.face_down = false;
+            self.remove_instance(id, ZoneName::Discard)?;
+            self.instance_mut(id)?.attached_to = None;
+            self.log("public", &format!("{} reveals {name}.",self.name(actor)), None)?;
+            let rule = format!("participation-effect-{}",self.state.next_serial);
+            self.state.next_serial += 1;
+            let effect = super::helpers::literal(json!({
+                "id":rule,"sourceId":id,"sourceGeneration":self.instance(id)?.entry_generation,
+                "kind":"suppress-support","turn":self.state.turn,"sourceSeat":actor,"conflictId":conflict_id,
+            }))?;
+            self.state.participation_effects.get_or_insert_default().push(effect);
+            self.record_benefit(json!({
+                "kind":"participationEffect","ruleEffectId":rule,"sourceInstanceId":id,
+                "seatId":actor,"amount":1,"conflictId":conflict_id,
+            }))?;
+            let choice = self.choice(
+                json!({
+                    "chooserSeat":initiator,"kind":"list","optional":true,"visibility":"public",
+                    "prompt":format!("Increase tension toward {race} by 1?"),
+                    "publicPrompt":"The initiator may increase tension after Treachery.",
+                    "options":[{"id":"decline","label":"Keep current tension"},{"id":"increase","label":"Increase tension by 1"}],
+                    "min":1,"max":1,
+                }),
+                super::helpers::literal(json!({
+                    "flow":"resolution-reaction-tension","sourceId":id,"actor":actor,
+                    "conflictId":conflict_id,"turn":self.state.turn,
+                }))?,
+            )?;
+            self.prompt(choice);
+            Ok(())
+        })();
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled | EngineError::Rejected(_))
+        }) {
+            *self = checkpoint;
+        }
+        result
+    }
+
+    pub(super) fn finish_treachery_tension(
+        &mut self, actor: &str, choice: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let expired = || EngineError::Rejected("That conflict reaction expired.".to_owned());
+        let resume = &pending.resume;
+        let id = resume.get("sourceId").and_then(Value::as_str).ok_or_else(expired)?;
+        let owner = resume.get("actor").and_then(Value::as_str).ok_or_else(expired)?;
+        let conflict = self.current_resolving()?.filter(|conflict| {
+            resume.get("conflictId").and_then(Value::as_str) == Some(conflict.id.as_str())
+                && resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn)
+        }).ok_or_else(expired)?;
+        let source = self.state.instances.get(id).ok_or_else(expired)?;
+        if !self.behavior(source)?.is_some_and(|behavior| {
+            behavior.contingency.as_ref().is_some_and(|c| {
+                c.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::Treachery)
+            })
+        }) {
+            return unsupported("resolveOptionNative: response");
+        }
+        if conflict.initiator_seat != actor {
+            return Err(EngineError::Rejected("Only the initiator chooses tension.".to_owned()));
+        }
+        if !matches!(choice,"increase" | "decline") {
+            return Err(EngineError::Rejected("Choose whether to increase tension.".to_owned()));
+        }
+        let conflict_id = conflict.id.clone();
+        let causer = source.controller_seat.clone();
+        let checkpoint = self.clone();
+        let result: EngineResult<()> = (|| {
+            if choice == "increase" {
+                let from = faction(&self.state, actor)?;
+                let to = faction(&self.state, owner)?;
+                let key = tension_key(&from.race,&to.race);
+                let before = self.state.tensions.get(&key).copied().unwrap_or(2);
+                self.set_tension(&key, before as f64 + 1.0, Some(&causer))?;
+                let after = self.state.tensions.get(&key).copied().unwrap_or(2);
+                self.record_tension_change(&key,(after-before) as f64)?;
+                self.check_shadow_war_threshold()?;
+                self.record_babylon_milestone()?;
+            }
+            if self.resolution_preview(&conflict_id)?.get("won").and_then(Value::as_bool) != Some(true) {
+                let gain = super::helpers::literal(json!({"op":"gainInfluence","amount":1}))?;
+                self.apply_ops(owner,id,&[gain],&[])?;
+            }
+            self.state.response_index = 0;
+            self.prompt_board_response(ContingencyTrigger::HostConflictResolving)
+        })();
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled | EngineError::Rejected(_))
+        }) {
+            *self = checkpoint;
+        }
+        result
+    }
+
+    pub(super) fn last_ditch_eligible(&self, source: &CardInstance, conflict: &crate::model::ConflictState) -> EngineResult<bool> {
+        let actor = &source.controller_seat;
+        if !source.face_down || self.host_text_blanked(source)? || !self.reveal_affordable(source)?
+            || conflict.status != ConflictStateStatus::Initiated || &conflict.initiator_seat != actor
+            || !self.contingency_host_live(source).is_some_and(|host| {
+                conflict.card_instance_id.as_deref() == Some(host.id.as_str())
+            })
+            || source.conflict_contingency_id.as_deref()
+                .is_some_and(|id| !id.is_empty() && id != conflict.id.as_str())
+            || self.last_ditch_targets(actor, conflict)?.is_empty()
+        {
+            return Ok(false);
+        }
+        Ok(self.resolution_preview(&conflict.id)?.get("won").and_then(Value::as_bool) != Some(true))
+    }
+
+    fn last_ditch_sides(&self, conflict: &crate::model::ConflictState) -> Vec<String> {
+        if conflict.multi_side {
+            super::helpers::active_factions(&self.state).map(|seat| seat.seat_id.clone()).collect()
+        } else {
+            vec![conflict.initiator_seat.clone()]
+        }
+    }
+
+    fn prompt_last_ditch(&mut self, source_id: &str, conflict_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let host = self.contingency_host_live(source)
+            .ok_or(EngineError::Invariant("Last Ditch without a live host"))?;
+        let conflict = self.conflict(conflict_id)?;
+        let actor = &source.controller_seat;
+        let targets = self.last_ditch_targets(actor, conflict)?;
+        let sides = self.last_ditch_sides(conflict);
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for target in targets {
+            entries.insert(target.id.clone(), json!(target.entry_generation));
+            let name = self.def(target)?.name.clone();
+            for side in &sides {
+                options.push(json!({
+                    "id":format!("{}|{side}",target.id),
+                    "label":format!("Discard {name} after Resolution; add 5 support for {}",self.name(side)),
+                }));
+            }
+        }
+        let definition_id = source.definition_id.clone();
+        let name = self.def(source)?.name.clone();
+        let choice = self.choice(
+            json!({
+                "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                "prompt":"Designate a participant and supported side.",
+                "publicPrompt":format!("{} is resolving {name}.",self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }),
+            super::helpers::literal(json!({
+                "flow":"resolution-reaction-choice","sourceId":source_id,"generation":source.entry_generation,
+                "hostId":host.id,"hostGeneration":host.entry_generation,"conflictId":conflict_id,
+                "turn":self.state.turn,"trigger":"hostConflictResolving","plans":[],"entries":entries,
+            }))?,
+        )?;
+        self.state.revealed_this_trigger.push(definition_id);
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn finish_native_resolution_choice(
+        &mut self, actor: &str, choice: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source = pending.resume.get("sourceId").and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id));
+        if let Some(source) = source
+            && self.behavior(source)?.is_some_and(|behavior| {
+                behavior.contingency.as_ref().is_some_and(|rule| {
+                    rule.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::JoinConflict)
+                })
+            })
+        {
+            return self.finish_resolution_join(actor,choice,pending);
+        }
+        self.finish_last_ditch(actor,choice,pending)
+    }
+
+    fn reaction_join_plans(
+        &self, host: &CardInstance, conflict: &crate::model::ConflictState,
+    ) -> EngineResult<Vec<Value>> {
+        use crate::model::SupportOrOppose::{Oppose, Support};
+        if conflict.multi_side {
+            return unsupported("reactionParticipationPlans: multiple supported sides");
+        }
+        let actor = &host.controller_seat;
+        let spendable = self.payment_spendable(faction(&self.state,actor)?)?;
+        let rotation = self.host_rotate_influence_cost(host)?;
+        let mut plans = Vec::new();
+        for role in [Support,Oppose] {
+            if !self.can_participate(host,conflict,role,actor)? {
+                continue;
+            }
+            let side = if role == Support { &conflict.initiator_seat } else { actor };
+            for ability in self.participation_plan_abilities(host, conflict, role)? {
+                if spendable < rotation + self.futility_participation_cost(host, ability.source)?
+                {
+                    continue;
+                }
+                let mut plan = Map::new();
+                plan.insert("conflictId".to_owned(),json!(conflict.id));
+                plan.insert("role".to_owned(),json!(role));
+                plan.insert("sideSeat".to_owned(),json!(side));
+                plan.insert("source".to_owned(),json!(ability.source));
+                plan.insert("as".to_owned(),json!(ability.counts_as));
+                if ability.half { plan.insert("half".to_owned(),json!(true)); }
+                plans.push(Value::Object(plan));
+            }
+        }
+        Ok(plans)
+    }
+
+    pub(super) fn reaction_join_eligible(
+        &self, source: &CardInstance, conflict: &crate::model::ConflictState,
+    ) -> EngineResult<bool> {
+        if !source.face_down || conflict.status != ConflictStateStatus::Initiated
+            || self.host_text_blanked(source)? || !self.reveal_affordable(source)?
+        {
+            return Ok(false);
+        }
+        let Some(host) = self.contingency_host_live(source) else { return Ok(false) };
+        Ok(host.controller_seat == source.controller_seat && !self.reaction_join_plans(host,conflict)?.is_empty())
+    }
+
+    fn prompt_resolution_join(&mut self, source_id: &str, conflict_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let host = self.contingency_host_live(source)
+            .ok_or(EngineError::Invariant("a resolution join without a host"))?;
+        let conflict = self.conflict(conflict_id)?;
+        let plans = self.reaction_join_plans(host,conflict)?;
+        let options: Vec<_> = plans.iter().enumerate().map(|(index,plan)| {
+            let text = |key| plan.get(key).and_then(Value::as_str).unwrap_or_default();
+            let role = text("role");
+            let label = format!(
+                "{role}: {} as {}{}",text("source"),text("as"),
+                if role == "support" { format!(" for {}",self.name(text("sideSeat"))) } else { String::new() },
+            );
+            json!({"id":index.to_string(),"label":label})
+        }).collect();
+        let definition_id = source.definition_id.clone();
+        let actor = &source.controller_seat;
+        let name = self.def(source)?.name.clone();
+        let choice = self.choice(
+            json!({
+                "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                "prompt":"Choose how the Techno-mage participates.",
+                "publicPrompt":format!("{} is resolving {name}.",self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }),
+            super::helpers::literal(json!({
+                "flow":"resolution-reaction-choice","sourceId":source_id,"generation":source.entry_generation,
+                "hostId":host.id,"hostGeneration":host.entry_generation,"conflictId":conflict_id,
+                "turn":self.state.turn,"trigger":"hostConflictResolving","plans":plans,"entries":{},
+            }))?,
+        )?;
+        self.state.revealed_this_trigger.push(definition_id);
+        self.prompt(choice);
+        Ok(())
+    }
+
+    fn finish_resolution_join(&mut self, actor: &str, choice: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let expired = || EngineError::Rejected("That conflict reaction expired.".to_owned());
+        let stale = || EngineError::Rejected("The contingency source, host or eligibility changed.".to_owned());
+        let illegal = || EngineError::Rejected("That participation is no longer legal.".to_owned());
+        let resume = &pending.resume;
+        let text = |key| resume.get(key).and_then(Value::as_str);
+        let integer = |key| resume.get(key).and_then(Value::as_i64);
+        let id = text("sourceId").ok_or_else(expired)?;
+        let source = self.state.instances.get(id).ok_or_else(expired)?;
+        let conflict = self.current_resolving()?.filter(|conflict| {
+            text("conflictId") == Some(conflict.id.as_str()) && integer("turn") == Some(self.state.turn)
+        }).ok_or_else(expired)?;
+        let host = self.contingency_host_live(source).ok_or_else(stale)?;
+        if actor != source.controller_seat || integer("generation") != Some(source.entry_generation)
+            || text("hostId") != Some(host.id.as_str()) || integer("hostGeneration") != Some(host.entry_generation)
+            || text("trigger") != Some("hostConflictResolving") || !self.reaction_join_eligible(source,conflict)?
+        {
+            return Err(stale());
+        }
+        let index = choice.parse::<usize>().map_err(|_| illegal())?;
+        let chosen = resume.get("plans").and_then(|plans| plans.get(index)).ok_or_else(illegal)?;
+        if !self.reaction_join_plans(host,conflict)?.contains(chosen) {
+            return Err(illegal());
+        }
+        let choose_ability = |key| chosen.get(key).and_then(Value::as_str)
+            .and_then(super::participation::ability_named).ok_or_else(illegal);
+        let ability = super::participation::Chosen {
+            source:choose_ability("source")?,counts_as:choose_ability("as")?,
+            half:chosen.get("half").and_then(Value::as_bool) == Some(true),
+        };
+        let role = chosen.get("role").and_then(Value::as_str).ok_or_else(illegal)?;
+        let action = format!("{role}:{}:{}",host.id,conflict.id);
+        let name = self.def(source)?.name.clone();
+        let checkpoint = self.clone();
+        let result: EngineResult<()> = (|| {
+            self.commit_resolution_join(actor,&action,ability)?;
+            if self.state.pending.is_some() {
+                return unsupported("resolution join: an intervening participation choice");
+            }
+            self.agenda_round_reveal(id,actor)?;
+            self.instance_mut(id)?.face_down = false;
+            self.remove_instance(id,ZoneName::Discard)?;
+            self.instance_mut(id)?.attached_to = None;
+            self.log("public",&format!("{} reveals {name}.",self.name(actor)),None)?;
+            self.state.response_index = 0;
+            self.prompt_board_response(ContingencyTrigger::HostConflictResolving)
+        })();
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled | EngineError::Rejected(_))
+        }) {
+            *self = checkpoint;
+        }
+        result
+    }
+
+    fn finish_last_ditch(
+        &mut self, actor: &str, choice: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let expired = || EngineError::Rejected("That conflict reaction expired.".to_owned());
+        let stale = || EngineError::Rejected("The contingency source, host or eligibility changed.".to_owned());
+        let illegal = || EngineError::Rejected("Choose a legal participant and side.".to_owned());
+        let text = |key| resume.get(key).and_then(Value::as_str);
+        let integer = |key| resume.get(key).and_then(Value::as_i64);
+        let source_id = text("sourceId").ok_or_else(expired)?;
+        let source = self.state.instances.get(source_id).ok_or_else(expired)?;
+        let conflict = self.current_resolving()?.filter(|conflict| {
+            text("conflictId") == Some(conflict.id.as_str()) && integer("turn") == Some(self.state.turn)
+        }).ok_or_else(expired)?;
+        if !self.behavior(source)?.is_some_and(|behavior| {
+            behavior.contingency.as_ref().is_some_and(|c| {
+                c.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::LastDitch)
+            })
+        }) {
+            return unsupported("resolveOptionNative: response");
+        }
+        if source.controller_seat != actor || integer("generation") != Some(source.entry_generation)
+            || text("trigger") != Some("hostConflictResolving")
+            || !self.contingency_host_live(source).is_some_and(|host| {
+                text("hostId") == Some(host.id.as_str()) && integer("hostGeneration") == Some(host.entry_generation)
+            })
+            || !self.last_ditch_eligible(source, conflict)?
+        {
+            return Err(stale());
+        }
+        let (target, side) = choice.split_once('|').ok_or_else(illegal)?;
+        let designated = self.last_ditch_targets(actor, conflict)?.into_iter().find(|card| {
+            target == card.id && resume.get("entries").and_then(|entries| entries.get(target))
+                .and_then(Value::as_i64) == Some(card.entry_generation)
+        }).ok_or_else(illegal)?;
+        if !self.last_ditch_sides(conflict).iter().any(|id| id == side) {
+            return Err(illegal());
+        }
+        let generation = designated.entry_generation;
+        let conflict_id = conflict.id.clone();
+        let name = self.def(source)?.name.clone();
+        let checkpoint = self.clone();
+        let result: EngineResult<()> = (|| {
+            self.agenda_round_reveal(source_id, actor)?;
+            self.instance_mut(source_id)?.face_down = false;
+            self.remove_instance(source_id, ZoneName::Discard)?;
+            self.instance_mut(source_id)?.attached_to = None;
+            self.log("public", &format!("{} reveals {name}.",self.name(actor)), None)?;
+            let strength = super::helpers::literal(json!({
+                "op":"conflictStrength","role":"support","sideSeat":side,"amount":5,
+            }))?;
+            self.apply_ops(actor, source_id, &[strength], &[conflict_id])?;
+            let id = format!("resolution-discard-{}",self.state.next_serial);
+            self.state.next_serial += 1;
+            let discard = super::helpers::literal(json!({
+                "id":id,"sourceId":source_id,"targetId":target,"generation":generation,
+                "seatId":actor,"turn":self.state.turn,
+            }))?;
+            self.state.resolution_discards.get_or_insert_default().push(discard);
+            self.state.response_index = 0;
+            self.prompt_board_response(ContingencyTrigger::HostConflictResolving)
+        })();
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled | EngineError::Rejected(_))
+        }) {
+            *self = checkpoint;
+        }
+        result
+    }
+
     fn reveal_resolution_window_card(
         &mut self, actor: &str, id: &str, pending: &PendingChoice, trigger: ContingencyTrigger,
     ) -> EngineResult<()> {
@@ -840,6 +1328,35 @@ impl Engine {
                 || self.host_text_blanked(source)? || !self.reveal_affordable(source)?
             {
                 return Err(invalid());
+            }
+            if reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::LastDitch)
+                && trigger == ContingencyTrigger::HostConflictResolving
+            {
+                if !self.last_ditch_eligible(source, conflict)? {
+                    return Err(invalid());
+                }
+                let source_id = source.id.clone();
+                let conflict_id = conflict.id.clone();
+                return self.prompt_last_ditch(&source_id, &conflict_id);
+            }
+            if reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::Treachery)
+                && trigger == ContingencyTrigger::HostConflictResolving
+            {
+                if !self.treachery_reveal_eligible(source, conflict)? {
+                    return Err(invalid());
+                }
+                let actor = source.controller_seat.clone();
+                let conflict_id = conflict.id.clone();
+                return self.reveal_treachery(&actor, id, &conflict_id);
+            }
+            if reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::JoinConflict)
+                && trigger == ContingencyTrigger::HostConflictResolving
+            {
+                if !self.reaction_join_eligible(source, conflict)? {
+                    return Err(invalid());
+                }
+                let conflict_id = conflict.id.clone();
+                return self.prompt_resolution_join(id, &conflict_id);
             }
             return unsupported("resolveOptionNative: response");
         }
@@ -1397,6 +1914,13 @@ impl Engine {
             if matches!(trigger, ContingencyTrigger::DuringCouncilVote | ContingencyTrigger::CouncilVotePassed) {
                 return self.finish_council_responses(trigger);
             }
+            if trigger == ContingencyTrigger::BuildInfluence {
+                if let Some(build) = self.state.building_influence.take() {
+                    self.note_chance(&build.actor, true)?;
+                    self.after_action(&build.actor, true)?;
+                }
+                return Ok(());
+            }
             if trigger == ContingencyTrigger::HostConflictResolving {
                 return self.resolve_next_conflict();
             }
@@ -1428,6 +1952,7 @@ impl Engine {
         }
         let name = match trigger {
             ContingencyTrigger::CharacterSponsored => "characterSponsored",
+            ContingencyTrigger::BuildInfluence => "buildInfluence",
             ContingencyTrigger::HostConflictResolving => "hostConflictResolving",
             ContingencyTrigger::HostConflictResolved => "hostConflictResolved",
             ContingencyTrigger::DuringCouncilVote => "duringCouncilVote",

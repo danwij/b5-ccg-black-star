@@ -785,13 +785,26 @@ impl Engine {
         attacker: &CardInstance,
     ) -> EngineResult<Vec<AbilityName>> {
         let printed = super::content::get_behavior(Some(&conflict.behavior_id))?;
-        guard(
-            conflict.declaration_blanked_at_reveal != Some(true)
-                && printed.as_ref().and_then(|b| b.conflict.as_ref()).is_some_and(|r| {
-                    r.faction_service == Some(crate::model::ConflictBehaviorFactionService::Starfire)
-                }),
-            "attackTargets: a Starfire service",
-        )?;
+        let starfire = conflict.declaration_blanked_at_reveal != Some(true)
+            && printed.as_ref().and_then(|b| b.conflict.as_ref()).is_some_and(|r| {
+                r.faction_service == Some(crate::model::ConflictBehaviorFactionService::Starfire)
+            });
+        if starfire {
+            let mut abilities = Vec::new();
+            for entry in &conflict.commitments {
+                if entry.instance_id != target.id
+                    || entry.role == CommitmentRole::Leader
+                    || !same_entry(entry.entry_generation, target.entry_generation)
+                    || (entry.as_ability == AbilityName::Diplomacy
+                        && !self.loyal_to(attacker, Some("Minbari"))?)
+                    || abilities.contains(&entry.as_ability)
+                {
+                    continue;
+                }
+                abilities.push(entry.as_ability);
+            }
+            return Ok(abilities);
+        }
         let Some(entry) = conflict.commitments.iter().find(|entry| {
             entry.instance_id == target.id
                 && entry.role != CommitmentRole::Leader

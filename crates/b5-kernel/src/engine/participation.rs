@@ -132,6 +132,37 @@ pub(super) fn sourceless_entry_ban(effect: &crate::model::ParticipationEffect) -
 }
 
 impl Engine {
+    // ts: Engine.conflictParticipationUnrestricted
+    pub(crate) fn conflict_participation_unrestricted(
+        &self,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        let behavior = printed_conflict(conflict)?;
+        let Some(effect) = conflict_part(&behavior) else {
+            return Ok(false);
+        };
+        Ok(!effect
+            .support_only_trait
+            .as_deref()
+            .is_some_and(|trait_name| !trait_name.is_empty())
+            && !effect
+                .participant_any_traits
+                .as_ref()
+                .is_some_and(|traits| !traits.is_empty())
+            && !effect
+                .participation_require_bold_trait
+                .as_deref()
+                .is_some_and(|trait_name| !trait_name.is_empty())
+            && effect.participation_require_actor_race_fleets != Some(true)
+            && effect.oppose_only_target_race != Some(true)
+            && effect.single_highest_participation != Some(true)
+            && effect.participation_require_initiator_race != Some(true)
+            && effect.original_race_characters_only != Some(true)
+            && effect.attacks_only_by_war_fleets != Some(true)
+            && effect.racial_fleet_skirmish != Some(true)
+            && effect.limited_strike != Some(true))
+    }
+
     pub(super) fn council_entry_banned(&self) -> bool {
         self.state.participation_effects.iter().flatten()
             .any(|effect| effect.turn == self.state.turn && sourceless_entry_ban(effect))
@@ -1671,6 +1702,52 @@ impl Engine {
             options.push(Chosen::plain(AbilityName::Military));
         }
         self.add_policy_options(card, conflict, role, &mut options)?;
+        Ok(options)
+    }
+
+    /// The available per-role ability choices for a participation plan.
+    pub(crate) fn participation_plan_abilities(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+    ) -> EngineResult<Vec<Chosen>> {
+        let definition = self.def(card)?;
+        let available = |source, counts_as| -> EngineResult<bool> {
+            Ok(self.ability_use_allowed(card, source, role, conflict, counts_as)?
+                && self.reader().current_ability(card, definition.as_ref(), source)? > 0.0)
+        };
+        let contextual = self.contextual_participation_options(card, conflict, role)?;
+        let mut options = Vec::new();
+        if !contextual.is_empty() {
+            for option in contextual {
+                if available(option.source, option.counts_as)? {
+                    options.push(option);
+                }
+            }
+            return Ok(options);
+        }
+
+        let fallback = self.participation_ability(card, conflict, role)?;
+        let counts_as = fallback.counts_as;
+        let mut sources = vec![counts_as];
+        sources.extend(self.conversion_sources(card, counts_as)?);
+        if !self.host_text_blanked(card)?
+            && self.behavior(card)?.as_ref().and_then(|b| b.character.as_ref()).is_some_and(|c| {
+                c.snapshot_half_psi == Some(true)
+                    && c.use_half_ability_as.as_ref().is_some_and(|half| half.r#as.contains(&counts_as))
+            })
+        {
+            sources.push(AbilityName::Psi);
+        }
+        for source in sources {
+            if !options.iter().any(|option| option.source == source) && available(source, counts_as)? {
+                options.push(Chosen { source, counts_as, half: false });
+            }
+        }
+        if options.is_empty() && available(fallback.source, counts_as)? {
+            options.push(fallback);
+        }
         Ok(options)
     }
 

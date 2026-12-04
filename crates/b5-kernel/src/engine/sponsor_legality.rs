@@ -1225,7 +1225,7 @@ impl Engine {
     }
 
     // ts: Engine.selectedLegacyInfluence
-    fn selected_legacy_influence(
+    pub(super) fn selected_legacy_influence(
         &self,
         actor: &str,
         card: &CardInstance,
@@ -1258,7 +1258,7 @@ impl Engine {
     }
 
     // ts: Engine.legacySideAvailable
-    fn legacy_side_available(
+    pub(super) fn legacy_side_available(
         &self,
         actor: &str,
         card: &CardInstance,

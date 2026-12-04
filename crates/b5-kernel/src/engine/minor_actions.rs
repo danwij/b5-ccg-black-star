@@ -11,7 +11,7 @@ use super::{
 };
 use crate::model::{
     CardActionRecordAssistance, CardActionRecordAssistanceMode, CardInstance,
-    CardInstanceSponsorActionMode, CardType,
+    CardInstancePromotionFleetChoice, CardInstanceSponsorActionMode, CardType,
     CommitmentRole, ConflictState, ConflictStateStatus, ContingencyBehavior,
     ContingencyBehaviorResolutionEffect, NativeCharacterActionKind, PhaseName,
     PremonitionReplaysResumeStackType, SponsorOrPromote, ZoneName, js,
@@ -338,6 +338,79 @@ impl Engine {
         }
     }
 
+    fn prompt_promotion_fleet(&mut self, actor: &str, id: &str, sponsor: &str) -> EngineResult<()> {
+        let seat = faction(&self.state,actor)?;
+        let card = self.instance(id)?;
+        let turn = self.state.turn;
+        let mut declined = card.clone();
+        declined.promotion_fleet_choice = Some(Box::new(CardInstancePromotionFleetChoice {
+            id:None,generation:None,turn:crate::model::JsNumber(turn as f64),subject_generation:crate::model::JsNumber(card.entry_generation as f64),
+        }));
+        let cost = self.promotion_cost(seat,&declined,Some(sponsor))?;
+        let savings = self.optional_sponsor_savings(seat,card,SponsorOrPromote::Promote)?;
+        let mut options = Vec::new();
+        if self.payment_development_spendable(seat,&self.final_payment_hooks(),None)? >= (cost-savings).max(0.0) {
+            options.push(json!({"id":"decline","label":format!("Do not rotate a fleet (before other optional discounts: {})",js::number_to_string(cost))}));
+        }
+        let mut entries = Map::new();
+        for (fleet,saving) in self.promotion_fleet_candidates(actor,card)? {
+            options.push(json!({"id":fleet.id,"label":format!("Rotate {}: -{} promotion cost",self.def(fleet)?.name,js::number_to_string(saving))}));
+            entries.insert(fleet.id.clone(),json!(fleet.entry_generation));
+        }
+        let partial = json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+            "prompt":"Optionally rotate a fleet to reduce this promotion cost.",
+            "publicPrompt":format!("{} is choosing a promotion discount.",self.name(actor)),
+            "min":1,"max":1,"options":options,
+        });
+        let mut resume = Map::from_iter([
+            ("flow".to_owned(),json!("promotion-fleet-discount")),("sourceId".to_owned(),json!(id)),
+            ("generation".to_owned(),json!(card.entry_generation)),("sponsorId".to_owned(),json!(sponsor)),
+        ]);
+        if let Some(sponsor) = self.state.instances.get(sponsor) {
+            resume.insert("sponsorGeneration".to_owned(),json!(sponsor.entry_generation));
+        }
+        resume.insert("acolytePhase".to_owned(),json!("ask"));
+        resume.insert("turn".to_owned(),json!(turn));
+        resume.insert("entries".to_owned(),Value::Object(entries));
+        let choice = self.choice(partial,resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(crate) fn finish_promotion_fleet(&mut self, actor: &str, pending: &crate::model::PendingChoice, option: &str) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That promotion entry changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let sponsor = pending.resume.get("sponsorId").and_then(Value::as_str).ok_or_else(changed)?;
+        let card = self.state.instances.get(id).ok_or_else(changed)?;
+        let turn = self.state.turn;
+        if Some(card.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
+            || Some(turn) != pending.resume.get("turn").and_then(Value::as_i64)
+            || self.state.instances.get(sponsor).map(|sponsor| sponsor.entry_generation)
+                != pending.resume.get("sponsorGeneration").and_then(Value::as_i64)
+        {
+            return Err(changed());
+        }
+        guard(pending.resume.get("acolytePhase").and_then(Value::as_str) != Some("ask"),
+            "promotion-fleet-discount: Acolyte phase")?;
+        let fleet = if option == "decline" {
+            None
+        } else {
+            let offered = pending.resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+            let Some((fleet,_)) = self.promotion_fleet_candidates(actor,card)?.into_iter().find(|(fleet,_)|
+                fleet.id == option && Some(fleet.entry_generation) == offered) else {
+                return rejected("Choose a ready promotion discount fleet.");
+            };
+            Some((fleet.id.clone(),crate::model::JsNumber(fleet.entry_generation as f64)))
+        };
+        let (fleet_id, generation) = fleet.map_or((None,None), |(fleet,generation)| (Some(fleet),Some(generation)));
+        let choice = CardInstancePromotionFleetChoice {
+            id:fleet_id,generation,turn:crate::model::JsNumber(turn as f64),subject_generation:crate::model::JsNumber(card.entry_generation as f64),
+        };
+        self.instance_mut(id)?.promotion_fleet_choice = Some(Box::new(choice));
+        self.finish_promote(actor,id,sponsor)
+    }
+
     // ts: Engine.finishPromoteNative
     /// Alternate prices, fleet discounts, Acolytes, Vorlon Dreams and loyalty bids are not
     /// translated.
@@ -392,11 +465,23 @@ impl Engine {
         {
             return rejected("That promotion is not legal.");
         }
-        guard(
-            card.promotion_fleet_choice.is_some(),
-            "finishPromote: a chosen discount fleet",
-        )?;
-        self.promotion_fleet_candidates_guard(actor, card)?;
+        let candidates = self.promotion_fleet_candidates(actor, card)?;
+        if card.promotion_fleet_choice.is_none() && !candidates.is_empty() {
+            return self.prompt_promotion_fleet(actor, instance_id, sponsor_id);
+        }
+        let fleet_id = if let Some(selected) = card.promotion_fleet_choice.as_ref().and_then(|choice| choice.id.as_deref()) {
+            let choice = card.promotion_fleet_choice.as_ref()
+                .ok_or(EngineError::Invariant("a chosen promotion fleet"))?;
+            if !candidates.iter().any(|(fleet,_)| fleet.id == selected
+                && choice.generation.is_some_and(|generation| generation.0 == fleet.entry_generation as f64))
+                || choice.turn.0 != self.state.turn as f64 || choice.subject_generation.0 != card.entry_generation as f64
+            {
+                return rejected("That promotion discount fleet changed.");
+            }
+            Some(selected.to_owned())
+        } else {
+            None
+        };
         // `offerAcolyte`: with a saving to take it asks.
         guard(
             self.state
@@ -460,6 +545,11 @@ impl Engine {
             }
         }
         self.state.acolyte_uses = None;
+        if let Some(fleet) = fleet_id {
+            self.rotate_for_cost(&fleet, actor)?;
+            self.begin_card_action(&fleet, "promotion-discount")?;
+        }
+        self.instance_mut(instance_id)?.promotion_fleet_choice = None;
         let mut rotations = Vec::new();
         if affirm {
             rotations.push(self.rotate_ambassador_for_action(actor, SponsorOrPromote::Promote)?);

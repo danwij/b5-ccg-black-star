@@ -16,7 +16,7 @@ use super::sponsor_events::SponsorReceipt;
 use crate::model::{
     AgendaBehaviorAgendaRoundPolicy, CardInstance, CardInstanceSponsorActionMode, CardType,
     ContinuityCardPolicy,
-    MarkName, NativeCharacterActionKind, OngoingCardPolicy, PremonitionReplaysResumeStackType,
+    MarkName, NativeCharacterActionKind, PremonitionReplaysResumeStackType,
     SponsorOrPromote, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
@@ -193,17 +193,20 @@ impl Engine {
         }
         let seat = faction(&self.state, actor)?;
         let card = self.must_control_hand(actor, instance_id)?;
-        guard(talia, "beginSponsor: Talia")?;
+        guard(talia && card.definition_id != "owner:1448", "beginSponsor: Talia")?;
         guard(
             card.sponsor_action_mode.is_some() || card.alternate_price.is_some(),
             "beginSponsor: a sponsorship action event or alternate price",
         )?;
-        if destination.is_none()
-            && let Some(need) = destination_mark
-        {
+        if destination.is_none() && (destination_mark.is_some() || talia) {
             let mut destinations = Vec::new();
             for entry in self.state.factions.iter().filter(|entry| !entry.eliminated) {
-                if self.faction_mark_total(entry, need.mark)? > 0.0 {
+                let allowed = if let Some(need) = &destination_mark {
+                    self.faction_mark_total(entry, need.mark)? > 0.0
+                } else {
+                    self.talia_destination(actor, &entry.seat_id)?
+                };
+                if allowed {
                     destinations.push(entry.seat_id.clone());
                 }
             }
@@ -321,6 +324,14 @@ impl Engine {
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
         Ok(())
+    }
+
+    fn talia_destination(&self, actor: &str, target: &str) -> EngineResult<bool> {
+        let own = faction(&self.state, actor)?;
+        let destination = faction(&self.state, target)?;
+        Ok(!destination.eliminated && (actor == target || (destination.race == "Human"
+            && self.faction_mark_total(own, MarkName::Conspiracy)?
+                > self.faction_mark_total(destination, MarkName::Conspiracy)?)))
     }
 
     fn prompt_sponsor_destination(
@@ -872,7 +883,8 @@ impl Engine {
         if sprach && (sponsor_id != "faction" || !self.faction_may_sponsor(seat, card)?) {
             return rejected("All Inner Circle characters must rotate to sponsor Kevin Sprach.");
         }
-        guard(policy.as_deref() == Some("talia"), "finishSponsor: Talia")?;
+        let talia = policy.as_deref() == Some("talia");
+        guard(talia && card.definition_id != "owner:1448", "finishSponsor: Talia")?;
         guard(
             card.valarius_faction
                 .as_ref()
@@ -907,6 +919,9 @@ impl Engine {
                     .ok_or(EngineError::Unsupported("finishSponsor: a mark name"))?;
                 return rejected(format!("That faction needs {mark} marks."));
             }
+        }
+        if talia && !self.talia_destination(actor, destination)? {
+            return rejected("That Talia destination changed.");
         }
         let sponsor = self.state.instances.get(sponsor_id);
         let faction_sponsor = sponsor_id == "faction"
@@ -1139,12 +1154,11 @@ impl Engine {
             "sequence": self.state.sequence,
             "paid": ordinary_applied + temporary_applied,
         }))?;
-        let galen = self.ongoing_kind(card)? == Some(OngoingCardPolicy::GalenShip);
         self.state
             .ongoing_sponsorships
             .get_or_insert_default()
             .push(record);
-        guard(galen, "ongoingSponsored")?;
+        self.ongoing_galen_sponsorship(instance_id, actor)?;
         guard(
             js::truthy_number(definition.marks_granted.shadow.map_or(0.0, |n| n as f64))
                 || js::truthy_number(definition.marks_granted.vorlon.map_or(0.0, |n| n as f64)),

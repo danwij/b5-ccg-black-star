@@ -62,7 +62,7 @@ impl Engine {
     // resolution reaction or a silent join
     /// The option is `role:instance:conflict`.
     pub(crate) fn participate(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        self.participate_with(actor, option, None, &Map::new(), None)
+        self.participate_with(actor, option, None, &Map::new(), None, false)
     }
 
     /// `participate`, with the ability a `participation-ability` answer selected.
@@ -73,6 +73,7 @@ impl Engine {
         selected: Option<Chosen>,
         holo_payments: &Map<String, Value>,
         selected_side: Option<&str>,
+        resolution_reaction: bool,
     ) -> EngineResult<()> {
         let mut parts = option.split(':');
         let role = match parts.next() {
@@ -115,7 +116,7 @@ impl Engine {
                 payment_key: None,
             };
             return self.with_native_character_actor(performer, None, |engine| {
-                engine.participate_with(actor, option, selected, holo_payments, selected_side)
+                engine.participate_with(actor, option, selected, holo_payments, selected_side, resolution_reaction)
             });
         }
         let card = self.state.instances.get(&id);
@@ -270,6 +271,9 @@ impl Engine {
         let fleet = self.def(&card)?.primary_type == CardType::Fleet;
         let rotated = self.joiner(&card.id)?;
         if fleet && (rotated.neutralized || !self.in_play(rotated)) {
+            if resolution_reaction {
+                return Ok(());
+            }
             self.note_chance(actor, true)?;
             return self.after_action(actor, true);
         }
@@ -304,7 +308,16 @@ impl Engine {
             }),
         )?;
         self.join_fleet_leaders(index, &card.id)?;
+        if resolution_reaction {
+            return Ok(());
+        }
         self.after_participation(actor, &card.id, index, role, ability)
+    }
+
+    pub(super) fn commit_resolution_join(
+        &mut self, actor: &str, action: &str, ability: Chosen,
+    ) -> EngineResult<()> {
+        self.participate_with(actor, action, Some(ability), &Map::new(), None, true)
     }
 
     fn prompt_participation_side(
@@ -399,7 +412,7 @@ impl Engine {
             counts_as: ability("as").ok_or(EngineError::Invariant("participation-side: effective ability"))?,
             half: permission.get("half").and_then(Value::as_bool).unwrap_or(false),
         };
-        self.participate_with(actor, action, Some(chosen), &Map::new(), Some(side))
+        self.participate_with(actor, action, Some(chosen), &Map::new(), Some(side), false)
     }
 
     pub(super) fn finish_holo_payment(&mut self, actor: &str, answer: &str, pending: &PendingChoice)
@@ -432,7 +445,7 @@ impl Engine {
         let mut payments = pending.resume.get("holoPayments").and_then(Value::as_object).cloned().unwrap_or_default();
         let modifier = modifier.ok_or(EngineError::Invariant("Holo-Demons: modifier"))?;
         payments.insert(modifier.to_owned(), Value::Bool(answer == "pay"));
-        self.participate_with(actor, action, Some(selected), &payments, None)
+        self.participate_with(actor, action, Some(selected), &payments, None, false)
     }
 
     fn pay_holo_modifier(&mut self, actor: &str, modifier: &ConflictStateModifiers) -> EngineResult<()> {
@@ -641,7 +654,7 @@ impl Engine {
             counts_as,
             half,
         };
-        self.participate_with(actor, &action, Some(selected), &Map::new(), None)
+        self.participate_with(actor, &action, Some(selected), &Map::new(), None, false)
     }
 
     /// `roundSneakInterrupt`: a supporting fleet's own seat may answer with Sneak Attack.

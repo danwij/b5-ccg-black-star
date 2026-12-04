@@ -490,10 +490,22 @@ impl Engine {
                     continue;
                 }
                 let behavior = self.behavior(card)?;
-                guard(behavior.as_ref().and_then(|behavior| behavior.contingency.as_ref()).is_some_and(|contingency| {
-                    contingency.trigger == crate::model::ContingencyTrigger::HostConflictResolving
-                        && contingency.resolution_reaction.is_some()
-                }), "resolveNextConflict: a contingency before scoring")?;
+                let reaction = behavior.as_ref().and_then(|behavior| behavior.contingency.as_ref())
+                    .filter(|contingency| contingency.trigger == crate::model::ContingencyTrigger::HostConflictResolving)
+                    .and_then(|contingency| contingency.resolution_reaction);
+                if reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::LastDitch) {
+                    eligible |= self.last_ditch_eligible(card, conflict)?;
+                    continue;
+                }
+                if reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::Treachery) {
+                    eligible |= self.treachery_reveal_eligible(card, conflict)?;
+                    continue;
+                }
+                if reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::JoinConflict) {
+                    eligible |= self.reaction_join_eligible(card, conflict)?;
+                    continue;
+                }
+                guard(reaction.is_some(), "resolveNextConflict: a contingency before scoring")?;
                 if self.resolution_reveal_eligible(card, conflict, crate::model::ContingencyBehaviorResolutionEffect::UsePsi)? {
                     eligible = true;
                 }
@@ -538,6 +550,18 @@ impl Engine {
 
     // ts: Engine.scoreConflict
     /// A two-sided conflict that is not a war.
+    // ts: resolutionPreview. A new engine owns all forecast state and effect receipts.
+    pub(super) fn resolution_preview(&self, id: &str) -> EngineResult<Value> {
+        let mut preview = Self::new(self.state.clone(), self.content.clone());
+        preview.state.pending = None;
+        preview.score_conflict(id)?;
+        let conflict = preview.conflict(id)?;
+        Ok(json!({
+            "won":conflict.won, "support":conflict.support,
+            "opposition":conflict.opposition, "sides":conflict.sides,
+        }))
+    }
+
     pub(crate) fn score_conflict(&mut self, id: &str) -> EngineResult<()> {
         let conflict = self.conflict(id)?;
         let has_extreme_rewards = conflict.multi_side
@@ -893,7 +917,7 @@ impl Engine {
     }
 
     // ts: Engine.supportProviders, for support
-    fn support_providers(&self, conflict: &ConflictState) -> EngineResult<JsRecord<i64>> {
+    pub(super) fn support_providers(&self, conflict: &ConflictState) -> EngineResult<JsRecord<i64>> {
         let mut totals = Vec::new();
         for entry in conflict
             .commitments
@@ -977,6 +1001,27 @@ impl Engine {
     }
 
     // ts: Engine.resolutionParticipantEntries
+    pub(super) fn last_ditch_targets(
+        &self, actor: &str, conflict: &ConflictState,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        let seat = faction(&self.state, actor)?;
+        let mut ids = std::collections::HashSet::new();
+        let mut targets = Vec::new();
+        for entry in self.resolution_participant_entries(conflict) {
+            if !ids.insert(entry.instance_id.as_str()) {
+                continue;
+            }
+            let Some(card) = self.state.instances.get(&entry.instance_id) else { continue };
+            if card.controller_seat == actor && card.zone == ZoneName::InnerCircle
+                && !card.neutralized && seat.ambassador_instance_id.as_deref() != Some(card.id.as_str())
+                && self.def(card)?.primary_type == CardType::Character
+            {
+                targets.push(card);
+            }
+        }
+        Ok(targets)
+    }
+
     pub(crate) fn resolution_participant_entries<'c>(
         &self,
         conflict: &'c ConflictState,
@@ -2668,15 +2713,25 @@ impl Engine {
         })?;
         let turn = self.state.turn;
         self.with_discard_batch(|engine| {
-            guard(
-                engine
-                    .state
-                    .resolution_discards
-                    .iter()
-                    .flatten()
-                    .any(|entry| !truthy(entry.done) && entry.turn == turn),
-                "resolveNextConflict: resolution discards",
-            )
+            let entries = engine.state.resolution_discards.clone().unwrap_or_default();
+            let discard: EffectOp = literal(json!({"op":"discardTarget"}))?;
+            for (index, entry) in entries.into_iter().enumerate() {
+                if truthy(entry.done) || entry.turn.0 != turn as f64 {
+                    continue;
+                }
+                let live = engine.state.resolution_discards.as_mut()
+                    .and_then(|entries| entries.get_mut(index))
+                    .ok_or(EngineError::Invariant("a resolution discard disappeared"))?;
+                live.done = Some(true);
+                if engine.state.instances.contains_key(&entry.source_id)
+                    && engine.state.instances.get(&entry.target_id).is_some_and(|target| {
+                        engine.in_play(target) && target.entry_generation as f64 == entry.generation.0
+                    })
+                {
+                    engine.apply_ops(&entry.seat_id, &entry.source_id, std::slice::from_ref(&discard), &[entry.target_id])?;
+                }
+            }
+            Ok(())
         })?;
         guard(
             self.state

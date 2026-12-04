@@ -520,19 +520,16 @@ impl Engine {
     }
 
     // ts: Engine.promotionFleetCandidates
-    /// Whether a fleet could rotate to discount this promotion. Choosing among candidates needs
-    /// `canRotateCard` under the quoted character, which is not translated.
-    pub(crate) fn promotion_fleet_candidates_guard(
-        &self,
-        actor: &str,
-        card: &CardInstance,
-    ) -> EngineResult<()> {
+    pub(crate) fn promotion_fleet_candidates(
+        &self, actor: &str, card: &CardInstance,
+    ) -> EngineResult<Vec<(&CardInstance, f64)>> {
         if card.alternate_price.is_some()
             || card.sponsor_action_mode == Some(CardInstanceSponsorActionMode::Seductive)
         {
-            return Ok(());
+            return Ok(Vec::new());
         }
         let definition = self.def(card)?;
+        let mut candidates = Vec::new();
         for source in controlled(&self.state.instances, actor) {
             let Some(spec) = self.behavior(source)?.and_then(|b| {
                 b.fleet
@@ -546,16 +543,21 @@ impl Engine {
                 || source.rotated
                 || source.neutralized_at_turn == Some(self.state.turn)
                 || self.host_text_blanked(source)?
+                || !self.can_rotate_card_for_cost(source)?
             {
                 continue;
             }
             for wanted in &spec.traits {
                 if self.has_character_trait(Some(card), &definition, wanted)? {
-                    return Err(EngineError::Unsupported("promotionFleetCandidates"));
+                    if source.definition_id != "owner:466" {
+                        return Err(EngineError::Unsupported("promotionFleetCandidates"));
+                    }
+                    candidates.push((source,spec.amount.0));
+                    break;
                 }
             }
         }
-        Ok(())
+        Ok(candidates)
     }
 
     // ts: Engine.promotionFleetSaving
@@ -567,8 +569,12 @@ impl Engine {
         if stale {
             return Ok(0.0);
         }
-        self.promotion_fleet_candidates_guard(actor, card)?;
-        Ok(0.0)
+        let options = self.promotion_fleet_candidates(actor, card)?;
+        Ok(options.into_iter().filter(|(source,_)| {
+            card.promotion_fleet_choice.as_ref().is_none_or(|choice|
+                choice.id.as_deref() == Some(source.id.as_str())
+                && choice.generation.is_some_and(|generation| generation.0 == source.entry_generation as f64))
+        }).map(|(_,saving)| saving).fold(0.0, js::max))
     }
 
     // ts: Engine.fixedPromotionEligible

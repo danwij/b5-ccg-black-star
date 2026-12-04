@@ -12,6 +12,81 @@ use crate::model::{
 use serde_json::{Value, json};
 
 impl Engine {
+    // ts: Engine.medicalLazarenn
+    /// Lazarenn's ordered recipient and treatment options, including the public payer's price.
+    pub(crate) fn medical_lazarenn(
+        &self,
+        actor: Option<&str>,
+        source: Option<&CardInstance>,
+    ) -> EngineResult<Vec<Value>> {
+        let mut reserve = 0.0;
+        let mut has_ability = false;
+        if let (Some(actor), Some(source)) = (actor, source) {
+            let behavior = self.behavior(source)?;
+            if let Some(ability) = behavior.as_deref().and_then(super::action_options::activated_of) {
+                has_ability = true;
+                if behavior.as_deref().is_none_or(|behavior| behavior.id != "character.lazarenn") {
+                    return Err(EngineError::Unsupported("medicalLazarenn: another source"));
+                }
+                reserve = ability.influence_cost.map_or(0.0, |cost| cost.0)
+                    + if actor != source.controller_seat {
+                        ability.other_player_influence_cost.map_or(0.0, |cost| cost.0)
+                    } else {
+                        0.0
+                    }
+                    + if ability.rotate {
+                        self.host_rotate_influence_cost(source)?
+                    } else {
+                        0.0
+                    };
+            }
+        }
+
+        let mut options = Vec::new();
+        for card in self.state.instances.values() {
+            if !self.in_play(card)
+                || self.def(card)?.primary_type != CardType::Character
+                || card.cannot_heal_until_turn.flatten() == Some(self.state.turn)
+            {
+                continue;
+            }
+            let name = self.def(card)?.name.clone();
+            let normal = (card.normal_damage as f64 - self.normal_damage_floor(card)?).max(0.0);
+            let non_aligned = self.loyal_to(card, Some("Non-Aligned"))?;
+            let mut treatments = Vec::new();
+            if non_aligned {
+                treatments.push(("severe0", "remove 0 severe damage", 0.0));
+            }
+            if card.normal_damage as f64 > self.normal_damage_floor(card)? {
+                treatments.push(("normal", "remove all normal damage", normal));
+            }
+            if card.severe_damage > 0 {
+                treatments.push(("severe1", "remove 1 severe damage", 1.0));
+            }
+            if card.severe_damage >= 2 && non_aligned {
+                treatments.push(("severe2", "remove 2 severe damage", 2.0));
+            }
+            for (mode, label, points) in treatments {
+                if has_ability && let (Some(actor), Some(source)) = (actor, source) {
+                    let per_point = self.healing_influence_cost(card, 1.0)?;
+                    if per_point > 0.0 {
+                        let target_seat = faction(&self.state, &card.controller_seat)?;
+                        let available = self.payment_spendable(target_seat)?
+                            - if actor == card.controller_seat { reserve } else { 0.0 };
+                        if points > (available / per_point).floor().max(0.0) {
+                            continue;
+                        }
+                    }
+                }
+                options.push(json!({
+                    "id": format!("{}|{}", card.id, mode),
+                    "label": format!("{name}: {label}"),
+                }));
+            }
+        }
+        Ok(options)
+    }
+
     // ts: Engine.medicalDonors
     /// Return the actor's ordered discard characters that left play and whose identity is absent
     /// from play. Reconciliation is observable state, just as it is in the TypeScript query.

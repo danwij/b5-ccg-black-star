@@ -63,6 +63,41 @@ pub(crate) fn target_name(target: EventBehaviorTarget) -> &'static str {
 const CHOSEN_EXCLUDED_RACES: &[&str] = &["Centauri", "Human", "Minbari", "Narn"];
 
 impl Engine {
+    // ts: Engine.gainedInfluenceFromEvent
+    pub(crate) fn gained_influence_from_event(&self, seat_id: &str) -> EngineResult<bool> {
+        let reader = self.reader();
+        for operation in &self.state.operations {
+            if operation.kind != crate::model::OperationKind::GainInfluence
+                || operation.seat_id != seat_id
+                || operation.amount <= 0
+                || operation.reversed
+            {
+                continue;
+            }
+            if self.state.event_plays.iter().any(|play| {
+                play.turn == Some(self.state.turn)
+                    && !play.reversed
+                    && play.operation_ids.contains(&operation.id)
+            }) {
+                return Ok(true);
+            }
+            if operation.effect_turn != Some(self.state.turn) {
+                continue;
+            }
+            if let Some(source) = operation
+                .source_instance_id
+                .as_deref()
+                .and_then(|id| self.state.instances.get(id))
+                && reader
+                    .effective_catalog_definition(source)?
+                    .is_some_and(|definition| definition.as_ref().primary_type == CardType::Event)
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.uniqueFewestInnerCircleSeat
     pub(crate) fn unique_fewest_inner_circle_seat(&self) -> EngineResult<Option<&str>> {
         let mut fewest = None;
@@ -928,6 +963,28 @@ impl Engine {
             }
         }
         Ok(true)
+    }
+
+    // ts: Engine.altruismHomeworlds
+    /// Return the actor's ordered homeworlds that can pay their host rotation costs.
+    pub(crate) fn altruism_homeworlds(&self, actor: &str) -> EngineResult<Vec<CardInstance>> {
+        let seat = faction(&self.state, actor)?;
+        let spendable = self.payment_spendable(seat)?;
+        let mut homes = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card)
+                || card.rotated
+                || card.neutralized
+                || card.neutralized_at_turn == Some(self.state.turn)
+                || self.racial_homeworld_race(card)?.as_deref() != Some(seat.race.as_str())
+                || !self.can_rotate_card_for_cost(card)?
+                || spendable < self.host_rotate_influence_cost(card)?
+            {
+                continue;
+            }
+            homes.push(card.clone());
+        }
+        Ok(homes)
     }
 
     // ts: Engine.racialHomeworldRace

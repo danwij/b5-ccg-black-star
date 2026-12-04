@@ -627,15 +627,23 @@ impl Engine {
         if let Some(list) = self.state.declaration_source_uses.as_mut() {
             list.retain(|used| used.turn > turn);
         }
-        guard(
-            self.state.factions.iter().any(|seat| {
-                seat.scheduled_influence
-                    .iter()
-                    .flatten()
-                    .any(|grant| grant.neutralizations_at_end_turn == Some(turn))
-            }),
-            "neutralizedEconomyCount",
-        )?;
+        guard(self.state.factions.iter().flat_map(|seat| seat.scheduled_influence.iter().flatten())
+            .any(|grant| grant.neutralizations_at_end_turn == Some(turn) && !grant.id.starts_with("for-good-")),
+            "neutralizedEconomyCount")?;
+        let neutralizations = self.state.neutralization_history.as_deref().unwrap_or_default();
+        for seat in &mut self.state.factions {
+            for grant in seat.scheduled_influence.iter_mut().flatten()
+                .filter(|grant| grant.neutralizations_at_end_turn == Some(turn))
+            {
+                let count = neutralizations.iter().filter(|entry| {
+                    entry.turn == turn && entry.seat_id == seat.seat_id
+                }).map(|entry| entry.id.as_str()).collect::<std::collections::HashSet<_>>().len();
+                let bonus = safe_integer(2.0 * count as f64, "For the Good neutralization allowance")?;
+                grant.amount = grant.amount.checked_add(bonus).ok_or_else(||
+                    EngineError::Unrepresentable("For the Good neutralization allowance overflow".to_owned()))?;
+                grant.neutralizations_at_end_turn = None;
+            }
+        }
         if let Some(list) = self.state.neutralization_history.as_mut() {
             list.retain(|entry| entry.turn > turn);
         }

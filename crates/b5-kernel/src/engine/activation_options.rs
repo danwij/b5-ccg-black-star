@@ -293,6 +293,17 @@ pub(super) fn movekk_activation(ability: &ActivatedBehavior) -> bool {
         && matches!(ability.ops.as_slice(), [op] if op.op() == "rotateTargetIfReady")
 }
 
+pub(super) fn hyach_matriarch_activation(ability: &ActivatedBehavior) -> bool {
+    ability.target == ActivatedBehaviorTarget::Character && ability.rotate
+        && ability.validate_targets == Some(true)
+        && ability.current_ability_target.as_ref().is_some_and(|gate| {
+            gate.source == AbilityName::Psi
+                && gate.target == crate::model::AbilityActionSpecCompareTarget::Highest
+                && gate.ready == Some(true) && gate.non_ambassador == Some(true)
+        })
+        && matches!(ability.ops.as_slice(), [op] if op.op() == "rotateTargetIfReady")
+}
+
 pub(super) fn gerontocracy_collection(ability: &ActivatedBehavior) -> bool {
     ability.choice_id.as_deref() == Some("wisdom") && ability.rotate
         && ability.target == ActivatedBehaviorTarget::NoneValue
@@ -529,6 +540,89 @@ pub(super) fn crystal_cities_paid_strength(ability: &ActivatedBehavior) -> bool 
         })
 }
 
+pub(super) fn trent_paid_strength(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.conflict_type.is_none() && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_none() && ability.choice_id.is_none() && ability.ops.is_empty()
+        && ability.paid_conflict_strength.as_ref().is_some_and(|spec| {
+            spec.per_point.0 == 1.0 && spec.support_only == Some(true) && spec.multiplier.is_none()
+        })
+}
+
+pub(super) fn psi_suppressors(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Conflict && ability.validate_targets == Some(true)
+        && ability.host_psi_suppression == Some(true)
+        && ability.require_converted_type == Some(crate::model::EnhancementOrAftermath::Aftermath)
+        && ability.choice_id.is_none() && ability.influence_cost.is_none() && ability.ops.is_empty()
+}
+
+pub(super) fn heralds_boost(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.validate_targets == Some(true) && ability.influence_cost.is_none()
+        && ability.rotate_named_cost.as_ref().is_some_and(|cost| {
+            cost.name.as_deref() == Some("Grey Council Fleet") && cost.r#type == CardType::Fleet && cost.r#trait.is_none()
+        })
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object3(op)]
+            if op.race == "Minbari" && op.exclude_trait.as_deref() == Some("Grey Council Member")
+                && op.abilities.as_slice() == [AbilityName::Diplomacy, AbilityName::Leadership]
+                && op.amount.0 == 1.0)
+}
+
+pub(super) fn yellow_journalism_restore(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate && ability.allow_rotated == Some(true)
+        && ability.choice_id.as_deref() == Some("restore")
+        && ability.target == ActivatedBehaviorTarget::ControlledCharacter
+        && ability.require_target_trait.as_deref() == Some("Media")
+        && ability.validate_targets == Some(true)
+        && ability.require_ready_target == Some(true) && ability.rotate_target_cost == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object170(op)] if op.amount.0 == 1.0)
+}
+
+pub(super) fn nightwatch_tension(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::NoneValue && ability.validate_targets == Some(true)
+        && ability.pick_own_tension_race == Some(true) && ability.signed_delta == Some(true)
+        && ability.choice_id.is_none() && ability.influence_cost.is_none()
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object164(tension), crate::model::EffectOp::Object152(unrest)]
+            if tension.amount.0 == 2.0 && unrest.amount.0 == 1.0
+                && unrest.who == Some(crate::model::ActorOrTarget::Actor)
+                && unrest.race.is_none() && unrest.record.is_none())
+}
+
+pub(super) fn government_opposition(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Group
+        && ability.validate_targets == Some(true)
+        && ability.target_chosen_effect_race == Some(true)
+        && ability.pay_target_printed_cost == Some(true)
+        && ability.pay_target_printed_cost_without_discount == Some(true)
+        && ability.influence_cost.is_none() && ability.choice_id.is_none()
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object250(op)] if op.any_card == Some(true))
+}
+
+pub(super) fn rising_power_support(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.conflict_type.as_deref() == Some("diplomacy")
+        && ability.validate_targets == Some(true)
+        && ability.require_faction_influence_reward == Some(true)
+        && ability.fixed_reward_support.is_some_and(|amount| amount.0 == 5.0)
+        && ability.influence_cost.is_none() && ability.choice_id.is_none() && ability.ops.is_empty()
+}
+
+pub(super) fn biased_reporting(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.validate_targets == Some(true) && ability.require_faction_enhancement == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object180(op)] if op.amount.0 == 1.0)
+}
+
+pub(super) fn katz_protection(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Character
+        && ability.target_printed_race.as_deref() == Some("Minbari")
+        && ability.validate_targets == Some(true)
+        && ability.require_undamaged_target == Some(true)
+        && matches!(ability.ops.as_slice(), [op] if op.op() == "ignoreNormalDamageUntilEot")
+}
+
 pub(super) fn gobel_opposition(ability: &ActivatedBehavior) -> bool {
     ability.rotate && ability.target == ActivatedBehaviorTarget::Conflict
         && ability.validate_targets == Some(true) && ability.conflict_must_target_controller == Some(true)
@@ -619,8 +713,20 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                 || key == "recoverNamedDiscard" && resupply_recovery(ability)
                 || key == "supportFromTargetTension" && war_fever_support(ability)
                 || key == "targetLostAftermathOnControlledCharacter" && dodger_lost_aftermath(ability)
+                || matches!(key.as_str(), "hostPsiSuppression" | "requireConvertedType") && psi_suppressors(ability)
+                || key == "rotateNamedCost" && heralds_boost(ability)
+                || matches!(key.as_str(), "requireReadyTarget" | "rotateTargetCost")
+                    && yellow_journalism_restore(ability)
+                || matches!(key.as_str(), "pickOwnTensionRace" | "signedDelta") && nightwatch_tension(ability)
+                || matches!(key.as_str(), "targetChosenEffectRace" | "payTargetPrintedCost" | "payTargetPrintedCostWithoutDiscount")
+                    && government_opposition(ability)
+                || matches!(key.as_str(), "requireFactionInfluenceReward" | "fixedRewardSupport")
+                    && rising_power_support(ability)
+                || key == "requireFactionEnhancement" && biased_reporting(ability)
+                || key == "requireUndamagedTarget" && katz_protection(ability)
                 || key == "conflictMustTargetController" && gobel_opposition(ability)
-                || key == "paidConflictStrength" && crystal_cities_paid_strength(ability)
+                || key == "paidConflictStrength"
+                    && (crystal_cities_paid_strength(ability) || trent_paid_strength(ability))
                 || key == "oppositionPerInitiatorUnrest" && saboteurs_unrest_opposition(ability)
                 || matches!(key.as_str(), "requireSourceTrait" | "targetForeignFactionRace")
                     && deep_agent_draw_ban(ability)
@@ -634,7 +740,7 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                 || matches!(key.as_str(), "requireConflictTrait" | "babylonSupport")
                     && lochley_support(ability)
                 || matches!(key.as_str(), "requireTargetSpecies" | "counterPayment") && gerontocracy_spending(ability)
-                || key == "currentAbilityTarget" && movekk_activation(ability)
+                || key == "currentAbilityTarget" && (movekk_activation(ability) || hyach_matriarch_activation(ability))
                 || key == "requireReadyLowerMilitaryTarget" && drakh_raiders_attack(ability)
                 || key == "targetLocationOfHostConflict" && second_squadron_activation(ability)
                 || matches!(key.as_str(), "requireSourceTrait" | "targetRaceDiscount") && sniper_activation(ability)
@@ -678,7 +784,7 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
             && op.get("kind").and_then(Value::as_str) == Some("galen")
             && ability.target == ActivatedBehaviorTarget::NoneValue;
         let fleet_effect_rotate = name == "rotateTargetIfReady"
-            && (movekk_activation(ability) || drakh_raiders_attack(ability));
+            && (movekk_activation(ability) || hyach_matriarch_activation(ability) || drakh_raiders_attack(ability));
         let wisdom = name == "addWisdomTokens" && gerontocracy_collection(ability);
         let ranger_reveal = name == "revealSponsorTopCharacter" && ranger_reveal_activation(ability);
         let centauri_inspection = name == "inspectRandomHandAndTop" && centauri_hand_top_activation(ability);
@@ -697,6 +803,12 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                 && !(name == "turnRule" && deep_agent_draw_ban(ability))
                 && !(name == "oppositionPerInitiatorMarks" && nejokk_opposition(ability))
                 && !(name == "filteredDeckSearch" && servants_mark_search(ability))
+                && !(name == "boostRaceCharacters" && heralds_boost(ability))
+                && !(name == "restoreAppliedInfluence" && yellow_journalism_restore(ability))
+                && !(matches!(name, "adjustTensionFromTargetRace" | "adjustUnrest") && nightwatch_tension(ability))
+                && !(name == "suppressTextUntilEot" && government_opposition(ability))
+                && !(name == "damageAttackingParticipantCharactersBeforeExchange" && biased_reporting(ability))
+                && !(name == "ignoreNormalDamageUntilEot" && katz_protection(ability))
                 && !(name == "discardTarget" && dodger_lost_aftermath(ability))
                 && !(name == "grantAlternateOpposition" && gobel_opposition(ability))
                 && !(name == "suppressOppositionAtResolution" && milashi_suppression(ability))
@@ -1083,14 +1195,24 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if movekk_activation(ability) {
+        let hyach = hyach_matriarch_activation(ability);
+        if movekk_activation(ability) || hyach {
             let Some(target) = target else { return Ok(false); };
             let definition = self.def(target)?;
+            let behavior_id = if hyach { "character.hyach-matriarch" } else { "character.movekk" };
             if !self.in_play(target) || !matches!(definition.primary_type, CardType::Character | CardType::Fleet)
-                || !self.behavior(source)?.is_some_and(|behavior| behavior.id == "character.movekk")
-                || !self.loyal_to(target, Some("Shadow"))?
+                || !self.behavior(source)?.is_some_and(|behavior| behavior.id == behavior_id)
                 || self.reader().implants_psi_protected(target)?
             {
+                return Ok(false);
+            }
+            if hyach {
+                if target.rotated || target.neutralized || self.state.factions.iter().any(|seat| {
+                    seat.ambassador_instance_id.as_deref() == Some(target.id.as_str())
+                }) {
+                    return Ok(false);
+                }
+            } else if !self.loyal_to(target, Some("Shadow"))? {
                 return Ok(false);
             }
             let source_definition = self.def(source)?;
@@ -1213,6 +1335,76 @@ impl Engine {
             && !behavior.is_some_and(|behavior| behavior.id == "enhancement.crystal-cities")
         {
             return Ok(false);
+        }
+        if trent_paid_strength(ability)
+            && !behavior.is_some_and(|behavior| behavior.id == "character.elizabeth-trent")
+        {
+            return Ok(false);
+        }
+        if psi_suppressors(ability) {
+            return Ok(behavior.is_some_and(|behavior| behavior.id == "conflict.psi-suppressors")
+                && source.converted_card_type == Some(EnhancementOrContingencyOrAftermath::Aftermath)
+                && self.psi_suppression_host(actor, source, target_id).is_some());
+        }
+        if heralds_boost(ability)
+            && (!behavior.is_some_and(|behavior| behavior.id == "group.heralds-of-the-grey")
+                || self.heralds_rotation_payers(actor, source)?.is_empty())
+        {
+            return Ok(false);
+        }
+        if yellow_journalism_restore(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "enhancement.yellow-journalism")
+                || target.controller_seat != actor || target.rotated || target.neutralized
+                || self.action_banned(target, "media-restore")?
+                || !self.can_rotate_card_for_cost(target)?
+                || self.payment_spendable(faction(&self.state, actor)?)? < self.host_rotate_influence_cost(target)?
+            {
+                return Ok(false);
+            }
+        }
+        if nightwatch_tension(ability)
+            && (!behavior.is_some_and(|behavior| behavior.id == "group.nightwatch-enforcers")
+                || self.nightwatch_tension_races(actor)?.is_empty())
+        {
+            return Ok(false);
+        }
+        if government_opposition(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let Some(race) = source.chosen_effect_race.as_deref().filter(|race| !race.is_empty())
+            else { return Ok(false); };
+            let definition = self.def(target)?;
+            let Some(cost) = definition.printed_cost else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "group.government-opposition")
+                || definition.undefined_influence_cost == Some(true)
+                || !self.loyal_to(target, Some(race))?
+                || self.payment_spendable(faction(&self.state, actor)?)?
+                    < cost as f64 + self.host_rotate_influence_cost(source)?
+            {
+                return Ok(false);
+            }
+        }
+        if rising_power_support(ability) {
+            let Some(conflict) = self.conflict_by_id(target_id) else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "agenda.a-rising-power")
+                || !super::stat_reads::conflict_can_reward_faction(&self.state, conflict, actor)?
+            {
+                return Ok(false);
+            }
+        }
+        if biased_reporting(ability)
+            && (!behavior.is_some_and(|behavior| behavior.id == "enhancement.biased-reporting")
+                || source.enhanced_faction_seat.as_deref() != Some(actor))
+        {
+            return Ok(false);
+        }
+        if katz_protection(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "character.katz")
+                || target.normal_damage > 0 || target.severe_damage > 0 || target.neutralized
+            {
+                return Ok(false);
+            }
         }
         if gobel_opposition(ability) {
             let Some(conflict) = self.conflict_by_id(target_id) else { return Ok(false); };
@@ -1803,6 +1995,30 @@ impl Engine {
             .find(|conflict| Some(conflict.id.as_str()) == id)
     }
 
+    pub(super) fn heralds_rotation_payers(
+        &self, actor: &str, source: &CardInstance,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+        let source_fee = self.host_rotate_influence_cost(source)?;
+        let mut candidates = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if card.id == source.id || !self.in_play(card) || card.rotated || card.neutralized
+                || card.neutralized_at_turn == Some(self.state.turn)
+            {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Fleet && definition.name == "Grey Council Fleet"
+                && !self.action_banned(card, "activate-cost")?
+                && self.can_rotate_card_for_cost(card)?
+                && spendable >= source_fee + self.host_rotate_influence_cost(card)?
+            {
+                candidates.push(card);
+            }
+        }
+        Ok(candidates)
+    }
+
     pub(super) fn silent_majority_payers(
         &self, actor: &str, source: &CardInstance,
     ) -> EngineResult<Vec<&CardInstance>> {
@@ -1823,6 +2039,19 @@ impl Engine {
             candidates.push(card);
         }
         Ok(candidates)
+    }
+
+    pub(super) fn psi_suppression_host<'a>(
+        &'a self, actor: &str, source: &CardInstance, target: Option<&str>,
+    ) -> Option<&'a CardInstance> {
+        let host = self.state.instances.get(source.attached_to.as_deref()?)?;
+        let conflict = self.conflict_by_id(target)?;
+        (self.in_play(host) && conflict.status == ConflictStateStatus::Initiated
+            && conflict.initiator_seat == actor && conflict.commitments.iter().any(|entry| {
+                entry.instance_id == host.id
+                    && entry.entry_generation.is_none_or(|generation| generation == host.entry_generation)
+                    && action_active(&self.state, entry.card_action_id.as_deref())
+            })).then_some(host)
     }
 
     pub(super) fn war_fever_conflict_target(&self, actor: &str, id: Option<&str>) -> Option<(&str, &str)> {

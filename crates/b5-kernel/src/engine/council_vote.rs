@@ -87,6 +87,7 @@ impl Engine {
                     && !Self::machiavellian_effect(effect) && !Self::censure_effect(effect)
                     && !Self::heavy_resistance_effect(effect) && !Self::peace_accord_effect(effect)
                     && !Self::time_for_peace_effect(effect) && !Self::mutual_understanding_effect(effect)
+                    && !Self::recognition_effect(effect) && !Self::new_era_effect(effect)
             })
             || self.state.monitored_deals.is_some()
         {
@@ -145,6 +146,232 @@ impl Engine {
     fn affirmation_support_effect(effect: &CouncilVoteEffect) -> bool {
         effect.after_conflict_id.is_none()
             && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:40")
+    }
+
+    fn recognition_targets(&self) -> EngineResult<Vec<&crate::model::CardInstance>> {
+        let mut targets = Vec::new();
+        for card in self.state.instances.values().filter(|card| self.in_play(card)) {
+            if self.def(card)?.primary_type == CardType::Location
+                && !self.loyal_to(card, Some(&faction(&self.state,&card.controller_seat)?.race))?
+            {
+                targets.push(card);
+            }
+        }
+        Ok(targets)
+    }
+
+    pub(super) fn recognition_legal(
+        &self, actor: &str, source: &crate::model::CardInstance, target: Option<&str>,
+    ) -> EngineResult<bool> {
+        if !self.in_play(source) || source.rotated || source.neutralized || self.host_text_blanked(source)?
+            || self.action_banned(source,"council-call")? || !self.can_rotate_card_for_cost(source)?
+            || self.payment_spendable(faction(&self.state,actor)?)? < self.host_rotate_influence_cost(source)?
+        {
+            return Ok(false);
+        }
+        Ok(self.recognition_targets()?.iter().any(|card| target.is_none_or(|id| id == card.id)))
+    }
+
+    pub(super) fn new_era_payer(
+        &self, actor: &str, source: &crate::model::CardInstance,
+    ) -> EngineResult<Option<String>> {
+        if !self.in_play(source) || source.rotated || source.neutralized || self.host_text_blanked(source)?
+            || self.action_banned(source,"council-call")? || !self.can_rotate_card_for_cost(source)?
+            || self.opposable_military_conflicts().next().is_none()
+        {
+            return Ok(None);
+        }
+        let seat = faction(&self.state,actor)?;
+        let Some(ambassador) = self.ambassador_card(seat) else { return Ok(None) };
+        if !self.search_cost_character_ready(actor,ambassador)?
+            || self.action_banned(ambassador,"council-call")? || !self.can_rotate_card_for_cost(ambassador)?
+            || self.payment_spendable(seat)?
+                < self.host_rotate_influence_cost(source)? + self.host_rotate_influence_cost(ambassador)?
+        {
+            return Ok(None);
+        }
+        Ok(Some(ambassador.id.clone()))
+    }
+
+    fn opposable_military_conflicts(&self) -> impl Iterator<Item = &crate::model::ConflictState> {
+        self.state.conflicts.iter().filter(|conflict| {
+            conflict.status == crate::model::ConflictStateStatus::Initiated
+                && conflict.r#type == "military" && !conflict.multi_side
+        })
+    }
+
+    pub(super) fn begin_council_host_call(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let invalid = || EngineError::Rejected("That council action is not legal.".to_owned());
+        let source = self.state.instances.get(source_id).ok_or_else(invalid)?;
+        let behavior = self.behavior(source)?;
+        if behavior.as_ref().is_some_and(|behavior| behavior.id == "enhancement.a-new-era") {
+            let ambassador = self.new_era_payer(actor,source)?.ok_or_else(invalid)?;
+            return self.call_new_era_vote(actor,source_id,&ambassador);
+        }
+        if !behavior.is_some_and(|behavior| behavior.id == "enhancement.diplomatic-recognition") {
+            return Err(SPECIAL);
+        }
+        if !self.recognition_legal(actor, source, None)? {
+            return Err(invalid());
+        }
+        let targets = self.recognition_targets()?;
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in targets {
+            options.push(json!({"id":card.id,"label":self.def(card)?.name}));
+            entries.insert(card.id.clone(),json!(card.entry_generation));
+        }
+        let choice = self.choice(
+            json!({
+                "chooserSeat":actor,"kind":"target","optional":false,"visibility":"public",
+                "prompt":"Choose a foreign-loyal location.",
+                "publicPrompt":format!("{} is choosing a location.",self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }),
+            literal(json!({
+                "flow":"council-location","sourceId":source_id,
+                "sourceGeneration":source.entry_generation,"entries":entries,
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn finish_council_recognition(
+        &mut self, actor: &str, target_id: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let stale = || EngineError::Rejected("That council target changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(stale)?;
+        let source = self.state.instances.get(id).ok_or_else(stale)?;
+        let target = self.state.instances.get(target_id).ok_or_else(stale)?;
+        if pending.resume.get("sourceGeneration").and_then(Value::as_i64) != Some(source.entry_generation)
+            || pending.resume.get("entries").and_then(|entries| entries.get(target_id))
+                .and_then(Value::as_i64) != Some(target.entry_generation)
+            || !self.behavior(source)?.is_some_and(|behavior| behavior.id == "enhancement.diplomatic-recognition")
+            || !self.recognition_legal(actor,source,Some(target_id))?
+        {
+            return Err(stale());
+        }
+        if self.state.isa.exists || active_factions(&self.state).any(|seat| seat.race == "Non-Aligned") {
+            return Err(SPECIAL);
+        }
+        let checkpoint = self.clone();
+        let result: EngineResult<()> = (|| {
+            let cost = self.host_rotate_influence_cost(self.instance(id)?)?;
+            if cost > 0.0 && let Some(error) = self.pay_influence(actor,cost)? {
+                return Err(EngineError::Rejected(error));
+            }
+            self.mark_rotated_for_cost(id)?;
+            let action = self.begin_card_action(id,"council-call")?;
+            let previous = self.context.current_source_action_id.replace(action);
+            let result = self.open_named_council_vote(actor,id,
+                &json!({"pass":[{"kind":"recognizeLocation"}],"fail":[]}),&[target_id.to_owned()]);
+            self.context.current_source_action_id = previous;
+            result?;
+            self.note_chance(actor,true)?;
+            self.after_action(actor,true)
+        })();
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled | EngineError::Rejected(_))
+        }) {
+            *self = checkpoint;
+        }
+        result
+    }
+
+    fn call_new_era_vote(&mut self, actor: &str, id: &str, ambassador: &str) -> EngineResult<()> {
+        if self.state.isa.exists || active_factions(&self.state).any(|seat| seat.race == "Non-Aligned") {
+            return Err(SPECIAL);
+        }
+        let checkpoint = self.clone();
+        let result: EngineResult<()> = (|| {
+            self.rotate_for_cost(ambassador,actor)?;
+            self.begin_card_action(ambassador,"council-call")?;
+            let cost = self.host_rotate_influence_cost(self.instance(id)?)?;
+            if cost > 0.0 && let Some(error) = self.pay_influence(actor,cost)? {
+                return Err(EngineError::Rejected(error));
+            }
+            self.mark_rotated_for_cost(id)?;
+            let action = self.begin_card_action(id,"council-call")?;
+            let previous = self.context.current_source_action_id.replace(action);
+            let result = self.open_named_council_vote(actor,id,
+                &json!({"pass":[{"kind":"militaryOpposition","amount":2,"perYes":true}],"fail":[]}),&[]);
+            self.context.current_source_action_id = previous;
+            result?;
+            self.note_chance(actor,true)?;
+            self.after_action(actor,true)
+        })();
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled)
+        }) {
+            *self = checkpoint;
+        }
+        result
+    }
+
+    fn new_era_effect(effect: &CouncilVoteEffect) -> bool {
+        effect.after_conflict_id.is_none()
+            && effect.source_snapshot.as_ref().is_some_and(|source| source.definition_id == "owner:15")
+            && json!(effect.spec) == json!({"pass":[{"kind":"militaryOpposition","amount":2,"perYes":true}],"fail":[]})
+    }
+
+    fn finish_new_era_vote(&mut self, passed: bool, yes: i128) -> EngineResult<()> {
+        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
+        if passed {
+            let amount = i64::try_from(yes * 2)
+                .map_err(|_| EngineError::Unrepresentable("Council opposition".to_owned()))?;
+            let op: EffectOp = literal(json!({"op":"conflictStrength","role":"oppose","amount":amount}))?;
+            let conflicts: Vec<_> = self.opposable_military_conflicts().map(|conflict| conflict.id.clone()).collect();
+            let previous = std::mem::replace(&mut self.context.current_source_action_id,effect.action_id.clone());
+            let recording = std::mem::replace(&mut self.context.recording_event_effects,true);
+            let result: EngineResult<()> = (|| {
+                for conflict in conflicts {
+                    self.apply_ops(&effect.actor_seat,&effect.source_id,
+                        std::slice::from_ref(&op),&[conflict])?;
+                }
+                Ok(())
+            })();
+            self.context.recording_event_effects = recording;
+            self.context.current_source_action_id = previous;
+            result?;
+        }
+        self.state.council_vote_effect = None;
+        Ok(())
+    }
+
+    fn recognition_effect(effect: &CouncilVoteEffect) -> bool {
+        effect.after_conflict_id.is_none()
+            && effect.source_snapshot.as_ref().is_some_and(|source| source.definition_id == "owner:369")
+            && json!(effect.spec) == json!({"pass":[{"kind":"recognizeLocation"}],"fail":[]})
+    }
+
+    fn finish_recognition_vote(&mut self, passed: bool) -> EngineResult<()> {
+        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
+        if passed && let Some(target) = effect.target_id.as_deref()
+            && let Some(location) = self.state.instances.get(target)
+            && self.in_play(location) && Some(location.entry_generation) == effect.target_generation
+            && self.def(location)?.primary_type == CardType::Location
+        {
+            let race = faction(&self.state,&location.controller_seat)?.race.clone();
+            let location = self.instance_mut(target)?;
+            location.loyalty_race = Some(race);
+            if location.captured_from_seat.is_some() && location.suppressed_until_turn.is_none() {
+                location.suppressed = false;
+            }
+            let previous = std::mem::replace(&mut self.context.current_source_action_id,effect.action_id.clone());
+            let recording = std::mem::replace(&mut self.context.recording_event_effects,true);
+            let result: EngineResult<()> = (|| {
+                self.apply_reward_op(&effect.actor_seat,&effect.source_id,
+                    &json!({"op":"gainBabylonInfluence","amount":1}),&[])?;
+                self.check_shadow_war_threshold()?;
+                self.record_babylon_milestone()
+            })();
+            self.context.recording_event_effects = recording;
+            self.context.current_source_action_id = previous;
+            result?;
+        }
+        self.state.council_vote_effect = None;
+        Ok(())
     }
 
     fn mutual_understanding_effect(effect: &CouncilVoteEffect) -> bool {
@@ -343,7 +570,7 @@ impl Engine {
             conflict.behavior_id == "conflict.affirmation-of-peace"
                 && conflict.card_instance_id.as_deref() == Some(source)
         });
-        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:627" | "owner:1073" | "owner:20" | "owner:954") {
+        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:627" | "owner:1073" | "owner:20" | "owner:954" | "owner:369" | "owner:15") {
             return Err(SPECIAL);
         }
         if matches!(source_card.definition_id.as_str(), "owner:20" | "owner:954")
@@ -1350,6 +1577,12 @@ impl Engine {
         if self.state.council_vote_effect.as_ref().is_some_and(Self::mutual_understanding_effect) {
             self.finish_mutual_understanding_vote(passed, yes, &yes_seats)?;
         }
+        if self.state.council_vote_effect.as_ref().is_some_and(Self::recognition_effect) {
+            self.finish_recognition_vote(passed)?;
+        }
+        if self.state.council_vote_effect.as_ref().is_some_and(Self::new_era_effect) {
+            self.finish_new_era_vote(passed,yes)?;
+        }
         if self.state.council_vote_effect.as_ref().is_some_and(Self::spirit_effect) {
             if self.finish_spirit_vote(passed, yes_seats)? {
                 return Ok(());
@@ -1955,7 +2188,8 @@ impl Engine {
             && !Self::affirmation_support_effect(effect) && !Self::machiavellian_effect(effect)
             && !Self::censure_effect(effect) && !Self::heavy_resistance_effect(effect)
             && !Self::peace_accord_effect(effect) && !Self::time_for_peace_effect(effect)
-            && !Self::mutual_understanding_effect(effect)
+            && !Self::mutual_understanding_effect(effect) && !Self::recognition_effect(effect)
+            && !Self::new_era_effect(effect)
         {
             return Err(SPECIAL);
         }

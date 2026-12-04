@@ -162,7 +162,8 @@ impl Engine {
             return rejected("Only one Ranger One may be in play.");
         }
         guard(
-            character.is_some_and(|c| yes(c.entilzha_entry_gate)),
+            character.is_some_and(|c| yes(c.entilzha_entry_gate))
+                && !(card.definition_id == "owner:456" && matches!(method, EntryMethod::Replace { explicit: true })),
             "sheridanHistorySatisfied",
         )?;
         if location.is_some_and(|l| yes(l.multiple_homeworld))
@@ -612,13 +613,32 @@ impl Engine {
                 self.apply_ops(controller, id, &[op], &[])?;
             }
             if let Some(replaced) = location.and_then(|l| l.replace_named_location.as_ref()) {
+                let mut departing = Vec::new();
                 for other in self.state.instances.values() {
-                    guard(
-                        other.id != id
-                            && self.in_play(other)
-                            && self.def(other)?.name == replaced.name,
-                        "enterPlay: a replaced location",
-                    )?;
+                    if other.id != id && self.in_play(other) {
+                        let definition = self.def(other)?;
+                        if definition.name == replaced.name {
+                            departing.push((other.id.clone(), other.controller_seat.clone(), definition.identity_key.clone()));
+                        }
+                    }
+                }
+                guard(!departing.is_empty() && self.instance(id)?.definition_id != "owner:1732",
+                    "enterPlay: a replaced location")?;
+                for (other, actor, identity) in departing {
+                    if replaced.discard_controller_hand {
+                        let hand: Vec<_> = self.hand(&actor)?.into_iter().filter(|held| held.id != id)
+                            .map(|held| held.id.clone()).collect();
+                        self.with_discard_batch(|engine| {
+                            for held in &hand {
+                                engine.remove_instance(held, ZoneName::Discard)?;
+                            }
+                            Ok(())
+                        })?;
+                    }
+                    self.remove_instance(&other, ZoneName::Discard)?;
+                    if replaced.ban_reentry && !self.state.banned_identity_keys.contains(&identity) {
+                        self.state.banned_identity_keys.push(identity);
+                    }
                 }
             }
         }
@@ -697,12 +717,19 @@ impl Engine {
         {
             self.apply_ops(controller, id, ops, &[])?;
         }
-        guard(
-            character.is_some_and(|c| yes(c.ambassador_sponsor_promotion))
-                && sponsor_id.is_some()
-                && sponsor_id == faction(&self.state, controller)?.ambassador_instance_id.as_deref(),
-            "enterPlay: an ambassador sponsor promotion",
-        )?;
+        if character.is_some_and(|character| yes(character.ambassador_sponsor_promotion))
+            && sponsor_id.is_some()
+            && sponsor_id == faction(&self.state, controller)?.ambassador_instance_id.as_deref()
+        {
+            let card = self.instance(id)?;
+            guard(card.definition_id != "owner:439", "enterPlay: an ambassador sponsor promotion")?;
+            if !self.host_text_blanked(card)? && card.zone == ZoneName::Support
+                && !self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotPromote)?
+            {
+                let op = literal(json!({"op":"promoteReversibly"}))?;
+                self.apply_ops(controller, id, &[op], &[id.to_owned()])?;
+            }
+        }
         // A replacement completes its entry after its transfers.
         if sponsored {
             self.complete_character_entry(id, controller, b)?;

@@ -7,8 +7,8 @@ use super::{
     helpers::{card_in_play, controlled, literal, safe_integer},
 };
 use crate::model::{
-    AgendaBehaviorAgendaRoundPolicy, CardInstanceAgendaRoundData, FactionStateScheduledInfluence,
-    MatchState, PhaseName, js,
+    AgendaBehaviorAgendaRoundPolicy, CardInstanceAgendaRoundData, CardInstanceAgendaRoundDataSeizingClaims,
+    FactionStateScheduledInfluence, MatchState, MarkName, PhaseName, js,
 };
 use serde_json::json;
 
@@ -41,6 +41,64 @@ fn round_data(
 }
 
 impl Engine {
+    pub(crate) fn record_seizing_neutralization(
+        &mut self, victim: &str, generation: i64, attacker: &str, attacker_generation: i64, actor: &str,
+    ) -> EngineResult<()> {
+        let sources: Vec<_> = self.agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Seizing, Some(actor))?
+            .into_iter().map(|agenda| agenda.id.clone()).collect();
+        let claim = CardInstanceAgendaRoundDataSeizingClaims {
+            victim: victim.to_owned(), generation, attacker: attacker.to_owned(),
+            attacker_generation, turn: self.state.turn,
+        };
+        for id in sources {
+            let agenda = self.instance_mut(&id)?;
+            let data = round_data(&mut agenda.agenda_round_data, agenda.entry_generation);
+            data.seizing_claims.get_or_insert_default().push(claim.clone());
+        }
+        Ok(())
+    }
+
+    pub(crate) fn settle_seizing_discard(&mut self, id: &str) -> EngineResult<()> {
+        let generation = self.instance(id)?.entry_generation;
+        let turn = self.state.turn;
+        let agendas: Vec<_> = self.agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Seizing, None)?
+            .into_iter().map(|agenda| (agenda.id.clone(), agenda.controller_seat.clone())).collect();
+        for (agenda_id, actor) in agendas {
+            let agenda = self.instance_mut(&agenda_id)?;
+            let Some(data) = agenda.agenda_round_data.as_mut().filter(|data| data.generation == agenda.entry_generation)
+            else { continue; };
+            let Some(claims) = data.seizing_claims.as_mut() else { continue; };
+            let mut matching = Vec::new();
+            claims.retain(|claim| {
+                if claim.turn == turn && claim.victim == id && claim.generation == generation {
+                    matching.push(claim.clone());
+                    false
+                } else {
+                    true
+                }
+            });
+            for claim in matching {
+                let start = self.state.operations.len();
+                if self.state.instances.get(&claim.attacker).is_some_and(|attacker| {
+                    attacker.entry_generation == claim.attacker_generation
+                        && attacker.controller_seat == actor && self.in_play(attacker)
+                }) {
+                    let mark = literal(json!({"op":"addMark","mark":MarkName::Doom,"amount":1}))?;
+                    self.apply_ops(&actor, &agenda_id, &[mark], &[claim.attacker])?;
+                }
+                let power = literal(json!({"op":"powerBonus","amount":1}))?;
+                self.apply_ops(&actor, &agenda_id, &[power], &[])?;
+                for operation in self.state.operations.iter_mut().skip(start) {
+                    operation.source_instance_id.get_or_insert_with(|| agenda_id.clone());
+                    operation.reversible = false;
+                    operation.conflict_id = None;
+                    operation.aftermath_play_id = None;
+                }
+            }
+        }
+        Ok(())
+    }
+
     // ts: Engine.agendaRoundSeedsOccurrence
     /// Another seat's Seeds of Destruction gains once per action of the acting faction when its
     /// unrest or Doom rises.

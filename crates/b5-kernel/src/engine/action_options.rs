@@ -1688,24 +1688,55 @@ impl Engine {
             if card.zone != ZoneName::Support {
                 continue;
             }
-            guard(
-                self.behaves(card, |b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.free_promotion_by_location.is_some())
-                })?,
-                "freePromotionLocations",
-            )?;
-            guard(
-                self.lorien_may_offer_promotion(actor, card)?,
-                "responseLorienPromotionOptions",
-            )?;
+            for location in self.free_promotion_locations(actor, card)? {
+                collected.push(format!("promote-location:{}:{}:{}:{}",card.id,card.entry_generation,location.id,location.entry_generation),
+                    format!("Rotate {} to promote {} for free",self.def(location)?.name,self.def(card)?.name));
+            }
+            if !self.lorien_promotion_options(actor, card)?.is_empty() {
+                collected.push(format!("promote-lorien:{}", card.id),
+                    "Promote Lorien for free by demoting another Inner Circle character".to_owned());
+            }
         }
         Ok(())
     }
 
-    // Prove the existing action graph has no custom Lorien promotion in this state.
-    fn lorien_may_offer_promotion(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+    // ts: Engine.freePromotionLocations
+    pub(crate) fn free_promotion_locations(&self, actor: &str, card: &CardInstance) -> EngineResult<Vec<&CardInstance>> {
+        let behavior = self.behavior(card)?;
+        let name = behavior.as_ref().and_then(|behavior| behavior.character.as_ref())
+            .and_then(|character| character.free_promotion_by_location.as_deref());
+        let Some(name) = name.filter(|name| !name.is_empty()) else { return Ok(Vec::new()); };
+        guard(card.definition_id != "owner:801", "freePromotionLocations")?;
+        if self.host_text_blanked(card)? || card.controller_seat != actor || card.zone != ZoneName::Support
+            || card.rotated || card.neutralized || card.neutralized_at_turn == Some(self.state.turn)
+            || self.action_banned(card,"promote")?
+            || self.promotion_restriction(card)? && !self.promotion_permission(card)?
+        {
+            return Ok(Vec::new());
+        }
+        let available = self.payment_spendable(faction(&self.state,actor)?)?;
+        let mut locations = Vec::new();
+        for location in controlled(&self.state.instances,actor) {
+            if !self.in_play(location) || location.rotated || location.neutralized
+                || location.neutralized_at_turn == Some(self.state.turn)
+            {
+                continue;
+            }
+            let definition = self.def(location)?;
+            if definition.primary_type == CardType::Location && definition.name == name
+                && !self.action_banned(location,"promote")? && self.can_rotate_card_for_cost(location)?
+                && available >= self.host_rotate_influence_cost(location)?
+            {
+                locations.push(location);
+            }
+        }
+        Ok(locations)
+    }
+
+    // ts: Engine.responseLorienPromotionOptions
+    pub(super) fn lorien_promotion_options(&self, actor: &str, card: &CardInstance)
+        -> EngineResult<Vec<(&CardInstance, &CardInstance)>>
+    {
         if self.response_kind(Some(card))? != Some(ResponseCardPolicy::Lorien)
             || !self.response_first_one(actor)?
             || card.controller_seat != actor
@@ -1715,7 +1746,7 @@ impl Engine {
             || card.neutralized_at_turn == Some(self.state.turn)
             || self.promotion_restriction(card)? && !self.promotion_permission(card)?
         {
-            return Ok(false);
+            return Ok(Vec::new());
         }
         let seat = faction(&self.state, actor)?;
         let mut demotions = Vec::new();
@@ -1724,22 +1755,20 @@ impl Engine {
                 && Some(other.id.as_str()) != seat.ambassador_instance_id.as_deref()
                 && self.def(other)?.primary_type == CardType::Character
             {
-                demotions.push(other.id.as_str());
+                demotions.push(other);
             }
         }
         if demotions.is_empty() {
-            return Ok(false);
+            return Ok(Vec::new());
         }
         let spendable = self.payment_spendable(seat)?;
+        let mut options = Vec::new();
         for payer in self.legal_sponsors(seat, Some("promote"))? {
-            if demotions.iter().any(|id| *id != payer.id.as_str())
-                && self.can_rotate_card_for_cost(payer)?
-                && spendable >= self.host_rotate_influence_cost(payer)?
-            {
-                return Ok(true);
+            if self.can_rotate_card_for_cost(payer)? && spendable >= self.host_rotate_influence_cost(payer)? {
+                options.extend(demotions.iter().filter(|other| other.id != payer.id).map(|other| (payer, *other)));
             }
         }
-        Ok(false)
+        Ok(options)
     }
 
     // Read the installment choices independently of dispatching their costs or movement.
@@ -1905,13 +1934,14 @@ impl Engine {
             }
             let cost = self.promotion_cost(seat, card, None)?;
             // The label offers the optional fleet rotation when there is a candidate.
-            self.promotion_fleet_candidates_guard(&seat.seat_id, card)?;
+            let optional = !self.promotion_fleet_candidates(&seat.seat_id, card)?.is_empty();
             collected.push(
                 format!("promote:{}", card.id),
                 format!(
-                    "Promote {} for {} influence.",
+                    "Promote {} for {} influence{}.",
                     definition.name,
-                    number_to_string(cost)
+                    number_to_string(cost),
+                    if optional { " with optional fleet rotation" } else { "" },
                 ),
             );
         }
@@ -2325,7 +2355,18 @@ impl Engine {
                 if !free && !named && !by_target {
                     continue;
                 }
-                guard(free, "canFreeReplace: an action option")?;
+                if free {
+                    guard(!self.honored_position_replacement(target, replacement, true),
+                        "canFreeReplace: an action option")?;
+                    if self.can_free_replace(target, replacement)? {
+                        guard(!self.context.offers_only, "replacementPreview: a public quote")?;
+                        collected.push(
+                            format!("replace-free:{}:{}", target.id, replacement.id),
+                            format!("Replace {} with {} for free.", self.def(target)?.name, definition.name),
+                        );
+                    }
+                    continue;
+                }
                 guard(replacement.owner_seat != actor, "canNamedReplace: another hand owner")?;
                 if !self.can_named_replace(target, replacement)? {
                     continue;
@@ -2573,15 +2614,28 @@ impl Engine {
                 "Rotate A Crusade to draw from the Crusade pile.".to_owned(),
             );
         }
-        guard(
-            self.any_live_behavior(|_, behavior| {
-                behavior
-                    .enhancement
-                    .as_ref()
-                    .is_some_and(|e| e.council_action.is_some())
-            })?,
-            "councilActionLegal",
-        )
+        for card in self.state.instances.values().filter(|card| self.in_play(card)) {
+            let rule = self.behavior(card)?.and_then(|behavior| {
+                behavior.enhancement.as_ref().and_then(|rule| rule.council_action)
+            });
+            match rule {
+                Some(crate::model::EnhancementBehaviorCouncilAction::Recognition) => {
+                    if self.recognition_legal(actor, card, None)? {
+                        collected.push(format!("council-call:{}",card.id),
+                            format!("Call a Babylon 5 vote ({})",self.def(card)?.name));
+                    }
+                }
+                Some(crate::model::EnhancementBehaviorCouncilAction::NewEra) => {
+                    if self.new_era_payer(actor,card)?.is_some() {
+                        collected.push(format!("council-call:{}",card.id),
+                            format!("Call a Babylon 5 vote ({})",self.def(card)?.name));
+                    }
+                }
+                Some(_) => return Err(EngineError::Unsupported("councilActionLegal")),
+                None => {}
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.recoveryReleaseOptions

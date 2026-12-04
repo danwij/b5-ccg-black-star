@@ -131,6 +131,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
         let name = op.get("op").and_then(Value::as_str).unwrap_or("");
         let fleet_effect_rotate = name == "rotateTargetIfReady"
             && (super::activation_options::movekk_activation(ability)
+                || super::activation_options::hyach_matriarch_activation(ability)
                 || super::activation_options::drakh_raiders_attack(ability));
         let wisdom = name == "addWisdomTokens" && super::activation_options::gerontocracy_collection(ability);
         let ranger_reveal = name == "revealSponsorTopCharacter"
@@ -154,6 +155,13 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "turnRule" && super::activation_options::deep_agent_draw_ban(ability))
                 && !(name == "oppositionPerInitiatorMarks" && super::activation_options::nejokk_opposition(ability))
                 && !(name == "filteredDeckSearch" && super::activation_options::servants_mark_search(ability))
+                && !(name == "boostRaceCharacters" && super::activation_options::heralds_boost(ability))
+                && !(name == "restoreAppliedInfluence" && super::activation_options::yellow_journalism_restore(ability))
+                && !(matches!(name, "adjustTensionFromTargetRace" | "adjustUnrest")
+                    && super::activation_options::nightwatch_tension(ability))
+                && !(name == "suppressTextUntilEot" && super::activation_options::government_opposition(ability))
+                && !(name == "damageAttackingParticipantCharactersBeforeExchange" && super::activation_options::biased_reporting(ability))
+                && !(name == "ignoreNormalDamageUntilEot" && super::activation_options::katz_protection(ability))
                 && !(name == "discardTarget" && super::activation_options::dodger_lost_aftermath(ability))
                 && !(name == "grantAlternateOpposition" && super::activation_options::gobel_opposition(ability))
                 && !(name == "suppressOppositionAtResolution" && super::activation_options::milashi_suppression(ability))
@@ -518,8 +526,23 @@ impl Engine {
                     || (key == "recoverNamedDiscard" && super::activation_options::resupply_recovery(ability))
                     || (key == "supportFromTargetTension" && super::activation_options::war_fever_support(ability))
                     || (key == "targetLostAftermathOnControlledCharacter" && super::activation_options::dodger_lost_aftermath(ability))
+                    || (matches!(key.as_str(), "hostPsiSuppression" | "requireConvertedType")
+                        && super::activation_options::psi_suppressors(ability))
+                    || (key == "rotateNamedCost" && super::activation_options::heralds_boost(ability))
+                    || (matches!(key.as_str(), "requireReadyTarget" | "rotateTargetCost")
+                        && super::activation_options::yellow_journalism_restore(ability))
+                    || (matches!(key.as_str(), "pickOwnTensionRace" | "signedDelta")
+                        && super::activation_options::nightwatch_tension(ability))
+                    || (matches!(key.as_str(), "targetChosenEffectRace" | "payTargetPrintedCost" | "payTargetPrintedCostWithoutDiscount")
+                        && super::activation_options::government_opposition(ability))
+                    || (matches!(key.as_str(), "requireFactionInfluenceReward" | "fixedRewardSupport")
+                        && super::activation_options::rising_power_support(ability))
+                    || (key == "requireFactionEnhancement" && super::activation_options::biased_reporting(ability))
+                    || (key == "requireUndamagedTarget" && super::activation_options::katz_protection(ability))
                     || (key == "conflictMustTargetController" && super::activation_options::gobel_opposition(ability))
-                    || (key == "paidConflictStrength" && super::activation_options::crystal_cities_paid_strength(ability))
+                    || (key == "paidConflictStrength"
+                        && (super::activation_options::crystal_cities_paid_strength(ability)
+                            || super::activation_options::trent_paid_strength(ability)))
                     || (key == "oppositionPerInitiatorUnrest" && super::activation_options::saboteurs_unrest_opposition(ability))
                     || (matches!(key.as_str(), "requireSourceTrait" | "targetForeignFactionRace")
                         && super::activation_options::deep_agent_draw_ban(ability))
@@ -538,7 +561,9 @@ impl Engine {
                           && super::activation_options::lochley_support(ability))
                     || (matches!(key.as_str(), "requireTargetSpecies" | "counterPayment")
                         && super::activation_options::gerontocracy_spending(ability))
-                    || (key == "currentAbilityTarget" && super::activation_options::movekk_activation(ability))
+                    || (key == "currentAbilityTarget"
+                        && (super::activation_options::movekk_activation(ability)
+                            || super::activation_options::hyach_matriarch_activation(ability)))
                     || (key == "requireReadyLowerMilitaryTarget" && super::activation_options::drakh_raiders_attack(ability))
                     || (key == "targetLocationOfHostConflict"
                         && super::activation_options::second_squadron_activation(ability))
@@ -995,6 +1020,19 @@ impl Engine {
                 return rejected("Choose a legal target.");
             }
         }
+        if super::activation_options::psi_suppressors(activated) {
+            let host = self.psi_suppression_host(actor, card, target_id)
+                .ok_or_else(|| EngineError::Rejected("That suppression target changed.".to_owned()))?
+                .id.clone();
+            self.begin_card_action(instance_id, "psi-suppressors")?;
+            self.remove_instance(instance_id, ZoneName::Discard)?;
+            self.apply_current_ability_value(actor, instance_id, &host, AbilityName::Psi, 1.0, true)?;
+            self.note_chance(actor, true)?;
+            return self.after_action(actor, true);
+        }
+        if super::activation_options::nightwatch_tension(activated) {
+            return self.prompt_nightwatch_tension_race(actor, instance_id);
+        }
         if super::activation_options::lethke_retains_top(activated) {
             guard(self.host_rotate_influence_cost(card)? > 0.0, "Lethke: a rotation cost")?;
             self.begin_card_action(instance_id, "activate:default")?;
@@ -1010,8 +1048,10 @@ impl Engine {
         {
             return Ok(());
         }
-        if super::activation_options::crystal_cities_paid_strength(activated)
-            && !self.crystal_cities_payment(actor, instance_id, target_id, strength)?
+        let paid_strength = super::activation_options::crystal_cities_paid_strength(activated)
+            || super::activation_options::trent_paid_strength(activated);
+        if let Some(spec) = activated.paid_conflict_strength.as_ref().filter(|_| paid_strength)
+            && !self.paid_conflict_strength(actor, instance_id, target_id, strength, spec)?
         {
             return Ok(());
         }
@@ -1040,6 +1080,30 @@ impl Engine {
                 }),super::helpers::literal(json!({
                     "flow":"activate-named-rotation","instanceId":instance_id,"generation":card.entry_generation,
                     "targetId":target.id,"targetGeneration":target.entry_generation,"entries":entries,
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            }
+        }
+        if super::activation_options::heralds_boost(activated) {
+            let payers = self.heralds_rotation_payers(actor, card)?;
+            if let Some(selected) = named_payer {
+                if !payers.iter().any(|payer| payer.id == selected) {
+                    return rejected("The additional rotation source changed.");
+                }
+            } else {
+                let options: Vec<_> = payers.iter()
+                    .map(|payer| json!({"id":payer.id,"label":"Grey Council Fleet"})).collect();
+                let entries: Map<String, Value> = payers.iter()
+                    .map(|payer| (payer.id.clone(), json!(payer.entry_generation))).collect();
+                let choice = self.choice(json!({
+                    "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                    "prompt":"Choose Grey Council Fleet to rotate.",
+                    "publicPrompt":format!("{} is choosing an additional rotation cost.", self.name(actor)),
+                    "options":options,"min":1,"max":1,
+                }),super::helpers::literal(json!({
+                    "flow":"activate-named-rotation","instanceId":instance_id,"generation":card.entry_generation,
+                    "targetId":null,"entries":entries,
                 }))?)?;
                 self.prompt(choice);
                 return Ok(());
@@ -1299,6 +1363,14 @@ impl Engine {
                 return Err(EngineError::Rejected(error));
             }
         }
+        if super::activation_options::government_opposition(activated) {
+            let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
+            let printed = self.def(self.instance(target)?)?.printed_cost
+                .ok_or_else(|| EngineError::Rejected("That target has no printed cost.".to_owned()))?;
+            if let Some(error) = self.pay_influence(actor, printed.max(0) as f64)? {
+                return rejected(error);
+            }
+        }
         if let Some(loss) = activated.lose_influence_cost
             && js::truthy_number(loss.0)
         {
@@ -1307,6 +1379,11 @@ impl Engine {
                     EngineError::Unrepresentable(format!("an influence loss op: {error}"))
                 })?;
             self.apply_ops(actor, instance_id, &[op], &[])?;
+        }
+        if super::activation_options::yellow_journalism_restore(activated) {
+            let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
+            self.rotate_for_cost(target, actor)?;
+            self.begin_card_action(target, "media-restore")?;
         }
         if let Some(payer) = named_payer {
             self.rotate_for_cost(payer, actor)?;
@@ -1417,6 +1494,115 @@ impl Engine {
         }
     }
 
+        pub(super) fn nightwatch_tension_races(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let own = &faction(&self.state, actor)?.race;
+        let mut races = Vec::new();
+        for other in super::helpers::active_factions(&self.state) {
+            if other.seat_id != actor && &other.race != own && !races.contains(&other.race) {
+                races.push(other.race.clone());
+            }
+        }
+        Ok(races)
+    }
+
+    fn prompt_nightwatch_tension_race(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let generation = self.instance(source)?.entry_generation;
+        let options: Vec<_> = self.nightwatch_tension_races(actor)?.iter()
+            .map(|race| json!({"id":format!("race:{race}"),"label":race})).collect();
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+            "prompt":"Choose a race for your tension change.",
+            "publicPrompt":format!("{} is choosing a tension destination.", self.name(actor)),
+            "options":options,"min":1,"max":1,
+        }), super::helpers::literal(json!({
+            "flow":"activate-own-tension-race","instanceId":source,"generation":generation,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn nightwatch_tension_pending(&self, pending: &crate::model::PendingChoice) -> EngineResult<bool> {
+        if pending.flow() != Some("activate-own-tension-race")
+            && !(pending.flow() == Some("signed-delta")
+                && pending.resume.get("mode").and_then(Value::as_str) == Some("activate")
+                && pending.resume.get("targetId").and_then(Value::as_str) == Some(""))
+        {
+            return Ok(false);
+        }
+        let Some(source) = pending.resume.get("instanceId").and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id)) else { return Ok(false); };
+        Ok(self.behavior(source)?.is_some_and(|behavior| behavior.id == "group.nightwatch-enforcers"))
+    }
+
+    pub(super) fn answer_nightwatch_tension(
+        &mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let source = pending.resume.get("instanceId").and_then(Value::as_str).ok_or(
+            EngineError::Invariant("Nightwatch: an activation source"),
+        )?;
+        let card = self.instance(source)?;
+        let race_choice = pending.flow() == Some("activate-own-tension-race");
+        let generation_key = if race_choice { "generation" } else { "sourceGeneration" };
+        if pending.resume.get(generation_key).and_then(Value::as_i64) != Some(card.entry_generation) {
+            return rejected(if race_choice { "That group entry changed." } else { "That ability source changed." });
+        }
+        let behavior = self.behavior(card)?.ok_or(EngineError::Invariant("Nightwatch: a source behavior"))?;
+        let ability = super::action_options::activated_of(&behavior)
+            .ok_or(EngineError::Invariant("Nightwatch: a printed activation"))?;
+        if !super::activation_options::nightwatch_tension(ability)
+            || !self.shared_activation_available(actor, card, ability)?
+        {
+            return rejected("That card cannot use its ability.");
+        }
+        let destination = if race_choice { Some(option) } else {
+            pending.resume.get("destinationFactionSeat").and_then(Value::as_str)
+        }.and_then(|entry| entry.strip_prefix("race:"))
+            .ok_or_else(|| EngineError::Rejected("That tension destination is not legal.".to_owned()))?;
+        if !self.nightwatch_tension_races(actor)?.iter().any(|race| race == destination) {
+            return rejected("That tension destination is not legal.");
+        }
+        if race_choice {
+            let generation = card.entry_generation;
+            let name = self.name(actor);
+            let prompt = self.choice(json!({
+                "chooserSeat":actor,"kind":"signed-delta","optional":false,"visibility":"public",
+                "prompt":"Choose +2 or −2.","publicPrompt":format!("{name} is choosing a signed amount."),
+                "options":[{"id":"delta:+2","label":"+2"},{"id":"delta:-2","label":"−2"}],
+                "min":1,"max":1,
+            }), super::helpers::literal(json!({
+                "flow":"signed-delta","instanceId":source,"targetId":"","mode":"activate",
+                "sourceGeneration":generation,"destinationFactionSeat":format!("race:{destination}"),
+            }))?)?;
+            self.prompt(prompt);
+            return Ok(());
+        }
+        let delta = match option {
+            "delta:+2" => 2,
+            "delta:-2" => -2,
+            _ => return rejected("Choose a legal signed amount."),
+        };
+        if self.action_banned(card, "activate:default")? {
+            return rejected("That canceled ability cannot be repeated this turn.");
+        }
+        let summary = format!("{} uses {}'s ability.", self.name(actor), self.def(card)?.name);
+        let ops = super::helpers::literal::<Vec<crate::model::EffectOp>>(json!([
+            {"op":"adjustTensionFromTargetRace","amount":delta},
+            {"op":"adjustUnrest","who":"actor","amount":1},
+        ]))?;
+        let action_id = self.begin_card_action(source, "activate:default")?;
+        let previous = self.context.current_source_action_id.replace(action_id);
+        let applied = self.apply_ops(actor, source, &ops, &[format!("seat:{actor}"), format!("race:{destination}")]);
+        self.context.current_source_action_id = previous;
+        applied?;
+        self.log("public", &summary, None)?;
+        self.note_chance(actor, true)?;
+        if self.state.pending.is_some() {
+            self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)
+        } else {
+            self.after_action(actor, true)
+        }
+    }
+
     fn finish_doctor_standard_healing(
         &mut self, actor: &str, source: &str, id: &str, generation: i64,
     ) -> EngineResult<()> {
@@ -1505,6 +1691,15 @@ impl Engine {
             } else {
                 self.apply_chosen_strength(actor, instance_id, target_id, choice)?;
             }
+        }
+        if super::activation_options::rising_power_support(activated) {
+            let conflict = self.state.conflicts.iter().find(|conflict| Some(conflict.id.as_str()) == target_id)
+                .ok_or_else(|| EngineError::Rejected("Choose an initiated conflict.".to_owned()))?;
+            let side = if conflict.multi_side { actor } else { conflict.initiator_seat.as_str() };
+            let op = serde_json::from_value(json!({
+                "op": "conflictStrength", "role": "support", "sideSeat": side, "amount": 5,
+            })).map_err(|error| EngineError::Unrepresentable(format!("an agenda support op: {error}")))?;
+            self.apply_ops(actor, instance_id, &[op], &[conflict.id.clone()])?;
         }
         if super::activation_options::lochley_support(activated) {
             let conflict = self.state.conflicts.iter().find(|conflict| Some(conflict.id.as_str()) == target_id)
@@ -1651,19 +1846,28 @@ impl Engine {
         Ok(())
     }
 
-    fn crystal_cities_payment(
-        &mut self, actor: &str, source: &str, target: Option<&str>, choice: Option<&StrengthChoice>,
+    fn paid_conflict_strength(
+        &mut self,
+        actor: &str,
+        source: &str,
+        target: Option<&str>,
+        choice: Option<&StrengthChoice>,
+        spec: &crate::model::ActivatedBehaviorPaidConflictStrength,
     ) -> EngineResult<bool> {
         let conflict = self.state.conflicts.iter().find(|conflict| {
             Some(conflict.id.as_str()) == target && conflict.status == crate::model::ConflictStateStatus::Initiated
         }).ok_or_else(|| EngineError::Rejected("Choose an active conflict.".to_owned()))?;
         let maximum = super::helpers::safe_integer(
-            self.payment_spendable(faction(&self.state, actor)?)?.floor().max(0.0), "Crystal Cities payment",
+            self.payment_spendable(faction(&self.state, actor)?)?.floor().max(0.0), "paid conflict strength",
         )?;
         let roles: Vec<_> = if conflict.multi_side {
             super::helpers::active_factions(&self.state).map(|seat| ("support", Some(seat.seat_id.as_str()))).collect()
         } else {
-            vec![("support", Some(conflict.initiator_seat.as_str())), ("oppose", None)]
+            let mut roles = vec![("support", Some(conflict.initiator_seat.as_str()))];
+            if spec.support_only != Some(true) {
+                roles.push(("oppose", None));
+            }
+            roles
         };
         let card = self.instance(source)?;
         if let Some(choice) = choice {
@@ -1672,7 +1876,7 @@ impl Engine {
             {
                 return rejected("That payment or side is no longer legal.");
             }
-            guard(self.host_rotate_influence_cost(card)? > 0.0, "Crystal Cities: a rotation cost")?;
+            guard(self.host_rotate_influence_cost(card)? > 0.0, "paid conflict strength: a rotation cost")?;
             if let Some(error) = self.pay_influence(actor, choice.paid)? {
                 return rejected(&error);
             }
@@ -1681,12 +1885,13 @@ impl Engine {
         let mut options = Vec::new();
         for (role, side) in roles {
             for paid in 0..=maximum {
+                let points = (paid as f64 / spec.per_point.0).floor();
                 let (id, label) = match side {
                     Some(seat) => (
                         format!("{role}:{seat}:{paid}"),
-                        format!("Apply {paid}: +{} {role} for {}", paid / 3, self.name(seat)),
+                        format!("Apply {paid}: +{points} {role} for {}", self.name(seat)),
                     ),
-                    None => (format!("{role}:{paid}"), format!("Apply {paid}: +{} {role}", paid / 3)),
+                    None => (format!("{role}:{paid}"), format!("Apply {paid}: +{points} {role}")),
                 };
                 options.push(json!({"id":id,"label":label}));
             }

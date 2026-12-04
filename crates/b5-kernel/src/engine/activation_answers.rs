@@ -202,8 +202,18 @@ impl Engine {
         &mut self, actor: &str, option: &str, pending: &PendingChoice,
     ) -> EngineResult<()> {
         let source = js_string(pending.resume.get("instanceId"))?;
-        let target = js_string(pending.resume.get("targetId"))?;
         let payer_generation = pending.resume.get("entries").and_then(|entries| entries.get(option));
+        if pending.resume.get("targetId").is_some_and(Value::is_null) {
+            if !self.entry_is(&source, pending.resume.get("generation")) || !self.entry_is(option, payer_generation) {
+                return rejected("The additional rotation source changed.");
+            }
+            let behavior = self.behavior(self.instance(&source)?)?;
+            let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "group.heralds-of-the-grey")
+                .and_then(activated_of).filter(|ability| super::activation_options::heralds_boost(ability))
+            else { return rejected("That ability is not available."); };
+            return self.finish_activate_with(actor, &source, None, ability, None, None, Some(option));
+        }
+        let target = js_string(pending.resume.get("targetId"))?;
         if !self.entry_is(&source, pending.resume.get("generation"))
             || !self.entry_is(&target, pending.resume.get("targetGeneration"))
             || !self.entry_is(option, payer_generation)

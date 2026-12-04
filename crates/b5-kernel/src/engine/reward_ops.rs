@@ -5,7 +5,7 @@
 use super::{
     Engine,
     draw::DrawKind,
-    error::{EngineError, EngineResult},
+    error::{EngineError, EngineResult, guard},
     helpers::{active_factions, controlled, faction, literal, safe_integer},
 };
 use crate::model::{
@@ -147,6 +147,9 @@ impl Engine {
                     self.instance_mut(&target)?.cannot_be_attacked_until_eot = Some(true);
                 }
             }
+            "ignoreNormalDamageUntilEot" => {
+                self.katz_ignore_normal_damage(source_id, targets)?;
+            }
             "grantHalfDamageWhenAttacked" => {
                 self.grant_half_damage_when_attacked(source_id, op, targets)?;
             }
@@ -196,6 +199,54 @@ impl Engine {
                     self.recorded_effect_damage(actor, source_id, targets, &target, amount)?;
                 }
             }
+            "dealDamageEqualToWinMargin" => {
+                let target = self.damage_target(targets, "Damage needs a target.")?;
+                let margin = self.effect_win_margin()?;
+                if margin > 0.0 {
+                    if op.get("attack").and_then(Value::as_bool) == Some(true) {
+                        return Err(EngineError::Unsupported("dealDamageEqualToWinMargin: attack damage"));
+                    }
+                    self.recorded_effect_damage(actor, source_id, targets, &target, margin)?;
+                }
+            }
+            "returnConflictTargetToOwnerDeck" => {
+                let id = self.damage_target(targets, "That conflict has no target.")?;
+                let owner = self.instance(&id)?.owner_seat.clone();
+                self.move_zone(&id, ZoneName::Deck)?;
+                let card = self.instance_mut(&id)?;
+                card.face_down = true;
+                card.attached_to = None;
+                card.controller_seat.clone_from(&owner);
+                let mut deck = self.state.deck_order.get(&owner).cloned().unwrap_or_default();
+                deck.push(id.clone());
+                let order = super::random::random_shuffle(
+                    &mut self.state, deck, &format!("return-to-deck:{owner}:{id}"),
+                )?;
+                self.set_deck_order(&owner, order)?;
+            }
+            "blankConflictTargetExtendedByMargin" => {
+                let id = self.damage_target(targets, "Blank needs a target.")?;
+                let target = self.instance(&id)?;
+                let name = self.def(target)?.name.clone();
+                if self.behavior(target)?.is_some_and(|behavior| {
+                    behavior.character.as_ref().is_some_and(|rule| rule.cannot_be_blanked == Some(true))
+                        || behavior.enhancement.as_ref().is_some_and(|rule| rule.cannot_be_blanked == Some(true))
+                }) {
+                    self.log("public", &format!("{name} cannot be blanked."), None)?;
+                } else {
+                    let divisor = number(op, "perMargin")?;
+                    if divisor <= 0.0 || !divisor.is_finite() {
+                        return Err(EngineError::Unsupported("blankConflictTargetExtendedByMargin: invalid divisor"));
+                    }
+                    let extra = safe_integer((self.effect_win_margin()? / divisor).floor(), "blanking duration")?;
+                    let turn = self.state.turn + extra;
+                    let card = self.instance_mut(&id)?;
+                    card.suppressed = true;
+                    card.suppressed_until_turn = Some(turn);
+                    self.reconcile_attached_mark_purges()?;
+                    self.log("public", &format!("{name} is blanked through the end of turn {turn}."), None)?;
+                }
+            }
             "damageParticipantFleets" => {
                 self.damage_participant_fleets(actor, source_id, targets, number(op, "amount")?)?;
             }
@@ -239,6 +290,13 @@ impl Engine {
             }
             "removeFromGame" => self.remove_from_game(targets)?,
             "discardTopOfDeck" => self.discard_top_of_deck(actor, source_id, op)?,
+            "startShadowWar" => {
+                if self.state.shadow_war_bans.as_ref().is_none_or(|bans| bans.iter().all(|turn| *turn != self.state.turn)) {
+                    self.state.shadow_war = true;
+                    self.state.shadow_war_has_begun = Some(true);
+                    self.log("public", "The Shadow War begins.", None)?;
+                }
+            }
             "endShadowWar" => self.end_shadow_war(op)?,
             "conscriptFirstOwnRace" => self.begin_conscription(actor, source_id)?,
             _ => return Ok(false),
@@ -287,12 +345,54 @@ impl Engine {
         }
     }
 
+    fn effect_win_margin(&self) -> EngineResult<f64> {
+        let context = self.context.conflict_reward_context_id.as_deref()
+            .and_then(|id| self.state.conflicts.iter().find(|conflict| conflict.id == id));
+        let conflict = if context.is_some() {
+            context
+        } else {
+            self.current_resolving()?.or_else(|| {
+                self.state.conflicts.iter().find(|conflict| conflict.status == ConflictStateStatus::Resolved)
+            })
+        };
+        Ok(conflict.map_or(0.0, |conflict| (conflict.support - conflict.opposition).max(0) as f64))
+    }
+
     fn damage_target(&self, targets: &[String], missing: &str) -> EngineResult<String> {
         targets
             .first()
             .filter(|id| self.state.instances.contains_key(id.as_str()))
             .cloned()
             .ok_or_else(|| EngineError::Rejected(missing.to_owned()))
+    }
+
+    // ts: Engine.applyApplicableOps ignoreNormalDamageUntilEot
+    fn katz_ignore_normal_damage(&mut self, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        guard(!self.behavior(source)?.is_some_and(|behavior| behavior.id == "character.katz"),
+              "ignoreNormalDamageUntilEot: another source")?;
+        let target_id = self.damage_target(targets, "Choose a target.")?;
+        let target = self.instance(&target_id)?;
+        if !self.effect_source_applies(source, target, None, &[])? {
+            return Ok(());
+        }
+        if let Some(action_id) = self.ongoing_action_id(source_id)? {
+            let grant = ActionGrant {
+                action_id,
+                target_id,
+                generation: target.entry_generation,
+                turn: self.state.turn,
+                kind: ActionGrantKind::IgnoreDamage,
+                sustain_action_id: None,
+                amount: None,
+                ability: None,
+                seat_id: None,
+            };
+            self.state.action_grants.get_or_insert_default().push(grant);
+        } else {
+            self.instance_mut(&target_id)?.ignore_normal_damage_until_eot = Some(true);
+        }
+        Ok(())
     }
 
     // ts: Engine.applyApplicableOps grantHalfDamageWhenAttacked and Engine.grantActionEffect

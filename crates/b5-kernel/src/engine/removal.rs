@@ -349,22 +349,8 @@ impl Engine {
         for attached in self.attached_descendants(id)? {
             self.move_zone(&attached, ZoneName::Discard)?;
         }
-        // ts: Engine.agendaRoundDiscard; a recorded claim is not translated.
         if destination == ZoneName::Discard {
-            let seizing = self.agenda_round_sources(
-                crate::model::AgendaBehaviorAgendaRoundPolicy::Seizing,
-                None,
-            )?;
-            guard(
-                seizing.iter().any(|source| {
-                    source.agenda_round_data.as_ref().is_some_and(|data| {
-                        data.seizing_claims
-                            .as_ref()
-                            .is_some_and(|claims| !claims.is_empty())
-                    })
-                }),
-                "agendaRoundDiscard",
-            )?;
+            self.settle_seizing_discard(id)?;
         }
         self.move_zone(id, destination)?;
         let card = self.removal_card_mut(id)?;

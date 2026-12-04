@@ -392,7 +392,7 @@ impl Engine {
     }
 
     // ts: Engine.combatConversion
-    fn combat_conversion(
+    pub(super) fn combat_conversion(
         &self,
         card: &CardInstance,
         opponent: &CardInstance,
@@ -1605,15 +1605,25 @@ impl Engine {
         let from_attacker = self.fleet_prelude_damage(attacker, target)?;
         let characters = self.def(attacker)?.primary_type == CardType::Character
             && self.def(target)?.primary_type == CardType::Character;
+        let mut prelude = Vec::new();
         if characters {
             for conflict in &self.state.conflicts {
-                guard(
-                    conflict
-                        .attack_prelude_grants
-                        .as_ref()
-                        .is_some_and(|grants| !grants.is_empty()),
-                    "resolveAttackDamage: prelude grants",
-                )?;
+                if !matches!(conflict.status, crate::model::ConflictStateStatus::Initiated | crate::model::ConflictStateStatus::Resolved)
+                    || !conflict.commitments.iter().any(|entry| {
+                        entry.instance_id == target.id
+                            && entry.entry_generation.is_none_or(|generation| generation == target.entry_generation)
+                            && super::helpers::action_active(&self.state, entry.card_action_id.as_deref())
+                    })
+                {
+                    continue;
+                }
+                for grant in conflict.attack_prelude_grants.iter().flatten() {
+                    if grant.turn == self.state.turn && grant.seat_id == target.controller_seat
+                        && super::helpers::action_active(&self.state, grant.card_action_id.as_deref())
+                    {
+                        prelude.push(grant.amount);
+                    }
+                }
             }
         }
         let mut first = self.attack_damage_proposal(
@@ -1634,7 +1644,15 @@ impl Engine {
         )?;
         first.ignore_resistance = Some(true);
         second.ignore_resistance = Some(true);
-        self.start_damage_batch(attack, AttackStage::Exchange, vec![first, second])
+        let mut proposals = vec![first, second];
+        for amount in prelude {
+            let mut proposal = self.attack_damage_proposal(
+                &attack.target, &attack.attacker, amount as f64, ability, false, false,
+            )?;
+            proposal.attack = Some(false);
+            proposals.push(proposal);
+        }
+        self.start_damage_batch(attack, AttackStage::Exchange, proposals)
     }
 
     // ts: Engine.fleetPreludeDamage
@@ -2616,19 +2634,17 @@ impl Engine {
             card.zone,
         );
         let mut loss = None;
+        let mut seizing = None;
         if attacking && amount > 0.0 {
-            // `agendaRoundNeutralization`
-            guard(
-                source.controller_seat != controller
-                    && card_type == CardType::Character
-                    && !self
-                        .agenda_round_sources(
-                            crate::model::AgendaBehaviorAgendaRoundPolicy::Seizing,
-                            Some(&source.controller_seat),
-                        )?
-                        .is_empty(),
-                "agendaRoundNeutralization",
-            )?;
+            let actor = history.attacker_seat.as_deref()
+                .or_else(|| self.state.attack_context.as_ref().map(|context| context.actor.as_str()))
+                .unwrap_or(&source.controller_seat);
+            if source.controller_seat == actor && source.controller_seat != controller
+                && card_type == CardType::Character && self.def(source)?.primary_type == CardType::Character
+                && self.in_play(source)
+            {
+                seizing = Some((source.id.clone(), source.entry_generation, actor.to_owned()));
+            }
             // `agendaVictoryNeutralized`
             if card.uncontrolled_global != Some(true) {
                 loss = Some(safe_integer(
@@ -2678,6 +2694,9 @@ impl Engine {
             .as_ref()
             .map(|context| context.conflict_id.clone());
         let turn = self.state.turn;
+        if let Some((source, source_generation, actor)) = seizing {
+            self.record_seizing_neutralization(&card_id, generation, &source, source_generation, &actor)?;
+        }
         if note_history
             && let Some(history) = self
                 .state

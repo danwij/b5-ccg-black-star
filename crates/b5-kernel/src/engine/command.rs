@@ -376,10 +376,16 @@ impl Engine {
                 "Finish the pending rule decision before changing preferences.",
             )));
         }
-        // An untranslated recovery operation may fail after taking the choice or applying
+        let nightwatch_answer = command.kind == "submitChoice"
+            && self.state.pending.as_ref().is_some_and(|pending| {
+                pending.flow() == Some("signed-delta")
+                    && self.nightwatch_tension_pending(pending).is_ok_and(|matches| matches)
+            });
+        // An untranslated continuation may fail after taking the choice or applying
         // part of its cost. Keep the current decision intact for a retry.
         let recovery_checkpoint = (recovery_checkpoint_command(command, &self.state)
             || self.minefield_participation_checkpoint(command, &self.state)
+            || nightwatch_answer
             || (command.kind == "submitChoice"
                 && self.state.pending.as_ref().and_then(|pending| pending.flow()) == Some("guarded-discard"))
             || (command.kind == "submitChoice"
@@ -506,7 +512,19 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
         return true;
     }
     if command.kind == "submitChoice"
-        && state.pending.as_ref().and_then(|pending| pending.flow()) .is_some_and(|flow| matches!(flow, "sponsor-location-discount" | "corporate-promotion"))
+        && state.pending.as_ref().and_then(|pending| pending.flow()) .is_some_and(|flow| matches!(flow, "sponsor-location-discount" | "corporate-promotion" | "promotion-fleet-discount"))
+    {
+        return true;
+    }
+    if command.kind == "submitChoice"
+        && state.pending.as_ref().is_some_and(|pending| {
+            (pending.flow() == Some("response-card")
+                && pending.resume.get("kind").and_then(Value::as_str) == Some("lorien-promotion"))
+            || (pending.flow() == Some("ongoing-choice")
+                && pending.resume.get("kind").and_then(Value::as_str) == Some("galen-mark"))
+            || (pending.flow() == Some("response")
+                && state.ongoing_mark_offers.as_ref().is_some_and(|offers| !offers.is_empty()))
+        })
     {
         return true;
     }
@@ -516,6 +534,18 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
     let Some(pending) = state.pending.as_ref() else { return false; };
     let first = command.args.get("optionIds").and_then(Value::as_array)
         .and_then(|ids| ids.first()).and_then(Value::as_str);
+    if command.kind == "submitChoice" && pending.flow() == Some("action")
+        && first.is_some_and(|id| id.starts_with("promote-location:"))
+    {
+        return true;
+    }
+    if command.kind == "submitChoice" && pending.flow() == Some("action")
+        && first.and_then(|id| id.strip_prefix("replace-free:"))
+            .and_then(|parts| parts.split_once(':')).and_then(|(_, id)| state.instances.get(id))
+            .is_some_and(|source| source.definition_id == "owner:456")
+    {
+        return true;
+    }
     if command.kind == "submitChoice" && pending.flow() == Some("action")
         && first.and_then(|id| id.strip_prefix("replace:"))
             .and_then(|parts| parts.split_once(':')).and_then(|(_, id)| state.instances.get(id))
@@ -547,7 +577,7 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
         _ => None,
     };
     if sponsored_source.and_then(|id| state.instances.get(id))
-        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:627" | "owner:749" | "owner:1377" | "owner:1635" | "owner:1603"))
+        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:627" | "owner:749" | "owner:1377" | "owner:1635" | "owner:1603" | "owner:575" | "owner:1732" | "owner:1448" | "owner:439"))
         || (sponsored_source.is_some() && state.instances.values().any(|source| {
             source.definition_id == "owner:1377"
                 && source.designated_player.as_ref().is_some_and(|partner| {
@@ -621,7 +651,7 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
         _ => None,
     };
     source.and_then(|id| state.instances.get(id))
-        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418" | "owner:1566" | "owner:548" | "owner:87" | "owner:1657" | "owner:991" | "owner:1085" | "owner:1" | "owner:229" | "owner:658"))
+        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418" | "owner:1566" | "owner:548" | "owner:87" | "owner:1657" | "owner:991" | "owner:1085" | "owner:1" | "owner:229" | "owner:658" | "owner:535"))
 }
 
 fn discard_recovery_choice(command: &MatchCommand, pending: Option<&crate::model::PendingChoice>) -> bool {

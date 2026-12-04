@@ -981,6 +981,8 @@ impl Engine {
                     return Ok(None);
                 }
             }
+            Some(crate::model::EventBehaviorEntryEconomy::Good)
+                if self.instance(card_id)?.definition_id == "owner:535" => {}
             Some(_) => return Err(EngineError::Unsupported("prepareEntryEconomy")),
             None => {}
         }
@@ -3241,6 +3243,23 @@ impl Engine {
         })
     }
 
+    fn apply_for_the_good(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        guard(self.instance(source)?.definition_id != "owner:535", "applyEntryEconomy")?;
+        let amount = whole(2.0 * self.faction_mark_total(faction(&self.state, actor)?, MarkName::Destiny)?,
+            "For the Good allowance")?;
+        let turn = self.state.turn;
+        let id = format!("for-good-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let grant = literal(json!({
+            "id":id,"turn":turn+1,"amount":amount,"neutralizationsAtEndTurn":turn,
+            "countsForInitiative":false,
+        }))?;
+        self.faction_mut(actor)?.scheduled_influence.get_or_insert_default().push(grant);
+        self.record_benefit(json!({
+            "kind":"scheduledInfluence","seatId":actor,"amount":amount,"ruleEffectId":id,
+        }))
+    }
+
     fn apply_business_entry(&mut self, actor: &str, id: &str) -> EngineResult<()> {
         let target = self.instance(id)?.entry_event_choice.as_ref()
             .ok_or_else(|| EngineError::Invariant("Business: selected target"))?.target_id.clone();
@@ -3491,8 +3510,14 @@ impl Engine {
             let rotation = choices.rotation_cost_id.as_deref();
             self.apply_chosen_influence(actor, card_id, mode, paid, targets, rotation)?;
         }
-        if event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Business) {
-            self.apply_business_entry(actor, card_id)?;
+        match event.entry_economy {
+            Some(crate::model::EventBehaviorEntryEconomy::Business) => {
+                self.apply_business_entry(actor, card_id)?;
+            }
+            Some(crate::model::EventBehaviorEntryEconomy::Good) => {
+                self.apply_for_the_good(actor, card_id)?;
+            }
+            _ => {}
         }
         if let Some(repair) = repair {
             return self.apply_ops(actor, card_id, &[repair], targets);

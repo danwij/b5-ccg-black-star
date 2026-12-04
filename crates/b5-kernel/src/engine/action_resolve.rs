@@ -6,10 +6,11 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, controlled, faction},
+    helpers::{active_factions, controlled, faction, literal},
 };
 use crate::model::{
-    ActionChancesValue, ConflictStateStatus, OngoingCardPolicy, PhaseName, js,
+    ActionChancesValue, CardInstance, ConflictStateStatus, MarkName, OngoingCardPolicy,
+    OngoingMarkOffers, PendingChoice, PhaseName, js,
     PremonitionReplaysResumeStack, PremonitionReplaysResumeStackType, Status, TurnRuleKind, ZoneName,
 };
 use serde_json::{Map, Value, json};
@@ -113,6 +114,14 @@ impl Engine {
                 return self.lead(actor, character, fleet);
             }
             return self.participate(actor, option);
+        }
+        if let Some(id) = option.strip_prefix("promote-lorien:") {
+            self.next_action_duties_guard(actor)?;
+            self.participation_bans_guard(actor)?;
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected("You can only pass for the rest of this turn (Bogged Down).".to_owned()));
+            }
+            return self.prompt_lorien_promotion(actor, id);
         }
         if let Some(id) = option.strip_prefix("sponsor:") {
             self.next_action_duties_guard(actor)?;
@@ -352,17 +361,19 @@ impl Engine {
     fn resolve_minor_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         type Answer = fn(&mut Engine, &str, &str) -> EngineResult<()>;
         // `true` hands the answer the whole option, otherwise what follows the prefix.
-        let answers: [(&str, bool, Answer); 11] = [
+        let answers: [(&str, bool, Answer); 12] = [
             ("assist:", true, Engine::assist),
             ("heal:", false, Engine::heal),
             ("repair:", false, Engine::begin_fleet_repair),
             ("promote:", false, Engine::begin_promote),
+            ("promote-location:", true, Engine::promote_from_location),
             ("action-duty:", true, Engine::pay_action_duty),
             ("place:", false, Engine::place_contingency),
             ("reveal-action:", true, Engine::reveal_action_contingency),
             ("reveal-agenda:", false, Engine::reveal_agenda),
             ("replace-homeworld:", true, Engine::replace_homeworld),
             ("crusade-draw:", false, Engine::crusade_draw),
+            ("council-call:", false, Engine::begin_council_host_call),
             ("attachment-action:", false, Engine::begin_quarantine_action),
         ];
         if option.starts_with("replace-free:") {
@@ -599,6 +610,216 @@ impl Engine {
         Ok(())
     }
 
+    fn promote_from_location(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let reject = || EngineError::Rejected("That location-paid promotion is no longer legal.".to_owned());
+        let mut parts = option.split(':').skip(1);
+        let id = parts.next().ok_or_else(reject)?;
+        let generation = parts.next().and_then(|part| part.parse::<i64>().ok());
+        let location_id = parts.next().ok_or_else(reject)?;
+        let location_generation = parts.next().and_then(|part| part.parse::<i64>().ok());
+        let card = self.state.instances.get(id).ok_or_else(reject)?;
+        if Some(card.entry_generation) != generation
+            || !self.free_promotion_locations(actor, card)?.iter().any(|location| {
+                location.id == location_id && Some(location.entry_generation) == location_generation
+            })
+        {
+            return Err(reject());
+        }
+        self.rotate_for_cost(location_id, actor)?;
+        self.begin_card_action(location_id, "promote")?;
+        self.move_zone(id, ZoneName::InnerCircle)?;
+        self.note_chance(actor,true)?;
+        self.after_action(actor,true)
+    }
+
+    fn prompt_lorien_promotion(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let source = self.instance(id)?;
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for (payer, other) in self.lorien_promotion_options(actor, source)? {
+            options.push(json!({
+                "id":format!("{}|{}",payer.id,other.id),
+                "label":format!("Rotate {}; demote {}",self.def(payer)?.name,self.def(other)?.name),
+            }));
+            entries.insert(payer.id.clone(),json!(payer.entry_generation));
+            entries.insert(other.id.clone(),json!(other.entry_generation));
+        }
+        if options.is_empty() {
+            return Err(EngineError::Rejected("That free promotion is unavailable.".to_owned()));
+        }
+        let definition = self.def(source)?;
+        let partial = json!({
+            "questionSourceId":id,"chooserSeat":actor,"kind":"list","optional":false,
+            "visibility":"public","prompt":format!("Choose an effect of {}.",definition.name),
+            "publicPrompt":format!("{} is resolving {}.",self.name(actor),definition.name),
+            "options":options,"min":1,"max":1,
+        });
+        let resume = Map::from_iter([
+            ("flow".to_owned(),json!("response-card")),("kind".to_owned(),json!("lorien-promotion")),
+            ("sourceId".to_owned(),json!(id)),("generation".to_owned(),json!(source.entry_generation)),
+            ("turn".to_owned(),json!(self.state.turn)),("entries".to_owned(),Value::Object(entries)),
+        ]);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(crate) fn finish_lorien_promotion(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That character effect changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        let turn = self.state.turn;
+        if Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
+            || Some(turn) != pending.resume.get("turn").and_then(Value::as_i64)
+            || source.controller_seat != actor || !self.in_play(source) || self.host_text_blanked(source)?
+        {
+            return Err(changed());
+        }
+        let entries = pending.resume.get("entries");
+        let matches = |card: &CardInstance| entries.and_then(|entries| entries.get(&card.id))
+            .and_then(Value::as_i64) == Some(card.entry_generation);
+        let Some((payer, other)) = self.lorien_promotion_options(actor, source)?.into_iter().find(|(payer, other)| {
+            option.split_once('|') == Some((payer.id.as_str(),other.id.as_str())) && matches(payer) && matches(other)
+        }) else {
+            return Err(EngineError::Rejected("That free promotion payment changed.".to_owned()));
+        };
+        let (payer, other) = (payer.id.clone(), other.id.clone());
+        guard(!self.foreign_character_frames().is_empty(), "rotateForSponsorship: a foreign action")?;
+        if self.agenda_round_sources(crate::model::AgendaBehaviorAgendaRoundPolicy::Mobilization, Some(actor))?.is_empty() {
+            self.rotate_for_cost(&payer, actor)?;
+            self.instance_mut(&payer)?.rotation_purpose = Some(literal(json!({"turn":turn,"action":"promote"}))?);
+        }
+        self.begin_card_action(&payer, "promote")?;
+        self.move_zone(&other, ZoneName::Support)?;
+        self.move_zone(id, ZoneName::InnerCircle)?;
+        self.note_chance(actor,true)?;
+        self.after_action(actor,true)
+    }
+
+    // ts: Engine.ongoingSponsored
+    pub(crate) fn ongoing_galen_sponsorship(&mut self, id: &str, actor: &str) -> EngineResult<()> {
+        let source = self.instance(id)?;
+        if self.ongoing_kind(source)? != Some(OngoingCardPolicy::GalenShip) {
+            return Ok(());
+        }
+        let mut target = None;
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card) && self.def(card)?.name == "Galen" {
+                target = Some(card);
+                break;
+            }
+        }
+        let Some(target) = target else { return Ok(()); };
+        let key = format!("galen-ship:{id}:{actor}");
+        if self.state.ongoing_first_sponsorships.iter().flatten().any(|entry| entry == &key) {
+            return Ok(());
+        }
+        let blanked = self.host_text_blanked(source)?;
+        let offer = OngoingMarkOffers {
+            source_id: source.id.clone(),
+            generation: source.entry_generation,
+            target_id: target.id.clone(),
+            target_generation: target.entry_generation,
+            actor: actor.to_owned(),
+        };
+        self.state.ongoing_first_sponsorships.get_or_insert_default().push(key);
+        if !blanked {
+            self.state.ongoing_mark_offers.get_or_insert_default().push(offer);
+        }
+        Ok(())
+    }
+
+    fn galen_mark_allowed(&self, target: &CardInstance, mark: MarkName) -> EngineResult<bool> {
+        let seat = faction(&self.state, &target.controller_seat)?;
+        Ok(self.mark_gain_allowed(target, mark)?
+            && !(mark == MarkName::Shadow && self.faction_has_mark(seat, MarkName::Vorlon)?)
+            && !(mark == MarkName::Vorlon && self.faction_has_mark(seat, MarkName::Shadow)?))
+    }
+
+    // ts: Engine.promptOngoingMark
+    fn prompt_galen_mark(&mut self) -> EngineResult<bool> {
+        while let Some(offer) = self.state.ongoing_mark_offers.as_ref()
+            .and_then(|queue| queue.first()).cloned()
+        {
+            if let Some(queue) = self.state.ongoing_mark_offers.as_mut() {
+                queue.remove(0);
+            }
+            let (Some(source), Some(target)) = (
+                self.state.instances.get(&offer.source_id), self.state.instances.get(&offer.target_id),
+            ) else { continue; };
+            if self.host_text_blanked(source)? || source.entry_generation != offer.generation
+                || target.entry_generation != offer.target_generation || !self.in_play(source)
+                || !self.in_play(target) || target.controller_seat != offer.actor
+            {
+                continue;
+            }
+            guard(self.ongoing_kind(source)? != Some(OngoingCardPolicy::GalenShip), "promptOngoingMark")?;
+            let mut options = Vec::new();
+            for (id, mark) in [
+                ("destiny",MarkName::Destiny), ("doom",MarkName::Doom), ("conspiracy",MarkName::Conspiracy),
+                ("strife",MarkName::Strife), ("shadow",MarkName::Shadow), ("vorlon",MarkName::Vorlon),
+            ] {
+                if self.galen_mark_allowed(target, mark)? {
+                    options.push(json!({"id":id,"label":format!("Galen gains {id}")}));
+                }
+            }
+            if options.is_empty() {
+                continue;
+            }
+            let definition = self.def(source)?;
+            let partial = json!({
+                "questionSourceId":source.id,"chooserSeat":offer.actor,"kind":"list","optional":false,
+                "visibility":"public","prompt":format!("{}: choose galen-mark.",definition.name),
+                "publicPrompt":format!("{} is resolving {}.",self.name(&offer.actor),definition.name),
+                "options":options,"min":1,"max":1,
+            });
+            let mut entries = Map::new();
+            entries.insert(target.id.clone(), json!(target.entry_generation));
+            let mut resume = Map::from_iter([
+                ("flow".to_owned(),json!("ongoing-choice")),("kind".to_owned(),json!("galen-mark")),
+                ("sourceId".to_owned(),json!(source.id)),("generation".to_owned(),json!(source.entry_generation)),
+                ("turn".to_owned(),json!(self.state.turn)),
+            ]);
+            if let Some(action) = &self.context.current_source_action_id {
+                resume.insert("actionId".to_owned(), json!(action));
+            }
+            resume.insert("targetId".to_owned(),json!(target.id));
+            resume.insert("entries".to_owned(),Value::Object(entries));
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    pub(crate) fn finish_galen_mark(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let reject_source = || EngineError::Rejected("That ongoing-card source changed.".to_owned());
+        let source_id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(reject_source)?;
+        let source = self.state.instances.get(source_id).ok_or_else(reject_source)?;
+        if Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
+            || Some(self.state.turn) != pending.resume.get("turn").and_then(Value::as_i64)
+            || !self.in_play(source) || self.host_text_blanked(source)?
+            || self.ongoing_kind(source)? != Some(OngoingCardPolicy::GalenShip)
+        {
+            return Err(reject_source());
+        }
+        let reject_target = || EngineError::Rejected("That selected entry changed.".to_owned());
+        let target_id = pending.resume.get("targetId").and_then(Value::as_str).ok_or_else(reject_target)?;
+        let target = self.state.instances.get(target_id).ok_or_else(reject_target)?;
+        if Some(target.entry_generation) != pending.resume.get("entries")
+            .and_then(|entries| entries.get(target_id)).and_then(Value::as_i64)
+        {
+            return Err(reject_target());
+        }
+        let mark: MarkName = literal(json!(option))?;
+        if !self.galen_mark_allowed(target, mark)? {
+            return Err(EngineError::Rejected("That mark cannot be gained.".to_owned()));
+        }
+        let op = literal(json!({"op":"addMark","mark":mark,"amount":1}))?;
+        self.apply_ops(actor, source_id, &[op], &[target_id.to_owned()])?;
+        self.after_action(actor, true)
+    }
+
     // ts: Engine.afterAction
     pub(crate) fn after_action(&mut self, actor: &str, substantive: bool) -> EngineResult<()> {
         self.copied_event_choice_guard(actor)?;
@@ -627,7 +848,9 @@ impl Engine {
             }),
             "afterAction: a Theo grant",
         )?;
-        guard(waiting(&self.state.ongoing_mark_offers), "promptOngoingMark")?;
+        if self.prompt_galen_mark()? {
+            return Ok(());
+        }
         guard(waiting(&self.state.mage_ready_offers), "promptMageReady")?;
         guard(
             self.state.tactical_attack.is_some(),
