@@ -418,7 +418,9 @@ impl Engine {
             conflict.target_race.clone_from(&parent.target_race);
         }
         self.state.conflicts.push(conflict);
-        if sibling_parent.is_some() {
+        // ts: `if (conflict.status === "initiated")`: siblings and the initiated (generated) conflicts
+        // admitted above.
+        if sibling_parent.is_some() || status == "initiated" {
             self.finalize_isa_declaration(&id)?;
             self.determine_declaration_conflict(&id)?;
             self.apply_initiation_support(&id)?;
