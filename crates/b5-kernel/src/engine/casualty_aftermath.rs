@@ -1052,7 +1052,7 @@ impl Engine {
     }
 
     // ts: Engine.applyApplicableOps, demoteReversibly
-    fn demote_reversibly(&mut self, actor: &str, source_id: &str, id: &str) -> EngineResult<()> {
+    pub(super) fn demote_reversibly(&mut self, actor: &str, source_id: &str, id: &str) -> EngineResult<()> {
         let before = self.instance(id)?.zone;
         let demote: EffectOp = literal(json!({ "op": "demoteTargetToSupport" }))?;
         self.apply_ops(actor, source_id, &[demote], &[id.to_owned()])?;

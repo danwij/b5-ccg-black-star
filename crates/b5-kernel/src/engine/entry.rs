@@ -7,7 +7,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction, literal},
+    helpers::{controlled, faction, literal, safe_integer},
     sponsor_discounts::typed_sponsorship_matches,
     sponsor_costs::js_name,
 };
@@ -40,6 +40,7 @@ pub(crate) enum EntryMethod<'a> {
     /// `explicit` is TypeScript's `explicitNamedEntry`: a free replacement.
     Replace { explicit: bool },
     PutIntoPlay,
+    ReturnToPlay,
 }
 
 impl EntryMethod<'_> {
@@ -539,6 +540,7 @@ impl Engine {
             EntryMethod::Sponsor { .. } => CardInstanceLastEntryMethod::Sponsor,
             EntryMethod::Replace { .. } => CardInstanceLastEntryMethod::Replace,
             EntryMethod::PutIntoPlay => CardInstanceLastEntryMethod::PutIntoPlay,
+            EntryMethod::ReturnToPlay => CardInstanceLastEntryMethod::ReturnToPlay,
         });
         Ok(())
     }
@@ -557,7 +559,7 @@ impl Engine {
         let sponsored = method.sponsored();
         let sponsor_id = match method {
             EntryMethod::Sponsor { sponsor_id } => sponsor_id,
-            EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay => None,
+            EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::ReturnToPlay => None,
         };
         let primary = definition.primary_type;
         let character = b.and_then(|b| b.character.as_ref());
@@ -632,7 +634,7 @@ impl Engine {
         if js_name(&definition.identity_class).as_deref() == Some("unique") {
             self.consume_unique(id)?;
         }
-        self.entry_character_marks_guard(definition)?;
+        self.issue_entry_character_marks(id, definition)?;
         let race = faction(&self.state, controller)?.race.clone();
         if location.is_some_and(|l| yes(l.multiple_homeworld)) {
             self.instance_mut(id)?.racial_homeworld_race = Some(race.clone());
@@ -965,17 +967,49 @@ impl Engine {
 
     /// `issueEntryCharacterMarks`: a group that marks entering characters, or a conflict's
     /// participation marks.
-    fn entry_character_marks_guard(&self, definition: &CardDefinition) -> EngineResult<()> {
-        for source in self.state.instances.values() {
-            guard(
-                self.behavior(source)?.is_some_and(|b| {
-                    b.group
-                        .as_ref()
-                        .is_some_and(|g| g.entry_character_marks.is_some())
-                }) && self.in_play(source)
-                    && !self.host_text_blanked(source)?,
-                "issueEntryCharacterMarks",
-            )?;
+    fn issue_entry_character_marks(&mut self, entered: &str, definition: &CardDefinition) -> EngineResult<()> {
+        let ids = self.instance_ids();
+        for source_id in &ids {
+            let source = self.instance(source_id)?;
+            if !self.in_play(source) || self.host_text_blanked(source)? {
+                continue;
+            }
+            let Some(spec) = self.behavior(source)?.and_then(|behavior| {
+                behavior.group.as_ref().and_then(|group| group.entry_character_marks.clone())
+            }) else { continue; };
+            guard(spec.mark != MarkName::Strife, "issueEntryCharacterMarks: unsupported mark")?;
+            let amount = safe_integer(spec.amount.0, "an entry mark amount")?;
+            if amount <= 0 {
+                return rejected("A mark grant requires a positive integer amount.");
+            }
+            let generation = source.entry_generation;
+            let recipients: &[String] = if source_id == entered { &ids } else {
+                // A new active source visits the board; an existing source visits the entrant.
+                &[]
+            };
+            for recipient in recipients.iter().map(String::as_str)
+                .chain((source_id != entered).then_some(entered))
+            {
+                let host = self.instance(recipient)?;
+                if !self.in_play(host) || self.def(host)?.primary_type != CardType::Character
+                    || !self.loyal_to(host, Some(&spec.race))? || !self.mark_gain_allowed(host, spec.mark)?
+                {
+                    continue;
+                }
+                let host_generation = host.entry_generation;
+                let id = format!("entry-mark:{source_id}:{generation}:{recipient}:{host_generation}");
+                let grants = self.instance_mut(recipient)?.contextual_mark_grants.get_or_insert_default();
+                if grants.iter().any(|grant| grant.id == id && grant.recipient_generation == host_generation) {
+                    continue;
+                }
+                let index = grants.len();
+                grants.push(literal(json!({
+                    "id":id, "mark":spec.mark, "amount":amount,
+                    "source":{"id":source_id,"generation":generation},
+                    "recipientGeneration":host_generation, "purged":0, "gainPending":true,
+                }))?);
+                self.observe_conflict_strife_gain(recipient, index)?;
+            }
         }
         guard(
             definition.primary_type == CardType::Character

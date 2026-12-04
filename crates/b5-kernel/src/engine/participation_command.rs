@@ -796,7 +796,7 @@ impl Engine {
         Ok(())
     }
 
-    fn apply_participation_minefields(&mut self, conflict: &ConflictState, joining: &str) -> EngineResult<()> {
+    pub(super) fn apply_participation_minefields(&mut self, conflict: &ConflictState, joining: &str) -> EngineResult<()> {
         let damage = literal(json!({"op":"dealDamage","amount":1,"attack":false}))?;
         let sources = self.instance_ids();
         for id in sources {

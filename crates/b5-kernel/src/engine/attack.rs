@@ -392,6 +392,9 @@ impl Engine {
         )?;
         let turn = self.state.turn;
         if let Some(conflict) = conflict {
+            if self.council_entry_banned() {
+                return Ok(true);
+            }
             guard(
                 self.state
                     .participation_effects

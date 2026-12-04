@@ -412,8 +412,10 @@ impl Engine {
     }
 
     fn minefield_participation_checkpoint(&self, command: &MatchCommand, state: &crate::model::MatchState) -> bool {
-        let join = |choice: &str| choice.starts_with("support:") || choice.starts_with("oppose:");
-        let participating = command.kind == "participate"
+        let join = |choice: &str| {
+            choice.starts_with("support:") || choice.starts_with("oppose:") || choice.starts_with("attack:")
+        };
+        let participating = matches!(command.kind.as_str(), "participate" | "attack")
             || command.kind == "submitChoice" && state.pending.as_ref().is_some_and(|pending| {
                 match pending.flow() {
                     Some("action") => command.args.get("optionIds").and_then(Value::as_array)
@@ -503,6 +505,11 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
     {
         return true;
     }
+    if command.kind == "submitChoice"
+        && state.pending.as_ref().and_then(|pending| pending.flow()) .is_some_and(|flow| matches!(flow, "sponsor-location-discount" | "corporate-promotion"))
+    {
+        return true;
+    }
     if discard_recovery_choice(command, state.pending.as_ref()) {
         return true;
     }
@@ -530,6 +537,7 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
         return true;
     }
     let sponsored_source = match (command.kind.as_str(), pending.flow()) {
+        ("submitChoice", Some("name-vorlon-order" | "sponsor-investment")) => pending.resume.get("sourceId").and_then(Value::as_str),
         ("sponsor", Some("action")) => command.args.get("instanceId").and_then(Value::as_str),
         ("submitChoice", Some("action")) => first.and_then(|id| id.strip_prefix("sponsor:")),
         ("submitChoice", Some("sponsor-pick" | "sponsor-destination" | "acolyte-use" | "acolyte-discard")) => {
@@ -539,7 +547,7 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
         _ => None,
     };
     if sponsored_source.and_then(|id| state.instances.get(id))
-        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:627" | "owner:749" | "owner:1377"))
+        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:627" | "owner:749" | "owner:1377" | "owner:1635" | "owner:1603"))
         || (sponsored_source.is_some() && state.instances.values().any(|source| {
             source.definition_id == "owner:1377"
                 && source.designated_player.as_ref().is_some_and(|partner| {
@@ -590,7 +598,7 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
             })
         }
         ("submitChoice", Some("duel-return")) => pending.question_source_id.as_deref(),
-        ("submitChoice", Some("political-event-pair" | "political-event-amount")) => {
+        ("submitChoice", Some("political-event-pair" | "political-event-amount" | "entry-policy-selection" | "entry-economy-choice" | "entry-economy-cost")) => {
             pending.resume.get("sourceId").and_then(Value::as_str)
         }
         ("submitChoice", Some("card-play-negation")) => {
@@ -613,7 +621,7 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
         _ => None,
     };
     source.and_then(|id| state.instances.get(id))
-        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418" | "owner:1566" | "owner:548" | "owner:87" | "owner:1657" | "owner:991" | "owner:1085" | "owner:1"))
+        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418" | "owner:1566" | "owner:548" | "owner:87" | "owner:1657" | "owner:991" | "owner:1085" | "owner:1" | "owner:229" | "owner:658"))
 }
 
 fn discard_recovery_choice(command: &MatchCommand, pending: Option<&crate::model::PendingChoice>) -> bool {

@@ -954,6 +954,7 @@ export const PROBES: readonly ProbeSpec[] = [
     },
   },
   { method: "activeAgenda", calls: seats },
+  { method: "activeHostEnhancements", calls: engine => Object.values(engine.state.instances).filter(card => card.zone === "support" || card.zone === "innerCircle").map(card => [{ ts: card, rust: card.id }]), run: (engine: Engine, host: CardInstance) => internal(engine).activeHostEnhancements!(host) },
   // The attack damage pipeline: resistance and modifiers for pairs of board cards, and each
   // legal attack run whole on a copy.
   {
@@ -963,8 +964,15 @@ export const PROBES: readonly ProbeSpec[] = [
     run: (engine: Engine, card: CardInstance, amount: number, ability: string, half: boolean, opponent: CardInstance, attacked: boolean) =>
       internal(engine).resist!(card, amount, ability, half, opponent, attacked),
   },
+  { method: "canCycleHand", calls: engine => Object.values(engine.state.instances).filter(card => card.zone === "agenda").map(card => [same(card.controllerSeat), { ts: card, rust: card.id }]), run: (engine: Engine, actor: string, source: CardInstance) => internal(engine).canCycleHand!(actor, source) },
+  { method: "medicalPakmara", calls: () => [[]], run: (engine: Engine) => internal(engine).medicalPakmara!() },
+  { method: "medicalDonors", mutates: true, calls: seatIds,
+    run: (copy: Engine, actor: string) => internal(copy).medicalDonors!(actor) },
   { method: "markTotal", calls: engine => [...characterCards(engine), ...fleetCards(engine)].flatMap(card => MARKS.map(mark => [{ ts: card, rust: card.id }, same(mark)])) },
   { method: "outgoingDamage", calls: engine => [...characterCards(engine), ...fleetCards(engine)].flatMap(card => ABILITY_NAMES.map(ability => [{ ts: card, rust: card.id }, same(ability)])) },
+  { method: "attackOutgoingBonus", calls: engine => [...characterCards(engine), ...fleetCards(engine)].map(card => [{ ts: card, rust: card.id }]), run: (engine: Engine, card: CardInstance) => internal(engine).attackOutgoingBonus!(card) },
+  { method: "agendaFleetAttackBonus", calls: engine => fleetCards(engine).flatMap(attacker => fleetCards(engine).map(target => [{ ts: attacker, rust: attacker.id }, { ts: target, rust: target.id }])), run: (engine: Engine, attacker: CardInstance, target: CardInstance) => internal(engine).agendaFleetAttackBonus!(attacker, target) },
+  { method: "participantFleets", calls: engine => engine.state.conflicts.map(conflict => [{ ts: conflict, rust: conflict.id }]), run: (engine: Engine, conflict: import("../../packages/engine-kernel/src/model").ConflictState) => internal(engine).participantFleets!(conflict) },
   { method: "strifeAttackDamage", calls: attackPairs },
   {
     method: "attack", mutates: true,

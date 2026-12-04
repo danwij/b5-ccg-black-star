@@ -75,6 +75,7 @@ impl Engine {
                 .any(|effect| effect.turn == state.turn
                     && effect.kind != crate::model::ParticipationEffectKind::ResolutionPsi
                     && !self.milashi_participation_effect(effect)
+                    && !super::participation::sourceless_entry_ban(effect)
                     && !matching_sourceless_psi_ban(effect)),
             "conflictStrength: participation effects",
         )?;

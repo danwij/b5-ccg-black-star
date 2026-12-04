@@ -1815,8 +1815,13 @@ impl Engine {
         if behavior.tactical_event.is_some() {
             return unsupported("tacticalEventPlans");
         }
-        if behavior.entry_policy_event.is_some() {
-            return unsupported("entryPolicyEventLegal");
+        if let Some(policy) = behavior.entry_policy_event {
+            if policy != crate::model::EntryPolicyEventKind::Chart || card.definition_id != "owner:229" {
+                return unsupported("entryPolicyEventLegal");
+            }
+            if self.charting_agendas(actor)?.is_empty() {
+                return Ok(false);
+            }
         }
         if behavior.faction_event == Some(FactionEventKind::AllCards) {
             for agenda in
@@ -1855,11 +1860,13 @@ impl Engine {
             }
         }
         match behavior.entry_economy {
-            Some(
-                EventBehaviorEntryEconomy::Business
-                | EventBehaviorEntryEconomy::Visitor
-                | EventBehaviorEntryEconomy::Soul,
-            ) => return unsupported("entryEconomyTargets"),
+            Some(EventBehaviorEntryEconomy::Business) if card.definition_id == "owner:658" => {
+                if self.business_targets(actor, card)?.is_empty() {
+                    return Ok(false);
+                }
+            }
+            Some(EventBehaviorEntryEconomy::Business | EventBehaviorEntryEconomy::Visitor | EventBehaviorEntryEconomy::Soul) =>
+                return unsupported("entryEconomyTargets"),
             Some(EventBehaviorEntryEconomy::Liberating) => return unsupported("liberatingAmount"),
             _ => {}
         }

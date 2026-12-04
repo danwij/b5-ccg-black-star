@@ -707,13 +707,10 @@ impl Engine {
         }
         let behavior = self.behavior(self.instance(&frame.source_id)?)?;
         let event = behavior.as_ref().and_then(|b| b.event.as_ref());
-        // `payEntryEconomyDiscards`
-        guard(
-            event.is_some_and(|event| {
-                super::sponsor_costs::js_name(&event.entry_economy).as_deref() == Some("business")
-            }),
-            "payEntryEconomyDiscards",
-        )?;
+        if event.is_some_and(|event| event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Business)) {
+            guard(self.instance(&frame.source_id)?.definition_id != "owner:658", "payEntryEconomyDiscards")?;
+            self.pay_business_discards(&frame.actor, &frame.source_id)?;
+        }
         let amount = frame
             .native_application_influence
             .map_or(frame.influence as f64, |amount| amount.0);

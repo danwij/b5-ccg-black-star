@@ -86,6 +86,7 @@ impl Engine {
                 !resolving_vote && !Self::spirit_effect(effect) && !Self::affirmation_support_effect(effect)
                     && !Self::machiavellian_effect(effect) && !Self::censure_effect(effect)
                     && !Self::heavy_resistance_effect(effect) && !Self::peace_accord_effect(effect)
+                    && !Self::time_for_peace_effect(effect) && !Self::mutual_understanding_effect(effect)
             })
             || self.state.monitored_deals.is_some()
         {
@@ -144,6 +145,96 @@ impl Engine {
     fn affirmation_support_effect(effect: &CouncilVoteEffect) -> bool {
         effect.after_conflict_id.is_none()
             && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:40")
+    }
+
+    fn mutual_understanding_effect(effect: &CouncilVoteEffect) -> bool {
+        effect.after_conflict_id.is_none()
+            && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:954")
+            && json!(effect.spec) == json!({
+                "always":[{"kind":"yesVoterAllowance","perYes":2}],
+                "pass":[{"kind":"stopNewParticipants"}],"fail":[],
+            })
+    }
+
+    fn finish_mutual_understanding_vote(&mut self, passed: bool, yes: i128, yes_seats: &[String]) -> EngineResult<()> {
+        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
+        let amount = i64::try_from(yes * 2)
+            .map_err(|_| EngineError::Unrepresentable("Council voter allowance".to_owned()))?;
+        let ops: [EffectOp; 1] = [literal(json!({"op":"scheduleTemporaryInfluence","amount":amount}))?];
+        let start = self.state.operations.len();
+        let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
+        let action = std::mem::replace(&mut self.context.current_source_action_id, effect.action_id.clone());
+        let result: EngineResult<()> = (|| {
+            let mut awarded = std::collections::HashSet::new();
+            for seat in yes_seats {
+                if awarded.insert(seat.as_str()) {
+                    self.apply_ops(seat, &effect.source_id, &ops, &[])?;
+                }
+            }
+            if passed {
+                let id = format!("council-participation-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                self.state.participation_effects.get_or_insert_default().push(literal(json!({
+                    "id":id,"kind":"global-entry-ban","turn":self.state.turn,"sourceSeat":effect.actor_seat,
+                }))?);
+                self.record_benefit(json!({
+                    "kind":"participationEffect","seatId":effect.actor_seat,"amount":1,"ruleEffectId":id,
+                }))?;
+            }
+            Ok(())
+        })();
+        self.context.current_source_action_id = action;
+        self.context.recording_event_effects = recording;
+        result?;
+        self.link_council_event_operations(&effect, start, false);
+        self.state.council_vote_effect = None;
+        Ok(())
+    }
+
+    fn time_for_peace_effect(effect: &CouncilVoteEffect) -> bool {
+        effect.after_conflict_id.is_none()
+            && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:20")
+            && json!(effect.spec) == json!({
+                "pass":[{"kind":"militaryOpposition","amount":"babylon","stationLossOnSuccess":true}],
+                "fail":[],
+            })
+    }
+
+    fn finish_time_for_peace_vote(&mut self, passed: bool) -> EngineResult<()> {
+        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
+        if passed {
+            let amount = super::helpers::safe_integer(self.effective_babylon_influence()?.0, "Council opposition")?;
+            let ops: [EffectOp; 1] = [literal(json!({"op":"conflictStrength","role":"oppose","amount":amount}))?];
+            let conflicts: Vec<_> = self.state.conflicts.iter().filter(|conflict| {
+                conflict.status == crate::model::ConflictStateStatus::Initiated
+                    && conflict.r#type == "military" && !conflict.multi_side
+            }).map(|conflict| conflict.id.clone()).collect();
+            let start = self.state.operations.len();
+            let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let action = std::mem::replace(&mut self.context.current_source_action_id, effect.action_id.clone());
+            let result: EngineResult<()> = (|| {
+                for conflict in conflicts {
+                    self.apply_ops(&effect.actor_seat, &effect.source_id, &ops, std::slice::from_ref(&conflict))?;
+                    let id = format!("council-success-{}", self.state.next_serial);
+                    self.state.next_serial += 1;
+                    self.record_benefit(json!({
+                        "kind":"councilSuccessPenalty","seatId":effect.actor_seat,"amount":1,"ruleEffectId":id,
+                    }))?;
+                    let operation_id = self.state.operations.last().map(|op| op.id.clone());
+                    self.state.council_conflict_penalties.get_or_insert_default().push(crate::model::CouncilConflictPenalties {
+                        id, conflict_id: conflict, turn: self.state.turn, source_id: effect.source_id.clone(),
+                        operation_id, settled: None,
+                    });
+                }
+                Ok(())
+            })();
+            self.context.current_source_action_id = action;
+            self.context.recording_event_effects = recording;
+            result?;
+            self.link_council_event_operations(&effect, start, false);
+        }
+        self.state.council_vote_effect = None;
+        Ok(())
     }
 
     fn peace_accord_effect(effect: &CouncilVoteEffect) -> bool {
@@ -252,7 +343,12 @@ impl Engine {
             conflict.behavior_id == "conflict.affirmation-of-peace"
                 && conflict.card_instance_id.as_deref() == Some(source)
         });
-        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:627" | "owner:1073") {
+        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:627" | "owner:1073" | "owner:20" | "owner:954") {
+            return Err(SPECIAL);
+        }
+        if matches!(source_card.definition_id.as_str(), "owner:20" | "owner:954")
+            && (self.state.isa.exists || active_factions(&self.state).any(|seat| seat.race == "Non-Aligned"))
+        {
             return Err(SPECIAL);
         }
         let mut chair = actor;
@@ -1251,6 +1347,9 @@ impl Engine {
             else if league && yes == no && self.state.council_vote_effect.is_none() { "The League tie vote abstains." }
             else { "The measure fails." };
         self.log("public", message, None)?;
+        if self.state.council_vote_effect.as_ref().is_some_and(Self::mutual_understanding_effect) {
+            self.finish_mutual_understanding_vote(passed, yes, &yes_seats)?;
+        }
         if self.state.council_vote_effect.as_ref().is_some_and(Self::spirit_effect) {
             if self.finish_spirit_vote(passed, yes_seats)? {
                 return Ok(());
@@ -1270,6 +1369,9 @@ impl Engine {
         }
         if self.state.council_vote_effect.as_ref().is_some_and(Self::peace_accord_effect) {
             self.finish_peace_accord_vote(passed)?;
+        }
+        if self.state.council_vote_effect.as_ref().is_some_and(Self::time_for_peace_effect) {
+            self.finish_time_for_peace_vote(passed)?;
         }
         let parent = self.finish_affirmation_vote(passed)?;
         if passed && self.state.vote_round.as_ref().is_some_and(|round| round.kind == VoteRoundKind::Council)
@@ -1852,7 +1954,8 @@ impl Engine {
         if !self.affirmation_effect(effect) && !Self::spirit_effect(effect)
             && !Self::affirmation_support_effect(effect) && !Self::machiavellian_effect(effect)
             && !Self::censure_effect(effect) && !Self::heavy_resistance_effect(effect)
-            && !Self::peace_accord_effect(effect)
+            && !Self::peace_accord_effect(effect) && !Self::time_for_peace_effect(effect)
+            && !Self::mutual_understanding_effect(effect)
         {
             return Err(SPECIAL);
         }

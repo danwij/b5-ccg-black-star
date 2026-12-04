@@ -268,6 +268,51 @@ impl Engine {
         self.finish_activate(actor, &source, Some(&target), &ability, Some(amount as f64))
     }
 
+    pub(super) fn finish_resupply_recovery(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source = js_string(pending.resume.get("sourceId"))?;
+        let generation = pending.resume.get("entries").and_then(|entries| entries.get(option));
+        if !self.entry_is(&source, pending.resume.get("generation")) || !self.entry_is(option, generation)
+            || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || pending.resume.get("choiceId").and_then(Value::as_str) != Some("recover-support")
+        {
+            return rejected("Those service recipients are no longer legal.");
+        }
+        let behavior = self.behavior(self.instance(&source)?)?;
+        let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "group.resupply-network")
+            .and_then(|behavior| character_activated_choices(behavior).into_iter()
+                .find(|ability| super::activation_options::resupply_recovery(ability)))
+            .cloned()
+        else {
+            return Err(EngineError::Unsupported("activated-service-entries: a different service"));
+        };
+        self.finish_activate(actor, &source, Some(option), &ability, None)
+    }
+
+    pub(super) fn finish_servants_mark_payment(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source = js_string(pending.resume.get("sourceId"))?;
+        let (holder, _) = option.rsplit_once('|')
+            .ok_or_else(|| EngineError::Rejected("Choose offered marks.".to_owned()))?;
+        let generation = pending.resume.get("entries").and_then(|entries| entries.get(option));
+        if !self.entry_is(&source, pending.resume.get("generation")) || !self.entry_is(holder, generation)
+            || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || pending.resume.get("targetId").is_some_and(|id| !id.is_null())
+        {
+            return rejected("That mark payment target changed.");
+        }
+        let behavior = self.behavior(self.instance(&source)?)?;
+        let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "agenda.servants-of-order")
+            .and_then(|behavior| activated_of(behavior))
+            .filter(|ability| super::activation_options::servants_mark_search(ability)).cloned()
+        else {
+            return Err(EngineError::Unsupported("activated-mark-payment: a different source"));
+        };
+        self.finish_activate(actor, &source, Some(holder), &ability, None)
+    }
+
     // ts: the normal-heal-amount branch of Engine.resolveOptionNative
     pub(super) fn finish_matheson_healing(
         &mut self, actor: &str, option: &str, pending: &PendingChoice,

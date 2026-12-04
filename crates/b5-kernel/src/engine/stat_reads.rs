@@ -217,6 +217,27 @@ fn json_number(value: &Value, field: &str) -> Option<f64> {
     value.get(field).and_then(Value::as_f64)
 }
 
+// ts: conflictCanLowerTensions (conflict-outcomes.ts)
+pub(crate) fn conflict_can_lower_tensions(conflict: &ConflictState) -> EngineResult<bool> {
+    Ok(conflict_result_ops(conflict)?.iter().any(|op| {
+        match op.get("op").and_then(Value::as_str) {
+            Some("halveMutualTensionWithTarget") => true,
+            Some("adjustTension" | "adjustTensionFromTargetRace"
+                | "adjustTensionBetweenFactions" | "adjustMutualTensionWithRace") => {
+                json_number(op, "amount").is_some_and(|amount| amount < 0.0)
+            }
+            Some("councilVote") => ["pass", "fail", "always"].into_iter()
+                .flat_map(|key| op.get("spec").and_then(|spec| spec.get(key))
+                    .and_then(Value::as_array).into_iter().flatten())
+                .any(|outcome| {
+                    outcome.get("kind").and_then(Value::as_str) == Some("tensions")
+                        && json_number(outcome, "amount").is_some_and(|amount| amount < 0.0)
+                }),
+            _ => false,
+        }
+    }))
+}
+
 // ts: conflictCanRewardFaction (conflict-outcomes.ts)
 pub(crate) fn conflict_can_reward_faction(
     state: &MatchState, conflict: &ConflictState, seat: &str,

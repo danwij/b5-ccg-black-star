@@ -1836,6 +1836,48 @@ impl Engine {
         Ok(total)
     }
 
+    // ts: Engine.agendaFleetAttackBonus
+    pub(crate) fn agenda_fleet_attack_bonus(
+        &self,
+        attacker: &CardInstance,
+        target: &CardInstance,
+    ) -> EngineResult<f64> {
+        if self.def(attacker)?.primary_type != CardType::Fleet
+            || self.def(target)?.primary_type != CardType::Fleet
+        {
+            return Ok(0.0);
+        }
+        let target_definition = self.def(target)?;
+        let loyalties = self
+            .reader()
+            .effective_loyalties(target, target_definition.as_ref())?;
+        let mut total = 0.0;
+        for source in controlled(&self.state.instances, &attacker.controller_seat) {
+            if source.zone != ZoneName::Agenda
+                || source.face_down
+                || self.host_text_blanked(source)?
+            {
+                continue;
+            }
+            let behavior = self.behavior(source)?;
+            let Some(bonus) = behavior
+                .as_ref()
+                .and_then(|behavior| behavior.agenda.as_ref())
+                .and_then(|agenda| agenda.fleet_outgoing_against_races.as_ref())
+            else {
+                continue;
+            };
+            if loyalties
+                .iter()
+                .flatten()
+                .any(|race| bonus.races.iter().any(|allowed| allowed == race))
+            {
+                total += bonus.amount.0;
+            }
+        }
+        Ok(total)
+    }
+
     // ts: Engine.attackOutgoingBonus
     pub(crate) fn attack_outgoing_bonus(&self, card: &CardInstance) -> EngineResult<f64> {
         Ok(card.attack_outgoing_bonus_until_eot.unwrap_or(0) as f64

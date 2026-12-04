@@ -565,6 +565,26 @@ impl Engine {
                     }
                 }
             }
+            OperationKind::ConflictDiscard => {
+                if let (Some(saved), Some(card)) = (op.discarded_conflict.as_ref(), live)
+                    && card.zone == ZoneName::Discard
+                    && self.state.conflicts.iter().any(|conflict| {
+                        conflict.id == saved.id && conflict.status == crate::model::ConflictStateStatus::Canceled
+                    })
+                {
+                    let id = card.id.clone();
+                    self.conflict_mut(&saved.id)?.status = saved.status;
+                    self.move_zone(&id, saved.zone)?;
+                    self.instance_mut(&id)?.face_down = saved.face_down;
+                }
+            }
+            OperationKind::Chaos if target.is_some() => {
+                if let Some(card) = live.filter(|card| same_entry(card) && self.in_play(card)) {
+                    let id = card.id.clone();
+                    let host = self.instance_mut(&id)?;
+                    host.chaos = (host.chaos - op.amount).max(0);
+                }
+            }
             OperationKind::ForcedRotation => {
                 let restore = live.is_some_and(|card| {
                     self.in_play(card)
@@ -776,6 +796,11 @@ impl Engine {
                     if let Some(grants) = self.instance_mut(&target_id)?.acquired_traits.as_mut() {
                         grants.retain(|grant| Some(grant.id.as_str()) != op.rule_effect_id.as_deref());
                     }
+                }
+            }
+            OperationKind::CouncilSuccessPenalty => {
+                if let Some(penalties) = self.state.council_conflict_penalties.as_mut() {
+                    penalties.retain(|penalty| Some(penalty.id.as_str()) != op.rule_effect_id.as_deref());
                 }
             }
             OperationKind::CouncilAbstention => {

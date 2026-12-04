@@ -217,8 +217,7 @@ impl Engine {
                     .commitments
                     .iter()
                     .any(|entry| entry.instance_id == fleet.id)
-                // A global entry ban is a participation effect, which the text check refuses.
-                && !self.participation_text_allows(character, conflict, true)?
+                && (self.council_entry_banned() || !self.participation_text_allows(character, conflict, true)?)
             {
                 return Ok(true);
             }

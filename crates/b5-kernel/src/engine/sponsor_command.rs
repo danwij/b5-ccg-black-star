@@ -360,8 +360,17 @@ impl Engine {
         resume: &Map<String, Value>,
         option: &str,
     ) -> EngineResult<()> {
-        let instance_id = text(resume, "instanceId")?.to_owned();
         let flow = resume.get("flow").and_then(Value::as_str);
+        if flow == Some("sponsor-location-discount") {
+            return self.finish_sponsor_location_discount(actor, resume, option);
+        }
+        if flow == Some("sponsor-investment") {
+            return self.finish_sponsor_investment(actor, resume, option);
+        }
+        if flow == Some("name-vorlon-order") {
+            return self.finish_vorlon_order(actor, resume, option);
+        }
+        let instance_id = text(resume, "instanceId")?.to_owned();
         if flow == Some("sponsor-destination") {
             return self.begin_sponsor(actor, &instance_id, Some(option));
         }
@@ -500,6 +509,9 @@ impl Engine {
                     "sponsor-pick"
                         | "sponsor-destination"
                         | "enhance-faction"
+                        | "name-vorlon-order"
+                        | "sponsor-investment"
+                        | "sponsor-location-discount"
                         | "elder-location-rotate"
                         | "sponsor-enhancement-host"
                         | "attach-enhancement"
@@ -578,9 +590,9 @@ impl Engine {
         }
         match performer {
             Some(performer) => self.with_native_character_actor(performer, None, |engine| {
-                engine.finish_sponsor_quoted(actor, instance_id, sponsor_id, destination, ask, false)
+                engine.finish_sponsor_quoted(actor, instance_id, sponsor_id, destination, ask, None)
             }),
-            None => self.finish_sponsor_quoted(actor, instance_id, sponsor_id, destination, ask, false),
+            None => self.finish_sponsor_quoted(actor, instance_id, sponsor_id, destination, ask, None),
         }
     }
 
@@ -634,7 +646,9 @@ impl Engine {
         let granted = self.event_action_discount(seat, card, SponsorOrPromote::Sponsor)?;
         Ok(Price::Cost(js::max(
             self.agenda_round_fee(actor)?,
-            base - granted - acolytes * 2.0 - oqm,
+            base - granted - acolytes * 2.0 - oqm
+                - self.selected_sponsor_location(card, sponsor_id)?
+                    .map_or(Ok(0.0), |location| self.location_sponsor_saving(location))?,
         )))
     }
 
@@ -669,11 +683,9 @@ impl Engine {
 
     /// The optional discounts that would ask before the payment.
     fn sponsor_discount_offers(
-        &self,
-        actor: &str,
-        card: &CardInstance,
-        sponsor_id: &str,
-    ) -> EngineResult<()> {
+        &mut self, actor: &str, instance_id: &str, sponsor_id: &str, destination: &str,
+    ) -> EngineResult<bool> {
+        let card = self.instance(instance_id)?;
         // `offerGoodPressSaving`
         let used = card.good_press_selection.as_ref().is_some_and(|selection| {
             selection.turn == self.state.turn && selection.generation == card.entry_generation
@@ -699,20 +711,107 @@ impl Engine {
                 return rejected("The chosen enhancement host changed.");
             }
         }
-        // `offerLocationSponsorDiscount` and `selectedLocationSponsorSaving`
-        guard(
-            card.sponsorship_location_use.is_some(),
-            "finishSponsor: a joint location rotation",
-        )?;
-        if let Some(sponsor) = self.state.instances.get(sponsor_id) {
-            guard(
-                !self
-                    .sponsor_discount_locations(actor, card, sponsor)?
-                    .is_empty(),
-                "offerLocationSponsorDiscount",
-            )?;
+        let Some(sponsor) = self.state.instances.get(sponsor_id)
+            .filter(|_| card.sponsorship_location_use.is_none()) else { return Ok(false); };
+        let sources = self.sponsor_discount_locations(actor, card, sponsor)?;
+        if sources.is_empty() {
+            return Ok(false);
         }
-        Ok(())
+        guard(sources.iter().any(|source| source.definition_id != "owner:1559"), "offerLocationSponsorDiscount")?;
+        let seat = faction(&self.state, actor)?;
+        let definition = self.def(card)?;
+        let Price::Cost(cost) = self.sponsor_instance_cost(
+            seat, card, card.sponsorship_host_id.as_deref(), Some(sponsor_id), 0.0,
+        )? else { return Ok(false); };
+        let spendable = self.payment_spendable(seat)?;
+        let can_decline = spendable >= self.sponsor_payable(seat, &definition, cost)?;
+        let mut options = Vec::new();
+        if can_decline {
+            options.push(json!({"id":"decline","label":format!("Pay {cost}; do not rotate a location")}));
+        }
+        let mut generations = Map::new();
+        for source in sources {
+            let saving = self.location_sponsor_saving(source)?;
+            if spendable >= self.sponsor_payable(seat, &definition, (cost - saving).max(0.0))?
+                + self.host_rotate_influence_cost(source)?
+            {
+                options.push(json!({"id":source.id,"label":format!("Rotate {}: reduce by {saving}", self.def(source)?.name)}));
+                generations.insert(source.id.clone(), json!(source.entry_generation));
+            }
+        }
+        if generations.is_empty() {
+            return if can_decline { Ok(false) } else { rejected("That sponsorship is unaffordable.") };
+        }
+        let partial = json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+            "prompt":"Optionally rotate a location with the sponsoring character to reduce this cost.",
+            "publicPrompt":format!("{} is choosing a sponsorship discount.",self.name(actor)),
+            "options":options,"min":1,"max":1,
+        });
+        let resume = Map::from_iter([
+            ("flow".to_owned(),json!("sponsor-location-discount")),
+            ("instanceId".to_owned(),json!(instance_id)),
+            ("generation".to_owned(),json!(card.entry_generation)),
+            ("sponsorId".to_owned(),json!(sponsor_id)),
+            ("sponsorGeneration".to_owned(),json!(sponsor.entry_generation)),
+            ("destination".to_owned(),json!(destination)),
+            ("generations".to_owned(),Value::Object(generations)),
+        ]);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    fn selected_sponsor_location(
+        &self, card: &CardInstance, sponsor_id: Option<&str>,
+    ) -> EngineResult<Option<&CardInstance>> {
+        let Some(use_record) = card.sponsorship_location_use.as_ref()
+            .filter(|record| !record.id.is_empty()) else { return Ok(None); };
+        let source = self.state.instances.get(&use_record.id);
+        let sponsor = self.state.instances.get(&use_record.sponsor_id);
+        if let (Some(source), Some(sponsor)) = (source, sponsor)
+            && source.definition_id == "owner:1559"
+            && use_record.generation.0 == source.entry_generation as f64
+            && use_record.sponsor_generation.0 == sponsor.entry_generation as f64
+            && sponsor_id == Some(sponsor.id.as_str())
+            && self.sponsor_discount_locations(&card.owner_seat, card, sponsor)?
+                .iter().any(|location| location.id == source.id)
+        {
+            return Ok(Some(source));
+        }
+        rejected("That joint sponsorship rotation changed.")
+    }
+
+    fn finish_sponsor_location_discount(
+        &mut self, actor: &str, resume: &Map<String, Value>, option: &str,
+    ) -> EngineResult<()> {
+        let id = text(resume, "instanceId")?;
+        let sponsor_id = text(resume, "sponsorId")?;
+        let destination = text(resume, "destination")?;
+        let card = self.must_control_hand(actor, id)?;
+        let sponsor = self.instance(sponsor_id)?;
+        if Some(card.entry_generation) != resume.get("generation").and_then(Value::as_i64)
+            || Some(sponsor.entry_generation) != resume.get("sponsorGeneration").and_then(Value::as_i64)
+        {
+            return rejected("That sponsorship entry changed.");
+        }
+        let location = if option == "decline" { None } else {
+            let selected = self.sponsor_discount_locations(actor, card, sponsor)?.into_iter().find(|source| {
+                source.id == option && source.definition_id == "owner:1559"
+                    && resume.get("generations").and_then(|entries| entries.get(option)).and_then(Value::as_i64)
+                        == Some(source.entry_generation)
+            });
+            let Some(selected) = selected else { return rejected("That location changed."); };
+            Some(selected)
+        };
+        let used = crate::model::CardInstanceSponsorshipLocationUse {
+            id: location.map_or_else(String::new, |source| source.id.clone()),
+            generation: crate::model::JsNumber(location.map_or(0.0, |source| source.entry_generation as f64)),
+            sponsor_id: sponsor.id.clone(),
+            sponsor_generation: crate::model::JsNumber(sponsor.entry_generation as f64),
+        };
+        self.instance_mut(id)?.sponsorship_location_use = Some(Box::new(used));
+        self.finish_sponsor(actor, id, sponsor_id, destination)
     }
 
     /// What follows the Acolyte offer: a Vorlon Dream payment and an OQM payment.
@@ -739,9 +838,13 @@ impl Engine {
     pub(super) fn sponsor_recovered_agenda(&mut self, actor: &str, id: &str) -> EngineResult<()> {
         let mut entry = self.clone();
         entry.move_zone(id, ZoneName::Hand)?;
-        entry.finish_sponsor_quoted(actor, id, "faction", actor, false, true)?;
+        entry.finish_sponsor_quoted(actor, id, "faction", actor, false, Some(ZoneName::Agenda))?;
         *self = entry;
         Ok(())
+    }
+
+    pub(crate) fn sponsor_business_character(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        self.finish_sponsor_quoted(actor, id, "faction", actor, false, Some(ZoneName::InnerCircle))
     }
 
     // ts: Engine.finishSponsorWithBudgetQuote
@@ -752,8 +855,9 @@ impl Engine {
         sponsor_id: &str,
         destination: &str,
         ask: bool,
-        free_agenda_entry: bool,
+        free_destination: Option<ZoneName>,
     ) -> EngineResult<()> {
+        let free_agenda_entry = free_destination.is_some();
         let seat = faction(&self.state, actor)?;
         let card = self.must_control_hand(actor, instance_id)?;
         guard(
@@ -880,7 +984,9 @@ impl Engine {
             .clone()
             .filter(|host| !host.is_empty());
         if !free_agenda_entry {
-            self.sponsor_discount_offers(actor, card, sponsor_id)?;
+            if self.sponsor_discount_offers(actor, instance_id, sponsor_id, destination)? {
+                return Ok(());
+            }
             if ask && self.offer_acolyte_sponsorship(actor, instance_id, sponsor_id, destination)? {
                 return Ok(());
             }
@@ -903,10 +1009,16 @@ impl Engine {
         } else {
             self.sponsor_payable(seat, &definition, cost)?
         };
-        guard(
-            enhancement.is_some_and(|e| e.variable_sponsor_application == Some(true)),
-            "finishSponsor: a variable investment",
-        )?;
+        let variable = enhancement.is_some_and(|e| e.variable_sponsor_application == Some(true));
+        guard(variable && card.definition_id != "owner:1603", "finishSponsor: a variable investment")?;
+        if variable && card.quoted_investment.is_none() {
+            let maximum = (self.payment_spendable(seat)? - payable).floor();
+            if maximum < 0.0 {
+                return rejected("Sponsorship is unaffordable.");
+            }
+            return self.prompt_sponsor_investment(actor, instance_id, sponsor_id, destination, maximum);
+        }
+        let investment = if variable { card.quoted_investment.map_or(0.0, |amount| amount.0) } else { 0.0 };
         guard(
             enhancement.and_then(|e| js_name(&e.fleet_policy)).as_deref() == Some("shadow-tech"),
             "finishSponsor: a Shadow Mark payment",
@@ -924,15 +1036,19 @@ impl Engine {
                 sprach_sponsors.push(sponsor.id.clone());
             }
         }
+        let location = self.selected_sponsor_location(card, Some(sponsor_id))?;
+        let location_cost = location.map_or(Ok(0.0), |source| self.host_rotate_influence_cost(source))?;
+        let location_id = location.map(|source| source.id.clone());
         let spendable = self.payment_spendable(&quoted)?;
-        if sprach_rotation_cost > spendable || payable + sprach_rotation_cost > spendable {
+        if sprach_rotation_cost + location_cost > spendable
+            || payable + investment + sprach_rotation_cost + location_cost > spendable {
             return rejected("The required rotations are unaffordable.");
         }
         self.pay_sponsor_action_event(actor, instance_id)?;
         let seat = faction(&self.state, actor)?;
         let applied_before = seat.applied_influence;
         let temporary_before = seat.temporary_influence;
-        if let Some(error) = self.reaction_card_payment(actor, instance_id, payable)? {
+        if let Some(error) = self.reaction_card_payment(actor, instance_id, payable + investment)? {
             return rejected(error);
         }
         let seat = faction(&self.state, actor)?;
@@ -940,6 +1056,9 @@ impl Engine {
         let temporary_applied = temporary_before - seat.temporary_influence;
         let uses = if free_agenda_entry { Vec::new() } else { self.state.acolyte_uses.clone().unwrap_or_default() };
         let (acolyte_rotations, discards) = self.apply_acolyte_uses(actor, &uses)?;
+        if let Some(id) = location_id {
+            self.rotate_for_cost(&id, actor)?;
+        }
         self.consume_sponsorship_allowances(actor, instance_id, sponsor_id, cost, &definition)?;
         for sponsor in sprach_sponsors {
             self.rotate_for_sponsorship(&sponsor)?;
@@ -979,11 +1098,11 @@ impl Engine {
         if definition.primary_type == CardType::Agenda {
             self.remove_prior_agendas_for_replacement(actor, instance_id)?;
         }
-        let zone = if definition.primary_type == CardType::Agenda {
+        let zone = free_destination.unwrap_or(if definition.primary_type == CardType::Agenda {
             ZoneName::Agenda
         } else {
             ZoneName::Support
-        };
+        });
         let sponsor_instance = self
             .state
             .instances
@@ -999,6 +1118,12 @@ impl Engine {
         );
         self.context.preserve_sponsor_discounts = false;
         entered?;
+        if variable {
+            let card = self.instance_mut(instance_id)?;
+            card.sponsorship_investment = Some(investment as i64);
+            card.quoted_investment = None;
+            self.log("public", &format!("{} has {investment} applied influence; removal costs {}.", definition.name, investment + 1.0), None)?;
+        }
         self.instance_mut(instance_id)?.alternate_price = None;
         self.foreign_character_sponsored(actor, instance_id)?;
         let card = self
@@ -1124,10 +1249,10 @@ impl Engine {
             return self.open_character_sponsored_responses();
         }
         if let Some(enhancement) = behavior.as_ref().and_then(|b| b.enhancement.as_ref()) {
-            guard(
-                enhancement.name_non_shadow_event_on_sponsor == Some(true),
-                "finishSponsor: Vorlon Order",
-            )?;
+            if enhancement.name_non_shadow_event_on_sponsor == Some(true) {
+                guard(self.instance(instance_id)?.definition_id != "owner:1635", "finishSponsor: Vorlon Order")?;
+                return self.prompt_vorlon_order(actor, instance_id, generation);
+            }
         }
         if let Some(host) = host_id {
             return self.apply_attach_enhancement(actor, instance_id, &host, true);
@@ -1166,6 +1291,122 @@ impl Engine {
             return Ok(());
         }
         self.open_character_sponsored_responses()
+    }
+
+    fn prompt_sponsor_investment(
+        &mut self, actor: &str, id: &str, sponsor: &str, destination: &str, maximum: f64,
+    ) -> EngineResult<()> {
+        guard(!maximum.is_finite() || maximum > f64::from(u32::MAX - 1), "sponsor-investment: amount range")?;
+        let card = self.instance(id)?;
+        let host_id = card.sponsorship_host_id.as_deref().ok_or_else(||
+            EngineError::Invariant("sponsor-investment: a selected host"))?;
+        let host_generation = card.sponsorship_host_generation.ok_or_else(||
+            EngineError::Invariant("sponsor-investment: a selected host generation"))?;
+        let options: Vec<_> = (0..=maximum as u32).map(|amount| json!({
+            "id": format!("amount:{amount}"),
+            "label": format!("Apply {amount}; removal will cost {}", amount + 1),
+        })).collect();
+        let partial = json!({
+            "chooserSeat": actor, "kind": "amount", "optional": false, "visibility": "public",
+            "prompt": "Choose how much influence to apply to Unrelenting Pressure.",
+            "publicPrompt": format!("{} is choosing an investment.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        });
+        let resume = Map::from_iter([
+            ("flow".to_owned(), json!("sponsor-investment")),
+            ("sourceId".to_owned(), json!(id)),
+            ("generation".to_owned(), json!(card.entry_generation)),
+            ("sponsorId".to_owned(), json!(sponsor)),
+            ("destinationSeat".to_owned(), json!(destination)),
+            ("maximum".to_owned(), json!(maximum as u32)),
+            ("hostId".to_owned(), json!(host_id)),
+            ("hostGeneration".to_owned(), json!(host_generation)),
+        ]);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    fn finish_sponsor_investment(
+        &mut self, actor: &str, resume: &Map<String, Value>, option: &str,
+    ) -> EngineResult<()> {
+        let id = text(resume, "sourceId")?;
+        let host_id = text(resume, "hostId")?;
+        let sponsor = text(resume, "sponsorId")?;
+        let destination = text(resume, "destinationSeat")?;
+        let card = self.must_control_hand(actor, id)?;
+        let amount = option.strip_prefix("amount:").and_then(|amount| amount.parse::<u32>().ok());
+        let Some(amount) = amount.filter(|amount| {
+            resume.get("maximum").and_then(Value::as_u64).is_some_and(|maximum| u64::from(*amount) <= maximum)
+        }) else {
+            return rejected("That sponsorship investment changed.");
+        };
+        let host_generation = resume.get("hostGeneration").and_then(Value::as_i64);
+        if card.definition_id != "owner:1603"
+            || Some(card.entry_generation) != resume.get("generation").and_then(Value::as_i64)
+            || card.sponsorship_host_id.as_deref() != Some(host_id)
+            || card.sponsorship_host_generation != host_generation
+            || self.state.instances.get(host_id).is_none_or(|host| Some(host.entry_generation) != host_generation)
+        {
+            return rejected("That sponsorship investment changed.");
+        }
+        self.instance_mut(id)?.quoted_investment = Some(crate::model::JsNumber(f64::from(amount)));
+        self.finish_sponsor(actor, id, sponsor, destination)
+    }
+
+    fn vorlon_order_event_allowed(&self, definition: &crate::model::CardDefinition) -> EngineResult<bool> {
+        Ok(definition.primary_type == CardType::Event
+            && !self.definition_played_mark(Some(definition), MarkName::Shadow)?
+            && !matches!(definition.id.as_str(),
+                "owner:49" | "owner:223" | "owner:228" | "owner:264" | "owner:494"
+                | "owner:539" | "owner:544" | "owner:548" | "owner:634" | "owner:684"
+                | "owner:759" | "owner:834" | "owner:1042" | "owner:1171" | "owner:1336"
+                | "owner:1341" | "owner:1388" | "owner:1592"))
+    }
+
+    fn prompt_vorlon_order(&mut self, actor: &str, source: &str, generation: i64) -> EngineResult<()> {
+        let mut names = std::collections::BTreeMap::new();
+        for definition in self.content.definitions() {
+            if self.vorlon_order_event_allowed(definition)? {
+                names.insert(definition.name.encode_utf16().collect::<Vec<_>>(), definition);
+            }
+        }
+        let options: Vec<_> = names.into_values().map(|definition| {
+            json!({"id": definition.id, "label": definition.name})
+        }).collect();
+        let partial = json!({
+            "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Name an event that does not require Shadow Marks.",
+            "publicPrompt": "Choose the event prohibited by Vorlon Order.",
+            "options": options, "min": 1, "max": 1,
+        });
+        let resume = Map::from_iter([
+            ("flow".to_owned(), json!("name-vorlon-order")),
+            ("sourceId".to_owned(), json!(source)),
+            ("generation".to_owned(), json!(generation)),
+        ]);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    fn finish_vorlon_order(
+        &mut self, actor: &str, resume: &Map<String, Value>, option: &str,
+    ) -> EngineResult<()> {
+        let id = text(resume, "sourceId")?;
+        let source = self.state.instances.get(id);
+        let definition = self.content.definition(option);
+        if let (Some(source), Some(definition)) = (source, definition)
+            && source.definition_id == "owner:1635"
+            && self.in_play(source)
+            && Some(source.entry_generation) == resume.get("generation").and_then(Value::as_i64)
+            && source.controller_seat == actor && self.vorlon_order_event_allowed(definition)?
+        {
+            let name = definition.name.clone();
+            self.instance_mut(id)?.named_event = Some(name);
+            return self.open_character_sponsored_responses();
+        }
+        rejected("That event name is not permitted.")
     }
 
     fn prompt_enhance_faction(

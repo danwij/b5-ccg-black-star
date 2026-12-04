@@ -18,6 +18,108 @@ use crate::model::{
 };
 
 impl Engine {
+    fn free_corporate_promotion_legal(&self, source: &CardInstance) -> EngineResult<bool> {
+        Ok(source.zone == ZoneName::Support && self.in_play(source)
+            && !source.rotated && !source.neutralized && !self.host_text_blanked(source)?
+            && self.behavior(source)?.is_some_and(|behavior| {
+                behavior.character.as_ref().is_some_and(|spec| {
+                    spec.free_promotion_on_corporate_neutralization == Some(true)
+                })
+            })
+            && (!self.promotion_restriction(source)? || self.promotion_permission(source)?)
+            && self.payment_spendable(super::helpers::faction(&self.state, &source.controller_seat)?)?
+                >= self.agenda_round_fee(&source.controller_seat)?)
+    }
+
+    pub(crate) fn corporate_promotion_reactions(
+        &self, trigger: &CardInstance,
+    ) -> EngineResult<Vec<crate::model::PromotionReactions>> {
+        let mut reactions = Vec::new();
+        for source in controlled(&self.state.instances, &trigger.controller_seat) {
+            if source.id != trigger.id && self.free_corporate_promotion_legal(source)? {
+                reactions.push(crate::model::PromotionReactions {
+                    source_id: source.id.clone(),
+                    generation: source.entry_generation,
+                    actor: source.controller_seat.clone(),
+                    trigger_id: trigger.id.clone(),
+                    trigger_generation: trigger.entry_generation,
+                });
+            }
+        }
+        Ok(reactions)
+    }
+
+    pub(crate) fn prompt_corporate_promotion(&mut self) -> EngineResult<bool> {
+        use serde_json::{Map, json};
+        while let Some(reaction) = self.state.promotion_reactions.as_ref()
+            .and_then(|queue| queue.first()).cloned()
+        {
+            if let Some(source) = self.state.instances.get(&reaction.source_id)
+                && source.entry_generation == reaction.generation
+                && source.controller_seat == reaction.actor
+                && self.free_corporate_promotion_legal(source)?
+            {
+                let definition = self.def(source)?;
+                let name = definition.name.as_str();
+                let partial = json!({
+                    "chooserSeat":reaction.actor,"kind":"list","optional":false,"visibility":"public",
+                    "prompt":format!("Promote {name} for free?"),
+                    "publicPrompt":format!("{} may promote a Corporate character.",self.name(&reaction.actor)),
+                    "options":[{"id":"decline","label":"Do not promote"},{"id":"promote","label":format!("Promote {name} for free")}],
+                    "min":1,"max":1,
+                });
+                let resume = Map::from_iter([
+                    ("flow".to_owned(),json!("corporate-promotion")),
+                    ("sourceId".to_owned(),json!(reaction.source_id)),
+                    ("generation".to_owned(),json!(reaction.generation)),
+                ]);
+                let choice = self.choice(partial, resume)?;
+                self.state.promotion_reaction_resume = Some(crate::model::Pending {
+                    pending: self.state.pending.take(),
+                });
+                self.prompt(choice);
+                return Ok(true);
+            }
+            if let Some(queue) = self.state.promotion_reactions.as_mut() {
+                queue.remove(0);
+            }
+        }
+        Ok(false)
+    }
+
+    pub(crate) fn finish_corporate_promotion(
+        &mut self, actor: &str, choice: &crate::model::PendingChoice, option: &str,
+    ) -> EngineResult<()> {
+        use serde_json::Value;
+        let rejected = |message: &'static str| EngineError::Rejected(message.to_owned());
+        let reaction = self.state.promotion_reactions.as_ref()
+            .and_then(|queue| queue.first()).cloned()
+            .filter(|reaction| reaction.actor == actor
+                && Some(reaction.source_id.as_str()) == choice.resume.get("sourceId").and_then(Value::as_str)
+                && Some(reaction.generation) == choice.resume.get("generation").and_then(Value::as_i64))
+            .ok_or_else(|| rejected("That promotion offer changed."))?;
+        if option == "promote" {
+            let source = self.instance(&reaction.source_id)?;
+            if source.entry_generation != reaction.generation || source.controller_seat != actor
+                || !self.free_corporate_promotion_legal(source)?
+            {
+                return Err(rejected("That free promotion is no longer legal."));
+            }
+            let fee = self.agenda_round_fee(actor)?;
+            if let Some(error) = self.pay_influence(actor, fee)? {
+                return Err(EngineError::Rejected(error));
+            }
+            self.move_zone(&reaction.source_id, ZoneName::InnerCircle)?;
+            self.instance_mut(&reaction.source_id)?.face_down = false;
+            self.check_neutralization(&reaction.source_id)?;
+        }
+        if let Some(queue) = self.state.promotion_reactions.as_mut() {
+            queue.remove(0);
+        }
+        self.state.pending = self.state.promotion_reaction_resume.take().and_then(|resume| resume.pending);
+        Ok(())
+    }
+
     // ts: Engine.canPromote
     pub(crate) fn can_promote(
         &self,
@@ -502,12 +604,19 @@ impl Engine {
 
     // ts: Engine.promotionRestriction
     pub(crate) fn promotion_restriction(&self, host: &CardInstance) -> EngineResult<bool> {
-        Ok(self.loyalty_bid_for(host).is_none()
-            && (self.loyalty_promotion_blocked(host) || self.actual_promotion_restriction(host)?))
+        self.promotion_restriction_allow_starting(host, false)
     }
 
-    // ts: Engine.actualPromotionRestriction, without `allowStarting`
-    fn actual_promotion_restriction(&self, host: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn promotion_restriction_allow_starting(
+        &self, host: &CardInstance, allow_starting: bool,
+    ) -> EngineResult<bool> {
+        Ok(self.loyalty_bid_for(host).is_none()
+            && (self.loyalty_promotion_blocked(host)
+                || self.actual_promotion_restriction(host, allow_starting)?))
+    }
+
+    // ts: Engine.actualPromotionRestriction
+    fn actual_promotion_restriction(&self, host: &CardInstance, allow_starting: bool) -> EngineResult<bool> {
         if self.alien_promotion_blocked(host)?
             || host.asylum_exile == Some(true)
             || self.take_over_blocks(&host.id)?
@@ -524,7 +633,7 @@ impl Engine {
             return Ok(true);
         }
         let definition = self.def(host)?;
-        Ok((definition.starting_ambassador
+        Ok((!allow_starting && definition.starting_ambassador
             && definition.printed_race.as_deref() != Some("Non-Aligned")
             && host.zone == ZoneName::Support)
             || self.host_has_aftermath_flag(host, AftermathFlag::HostCannotPromote)?)

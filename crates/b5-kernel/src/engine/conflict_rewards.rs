@@ -885,6 +885,20 @@ impl Engine {
             self.note_group_service_targets(source_id, targets)?;
         }
         for op in ops {
+            if op.op() == "demoteReversibly"
+                && let Some(id) = self.context.conflict_reward_context_id.as_deref()
+                && let Some(conflict) = self.state.conflicts.iter().find(|conflict| conflict.id == id)
+                && conflict.behavior_id == "conflict.question-authority"
+                && conflict.initiator_seat == actor && conflict.card_instance_id.as_deref() == Some(source_id)
+            {
+                if let Some(target) = self.live_conflict_card_target(conflict)
+                    && targets.iter().any(|id| id == &target.id)
+                {
+                    let target = target.id.clone();
+                    self.demote_reversibly(actor, source_id, &target)?;
+                }
+                continue;
+            }
             if op.op() == "warDiplomacy" {
                 let value = serde_json::to_value(op).map_err(|error| {
                     EngineError::Unrepresentable(format!("War diplomacy op: {error}"))
@@ -1150,6 +1164,10 @@ impl Engine {
                                 || kind == "reduceAllAbilities"
                                 || kind == "wifeDestinyBoost"
                                 || kind == "convertMark"
+                                || kind == "halveTargetAbilities"
+                                || kind == "forceApplyInfluence"
+                                || kind == "setCurrentAbility"
+                                || kind == "grantChaosPerTargetMarks"
                                 || kind == "scheduleDrawObligation"
                                 || kind == "discardEnhancementReversibly"
                                 || kind == "promoteReversibly"
@@ -1328,7 +1346,7 @@ impl Engine {
                 continue;
             }
             if op.op() == "councilVote" && (affirmation
-                || matches!(self.instance(source_id)?.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073"))
+                || matches!(self.instance(source_id)?.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073" | "owner:20" | "owner:954"))
             {
                 let spec = value.get("spec").ok_or(EngineError::Invariant("a named Council vote spec"))?;
                 self.open_named_council_vote(actor, source_id, spec, targets)?;
@@ -1387,6 +1405,8 @@ impl Engine {
                         | "growingDistrust"
                         | "drawCrusadeCards"
                         | "reduceInfluencePerAttachedHostDestiny"
+                        | "boostCharactersPerDestiny"
+                        | "grantChaosPerTargetMarks"
                         | "monitoredDealContext"
                 )
             ) {
@@ -1684,6 +1704,27 @@ impl Engine {
 
     // ts: Engine.applyApplicableOps, rotateTargetIfReady
     /// Ordinary characters and Movekk's exact forced fleet rotation.
+    pub(super) fn can_effect_rotate_fleet(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+        let foreign_isa = card.controller_seat != actor
+            && self.active_isa_members().iter().any(|member| member == actor);
+        if foreign_isa {
+            guard(self.any_in_play(|other, behavior| {
+                other.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
+                    && behavior.conflict.as_ref().is_some_and(|conflict| {
+                        conflict.late_conflict_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny)
+                    })
+            })?, "rotateTargetIfReady: Tyranny")?;
+        }
+        guard(self.state.abandoned_sources.as_ref().is_some_and(|sources| !sources.is_empty()),
+            "rotateTargetIfReady: abandoned sources")?;
+        Ok(self.messiah_rotation_allowed(card)?
+            && !super::blanking::unstuck_placeholder(Some(card))
+            && !self.state.immediate_action_burst.as_ref().is_some_and(|burst| {
+                burst.blocked.iter().any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
+            })
+            && !self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotAct)?)
+    }
+
     fn rotate_target_if_ready(
         &mut self,
         actor: &str,
@@ -1698,31 +1739,17 @@ impl Engine {
             return Ok(());
         }
         let primary = self.def(card)?.primary_type;
-        let movekk_fleet = primary == CardType::Fleet
-            && self.behavior(self.instance(source)?)?.is_some_and(|behavior| behavior.id == "character.movekk");
-        guard(primary != CardType::Character && !movekk_fleet, "rotateTargetIfReady: not a character")?;
-        if movekk_fleet {
-            let foreign_isa = card.controller_seat != actor
-                && self.active_isa_members().iter().any(|member| member == actor);
-            if foreign_isa {
-                guard(self.any_in_play(|other, behavior| {
-                    other.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
-                        && behavior.conflict.as_ref().is_some_and(|conflict| {
-                            conflict.late_conflict_kind == Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny)
-                        })
-                })?, "rotateTargetIfReady: Tyranny")?;
-            }
-            guard(self.state.abandoned_sources.as_ref().is_some_and(|sources| !sources.is_empty()),
-                "rotateTargetIfReady: abandoned sources")?;
-            if !self.messiah_rotation_allowed(card)?
-                || self.state.immediate_action_burst.as_ref().is_some_and(|burst| {
-                    burst.blocked.iter().any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
-                })
-                || self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotAct)?
-            {
-                return Ok(());
-            }
-        } else if !self.can_rotate_card_for_cost(card)? {
+        let fleet_effect = primary == CardType::Fleet
+            && self.behavior(self.instance(source)?)?.is_some_and(|behavior| {
+                matches!(behavior.id.as_str(), "character.movekk" | "fleet.drakh-raiders")
+            });
+        guard(primary != CardType::Character && !fleet_effect, "rotateTargetIfReady: not a character")?;
+        let can_rotate = if fleet_effect {
+            self.can_effect_rotate_fleet(actor, card)?
+        } else {
+            self.can_rotate_card_for_cost(card)?
+        };
+        if !can_rotate {
             return Ok(());
         }
         let id = card.id.clone();
@@ -2765,6 +2792,21 @@ impl Engine {
                 self.apply_ops(actor, source_id, &[grant], &[id])
             }
             "grantAlternateOpposition" => {
+                if op.get("ability").and_then(Value::as_str) == Some("leadership")
+                    && op.get("half").is_none()
+                    && self.behavior(self.instance(source_id)?)?.is_some_and(|behavior| behavior.id == "character.gobel")
+                    && let Some(action_id) = self.ongoing_action_id(source_id)?
+                {
+                    let id = targets.first().filter(|id| self.state.conflicts.iter().any(|conflict| {
+                        &conflict.id == *id && conflict.status == ConflictStateStatus::Initiated
+                    })).ok_or_else(|| EngineError::Rejected("Choose an active conflict.".to_owned()))?;
+                    let grant = literal(json!({
+                        "kind":"oppositionAbility","actionId":action_id,"targetId":id,
+                        "generation":0,"turn":self.state.turn,"ability":"leadership",
+                    }))?;
+                    self.state.action_grants.get_or_insert_default().push(grant);
+                    return Ok(());
+                }
                 if op.get("ability").and_then(Value::as_str) != Some("psi")
                     || op.get("half").and_then(Value::as_bool) != Some(true)
                     || self.ongoing_action_id(source_id)?.is_some()
@@ -2861,6 +2903,290 @@ impl Engine {
                     "kind": "conflictParticipationMark", "seatId": actor, "amount": amount, "mark": "strife",
                     "targetConflictId": conflict_id, "combatRestrictionId": id,
                 }))
+            }
+            "rotateOwnMarkedCharacters" => {
+                let mark: MarkName = literal(op.get("mark").cloned()
+                    .ok_or(EngineError::Invariant("a rotation mark is missing"))?)?;
+                let mut recipients = Vec::new();
+                for card in controlled(&self.state.instances, actor) {
+                    if self.in_play(card) && self.def(card)?.primary_type == CardType::Character
+                        && self.mark_total(card, mark)? >= 1.0
+                        && !card.rotated && !card.neutralized && card.neutralized_at_turn != Some(self.state.turn)
+                    {
+                        recipients.push(card.id.clone());
+                    }
+                }
+                for id in recipients {
+                    self.rotate_location_for_effect(&id, actor)?;
+                    let card = self.instance(&id)?;
+                    self.record_benefit(json!({
+                        "kind": "forcedRotation", "seatId": card.controller_seat, "amount": 1,
+                        "targetInstanceId": id, "targetEntryGeneration": card.entry_generation,
+                        "effectSequence": card.rotation_sequence, "effectTurn": self.state.turn,
+                    }))?;
+                }
+                Ok(())
+            }
+            "purgeEachFactionMarkHalfActor" => {
+                let mark: MarkName = literal(op.get("mark").cloned()
+                    .ok_or(EngineError::Invariant("a faction purge mark is missing"))?)?;
+                let total = self.faction_mark_total(faction(&self.state, actor)?, mark)?;
+                let amount = safe_integer((total / 2.0).ceil(), "half faction marks")?;
+                if amount > 0 {
+                    let recipients: Vec<_> = active_factions(&self.state)
+                        .map(|seat| format!("seat:{}", seat.seat_id)).collect();
+                    let purge = literal(json!({
+                        "op": "purgeFactionMark", "mark": mark, "amount": amount,
+                        "who": "target", "upTo": true,
+                    }))?;
+                    for recipient in recipients {
+                        self.apply_ops(actor, source_id, std::slice::from_ref(&purge), &[recipient])?;
+                    }
+                }
+                Ok(())
+            }
+            "boostCharactersPerDestiny" => {
+                let mut recipients = Vec::new();
+                for host in self.state.instances.values() {
+                    if !self.in_play(host) {
+                        continue;
+                    }
+                    let definition = self.def(host)?;
+                    if definition.primary_type == CardType::Character {
+                        let marks = self.mark_total(host, MarkName::Destiny)?;
+                        if marks > 0.0 {
+                            recipients.push((host.id.clone(), if marks == 1.0 { 3 } else { 5 },
+                                definition.printed_abilities.get(AbilityName::Military).is_some()));
+                        }
+                    }
+                }
+                for (id, amount, military) in recipients {
+                    for ability in [AbilityName::Diplomacy, AbilityName::Intrigue, AbilityName::Leadership, AbilityName::Psi, AbilityName::Military] {
+                        if ability == AbilityName::Military && !military {
+                            continue;
+                        }
+                        let grant = literal(json!({
+                            "op": "continuousAbility", "ability": ability, "amount": amount,
+                            "until": "endOfTurn", "requiresExistingPsi": ability == AbilityName::Psi,
+                        }))?;
+                        self.apply_ops(actor, source_id, &[grant], std::slice::from_ref(&id))?;
+                    }
+                }
+                Ok(())
+            }
+            "halveTargetAbilities" => {
+                let card = targets.first().and_then(|id| self.state.instances.get(id))
+                    .ok_or_else(|| EngineError::Rejected("Choose an ambassador.".to_owned()))?;
+                let id = card.id.clone();
+                let definition = self.def(card)?;
+                let mut reductions = Vec::new();
+                for ability in super::participation::ABILITIES {
+                    let value = self.reader().current_ability(card, &definition, ability)?;
+                    reductions.push((ability, safe_integer(-(value / 2.0).floor(), "halved ability")?));
+                }
+                for (ability, amount) in reductions {
+                    let change = literal(json!({
+                        "op": "continuousAbility", "ability": ability, "amount": amount,
+                        "until": "endOfTurn", "createsPsi": ability == AbilityName::Psi,
+                    }))?;
+                    self.apply_ops(actor, source_id, &[change], std::slice::from_ref(&id))?;
+                }
+                self.check_neutralization(&id)
+            }
+            "damageCharactersWithTrait" => {
+                let trait_name = op.get("trait").and_then(Value::as_str)
+                    .ok_or(EngineError::Invariant("a damage trait is missing"))?.to_lowercase();
+                let amount = amount()?;
+                let mut recipients = Vec::new();
+                for card in self.state.instances.values() {
+                    if self.in_play(card) && self.def(card)?.primary_type == CardType::Character
+                        && self.effective_bold_traits(card)?.iter().any(|text| text.to_lowercase().contains(&trait_name))
+                        && !card.suppressed_bold_traits.iter().any(|text| text.to_lowercase().contains(&trait_name))
+                    {
+                        recipients.push(card.id.clone());
+                    }
+                }
+                for id in &recipients {
+                    let card = self.instance(id)?;
+                    if card.neutralized {
+                        continue;
+                    }
+                    let before = card.normal_damage;
+                    if self.effect_application_allows(id)?
+                        && self.effect_source_applies(self.instance(source_id)?, card, None, &[])?
+                    {
+                        self.add_direct_damage(id, amount)?;
+                    }
+                    let card = self.instance(id)?;
+                    self.record_benefit(json!({
+                        "kind": "damage", "seatId": card.controller_seat,
+                        "amount": card.normal_damage - before,
+                        "targetInstanceId": id, "targetEntryGeneration": card.entry_generation,
+                    }))?;
+                }
+                for id in recipients {
+                    self.check_neutralization(&id)?;
+                }
+                Ok(())
+            }
+            "neutralizeParticipantFleetsMaxMilitary" => {
+                let conflict = self.current_resolving()?
+                    .ok_or_else(|| EngineError::Rejected("No resolving conflict.".to_owned()))?;
+                let max = op.get("maxMilitary").and_then(Value::as_f64)
+                    .ok_or(EngineError::Invariant("a fleet Military cap is missing"))?;
+                let mut seen: Vec<String> = Vec::new();
+                for entry in &conflict.commitments {
+                    if matches!(entry.role, crate::model::CommitmentRole::Support | crate::model::CommitmentRole::Oppose | crate::model::CommitmentRole::Attack)
+                        && !seen.contains(&entry.instance_id)
+                    {
+                        seen.push(entry.instance_id.clone());
+                    }
+                }
+                for id in seen {
+                    let Some(fleet) = self.state.instances.get(&id) else { continue; };
+                    let definition = self.def(fleet)?;
+                    if definition.primary_type == CardType::Fleet
+                        && self.reader().current_ability(fleet, &definition, AbilityName::Military)? <= max
+                    {
+                        self.mark_neutralized(&id)?;
+                        let turn = self.state.turn;
+                        self.instance_mut(&id)?.neutralized_at_turn = Some(turn);
+                        self.neutralize_fleet_leaders(&id)?;
+                    }
+                }
+                Ok(())
+            }
+            "filteredDeckSearch" => {
+                let source = self.instance(source_id)?;
+                if !targets.is_empty()
+                    || op.get("filter").and_then(Value::as_str) != Some("wife-text")
+                    || op.get("selection").and_then(Value::as_str) != Some("first")
+                    || op.get("count").and_then(Value::as_i64) != Some(1)
+                    || op.get("reveal").and_then(Value::as_bool) == Some(true)
+                    || !self.behavior(source)?.is_some_and(|behavior| behavior.id == "event.pestilence-famine-death")
+                {
+                    return Err(EngineError::Unsupported("filteredDeckSearch: another source or filter"));
+                }
+                let source_generation = source.entry_generation;
+                let trace = self.state.phase == PhaseName::Action && self.state.attack_context.is_none()
+                    && self.context.executing_command.is_some()
+                    && self.context.event_payment_source.as_ref().is_some_and(|payment| {
+                        payment.id == source_id && payment.generation == source_generation
+                    });
+                let mut selected = Vec::new();
+                for id in self.deck(actor) {
+                    let card = self.instance(&id)?;
+                    let definition = self.def(card)?;
+                    let text = definition.effective_text_by_ruleset.get(&self.state.manifest.ruleset_id)
+                        .unwrap_or(&definition.printed_text);
+                    let text = std::iter::once(text).chain(definition.bold_traits.iter())
+                        .map(String::as_str).collect::<Vec<_>>().join(" ").to_ascii_lowercase();
+                    if text.contains("wife of londo") {
+                        if card.owner_seat != actor {
+                            return Err(EngineError::Unsupported("filteredDeckSearch: non-owned deck custody"));
+                        }
+                        selected.push(IdGeneration { id, generation: card.entry_generation });
+                        break;
+                    }
+                }
+                self.finish_recovery_deck_search(actor, &selected)?;
+                if trace && let Some(entry) = selected.first() {
+                    let card = self.instance(&entry.id)?;
+                    let record = literal(json!({
+                        "sourceId": source_id, "sourceGeneration": source_generation,
+                        "actor": actor, "turn": self.state.turn, "sequence": self.state.sequence,
+                        "cards": [{ "id": card.id, "generation": card.entry_generation, "key": card.secret_key }],
+                    }))?;
+                    self.state.doomed_searches.get_or_insert_default().push(record);
+                }
+                Ok(())
+            }
+            "forceApplyInfluence" => {
+                let recipient = self.target_seat(&borrowed(targets), actor);
+                let event_payment = self.context.event_payment_source.take();
+                let character_payment = self.context.character_payment_context.take();
+                let result = (|| {
+                    let seat = faction(&self.state, &recipient)?;
+                    let requested = match op.get("basis").and_then(Value::as_str) {
+                        Some("twiceUnrest") => 2.0 * seat.unrest as f64,
+                        Some("handThirds") => (self.hand(&recipient)?.iter().filter(|card| card.id != source_id).count() as f64 / 3.0).floor(),
+                        _ => return Err(EngineError::Unsupported("forceApplyInfluence: another basis")),
+                    };
+                    let amount = self.payment_spendable(seat)?.max(0.0).min(requested);
+                    let (ordinary, temporary) = (seat.applied_influence, seat.temporary_influence);
+                    if let Some(error) = self.pay_influence(&recipient, amount)? {
+                        return Err(EngineError::Rejected(error));
+                    }
+                    let seat = faction(&self.state, &recipient)?;
+                    self.record_benefit(json!({
+                        "kind": "forcedApplication", "seatId": recipient,
+                        "amount": safe_integer(amount, "forced application")?,
+                        "ordinaryApplied": seat.applied_influence - ordinary,
+                        "temporaryApplied": temporary - seat.temporary_influence, "effectTurn": self.state.turn,
+                    }))
+                })();
+                self.context.event_payment_source = event_payment;
+                self.context.character_payment_context = character_payment;
+                result
+            }
+            "setCurrentAbility" => {
+                let target = targets.first().and_then(|id| self.state.instances.get(id))
+                    .ok_or(EngineError::Invariant("a current ability target is missing"))?;
+                let id = target.id.clone();
+                let ability = op.get("ability").and_then(Value::as_str).and_then(ability_named)
+                    .ok_or(EngineError::Invariant("a current ability is missing"))?;
+                let value = op.get("value").and_then(Value::as_f64)
+                    .ok_or(EngineError::Invariant("a current ability value is missing"))?;
+                let reader = self.reader();
+                let definition = self.def(target)?;
+                let ignores_damage = target.ignore_normal_damage_until_eot == Some(true)
+                    || reader.action_grant_amount(target, crate::model::ActionGrantKind::IgnoreDamage, None)? > 0
+                    || (!self.host_text_blanked(target)? && self.behavior(target)?.is_some_and(|behavior| {
+                        behavior.character.as_ref().is_some_and(|character| character.ignores_damage_ability_reduction == Some(true))
+                    }));
+                let damage = if ignores_damage { 0.0 } else { target.normal_damage as f64 };
+                let delta = value + damage - reader.pre_damage_ability(target, &definition, ability, &[])?;
+                let change = literal(json!({
+                    "op": "continuousAbility", "ability": ability, "amount": safe_integer(delta, "current ability delta")?,
+                    "until": "endOfTurn", "afterModifiers": true, "requiresExistingPsi": true,
+                }))?;
+                self.apply_ops(actor, source_id, &[change], &[id])
+            }
+            "discardConflictCard" => {
+                let conflict_id = targets.first()
+                    .ok_or_else(|| EngineError::Rejected("Choose a conflict.".to_owned()))?;
+                let conflict = self.conflict(conflict_id)?;
+                let card = conflict.card_instance_id.as_deref().and_then(|id| self.state.instances.get(id))
+                    .ok_or_else(|| EngineError::Rejected("Choose a conflict with a card.".to_owned()))?;
+                let id = card.id.clone();
+                self.record_benefit(json!({
+                    "kind": "conflictDiscard", "seatId": actor, "amount": 1,
+                    "targetInstanceId": id, "targetEntryGeneration": card.entry_generation,
+                    "discardedConflict": { "id": conflict_id, "status": conflict.status,
+                        "zone": card.zone, "faceDown": card.face_down },
+                }))?;
+                let conflict = self.conflict_mut(conflict_id)?;
+                conflict.status = ConflictStateStatus::Canceled;
+                conflict.won = None;
+                self.move_zone(&id, ZoneName::Discard)?;
+                self.instance_mut(&id)?.face_down = false;
+                Ok(())
+            }
+            "grantChaosPerTargetMarks" => {
+                let card = targets.first().and_then(|id| self.state.instances.get(id))
+                    .ok_or(EngineError::Invariant("a Chaos recipient is missing"))?;
+                let id = card.id.clone();
+                let base = op.get("base").and_then(Value::as_f64)
+                    .ok_or(EngineError::Invariant("a Chaos base is missing"))?;
+                let mark: MarkName = literal(op.get("mark").cloned()
+                    .ok_or(EngineError::Invariant("a Chaos mark is missing"))?)?;
+                let amount = safe_integer(base + self.mark_total(card, mark)?, "target Chaos")?;
+                let receipt = json!({
+                    "kind": "chaos", "seatId": card.controller_seat, "amount": amount,
+                    "targetInstanceId": id, "targetEntryGeneration": card.entry_generation,
+                });
+                self.instance_mut(&id)?.chaos += amount;
+                self.record_benefit(receipt)
             }
             "addMark" => self.add_mark_op(actor, source_id, op, targets, amount()?),
             "addConstructionToken" => self.add_construction_token(source_id),

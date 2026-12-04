@@ -129,7 +129,9 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
     })?;
     for op in value.as_array().into_iter().flatten() {
         let name = op.get("op").and_then(Value::as_str).unwrap_or("");
-        let movekk_rotate = name == "rotateTargetIfReady" && super::activation_options::movekk_activation(ability);
+        let fleet_effect_rotate = name == "rotateTargetIfReady"
+            && (super::activation_options::movekk_activation(ability)
+                || super::activation_options::drakh_raiders_attack(ability));
         let wisdom = name == "addWisdomTokens" && super::activation_options::gerontocracy_collection(ability);
         let ranger_reveal = name == "revealSponsorTopCharacter"
             && super::activation_options::ranger_reveal_activation(ability);
@@ -140,7 +142,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
         guard(
-            (!COMMAND_OPS.contains(&name) && !movekk_rotate && !wisdom && !psi_bottom && !ranger_reveal && !centauri_inspection
+            (!COMMAND_OPS.contains(&name) && !fleet_effect_rotate && !wisdom && !psi_bottom && !ranger_reveal && !centauri_inspection
                 && !super::activation_options::lennan_repair(ability)
                 && !super::activation_options::looking_ahead_inspection(ability)
                 && !super::activation_options::quest_activation_op(ability, op)
@@ -151,10 +153,14 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "filteredDeckSearch" && super::activation_options::shadow_medallion_search(ability))
                 && !(name == "turnRule" && super::activation_options::deep_agent_draw_ban(ability))
                 && !(name == "oppositionPerInitiatorMarks" && super::activation_options::nejokk_opposition(ability))
+                && !(name == "filteredDeckSearch" && super::activation_options::servants_mark_search(ability))
+                && !(name == "discardTarget" && super::activation_options::dodger_lost_aftermath(ability))
+                && !(name == "grantAlternateOpposition" && super::activation_options::gobel_opposition(ability))
                 && !(name == "suppressOppositionAtResolution" && super::activation_options::milashi_suppression(ability))
                 && !(name == "loseInfluence" && super::activation_options::kullenbrak_event_gain(ability))
                 && !(name == "readyAction" && (super::activation_options::sector_90_ready(ability).is_some()
-                    || super::activation_options::repeating_lasers_ready(ability).is_some()))
+                    || super::activation_options::repeating_lasers_ready(ability).is_some()
+                    || super::activation_options::katai_ready(ability).is_some()))
                 && !super::activation_options::abbut_inspection(ability))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activate: an untranslated effect op",
@@ -506,6 +512,15 @@ impl Engine {
                     || (matches!(key.as_str(), "conflictTargetsNonCorpsTeep" | "oppositionOnly")
                         && super::activation_options::underground_leader_opposition(ability))
                     || (key == "conflictInitiatorMarks" && super::activation_options::nejokk_opposition(ability))
+                    || (key == "purgeFactionMarkCost" && super::activation_options::servants_mark_search(ability))
+                    || (key == "requireAmbassadorSupporting" && super::activation_options::immolan_ambassador_boost(ability))
+                    || (key == "targetFleetOfActorRace" && super::activation_options::resupply_damage(ability))
+                    || (key == "recoverNamedDiscard" && super::activation_options::resupply_recovery(ability))
+                    || (key == "supportFromTargetTension" && super::activation_options::war_fever_support(ability))
+                    || (key == "targetLostAftermathOnControlledCharacter" && super::activation_options::dodger_lost_aftermath(ability))
+                    || (key == "conflictMustTargetController" && super::activation_options::gobel_opposition(ability))
+                    || (key == "paidConflictStrength" && super::activation_options::crystal_cities_paid_strength(ability))
+                    || (key == "oppositionPerInitiatorUnrest" && super::activation_options::saboteurs_unrest_opposition(ability))
                     || (matches!(key.as_str(), "requireSourceTrait" | "targetForeignFactionRace")
                         && super::activation_options::deep_agent_draw_ban(ability))
                     || (key == "targetSharesHostConflict"
@@ -524,6 +539,7 @@ impl Engine {
                     || (matches!(key.as_str(), "requireTargetSpecies" | "counterPayment")
                         && super::activation_options::gerontocracy_spending(ability))
                     || (key == "currentAbilityTarget" && super::activation_options::movekk_activation(ability))
+                    || (key == "requireReadyLowerMilitaryTarget" && super::activation_options::drakh_raiders_attack(ability))
                     || (key == "targetLocationOfHostConflict"
                         && super::activation_options::second_squadron_activation(ability))
                     || (matches!(key.as_str(), "requireSourceTrait" | "targetRaceDiscount")
@@ -532,7 +548,8 @@ impl Engine {
                         && super::activation_options::thug_mark_activation(ability))
                     || (key == "brakiriStrength" && ability.brakiri_strength == Some(true)
                         && ability.target == ActivatedBehaviorTarget::NoneValue && ability.ops.is_empty())
-                    || (key == "readyAction" && super::activation_options::sector_90_ready(ability).is_some())
+                    || (key == "readyAction" && (super::activation_options::sector_90_ready(ability).is_some()
+                        || super::activation_options::katai_ready(ability).is_some()))
                     || (matches!(key.as_str(), "readyAction" | "requireHostAttackThisTurn")
                         && super::activation_options::repeating_lasers_ready(ability).is_some())
                     || (key == "targetParticipantInInfluenceTransfer"
@@ -993,6 +1010,11 @@ impl Engine {
         {
             return Ok(());
         }
+        if super::activation_options::crystal_cities_paid_strength(activated)
+            && !self.crystal_cities_payment(actor, instance_id, target_id, strength)?
+        {
+            return Ok(());
+        }
         if super::activation_options::silent_majority_activation(activated) {
             let card = self.instance(instance_id)?;
             let target = self.instance(target_id.ok_or_else(|| {
@@ -1022,6 +1044,55 @@ impl Engine {
                 self.prompt(choice);
                 return Ok(());
             }
+        }
+        if super::activation_options::resupply_recovery(activated) && target_id.is_none() {
+            let generation = self.instance(instance_id)?.entry_generation;
+            let mut options = Vec::new();
+            let mut entries = Map::new();
+            for card in self.resupply_support_fleets(actor)? {
+                options.push(json!({"id":card.id,"label":self.def(card)?.name}));
+                entries.insert(card.id.clone(), json!(card.entry_generation));
+            }
+            let pending = self.choice(json!({
+                "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                "prompt":"Choose a Support Fleet from your discard pile.",
+                "publicPrompt":format!("{} is choosing service recipients.", self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }),super::helpers::literal(json!({
+                "flow":"activated-service-entries","sourceId":instance_id,"generation":generation,
+                "choiceId":"recover-support","turn":self.state.turn,"entries":entries,
+            }))?)?;
+            self.prompt(pending);
+            return Ok(());
+        }
+        if super::activation_options::servants_mark_search(activated) && target_id.is_none() {
+            let generation = self.instance(instance_id)?.entry_generation;
+            let mut options = Vec::new();
+            let mut entries = Map::new();
+            for (holder, count) in self.servants_mark_holders(actor)? {
+                let name = self.def(holder)?.name.clone();
+                let quote = self.servants_mark_quote(actor, instance_id, Some(&holder.id))?;
+                for index in 0..count {
+                    let id = format!("{}|{index}", holder.id);
+                    let mut option = json!({"id":id,"label":format!("{name}: vorlon mark {}", index+1)});
+                    if let Some(quote) = quote.as_ref() && let Some(fields) = option.as_object_mut() {
+                        fields.insert("markSearch".to_owned(), quote.clone());
+                    }
+                    options.push(option);
+                    entries.insert(id, json!(holder.entry_generation));
+                }
+            }
+            let pending = self.choice(json!({
+                "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                "prompt":"Choose 1 vorlon marks to purge.",
+                "publicPrompt":format!("{} is choosing mark payment.", self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }),super::helpers::literal(json!({
+                "flow":"activated-mark-payment","sourceId":instance_id,"generation":generation,
+                "targetId":null,"turn":self.state.turn,"entries":entries,
+            }))?)?;
+            self.prompt(pending);
+            return Ok(());
         }
         if super::activation_options::fleet_support_base_repair(activated)
             && !self.prepare_fleet_support_repairs(actor, instance_id)?
@@ -1240,6 +1311,13 @@ impl Engine {
         if let Some(payer) = named_payer {
             self.rotate_for_cost(payer, actor)?;
         }
+        if super::activation_options::servants_mark_search(activated) {
+            let payer = target_id.ok_or(EngineError::Invariant("Servants of Order: a mark payer"))?;
+            let op = super::helpers::literal(json!({
+                "op":"purgeMark","mark":"vorlon","amount":1,"exactQuantity":true,
+            }))?;
+            self.apply_ops(actor, instance_id, &[op], &[payer.to_owned()])?;
+        }
         if activated.rotate {
             self.rotate_for_activation(instance_id, actor)?;
         }
@@ -1419,7 +1497,14 @@ impl Engine {
             self.draw_to_keep(actor, instance_id, order.draw.0, order.keep.0)?;
         }
         if let Some(choice) = strength {
-            self.apply_chosen_strength(actor, instance_id, target_id, choice)?;
+            if super::activation_options::crystal_cities_paid_strength(activated) {
+                let contribution = StrengthChoice {
+                    paid: (choice.paid / 3.0).floor(), role: choice.role.clone(), side_seat: choice.side_seat.clone(),
+                };
+                self.apply_chosen_strength(actor, instance_id, target_id, &contribution)?;
+            } else {
+                self.apply_chosen_strength(actor, instance_id, target_id, choice)?;
+            }
         }
         if super::activation_options::lochley_support(activated) {
             let conflict = self.state.conflicts.iter().find(|conflict| Some(conflict.id.as_str()) == target_id)
@@ -1459,7 +1544,36 @@ impl Engine {
         if let Some(spec) = activated.sustained_boost.as_ref() {
             self.start_sustained_boost(actor, instance_id, spec, target_id)?;
         }
-        let targets: Vec<String> = if super::activation_options::abbut_conversion(activated) {
+        if super::activation_options::saboteurs_unrest_opposition(activated) {
+            let conflict = self.state.conflicts.iter().find(|conflict| {
+                Some(conflict.id.as_str()) == target_id
+                    && conflict.status == crate::model::ConflictStateStatus::Initiated && !conflict.multi_side
+            }).ok_or_else(|| EngineError::Rejected("Choose an opposable conflict.".to_owned()))?;
+            let unrest = faction(&self.state, &conflict.initiator_seat)?.unrest;
+            let amount = super::helpers::safe_integer(3.0 * unrest as f64, "Saboteurs opposition strength")?;
+            let op = super::helpers::literal(json!({"op":"conflictStrength","role":"oppose","amount":amount}))?;
+            self.apply_ops(actor, instance_id, &[op], &[conflict.id.clone()])?;
+        }
+        if super::activation_options::war_fever_support(activated) {
+            let (id, target) = self.war_fever_conflict_target(actor, target_id)
+                .ok_or_else(|| EngineError::Rejected("That foreign conflict target changed.".to_owned()))?;
+            let tension = self.tension_toward_seat(actor, target)?;
+            let amount = super::helpers::safe_integer(tension, "War Fever support strength")?;
+            let op = super::helpers::literal(json!({"op":"conflictStrength","role":"support","sideSeat":actor,"amount":amount}))?;
+            self.apply_ops(actor, instance_id, &[op], &[id.to_owned()])?;
+        }
+        if super::activation_options::resupply_recovery(activated) {
+            let selected = target_id.ok_or(EngineError::Invariant("Resupply Network: selected card"))?;
+            self.move_zone(selected, ZoneName::Hand)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self.instance_mut(selected)?;
+            card.face_down = true;
+            card.secret_key = format!("recovered-{serial}");
+        }
+        let targets: Vec<String> = if super::activation_options::resupply_recovery(activated) {
+            Vec::new()
+        } else if super::activation_options::abbut_conversion(activated) {
             vec![instance_id.to_owned()]
         } else if super::activation_options::deep_agent_draw_ban(activated)
             || super::activation_options::kullenbrak_event_gain(activated)
@@ -1499,7 +1613,9 @@ impl Engine {
         } else {
             None
         };
-        if super::activation_options::fleet_support_base_repair(activated) {
+        if super::activation_options::servants_mark_search(activated) {
+            self.finish_servants_deck_search(actor, instance_id)?;
+        } else if super::activation_options::fleet_support_base_repair(activated) {
             self.apply_fleet_support_repairs(actor, instance_id)?;
         } else if super::activation_options::shadow_medallion_search(activated) {
             self.open_shadow_medallion_search(actor, instance_id)?;
@@ -1533,6 +1649,60 @@ impl Engine {
             self.remove_instance(instance_id, ZoneName::Discard)?;
         }
         Ok(())
+    }
+
+    fn crystal_cities_payment(
+        &mut self, actor: &str, source: &str, target: Option<&str>, choice: Option<&StrengthChoice>,
+    ) -> EngineResult<bool> {
+        let conflict = self.state.conflicts.iter().find(|conflict| {
+            Some(conflict.id.as_str()) == target && conflict.status == crate::model::ConflictStateStatus::Initiated
+        }).ok_or_else(|| EngineError::Rejected("Choose an active conflict.".to_owned()))?;
+        let maximum = super::helpers::safe_integer(
+            self.payment_spendable(faction(&self.state, actor)?)?.floor().max(0.0), "Crystal Cities payment",
+        )?;
+        let roles: Vec<_> = if conflict.multi_side {
+            super::helpers::active_factions(&self.state).map(|seat| ("support", Some(seat.seat_id.as_str()))).collect()
+        } else {
+            vec![("support", Some(conflict.initiator_seat.as_str())), ("oppose", None)]
+        };
+        let card = self.instance(source)?;
+        if let Some(choice) = choice {
+            if choice.paid.fract() != 0.0 || choice.paid < 0.0 || choice.paid > maximum as f64
+                || !roles.iter().any(|(role, side)| *role == choice.role && *side == choice.side_seat.as_deref())
+            {
+                return rejected("That payment or side is no longer legal.");
+            }
+            guard(self.host_rotate_influence_cost(card)? > 0.0, "Crystal Cities: a rotation cost")?;
+            if let Some(error) = self.pay_influence(actor, choice.paid)? {
+                return rejected(error);
+            }
+            return Ok(true);
+        }
+        let mut options = Vec::new();
+        for (role, side) in roles {
+            for paid in 0..=maximum {
+                let (id, label) = match side {
+                    Some(seat) => (
+                        format!("{role}:{seat}:{paid}"),
+                        format!("Apply {paid}: +{} {role} for {}", paid / 3, self.name(seat)),
+                    ),
+                    None => (format!("{role}:{paid}"), format!("Apply {paid}: +{} {role}", paid / 3)),
+                };
+                options.push(json!({"id":id,"label":label}));
+            }
+        }
+        let generation = card.entry_generation;
+        let conflict_id = conflict.id.clone();
+        let pending = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+            "prompt":"Choose payment and conflict strength.",
+            "publicPrompt":format!("{} is choosing payment and a side.", self.name(actor)),
+            "options":options,"min":1,"max":1,
+        }),super::helpers::literal(json!({
+            "flow":"activated-conflict-strength","instanceId":source,"generation":generation,"conflictId":conflict_id,
+        }))?)?;
+        self.prompt(pending);
+        Ok(false)
     }
 
     // ts: the chosenConflictStrength prompt and check of Engine.finishActivate

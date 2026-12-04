@@ -888,6 +888,16 @@ impl Engine {
         }
         if moving {
             for id in &attachments {
+                let attached = self.instance(id)?;
+                let buyout = attached.definition_id == "owner:1022" && attached.ongoing_promotion.is_some()
+                    && self.behavior(attached)?.is_some_and(|behavior| {
+                        behavior.aftermath.as_ref().is_some_and(|spec| spec.promotion_buyout == Some(true))
+                    });
+                if buyout {
+                    self.instance_mut(id)?.ongoing_promotion = None;
+                    self.remove_instance(id, ZoneName::Discard)?;
+                    continue;
+                }
                 self.transfer_attachment(id, replacement_id, generation, transfer_marks)?;
             }
         }

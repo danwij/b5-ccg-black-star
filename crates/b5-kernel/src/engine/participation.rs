@@ -27,7 +27,8 @@ use crate::model::{
     AbilityName, ActionGrantKind, CardInstance, CardType, Commitment, CommitmentRole, FleetBehaviorUnitedFleet,
     ConflictBehavior, ConflictBehaviorSearchOutcome, ConflictModifierKind, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
     EnhancementBehaviorAttachmentPolicy, MarkName, NativeCharacterActionKind, OngoingCardPolicy,
-    ResponseCardPolicy, ShadowOrVorlon, SupportOrOppose, TurnRuleKind, ZoneName,
+    ParticipationEffectKind, ResponseCardPolicy, ShadowOrVorlon, SupportOrOppose, TurnRuleKind,
+    ZoneName,
 };
 use serde_json::{Value, json};
 
@@ -125,7 +126,17 @@ pub(crate) fn conflict_part(
     behavior.as_ref().and_then(|b| b.conflict.as_ref())
 }
 
+pub(super) fn sourceless_entry_ban(effect: &crate::model::ParticipationEffect) -> bool {
+    effect.kind == crate::model::ParticipationEffectKind::GlobalEntryBan
+        && effect.source_id.is_none() && effect.action_id.is_none()
+}
+
 impl Engine {
+    pub(super) fn council_entry_banned(&self) -> bool {
+        self.state.participation_effects.iter().flatten()
+            .any(|effect| effect.turn == self.state.turn && sourceless_entry_ban(effect))
+    }
+
     /// The state and conflict mechanisms the participation path does not translate. Each one
     /// leaves TypeScript's answer unchanged when its list is empty.
     pub(crate) fn participation_scope_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
@@ -135,7 +146,8 @@ impl Engine {
                 .participation_effects
                 .iter()
                 .flatten()
-                .any(|effect| effect.turn == state.turn && !self.milashi_participation_effect(effect)),
+                .any(|effect| effect.turn == state.turn
+                    && !sourceless_entry_ban(effect) && !self.milashi_participation_effect(effect)),
             "participation: participation effects",
         )?;
         guard(
@@ -334,7 +346,7 @@ impl Engine {
         role: SupportOrOppose,
         rotation_payer: &str,
     ) -> EngineResult<bool> {
-        if unstuck_placeholder(Some(card)) {
+        if unstuck_placeholder(Some(card)) || self.council_entry_banned() {
             return Ok(false);
         }
         let turn = self.state.turn;
@@ -1266,6 +1278,97 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: Engine.conflictPermitsMilitary
+    /// The Military-permission branches used by the Universal Policeman query.
+    pub(crate) fn conflict_permits_military(
+        &self,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if self.state.participation_effects.iter().flatten().any(|effect| {
+            effect.kind == ParticipationEffectKind::BanAbility
+                && effect.active == Some(true)
+                && effect.conflict_id.as_deref() == Some(conflict.id.as_str())
+                && effect.ability == Some(AbilityName::Military)
+        }) {
+            return Ok(false);
+        }
+        if conflict.r#type == "military"
+            || conflict.alternate_participation_abilities.contains(&AbilityName::Military)
+            || conflict.alternate_opposition_abilities.as_ref().is_some_and(|abilities| {
+                abilities.contains(&AbilityName::Military)
+            })
+            || conflict.half_alternate_opposition_abilities.as_ref().is_some_and(|abilities| {
+                abilities.contains(&AbilityName::Military)
+            })
+        {
+            return Ok(true);
+        }
+
+        let effective = match conflict.r#type.as_str() {
+            "diplomacy" => Some(AbilityName::Diplomacy),
+            "intrigue" => Some(AbilityName::Intrigue),
+            "leadership" => Some(AbilityName::Leadership),
+            "military" => Some(AbilityName::Military),
+            "psi" => Some(AbilityName::Psi),
+            _ => None,
+        };
+        for card in self.state.instances.values() {
+            if !self.in_play(card)
+                || card.neutralized
+                || self.def(card)?.primary_type != CardType::Fleet
+                || !self.participation_text_allows(card, conflict, false)?
+            {
+                continue;
+            }
+            let direct = self.fleet_military_participation_permission(card, conflict)?;
+            let behavior = self.behavior(card)?;
+            if behavior.as_ref().is_some_and(|behavior| {
+                behavior.fleet.as_ref().is_some_and(|fleet| {
+                    fleet.any_player_support_lower_tension == Some(true)
+                })
+            }) {
+                return Err(EngineError::Unsupported(
+                    "conflictPermitsMilitary: any-player tension permission",
+                ));
+            }
+            if card.attached_to.is_some() && !direct {
+                return Err(EngineError::Unsupported(
+                    "conflictPermitsMilitary: attached participation ability",
+                ));
+            }
+            let converted = if let Some(effective) = effective {
+                self.conversion_sources(card, effective)?
+                    .contains(&AbilityName::Military)
+            } else {
+                false
+            };
+            for role in [SupportOrOppose::Support, SupportOrOppose::Oppose] {
+                if (direct
+                    && self.ability_use_allowed(
+                        card,
+                        AbilityName::Military,
+                        role,
+                        conflict,
+                        AbilityName::Military,
+                    )?)
+                    || (converted
+                        && self.ability_use_allowed(
+                            card,
+                            AbilityName::Military,
+                            role,
+                            conflict,
+                            effective.ok_or(EngineError::Invariant(
+                                "a converted Military permission has an effective ability",
+                            ))?,
+                        )?)
+                {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.participationAbilityValue
     pub(crate) fn participation_ability_value(
         &self,
@@ -1422,6 +1525,7 @@ impl Engine {
                 .iter()
                 .flatten()
                 .any(|effect| effect.turn == turn && !self.milashi_participation_effect(effect)
+                    && !sourceless_entry_ban(effect)
                     && effect.kind != crate::model::ParticipationEffectKind::ResolutionPsi),
             "participation: participation effects",
         )?;
@@ -1622,16 +1726,20 @@ impl Engine {
     ) -> EngineResult<Vec<Chosen>> {
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
-        guard(
-            role == SupportOrOppose::Support
-                && !blanked
-                && behavior.as_ref().is_some_and(|b| {
-                    b.fleet
-                        .as_ref()
-                        .is_some_and(|f| truthy(f.any_player_support_lower_tension))
-                }),
-            "conflictCanLowerTensions",
-        )?;
+        if role == SupportOrOppose::Support
+            && !blanked
+            && behavior.as_ref().is_some_and(|b| {
+                b.fleet.as_ref().is_some_and(|f| truthy(f.any_player_support_lower_tension))
+            })
+            && super::stat_reads::conflict_can_lower_tensions(conflict)?
+        {
+            let ability = AbilityName::Military;
+            return Ok(if self.ability_use_allowed(card, ability, role, conflict, ability)? {
+                vec![Chosen::plain(ability)]
+            } else {
+                Vec::new()
+            });
+        }
         // A snapshot half Psi offers the plain abilities and the half before any conflict rule.
         if let Some(options) = self.snapshot_half_options(card, conflict, role)? {
             return Ok(options);

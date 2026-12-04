@@ -489,18 +489,11 @@ impl Engine {
             "beginAttackDamage: a led attacking fleet",
         )?;
         // `applyFleetEntryHazards`
-        if let Some(index) = index {
-            guard(
-                attacker_type == CardType::Fleet
-                    && (self.conflict_at(index)?.war
-                        || self
-                            .state
-                            .conflict_entry_policies
-                            .as_ref()
-                            .is_some_and(|policies| !policies.is_empty())),
-                "applyFleetEntryHazards",
-            )?;
-        }
+        guard(
+            index.is_some() && attacker_type == CardType::Fleet
+                && self.state.conflict_entry_policies.as_ref().is_some_and(|policies| !policies.is_empty()),
+            "applyFleetEntryHazards",
+        )?;
         let target_controller = target.controller_seat.clone();
         // ts: Engine.noteTrapAttack, before rotation or damage
         if attacker_type == CardType::Fleet && target_type == CardType::Fleet {
@@ -529,6 +522,12 @@ impl Engine {
             self.pay_special_attack(attack, granted, ability)?;
         }
         self.rotate_attacker(&attack.attacker)?;
+        if attacker_type == CardType::Fleet && let Some(index) = index {
+            let conflict = self.conflict_at(index)?.clone();
+            if conflict.war {
+                self.apply_participation_minefields(&conflict, &attack.attacker)?;
+            }
+        }
         let attacker = self.attack_card(&attack.attacker)?;
         let target = self.attack_card(&attack.target)?;
         if attacker_type == CardType::Fleet
@@ -2890,21 +2889,14 @@ impl Engine {
                 })?,
             "markNeutralized: a leader discarded with its fleet",
         )?;
-        if card_type == CardType::Character
-            && self
-                .effective_bold_traits(card)?
-                .iter()
+        let reactions = if card_type == CardType::Character
+            && self.effective_bold_traits(card)?.iter()
                 .any(|name| contains_word_ignore_ascii_case(name, "corporate"))
         {
-            guard(
-                self.any_live(|b| {
-                    b.character.as_ref().is_some_and(|c| {
-                        c.free_promotion_on_corporate_neutralization == Some(true)
-                    })
-                })?,
-                "freeCorporatePromotionLegal",
-            )?;
-        }
+            self.corporate_promotion_reactions(card)?
+        } else {
+            Vec::new()
+        };
         guard(
             self.any_live(|b| {
                 b.enhancement
@@ -3051,6 +3043,9 @@ impl Engine {
                 .push(entry);
         }
         self.release_lethke_top(id, true)?;
+        if !reactions.is_empty() {
+            self.state.promotion_reactions.get_or_insert_default().extend(reactions);
+        }
         let card = self.attack_card_mut(id)?;
         card.neutralized = true;
         card.neutralized_at_turn = Some(turn);

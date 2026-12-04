@@ -23,7 +23,67 @@ fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
 }
 
+// Exact printable-word predicate for an explicit Vorlon requirement.
+fn explicit_vorlon_requirement(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    let word = |character: char| character.is_ascii_alphanumeric() || character == '_';
+    for (offset, start) in lower.char_indices() {
+        if !matches!(start, 'r' | 'm') || lower.get(..offset).and_then(|prefix| prefix.chars().next_back()).is_some_and(word) {
+            continue;
+        }
+        let Some(tail) = lower.get(offset..).and_then(|tail| {
+            ["requires", "require", "must have"].iter().find_map(|prefix| {
+                tail.strip_prefix(*prefix).filter(|rest| rest.starts_with(char::is_whitespace))
+            })
+        }) else { continue; };
+        let mut tokens = tail.split_whitespace();
+        let Some(first) = tokens.next() else { continue; };
+        let race = if first.bytes().all(|byte| byte.is_ascii_digit())
+            || matches!(first, "a" | "one" | "two" | "three" | "four" | "five" | "six" | "seven" | "eight" | "nine" | "ten")
+        {
+            tokens.next()
+        } else {
+            Some(first)
+        };
+        if race == Some("vorlon") && tokens.next().is_some_and(|token| {
+            token.strip_prefix("marks").or_else(|| token.strip_prefix("mark"))
+                .is_some_and(|suffix| !suffix.starts_with(word))
+        }) {
+            return true;
+        }
+    }
+    false
+}
+
 impl Engine {
+    pub(super) fn finish_servants_deck_search(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let mut selected = Vec::new();
+        let source_generation = self.instance(source)?.entry_generation;
+        for id in self.deck(actor) {
+            let card = self.instance(&id)?;
+            let definition = self.def(card)?;
+            let text = definition.effective_text_by_ruleset.get(&self.state.manifest.ruleset_id)
+                .unwrap_or(&definition.printed_text);
+            if definition.printed_marks.vorlon.unwrap_or(0) > 0 || explicit_vorlon_requirement(text) {
+                if card.owner_seat != actor {
+                    return unsupported("Servants of Order: non-owned deck custody");
+                }
+                selected.push(crate::model::IdGeneration { id, generation:card.entry_generation });
+                break;
+            }
+        }
+        self.finish_recovery_deck_search(actor, &selected)?;
+        if self.state.phase == crate::model::PhaseName::Action && let Some(entry) = selected.first() {
+            let card = self.instance(&entry.id)?;
+            let trace = literal(json!({
+                "sourceId":source,"sourceGeneration":source_generation,"actor":actor,"turn":self.state.turn,
+                "sequence":self.state.sequence,"cards":[{"id":card.id,"generation":card.entry_generation,"key":card.secret_key}],
+            }))?;
+            self.state.doomed_searches.get_or_insert_default().push(trace);
+        }
+        Ok(())
+    }
+
     fn shadow_medallion_match(&self, card: &CardInstance) -> EngineResult<bool> {
         Ok(card.definition_id == "owner:1732"
             || self.definition_played_mark(self.content.definition(&card.definition_id), crate::model::MarkName::Shadow)?)

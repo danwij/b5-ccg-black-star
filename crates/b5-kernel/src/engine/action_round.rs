@@ -138,6 +138,58 @@ impl Engine {
         self.offer_action(&seat_id)
     }
 
+    // ts: Engine.finishConflictVerdictChoice, the Disinformation declaration branch.
+    pub(super) fn finish_disinformation_tension(
+        &mut self, actor: &str, choice: &str, pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let missing = || EngineError::Rejected("That conflict is missing.".to_owned());
+        let id = pending.resume.get("conflictId").and_then(Value::as_str).ok_or_else(missing)?;
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == id).ok_or_else(missing)?;
+        let source = conflict.card_instance_id.as_deref()
+            .and_then(|id| self.state.instances.get(id)).ok_or_else(missing)?;
+        if conflict.target_faction_seat.as_deref() != Some(actor)
+            || pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
+            || conflict.status != ConflictStateStatus::Initiated
+        {
+            return Err(EngineError::Rejected("That declaration choice expired.".to_owned()));
+        }
+        if conflict.behavior_id != "conflict.disinformation" {
+            return unsupported("resolveOptionNative: declaration tension");
+        }
+        if !matches!(choice, "increase" | "decline") {
+            return Err(EngineError::Rejected("Choose whether to increase tension.".to_owned()));
+        }
+        let checkpoint = self.clone();
+        let initiator = conflict.initiator_seat.clone();
+        let result: EngineResult<()> = (|| {
+            if choice == "increase" {
+                let from = super::helpers::faction(&self.state, actor)?;
+                let to = super::helpers::faction(&self.state, &initiator)?;
+                let key = super::sponsor_costs::tension_key(&from.race, &to.race);
+                let before = self.state.tensions.get(&key).copied().unwrap_or(2);
+                self.set_tension(&key, before as f64 + 1.0, None)?;
+                let after = self.state.tensions.get(&key).copied().unwrap_or(2);
+                self.record_tension_change(&key, (after - before) as f64)?;
+                self.check_shadow_war_threshold()?;
+                self.record_babylon_milestone()?;
+            }
+            if let Some(previous) = self.state.verdict_tension_resume.take() {
+                self.state.pending = previous.pending;
+                self.state.active_seat = previous.active_seat;
+            }
+            if self.state.verdict_reveal_pending == Some(true) {
+                self.complete_verdict_reveal()?;
+            }
+            Ok(())
+        })();
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled | EngineError::Rejected(_))
+        }) {
+            *self = checkpoint;
+        }
+        result
+    }
+
     // ts: Engine.promptVerdictTension
     /// Offer the target of a revealed conflict its tension or Military choice, once.
     pub(crate) fn prompt_verdict_tension(&mut self) -> EngineResult<()> {

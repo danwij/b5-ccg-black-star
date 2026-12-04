@@ -433,11 +433,11 @@ impl Engine {
             return Ok(false);
         }
         if truthy(effect.ongoing_promotion) || promotes {
-            guard(
-                truthy(effect.promotion_buyout) && self.def(host)?.name == "Jeffrey Sinclair",
-                "aftermathTargets: a promotion buyout",
-            )?;
-            if self.promotion_restriction(host)? && !self.promotion_permission(host)? {
+            let allow_starting = truthy(effect.promotion_buyout)
+                && self.def(host)?.name == "Jeffrey Sinclair"
+                && host.free_replace_with_name.as_deref() == Some("Entil'zha");
+            if self.promotion_restriction_allow_starting(host, allow_starting)?
+                && !self.promotion_permission(host)? {
                 return Ok(false);
             }
         }

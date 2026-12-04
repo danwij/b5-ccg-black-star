@@ -242,16 +242,21 @@ impl Engine {
         let host = self.instance(host_id)?;
         let grant = host.contextual_mark_grants.as_ref().and_then(|grants| grants.get(index))
             .ok_or(EngineError::Invariant("a contextual mark grant is missing"))?;
+        let entry_mark = grant.source.as_ref().is_some_and(|source| {
+            grant.participating_in.is_none() && grant.id == format!(
+                "entry-mark:{}:{}:{host_id}:{}", source.id, source.generation, grant.recipient_generation,
+            )
+        });
         if grant.mark != crate::model::MarkName::Strife
-            || grant.source.is_some() || grant.attacking.is_some() || grant.thomas.is_some()
+            || grant.attacking.is_some() || grant.thomas.is_some()
             || grant.shared_controller.is_some() || grant.until_turn.is_some()
             || grant.max_printed_military.is_some() || grant.origin_id.is_some()
-            || !grant.participating_in.as_deref().is_some_and(|id| {
+            || !entry_mark && (grant.source.is_some() || !grant.participating_in.as_deref().is_some_and(|id| {
                 self.state.conflicts.iter().find(|conflict| conflict.id == id)
                     .is_some_and(|conflict| conflict.participation_mark_grants.iter().flatten().any(|source| {
                         source.id == grant.id && source.mark == grant.mark && source.amount == grant.amount
                     }))
-            })
+            }))
         {
             return Err(EngineError::Unsupported("observeContextualMarkGain"));
         }

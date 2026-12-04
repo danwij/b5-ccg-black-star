@@ -1576,10 +1576,11 @@ impl Engine {
             .participation_effects
             .iter()
             .flatten()
-            .any(|effect| effect.kind == ParticipationEffectKind::GlobalEntryBan);
+            .any(|effect| effect.turn == self.state.turn && effect.kind == ParticipationEffectKind::GlobalEntryBan
+                && !super::participation::sourceless_entry_ban(effect));
         for conflict in committed {
             guard(entry_banned, "assertLeadershipLegal: a global entry ban")?;
-            if !self.participation_text_allows(character, conflict, true)? {
+            if self.council_entry_banned() || !self.participation_text_allows(character, conflict, true)? {
                 return rejected("That character cannot participate in the fleet's conflict.");
             }
         }

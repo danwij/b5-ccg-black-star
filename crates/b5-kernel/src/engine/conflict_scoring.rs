@@ -12,11 +12,14 @@ use super::{
     sponsor_costs::tension_key,
 };
 use crate::model::{
-    AbilityName, AgendaBehaviorFactionService, CardInstance, CardType, Commitment, CommitmentRole,
+    AbilityName, ActorOrTarget, AgendaBehaviorFactionService, BehaviorIsaAftermathPolicy,
+    CardInstance, CardType, Commitment,
+    CommitmentRole,
     ConflictBehaviorRankedResolution, ConflictBehaviorResolutionPackage, ConflictBehaviorSearchOutcome,
     ConflictModifierKind, ConflictState, ConflictStateSelectedFilter, ConflictStateStatus, ContinuityCardPolicy,
     DiscardOrderBatchOwnersCards,
-    DrawRecordKind, EffectOpObject70Kind, JsRecord, OngoingCardPolicy, OperationKind, PendingChoice,
+    DrawRecordKind, EffectOp, EffectOpObject70Kind, JsRecord, OngoingCardPolicy, OperationKind,
+    PendingChoice,
     ProlongedTalksStage, ResponseCardPolicy, ZoneName,
 };
 use serde_json::{Value, json};
@@ -49,7 +52,220 @@ fn seat_record(totals: Vec<(String, f64)>) -> EngineResult<JsRecord<i64>> {
     Ok(record)
 }
 
+fn positive_conflict_influence_amount(op: &EffectOp) -> bool {
+    let amount = match op {
+        EffectOp::Object129(value) => Some(value.amount.0),
+        EffectOp::Object130(value) => Some(value.amount.0),
+        EffectOp::Object131(value) => Some(value.amount.0),
+        EffectOp::Object139(value) => Some(value.amount.0),
+        EffectOp::Object155(value) => Some(value.amount.0),
+        EffectOp::Object156(value) => Some(value.amount.0),
+        _ => None,
+    };
+    amount.is_some_and(|amount| amount > 0.0)
+}
+
+fn conflict_op_influence_subject(op: &EffectOp) -> Option<ActorOrTarget> {
+    match op {
+        EffectOp::Object47(value) => value.who,
+        EffectOp::Object129(value) => value.who,
+        EffectOp::Object312(value) => value.who,
+        _ => None,
+    }
+}
+
 impl Engine {
+    // ts: Engine.universalPolicemanOpposition
+    /// Current Military opposition from active Universal Policeman aftermaths.
+    pub(crate) fn universal_policeman_opposition(
+        &self,
+        conflict: &ConflictState,
+    ) -> EngineResult<f64> {
+        let sources = self
+            .reader()
+            .active_isa_aftermaths(BehaviorIsaAftermathPolicy::UniversalPoliceman)?;
+        let members = self.active_isa_members();
+        if sources.is_empty()
+            || members.is_empty()
+            || conflict.declaration_blanked_at_reveal == Some(true)
+            || !self.conflict_permits_military(conflict)?
+            || !self.conflict_can_lose_influence(conflict, &members)?
+        {
+            return Ok(0.0);
+        }
+        let mut fleets = 0usize;
+        for card in self.state.instances.values() {
+            if self.in_play(card)
+                && !card.neutralized
+                && members.iter().any(|member| member == &card.controller_seat)
+                && self.def(card)?.primary_type == CardType::Fleet
+            {
+                fleets += 1;
+            }
+        }
+        Ok((sources.len() as f64) * (fleets as f64))
+    }
+
+    // ts: Engine.conflictCanLoseInfluence (packages/engine-kernel/src/engine.ts)
+    /// Whether this conflict can make any member lose influence through its supported outcome
+    /// rules. The member list is supplied by the caller so the same predicate serves both the
+    /// Universal Policeman rule and its direct fixture probe.
+    pub(crate) fn conflict_can_lose_influence(
+        &self,
+        conflict: &ConflictState,
+        members: &[String],
+    ) -> EngineResult<bool> {
+        let target_card_id = conflict
+            .target_card_id
+            .as_deref()
+            .or(conflict.target_location_id.as_deref());
+        let target_card = target_card_id.and_then(|id| self.state.instances.get(id));
+        let target = conflict.target_faction_seat.as_deref().or_else(|| {
+            target_card
+                .filter(|card| card.uncontrolled_global != Some(true))
+                .map(|card| card.controller_seat.as_str())
+        });
+        let actor = conflict.initiator_seat.as_str();
+        let behavior = get_behavior(Some(conflict.behavior_id.as_str()))?;
+        let rule = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let contains = |seat: &str| members.iter().any(|member| member == seat);
+
+        let mut possible = conflict.war
+            && conflict.target_location_id.as_deref().is_none_or(str::is_empty)
+            && conflict
+                .target_faction_seat
+                .as_deref()
+                .is_some_and(contains);
+
+        if conflict.declaration_blanked_at_reveal != Some(true)
+            && rule.is_some_and(|rule| {
+                (rule.verdict == Some(crate::model::ConflictBehaviorVerdict::Blackmail)
+                    && target.is_some_and(contains))
+                    || (rule.verdict == Some(crate::model::ConflictBehaviorVerdict::Disinformation)
+                        && contains(actor))
+            })
+        {
+            possible = true;
+        }
+
+        if conflict.declaration_blanked_at_reveal != Some(true)
+            && rule.is_some_and(|rule| {
+                (truthy(rule.racial_fleet_skirmish)
+                    || truthy(rule.limited_strike)
+                    || truthy(rule.gunboat_diplomacy)
+                    || truthy(rule.knowledge_power_choice))
+                    && target.is_some_and(contains)
+            })
+        {
+            possible = true;
+        }
+
+        if rule.is_some_and(|rule| {
+            rule.reward_non_leading_sides_lose_influence
+                .is_some_and(|amount| crate::model::js::truthy_number(amount.0))
+                || rule.reward_support_extremes.is_some()
+        }) {
+            possible = true;
+        }
+
+        if let Some(rule) = rule.filter(|rule| {
+            truthy(rule.gunboat_diplomacy) || truthy(rule.limited_strike)
+        }) {
+            let actor_is_member = truthy(rule.gunboat_diplomacy) && contains(actor);
+            let race_match = if let Some(target) = target.filter(|seat| !seat.is_empty()) {
+                let target_race = match conflict.target_race.as_deref() {
+                    Some(race) => race.to_owned(),
+                    None => faction(&self.state, target)?.race.clone(),
+                };
+                active_factions(&self.state).any(|seat| {
+                    seat.race == target_race
+                        && (!self.state.civil_war_races.contains(&seat.race)
+                            || seat.seat_id == target)
+                        && contains(&seat.seat_id)
+                })
+            } else {
+                false
+            };
+            possible |= actor_is_member || race_match;
+        }
+
+        if rule.is_some_and(|rule| truthy(rule.exchange_outcome_influence))
+            && (contains(actor) || target.is_some_and(contains))
+        {
+            possible = true;
+        }
+
+        if let (Some((first, second)), Some(rule)) = (&conflict.pair_targets, rule)
+            && rule.on_win.as_ref().is_some_and(|ops| {
+                ops.iter().any(|op| {
+                    matches!(op, EffectOp::Object79(value)
+                        if value.kind == crate::model::EffectOpObject79Kind::PeaceWin)
+                })
+            })
+            && (contains(first) || contains(second))
+        {
+            possible = true;
+        }
+
+        if let Some(rule) = rule {
+            let outcome_ops = rule
+                .on_win
+                .iter()
+                .chain(rule.on_lose.iter())
+                .flat_map(|ops| ops.iter())
+                .chain(
+                    rule.win_margin_ops
+                        .iter()
+                        .flat_map(|margin| margin.ops.iter()),
+                );
+            for op in outcome_ops {
+                let op_name = op.op();
+                let loses = match op_name {
+                    "loseInfluence" => {
+                        positive_conflict_influence_amount(op)
+                            && target.or(Some(actor)).is_some_and(contains)
+                    }
+                    "transferInfluence" => {
+                        positive_conflict_influence_amount(op) && contains(actor)
+                    }
+                    "transferInfluenceFromTarget" => {
+                        positive_conflict_influence_amount(op) && target.is_some_and(contains)
+                    }
+                    "loseInfluenceExceptActor" => {
+                        positive_conflict_influence_amount(op)
+                            && members.iter().any(|member| member != actor)
+                    }
+                    "initiatorLoseInfluence" | "initiatorLoseInfluenceIfSupportZero" => {
+                        positive_conflict_influence_amount(op) && contains(actor)
+                    }
+                    "loseInfluencePerFactionMarks" | "loseInfluencePerFactionDoomMarks" => {
+                        match conflict_op_influence_subject(op) {
+                            Some(ActorOrTarget::Actor) => contains(actor),
+                            Some(ActorOrTarget::Target) | None => {
+                                let subject = target
+                                    .map(str::to_owned)
+                                    .or_else(|| {
+                                        self.turn_order()
+                                            .into_iter()
+                                            .find(|seat| seat != actor)
+                                    })
+                                    .unwrap_or_else(|| actor.to_owned());
+                                contains(&subject)
+                            }
+                        }
+                    }
+                    _ => false,
+                };
+                if loses {
+                    possible = true;
+                    break;
+                }
+            }
+        }
+
+        Ok(possible)
+    }
+
     // ts: Engine.beginResolution, from the resolution order on
     /// Queue the initiated conflicts in resolution order and resolve the first.
     pub(crate) fn queue_conflicts(&mut self) -> EngineResult<()> {
@@ -1169,18 +1385,39 @@ impl Engine {
         Ok(())
     }
 
-    fn settle_pre_reward_obligations(&mut self, id: &str) -> EngineResult<()> {
+    fn settle_council_conflict_penalties(&mut self, id: &str) -> EngineResult<()> {
+        let won = self.conflict(id)?.won == Some(true);
         let turn = self.state.turn;
-        guard(
-            self.state
-                .council_conflict_penalties
-                .iter()
-                .flatten()
-                .any(|penalty| {
-                    penalty.conflict_id == id && penalty.turn == turn && !truthy(penalty.settled)
-                }),
-            "settleCouncilConflictPenalties",
-        )?;
+        let mut due = Vec::new();
+        for penalty in self.state.council_conflict_penalties.iter_mut().flatten().filter(|penalty| {
+            penalty.conflict_id == id && penalty.turn == turn && !truthy(penalty.settled)
+        }) {
+            penalty.settled = Some(true);
+            due.push((penalty.source_id.clone(), penalty.operation_id.clone()));
+        }
+        for (source, parent) in due {
+            let Some(parent) = parent.filter(|parent| {
+                self.state.operations.iter().any(|op| op.id == *parent && !op.reversed)
+            }) else { continue };
+            if !won {
+                continue;
+            }
+            let Some(actor) = self.state.instances.get(&source).map(|card| card.controller_seat.clone()) else { continue };
+            let op = literal(json!({"op":"loseBabylonInfluence","amount":1}))?;
+            let start = self.state.operations.len();
+            let record = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let result = self.apply_ops(&actor, &source, &[op], &[]);
+            self.context.recording_event_effects = record;
+            result?;
+            if let Some(play) = self.state.event_plays.iter_mut().find(|play| play.operation_ids.contains(&parent)) {
+                play.operation_ids.extend(self.state.operations.iter().skip(start).map(|op| op.id.clone()));
+            }
+        }
+        Ok(())
+    }
+
+    fn settle_pre_reward_obligations(&mut self, id: &str) -> EngineResult<()> {
+        self.settle_council_conflict_penalties(id)?;
         guard(
             self.active_participant_policies().iter().any(|policy| {
                 matches!(
@@ -1436,6 +1673,9 @@ impl Engine {
         }
         self.capture_timing_offers(id)?;
         self.post_score_outcome_guards(id)?;
+        if self.pending_flow() == Some("conflict-verdict") {
+            return Ok(());
+        }
         if !truthy(self.conflict(id)?.contingency_responses_done) {
             let card = self.conflict(id)?.card_instance_id.clone();
             let mut opens = false;
@@ -1658,28 +1898,56 @@ impl Engine {
             && !truthy(conflict.verdict_done)
             && let Some(source) = conflict.card_instance_id.as_deref()
                 .filter(|source| self.state.instances.contains_key(*source))
-            && let Some(verdict) = get_behavior(Some(&conflict.behavior_id))?
-                .and_then(|behavior| behavior.conflict.as_ref().and_then(|rule| rule.verdict))
+            && self.printed_conflict_is(id, |rule| {
+                rule.verdict == Some(crate::model::ConflictBehaviorVerdict::Blackmail)
+            })?
         {
-            guard(verdict != crate::model::ConflictBehaviorVerdict::Rally, "promptConflictVerdict")?;
-            let opposition = if conflict.multi_side {
+            let source = source.to_owned();
+            let opposed = if conflict.multi_side {
                 conflict.sides.iter().filter(|(seat, _)| *seat != &conflict.initiator_seat)
                     .fold(conflict.opposition, |highest, (_, amount)| highest.max(*amount))
             } else {
                 conflict.opposition
             };
-            let amount = ((conflict.support as f64 - opposition as f64) / 15.0).floor();
-            let source = source.to_owned();
-            let initiator = conflict.initiator_seat.clone();
-            self.conflict_mut(id)?.verdict_done = Some(true);
-            if won && amount != 0.0 {
-                let op = literal(json!({
-                    "op": "gainInfluence", "amount": amount,
-                }))?;
-                let previous = self.context.conflict_reward_context_id.replace(id.to_owned());
-                let result = self.apply_ops(&initiator, &source, &[op], &[]);
-                self.context.conflict_reward_context_id = previous;
-                result?;
+            let eligible = won && conflict.support as f64 - opposed as f64 >= 5.0;
+            if self.offer_blackmail_verdict(id, &source, eligible)? {
+                return Ok(());
+            }
+        }
+        let conflict = self.conflict(id)?;
+        if !blanked
+            && conflict.status == ConflictStateStatus::Resolved
+            && !truthy(conflict.verdict_done)
+            && let Some(source) = conflict.card_instance_id.as_deref()
+                .filter(|source| self.state.instances.contains_key(*source))
+            && let Some(verdict) = get_behavior(Some(&conflict.behavior_id))?
+                .and_then(|behavior| behavior.conflict.as_ref().and_then(|rule| rule.verdict))
+        {
+            if verdict == crate::model::ConflictBehaviorVerdict::Disinformation {
+                self.settle_disinformation_verdict(id)?;
+            } else if verdict == crate::model::ConflictBehaviorVerdict::SaberRattling {
+                self.settle_saber_rattling_verdict(id)?;
+            } else {
+                guard(verdict != crate::model::ConflictBehaviorVerdict::Rally, "promptConflictVerdict")?;
+                let opposition = if conflict.multi_side {
+                    conflict.sides.iter().filter(|(seat, _)| *seat != &conflict.initiator_seat)
+                        .fold(conflict.opposition, |highest, (_, amount)| highest.max(*amount))
+                } else {
+                    conflict.opposition
+                };
+                let amount = ((conflict.support as f64 - opposition as f64) / 15.0).floor();
+                let source = source.to_owned();
+                let initiator = conflict.initiator_seat.clone();
+                self.conflict_mut(id)?.verdict_done = Some(true);
+                if won && amount != 0.0 {
+                    let op = literal(json!({
+                        "op": "gainInfluence", "amount": amount,
+                    }))?;
+                    let previous = self.context.conflict_reward_context_id.replace(id.to_owned());
+                    let result = self.apply_ops(&initiator, &source, &[op], &[]);
+                    self.context.conflict_reward_context_id = previous;
+                    result?;
+                }
             }
         }
         let conflict = self.conflict(id)?;
@@ -1689,6 +1957,181 @@ impl Engine {
                 && self.printed_conflict_is(id, |c| truthy(c.participant_tension_offer))?,
             "promptParticipantTensions",
         )
+    }
+
+    fn blackmail_options(&self, conflict: &ConflictState) -> EngineResult<Vec<Value>> {
+        let Some(target) = self.live_conflict_card_target(conflict) else { return Ok(Vec::new()) };
+        let seat = faction(&self.state, &target.controller_seat)?;
+        let definition = self.def(target)?;
+        let name = &definition.name;
+        let mut options = Vec::new();
+        if seat.influence_rating > 3 && self.active_turn_rules(crate::model::TurnRuleKind::BlockTransfers).is_empty() {
+            options.push(json!({"id":"transfer","label":"Transfer 1 influence to the initiator"}));
+        }
+        if !self.reader().card_irrevocable(target)? {
+            options.push(json!({"id":"discard","label":format!("Discard {name}")}));
+        }
+        if target.zone == ZoneName::InnerCircle
+            && seat.ambassador_instance_id.as_deref() != Some(target.id.as_str())
+        {
+            options.push(json!({"id":"demote","label":format!("Demote {name}")}));
+        }
+        Ok(options)
+    }
+
+    fn offer_blackmail_verdict(&mut self, id: &str, source: &str, eligible: bool) -> EngineResult<bool> {
+        self.conflict_mut(id)?.verdict_done = Some(true);
+        if !eligible {
+            return Ok(false);
+        }
+        let conflict = self.conflict(id)?;
+        let Some(target) = self.live_conflict_card_target(conflict) else { return Ok(false) };
+        let options = self.blackmail_options(conflict)?;
+        if options.is_empty() {
+            return Ok(false);
+        }
+        let actor = &target.controller_seat;
+        let pending = self.choice(
+            json!({
+                "questionSourceId":source,"chooserSeat":actor,"kind":"list","optional":false,
+                "visibility":"public","prompt":"Choose the consequence of Blackmail.",
+                "publicPrompt":format!("{} must resolve Blackmail.", self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }),
+            literal(json!({
+                "flow":"conflict-verdict","conflictId":id,"targetId":target.id,
+                "generation":target.entry_generation,"controller":actor,
+            }))?,
+        )?;
+        self.prompt(pending);
+        Ok(true)
+    }
+
+    pub(super) fn finish_blackmail_verdict(
+        &mut self, actor: &str, choice: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let missing = || EngineError::Rejected("That conflict is missing.".to_owned());
+        let stale = || EngineError::Rejected("That Blackmail consequence is no longer legal.".to_owned());
+        let id = pending.resume.get("conflictId").and_then(Value::as_str).ok_or_else(missing)?;
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == id).ok_or_else(missing)?;
+        let source = conflict.card_instance_id.as_deref()
+            .filter(|source| self.state.instances.contains_key(*source)).ok_or_else(missing)?.to_owned();
+        let target = self.live_conflict_card_target(conflict).ok_or_else(stale)?;
+        if conflict.behavior_id != "conflict.blackmail" || conflict.status != ConflictStateStatus::Resolved
+            || pending.resume.get("targetId").and_then(Value::as_str) != Some(target.id.as_str())
+            || pending.resume.get("generation").and_then(Value::as_i64) != Some(target.entry_generation)
+            || target.controller_seat != actor
+            || pending.resume.get("controller").and_then(Value::as_str) != Some(actor)
+            || !self.blackmail_options(conflict)?.iter().any(|entry| entry.get("id").and_then(Value::as_str) == Some(choice))
+        {
+            return Err(stale());
+        }
+        let initiator = conflict.initiator_seat.clone();
+        let target = target.id.clone();
+        let checkpoint = self.clone();
+        let previous = self.context.conflict_reward_context_id.replace(id.to_owned());
+        let result: EngineResult<()> = (|| {
+            if choice == "demote" {
+                self.demote_reversibly(&initiator, &source, &target)
+            } else {
+                let op = if choice == "transfer" {
+                    literal(json!({"op":"transferInfluenceFromTarget","amount":1}))?
+                } else {
+                    literal(json!({"op":"discardTarget"}))?
+                };
+                self.apply_ops(&initiator, &source, &[op], &[target])
+            }
+        })();
+        self.context.conflict_reward_context_id = previous;
+        let result = result.and_then(|()| self.continue_resolved_conflict(id));
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled | EngineError::Rejected(_))
+        }) {
+            *self = checkpoint;
+        }
+        result
+    }
+
+    fn settle_saber_rattling_verdict(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let won = conflict.won == Some(true);
+        let initiator = conflict.initiator_seat.clone();
+        let target = conflict.target_faction_seat.clone();
+        let source = conflict.card_instance_id.clone()
+            .ok_or(EngineError::Invariant("a Saber Rattling verdict without a source"))?;
+        let checkpoint = self.clone();
+        self.conflict_mut(id)?.verdict_done = Some(true);
+        let Some(target) = target else { return Ok(()) };
+        let previous = self.context.conflict_reward_context_id.replace(id.to_owned());
+        let result: EngineResult<()> = (|| {
+            let gain = literal(json!({"op":"gainInfluence","amount":1}))?;
+            if !won {
+                return self.apply_ops(&target, &source, &[gain], &[]);
+            }
+            self.apply_ops(&initiator, &source, &[gain], &[])?;
+            let target_race = faction(&self.state, &target)?.race.clone();
+            let mut supporting_races = Vec::new();
+            for entry in self.resolution_participant_entries(self.conflict(id)?) {
+                if entry.role == CommitmentRole::Support {
+                    let race = &faction(&self.state, &entry.seat_id)?.race;
+                    if !supporting_races.contains(race) {
+                        supporting_races.push(race.clone());
+                    }
+                }
+            }
+            for race in supporting_races {
+                let key = tension_key(&target_race, &race);
+                let before = self.state.tensions.get(&key).copied().unwrap_or(2);
+                self.set_tension(&key, before as f64 + 1.0, None)?;
+                let after = self.state.tensions.get(&key).copied().unwrap_or(2);
+                self.record_tension_change(&key, (after - before) as f64)?;
+                self.check_shadow_war_threshold()?;
+                self.record_babylon_milestone()?;
+            }
+            Ok(())
+        })();
+        self.context.conflict_reward_context_id = previous;
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled | EngineError::Rejected(_))
+        }) {
+            *self = checkpoint;
+        }
+        result
+    }
+
+    fn settle_disinformation_verdict(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let won = conflict.won == Some(true);
+        let actor = conflict.initiator_seat.clone();
+        let target = conflict.target_faction_seat.clone();
+        let source = conflict.card_instance_id.clone()
+            .ok_or(EngineError::Invariant("a Disinformation verdict without a source"))?;
+        let checkpoint = self.clone();
+        self.conflict_mut(id)?.verdict_done = Some(true);
+        let Some(target) = target else { return Ok(()) };
+        let previous = self.context.conflict_reward_context_id.replace(id.to_owned());
+        let result: EngineResult<()> = (|| {
+            if won {
+                let ops = [
+                    literal(json!({"op":"gainInfluence","amount":1}))?,
+                    literal(json!({"op":"adjustUnrest","who":"target","amount":1,"record":true}))?,
+                ];
+                self.apply_ops(&actor, &source, &ops, &[format!("seat:{target}")])
+            } else {
+                let ops = [
+                    literal(json!({"op":"loseInfluence","amount":1}))?,
+                    literal(json!({"op":"adjustUnrest","who":"actor","amount":1,"record":true}))?,
+                ];
+                self.apply_ops(&actor, &source, &ops, &[])
+            }
+        })();
+        self.context.conflict_reward_context_id = previous;
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled | EngineError::Rejected(_))
+        }) {
+            *self = checkpoint;
+        }
+        result
     }
 
     /// `leadersWorldPromptRoam`: only a roaming location of the winner prompts.

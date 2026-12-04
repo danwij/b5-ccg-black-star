@@ -990,6 +990,7 @@ impl Engine {
             flow,
             Some(
                 "declare"
+                    | "conflict-verdict-ability"
                     | "declare-psi-inspection"
                     | "participant-tactic-target"
                     | "conflict-modifier-payment"
@@ -1062,6 +1063,10 @@ impl Engine {
                     | "political-event-pair"
                     | "political-event-amount"
                     | "forfeit-pick"
+                    | "corporate-promotion"
+                    | "entry-policy-selection"
+                    | "entry-economy-choice"
+                    | "entry-economy-cost"
                     | "first-free-type"
                     | "damage-protection"
                     | "discard-command-order"
@@ -1082,6 +1087,9 @@ impl Engine {
                     | "sponsor-pick"
                     | "sponsor-destination"
                     | "enhance-faction"
+                    | "name-vorlon-order"
+                    | "sponsor-investment"
+                    | "sponsor-location-discount"
                     | "attach-contingency"
                     | "sponsor-enhancement-host"
                     | "attach-enhancement"
@@ -1104,6 +1112,8 @@ impl Engine {
                     | "activated-conflict-strength"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
                     | "normal-heal-amount"
+                    | "activated-mark-payment"
+                    | "activated-service-entries"
                     | "filtered-deck-search"
                     | "medical-service"
                     | "activated-healing-amount"
@@ -1121,21 +1131,28 @@ impl Engine {
                     | "attack-hand-discard"
                     | "attack-mark-choice"
                     | "final-premonition-replay"
+                    | "conflict-verdict"
                     | "conflict-benefit"
+                    | "conflict-declaration-tension"
             )
         ) {
             return unsupported(match flow {
                 Some("mercenary-action") => "resolveOptionNative: mercenary-action",
-                Some("conflict-declaration-tension") => "resolveOptionNative: declaration tension",
                 Some("chaos") => "resolveOptionNative: chaos",
                 _ => "resolveOptionNative: an untranslated flow",
             });
+        }
+        if flow == Some("conflict-declaration-tension") {
+            return self.finish_disinformation_tension(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("condition-choice") && pending.resume.get("kind").and_then(Value::as_str) == Some("schism") {
             return self.answer_schism(actor, pending, option_ids);
         }
         if flow == Some("inspection-rotation-costs") {
             return self.answer_portents_costs(actor, pending, option_ids);
+        }
+        if flow == Some("conflict-verdict-ability") {
+            return self.finish_question_authority_ability(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("declare-psi-inspection") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -1279,6 +1296,9 @@ impl Engine {
         if flow == Some("conflict-benefit") {
             return self.finish_neutralization_benefit(pending, option_ids);
         }
+        if flow == Some("conflict-verdict") {
+            return self.finish_blackmail_verdict(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
         if flow == Some("search-outcome") {
             return self.finish_raid_outcome(actor, &option, pending);
@@ -1303,6 +1323,12 @@ impl Engine {
         }
         if flow == Some("retain-top-entry") {
             return self.finish_lethke_retention(pending, &option);
+        }
+        if flow == Some("activated-service-entries") {
+            return self.finish_resupply_recovery(actor, &option, pending);
+        }
+        if flow == Some("activated-mark-payment") {
+            return self.finish_servants_mark_payment(actor, &option, pending);
         }
         if flow == Some("normal-heal-amount") {
             return self.finish_matheson_healing(actor, &option, pending);
@@ -1486,12 +1512,21 @@ impl Engine {
         if flow == Some("buy") {
             return self.finish_buy(actor, &option);
         }
+        if matches!(flow, Some("entry-economy-choice" | "entry-economy-cost")) {
+            return self.finish_business_entry_choice(actor, pending, option_ids);
+        }
+        if flow == Some("entry-policy-selection") {
+            return self.finish_charting_agenda(actor, pending, &option);
+        }
+        if flow == Some("corporate-promotion") {
+            return self.finish_corporate_promotion(actor, pending, &option);
+        }
         if flow == Some("forfeit-pick") {
             return self.finish_forfeit_pick(actor, &option);
         }
         if matches!(
             flow,
-            Some("sponsor-pick" | "sponsor-destination" | "enhance-faction")
+            Some("sponsor-pick" | "sponsor-destination" | "enhance-faction" | "name-vorlon-order" | "sponsor-investment" | "sponsor-location-discount")
         ) {
             let resume: Map<String, Value> = pending
                 .resume

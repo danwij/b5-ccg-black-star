@@ -12,6 +12,106 @@ use crate::model::{
 use serde_json::{Value, json};
 
 impl Engine {
+    // ts: Engine.medicalDonors
+    /// Return the actor's ordered discard characters that left play and whose identity is absent
+    /// from play. Reconciliation is observable state, just as it is in the TypeScript query.
+    pub(crate) fn medical_donors(&mut self, actor: &str) -> EngineResult<Vec<CardInstance>> {
+        self.reconcile_discard_ledger()?;
+
+        let pile = self
+            .state
+            .discard_order
+            .as_ref()
+            .and_then(|order| order.get(actor))
+            .cloned()
+            .unwrap_or_default();
+        if pile
+            .iter()
+            .enumerate()
+            .any(|(index, id)| pile.iter().take(index).any(|earlier| earlier == id))
+        {
+            return Err(EngineError::Rejected(
+                "Duplicate discard-order entry.".to_owned(),
+            ));
+        }
+
+        let actual: Vec<&String> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| card.zone == ZoneName::Discard && card.owner_seat == actor)
+            .map(|card| &card.id)
+            .collect();
+        for id in &pile {
+            if !self.state.instances.get(id).is_some_and(|card| {
+                card.zone == ZoneName::Discard && card.owner_seat == actor
+            }) {
+                return Err(EngineError::Rejected(
+                    "Discard order does not match the current owner and zone.".to_owned(),
+                ));
+            }
+        }
+        let unknown = self
+            .state
+            .discard_unknown
+            .as_ref()
+            .and_then(|entries| entries.get(actor))
+            .cloned()
+            .unwrap_or_default();
+        if unknown
+            .iter()
+            .enumerate()
+            .any(|(index, id)| unknown.iter().take(index).any(|earlier| earlier == id))
+            || unknown.iter().any(|id| {
+                pile.contains(id)
+                    || !self.state.instances.get(id).is_some_and(|card| {
+                        card.zone == ZoneName::Discard && card.owner_seat == actor
+                    })
+            })
+        {
+            return Err(EngineError::Rejected(
+                "Invalid legacy discard tail.".to_owned(),
+            ));
+        }
+        if !unknown.is_empty()
+            || actual.len() != pile.len() + unknown.len()
+            || actual
+                .iter()
+                .any(|id| !pile.contains(id) && !unknown.contains(id))
+        {
+            return Err(EngineError::Rejected(
+                "Discard history is unavailable; do not infer order from instance enumeration."
+                    .to_owned(),
+            ));
+        }
+
+        let mut donors = Vec::new();
+        for id in pile {
+            let Some(card) = self.state.instances.get(&id) else {
+                continue;
+            };
+            if card.discarded_from_play != Some(true) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Character {
+                continue;
+            }
+            let identity_key = definition.identity_key.clone();
+            let mut identity_in_play = false;
+            for live in self.state.instances.values() {
+                if self.in_play(live) && self.def(live)?.identity_key == identity_key {
+                    identity_in_play = true;
+                    break;
+                }
+            }
+            if !identity_in_play {
+                donors.push(card.clone());
+            }
+        }
+        Ok(donors)
+    }
+
     // ts: Engine.medicalTokens and the repair cap on an individual recipient.
     fn fleet_support_repair_capacity(&self, actor: &str, fleet: &CardInstance) -> EngineResult<i64> {
         if fleet.controller_seat != actor || !self.in_play(fleet) || fleet.normal_damage <= 0

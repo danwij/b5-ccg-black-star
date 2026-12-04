@@ -56,6 +56,27 @@ fn partial_text<'v>(partial: &'v Map<String, Value>, key: &str) -> &'v str {
 }
 
 impl Engine {
+    // ts: verdictAbilities
+    pub(super) fn verdict_abilities(
+        &self, card: &crate::model::CardInstance,
+    ) -> EngineResult<Vec<crate::model::AbilityName>> {
+        let definition = self.def(card)?;
+        let reader = self.reader();
+        let mut highest = f64::NEG_INFINITY;
+        let mut choices = Vec::new();
+        for ability in super::participation::ABILITIES {
+            let value = reader.base_ability(card, &definition, ability)?;
+            if value > highest {
+                highest = value;
+                choices.clear();
+            }
+            if value == highest {
+                choices.push(ability);
+            }
+        }
+        Ok(choices)
+    }
+
     // ts: Engine.resolveDeclare
     /// `withReactionBudget` around the body: a declared card with a reaction budget is refused.
     pub(crate) fn resolve_declare(&mut self, actor: &str, option: &str) -> EngineResult<()> {
@@ -2060,7 +2081,29 @@ impl Engine {
             return unsupported("promptTargetConversionAbility");
         }
         if spec.is_some_and(|s| s.target_highest_base_ability == Some(true)) {
-            return unsupported("promptVerdictAbility");
+            if partial_text(&partial, "behaviorId") != "conflict.question-authority" {
+                return unsupported("promptVerdictAbility");
+            }
+            let source_generation = source.map(|source| source.entry_generation)
+                .ok_or(EngineError::Invariant("Question Authority without a declared source"))?;
+            let controller = character.controller_seat.clone();
+            let abilities = self.verdict_abilities(character)?;
+            let options: Vec<_> = abilities.iter().map(|ability| json!({"id":ability,"label":ability})).collect();
+            let choice = self.choice(
+                json!({
+                    "chooserSeat":controller,"kind":"list","optional":false,"visibility":"public",
+                    "prompt":"Choose the target's highest base ability type for this conflict.",
+                    "publicPrompt":format!("{} chooses a highest base ability.",self.name(&controller)),
+                    "options":options,"min":1,"max":1,
+                }),
+                literal(json!({
+                    "flow":"conflict-verdict-ability","actor":actor,"partial":partial,
+                    "targetId":character_id,"generation":generation,"controller":controller,
+                    "sourceGeneration":source_generation,
+                }))?,
+            )?;
+            self.prompt(choice);
+            return Ok(());
         }
         let conflict_id = self.add_conflict(&partial)?;
         let conflict = self.conflict_mut(&conflict_id)?;
@@ -2068,6 +2111,42 @@ impl Engine {
         conflict.target_card_generation = Some(generation);
         let message = format!("{} targets {name}.", self.name(actor));
         self.log("public", &message, None)?;
+        self.next_declaration()
+    }
+
+    pub(super) fn finish_question_authority_ability(
+        &mut self, actor: &str, choice: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let stale = || EngineError::Rejected("Choose a current highest base ability for the original target.".to_owned());
+        let mut partial = resume_partial(pending)?;
+        let behavior_id = partial_text(&partial, "behaviorId");
+        if behavior_id != "conflict.question-authority" {
+            return unsupported("finishConflictVerdictChoice: another base-ability conflict");
+        }
+        let declarer = pending.resume.get("actor").and_then(Value::as_str).ok_or_else(stale)?;
+        let target_id = pending.resume.get("targetId").and_then(Value::as_str).ok_or_else(stale)?;
+        let target = self.state.instances.get(target_id).ok_or_else(stale)?;
+        let source = self.state.instances.get(partial_text(&partial, "cardInstanceId")).ok_or_else(stale)?;
+        let ability = super::participation::ability_named(choice).ok_or_else(stale)?;
+        let spec = super::content::get_behavior(Some(behavior_id))?;
+        let spec = spec.as_ref().and_then(|behavior| behavior.conflict.as_ref()).ok_or_else(stale)?;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(target.entry_generation)
+            || target.controller_seat != actor
+            || pending.resume.get("controller").and_then(Value::as_str) != Some(actor)
+            || pending.resume.get("sourceGeneration").and_then(Value::as_i64) != Some(source.entry_generation)
+            || source.controller_seat != declarer
+            || !self.reviewed_conflict_target_legal(declarer, spec, target_id)?
+            || !self.verdict_abilities(target)?.contains(&ability)
+        {
+            return Err(stale());
+        }
+        let generation = target.entry_generation;
+        partial.insert("type".to_owned(), json!(ability));
+        let id = self.add_conflict(&partial)?;
+        let conflict = self.conflict_mut(&id)?;
+        conflict.declared_ability = Some(ability);
+        conflict.target_card_id = Some(target_id.to_owned());
+        conflict.target_card_generation = Some(generation);
         self.next_declaration()
     }
 

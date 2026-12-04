@@ -446,6 +446,23 @@ pub(super) fn milashi_suppression(ability: &ActivatedBehavior) -> bool {
         && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object226(_)])
 }
 
+pub(super) fn katai_ready(ability: &ActivatedBehavior) -> Option<&crate::model::ReadyActionSpec> {
+    use crate::model::{EffectOp, ReadyActionSpec};
+    let spec = ability.ready_action.as_ref()?;
+    let [EffectOp::Object108(op)] = ability.ops.as_slice() else { return None; };
+    let expected = ReadyActionSpec {
+        preserve: true, own: Some(true), cost: None, withdraw: None, inner_circle: None,
+        other_controller: None, withdraw_only_conflict: None, no_repeat_only_conflict: None,
+        no_repeat_conflict: Some(true), ban_previous_action: None,
+    };
+    (!ability.rotate && ability.allow_rotated == Some(true) && ability.validate_targets == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Fleet
+        && ability.target_attached_host == Some(true)
+        && ability.influence_cost.is_some_and(|cost| cost.0 == 5.0)
+        && op.spec == expected && *spec == expected)
+        .then_some(spec)
+}
+
 pub(super) fn repeating_lasers_ready(ability: &ActivatedBehavior) -> Option<&crate::model::ReadyActionSpec> {
     use crate::model::{EffectOp, ReadyActionSpec};
     let spec = ability.ready_action.as_ref()?;
@@ -497,6 +514,89 @@ pub(super) fn kullenbrak_event_gain(ability: &ActivatedBehavior) -> bool {
             if loss.amount.0 == 1.0 && loss.who.is_none() && gain.amount.0 == 1.0)
 }
 
+pub(super) fn saboteurs_unrest_opposition(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.validate_targets == Some(true) && ability.ops.is_empty()
+        && ability.opposition_per_initiator_unrest.is_some_and(|factor| factor.0 == 3.0)
+}
+
+pub(super) fn crystal_cities_paid_strength(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.conflict_type.as_deref() == Some("diplomacy") && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_none() && ability.choice_id.is_none() && ability.ops.is_empty()
+        && ability.paid_conflict_strength.as_ref().is_some_and(|spec| {
+            spec.per_point.0 == 3.0 && spec.support_only.is_none() && spec.multiplier.is_none()
+        })
+}
+
+pub(super) fn gobel_opposition(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.validate_targets == Some(true) && ability.conflict_must_target_controller == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object167(op)]
+            if op.ability == AbilityName::Leadership && op.half.is_none())
+}
+
+pub(super) fn dodger_lost_aftermath(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.discard_self == Some(true)
+        && ability.target == ActivatedBehaviorTarget::AnyInPlay && ability.validate_targets == Some(true)
+        && ability.target_lost_aftermath_on_controlled_character == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object320(_)])
+}
+
+pub(super) fn drakh_raiders_attack(ability: &ActivatedBehavior) -> bool {
+    use crate::model::EffectOp;
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Fleet
+        && ability.validate_targets == Some(true) && ability.fleet_target_any_faction == Some(true)
+        && ability.forbid_own_target == Some(true) && ability.require_ready_lower_military_target == Some(true)
+        && matches!(ability.ops.as_slice(), [EffectOp::Object245(rotate), EffectOp::Object42(damage)]
+            if rotate.record.is_none() && !damage.attack && damage.amount.0 == 1.0)
+}
+
+pub(super) fn war_fever_support(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.validate_targets == Some(true) && ability.ops.is_empty()
+        && ability.conflict_type.as_deref() == Some("military")
+        && ability.support_from_target_tension == Some(true)
+}
+
+pub(super) fn resupply_damage(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.validate_targets == Some(true)
+        && ability.choice_id.as_deref() == Some("remove-damage")
+        && ability.target_fleet_of_actor_race == Some(true)
+        && ability.target == ActivatedBehaviorTarget::AnyInPlay
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object36(op)]
+            if op.kind == crate::model::SevereOrNormal::Normal && op.amount.0 == 2.0
+                && op.repair.is_none() && op.without_healing.is_none())
+}
+
+pub(super) fn resupply_recovery(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.validate_targets == Some(true)
+        && ability.choice_id.as_deref() == Some("recover-support")
+        && ability.influence_cost.is_some_and(|cost| cost.0 == 3.0)
+        && ability.target == ActivatedBehaviorTarget::NoneValue && ability.ops.is_empty()
+        && ability.recover_named_discard.as_ref().is_some_and(|recovery| {
+            recovery.name == "Support Fleet" && recovery.forbid_won_war_target_last_turn == Some(true)
+        })
+}
+
+pub(super) fn immolan_ambassador_boost(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.require_ambassador_supporting == Some(true)
+        && ability.validate_targets == Some(true) && ability.ops.is_empty()
+        && ability.sustained_boost.as_ref().and_then(|spec| serde_json::to_value(spec).ok())
+            == Some(json!({"kind":"ability","ability":"intrigue","amount":3,"actorAmbassador":true}))
+}
+
+pub(super) fn servants_mark_search(ability: &ActivatedBehavior) -> bool {
+    use crate::model::{DeckSearchFilter, EffectOp, FirstOrChoose};
+    !ability.rotate && ability.allow_rotated == Some(true) && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.validate_targets == Some(true) && ability.choice_id.is_none()
+        && ability.purge_faction_mark_cost.as_ref().is_some_and(|cost| cost.mark == MarkName::Vorlon && cost.amount == 1)
+        && matches!(ability.ops.as_slice(), [EffectOp::Object8(op)]
+            if op.filter == DeckSearchFilter::VorlonRequirementOrPicture && op.selection == FirstOrChoose::First
+                && op.count.0 == 1.0 && op.reveal.is_none())
+}
+
 pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'_>> {
     let value = ability_value(ability)?;
     let fields = value
@@ -513,6 +613,15 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                 || matches!(key.as_str(), "conflictTargetsNonCorpsTeep" | "oppositionOnly")
                     && underground_leader_opposition(ability)
                 || key == "conflictInitiatorMarks" && nejokk_opposition(ability)
+                || key == "purgeFactionMarkCost" && servants_mark_search(ability)
+                || key == "requireAmbassadorSupporting" && immolan_ambassador_boost(ability)
+                || key == "targetFleetOfActorRace" && resupply_damage(ability)
+                || key == "recoverNamedDiscard" && resupply_recovery(ability)
+                || key == "supportFromTargetTension" && war_fever_support(ability)
+                || key == "targetLostAftermathOnControlledCharacter" && dodger_lost_aftermath(ability)
+                || key == "conflictMustTargetController" && gobel_opposition(ability)
+                || key == "paidConflictStrength" && crystal_cities_paid_strength(ability)
+                || key == "oppositionPerInitiatorUnrest" && saboteurs_unrest_opposition(ability)
                 || matches!(key.as_str(), "requireSourceTrait" | "targetForeignFactionRace")
                     && deep_agent_draw_ban(ability)
                 || key == "targetSharesHostConflict" && first_squadron_activation(ability)
@@ -526,13 +635,14 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                     && lochley_support(ability)
                 || matches!(key.as_str(), "requireTargetSpecies" | "counterPayment") && gerontocracy_spending(ability)
                 || key == "currentAbilityTarget" && movekk_activation(ability)
+                || key == "requireReadyLowerMilitaryTarget" && drakh_raiders_attack(ability)
                 || key == "targetLocationOfHostConflict" && second_squadron_activation(ability)
                 || matches!(key.as_str(), "requireSourceTrait" | "targetRaceDiscount") && sniper_activation(ability)
                 || matches!(key.as_str(), "requireSourceTrait" | "targetLoyalToActor")
                     && thug_mark_activation(ability)
                 || key == "brakiriStrength" && ability.brakiri_strength == Some(true)
                     && ability.target == ActivatedBehaviorTarget::NoneValue && ability.ops.is_empty()
-                || key == "readyAction" && sector_90_ready(ability).is_some()
+                || key == "readyAction" && (sector_90_ready(ability).is_some() || katai_ready(ability).is_some())
                 || matches!(key.as_str(), "readyAction" | "requireHostAttackThisTurn")
                     && repeating_lasers_ready(ability).is_some()
                 || key == "targetParticipantInInfluenceTransfer"
@@ -567,7 +677,8 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
         let galen_storage = name == "ongoingCard"
             && op.get("kind").and_then(Value::as_str) == Some("galen")
             && ability.target == ActivatedBehaviorTarget::NoneValue;
-        let movekk_rotate = name == "rotateTargetIfReady" && movekk_activation(ability);
+        let fleet_effect_rotate = name == "rotateTargetIfReady"
+            && (movekk_activation(ability) || drakh_raiders_attack(ability));
         let wisdom = name == "addWisdomTokens" && gerontocracy_collection(ability);
         let ranger_reveal = name == "revealSponsorTopCharacter" && ranger_reveal_activation(ability);
         let centauri_inspection = name == "inspectRandomHandAndTop" && centauri_hand_top_activation(ability);
@@ -576,15 +687,18 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
         guard(
-            (!SUPPORTED_OPS.contains(&name) && !movekk_rotate && !wisdom && !galen_storage && !psi_bottom && !ranger_reveal && !centauri_inspection && !abbut_inspection(ability) && !lennan_repair(ability) && !looking_ahead_inspection(ability) && !quest_activation_op(ability, op)
+            (!SUPPORTED_OPS.contains(&name) && !fleet_effect_rotate && !wisdom && !galen_storage && !psi_bottom && !ranger_reveal && !centauri_inspection && !abbut_inspection(ability) && !lennan_repair(ability) && !looking_ahead_inspection(ability) && !quest_activation_op(ability, op)
                 && !(name == "readyAction" && (sector_90_ready(ability).is_some()
-                    || repeating_lasers_ready(ability).is_some()))
+                    || repeating_lasers_ready(ability).is_some() || katai_ready(ability).is_some()))
                 && !(name == "temporaryMark"
                     && (thug_mark_activation(ability) || silent_majority_activation(ability)))
                 && !(name == "medicalService" && fleet_support_base_repair(ability))
                 && !(name == "filteredDeckSearch" && shadow_medallion_search(ability))
                 && !(name == "turnRule" && deep_agent_draw_ban(ability))
                 && !(name == "oppositionPerInitiatorMarks" && nejokk_opposition(ability))
+                && !(name == "filteredDeckSearch" && servants_mark_search(ability))
+                && !(name == "discardTarget" && dodger_lost_aftermath(ability))
+                && !(name == "grantAlternateOpposition" && gobel_opposition(ability))
                 && !(name == "suppressOppositionAtResolution" && milashi_suppression(ability))
                 && !(name == "loseInfluence" && kullenbrak_event_gain(ability)))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
@@ -952,6 +1066,23 @@ impl Engine {
                 return Ok(false);
             }
         }
+        if drakh_raiders_attack(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let target_definition = self.def(target)?;
+            if !behavior.is_some_and(|behavior| behavior.id == "fleet.drakh-raiders")
+                || !self.in_play(target) || target_definition.primary_type != CardType::Fleet
+                || target.controller_seat == actor || target.rotated || target.neutralized
+                || !self.can_effect_rotate_fleet(actor, target)?
+            {
+                return Ok(false);
+            }
+            let source_definition = self.def(source)?;
+            if self.reader().current_ability(target, &target_definition, AbilityName::Military)?
+                >= self.reader().current_ability(source, &source_definition, AbilityName::Military)?
+            {
+                return Ok(false);
+            }
+        }
         if movekk_activation(ability) {
             let Some(target) = target else { return Ok(false); };
             let definition = self.def(target)?;
@@ -1070,6 +1201,87 @@ impl Engine {
                 return Ok(false);
             }
         }
+        if saboteurs_unrest_opposition(ability)
+            && (!behavior.is_some_and(|behavior| behavior.id == "group.saboteurs")
+                || !self.conflict_by_id(target_id).is_some_and(|conflict| {
+                    conflict.status == ConflictStateStatus::Initiated && !conflict.multi_side
+                }))
+        {
+            return Ok(false);
+        }
+        if crystal_cities_paid_strength(ability)
+            && !behavior.is_some_and(|behavior| behavior.id == "enhancement.crystal-cities")
+        {
+            return Ok(false);
+        }
+        if gobel_opposition(ability) {
+            let Some(conflict) = self.conflict_by_id(target_id) else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "character.gobel")
+                || !self.conflict_targets_controller(conflict, &source.controller_seat)?
+            {
+                return Ok(false);
+            }
+        }
+        if dodger_lost_aftermath(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let Some(host) = target.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+            else { return Ok(false); };
+            let definition = self.def(target)?;
+            if !behavior.is_some_and(|behavior| behavior.id == "character.dodger")
+                || !self.in_play(target) || definition.primary_type != CardType::Aftermath
+                || !target.converted_subtypes.as_ref().unwrap_or(&definition.subtypes).iter()
+                    .any(|subtype| subtype.to_lowercase().contains("lost"))
+                || !self.in_play(host) || self.def(host)?.primary_type != CardType::Character
+                || host.controller_seat != actor
+            {
+                return Ok(false);
+            }
+        }
+        if war_fever_support(ability)
+            && (!behavior.is_some_and(|behavior| behavior.id == "enhancement.war-fever")
+                || self.war_fever_conflict_target(actor, target_id).is_none())
+        {
+            return Ok(false);
+        }
+        if resupply_damage(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let race = &faction(&self.state, actor)?.race;
+            if !behavior.is_some_and(|behavior| behavior.id == "group.resupply-network")
+                || !self.in_play(target) || self.def(target)?.primary_type != CardType::Fleet
+                || !self.loyal_to(target, Some(race.as_str()))?
+            {
+                return Ok(false);
+            }
+        }
+        if resupply_recovery(ability) {
+            if !behavior.is_some_and(|behavior| behavior.id == "group.resupply-network")
+                || faction(&self.state, actor)?.last_target_of_won_war_turn == self.state.turn.checked_sub(1)
+            {
+                return Ok(false);
+            }
+            return Ok(self.resupply_support_fleets(actor)?.iter().any(|card| {
+                target_id.is_none_or(|id| id == card.id)
+            }));
+        }
+        if immolan_ambassador_boost(ability) {
+            let Some(ambassador) = self.ambassador_card(faction(&self.state, actor)?)
+            else { return Ok(false); };
+            return Ok(target.is_none() && behavior.is_some_and(|behavior| behavior.id == "location.immolan-v")
+                && self.in_play(ambassador) && ambassador.controller_seat == actor && !ambassador.neutralized
+                && self.state.conflicts.iter().any(|conflict| {
+                    conflict.status == ConflictStateStatus::Initiated && conflict.commitments.iter().any(|entry| {
+                        entry.instance_id == ambassador.id && entry.role == crate::model::CommitmentRole::Support
+                    })
+                }));
+        }
+        if servants_mark_search(ability) {
+            if !behavior.is_some_and(|behavior| behavior.id == "agenda.servants-of-order") {
+                return Ok(false);
+            }
+            return Ok(self.servants_mark_holders(actor)?.iter().any(|(card, _)| {
+                target_id.is_none_or(|id| id == card.id)
+            }));
+        }
         if nejokk_opposition(ability)
             && (!behavior.is_some_and(|behavior| behavior.id == "character.nejokk")
                 || self.nejokk_conflict_strength(target_id)?.is_none_or(|amount| amount < 3.0))
@@ -1100,6 +1312,14 @@ impl Engine {
                                 && action_active(&self.state, entry.card_action_id.as_deref())
                         })
                 })
+            {
+                return Ok(false);
+            }
+        }
+        if let Some(spec) = katai_ready(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "enhancement.the-katai")
+                || !self.ready_target_legal(actor, spec, target)?
             {
                 return Ok(false);
             }
@@ -1603,6 +1823,68 @@ impl Engine {
             candidates.push(card);
         }
         Ok(candidates)
+    }
+
+    pub(super) fn war_fever_conflict_target(&self, actor: &str, id: Option<&str>) -> Option<(&str, &str)> {
+        let conflict = self.conflict_by_id(id).filter(|conflict| {
+            conflict.status == ConflictStateStatus::Initiated && conflict.r#type == "military"
+                && conflict.initiator_seat == actor
+        })?;
+        let target = conflict.target_faction_seat.as_deref().or_else(|| {
+            let card = conflict.target_location_id.as_deref().or(conflict.target_card_id.as_deref())?;
+            self.state.instances.get(card).map(|card| card.controller_seat.as_str())
+        })?;
+        (!target.is_empty() && target != actor
+            && active_factions(&self.state).any(|seat| seat.seat_id == target))
+            .then_some((conflict.id.as_str(), target))
+    }
+
+    pub(super) fn resupply_support_fleets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut cards = Vec::new();
+        for card in self.state.instances.values() {
+            if card.owner_seat == actor && card.zone == ZoneName::Discard && self.def(card)?.name == "Support Fleet" {
+                cards.push(card);
+            }
+        }
+        Ok(cards)
+    }
+
+    pub(super) fn servants_mark_holders(&self, actor: &str) -> EngineResult<Vec<(&CardInstance, i64)>> {
+        if self.purge_mark_blocked(MarkName::Vorlon)? {
+            return Ok(Vec::new());
+        }
+        self.fate_awaits_guard()?;
+        let mut holders = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card) && matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location) {
+                let quantity = super::helpers::safe_integer(
+                    self.simple_purgeable_total(card, MarkName::Vorlon)?.floor(), "Vorlon mark payment",
+                )?;
+                if quantity > 0 {
+                    holders.push((card, quantity));
+                }
+            }
+        }
+        Ok(holders)
+    }
+
+    pub(super) fn servants_mark_quote(
+        &self, actor: &str, source: &str, holder: Option<&str>,
+    ) -> EngineResult<Option<Value>> {
+        if !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        let mut quote = serde_json::Map::new();
+        quote.insert("sourceRef".to_owned(), json!(source));
+        quote.insert("mark".to_owned(), json!("vorlon"));
+        quote.insert("amount".to_owned(), json!(1));
+        quote.insert("factionTotal".to_owned(), json!(crate::model::JsNumber(
+            self.faction_mark_total(faction(&self.state, actor)?, MarkName::Vorlon)?,
+        )));
+        if let Some(holder) = holder {
+            quote.insert("holderRef".to_owned(), json!(holder));
+        }
+        Ok(Some(Value::Object(quote)))
     }
 
     pub(super) fn nejokk_conflict_strength(&self, id: Option<&str>) -> EngineResult<Option<f64>> {
@@ -2234,7 +2516,7 @@ impl Engine {
         )?;
         // fixedSupport and markSearch
         guard(
-            safe && matches!(id, "group.influential-lords" | "agenda.servants-of-order"),
+            safe && id == "group.influential-lords",
             "activation preview: fixed support or mark search",
         )?;
         guard(
@@ -2700,6 +2982,13 @@ impl Engine {
         {
             fields.insert("recoveryChoices".to_owned(), recovery);
         }
+        if !self.context.offers_only && behavior.id == "agenda.servants-of-order"
+            && activated_of(behavior).is_some_and(servants_mark_search)
+            && let Some(quote) = self.servants_mark_quote(actor, &card.id, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("markSearch".to_owned(), quote);
+        }
         if !self.context.offers_only
             && let Some(development) = self.ability_development_preview(actor, card, None)?
             && let Some(fields) = option.as_object_mut()
@@ -2713,6 +3002,153 @@ impl Engine {
             NativeCharacterActionKind::Effect,
             None,
         )
+    }
+
+    // ts: Engine.canSustainAbility, for the validated all-ability boost branch
+    /// Revalidate a live Hump-style sustained ability action against its current target.
+    pub(crate) fn can_sustain_ability(&self, source: &CardInstance) -> EngineResult<bool> {
+        let Some(action) = source.sustained_ability.as_deref() else {
+            return Ok(false);
+        };
+        if action.generation != source.entry_generation
+            || !source.rotated
+            || (source.neutralized && action.spec.works_while_neutralized != Some(true))
+            || !self.in_play(source)
+            || ((!action.spec.ready_lock.unwrap_or(false)
+                && action.spec.pacification.is_none()
+                && action.spec.assistant != Some(true))
+                && self.host_text_blanked(source)?)
+            || self.state.source_actions.iter().flatten().any(|record| {
+                record.boost.as_ref().is_some_and(|boost| boost.id == action.id)
+                    && (record.canceled || record.stopped.unwrap_or(false))
+            })
+        {
+            return Ok(false);
+        }
+        if action.spec.kind != SustainedBoostSpecKind::All
+            || action.spec.pacification.is_some()
+            || action.spec.mindwalkers == Some(true)
+            || action.spec.ready_lock == Some(true)
+            || action.spec.assistant == Some(true)
+            || action.spec.kind == SustainedBoostSpecKind::SheridanMarks
+            || action.spec.kind == SustainedBoostSpecKind::SuppressStrife
+        {
+            return Err(EngineError::Unsupported(
+                "canSustainAbility: a non-all sustained action",
+            ));
+        }
+        for control in self.state.instances.values() {
+            let Some(data) = control.aftermath_control.as_deref() else {
+                continue;
+            };
+            if self
+                .behavior(control)?
+                .as_ref()
+                .and_then(|behavior| behavior.aftermath.as_ref())
+                .is_some_and(|aftermath| aftermath.walkabout == Some(true))
+                && data.host_generation == source.entry_generation
+                && control.attached_to.as_deref() == Some(source.id.as_str())
+                && self.in_play(control)
+                && !control.neutralized
+                && !self.host_text_blanked(control)?
+                && data.start_turn.is_some_and(|turn| {
+                    let current_turn = self.state.turn as f64;
+                    current_turn >= turn.0 && current_turn <= turn.0
+                })
+            {
+                return Ok(false);
+            }
+        }
+        let behavior = self.behavior(source)?;
+        let Some(behavior) = behavior.as_deref() else {
+            return Ok(false);
+        };
+        let activated = activation_choices(behavior)
+            .into_iter()
+            .find(|choice| {
+                choice.sustained_boost.as_ref().is_some_and(|boost| {
+                    boost.kind == action.spec.kind && boost.ability == action.spec.ability
+                })
+            })
+            .or_else(|| {
+                activated_of(behavior).filter(|choice| {
+                    choice.sustained_boost.as_ref().is_some_and(|boost| {
+                        boost.kind == action.spec.kind && boost.ability == action.spec.ability
+                    })
+                })
+            });
+        let Some(activated) = activated.filter(|choice| {
+            choice.sustained_boost.is_some()
+                && choice.influence_cost.is_none()
+                && choice.discard_self != Some(true)
+                && choice.printed_payment.is_none()
+        }) else {
+            return Ok(false);
+        };
+        let supported = supported(activated)?;
+        for reference in &action.targets {
+            let Some(target) = self.state.instances.get(&reference.id) else {
+                continue;
+            };
+            if target.entry_generation != reference.generation || !self.in_play(target) {
+                continue;
+            }
+            let target_is_legal = if action.spec.actor_ambassador == Some(true) {
+                faction(&self.state, &source.controller_seat)?
+                    .ambassador_instance_id
+                    .as_deref()
+                    == Some(target.id.as_str())
+                    && self.activation_target_legal(
+                        &source.controller_seat,
+                        source,
+                        supported,
+                        None,
+                        None,
+                    )?
+            } else if let Some(name) = action
+                .spec
+                .all_named
+                .as_deref()
+                .filter(|name| !name.is_empty())
+            {
+                self.def(target)?.name == name
+            } else if action.spec.require_target_current_ability == Some(true) {
+                let mut preview = target.clone();
+                preview.continuous.retain(|modifier| {
+                    modifier.sustain_action_id.as_deref() != Some(action.id.as_str())
+                });
+                self.activation_target_legal(
+                    &source.controller_seat,
+                    source,
+                    supported,
+                    Some(&preview),
+                    Some(&target.id),
+                )?
+            } else {
+                self.activation_target_legal(
+                    &source.controller_seat,
+                    source,
+                    supported,
+                    Some(target),
+                    Some(&target.id),
+                )?
+            };
+            let has_sustained_effect = action
+                .spec
+                .exclusive_target_key
+                .as_deref()
+                .is_some_and(|key| !key.is_empty())
+                || action.spec.damage_resist.is_some_and(|amount| amount != 0)
+                || action.spec.psi_contribution.is_some_and(|amount| amount != 0)
+                || target.continuous.iter().any(|modifier| {
+                    modifier.sustain_action_id.as_deref() == Some(action.id.as_str())
+                        && modifier.amount > 0
+                });
+            if target_is_legal && has_sustained_effect {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     // ts: Engine.collectActionOptions, the activation loop

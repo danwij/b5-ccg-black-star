@@ -1114,7 +1114,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaChangeLocked
-    fn agenda_change_locked(&self, seat_id: &str) -> EngineResult<bool> {
+    pub(super) fn agenda_change_locked(&self, seat_id: &str) -> EngineResult<bool> {
         let terror = self
             .response_sources(ResponseCardPolicy::Terror)?
             .iter()

@@ -1725,6 +1725,10 @@ impl Run<'_> {
             return unsupported(format!("`call` with a live result or exception assertion: {function}"));
         }
         let result = match (function, args) {
+            ("conflict-outcomes.conflictCanLowerTensions", [conflict]) => {
+                let conflict = self.argument(conflict)?;
+                Self::read_helper_probe(&self.engine()?, function, &[conflict])?
+            }
             ("conflict-outcomes.conflictCanRewardFaction", [state, conflict, seat]) if is_state(state) => {
                 let conflict = self.argument(conflict)?;
                 let seat = self.argument(seat)?;
@@ -1744,6 +1748,10 @@ impl Run<'_> {
                     function,
                     &[card, definition, trait_name],
                 )?
+            }
+            ("conflict-outcomes.conflictCanRaiseTensions", [conflict]) => {
+                let conflict = self.argument(conflict)?;
+                Self::read_helper_probe(&self.engine()?, function, &[conflict])?
             }
             ("conflict-outcomes.conflictCanChangeBabylon", [conflict, direction]) => {
                 let conflict = self.argument(conflict)?;

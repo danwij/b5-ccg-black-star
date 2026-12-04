@@ -941,7 +941,15 @@ impl Engine {
         }
         guard(event.tactical_event.is_some(), "prepareTacticalEvent")?;
         guard(event.combat_search_policy.is_some(), "finishPlay: a combat search")?;
-        guard(event.entry_policy_event.is_some(), "prepareEntryPolicyEvent")?;
+        match event.entry_policy_event {
+            Some(crate::model::EntryPolicyEventKind::Chart) if self.instance(card_id)?.definition_id == "owner:229" => {
+                if self.prepare_charting_agenda(actor, card_id)? {
+                    return Ok(None);
+                }
+            }
+            Some(_) => return Err(EngineError::Unsupported("prepareEntryPolicyEvent")),
+            None => {}
+        }
         guard(event.faction_event.is_some(), "prepareFactionEvent")?;
         if let Some(tactic) = event.participant_tactic {
             guard(tactic != crate::model::ParticipantTacticKind::Cost, "prepareParticipantTactic")?;
@@ -967,7 +975,15 @@ impl Engine {
             )?;
         }
         guard(event.assembly.is_some(), "prepareAssembly")?;
-        guard(event.entry_economy.is_some(), "prepareEntryEconomy")?;
+        match event.entry_economy {
+            Some(crate::model::EventBehaviorEntryEconomy::Business) if self.instance(card_id)?.definition_id == "owner:658" => {
+                if self.prepare_business_entry(actor, card_id)? {
+                    return Ok(None);
+                }
+            }
+            Some(_) => return Err(EngineError::Unsupported("prepareEntryEconomy")),
+            None => {}
+        }
         guard(set(event.chrysalis), "prepareChrysalis")?;
         if event.casualty_treatment.is_some() && self.prepare_casualty(actor, card_id, target_id)? {
             return Ok(None);
@@ -2799,6 +2815,9 @@ impl Engine {
                     - js::max(0.0, printed_paid),
             ),
         );
+        if event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Business) {
+            self.pay_business_discards(actor, card_id)?;
+        }
         let receipts_before = self.state.payment_receipts.as_ref().map_or(0, Vec::len);
         let payment_error = if repair.is_some() {
             match self.pay_activation_influence(actor, influence - effect_text)? {
@@ -3072,6 +3091,280 @@ impl Engine {
         Ok(())
     }
 
+    pub(crate) fn business_targets(
+        &self, actor: &str, source: &CardInstance,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        let seat = faction(&self.state, actor)?;
+        let event_cost = self.event_influence_cost(actor, source, None)?;
+        let hand = self.hand(actor)?;
+        let spendable = self.payment_spendable(seat)?;
+        let mut candidates = Vec::new();
+        for card in &hand {
+            let definition = self.def(card)?;
+            if card.id == source.id || definition.primary_type != CardType::Character
+                || !self.can_sponsor(seat, card, false, true)?
+            {
+                continue;
+            }
+            let additional = self.unrest_play_surcharge(actor)?
+                + self.shadow_card_surcharge(seat, &definition)? + self.sponsor_text_application(&definition)?;
+            if spendable < event_cost + additional
+                || !self.effective_bold_traits(card)?.iter().any(|name| js::contains_word_ignore_ascii_case(name, "corporate"))
+                || definition.undefined_influence_cost == Some(true)
+                || !definition.printed_cost.is_some_and(|cost| cost >= 0 && (cost as usize) <= hand.len().saturating_sub(2))
+                || self.promotion_restriction_allow_starting(card, true)?
+            {
+                continue;
+            }
+            candidates.push(*card);
+        }
+        Ok(candidates)
+    }
+
+    fn prepare_business_entry(&mut self, actor: &str, id: &str) -> EngineResult<bool> {
+        let source = self.instance(id)?;
+        let candidates = self.business_targets(actor, source)?;
+        let (cards, count, flow, prompt, public_prompt) = if let Some(choice) = &source.entry_event_choice {
+            if choice.source_generation != source.entry_generation {
+                return rejected("That entry target changed.");
+            }
+            let Some(target) = candidates.into_iter().find(|card| {
+                card.id == choice.target_id && card.entry_generation == choice.target_generation
+            }) else { return rejected("That entry target changed."); };
+            if choice.costs.is_some() {
+                self.business_discard_ids(actor, id)?;
+                return Ok(false);
+            }
+            let count = self.def(target)?.printed_cost.ok_or_else(|| EngineError::Invariant("Business: printed cost"))?;
+            if count == 0 {
+                let choice = self.instance_mut(id)?.entry_event_choice.as_mut()
+                    .ok_or_else(|| EngineError::Invariant("Business: selected target"))?;
+                choice.costs = Some(Vec::new());
+                return Ok(false);
+            }
+            (self.hand(actor)?.into_iter().filter(|card| card.id != id && card.id != target.id).collect(), count,
+                "entry-economy-cost", format!("Choose {count} cards to discard as the sponsorship cost."),
+                format!("{} is paying a hand discard cost.", self.name(actor)))
+        } else {
+            if candidates.is_empty() {
+                return rejected("No eligible character can enter from that source.");
+            }
+            (candidates, 1, "entry-economy-choice", "Choose the character to enter play.".to_owned(),
+                format!("{} is choosing a character.", self.name(actor)))
+        };
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in cards {
+            options.push(json!({"id":card.id,"label":self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        let partial = json!({
+            "questionSourceId":id,"chooserSeat":actor,"kind":"list","optional":false,
+            "visibility":"chooser","prompt":prompt,"publicPrompt":public_prompt,
+            "options":options,"min":count,"max":count,
+        });
+        let resume = Map::from_iter([
+            ("flow".to_owned(),json!(flow)),("sourceId".to_owned(),json!(id)),
+            ("generation".to_owned(),json!(source.entry_generation)),
+            ("turn".to_owned(),json!(self.state.turn)),("entries".to_owned(),Value::Object(entries)),
+        ]);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    pub(crate) fn finish_business_entry_choice(
+        &mut self, actor: &str, pending: &crate::model::PendingChoice, options: &[String],
+    ) -> EngineResult<()> {
+        let id = pending.resume.get("sourceId").and_then(Value::as_str)
+            .ok_or_else(|| EngineError::Invariant("Business: choice source"))?;
+        let source = self.must_control_hand(actor, id)?;
+        if source.definition_id != "owner:658"
+            || Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
+            || Some(self.state.turn) != pending.resume.get("turn").and_then(Value::as_i64)
+        {
+            return rejected("That entry selection changed.");
+        }
+        let generation = source.entry_generation;
+        let entries = pending.resume.get("entries");
+        let mut selected = Vec::new();
+        for option in options {
+            let card = self.must_control_hand(actor, option)?;
+            if Some(card.entry_generation) != entries.and_then(|entries| entries.get(option)).and_then(Value::as_i64) {
+                return rejected("That entry selection changed.");
+            }
+            selected.push(IdGeneration { id: option.clone(), generation: card.entry_generation });
+        }
+        let source = self.instance_mut(id)?;
+        if pending.flow() == Some("entry-economy-choice") {
+            let [target] = selected.as_slice() else { return rejected("That entry selection changed."); };
+            source.entry_event_choice = Some(Box::new(crate::model::CardInstanceEntryEventChoice {
+                target_id: target.id.clone(), target_generation: target.generation,
+                source_generation: generation, costs: None, additional_influence_paid: None,
+            }));
+        } else {
+            let choice = source.entry_event_choice.as_mut()
+                .ok_or_else(|| EngineError::Rejected("Missing entry target.".to_owned()))?;
+            choice.costs = Some(selected);
+        }
+        self.finish_play(actor, id, None)
+    }
+
+    fn business_discard_ids(&self, actor: &str, id: &str) -> EngineResult<Vec<String>> {
+        let source = self.instance(id)?;
+        let Some(choice) = &source.entry_event_choice else { return rejected("Those hand discard costs changed."); };
+        let target = self.must_control_hand(actor, &choice.target_id)?;
+        let Some(costs) = &choice.costs else { return rejected("Those hand discard costs changed."); };
+        if target.entry_generation != choice.target_generation || source.entry_generation != choice.source_generation
+            || self.def(target)?.printed_cost != Some(costs.len() as i64)
+        {
+            return rejected("Those hand discard costs changed.");
+        }
+        let mut seen = std::collections::HashSet::new();
+        for cost in costs {
+            if !seen.insert(cost.id.as_str()) || cost.id == id || cost.id == choice.target_id
+                || self.must_control_hand(actor, &cost.id)?.entry_generation != cost.generation
+            {
+                return rejected("Those hand discard costs changed.");
+            }
+        }
+        Ok(costs.iter().map(|cost| cost.id.clone()).collect())
+    }
+
+    pub(crate) fn pay_business_discards(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let costs = self.business_discard_ids(actor, id)?;
+        self.with_discard_batch(|engine| {
+            for cost in &costs {
+                engine.remove_instance(cost, ZoneName::Discard)?;
+            }
+            Ok(())
+        })
+    }
+
+    fn apply_business_entry(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let target = self.instance(id)?.entry_event_choice.as_ref()
+            .ok_or_else(|| EngineError::Invariant("Business: selected target"))?.target_id.clone();
+        let seat = faction(&self.state, actor)?;
+        let applied = seat.applied_influence;
+        let temporary = seat.temporary_influence;
+        self.sponsor_business_character(actor, &target)?;
+        let seat = faction(&self.state, actor)?;
+        let additional = seat.applied_influence - applied + temporary - seat.temporary_influence;
+        let generation = self.instance(&target)?.entry_generation;
+        let choice = self.instance_mut(id)?.entry_event_choice.as_mut()
+            .ok_or_else(|| EngineError::Invariant("Business: selected target"))?;
+        choice.additional_influence_paid = Some(crate::model::JsNumber(additional as f64));
+        self.record_benefit(json!({
+            "kind":"eventEntry","entryOrigin":"hand","seatId":actor,"amount":1,
+            "targetInstanceId":target,"targetEntryGeneration":generation,"sourceInstanceId":id,
+        }))
+    }
+
+    pub(crate) fn charting_agendas(&self, actor: &str) -> EngineResult<Vec<crate::model::IdGenerationKey>> {
+        let seat = faction(&self.state, actor)?;
+        if self.state.instances.values().any(|card| card.zone == ZoneName::Agenda && card.controller_seat == actor) {
+            return Ok(Vec::new());
+        }
+        let mut candidates = Vec::new();
+        for card in self.state.instances.values() {
+            if card.owner_seat != actor || card.zone != ZoneName::Deck
+                || self.def(card)?.primary_type != CardType::Agenda
+            {
+                continue;
+            }
+            let mut in_hand = card.clone();
+            in_hand.zone = ZoneName::Hand;
+            if self.can_sponsor(seat, &in_hand, true, true)? {
+                candidates.push(crate::model::IdGenerationKey {
+                    id: card.id.clone(),
+                    generation: card.entry_generation,
+                    key: card.secret_key.clone(),
+                });
+            }
+        }
+        Ok(candidates)
+    }
+
+    fn prepare_charting_agenda(&mut self, actor: &str, id: &str) -> EngineResult<bool> {
+        let candidates = self.charting_agendas(actor)?;
+        if candidates.is_empty() {
+            return rejected("That entry policy's requirements are not met.");
+        }
+        let source = self.instance(id)?;
+        if let Some(choice) = &source.entry_policy_choice {
+            if choice.generation.0 != source.entry_generation as f64
+                || !matches!(choice.entries.as_slice(), [entry] if candidates.contains(entry))
+            {
+                return rejected("That entry selection changed.");
+            }
+            return Ok(false);
+        }
+        let mut options = Vec::new();
+        for entry in &candidates {
+            options.push(json!({"id":entry.id,"label":self.def(self.instance(&entry.id)?)?.name}));
+        }
+        let partial = json!({
+            "questionSourceId":id,"chooserSeat":actor,"kind":"target","optional":false,
+            "visibility":"chooser","prompt":"Choose an eligible agenda from your deck to put into play as a Major Agenda.",
+            "publicPrompt":format!("{} is choosing cards to enter play.",self.name(actor)),
+            "options":options,"min":1,"max":1,
+        });
+        let resume = Map::from_iter([
+            ("flow".to_owned(),json!("entry-policy-selection")),
+            ("sourceId".to_owned(),json!(id)),
+            ("generation".to_owned(),json!(source.entry_generation)),
+            ("entries".to_owned(),json!(candidates)),
+        ]);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    pub(crate) fn finish_charting_agenda(
+        &mut self, actor: &str, pending: &crate::model::PendingChoice, option: &str,
+    ) -> EngineResult<()> {
+        let id = pending.resume.get("sourceId").and_then(Value::as_str)
+            .ok_or_else(|| EngineError::Invariant("entry-policy-selection: source"))?;
+        let source = self.must_control_hand(actor, id)?;
+        if source.definition_id != "owner:229" || source.controller_seat != actor
+            || Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
+        {
+            return rejected("That event changed.");
+        }
+        let entries = pending.resume.get("entries").and_then(Value::as_array)
+            .ok_or_else(|| EngineError::Invariant("entry-policy-selection: entries"))?;
+        let Some(value) = entries.iter().find(|value| value.get("id").and_then(Value::as_str) == Some(option))
+        else { return rejected("Choose an offered card."); };
+        let entry = literal::<crate::model::IdGenerationKey>(value.clone())?;
+        if !self.charting_agendas(actor)?.contains(&entry) {
+            return rejected("That entry selection changed.");
+        }
+        let generation = crate::model::JsNumber(source.entry_generation as f64);
+        self.instance_mut(id)?.entry_policy_choice = Some(Box::new(crate::model::CardInstanceEntryPolicyChoice {
+            generation, entries: vec![entry],
+        }));
+        self.finish_play(actor, id, None)
+    }
+
+    fn apply_charting_agenda(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let source = self.instance(id)?;
+        guard(source.definition_id != "owner:229", "applyEntryPolicyEvent")?;
+        let Some(choice) = &source.entry_policy_choice else {
+            return rejected("That entry selection changed.");
+        };
+        let [entry] = choice.entries.as_slice() else {
+            return rejected("That entry selection changed.");
+        };
+        if choice.generation.0 != source.entry_generation as f64 || !self.charting_agendas(actor)?.contains(entry) {
+            return rejected("That entry policy changed.");
+        }
+        let id = entry.id.clone();
+        self.enter_play_by(&id, ZoneName::Agenda, actor, actor, super::entry::EntryMethod::PutIntoPlay)?;
+        let card = self.instance_mut(&id)?;
+        card.major_agenda_generation = Some(crate::model::JsNumber(card.entry_generation as f64));
+        self.shuffle_owned_deck(actor, "charting-course")
+    }
+
     /// The effects of `finishPlay`, between its recording flags.
     fn play_effects(
         &mut self,
@@ -3101,6 +3394,9 @@ impl Engine {
                 receipt.insert("effectSequence".into(), json!(sequence));
             }
             self.record_benefit(Value::Object(receipt))?;
+        }
+        if event.entry_policy_event == Some(crate::model::EntryPolicyEventKind::Chart) {
+            self.apply_charting_agenda(actor, card_id)?;
         }
         let control = event.conflict_control.map(wire).transpose()?;
         let records_application = is_reversal(event)
@@ -3194,6 +3490,9 @@ impl Engine {
             let paid = variable.unwrap_or_default();
             let rotation = choices.rotation_cost_id.as_deref();
             self.apply_chosen_influence(actor, card_id, mode, paid, targets, rotation)?;
+        }
+        if event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Business) {
+            self.apply_business_entry(actor, card_id)?;
         }
         if let Some(repair) = repair {
             return self.apply_ops(actor, card_id, &[repair], targets);
@@ -3681,7 +3980,7 @@ impl Engine {
             recycled_hand_key: None,
         };
         if let Some(effect) = self.state.council_vote_effect.as_mut()
-            && effect.source_id == card_id && matches!(play.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073")
+            && effect.source_id == card_id && matches!(play.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073" | "owner:20" | "owner:954")
         {
             effect.event_play_id = Some(play.id.clone());
         }
@@ -3744,7 +4043,7 @@ impl Engine {
                         let linked_spirit = effect.after_conflict_id.is_none()
                             && effect.aftermath_play_id.is_none()
                             && effect.source_snapshot.as_ref().is_some_and(|source| {
-                                source.id == card_id && matches!(source.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073")
+                                source.id == card_id && matches!(source.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073" | "owner:20" | "owner:954")
                                     && state.instances.get(card_id).is_some_and(|live| {
                                         live.definition_id == source.definition_id
                                             && live.entry_generation == source.entry_generation
