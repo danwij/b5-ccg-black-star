@@ -62,6 +62,7 @@ pub mod error;
 mod event_costs;
 mod events;
 mod final_temporal;
+mod revealed_prefix;
 mod fleet_options;
 mod fleet_withdrawal;
 mod foreign_actions;

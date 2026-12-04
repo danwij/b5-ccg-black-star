@@ -1234,6 +1234,7 @@ impl Engine {
                     | "retain-top-entry"
                     | "typed-hand-discard"
                     | "third-age-order"
+                    | "revealed-prefix-restore"
                     | "inspection-rotation-costs"
                     | "inspection-hand-target"
                     | "inspection-bottom"
@@ -1664,6 +1665,9 @@ impl Engine {
             }
             Some("inspection-hand-target") => {
                 return self.answer_portents_hand(actor, pending, &option);
+            }
+            Some("revealed-prefix-restore") => {
+                return self.answer_revealed_prefix(actor, pending, &option);
             }
             Some("third-age-order") => {
                 return self.answer_third_age_order(actor, pending, &option);

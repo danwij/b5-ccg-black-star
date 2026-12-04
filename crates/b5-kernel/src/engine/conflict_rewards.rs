@@ -1765,6 +1765,10 @@ impl Engine {
                 )?;
                 self.card_targets_accept(actor, source_id, &card_targets, targets)?;
             }
+            if op.op() == "revealUntilCharacterRestore" {
+                self.begin_revealed_character_prefix(actor, source_id)?;
+                continue;
+            }
             if let EffectOp::Object59(temporal) = op {
                 self.apply_final_temporal(actor, source_id, temporal.kind, targets)?;
                 continue;
