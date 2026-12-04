@@ -17,7 +17,7 @@ use crate::model::{
     IdGeneration,
     ActWarOrRamming, OperationKind, ShadowOrVorlon,
     AbilityName, ApplicationPaymentRefund, CardInstance, CardType, ConflictStateStatus,
-    ContinuityCardPolicy, EffectOp, EventApplicationContext, EventBehavior,
+    ContinuityCardPolicy, EffectOp, EventApplicationContext, EventBehavior, EventBehaviorStateTreatment,
     EventBehaviorChooseInfluence, EventBehaviorDamageEvent, EventBehaviorTarget, EventPlayRecord,
     FactionStateRestrictedRestorations, IdAmount, IdentityClass, MarkName, OngoingCardPolicy, SupportOrOppose,
     PremonitionReplaysResumeStackType,
@@ -1910,6 +1910,24 @@ impl Engine {
             || event.ops.iter().any(|op| op.op() == "raceDrink"))
     }
 
+    // ts: Engine.stateTreatmentTargetLegal, the Shadow Strike branch
+    pub(crate) fn state_treatment_target_legal(
+        &self,
+        _actor: &str,
+        kind: EventBehaviorStateTreatment,
+        target: &CardInstance,
+    ) -> EngineResult<bool> {
+        if !self.in_play(target) {
+            return Ok(false);
+        }
+        match kind {
+            EventBehaviorStateTreatment::ShadowStrike => {
+                Ok(self.def(target)?.primary_type == CardType::Fleet)
+            }
+            _ => Err(EngineError::Unsupported("stateTreatmentTargetLegal: another treatment kind")),
+        }
+    }
+
     // ts: Engine.eventAdditionalTargetLegal
     /// Clauses that need an untranslated helper are refused for any event that has them.
     pub(crate) fn event_additional_target_legal(
@@ -2040,7 +2058,11 @@ impl Engine {
         )? {
             return Ok(false);
         }
-        guard(event.state_treatment.is_some(), "stateTreatmentTargetLegal")?;
+        if let Some(treatment) = event.state_treatment
+            && !self.state_treatment_target_legal(actor, treatment, target)?
+        {
+            return Ok(false);
+        }
         guard(
             set(event.require_opposing_own_conflict),
             "eventAdditionalTargetLegal: opposition",
@@ -3049,6 +3071,11 @@ impl Engine {
             return self.prompt_monitored_opening();
         }
         guard(event.required_draw_cards.is_some(), "continueDrawAwards")?;
+        if self.state.pending_discard_retrieval.is_some()
+            && self.behavior(self.instance(card_id)?)?.is_some_and(|behavior| behavior.id == "event.recalled-to-service")
+        {
+            return self.open_discard_retrieve_responses();
+        }
         guard(
             self.state.pending_discard_retrieval.is_some(),
             "openResponses: discardRetrieve",

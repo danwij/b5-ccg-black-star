@@ -113,6 +113,57 @@ impl Engine {
         Ok(true)
     }
 
+    // ts: Engine.generatedDiscardTypes
+    pub(crate) fn generated_discard_types(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<Vec<String>> {
+        use crate::model::{ABILITIES, EnhancementBehaviorGeneratedDiscardConflict as Spec,
+            EnhancementOrContingencyOrAftermath};
+        let Some(behavior) = self.behavior(source)? else {
+            return Ok(Vec::new());
+        };
+        let enhancement = behavior.enhancement.as_ref()
+            .and_then(|effect| effect.generated_discard_conflict.as_ref());
+        let aftermath = behavior.aftermath.as_ref()
+            .and_then(|effect| effect.generated_discard_conflict.as_ref());
+        let spec = match enhancement {
+            Some(Spec::Bool(false)) => return Ok(Vec::new()),
+            Some(Spec::Bool(true)) => None,
+            Some(Spec::Object(spec)) => Some(spec),
+            None if source.converted_card_type == Some(EnhancementOrContingencyOrAftermath::Aftermath) => {
+                let Some(spec) = aftermath else { return Ok(Vec::new()); };
+                Some(spec)
+            }
+            None => return Ok(Vec::new()),
+        };
+        if spec.is_some_and(|spec| spec.controller_of_host_only == Some(true))
+            && !source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+                .is_some_and(|host| self.in_play(host) && host.controller_seat == actor)
+        {
+            return Ok(Vec::new());
+        }
+        let option = format!("declare-discard:{}:{}", source.id, source.entry_generation);
+        if !self.in_play(source) || self.host_text_blanked(source)? || self.no_conflicts_rule()
+            || self.only_initiator_blocks(actor) || !self.declaration_source_available(actor, &option)?
+        {
+            return Ok(Vec::new());
+        }
+        let single = spec.filter(|spec| spec.r#type != "any");
+        let choices = single.map_or_else(
+            || ABILITIES.into_iter().map(super::participation::ability_text).collect::<Vec<_>>(),
+            |spec| vec![spec.r#type.as_str()],
+        );
+        let mut allowed = Vec::new();
+        for kind in choices {
+            if self.isa_declaration_allowed(actor, kind, "enhancement.generated-discard", None, None)? {
+                allowed.push(kind.to_owned());
+            }
+        }
+        Ok(allowed)
+    }
+
     // ts: Engine.canDeclareFromDeck
     pub(crate) fn can_declare_from_deck(
         &self,
@@ -1275,6 +1326,7 @@ impl Engine {
                     | "location-damage-restore"
                     | "activated-restoration"
                     | "activated-conflict-strength"
+                    | "activate-own-tension-race"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
                     | "normal-heal-amount"
                     | "activated-mark-payment"
@@ -1310,7 +1362,7 @@ impl Engine {
             });
         }
         if flow == Some("conflict-declaration-tension") {
-            return self.finish_disinformation_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+            return self.finish_verdict_tension(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("condition-choice") && pending.resume.get("kind").and_then(Value::as_str) == Some("schism") {
             return self.answer_schism(actor, pending, option_ids);
@@ -1467,10 +1519,21 @@ impl Engine {
             return self.finish_council_recognition(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("resolution-package") {
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("arrest-dissidents") {
+                return self.finish_arrest_dissidents_reward(actor, option_ids, pending);
+            }
             return self.finish_complete_support_reward(actor, option_ids, pending);
         }
         if flow == Some("fleet-resolution-support") {
             return self.finish_fleet_resolution_support(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("continuity-card")
+            && pending.resume.get("kind").and_then(Value::as_str) == Some("mistaken-target")
+        {
+            return self.finish_mistaken_identity(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("resolution-location-opposition") {
+            return self.finish_resolution_location_opposition(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("resolution-character-opposition") {
             return self.finish_resolution_character_opposition(actor, option_ids.first().map_or("", String::as_str), pending);
@@ -1537,6 +1600,9 @@ impl Engine {
         }
         if flow == Some("activated-conflict-strength") {
             return self.finish_conflict_strength(actor, &option, pending);
+        }
+        if flow == Some("activate-own-tension-race") {
+            return self.finish_tension_destination(actor, pending, &option);
         }
         if flow == Some("activate-choice") {
             return self.finish_activation_choice(actor, &option, pending);
@@ -1834,6 +1900,9 @@ impl Engine {
         }
         if flow == Some("race-conflict-target") {
             return self.finish_race_conflict_target(actor, &option, pending);
+        }
+        if flow == Some("civic-targets") {
+            return self.finish_agitation_targets(actor, &option, pending);
         }
         if flow == Some("faction-pair-conflict-target") {
             return self.finish_faction_pair_target(actor, &option, pending);

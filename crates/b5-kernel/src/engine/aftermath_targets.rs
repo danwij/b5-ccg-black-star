@@ -50,6 +50,68 @@ const MARKS: [MarkName; 6] = [
 ];
 
 impl Engine {
+    // ts: Engine.settlementEntries, rivalry branch
+    /// The fixed rivalry helper returns only unprotected, in-play Inner Circle characters
+    /// controlled by the selected target seat, excluding that faction's ambassador.
+    pub(crate) fn settlement_entries(
+        &self,
+        actor: &str,
+        kind: &str,
+        _conflict: &ConflictState,
+        targets: &[String],
+    ) -> EngineResult<Vec<&CardInstance>> {
+        guard(kind != "rivalry", "settlementEntries: another settlement kind")?;
+        let target_refs: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let target_seat = self.target_seat(&target_refs, actor);
+        let mut entries = Vec::new();
+        for card in self.state.instances.values() {
+            if !self.in_play(card)
+                || self.aftermath_protected(&card.controller_seat)
+                || card.controller_seat != target_seat
+                || card.zone != ZoneName::InnerCircle
+                || self.def(card)?.primary_type != CardType::Character
+                || self.state.factions.iter().any(|faction| {
+                    faction.ambassador_instance_id.as_deref() == Some(card.id.as_str())
+                })
+            {
+                continue;
+            }
+            entries.push(card);
+        }
+        Ok(entries)
+    }
+
+    // ts: Engine.resolutionAftermathPayers, the Pundits payer branch
+    pub(crate) fn resolution_aftermath_payers(
+        &self,
+        actor: &str,
+        _conflict: &ConflictState,
+        kind: &str,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        guard(kind != "pundits", "resolutionAftermathPayers: another resolution change")?;
+        let mut payers = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card)
+                || card.face_down
+                || card.rotated
+                || card.neutralized
+                || !self.can_rotate_card_for_cost(card)?
+            {
+                continue;
+            }
+            let media = self.effective_bold_traits(card)?.iter().any(|trait_name| {
+                trait_name.split('.').any(|section| {
+                    let lower = section.trim_start().to_lowercase();
+                    lower.strip_prefix("media").is_some_and(|after| {
+                        after.chars().next().is_none_or(char::is_whitespace)
+                    })
+                })
+            });
+            if media { payers.push(card); }
+        }
+        Ok(payers)
+    }
+
     // ts: Engine.universalConflictAbility
     pub(super) fn universal_conflict_ability(
         &self,

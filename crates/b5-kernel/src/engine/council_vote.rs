@@ -84,7 +84,7 @@ impl Engine {
             || self.state.isa.exists
             || self.state.council_vote_effect.as_ref().is_some_and(|effect| {
                 !resolving_vote && !Self::spirit_effect(effect) && !Self::affirmation_support_effect(effect)
-                    && !Self::machiavellian_effect(effect) && !Self::censure_effect(effect)
+                    && !Self::machiavellian_effect(effect) && !Self::council_host_effect(effect)
                     && !Self::heavy_resistance_effect(effect) && !Self::peace_accord_effect(effect)
                     && !Self::time_for_peace_effect(effect) && !Self::mutual_understanding_effect(effect)
                     && !Self::recognition_effect(effect) && !Self::new_era_effect(effect)
@@ -608,12 +608,12 @@ impl Engine {
         Ok(())
     }
 
-    fn censure_effect(effect: &CouncilVoteEffect) -> bool {
+    fn council_host_effect(effect: &CouncilVoteEffect) -> bool {
         effect.after_conflict_id.is_none()
-            && effect.source_snapshot.as_ref().is_some_and(|card| card.definition_id == "owner:211")
+            && effect.source_snapshot.as_ref().is_some_and(|card| matches!(card.definition_id.as_str(), "owner:211" | "owner:720"))
     }
 
-    pub(super) fn open_censure_vote(&mut self, actor: &str, source: &str, host: &str) -> EngineResult<()> {
+    pub(super) fn open_council_host_vote(&mut self, actor: &str, source: &str, host: &str) -> EngineResult<()> {
         let generation = self.instance(source)?.entry_generation;
         let spec = json!({
             "pass":[{"kind":"babylon","amount":1},{"kind":"activateHostPenalty"}],"fail":[],
@@ -639,7 +639,7 @@ impl Engine {
             conflict.behavior_id == "conflict.affirmation-of-peace"
                 && conflict.card_instance_id.as_deref() == Some(source)
         });
-        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:627" | "owner:1073" | "owner:20" | "owner:954" | "owner:369" | "owner:15" | "owner:1106") {
+        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:720" | "owner:627" | "owner:1073" | "owner:20" | "owner:954" | "owner:369" | "owner:15" | "owner:1106") {
             return Err(SPECIAL);
         }
         if matches!(source_card.definition_id.as_str(), "owner:20" | "owner:954")
@@ -1666,8 +1666,8 @@ impl Engine {
         if self.state.council_vote_effect.as_ref().is_some_and(Self::machiavellian_effect) {
             self.finish_machiavellian_vote(passed)?;
         }
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::censure_effect) {
-            self.finish_censure_vote(passed)?;
+        if self.state.council_vote_effect.as_ref().is_some_and(Self::council_host_effect) {
+            self.finish_council_host_vote(passed)?;
         }
         if self.state.council_vote_effect.as_ref().is_some_and(Self::heavy_resistance_effect) {
             self.finish_heavy_resistance_vote(passed)?;
@@ -1961,7 +1961,7 @@ impl Engine {
         }))
     }
 
-    fn finish_censure_vote(&mut self, passed: bool) -> EngineResult<()> {
+    fn finish_council_host_vote(&mut self, passed: bool) -> EngineResult<()> {
         let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
         let expected = json!({
             "pass":[{"kind":"babylon","amount":1},{"kind":"activateHostPenalty"}],"fail":[],
@@ -2258,7 +2258,7 @@ impl Engine {
         let effect = self.state.council_vote_effect.as_ref().filter(|effect| effect.chair == actor).ok_or(SPECIAL)?;
         if !self.affirmation_effect(effect) && !Self::spirit_effect(effect)
             && !Self::affirmation_support_effect(effect) && !Self::machiavellian_effect(effect)
-            && !Self::censure_effect(effect) && !Self::heavy_resistance_effect(effect)
+            && !Self::council_host_effect(effect) && !Self::heavy_resistance_effect(effect)
             && !Self::peace_accord_effect(effect) && !Self::time_for_peace_effect(effect)
             && !Self::mutual_understanding_effect(effect) && !Self::recognition_effect(effect)
             && !Self::new_era_effect(effect) && !Self::point_of_no_return_effect(effect)
@@ -2309,7 +2309,7 @@ impl Engine {
             || ballot.isa || ballot.league != self.league_ballot() || ballot.player_vote
             || round.sponsored.as_ref().is_some_and(|sponsored| {
                 !self.state.council_vote_effect.as_ref().is_some_and(|effect| {
-                    (Self::censure_effect(effect) || Self::heavy_resistance_effect(effect))
+                    (Self::council_host_effect(effect) || Self::heavy_resistance_effect(effect))
                         && effect.source_id == sponsored.id
                 })
             })

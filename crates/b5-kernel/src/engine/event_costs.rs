@@ -135,7 +135,7 @@ impl Engine {
     }
 
     // ts: Engine.zathrasPlayCount
-    fn zathras_play_count(&self, actor: &str) -> usize {
+    pub(crate) fn zathras_play_count(&self, actor: &str) -> usize {
         let state = &self.state;
         state
             .event_plays

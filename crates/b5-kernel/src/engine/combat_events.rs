@@ -450,6 +450,47 @@ impl Engine {
         self.log("public", &format!("{from} is at war with {to} (self)."), None)
     }
 
+    // ts: Engine.civicWar, forced wars declared by Agitation
+    pub(super) fn begin_agitation_war(&mut self, actor: &str, a: &str, b: &str) -> EngineResult<()> {
+        let members = |endpoint: &str| active_factions(&self.state).filter(|seat| self.political_race(seat) == endpoint)
+            .map(|seat| seat.seat_id.clone()).collect::<Vec<_>>();
+        let left = members(a);
+        let right = members(b);
+        let both_isa = self.state.isa.exists
+            && left.iter().any(|seat| self.state.isa.members.contains(seat))
+            && right.iter().any(|seat| self.state.isa.members.contains(seat));
+        let mut created = Vec::new();
+        for from in &left {
+            for to in &right {
+                if self.state.relations.iter().any(|r| r.kind == "war" && r.parties.contains(from) && r.parties.contains(to)) {
+                    continue;
+                }
+                let free_trade = self.state.relations.iter().filter(|relation| {
+                    relation.kind == "free-trade" && self.reader().diplomatic_state_active(relation)
+                        && relation.parties.contains(from) && relation.parties.contains(to)
+                }).map(|relation| relation.id.clone()).collect::<Vec<_>>();
+                self.state.relations.retain(|relation| !free_trade.contains(&relation.id));
+                self.add_native_war(from, to)?;
+                if let Some(war) = self.state.relations.last() {
+                    created.push(war.id.clone());
+                }
+                self.log("public", &format!("{} is at war with {} (forced).", self.name(from), self.name(to)), None)?;
+            }
+        }
+        if !created.is_empty() && both_isa && self.state.isa.members.iter().any(|seat| seat == actor) {
+            let faction = faction(&self.state, actor)?;
+            let endpoint = self.political_race(faction);
+            if endpoint == a || endpoint == b {
+                let race = faction.race.clone();
+                self.expel_isa_race(&race);
+            }
+        }
+        for id in created {
+            self.record_benefit(json!({"kind":"relationCreation","seatId":actor,"amount":1,"ruleEffectId":id}))?;
+        }
+        Ok(())
+    }
+
     fn expel_isa_race(&mut self, race: &str) {
         let factions = &self.state.factions;
         self.state.isa.members.retain(|member| {

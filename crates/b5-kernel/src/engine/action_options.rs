@@ -547,11 +547,20 @@ impl Engine {
         self.board_action_guards(actor)?;
         collected.options.extend(self.attachment_action_options(actor)?);
         self.zone_actions(actor, &mut collected)?;
+        collected.options.extend(self.oblivion_options(actor)?);
         self.character_retrieval_options(actor, &mut collected)?;
         self.host_boost_options(actor, &mut collected)?;
         self.host_tool_options(actor, &mut collected)?;
         self.character_recovery_plans_guard(actor)?;
         let recovery_start = collected.options.len();
+        for source in self.character_action_sources(actor, None)? {
+            if self.natchok_var_source(source)? && self.natchok_var_ready(actor, source)? {
+                self.character_action_offer(&mut collected, source, json!({
+                    "id":format!("recovery-service:{}:{}", source.id, source.entry_generation),
+                    "label":format!("Rotate {}: find the first ability-increasing event", self.def(source)?.name),
+                }), NativeCharacterActionKind::Effect, None)?;
+            }
+        }
         collected.options.extend(self.self_discard_recovery_options(actor)?);
         collected.options.extend(self.empire_builder_options(actor)?);
         collected.options.extend(self.mother_ship_options(actor)?);
@@ -924,6 +933,7 @@ impl Engine {
                         b.character
                             .as_ref()
                             .is_some_and(|c| c.recovery_service.is_some())
+                            && b.id != "character.natchok-var"
                             || b.enhancement
                                 .as_ref()
                                 .is_some_and(|e| e.recovery_service.is_some_and(|service| {
@@ -943,24 +953,6 @@ impl Engine {
                 )?;
             }
         }
-        // oblivionActions
-        guard(
-            self.any_behavior(|card, behavior| {
-                card.zone == ZoneName::Discard
-                    && card
-                        .recovery_data
-                        .as_ref()
-                        .is_some_and(|data| data.turn == Some(turn))
-                    && behavior
-                        .event
-                        .as_ref()
-                        .and_then(|e| e.recovery_service.as_ref())
-                        .and_then(super::sponsor_costs::js_name)
-                        .as_deref()
-                        == Some("oblivion")
-            })?,
-            "oblivionActions",
-        )?;
         Ok(())
     }
 
@@ -1207,7 +1199,7 @@ impl Engine {
     }
 
     // ts: Engine.canTransferToBabylon
-    fn can_transfer_to_babylon(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn can_transfer_to_babylon(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
         let amount = self
             .behavior(source)?
             .and_then(|b| b.agenda.as_ref()?.transfer_influence_to_babylon_per_turn)

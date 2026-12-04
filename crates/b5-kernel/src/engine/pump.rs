@@ -1409,12 +1409,21 @@ impl Engine {
                     continue;
                 }
             }
+            let repair_lock = enhancement.and_then(|effect| effect.block_fleet_repair.as_ref());
+            let dwindling = behavior.id == "enhancement.dwindling-resources";
+            if dwindling && let Some(lock) = repair_lock
+                && !self.host_text_blanked(source)?
+                && self.dwindling_resources_should_discard(source, lock.discard_at_loyal_locations.0)?
+            {
+                self.remove_instance(&source_id, ZoneName::Discard)?;
+                continue;
+            }
             let triggers = enhancement.is_some_and(|e| {
                 e.discard_if_faction_marks.is_some()
                     || e.vorlon_proxy == Some(true)
                     || e.mage_policy.is_some()
                     || (e.discard_unless_host_mark.is_some() && !pulling_strings)
-                    || e.block_fleet_repair.is_some()
+                    || (e.block_fleet_repair.is_some() && !dwindling)
             }) || (source.council_penalty_active == Some(true) && behavior.id != "enhancement.censure")
                 || (source.converted_card_type.is_some()
                     && !source.face_down
@@ -1612,6 +1621,28 @@ impl Engine {
 
     /// The tail of a pump pass: Rangers transfers, mandatory opposition, trait benefits, paid
     /// deck offers, retaliation, draw rotation, tension discards and discard responses.
+    // ts: Engine.pump, the printed discard threshold for Dwindling Resources.
+    fn dwindling_resources_should_discard(
+        &self, source: &CardInstance, threshold: f64,
+    ) -> EngineResult<bool> {
+        for seat_id in self.faction_enhancement_targets(source)? {
+            let seat = faction(&self.state, &seat_id)?;
+            let mut locations = 0.0;
+            for card in controlled(&self.state.instances, &seat_id) {
+                if self.in_play(card)
+                    && self.def(card)?.primary_type == crate::model::CardType::Location
+                    && self.loyal_to(card, Some(&seat.race))?
+                {
+                    locations += 1.0;
+                }
+            }
+            if locations >= threshold {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     fn pump_tail(&mut self) -> EngineResult<bool> {
         self.rangers_transfer_guard()?;
         if self.state.mandatory_fleet_opposition.is_none()

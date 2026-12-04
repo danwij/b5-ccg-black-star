@@ -461,6 +461,9 @@ impl Engine {
         self.aftermath_protection(actor, targets, &effect)?;
         self.aftermath_target_recheck(actor, card_id, conflict_id, targets, &effect)?;
         Self::aftermath_play_guards(&effect)?;
+        if effect.ops.iter().any(|op| op.op() == "discardSupportingFleetLeadersOnePerSeat") {
+            self.casualty_report_singletons(self.conflict(conflict_id)?)?;
+        }
         let universal_ability = if effect.condition_aftermath.as_ref().map(text).transpose()?.as_deref()
             == Some("universal")
         {

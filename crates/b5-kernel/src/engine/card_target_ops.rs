@@ -57,6 +57,45 @@ impl Engine {
         Ok(true)
     }
 
+    // ts: Engine.applyApplicableOps, snapshotAbilityPenalty
+    pub(super) fn snapshot_shelah_penalty(
+        &mut self, actor: &str, source_id: &str, op: &Value, targets: &[String],
+    ) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        if op.get("family").and_then(Value::as_str) != Some("shelah")
+            || op.get("abilities") != Some(&json!(["diplomacy", "intrigue"]))
+            || !self.behavior(source)?.is_some_and(|rule| rule.id == "character.shelah")
+        {
+            return Err(EngineError::Unsupported("snapshotAbilityPenalty: another effect"));
+        }
+        let target = self.effect_target(targets).ok_or_else(|| {
+            EngineError::Rejected("Choose a character for She'lah.".to_owned())
+        })?;
+        if target.continuous.iter().any(|modifier| {
+            modifier.family.as_deref() == Some("shelah")
+                && modifier.until == crate::model::ContinuousModUntil::EndOfTurn
+                && super::helpers::action_active(&self.state, modifier.card_action_id.as_deref())
+        }) {
+            return Ok(());
+        }
+        let target_id = target.id.clone();
+        let definition = self.def(source)?;
+        let reader = self.reader();
+        let penalties = [AbilityName::Diplomacy, AbilityName::Intrigue].into_iter()
+            .map(|ability| {
+                let amount = super::helpers::safe_integer(
+                    -reader.current_ability(source, &definition, ability)?, "She'lah ability penalty",
+                )?;
+                literal(json!({
+                    "op":"continuousAbility", "ability":ability, "amount":amount,
+                    "until":"endOfTurn", "afterModifiers":true, "family":"shelah",
+                }))
+            })
+            .collect::<EngineResult<Vec<_>>>()?;
+        self.apply_ops(actor, source_id, &penalties, std::slice::from_ref(&target_id))?;
+        self.check_neutralization(&target_id)
+    }
+
     // ts: Engine.applyApplicableOps, continuousAbility
     pub(crate) fn add_continuous_ability(
         &mut self,

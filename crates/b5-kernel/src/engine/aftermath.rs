@@ -85,6 +85,46 @@ impl Engine {
             .find(|conflict| Some(conflict.id.as_str()) == id))
     }
 
+    // ts: Engine.supportingFleetLeadersBySeat
+    pub(super) fn casualty_report_singletons(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+        let live_card = |entry: &crate::model::Commitment| {
+            self.state.instances.get(&entry.instance_id).filter(|card| {
+                entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+                    && super::helpers::action_active(&self.state, entry.card_action_id.as_deref())
+            })
+        };
+        let mut fleets = Vec::new();
+        for entry in &conflict.commitments {
+            if let Some(card) = live_card(entry)
+                && self.def(card)?.primary_type == CardType::Fleet
+            {
+                fleets.push(card.id.as_str());
+            }
+        }
+        let mut leaders = Vec::new();
+        let mut controllers = Vec::new();
+        for entry in &conflict.commitments {
+            let Some(card) = live_card(entry) else { continue; };
+            if card.zone != ZoneName::Support || leaders.contains(&card.id)
+                || self.def(card)?.primary_type != CardType::Character
+            {
+                continue;
+            }
+            let led_committed_fleet = super::stat_reads::led_fleet_ids(&self.state, card).iter()
+                .any(|id| fleets.contains(id))
+                || entry.role == CommitmentRole::Leader
+                    && entry.leading_fleet_id.as_deref().is_some_and(|id| fleets.contains(&id));
+            if led_committed_fleet {
+                if controllers.contains(&card.controller_seat.as_str()) {
+                    return Err(EngineError::Unsupported("Casualty Reports: competing leaders on one seat"));
+                }
+                controllers.push(card.controller_seat.as_str());
+                leaders.push(card.id.clone());
+            }
+        }
+        Ok(leaders)
+    }
+
     // ts: Engine.promptAftermath
     pub(crate) fn prompt_aftermath(&mut self) -> EngineResult<()> {
         let seats = self.turn_order();

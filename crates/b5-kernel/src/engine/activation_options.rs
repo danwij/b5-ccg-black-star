@@ -238,6 +238,21 @@ pub(super) fn matheson_healing(ability: &ActivatedBehavior) -> bool {
         && ability.ops.is_empty()
 }
 
+pub(super) fn shal_mayan_ready(ability: &ActivatedBehavior) -> Option<&crate::model::ReadyActionSpec> {
+    use crate::model::{EffectOp, ReadyActionSpec};
+    let spec = ability.ready_action.as_ref()?;
+    let [EffectOp::Object108(op)] = ability.ops.as_slice() else { return None };
+    let expected = ReadyActionSpec {
+        preserve: true, own: None, cost: None, withdraw: None, inner_circle: Some(true),
+        other_controller: None, withdraw_only_conflict: None, no_repeat_only_conflict: None,
+        no_repeat_conflict: Some(true), ban_previous_action: None,
+    };
+    (ability.rotate && ability.target == ActivatedBehaviorTarget::Character
+        && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_some_and(|cost| cost.0 == 5.0)
+        && op.spec == expected && *spec == expected).then_some(spec)
+}
+
 pub(super) fn sector_90_ready(ability: &ActivatedBehavior) -> Option<&crate::model::ReadyActionSpec> {
     use crate::model::{EffectOp, ReadyActionSpec, ReadyActionSpecCost};
 
@@ -308,6 +323,13 @@ pub(super) fn gerontocracy_collection(ability: &ActivatedBehavior) -> bool {
     ability.choice_id.as_deref() == Some("wisdom") && ability.rotate
         && ability.target == ActivatedBehaviorTarget::NoneValue
         && matches!(ability.ops.as_slice(), [op] if op.op() == "addWisdomTokens")
+}
+
+pub(super) fn nobody_psi_win_cost(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::NoneValue && ability.validate_targets == Some(true)
+        && ability.counter_payment.as_ref().is_some_and(|cost| cost.counter == "psi-win" && cost.amount.0 == 3.0)
+        && matches!(ability.ops.as_slice(), [op] if op.op() == "gainInfluence")
 }
 
 pub(super) fn gerontocracy_spending(ability: &ActivatedBehavior) -> bool {
@@ -409,6 +431,21 @@ pub(super) fn first_squadron_activation(ability: &ActivatedBehavior) -> bool {
         && ability.validate_targets == Some(true)
         && ability.target_shares_host_conflict == Some(true)
         && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object42(op)] if !op.attack && op.amount.0 == 1.0)
+}
+
+pub(super) fn naparishu_self_chaos(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object144(operation)]
+            if operation.amount.0 == 1.0)
+}
+
+pub(super) fn jeffrey_tension_rule(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.validate_targets == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object119(op)]
+            if op.kind == TurnRuleKind::AvertTension && op.next_turn.is_none()
+                && op.race.as_deref() == Some("Human") && op.from_race.as_deref() == Some("Minbari"))
 }
 
 pub(super) fn deep_agent_draw_ban(ability: &ActivatedBehavior) -> bool {
@@ -715,6 +752,37 @@ pub(super) fn biased_reporting(ability: &ActivatedBehavior) -> bool {
         && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object180(op)] if op.amount.0 == 1.0)
 }
 
+pub(super) fn lise_mercenary_bid(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::AnyInPlay
+        && ability.choice_id.as_deref() == Some("bid") && ability.validate_targets == Some(true)
+        && ability.require_target_trait.as_deref() == Some("Mercenary")
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object111(op)] if op.amount.0 == 2.0)
+}
+
+pub(super) fn shelah_ability_penalty(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Character
+        && ability.exclude_self == Some(true) && ability.validate_targets == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object24(op)]
+            if op.family == "shelah" && op.abilities == [AbilityName::Diplomacy, AbilityName::Intrigue])
+}
+
+pub(super) fn lyndisty_recent_damage(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Character
+        && ability.target_printed_race.as_deref() == Some("Narn")
+        && ability.forbid_own_target == Some(true)
+        && ability.validate_targets == Some(true)
+        && ability.require_damaged_not_neutralized_this_turn == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object42(damage)]
+            if !damage.attack && damage.amount.0 == 3.0)
+}
+
+pub(super) fn black_omega_resistance(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Fleet
+        && ability.target_attached_host == Some(true) && ability.fleet_target_any_faction == Some(true)
+        && ability.validate_targets == Some(true)
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object99(op)] if op.amount.0 == 2.0)
+}
+
 pub(super) fn katz_protection(ability: &ActivatedBehavior) -> bool {
     ability.rotate && ability.target == ActivatedBehaviorTarget::Character
         && ability.target_printed_race.as_deref() == Some("Minbari")
@@ -853,6 +921,8 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                     && lochley_support(ability)
                 || matches!(key.as_str(), "requireTargetSpecies" | "counterPayment") && gerontocracy_spending(ability)
                 || key == "currentAbilityTarget" && (movekk_activation(ability) || hyach_matriarch_activation(ability))
+                || key == "counterPayment" && nobody_psi_win_cost(ability)
+                || key == "requireDamagedNotNeutralizedThisTurn" && lyndisty_recent_damage(ability)
                 || key == "requireReadyLowerMilitaryTarget" && drakh_raiders_attack(ability)
                 || key == "targetLocationOfHostConflict" && second_squadron_activation(ability)
                 || matches!(key.as_str(), "requireSourceTrait" | "targetRaceDiscount") && sniper_activation(ability)
@@ -860,7 +930,8 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                     && thug_mark_activation(ability)
                 || key == "brakiriStrength" && ability.brakiri_strength == Some(true)
                     && ability.target == ActivatedBehaviorTarget::NoneValue && ability.ops.is_empty()
-                || key == "readyAction" && (sector_90_ready(ability).is_some() || katai_ready(ability).is_some())
+                || key == "readyAction" && (sector_90_ready(ability).is_some()
+                    || katai_ready(ability).is_some() || shal_mayan_ready(ability).is_some())
                 || matches!(key.as_str(), "readyAction" | "requireHostAttackThisTurn")
                     && repeating_lasers_ready(ability).is_some()
                 || key == "targetParticipantInInfluenceTransfer"
@@ -905,12 +976,17 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
         guard(
             (!SUPPORTED_OPS.contains(&name) && !fleet_effect_rotate && !wisdom && !galen_storage && !psi_bottom && !ranger_reveal && !centauri_inspection && !abbut_inspection(ability) && !lennan_repair(ability) && !looking_ahead_inspection(ability) && !quest_activation_op(ability, op)
                 && !(name == "readyAction" && (sector_90_ready(ability).is_some()
-                    || repeating_lasers_ready(ability).is_some() || katai_ready(ability).is_some()))
+                      || repeating_lasers_ready(ability).is_some() || katai_ready(ability).is_some()
+                      || shal_mayan_ready(ability).is_some()))
                 && !(name == "temporaryMark"
                     && (thug_mark_activation(ability) || silent_majority_activation(ability)))
                 && !(name == "medicalService" && fleet_support_base_repair(ability))
                 && !(name == "filteredDeckSearch" && shadow_medallion_search(ability))
-                && !(name == "turnRule" && deep_agent_draw_ban(ability))
+                && !(name == "mercenaryBidBonus" && lise_mercenary_bid(ability))
+                && !(name == "grantActionAttackResistance" && black_omega_resistance(ability))
+                && !(name == "snapshotAbilityPenalty" && shelah_ability_penalty(ability))
+                && !(name == "grantChaos" && naparishu_self_chaos(ability))
+                && !(name == "turnRule" && (deep_agent_draw_ban(ability) || jeffrey_tension_rule(ability)))
                 && !(name == "oppositionPerInitiatorMarks" && nejokk_opposition(ability))
                 && !(name == "filteredDeckSearch" && servants_mark_search(ability))
                 && !(name == "continuityCard" && master_lost_rotation(ability))
@@ -1197,6 +1273,28 @@ impl Engine {
         target_id: Option<&str>,
     ) -> EngineResult<bool> {
         let ability = activated.ability;
+        if nobody_psi_win_cost(ability)
+            && (!self.behavior(source)?.is_some_and(|rule| rule.id == "agenda.nobody-can-stop-us")
+                || source.effect_counters.as_ref().and_then(|counters| counters.get("psi-win"))
+                    .copied().unwrap_or(0) < 3)
+        {
+            return Ok(false);
+        }
+        if jeffrey_tension_rule(ability)
+            && !self.behavior(source)?.is_some_and(|rule| rule.id == "character.jeffrey-sinclair")
+        {
+            return Ok(false);
+        }
+        if lise_mercenary_bid(ability)
+            && !self.behavior(source)?.is_some_and(|rule| rule.id == "character.lise-hampton-edgars")
+        {
+            return Ok(false);
+        }
+        if shelah_ability_penalty(ability)
+            && !self.behavior(source)?.is_some_and(|rule| rule.id == "character.shelah")
+        {
+            return Ok(false);
+        }
         if doctor_standard_healing(ability) {
             let Some(target) = target else { return Ok(false); };
             if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character
@@ -1723,6 +1821,14 @@ impl Engine {
                 return Ok(false);
             }
         }
+        if let Some(spec) = shal_mayan_ready(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "character.shal-mayan")
+                || !self.ready_target_legal(actor, spec, target)?
+            {
+                return Ok(false);
+            }
+        }
         if let Some(spec) = katai_ready(ability) {
             let Some(target) = target else { return Ok(false); };
             if !behavior.is_some_and(|behavior| behavior.id == "enhancement.the-katai")
@@ -1987,6 +2093,11 @@ impl Engine {
                 }
             }
         }
+        if black_omega_resistance(ability)
+            && !self.behavior(source)?.is_some_and(|rule| rule.id == "enhancement.black-omega-squadron")
+        {
+            return Ok(false);
+        }
         if flag(ability.target_attached_host) {
             let Some(target) = target else {
                 return Ok(false);
@@ -2125,6 +2236,13 @@ impl Engine {
             }
         }
         if flag(ability.forbid_own_target) && target.controller_seat == actor {
+            return Ok(false);
+        }
+        if lyndisty_recent_damage(ability)
+            && (target.last_normal_damage_turn != Some(self.state.turn)
+                || target.neutralized || target.neutralized_at_turn == Some(self.state.turn)
+                || !self.behavior(source)?.is_some_and(|rule| rule.id == "character.lyndisty"))
+        {
             return Ok(false);
         }
         if let Some(mark) = ability.require_target_mark

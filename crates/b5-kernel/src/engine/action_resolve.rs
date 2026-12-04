@@ -270,6 +270,14 @@ impl Engine {
             }
             return Err(EngineError::Rejected("That duplicate search is unavailable.".to_owned()));
         }
+        if option.starts_with("recovery-service:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.natchok_var_recovery(actor, option);
+        }
+        if let Some(source) = option.strip_prefix("persist-oblivion:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.persist_oblivion(actor, source);
+        }
         if let Some(recovery) = option.strip_prefix("recovery:") {
             self.action_answer_preamble(actor, option)?;
             return self.begin_self_discard_recovery(actor, recovery);

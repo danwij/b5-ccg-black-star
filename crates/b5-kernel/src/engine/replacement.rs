@@ -1157,14 +1157,13 @@ impl Engine {
             return rejected("That character cannot become your ambassador.");
         }
         let prior = faction(&self.state, actor)?.ambassador_instance_id.clone();
-        guard(
-            self.behavior(card)?.is_some_and(|b| {
-                b.character
-                    .as_ref()
-                    .is_some_and(|c| yes(c.assumes_sinclair_replacement))
-            }),
-            "assumeSinclairReplacement",
-        )?;
+        if self.behavior(card)?.is_some_and(|behavior| {
+            behavior.character.as_ref().is_some_and(|character| {
+                yes(character.assumes_sinclair_replacement)
+            })
+        }) {
+            self.assume_sinclair_replacement();
+        }
         if faction(&self.state, actor)?.race == "Human" {
             let mut succeeded = false;
             for id in [Some(card_id), prior.as_deref()].into_iter().flatten() {

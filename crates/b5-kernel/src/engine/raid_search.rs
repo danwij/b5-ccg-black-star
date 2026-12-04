@@ -8,7 +8,127 @@ use super::{
 use crate::model::{CardType, ConflictBehaviorSearchOutcome, ConflictStateStatus, PendingChoice};
 use serde_json::{Map, Value, json};
 
+fn ability_increase_op(value: &Value) -> bool {
+    match value {
+        Value::Array(values) => values.iter().any(ability_increase_op),
+        Value::Object(fields) => {
+            let increases = match fields.get("op").and_then(Value::as_str) {
+                Some("boostNonzeroFromRotationPsi" | "boostHighestAbility" | "increaseAllAbilities") => true,
+                Some("continuousAbility") => fields.get("amount").and_then(Value::as_f64)
+                    .is_some_and(|amount| amount > 0.0),
+                _ => false,
+            };
+            increases || fields.values().any(ability_increase_op)
+        }
+        _ => false,
+    }
+}
+
 impl Engine {
+    pub(super) fn natchok_var_source(&self, source: &crate::model::CardInstance) -> EngineResult<bool> {
+        Ok(self.behavior(source)?.is_some_and(|behavior| {
+            behavior.id == "character.natchok-var"
+                && behavior.character.as_ref().is_some_and(|effect| {
+                    effect.recovery_service == Some(crate::model::CharacterBehaviorRecoveryService::Natchok)
+                })
+        }))
+    }
+
+    // ts: Engine.recoveryReady, Natchok's own controlled recovery service.
+    pub(super) fn natchok_var_ready(
+        &self, actor: &str, source: &crate::model::CardInstance,
+    ) -> EngineResult<bool> {
+        if self.state.phase != crate::model::PhaseName::Action || !self.in_play(source)
+            || !self.character_action_authority(actor, source)?
+            || self.character_action_rotated(source)?
+            || (source.neutralized || source.neutralized_at_turn == Some(self.state.turn))
+                && !self.leaders_world_theo_allowed(source)?
+            || self.host_text_blanked(source)? || self.action_banned(source, "recovery-service")?
+        {
+            return Ok(false);
+        }
+        if source.controller_seat != actor {
+            return Err(EngineError::Unsupported("Natchok Var: foreign recovery service"));
+        }
+        Ok(self.can_rotate_card_for_cost(source)?
+            && self.payment_spendable(faction(&self.state, actor)?)? >= self.host_rotate_influence_cost(source)?)
+    }
+
+    // ts: Engine.positiveAbilityEvent
+    fn natchok_ability_event(&self, card: &crate::model::CardInstance) -> EngineResult<bool> {
+        use crate::card_rules::CardRulePack;
+        use std::sync::OnceLock;
+        static RULE_PACK: OnceLock<Result<CardRulePack, String>> = OnceLock::new();
+        let definition = self.def(card)?;
+        if definition.primary_type != CardType::Event {
+            return Ok(false);
+        }
+        let pack = RULE_PACK.get_or_init(|| CardRulePack::builtin().map_err(|error| error.to_string()))
+            .as_ref().map_err(|error| EngineError::Unrepresentable(error.clone()))?;
+        let text = definition.effective_text_by_ruleset.get(&self.state.manifest.ruleset_id)
+            .unwrap_or(&definition.printed_text);
+        let normalized = text.split(super::traits::js_whitespace)
+            .filter(|chunk| !chunk.is_empty()).collect::<Vec<_>>().join(" ");
+        if pack.search_lists().character_ability_increase.contains(&normalized) {
+            return Ok(true);
+        }
+        let behavior = self.definition_behavior(&definition)?;
+        let Some(event) = behavior.as_ref().and_then(|behavior| behavior.event.as_ref()) else {
+            return Ok(false);
+        };
+        let value = serde_json::to_value(event).map_err(|error| {
+            EngineError::Unrepresentable(format!("Natchok Var event ability: {error}"))
+        })?;
+        Ok(ability_increase_op(&value))
+    }
+
+    pub(super) fn natchok_var_recovery(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let stale = || EngineError::Rejected("That recovery service is not available.".to_owned());
+        let Some(source) = self.character_action_sources(actor, None)?.into_iter().find(|source| {
+            option == format!("recovery-service:{}:{}", source.id, source.entry_generation)
+        }) else { return Err(stale()); };
+        if !self.natchok_var_source(source)? {
+            return Err(EngineError::Unsupported("recovery-service: another source"));
+        }
+        if !self.natchok_var_ready(actor, source)? {
+            return Err(stale());
+        }
+        let source_id = source.id.clone();
+        let source_generation = source.entry_generation;
+        let mut selected = None;
+        for id in self.deck(actor) {
+            let card = self.instance(&id)?;
+            if self.natchok_ability_event(card)? {
+                if card.owner_seat != actor {
+                    return Err(EngineError::Unsupported("Natchok Var: non-owned deck custody"));
+                }
+                selected = Some(id);
+                break;
+            }
+        }
+        self.rotate_for_cost(&source_id, actor)?;
+        self.begin_card_action(&source_id, "recovery-service")?;
+        if let Some(id) = &selected {
+            self.move_zone(id, crate::model::ZoneName::Hand)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self.instance_mut(id)?;
+            card.face_down = true;
+            card.secret_key = format!("search-{serial}");
+        }
+        self.shuffle_owned_deck(actor, "natchok-var")?;
+        if let Some(id) = selected {
+            let card = self.instance(&id)?;
+            let search = literal(json!({
+                "sourceId":source_id,"sourceGeneration":source_generation,
+                "actor":actor,"turn":self.state.turn,"sequence":self.state.sequence,
+                "cards":[{"id":card.id,"generation":card.entry_generation,"key":card.secret_key}],
+            }))?;
+            self.state.doomed_searches.get_or_insert_default().push(search);
+        }
+        self.after_action(actor, true)
+    }
+
     // ts: Engine.searchOutcomeCards (raid)
     fn raid_search_cards(&self, actor: &str) -> EngineResult<Vec<String>> {
         let own_race = &faction(&self.state, actor)?.race;

@@ -52,7 +52,7 @@ fn unsupported<T>(message: impl Into<String>) -> Step<T> {
 /// Probe methods that answer with card IDs where the TypeScript method returns the cards, as
 /// `tools/kernel-parity/shadow-probes.ts` maps them: (method, field). An empty field means the
 /// list's elements are the cards; otherwise that field of each element (or of the one object) is.
-const CARD_ID_RESULTS: [(&str, &str); 13] = [
+const CARD_ID_RESULTS: [(&str, &str); 15] = [
     ("ordinaryEventTargets", ""),
     ("recurringLocationTargets", ""),
     ("contingencyHosts", ""),
@@ -66,6 +66,8 @@ const CARD_ID_RESULTS: [(&str, &str); 13] = [
     ("targetsFor", ""),
     ("alternatePricingPlans", "card"),
     ("copiedEventPayment", "source"),
+    ("settlementEntries", ""),
+    ("resolutionAftermathPayers", ""),
 ];
 
 /// The typed match state. A case can write a fragment TypeScript's loose objects accept but its

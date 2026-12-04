@@ -502,6 +502,16 @@ impl Engine {
         let Some(contingency) = behavior.as_ref().and_then(|b| b.contingency.as_ref()) else {
             return Ok(false);
         };
+        if trigger == ContingencyTrigger::ResolutionBegins {
+            return match contingency.continuity_policy {
+                Some(ContinuityCardPolicy::Mistaken) => self.mistaken_identity_eligible(card),
+                Some(ContinuityCardPolicy::MeddleUnknown | ContinuityCardPolicy::NoReturn
+                    | ContinuityCardPolicy::UnderProtection | ContinuityCardPolicy::Overwhelmed
+                    | ContinuityCardPolicy::Shady) => Ok(false),
+                _ => Ok(contingency.response_policy.is_none()
+                    && contingency.damage_response.is_none() && contingency.trigger == trigger),
+            };
+        }
         match contingency.continuity_policy {
             Some(
                 ContinuityCardPolicy::MeddleUnknown
@@ -779,6 +789,7 @@ impl Engine {
             Some("buildInfluence") => Some(ContingencyTrigger::BuildInfluence),
             Some("hostConflictResolving") => Some(ContingencyTrigger::HostConflictResolving),
             Some("hostConflictResolved") => Some(ContingencyTrigger::HostConflictResolved),
+            Some("resolutionBegins") => Some(ContingencyTrigger::ResolutionBegins),
             Some("discardRetrieve") => Some(ContingencyTrigger::DiscardRetrieve),
             Some("duringCouncilVote") => Some(ContingencyTrigger::DuringCouncilVote),
             Some("councilVotePassed") => Some(ContingencyTrigger::CouncilVotePassed),
@@ -788,6 +799,9 @@ impl Engine {
             return unsupported("resolveResponse: a captain search");
         }
         if let Some(card_id) = option.strip_prefix("reveal:") {
+            if trigger == Some(ContingencyTrigger::ResolutionBegins) {
+                return self.reveal_resolution_begins(actor, card_id, pending);
+            }
             if trigger == Some(ContingencyTrigger::BuildInfluence) {
                 return self.reveal_corporate_connections(actor, card_id, pending);
             }
@@ -811,6 +825,152 @@ impl Engine {
             Some(trigger) => self.prompt_board_response(trigger),
             None => self.prompt_pre_attack_response(),
         }
+    }
+
+    pub(super) fn mistaken_identity_eligible(&self, source: &CardInstance) -> EngineResult<bool> {
+        if !self.in_play(source) || !source.face_down || self.host_text_blanked(source)?
+            || self.continuity_kind(source)? != Some(ContinuityCardPolicy::Mistaken)
+            || !self.reveal_affordable(source)?
+        {
+            return Ok(false);
+        }
+        let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id))
+        else { return Ok(false) };
+        Ok(!self.mistaken_identity_targets(host)?.is_empty())
+    }
+
+    fn mistaken_identity_targets(&self, host: &CardInstance) -> EngineResult<Vec<(String, String, i64, String)>> {
+        if !self.in_play(host) {
+            return Ok(Vec::new());
+        }
+        let psi = self.reader().current_ability(host, self.def(host)?.as_ref(), AbilityName::Psi)?;
+        let mut options = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated || conflict.r#type != "intrigue"
+                || conflict.target_card_id.as_deref() != Some(host.id.as_str())
+                || conflict.target_card_generation.is_some_and(|generation| generation != host.entry_generation)
+            {
+                continue;
+            }
+            let mut exposed = false;
+            for entry in self.resolution_participant_entries(conflict) {
+                if entry.role == crate::model::CommitmentRole::Support {
+                    let card = self.instance(&entry.instance_id)?;
+                    let definition = self.def(card)?;
+                    if definition.primary_type == CardType::Character
+                        && self.reader().current_ability(card, &definition, AbilityName::Intrigue)? > psi
+                    {
+                        exposed = true;
+                        break;
+                    }
+                }
+            }
+            if exposed {
+                continue;
+            }
+            let behavior = crate::engine::content::get_behavior(Some(&conflict.behavior_id))?;
+            let Some(rule) = behavior.as_ref().and_then(|b| b.conflict.as_ref()) else { continue };
+            for card in super::helpers::controlled(&self.state.instances, &host.controller_seat) {
+                let definition = self.def(card)?;
+                if self.in_play(card) && definition.primary_type == CardType::Character
+                    && self.reader().pre_damage_ability(card, &definition, AbilityName::Psi, &[])? <= 0.0
+                    && !self.effect_untargetable(card)?
+                    && self.reviewed_conflict_target_legal(&conflict.initiator_seat, rule, &card.id)?
+                {
+                    options.push((conflict.id.clone(), card.id.clone(), card.entry_generation, definition.name.clone()));
+                }
+            }
+        }
+        Ok(options)
+    }
+
+    fn reveal_resolution_begins(&mut self, actor: &str, id: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That contingency cannot be revealed.".to_owned());
+        let Some(source) = self.state.instances.get(id).filter(|card| {
+            card.controller_seat == actor && pending.resume.get("entries").and_then(|entries| entries.get(id))
+                .and_then(Value::as_i64) == Some(card.entry_generation)
+        }) else { return Err(changed()) };
+        if !self.matches_board_trigger(source, ContingencyTrigger::ResolutionBegins)? {
+            return Err(EngineError::Rejected("That contingency cannot be revealed now.".to_owned()));
+        }
+        if self.state.revealed_this_trigger.contains(&source.definition_id) {
+            return Err(EngineError::Rejected("That contingency already answered this occurrence.".to_owned()));
+        }
+        if self.continuity_kind(source)? != Some(ContinuityCardPolicy::Mistaken) {
+            return unsupported("resolveResponse: another resolution-begins contingency");
+        }
+        let host = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)).ok_or_else(changed)?;
+        let targets = self.mistaken_identity_targets(host)?;
+        let host_id = host.id.clone();
+        let host_generation = host.entry_generation;
+        let definition_id = source.definition_id.clone();
+        let name = self.def(source)?.name.clone();
+        self.state.revealed_this_trigger.push(definition_id);
+        self.agenda_round_reveal(id, actor)?;
+        self.instance_mut(id)?.face_down = false;
+        self.remove_instance(id, ZoneName::Discard)?;
+        self.instance_mut(id)?.attached_to = None;
+        self.log("public", &format!("{} reveals {name}.", self.name(actor)), None)?;
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for (conflict, target, generation, label) in targets {
+            options.push(json!({"id":format!("{conflict}|{target}"),"label":format!("Redirect the conflict to {label}")}));
+            entries.insert(target, json!(generation));
+        }
+        let choice = self.choice(
+            json!({
+                "questionSourceId":id,"chooserSeat":actor,"kind":"list","optional":false,
+                "visibility":"public","prompt":format!("Choose an effect of {name}."),
+                "publicPrompt":format!("{} is resolving {name}.",self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }),
+            super::helpers::literal(json!({
+                "flow":"continuity-card","kind":"mistaken-target","sourceId":id,
+                "generation":self.instance(id)?.entry_generation,"turn":self.state.turn,
+                "hostId":host_id,"hostGeneration":host_generation,"entries":entries,
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn finish_mistaken_identity(
+        &mut self, actor: &str, choice: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let data = &pending.resume;
+        let expired = || EngineError::Rejected("That effect entry expired.".to_owned());
+        let changed = || EngineError::Rejected("That redirect entry changed.".to_owned());
+        let source = data.get("sourceId").and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id)).ok_or_else(expired)?;
+        if data.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
+            || data.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+        {
+            return Err(expired());
+        }
+        let host = data.get("hostId").and_then(Value::as_str).and_then(|id| self.state.instances.get(id))
+            .filter(|host| Some(host.entry_generation) == data.get("hostGeneration").and_then(Value::as_i64))
+            .ok_or_else(changed)?;
+        let (id, target) = choice.split_once('|').ok_or_else(changed)?;
+        let Some((_, _, generation, _)) = self.mistaken_identity_targets(host)?.into_iter()
+            .find(|(conflict, card, _, _)| conflict == id && card == target)
+        else { return Err(changed()) };
+        if Some(generation) != data.get("entries").and_then(|entries| entries.get(target)).and_then(Value::as_i64) {
+            return Err(EngineError::Rejected("That mundane entry changed.".to_owned()));
+        }
+        let before = host.id.clone();
+        let old_generation = host.entry_generation;
+        let conflict = self.conflict_mut(id)?;
+        let before_generation = conflict.target_card_generation.unwrap_or(old_generation);
+        let revision = conflict.control_revision.unwrap_or(0) + 1;
+        conflict.control_revision = Some(revision);
+        conflict.target_card_id = Some(target.to_owned());
+        conflict.target_card_generation = Some(generation);
+        self.record_benefit(json!({
+            "kind":"conflictCardTarget","seatId":actor,"amount":1,
+            "conflictCardTarget":{"id":id,"revision":revision,"beforeId":before,
+                "beforeGeneration":before_generation,"afterId":target,"afterGeneration":generation,"turn":self.state.turn},
+        }))?;
+        self.prompt_board_response(ContingencyTrigger::ResolutionBegins)
     }
 
     pub(super) fn dire_consequences_eligible(
@@ -1963,6 +2123,9 @@ impl Engine {
             if trigger == ContingencyTrigger::HostConflictResolving {
                 return self.resolve_next_conflict();
             }
+            if trigger == ContingencyTrigger::ResolutionBegins {
+                return self.begin_resolution();
+            }
             if trigger == ContingencyTrigger::HostConflictResolved {
                 let Some(id) = self.current_resolving()?.map(|conflict| conflict.id.clone()) else { return Ok(()) };
                 return self.continue_resolved_conflict(&id);
@@ -1994,6 +2157,7 @@ impl Engine {
             ContingencyTrigger::BuildInfluence => "buildInfluence",
             ContingencyTrigger::HostConflictResolving => "hostConflictResolving",
             ContingencyTrigger::HostConflictResolved => "hostConflictResolved",
+            ContingencyTrigger::ResolutionBegins => "resolutionBegins",
             ContingencyTrigger::DuringCouncilVote => "duringCouncilVote",
             ContingencyTrigger::CouncilVotePassed => "councilVotePassed",
             _ => "discardRetrieve",

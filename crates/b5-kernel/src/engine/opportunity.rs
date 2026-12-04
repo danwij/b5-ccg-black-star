@@ -121,6 +121,104 @@ struct Context {
 }
 
 impl Engine {
+    // ts: Engine.actionOpportunityControlMeasure
+    /// Full fixed-helper measurement, including the serial reservation made by controlMeasure.
+    pub(crate) fn action_opportunity_control_measure(
+        &mut self,
+        actor: &str,
+    ) -> EngineResult<Value> {
+        let conflicts: Vec<&ConflictState> = self.state.conflicts.iter()
+            .filter(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && !conflict.face_down
+                    && !conflict.multi_side
+            })
+            .take(8)
+            .collect();
+        let mut margins = Vec::new();
+        for conflict in &conflicts {
+            let Some(strength) = self.public_conflict_strength(conflict)? else {
+                continue;
+            };
+            let support = strength.get("support").and_then(Value::as_f64)
+                .ok_or(EngineError::Invariant("controlMeasure support"))?;
+            let opposition = strength.get("opposition").and_then(Value::as_f64)
+                .ok_or(EngineError::Invariant("controlMeasure opposition"))?;
+            let mut capacities = Vec::new();
+            let mut people = Vec::new();
+            for seat in active_factions(&self.state) {
+                let options = self.participation_options(&seat.seat_id, conflict)?;
+                let mut support_total = 0.0;
+                let mut oppose_total = 0.0;
+                for (option, _) in options {
+                    let id = option.get("id").and_then(Value::as_str)
+                        .ok_or(EngineError::Unsupported("controlMeasure: a participation option without an ID"))?;
+                    let mut parts = id.split(':');
+                    let (Some(role), Some(reference)) = (parts.next(), parts.next()) else {
+                        return Err(EngineError::Unsupported("controlMeasure: a malformed participation option"));
+                    };
+                    let value = option.get("participationStrength").and_then(Value::as_f64).unwrap_or(0.0);
+                    if id.starts_with("support:") {
+                        support_total += value;
+                    }
+                    if id.starts_with("oppose:") {
+                        oppose_total += value;
+                    }
+                    people.push(json!({
+                        "ref": reference,
+                        "seatId": seat.seat_id,
+                        "role": role,
+                        "strength": option.get("participationStrength").cloned().unwrap_or(Value::from(0)),
+                    }));
+                }
+                capacities.push(json!({
+                    "seatId": seat.seat_id,
+                    "support": support_total,
+                    "oppose": oppose_total,
+                }));
+            }
+            margins.push(json!({
+                "conflictId": conflict.id,
+                "margin": number(support - opposition)?,
+                "capacities": capacities,
+                "people": people,
+            }));
+        }
+        let threats = self.attack_threats(&conflicts)?;
+        let features = self.opportunity_power()?.into_iter().map(|row| json!({
+            "seatId": row.seat_id,
+            "power": row.power,
+            "blocked": row.blocked,
+        })).collect::<Vec<_>>();
+        let assets = controlled(&self.state.instances, actor)
+            .filter(|card| card_in_play(card))
+            .map(|card| json!({
+                "ref": card.id,
+                "damage": card.normal_damage,
+                "neutralized": card.neutralized,
+            }))
+            .collect::<Vec<_>>();
+        let packet_count = i64::try_from(threats.len())
+            .map_err(|_| EngineError::Invariant("controlMeasure attack packet count"))?;
+        self.state.next_serial = self.state.next_serial.checked_add(packet_count)
+            .ok_or(EngineError::Invariant("controlMeasure attack packet serial"))?;
+        let threats = threats.into_iter().map(|threat| json!({
+            "key": threat.key,
+            "attackerRef": threat.attacker,
+            "targetRef": threat.target,
+            "seatId": threat.seat_id,
+            "damage": threat.damage,
+            "neutralized": threat.neutralized,
+        })).collect::<Vec<_>>();
+        Ok(json!({
+            "features": features,
+            "margins": margins,
+            "recruits": [],
+            "threats": threats,
+            "assets": assets,
+        }))
+    }
+
     // ts: Engine.actionOpportunityOptions
     /// Restricts the current options to mandatory opposition before adding previews.
     pub(crate) fn action_opportunity_options(
@@ -750,6 +848,7 @@ impl Engine {
                 redirected: false,
                 ignore_resistance: false,
                 reduction: 0.0,
+                allocated_amount: None,
             };
             let damage = self.attack_packet_amount(packet, target, Some(attacker))?;
             let neutralized = damage > 0.0

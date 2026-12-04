@@ -71,6 +71,7 @@ pub(crate) struct Packet {
     pub redirected: bool,
     pub ignore_resistance: bool,
     pub reduction: f64,
+    pub allocated_amount: Option<i64>,
 }
 
 impl Packet {
@@ -84,6 +85,7 @@ impl Packet {
             redirected: proposal.redirected,
             ignore_resistance: proposal.ignore_resistance.unwrap_or(false),
             reduction: proposal.reduction as f64,
+            allocated_amount: proposal.allocated_amount,
         }
     }
 }
@@ -213,6 +215,9 @@ impl Engine {
                 }),
                 "copyEntryNetPreventsAttack",
             )?;
+        }
+        if let Some(amount) = packet.allocated_amount {
+            return Ok(amount as f64);
         }
         let amount = if packet.attack && !packet.ignore_resistance {
             self.resist(

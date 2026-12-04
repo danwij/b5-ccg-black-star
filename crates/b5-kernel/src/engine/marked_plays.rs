@@ -338,7 +338,7 @@ impl Engine {
     }
 
     // ts: Engine.grantElderInfluence, with Engine.elderGain for one influence
-    fn grant_elder_influence(&mut self, side: ShadowOrVorlon) -> EngineResult<()> {
+    pub(crate) fn grant_elder_influence(&mut self, side: ShadowOrVorlon) -> EngineResult<()> {
         if self.state.shadow_vorlon_influence_locked {
             return Ok(());
         }

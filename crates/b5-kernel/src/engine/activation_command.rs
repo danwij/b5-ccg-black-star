@@ -13,7 +13,8 @@ use super::{
 };
 use crate::model::{
     AbilityName, ActivatedBehavior, ActivatedBehaviorChosenConflictStrength,
-    ActivatedBehaviorChosenConflictStrengthObject0Amount, ActivatedBehaviorTarget, Behavior,
+    ActivatedBehaviorChosenConflictStrengthObject0Amount,
+    ActivatedBehaviorChosenConflictStrengthObject0AmountLiteral, ActivatedBehaviorTarget, Behavior,
     CardActionRecordBoost,
     CardInstance, CardType, ContinuityCardPolicy, ContinuousMod, ContinuousModUntil,
     FactionStateAssistantDiscounts, IdGeneration,
@@ -153,7 +154,12 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                         || super::activation_options::silent_majority_activation(ability)))
                 && !(name == "medicalService" && super::activation_options::fleet_support_base_repair(ability))
                 && !(name == "filteredDeckSearch" && super::activation_options::shadow_medallion_search(ability))
-                && !(name == "turnRule" && super::activation_options::deep_agent_draw_ban(ability))
+                && !(name == "mercenaryBidBonus" && super::activation_options::lise_mercenary_bid(ability))
+                && !(name == "grantActionAttackResistance" && super::activation_options::black_omega_resistance(ability))
+                && !(name == "snapshotAbilityPenalty" && super::activation_options::shelah_ability_penalty(ability))
+                && !(name == "grantChaos" && super::activation_options::naparishu_self_chaos(ability))
+                && !(name == "turnRule" && (super::activation_options::deep_agent_draw_ban(ability)
+                    || super::activation_options::jeffrey_tension_rule(ability)))
                 && !(name == "oppositionPerInitiatorMarks" && super::activation_options::nejokk_opposition(ability))
                 && !(name == "filteredDeckSearch" && super::activation_options::servants_mark_search(ability))
                 && !(name == "continuityCard" && super::activation_options::master_lost_rotation(ability))
@@ -172,7 +178,8 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "loseInfluence" && super::activation_options::kullenbrak_event_gain(ability))
                 && !(name == "readyAction" && (super::activation_options::sector_90_ready(ability).is_some()
                     || super::activation_options::repeating_lasers_ready(ability).is_some()
-                    || super::activation_options::katai_ready(ability).is_some()))
+                    || super::activation_options::katai_ready(ability).is_some()
+                    || super::activation_options::shal_mayan_ready(ability).is_some()))
                 && !super::activation_options::abbut_inspection(ability))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
             "activate: an untranslated effect op",
@@ -582,6 +589,9 @@ impl Engine {
                     || (key == "currentAbilityTarget"
                         && (super::activation_options::movekk_activation(ability)
                             || super::activation_options::hyach_matriarch_activation(ability)))
+                    || (key == "counterPayment" && super::activation_options::nobody_psi_win_cost(ability))
+                    || (key == "requireDamagedNotNeutralizedThisTurn"
+                        && super::activation_options::lyndisty_recent_damage(ability))
                     || (key == "requireReadyLowerMilitaryTarget" && super::activation_options::drakh_raiders_attack(ability))
                     || (key == "targetLocationOfHostConflict"
                         && super::activation_options::second_squadron_activation(ability))
@@ -592,7 +602,8 @@ impl Engine {
                     || (key == "brakiriStrength" && ability.brakiri_strength == Some(true)
                         && ability.target == ActivatedBehaviorTarget::NoneValue && ability.ops.is_empty())
                     || (key == "readyAction" && (super::activation_options::sector_90_ready(ability).is_some()
-                        || super::activation_options::katai_ready(ability).is_some()))
+                        || super::activation_options::katai_ready(ability).is_some()
+                          || super::activation_options::shal_mayan_ready(ability).is_some()))
                     || (matches!(key.as_str(), "readyAction" | "requireHostAttackThisTurn")
                         && super::activation_options::repeating_lasers_ready(ability).is_some())
                     || (key == "targetParticipantInInfluenceTransfer"
@@ -974,7 +985,14 @@ impl Engine {
         variable_amount: Option<f64>,
     ) -> EngineResult<()> {
         let ranger = activated.ops.iter().any(|op| matches!(op, crate::model::EffectOp::Object219(_)));
-        if !ranger && !super::activation_options::mothership_admission(activated) && !super::activation_options::galen_storage_activation(activated) {
+        if !ranger && !super::activation_options::mothership_admission(activated)
+            && !super::activation_options::galen_storage_activation(activated)
+            && !super::activation_options::nobody_psi_win_cost(activated)
+            && !super::activation_options::shelah_ability_penalty(activated)
+            && !super::activation_options::black_omega_resistance(activated)
+            && !super::activation_options::lise_mercenary_bid(activated)
+            && super::activation_options::shal_mayan_ready(activated).is_none()
+        {
             return self.finish_activate_with(actor, instance_id, target_id, activated, variable_amount, None, None);
         }
         let checkpoint = self.context.command_checkpoint.as_deref().cloned()
@@ -998,6 +1016,23 @@ impl Engine {
         strength: Option<&StrengthChoice>,
         named_payer: Option<&str>,
     ) -> EngineResult<()> {
+        self.finish_activate_with_destination(
+            actor, instance_id, target_id, activated, variable_amount, strength, named_payer, None,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn finish_activate_with_destination(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        target_id: Option<&str>,
+        activated: &ActivatedBehavior,
+        variable_amount: Option<f64>,
+        strength: Option<&StrengthChoice>,
+        named_payer: Option<&str>,
+        tension_destination: Option<&str>,
+    ) -> EngineResult<()> {
         let supported = self.command_ability(activated)?;
         let Some(card) = self.state.instances.get(instance_id) else {
             return rejected("That ability is not available.");
@@ -1018,6 +1053,11 @@ impl Engine {
         let behavior = behavior.as_deref().ok_or(EngineError::Invariant(
             "an activation: the source's behavior",
         ))?;
+        if super::activation_options::naparishu_self_chaos(activated) {
+            guard(behavior.id != "character.naparishu", "activate: another Chaos grant")?;
+            self.effect_application_allows(instance_id)?;
+            guard(card.chaos.checked_add(1).is_none(), "activate: a Chaos total outside native range")?;
+        }
         if behavior
             .fleet
             .as_ref()
@@ -1227,12 +1267,34 @@ impl Engine {
         {
             return Ok(());
         }
-        // The civil-war destination prompt and its answer are not translated.
         if let Some(race) = activated.raise_tension_race.as_deref() {
-            guard(
-                self.fixed_race_tension_destinations(race).len() > 1,
-                "activate: a civil-war tension destination",
-            )?;
+            let destinations = self.fixed_race_tension_destinations(race);
+            if let Some(destination) = tension_destination {
+                if !destinations.iter().any(|race| race == destination) {
+                    return rejected("That racial tension destination changed.");
+                }
+            } else if destinations.len() > 1 {
+                let source = self.instance(instance_id)?;
+                guard(!self.behavior(source)?.is_some_and(|rule| rule.id == "agenda.finish-the-war") || race != "Human",
+                    "activate: a civil-war tension destination")?;
+                let options: Vec<_> = destinations.iter().map(|destination| {
+                    let label = self.state.factions.iter().find(|seat| self.political_race(seat) == *destination)
+                        .map_or(destination.as_str(), |seat| seat.display_name.as_str());
+                    json!({"id":format!("race:{destination}"),"label":label})
+                }).collect();
+                let resume = super::helpers::literal(json!({
+                    "flow":"activate-own-tension-race","instanceId":instance_id,
+                    "generation":source.entry_generation,
+                }))?;
+                let choice = self.choice(json!({
+                    "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                    "prompt":"Choose the civil-war faction for your tension increase.",
+                    "publicPrompt":format!("{} is choosing a tension destination.", self.name(actor)),
+                    "options":options,"min":1,"max":1,
+                }), resume)?;
+                self.prompt(choice);
+                return Ok(());
+            }
         }
         if let Some(floor) = activated.self_damage_restore_floor
             && !self.self_damage_chosen(actor, instance_id, floor.0, variable_amount)?
@@ -1382,6 +1444,15 @@ impl Engine {
         } else {
             None
         };
+        if super::activation_options::nobody_psi_win_cost(activated) {
+            let counters = self.instance_mut(instance_id)?.effect_counters.as_mut()
+                .ok_or_else(|| EngineError::Rejected("Not enough agenda counters.".to_owned()))?;
+            let held = counters.get("psi-win").copied().unwrap_or(0);
+            if held < 3 {
+                return rejected("Not enough agenda counters.");
+            }
+            counters.insert("psi-win".to_owned(), held - 3)?;
+        }
         if super::activation_options::gerontocracy_spending(activated) {
             let counters = self.instance_mut(instance_id)?.effect_counters.as_mut()
                 .ok_or_else(|| EngineError::Rejected("Not enough agenda counters.".to_owned()))?;
@@ -1760,7 +1831,7 @@ impl Engine {
         }
         if let Some(race) = activated.raise_tension_race.as_deref() {
             let causer = self.instance(instance_id)?.controller_seat.clone();
-            self.raise_race_tension(actor, race, &causer)?;
+            self.raise_race_tension(actor, race, tension_destination, &causer)?;
         }
         if activated.self_damage_restore_floor.is_some() {
             let amount = variable_amount
@@ -2046,6 +2117,37 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: the activate-own-tension-race answer of Engine.resolveOptionNative
+    pub(super) fn finish_tension_destination(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That group entry changed.".to_owned());
+        let source = pending.resume.get("instanceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let card = self.state.instances.get(source).filter(|card| {
+            Some(card.entry_generation) == pending.resume.get("generation").and_then(Value::as_i64)
+        }).ok_or_else(changed)?;
+        let behavior = self.behavior(card)?.ok_or_else(changed)?;
+        let activated = super::action_options::activated_of(&behavior)
+            .filter(|rule| behavior.id == "agenda.finish-the-war"
+                && rule.raise_tension_race.as_deref() == Some("Human"))
+            .ok_or_else(changed)?.clone();
+        let destination = option.strip_prefix("race:").ok_or_else(|| {
+            EngineError::Rejected("That racial tension destination changed.".to_owned())
+        })?;
+        let checkpoint = self.context.command_checkpoint.as_deref().cloned()
+            .unwrap_or_else(|| self.state.clone());
+        let result = self.finish_activate_with_destination(
+            actor, source, None, &activated, None, None, None, Some(destination),
+        );
+        if matches!(&result, Err(EngineError::Unsupported(_))) {
+            self.state = checkpoint;
+        }
+        result
+    }
+
     // ts: the chosenConflictStrength prompt and check of Engine.finishActivate
     /// `false` when the strength is still to be chosen and the prompt has been raised.
     /// Only a fixed amount is translated.
@@ -2068,9 +2170,19 @@ impl Engine {
         let token_strength = super::activation_options::probes_counter_strength(activated);
         let maximum = match spec {
             ActivatedBehaviorChosenConflictStrength::Object0(fixed) => {
-                let ActivatedBehaviorChosenConflictStrengthObject0Amount::Number(maximum) = &fixed.amount
-                else { return Err(EngineError::Unsupported("activate: an influence-gap strength")); };
-                maximum.0
+                match &fixed.amount {
+                    ActivatedBehaviorChosenConflictStrengthObject0Amount::Number(amount) => amount.0,
+                    ActivatedBehaviorChosenConflictStrengthObject0Amount::Literal(
+                        ActivatedBehaviorChosenConflictStrengthObject0AmountLiteral::InfluenceGap,
+                    ) => {
+                        let reader = self.reader();
+                        let mut highest = 0.0;
+                        for seat in super::helpers::active_factions(&self.state) {
+                            highest = js::max(highest, reader.effective_influence_rating(seat)?);
+                        }
+                        highest - reader.effective_influence_rating(faction(&self.state, actor)?)?
+                    }
+                }
             }
             ActivatedBehaviorChosenConflictStrength::Object1(_) if token_strength => {
                 card.effect_counters.as_ref().and_then(|counters| counters.get("probe"))

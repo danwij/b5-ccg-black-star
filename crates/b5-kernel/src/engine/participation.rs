@@ -249,7 +249,7 @@ impl Engine {
                     || rule.highest_trait_participation.is_some()
                     || rule.targeted_resolution.is_some()
                     || truthy(rule.babylon_excalibur_military_support)
-                    || rule.civic_outcome.is_some(),
+                    || rule.civic_outcome.is_some_and(|kind| kind != crate::model::ConflictBehaviorCivicOutcome::Agitation),
                 "participation: special conflict",
             )?;
         }
@@ -1721,6 +1721,21 @@ impl Engine {
         role: SupportOrOppose,
     ) -> EngineResult<Vec<Chosen>> {
         let mut options = self.ordinary_participation_options(card, conflict, role)?;
+        if !truthy(conflict.declaration_blanked_at_reveal)
+            && conflict_part(&self.conflict_behavior_for(conflict, card)?).is_some_and(|rule| {
+                rule.civic_outcome == Some(crate::model::ConflictBehaviorCivicOutcome::Agitation)
+            })
+            && card.controller_seat == conflict.initiator_seat && self.def(card)?.primary_type == CardType::Character
+        {
+            for ability in [AbilityName::Diplomacy, AbilityName::Intrigue] {
+                if self.participation_ability_value(card, conflict, role, ability)? > 0.0
+                    && self.ability_use_allowed(card, ability, role, conflict, ability)?
+                    && !options.iter().any(|option| option.source == ability && option.counts_as == ability)
+                {
+                    options.push(Chosen::plain(ability));
+                }
+            }
+        }
         self.add_mage_military_options(card, conflict, role, &mut options)?;
         if self.raid_fleet_option(card, conflict, role)? {
             options.push(Chosen::plain(AbilityName::Military));

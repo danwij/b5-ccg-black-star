@@ -859,6 +859,41 @@ impl Engine {
                     Some(&policy.id) != op.rule_effect_id.as_ref()
                 });
             }
+            OperationKind::ConflictCardTarget => {
+                if let Some(record) = op.conflict_card_target.as_ref()
+                    && record.turn == self.state.turn
+                    && let Some(revision) = record.revision.to_safe_integer()
+                    && let Some(before_generation) = record.before_generation.to_safe_integer()
+                    && self.state.instances.get(&record.before_id)
+                        .is_some_and(|card| card.entry_generation == before_generation)
+                    && let Some(after_generation) = record.after_generation.to_safe_integer()
+                    && let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| conflict.id == record.id)
+                    && conflict.control_revision == Some(revision)
+                    && conflict.target_card_id.as_deref() == Some(record.after_id.as_str())
+                    && conflict.target_card_generation == Some(after_generation)
+                {
+                    conflict.target_card_id = Some(record.before_id.clone());
+                    conflict.target_card_generation = Some(before_generation);
+                    conflict.control_revision = Some(revision + 1);
+                }
+            }
+            OperationKind::LocationHealing => {
+                if let Some(id) = op.target_instance_id.as_deref()
+                    && let Some(card) = self.state.instances.get(id)
+                    && self.in_play(card) && Some(card.entry_generation) == op.target_entry_generation
+                    && let Some(grants) = card.location_healing_grants.as_ref()
+                    && grants.iter().any(|grant| Some(&grant.id) == op.rule_effect_id.as_ref())
+                {
+                    let card = self.instance_mut(id)?;
+                    let generation = card.entry_generation;
+                    if let Some(grants) = card.location_healing_grants.as_mut() {
+                        grants.retain(|grant| Some(&grant.id) != op.rule_effect_id.as_ref());
+                        if !grants.iter().any(|grant| grant.generation == generation) {
+                            card.location_character_healing_generation = None;
+                        }
+                    }
+                }
+            }
             OperationKind::ParticipationEffect => {
                 self.state.participation_effects.get_or_insert_default().retain(|effect| {
                     Some(&effect.id) != op.rule_effect_id.as_ref()

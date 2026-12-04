@@ -1040,7 +1040,7 @@ impl Engine {
 
     /// `issueEntryCharacterMarks`: a group that marks entering characters, or a conflict's
     /// participation marks.
-    fn issue_entry_character_marks(&mut self, entered: &str, definition: &CardDefinition) -> EngineResult<()> {
+    pub(super) fn issue_entry_character_marks(&mut self, entered: &str, definition: &CardDefinition) -> EngineResult<()> {
         let ids = self.instance_ids();
         for source_id in &ids {
             let source = self.instance(source_id)?;

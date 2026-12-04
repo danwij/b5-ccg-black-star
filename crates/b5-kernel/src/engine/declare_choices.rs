@@ -645,10 +645,17 @@ impl Engine {
             self.fate_awaits_guard()?;
         }
         let definition = self.def(host)?.into_owned();
+        let observation_strife = purge
+            && mark == MarkName::Strife
+            && definition.primary_type == CardType::Fleet
+            && self.behavior(self.instance(source_id)?)?.is_some_and(|behavior| behavior.id == "location.observation-post");
         guard(
-            definition.primary_type != CardType::Character,
+            definition.primary_type != CardType::Character && !observation_strife,
             "applyOps: purging a card that is not a character",
         )?;
+        if observation_strife {
+            guard(amount < 0, "Observation Post: negative purge amount")?;
+        }
         // Refuses every card whose marks are not its own and printed ones.
         if purge {
             self.simple_purgeable_total(host, mark)?;
@@ -685,15 +692,26 @@ impl Engine {
             && host.temporary_mark_grants.iter().flatten().any(|grant| {
                 grant.mark == mark && grant.turn >= self.state.turn && grant.amount > 0
             });
+        let observation_attached = if observation_strife && remaining > 0 {
+            let available = (self.attached_mark_total(host, mark)? - self.unpurgeable_agenda_marks(host, mark)?).max(0.0);
+            let attached = safe_integer(available.min(remaining as f64), "Observation Post Strife purge")?;
+            guard(
+                attached < remaining && self.reader().contextual_mark_total(host, mark)? > 0.0,
+                "Observation Post: a contextual Strife grant",
+            )?;
+            attached
+        } else {
+            0
+        };
         guard(
-            remaining > 0 && !shai_temporary_strife,
+            remaining > 0 && !shai_temporary_strife && !observation_strife,
             "applyOps: purging attached or contextual marks",
         )?;
         let purged = removed + removed_printed;
         let seat_id = host.controller_seat.clone();
         let host_id = host.id.clone();
         let generation = host.entry_generation;
-        if purge && purged > 0 {
+        if purge && (purged > 0 || observation_attached > 0) {
             guard(
                 matches!(mark, MarkName::Shadow | MarkName::Vorlon)
                     && self
@@ -726,6 +744,26 @@ impl Engine {
                 })
             });
             set_mark(marks, mark, already + removed_printed);
+        }
+        if observation_attached > 0 {
+            let marks = host.purged_attached_marks.get_or_insert_with(|| Box::new(PublicCardMarks {
+                conspiracy: None,
+                destiny: None,
+                doom: None,
+                strife: None,
+                shadow: None,
+                vorlon: None,
+            }));
+            let before = marks.strife.unwrap_or(0);
+            set_mark(marks, mark, before + observation_attached);
+            self.record_benefit(json!({
+                "kind": "attachedMarkPurge",
+                "seatId": seat_id,
+                "amount": observation_attached,
+                "mark": mark,
+                "targetInstanceId": host_id,
+                "targetEntryGeneration": generation,
+            }))?;
         }
         if shai_temporary_strife {
             host.purged_attached_marks = Some(Box::new(PublicCardMarks {

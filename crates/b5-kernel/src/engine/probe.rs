@@ -32,6 +32,7 @@ pub const METHODS: &[&str] = &[
     "action-lifetime.setActionDisposition",
     "actionBanned",
     "actionDutyAnswer",
+    "actionOpportunityControlMeasure",
     "actionOpportunityOptions",
     "actionOpportunityPreview",
     "actionOptions",
@@ -82,6 +83,7 @@ pub const METHODS: &[&str] = &[
     "applyConflictTraitParticipateDamage",
     "applyInitiationSupport",
     "applyOps",
+    "applyParticipationEntry",
     "applyReadyEffects",
     "applyTableDrawLosses",
     "applyWarFactionReward",
@@ -101,6 +103,7 @@ pub const METHODS: &[&str] = &[
     "attackMonitored",
     "attackOutgoingBonus",
     "attackOutside",
+    "attackPacketAmount",
     "attackTargets",
     "beginActivate",
     "beginActivateReadied",
@@ -131,8 +134,10 @@ pub const METHODS: &[&str] = &[
     "canDeclarePsiInspection",
     "canDeclareRecapture",
     "canHeal",
+    "canIsaAmbassadorRepair",
     "canNamedReplace",
     "canParticipate",
+    "canPayActionDuty",
     "canPromote",
     "canPromoteRequirements",
     "canRepair",
@@ -141,6 +146,7 @@ pub const METHODS: &[&str] = &[
     "canSponsor",
     "canSponsorRequirements",
     "canSustainAbility",
+    "canTransferToBabylon",
     "cannotBeAttacked",
     "cannotDeclareAttack",
     "card-behaviors.getBehavior",
@@ -176,6 +182,7 @@ pub const METHODS: &[&str] = &[
     "conflictCanLoseInfluence",
     "conflictControlTargetLegal",
     "conflictParticipationUnrestricted",
+    "conflictPermitsMilitary",
     "conflictSource",
     "conflictStrength",
     "conflictTargetsController",
@@ -186,6 +193,7 @@ pub const METHODS: &[&str] = &[
     "contingencyHosts",
     "contingencyMatchesTrigger",
     "contingencyRevealAnswer",
+    "continueResolvedConflict",
     "continuityAgendaPower",
     "continuityEntry",
     "continuityKind",
@@ -232,6 +240,7 @@ pub const METHODS: &[&str] = &[
     "elderRotation",
     "eligibleReversiblePlays",
     "enhancementAttachmentLegal",
+    "enhancementHostDiscount",
     "enhancementHostLegal",
     "enhancementSponsorLegal",
     "enterPlay",
@@ -246,6 +255,7 @@ pub const METHODS: &[&str] = &[
     "eventInfluenceCost",
     "eventInfluenceCostBeforeAid",
     "eventIrreversibleReason",
+    "eventModes",
     "eventPlayLegal",
     "eventPlayLegalWithBudgetQuote",
     "eventRotationCandidates",
@@ -265,6 +275,7 @@ pub const METHODS: &[&str] = &[
     "finishPlay",
     "finishPlayReadied",
     "finishReady",
+    "finishReplace",
     "finishSponsor",
     "finishSponsorReadied",
     "finishVoteTally",
@@ -282,13 +293,16 @@ pub const METHODS: &[&str] = &[
     "freePromotionLocations",
     "futilityParticipationCost",
     "gainedInfluenceFromEvent",
+    "generatedDiscardTypes",
     "gestaltMembers",
+    "grantElderInfluence",
     "hand",
     "hasActivePreeminence",
     "hasCombatRestriction",
     "hasTensionOppositionDuty",
     "healAnswer",
     "heuristicRank",
+    "hiddenAgentSources",
     "highestBid",
     "highestPsiRaceTension",
     "homeworldAnswer",
@@ -306,12 +320,14 @@ pub const METHODS: &[&str] = &[
     "inPlay",
     "incomeVetoSources",
     "instancePsiCorps",
+    "interventionDiscardCharacters",
     "isHomeworld",
     "isLostAftermath",
     "isSpeciesMember",
     "isTeep",
     "isaDeclarationAllowed",
     "isaMembershipBlocked",
+    "issueEntryCharacterMarks",
     "krantzDuties",
     "lastDitchTargets",
     "lateConflictAdmission",
@@ -396,6 +412,7 @@ pub const METHODS: &[&str] = &[
     "playAnswer",
     "playDefinitionAllowed",
     "playVorlonInfluence",
+    "playerEnhancements",
     "politicalRace",
     "politicsMaximumUnrest",
     "politicsReconcile",
@@ -415,6 +432,7 @@ pub const METHODS: &[&str] = &[
     "promptEnhancementUpkeep",
     "promptFactionConflictTarget",
     "promptOrderedDiscardEndReady",
+    "promptResolutionCharacterOpposition",
     "psiCorpsCard",
     "publicConflictStrength",
     "pump",
@@ -437,6 +455,7 @@ pub const METHODS: &[&str] = &[
     "reconcileFiniteInfluence",
     "reconcileIsaFormation",
     "reconcileMartialLaw",
+    "reconcileOngoingPromotions",
     "reconcileProvidedHostMarks",
     "reconcileRecoveryConstraints",
     "reconcileReplacementTreatments",
@@ -452,6 +471,7 @@ pub const METHODS: &[&str] = &[
     "recurringLocationTargets",
     "rememberDeckPositions",
     "removeInstance",
+    "repair",
     "repairBaseMilitary",
     "repairInfluenceCost",
     "replaceAnswer",
@@ -460,6 +480,7 @@ pub const METHODS: &[&str] = &[
     "requiredDraw",
     "requiredPlayMarks",
     "resist",
+    "resolutionAftermathPayers",
     "resolutionParticipantEntries",
     "resolutionPreview",
     "resolutionReactionEligible",
@@ -489,6 +510,7 @@ pub const METHODS: &[&str] = &[
     "setDeckOrder",
     "setDirectNeutralization",
     "setTension",
+    "settlementEntries",
     "shadowCardSurcharge",
     "sharedActivationAvailable",
     "snapshot",
@@ -550,6 +572,8 @@ pub const METHODS: &[&str] = &[
     "targetedMarkRequirementMet",
     "targetsFor",
     "technoMageCount",
+    "tensionTowardSeat",
+    "timeJumpCandidates",
     "timeJumpForecast",
     "transferControl",
     "tryDiscardRetrieveContingencies",
@@ -566,6 +590,7 @@ pub const METHODS: &[&str] = &[
     "warInitiationPayment",
     "warTargetCosts",
     "warTruceBlocks",
+    "zathrasPlayCount",
 ];
 
 #[derive(Debug)]
@@ -902,6 +927,21 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             json(JsNumber(engine.agenda_fleet_attack_bonus(arguments.card(0)?, arguments.card(1)?)?))
         }
+        "attackPacketAmount" if (2..=3).contains(&args.len()) => {
+            let proposal: crate::model::DamageProposal = arguments.parsed(0)?;
+            let target = arguments.card_value(1)?;
+            let source = match args.get(2) {
+                None | Some(Value::Null) => None,
+                Some(Value::Object(fields))
+                    if fields.len() == 1 && fields.get("$undefined") == Some(&Value::Bool(true)) => None,
+                Some(_) => Some(arguments.card_value(2)?),
+            };
+            json(JsNumber(engine.attack_packet_amount(
+                super::attack_damage::Packet::of(&proposal),
+                target.as_ref(),
+                source.as_ref().map(|card| card.as_ref()),
+            )?))
+        }
         "canCycleHand" => {
             if args.len() != 2 {
                 return Err(arguments.error(args.len(), "expected actor and source agenda"));
@@ -925,6 +965,31 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     && has_cycle
                     && !engine.hand(actor)?.is_empty(),
             )
+        }
+        "canPayActionDuty" if args.len() == 2 => {
+            let actor = arguments.text(0)?;
+            let source = arguments.card_value(1)?;
+            let mut is_live_source = false;
+            for live in engine.state.instances.values() {
+                if live.id == source.id && engine.action_duty_cost(actor, live)?.is_some() {
+                    is_live_source = true;
+                    break;
+                }
+            }
+            json(is_live_source && engine.payable_action_duty(actor, source.as_ref())?.is_some())
+        }
+        "canTransferToBabylon" if args.len() == 2 => {
+            json(engine.can_transfer_to_babylon(arguments.text(0)?, arguments.card(1)?)?)
+        }
+        "conflictPermitsMilitary" if args.len() == 1 => {
+            let conflict = arguments.conflict_value(0)?;
+            json(engine.conflict_permits_military(conflict.as_ref())?)
+        }
+        "eventModes" if args.len() == 2 => {
+            json(engine.event_modes(arguments.text(0)?, arguments.card(1)?)?)
+        }
+        "hiddenAgentSources" if args.len() == 1 => {
+            json(engine.hidden_agent_sources(arguments.text(0)?)?)
         }
         "medicalPakmara" => {
             if !args.is_empty() {
@@ -990,6 +1055,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 oppose,
             ))
         }
+        "playerEnhancements" if args.len() == 1 => {
+            json(engine.player_enhancements(arguments.text(0)?)?)
+        }
         "supportProviders" if args.len() == 1 => {
             let conflict = arguments.conflict_value(0)?;
             json(engine.support_providers(&conflict)?)
@@ -999,6 +1067,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 return Err(arguments.error(args.len(), "expected one seat ID"));
             }
             json(engine.supporting_sponsors_active(arguments.text(0)?)?)
+        }
+        "timeJumpCandidates" if args.len() == 1 => {
+            let candidates = engine.time_jump_candidates(arguments.text(0)?)?;
+            let mut cards = Vec::with_capacity(candidates.len());
+            for id in candidates {
+                cards.push(engine.state.instances.get(&id).ok_or(EngineError::Invariant(
+                    "time-jump candidate disappeared from the state",
+                ))?);
+            }
+            json(cards)
         }
         "visibleAppliedMarks" => {
             if args.len() != 1 {
@@ -1561,6 +1639,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "promoteAnswer" => action_answer(engine, &arguments),
         "replaceAnswer" => action_answer(engine, &arguments),
+        "finishReplace" if args.len() == 4 => {
+            let actor = arguments.text(0)?;
+            let target = arguments.text(1)?;
+            let replacement = arguments.text(2)?;
+            let options: Value = arguments.parsed(3)?;
+            if options != json!({"free": false, "transferMarks": false}) {
+                return Err(EngineError::Unsupported("finishReplace: explicit options").into());
+            }
+            return mutate(engine, |copy| copy.finish_replace(actor, target, replacement, false));
+        }
         "repairBaseMilitary" => {
             if args.len() != 1 {
                 return Err(arguments.error(args.len(), "expected one fleet"));
@@ -1578,6 +1666,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "enhancementAttachmentLegal" => {
             json(engine.enhancement_attachment_legal(arguments.card(0)?, arguments.card(1)?)?)
+        }
+        "enhancementHostDiscount" if args.len() == 2 => {
+            let actor = arguments.text(0)?;
+            let host = arguments.card_value(1)?;
+            json(JsNumber(engine.enhancement_host_discount(actor, host.as_ref())?))
         }
         "enhancementHostLegal" => {
             let effect: EnhancementBehavior = arguments.parsed(0)?;
@@ -1964,6 +2057,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.out_sky_declaration_allowed())
         }
         "canHeal" => json(engine.can_heal(arguments.card(0)?)?),
+        "canIsaAmbassadorRepair" if args.len() == 2 => {
+            let actor = arguments.text(0)?;
+            let source = arguments.card_value(1)?;
+            json(engine.can_isa_ambassador_repair(actor, source.as_ref())?)
+        }
         "canAssist" => json(
             !engine
                 .assistable_targets(arguments.text(0)?, arguments.card(1)?)?
@@ -2090,6 +2188,17 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             json(engine.blocked_military(arguments.text(0)?, arguments.optional_text(1)?)?)
         }
+        "repair" if args.len() == 2 => {
+            let actor = arguments.text(0)?;
+            let id = arguments.text(1)?;
+            let card = engine.instance(id)?;
+            if card.controller_seat != actor || !engine.in_play(card) {
+                return Err(EngineError::Unsupported(
+                    "repair: outside native controlled fleet repair",
+                ).into());
+            }
+            return mutate(engine, |copy| copy.begin_fleet_repair(actor, id));
+        }
         "repairInfluenceCost" => {
             let card = arguments.card(0)?;
             let amount = match arguments.values.get(1) {
@@ -2173,6 +2282,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(serde_json::json!({ "seatId": seat_id, "tie": tie }))
         }
         "observeMarkedCardPlays" => mutate(engine, Engine::observe_marked_card_plays),
+        "continueResolvedConflict" => {
+            if args.len() != 1 {
+                return Err(arguments.error(args.len(), "expected one conflict"));
+            }
+            let conflict = arguments.conflict_value(0)?;
+            let id = conflict.id.clone();
+            mutate(engine, |copy| copy.continue_resolved_conflict(&id))
+        }
         "continuityAgendaPower" if args.len() == 1 => {
             json(engine.continuity_agenda_power(arguments.card(0)?)?)
         }
@@ -2395,6 +2512,17 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let id = &arguments.conflict(0)?.id;
             mutate(engine, |copy| copy.score_conflict(id))
         }
+        "applyParticipationEntry" if args.len() == 3 && arguments.parsed::<bool>(2)? => {
+            let conflict = arguments.conflict_value(0)?;
+            let card = arguments.card_value(1)?;
+            let live = engine.instance(&card.id)?;
+            let index = engine.state.conflicts.iter().position(|entry| entry == conflict.as_ref())
+                .ok_or(EngineError::Unsupported("applyParticipationEntry: detached conflict"))?;
+            if live != card.as_ref() || engine.def(live)?.primary_type != CardType::Fleet {
+                return Err(EngineError::Unsupported("applyParticipationEntry: outside live fleet entry").into());
+            }
+            return mutate(engine, |copy| copy.apply_participation_entry(index, &card.id, None));
+        }
         "applyOps" => {
             let actor = arguments.text(0)?;
             let source = &arguments.card(1)?.id;
@@ -2472,9 +2600,29 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             arguments.text(1)?,
             arguments.text(2)?,
         )?),
+        "settlementEntries" => {
+            if args.len() != 4 {
+                return Err(arguments.error(args.len(), "expected actor, settlement kind, conflict and targets"));
+            }
+            let actor = arguments.text(0)?;
+            let kind = arguments.text(1)?;
+            let conflict = arguments.conflict_value(2)?;
+            let targets: Vec<String> = arguments.parsed(3)?;
+            json(engine.settlement_entries(actor, kind, conflict.as_ref(), &targets)?
+                .iter().map(|card| card.id.as_str()).collect::<Vec<_>>())
+        }
         "removeInstance" => {
             let (card, zone) = (arguments.text(0)?, arguments.parsed(1)?);
             mutate(engine, |copy| copy.remove_instance(card, zone))
+        }
+        "issueEntryCharacterMarks" if args.len() == 1 => {
+            let entered = arguments.card_value(0)?;
+            let live = engine.instance(&entered.id)?;
+            if live != entered.as_ref() {
+                return Err(EngineError::Unsupported("issueEntryCharacterMarks: detached entry").into());
+            }
+            let definition = engine.def(live)?;
+            return mutate(engine, |copy| copy.issue_entry_character_marks(&entered.id, &definition));
         }
         "enterPlay" => {
             if !(3..=4).contains(&args.len())
@@ -2551,6 +2699,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "reconcileDirectRating" => mutate(engine, Engine::reconcile_direct_rating),
         "reconcileIsaFormation" => mutate(engine, Engine::reconcile_isa_formation),
         "reconcileMartialLaw" => mutate(engine, Engine::reconcile_martial_law),
+        "reconcileOngoingPromotions" if args.is_empty() => {
+            mutate(engine, Engine::reconcile_ongoing_promotions)
+        }
         "reconcileProvidedHostMarks" => mutate(engine, Engine::reconcile_provided_host_marks),
         "rememberDeckPositions" if args.len() == 3 => {
             let actor = arguments.text(0)?;
@@ -3398,6 +3549,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let race: Option<String> = arguments.parsed(1)?;
             json(engine.loyal_to(arguments.card(0)?, race.as_deref())?)
         }
+        "promptResolutionCharacterOpposition" => {
+            let id = arguments.conflict_value(0)?.id.clone();
+            mutate(engine, |copy| copy.prompt_resolution_character_opposition(&id))
+        }
+        "grantElderInfluence" => {
+            let side = arguments.parsed(0)?;
+            mutate(engine, |copy| copy.grant_elder_influence(side))
+        }
         "offerFleetResolutionSupport" => {
             let conflict_id = arguments.conflict_value(0)?.id.clone();
             mutate(engine, |copy| copy.offer_fleet_resolution_support(&conflict_id))
@@ -3891,6 +4050,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             json(engine.heroic_aid_plans(arguments.text(0)?, source)?)
         }
+        "generatedDiscardTypes" if args.len() == 2 => {
+            let actor = arguments.text(0)?;
+            let source = arguments.card_value(1)?;
+            json(engine.generated_discard_types(actor, &source)?)
+        }
         "eventPlayLegal" => json(engine.event_play_legal(arguments.text(0)?, arguments.card(1)?)?),
         "entryPromotionActions" if args.len() == 1 => {
             json(engine.delenn_entry_promotion_options(arguments.text(0)?)?)
@@ -3902,6 +4066,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "valariusSponsorshipActions" if args.len() == 1 => {
             json(engine.valarius_sponsorship_options(arguments.text(0)?)?)
+        }
+        "interventionDiscardCharacters" if args.len() == 1 => {
+            json(engine.intervention_discard_characters(arguments.text(0)?)?)
         }
         "eventSelectionCards" => {
             json(engine.event_selection_cards(arguments.text(0)?, arguments.card(1)?)?)
@@ -4071,6 +4238,13 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     .ok_or_else(|| arguments.error(1, "not a conflict behavior"))?;
                 json(engine.faction_pair_choices(actor, spec)?)
             }
+        }
+        "actionOpportunityControlMeasure" => {
+            if args.len() != 1 {
+                return Err(arguments.error(args.len(), "expected one actor seat"));
+            }
+            let actor = arguments.text(0)?;
+            mutate(engine, |copy| copy.action_opportunity_control_measure(actor))
         }
         "actionOpportunityOptions" => {
             let actor = arguments.text(0)?;
@@ -4409,6 +4583,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let play = arguments.parsed(2)?;
             mutate(engine, |copy| copy.probe_monitored_observe(deals, edit, play))
         }
+        "tensionTowardSeat" if args.len() == 2 => {
+            json(JsNumber(engine.tension_toward_seat(arguments.text(0)?, arguments.text(1)?)?))
+        }
         "timeJumpForecast" => {
             json(engine.time_jump_forecast(arguments.text(0)?, &arguments.card(1)?.id)?)
         }
@@ -4524,6 +4701,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let target_card = arguments.optional_text(4)?;
             let strict = if args.len() > 5 { arguments.parsed::<bool>(5)? } else { false };
             json(engine.response_military_allowed(actor, conflict_type, behavior_id, target_seat, target_card, strict)?)
+        }
+        "resolutionAftermathPayers" => {
+            if args.len() != 3 {
+                return Err(arguments.error(args.len(), "expected actor, conflict and resolution change"));
+            }
+            let actor = arguments.text(0)?;
+            let conflict = arguments.conflict_value(1)?;
+            let kind = arguments.text(2)?;
+            json(engine.resolution_aftermath_payers(actor, conflict.as_ref(), kind)?
+                .iter().map(|card| card.id.as_str()).collect::<Vec<_>>())
         }
         "technoMageCount" => {
             if args.len() != 1 {
@@ -4727,6 +4914,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 }
             }
             json(plans)
+        }
+        "zathrasPlayCount" if args.len() == 1 => {
+            json(engine.zathras_play_count(arguments.text(0)?))
         }
         other => Err(ProbeError::UnknownMethod(other.to_owned())),
     }

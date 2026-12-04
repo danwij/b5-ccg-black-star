@@ -267,14 +267,15 @@ impl Engine {
         &mut self,
         actor: &str,
         race: &str,
+        destination: Option<&str>,
         causer: &str,
     ) -> EngineResult<()> {
         let from = self.political_race(faction(&self.state, actor)?);
-        let to = self
-            .fixed_race_tension_destinations(race)
-            .into_iter()
-            .next()
-            .ok_or(EngineError::Invariant("a tension destination"))?;
+        let to = match destination {
+            Some(destination) => destination.to_owned(),
+            None => self.fixed_race_tension_destinations(race).into_iter().next()
+                .ok_or(EngineError::Invariant("a tension destination"))?,
+        };
         let key = tension_key(&from, &to);
         let before = self.state.tensions.get(&key).copied().unwrap_or(2);
         self.set_tension(&key, before as f64 + 1.0, Some(causer))?;

@@ -392,6 +392,11 @@ impl Engine {
         // part of its cost. Keep the current decision intact for a retry.
         let recovery_checkpoint = (recovery_checkpoint_command(command, &self.state)
             || self.minefield_participation_checkpoint(command, &self.state)
+            || self.state.instances.values().any(|source| {
+                self.in_play(source) && self.behavior(source).is_ok_and(|behavior| {
+                    behavior.is_some_and(|behavior| behavior.id == "enhancement.dwindling-resources")
+                })
+            })
             || nightwatch_answer
             || (command.kind == "submitChoice" && self.state.pending.as_ref().is_some_and(|pending| {
                 pending.flow() == Some("draw-award-exhaustion")
@@ -543,12 +548,18 @@ fn resolution_reward_choice(command: &MatchCommand, state: &crate::model::MatchS
     command.kind == "submitChoice" && state.pending.as_ref().is_some_and(|pending| {
         match pending.flow() {
             Some("resolution-package") => {
-                pending.resume.get("kind").and_then(Value::as_str) == Some("complete-support")
+                matches!(pending.resume.get("kind").and_then(Value::as_str),
+                    Some("complete-support" | "arrest-dissidents"))
             }
             Some("settlement-reward") => {
                 pending.resume.get("stage").and_then(Value::as_str) == Some("carve")
             }
-            Some("resolution-character-opposition" | "fleet-resolution-support") => true,
+            Some("resolution-character-opposition" | "resolution-location-opposition" | "fleet-resolution-support") => true,
+            Some("continuity-card") => pending.resume.get("kind").and_then(Value::as_str) == Some("mistaken-target"),
+            Some("response") => pending.resume.get("trigger").and_then(Value::as_str) == Some("resolutionBegins"),
+            Some("civic-targets") => pending.resume.get("partial")
+                .and_then(|partial| partial.get("behaviorId")).and_then(Value::as_str)
+                == Some("conflict.agitation"),
             _ => false,
         }
     })
@@ -577,6 +588,16 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
     {
         return true;
     }
+    if command.kind == "submitChoice" && state.pending.as_ref().is_some_and(|pending| {
+        pending.flow() == Some("conflict-declaration-tension")
+            && pending.resume.get("conflictId").and_then(Value::as_str).is_some_and(|id| {
+                state.conflicts.iter().any(|conflict| {
+                    conflict.id == id && conflict.behavior_id == "conflict.test-their-mettle"
+                })
+            })
+    }) {
+        return true;
+    }
     if discard_recovery_choice(command, state.pending.as_ref()) {
         return true;
     }
@@ -599,10 +620,18 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
     {
         return true;
     }
+    if command.kind == "submitChoice" && pending.flow() == Some("aftermath")
+        && first.and_then(|id| id.strip_prefix("aftermath:"))
+            .and_then(|id| state.instances.get(id))
+            .is_some_and(|card| card.definition_id == "owner:207")
+    {
+        return true;
+    }
     if command.kind == "submitChoice" && pending.flow() == Some("action")
         && first.is_some_and(|id| id.starts_with("promote-location:")
             || id.starts_with("entry-promotion:start:")
-            || id.starts_with("entry-promotion:finish:"))
+            || id.starts_with("entry-promotion:finish:")
+            || id.starts_with("recovery-service:"))
     {
         return true;
     }
@@ -718,6 +747,26 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
             {
                 return true;
             }
+            if first == Some("decline")
+                && state.pending_discard_retrieval.as_ref().is_some_and(|retrieval| {
+                    let receipt = state.operations.iter().rev().find(|op| {
+                        op.kind == crate::model::OperationKind::DiscardRetrieval
+                            && op.seat_id == retrieval.seat_id
+                            && op.target_instance_id.as_deref() == Some(retrieval.card_id.as_str())
+                    });
+                    receipt.is_some_and(|op| {
+                        !op.reversed && state.event_plays.iter().any(|play| {
+                            play.definition_id == "owner:1211" && !play.reversed
+                                && play.turn == Some(state.turn) && play.player_seat == retrieval.seat_id
+                                && play.source_instance_id.is_some()
+                                && play.source_instance_id == op.source_instance_id
+                                && play.operation_ids.contains(&op.id)
+                        })
+                    })
+                })
+            {
+                return true;
+            }
             state.pending_discard_retrieval.as_ref()
                 .filter(|retrieval| retrieval.event_operation_id.is_some() || retrieval.after_duel.is_some())
                 .map(|retrieval| retrieval.card_id.as_str())
@@ -726,7 +775,7 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
         _ => None,
     };
     source.and_then(|id| state.instances.get(id))
-        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418" | "owner:1566" | "owner:548" | "owner:87" | "owner:1657" | "owner:991" | "owner:1085" | "owner:1" | "owner:229" | "owner:658" | "owner:535"))
+        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418" | "owner:1566" | "owner:548" | "owner:87" | "owner:1657" | "owner:991" | "owner:1085" | "owner:1" | "owner:229" | "owner:658" | "owner:535" | "owner:1211"))
 }
 
 fn discard_recovery_choice(command: &MatchCommand, pending: Option<&crate::model::PendingChoice>) -> bool {

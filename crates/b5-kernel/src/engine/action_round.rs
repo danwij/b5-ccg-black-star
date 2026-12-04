@@ -9,7 +9,7 @@ use super::{
     error::{EngineError, EngineResult},
 };
 use crate::model::{
-    ConflictStateStatus, EnhancementBehaviorConflictControl, PendingActiveSeat, PhaseName,
+    AbilityName, ConflictStateStatus, EnhancementBehaviorConflictControl, PendingActiveSeat, PhaseName,
 };
 use serde_json::{Map, Value, json};
 
@@ -138,8 +138,8 @@ impl Engine {
         self.offer_action(&seat_id)
     }
 
-    // ts: Engine.finishConflictVerdictChoice, the Disinformation declaration branch.
-    pub(super) fn finish_disinformation_tension(
+    // ts: Engine.finishConflictVerdictChoice, the declaration choice.
+    pub(super) fn finish_verdict_tension(
         &mut self, actor: &str, choice: &str, pending: &crate::model::PendingChoice,
     ) -> EngineResult<()> {
         let missing = || EngineError::Rejected("That conflict is missing.".to_owned());
@@ -153,16 +153,29 @@ impl Engine {
         {
             return Err(EngineError::Rejected("That declaration choice expired.".to_owned()));
         }
-        if conflict.behavior_id != "conflict.disinformation" {
-            return unsupported("resolveOptionNative: declaration tension");
-        }
-        if !matches!(choice, "increase" | "decline") {
-            return Err(EngineError::Rejected("Choose whether to increase tension.".to_owned()));
+        let military = match conflict.behavior_id.as_str() {
+            "conflict.test-their-mettle" => true,
+            "conflict.disinformation" => false,
+            _ => return unsupported("resolveOptionNative: declaration tension"),
+        };
+        let expected = if military { "military" } else { "increase" };
+        if choice != "decline" && choice != expected {
+            let reason = if military {
+                "Choose whether Military is allowed."
+            } else {
+                "Choose whether to increase tension."
+            };
+            return Err(EngineError::Rejected(reason.to_owned()));
         }
         let checkpoint = self.clone();
         let initiator = conflict.initiator_seat.clone();
         let result: EngineResult<()> = (|| {
-            if choice == "increase" {
+            if choice == "military" {
+                let abilities = &mut self.conflict_mut(id)?.alternate_participation_abilities;
+                if !abilities.contains(&AbilityName::Military) {
+                    abilities.push(AbilityName::Military);
+                }
+            } else if choice == "increase" {
                 let from = super::helpers::faction(&self.state, actor)?;
                 let to = super::helpers::faction(&self.state, &initiator)?;
                 let key = super::sponsor_costs::tension_key(&from.race, &to.race);

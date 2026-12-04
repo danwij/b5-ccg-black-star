@@ -203,12 +203,9 @@ impl Engine {
         if self.state.mobilization_resolution_turn != Some(turn) {
             self.state.mobilization_resolution_turn = Some(turn);
             for card in self.state.instances.values() {
-                guard(
-                    card.face_down
-                        && self.in_play(card)
-                        && self.continuity_kind(card)? == Some(ContinuityCardPolicy::Mistaken),
-                    "beginResolution: a Mistaken Identity contingency",
-                )?;
+                if self.mistaken_identity_eligible(card)? {
+                    return self.open_council_responses(crate::model::ContingencyTrigger::ResolutionBegins);
+                }
             }
         }
         guard(

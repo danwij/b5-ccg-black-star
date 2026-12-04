@@ -1441,15 +1441,11 @@ impl Engine {
         {
             return Ok(false);
         }
-        if spec.civic_outcome.is_some_and(|civic| {
-            matches!(
-                civic,
-                crate::model::ConflictBehaviorCivicOutcome::Agitation
-                    | crate::model::ConflictBehaviorCivicOutcome::Euphrates
-                    | crate::model::ConflictBehaviorCivicOutcome::Genocide
-            )
-        }) {
-            return unsupported("civicTargetOptions");
+        use crate::model::ConflictBehaviorCivicOutcome::{Agitation, Euphrates, Genocide};
+        match spec.civic_outcome {
+            Some(Agitation) if self.agitation_targets(actor)?.is_empty() => return Ok(false),
+            Some(Euphrates | Genocide) => return unsupported("civicTargetOptions"),
+            _ => {}
         }
         if spec.conflict_policy
             == Some(crate::model::ConflictBehaviorConflictPolicy::OpenAggression)

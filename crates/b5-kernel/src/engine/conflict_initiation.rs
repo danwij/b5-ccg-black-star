@@ -182,10 +182,23 @@ impl Engine {
         self.add_conflict_from_declaration(partial, None)
     }
 
+    pub(super) fn add_effect_generated_conflict(&mut self, partial: &Map<String, Value>) -> EngineResult<String> {
+        self.add_conflict_inner(partial, None, true)
+    }
+
     fn add_conflict_from_declaration(
         &mut self,
         partial: &Map<String, Value>,
         sibling_parent: Option<&ConflictState>,
+    ) -> EngineResult<String> {
+        self.add_conflict_inner(partial, sibling_parent, false)
+    }
+
+    fn add_conflict_inner(
+        &mut self,
+        partial: &Map<String, Value>,
+        sibling_parent: Option<&ConflictState>,
+        generated_by_effect: bool,
     ) -> EngineResult<String> {
         let initiator = text(partial, "initiatorSeat")
             .ok_or(EngineError::Invariant("a conflict without an initiator"))?
@@ -219,7 +232,7 @@ impl Engine {
         let status = text(partial, "status").unwrap_or("declared").to_owned();
         if status != "declared" && sibling_parent.is_none()
             && !(status == "initiated"
-                && (matches!((text(partial, "origin"), text(partial, "behaviorId")),
+                && (generated_by_effect || matches!((text(partial, "origin"), text(partial, "behaviorId")),
                     (Some("agenda"), Some("conflict.secret-masters-pawn")))
                     || (self.state.phase == PhaseName::Action
                         && self.state.substep != "mercenary"

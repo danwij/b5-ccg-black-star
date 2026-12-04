@@ -686,8 +686,9 @@ impl Engine {
             "applyAttachEnhancement: host controller unrest",
         )?;
         let council_entry = open_responses && council && !counted("councilEntry");
-        let censure = behavior.as_ref().is_some_and(|behavior| behavior.id == "enhancement.censure");
-        guard(council_entry && !censure, "applyAttachEnhancement: a council vote")?;
+        let supported_council_host = behavior.as_ref().is_some_and(|behavior|
+            matches!(behavior.id.as_str(), "enhancement.censure" | "enhancement.isolated"));
+        guard(council_entry && !supported_council_host, "applyAttachEnhancement: a council vote")?;
         let elder_loss = open_responses && elder && !counted("elderLossEntry");
         guard(
             elder_loss && !behavior.as_ref().is_some_and(|b| b.id == "enhancement.the-growing-conspiracy"),
@@ -722,7 +723,7 @@ impl Engine {
         if council_entry {
             self.instance_mut(instance_id)?.effect_counters.get_or_insert_default()
                 .insert("councilEntry".to_owned(), generation)?;
-            return self.open_censure_vote(actor, instance_id, host_id);
+            return self.open_council_host_vote(actor, instance_id, host_id);
         }
         if elder_loss {
             self.instance_mut(instance_id)?.effect_counters.get_or_insert_default()

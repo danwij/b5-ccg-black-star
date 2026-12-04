@@ -150,6 +150,9 @@ impl Engine {
             "ignoreNormalDamageUntilEot" => {
                 self.katz_ignore_normal_damage(source_id, targets)?;
             }
+            "grantActionAttackResistance" => {
+                self.grant_black_omega_resistance(source_id, op, targets)?;
+            }
             "grantHalfDamageWhenAttacked" => {
                 self.grant_half_damage_when_attacked(source_id, op, targets)?;
             }
@@ -408,6 +411,42 @@ impl Engine {
         } else {
             self.instance_mut(&target_id)?.ignore_normal_damage_until_eot = Some(true);
         }
+        Ok(())
+    }
+
+    // ts: Engine.applyApplicableOps grantActionAttackResistance and Engine.grantActionEffect
+    fn grant_black_omega_resistance(
+        &mut self, source_id: &str, op: &Value, targets: &[String],
+    ) -> EngineResult<()> {
+        let target_id = self.damage_target(targets, "Resistance requires an eligible fleet.")?;
+        let source = self.instance(source_id)?;
+        let target = self.instance(&target_id)?;
+        if number(op, "amount")? != 2.0
+            || !self.behavior(source)?.is_some_and(|rule| rule.id == "enhancement.black-omega-squadron")
+            || source.valarius_faction.as_ref().is_some_and(|shared| shared.generation == source.entry_generation)
+            || source.attached_to.as_deref() != Some(target_id.as_str())
+            || !self.in_play(target) || self.def(target)?.primary_type != CardType::Fleet
+        {
+            return Err(EngineError::Unsupported("grantActionAttackResistance: another effect"));
+        }
+        if !self.effect_source_applies(source, target, None, &[])? {
+            return Ok(());
+        }
+        let action_id = self.ongoing_action_id(source_id)?.ok_or_else(|| {
+            EngineError::Rejected("Resistance requires an accepted source action and target.".to_owned())
+        })?;
+        let grant = ActionGrant {
+            action_id,
+            target_id,
+            generation: target.entry_generation,
+            turn: self.state.turn,
+            kind: ActionGrantKind::Resistance,
+            sustain_action_id: None,
+            amount: Some(2),
+            ability: None,
+            seat_id: None,
+        };
+        self.state.action_grants.get_or_insert_default().push(grant);
         Ok(())
     }
 
