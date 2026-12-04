@@ -81,7 +81,8 @@ const COMMAND_KEYS: [&str; 45] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 28] = [
+const COMMAND_OPS: [&str; 29] = [
+    "protectFactionParticipantsWhenAttacked",
     "opposeConflictWithBabylon",
     "transformerSearch",
     "zathrasEffect",

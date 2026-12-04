@@ -4177,6 +4177,7 @@ impl Engine {
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
             "zathrasEffect" => self.add_zathras_effect(actor, source_id, op, targets),
+            "protectFactionParticipantsWhenAttacked" => self.protect_attacked_participants(actor, source_id, op, targets),
             "opposeConflictWithBabylon" => self.oppose_conflict_with_babylon(actor, source_id, targets),
             "transformerSearch" => self.transformer_search(actor, source_id),
             "growingDistrust" => self.add_growing_distrust(actor, source_id, targets),
@@ -6076,6 +6077,39 @@ impl Engine {
         let amount = safe_integer(self.effective_babylon_influence()?.0, "babylon5Influence")?;
         let op = json!({"op": "conflictStrength", "role": "oppose", "amount": amount});
         self.add_conflict_strength(actor, source_id, &op, targets)
+    }
+
+    // ts: Engine.applyOps, the protectFactionParticipantsWhenAttacked op
+    fn protect_attacked_participants(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let amount = op
+            .get("amount")
+            .and_then(Value::as_i64)
+            .ok_or(EngineError::Invariant("a protection without an amount"))?;
+        let mut reduction = serde_json::Map::new();
+        reduction.insert("amount".to_owned(), json!(amount));
+        reduction.insert("seatId".to_owned(), json!(actor));
+        reduction.insert("turn".to_owned(), json!(self.state.turn));
+        if let Some(id) = self.ongoing_action_id(source_id)? {
+            reduction.insert("cardActionId".to_owned(), json!(id));
+        }
+        let reduction = literal(Value::Object(reduction))?;
+        let conflict = self
+            .state
+            .conflicts
+            .iter_mut()
+            .find(|conflict| {
+                Some(&conflict.id) == targets.first()
+                    && conflict.status == ConflictStateStatus::Initiated
+            })
+            .ok_or_else(|| EngineError::Rejected("Choose an active conflict.".to_owned()))?;
+        conflict.attacked_reductions.get_or_insert_default().push(reduction);
+        Ok(())
     }
 
     // ts: Engine.loseRating
