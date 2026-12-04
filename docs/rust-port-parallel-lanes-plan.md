@@ -253,7 +253,10 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
 - **Lanes ready:** lane-1..3 are reset to `rust-port` at `51aceb1d`, each on `codex/rust-port-lane-<n>`
   (old lane-2 tip kept as `backup/rust-port-lane-2-20261204`; its one unmerged commit is already on
   `rust-port` in another form). Deleted `card_images`, `graphics` and `rule_books` files there are from
-  the cleanup; leave them. Build caches were removed, so each first build is cold (about 15-20 min).
+  the cleanup; leave them. Test builds took 3-5 min per lane; lanes 1-2 also have clippy built.
+- **Two lanes from now on (lane-1, lane-2), not three.** Codex's limit is spent, so lanes run on
+  Claude; each extra lane costs context rereads and merge-worktree checks. Lane-3 stays parked at
+  `rust-port` as a spare; use it only if a lane needs isolating, not as a third parallel lane.
 - **Rule that was broken:** lane work went straight onto `rust-port`. Lanes commit on their own
   branches; only the merge worktree merges, runs the checks and pushes.
 - Items 2 (guard names) and 3 (method extractor) below are not done yet; `op-drafts.mjs` exists.
