@@ -1746,9 +1746,7 @@ impl Engine {
                             || kind == "combatHistoryEvent"
                             || kind == "neutralizeTarget"
                             || kind == "neutralizeWithSevereFromMarks"
-                            || (kind == "grantTrait"
-                                && matches!(value.get("trait").and_then(Value::as_str), Some("Techno-mage" | "Nightwatch" | "Ranger"))
-                                && value.get("allowFleet").is_none())
+                            || kind == "grantTrait"
                             || (kind == "temporaryMark"
                                 && value.get("mark").and_then(Value::as_str) == Some("strife")
                                 && value.get("amount").and_then(Value::as_f64) == Some(1.0))
