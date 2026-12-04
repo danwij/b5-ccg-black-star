@@ -516,7 +516,7 @@ impl Engine {
         Ok(())
     }
 
-    fn begin_inspection_review(
+    pub(super) fn begin_inspection_review(
         &mut self,
         actor: &str,
         source: &str,
@@ -1088,6 +1088,16 @@ impl Engine {
         } else {
             serde_json::to_value(resume).map_err(|error| EngineError::Unrepresentable(error.to_string()))?
         };
+        if review
+            && context.get("kind").and_then(Value::as_str) == Some("hand-entry")
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+        {
+            if option == "done" {
+                return self.prompt_inspected_hand_entry(actor, &context);
+            }
+            let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(Value::Null))?;
+            return self.prompt_inspection_review(actor, source, &entries, inspection_page(option)?, DeckOrHand::Hand, Some(context));
+        }
         if review && context.get("kind").and_then(Value::as_str) == Some("hand-top")
             && zone == Some(DeckOrHand::Hand)
             && let Some(source) = resume.get("sourceId").and_then(Value::as_str)

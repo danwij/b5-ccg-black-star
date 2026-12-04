@@ -1759,11 +1759,22 @@ impl Engine {
                             || (kind == "retrieveDiscardToHand"
                                 && recalled_to_service)
                             || kind == "modifyPendingAttack"
+                            || kind == "inspectHandForEntry"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
                 )?;
                 self.card_targets_accept(actor, source_id, &card_targets, targets)?;
+            }
+            if let EffectOp::Object95(inspection) = op {
+                let entry = match inspection.entry {
+                    crate::model::EffectOpObject95Entry::Location => "location",
+                    crate::model::EffectOpObject95Entry::Agenda => "agenda",
+                };
+                let raw: Vec<&str> = targets.iter().map(String::as_str).collect();
+                let seat = self.target_seat(&raw, actor);
+                self.begin_hand_entry_inspection(actor, source_id, &seat, entry)?;
+                continue;
             }
             if op.op() == "revealUntilCharacterRestore" {
                 self.begin_revealed_character_prefix(actor, source_id)?;
