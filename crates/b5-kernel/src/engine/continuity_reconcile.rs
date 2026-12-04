@@ -9,7 +9,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{action_active, active_factions, at, at_mut, faction, length_i64, safe_integer},
 };
-use crate::model::{
+use crate::model::{MarkName, 
     Behavior, CardInstance, ConflictStateContinuityCompensationTarget, ConflictStateStatus,
     ContinuityCardPolicy, FactionState, FactionStateContinuityApplication, IdGeneration, JsNumber,
     JsRecord, TurnRuleKind, ZoneName,
@@ -254,15 +254,19 @@ impl Engine {
                 None => nexus_by_seat.push((card.controller_seat.clone(), 1)),
             }
         }
-        for seat in &mut self.state.factions {
+        let mut ratings = Vec::with_capacity(self.state.factions.len());
+        for seat in &self.state.factions {
             let active = nexus_by_seat
                 .iter()
                 .find(|(id, _)| *id == seat.seat_id)
                 .map_or(0, |(_, count)| *count);
-            if active != 0 {
-                return Err(EngineError::Unsupported("factionMarkTotal"));
-            }
-            let desired = 0.0;
+            ratings.push(if active != 0 {
+                active as f64 * (self.faction_mark_total(seat, MarkName::Destiny)? / 3.0).floor()
+            } else {
+                0.0
+            });
+        }
+        for (seat, desired) in self.state.factions.iter_mut().zip(ratings) {
             let before = seat.reaction_nexus_rating.map_or(0.0, |rating| rating.0);
             if desired != before {
                 let floor = if seat.eliminated { 0.0 } else { 3.0 };
