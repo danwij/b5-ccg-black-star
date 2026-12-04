@@ -345,9 +345,13 @@ impl Engine {
             Some(value) if !value.is_null() => value.clone(),
             _ => {
                 // No conditional effect or current source action exists while a seat declares,
-                // and foreign character frames act in the Action round only.
+                // and foreign character frames act in the Action round only. An effect-generated
+                // conflict comes from `applyOps`, which sets `conditionalEffectActor` to its actor
+                // (the initiator here), so only a payment or source action makes it voluntary.
                 let voluntary = self.context.event_payment_source.is_some()
-                    || matches!(self.state.phase, PhaseName::Conflict | PhaseName::Action);
+                    || self.context.current_source_action_id.is_some()
+                    || (!generated_by_effect
+                        && matches!(self.state.phase, PhaseName::Conflict | PhaseName::Action));
                 json!({
                     "actor": initiator,
                     "origin": if voluntary { "voluntary" } else { "mandatory" },
