@@ -1208,7 +1208,7 @@ impl Engine {
         if let Some((_, _, paid)) = hobbs_target.as_ref()
             && let Some(error) = self.pay_influence(actor, *paid)?
         {
-            return rejected(error);
+            return rejected(&error);
         }
         let influence = activated.influence_cost.map_or(0.0, |cost| cost.0);
         if js::truthy_number(influence) || super::activation_options::sector_90_ready(activated).is_some() {

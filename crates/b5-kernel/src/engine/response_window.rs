@@ -760,7 +760,7 @@ impl Engine {
         let actor = source.controller_seat.as_str();
         let totals = conflict.resolved_opposition_by_seat.as_ref();
         let mine = totals.and_then(|totals| totals.get(actor)).copied().unwrap_or(0);
-        Ok(conflict.status == crate::model::ConflictStateStatus::Resolved
+        Ok(conflict.status == ConflictStateStatus::Resolved
             && conflict.won != Some(true) && conflict.initiator_seat != actor
             && mine > 0
             && totals.is_some_and(|totals| totals.iter().all(|(seat, amount)| seat == actor || mine > *amount))
@@ -831,8 +831,8 @@ impl Engine {
         }
         if reaction.is_some() {
             let timely = match trigger {
-                ContingencyTrigger::HostConflictResolving => conflict.status == crate::model::ConflictStateStatus::Initiated,
-                ContingencyTrigger::HostConflictResolved => conflict.status == crate::model::ConflictStateStatus::Resolved,
+                ContingencyTrigger::HostConflictResolving => conflict.status == ConflictStateStatus::Initiated,
+                ContingencyTrigger::HostConflictResolved => conflict.status == ConflictStateStatus::Resolved,
                 _ => false,
             };
             if !timely || !source.face_down || self.contingency_host_live(source).is_none()

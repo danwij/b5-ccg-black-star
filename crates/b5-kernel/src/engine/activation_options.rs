@@ -1626,7 +1626,7 @@ impl Engine {
                 return Ok(true);
             }
             if self.state.event_plays.iter().any(|play| {
-                play.turn == self.state.turn && !play.reversed && play.operation_ids.contains(&operation.id)
+                play.turn == Some(self.state.turn) && !play.reversed && play.operation_ids.contains(&operation.id)
             }) {
                 return Ok(true);
             }
