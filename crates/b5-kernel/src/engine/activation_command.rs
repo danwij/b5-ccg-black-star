@@ -1139,6 +1139,7 @@ impl Engine {
             }
         }
         if super::activation_options::master_lost_rotation(activated) {
+            let generation = self.instance(instance_id)?.entry_generation;
             let target = self.instance(target_id.ok_or_else(|| {
                 EngineError::Rejected("Choose an unrotated character with a Lost aftermath.".to_owned())
             })?)?;
@@ -1164,7 +1165,7 @@ impl Engine {
                     "publicPrompt":format!("{} is choosing mark payment.",self.name(actor)),
                     "options":options,"min":1,"max":1,
                 }),super::helpers::literal(json!({
-                    "flow":"activated-mark-payment","sourceId":instance_id,"generation":card.entry_generation,
+                    "flow":"activated-mark-payment","sourceId":instance_id,"generation":generation,
                     "targetId":target.id,"targetGeneration":target.entry_generation,
                     "turn":self.state.turn,"entries":entries,
                 }))?)?;
