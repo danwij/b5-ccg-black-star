@@ -1966,7 +1966,11 @@ impl Engine {
         if set(event.unexpected_activity) && own {
             return Ok(false);
         }
-        guard(set(event.doomed_expedition), "doomedSearchTargets")?;
+        if set(event.doomed_expedition)
+            && !self.doomed_search_targets_any(actor, &target.controller_seat)?
+        {
+            return Ok(false);
+        }
         guard(event.round_event.is_some(), "roundSneakTarget")?;
         guard(
             event.ongoing_policy == Some(OngoingCardPolicy::Taunts),

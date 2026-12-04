@@ -814,6 +814,22 @@ impl Engine {
         }
     }
 
+    // ts: Engine.doomedSearchTargets
+    /// Whether the list is non-empty.
+    pub(crate) fn doomed_search_targets_any(
+        &self,
+        actor: &str,
+        target_seat: &str,
+    ) -> EngineResult<bool> {
+        let observer = faction(&self.state, actor)?;
+        let since = observer
+            .last_substantive_sequence
+            .max(observer.last_pass_sequence.unwrap_or(-1));
+        Ok(self.state.doomed_searches.iter().flatten().any(|row| {
+            row.actor == target_seat && row.turn == self.state.turn && row.sequence > since
+        }))
+    }
+
     // ts: Engine.storedConflictForbidden
     fn stored_conflict_forbidden(
         &self,
@@ -1940,7 +1956,12 @@ impl Engine {
         }
         match behavior.participation_event {
             Some(EventBehaviorParticipationEvent::AboveItAll) => {
-                return unsupported("aboveConflicts");
+                // ts: Engine.aboveConflicts
+                if !self.state.conflicts.iter().any(|conflict| {
+                    conflict.status == ConflictStateStatus::Initiated && conflict.multi_side
+                }) {
+                    return Ok(false);
+                }
             }
             Some(EventBehaviorParticipationEvent::Vip) => {
                 if self.state.conflicts.is_empty() {
@@ -2329,7 +2350,13 @@ impl Engine {
             return unsupported("notAloneAttackers");
         }
         if behavior.doomed_expedition.unwrap_or(false) {
-            return unsupported("doomedSearchTargets");
+            let mut searched = false;
+            for seat in active_factions(&self.state) {
+                searched |= self.doomed_search_targets_any(actor, &seat.seat_id)?;
+            }
+            if !searched {
+                return Ok(false);
+            }
         }
         if behavior.ready_action.is_some() {
             let targets = self.targets_for(actor, target_name(behavior.target))?;
