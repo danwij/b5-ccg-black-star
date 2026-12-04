@@ -5,13 +5,18 @@ param(
     [Parameter(Mandatory)][string]$Bases,
     [string]$Selector,
     [Parameter(Mandatory)][ValidateRange(1, 10)][int]$Batch,
-    [string]$FullBaseline
+    [string]$FullBaseline,
+    [string]$RetryBaseline,
+    [string]$RetryBaselineSha256
 )
 
 $ErrorActionPreference = 'Stop'
 $runFull = $Batch -eq 10
 if ($runFull -ne [bool]$FullBaseline) {
     throw 'Supply the last full report for batch 10.'
+}
+if ([bool]$RetryBaseline -ne [bool]$RetryBaselineSha256 -or ($runFull -and $RetryBaseline)) {
+    throw 'Supply both the archived focused retry run and its reviewed baseline report SHA-256.'
 }
 $filters = @($Selector -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if (!$runFull -and !$filters) { throw 'Supply at least one focused fixture selector.' }
@@ -60,11 +65,15 @@ try {
     $out = (New-Item -ItemType Directory -Path $Output).FullName
     $candidate = (New-Item -ItemType Directory -Path (Join-Path $out 'candidate')).FullName
     $profile = if ($runFull) { 'probe' } else { 'test' }
-    $metadata = @{ batch = $Batch; base = $oldRevision; candidate = $revision; profile = $profile }
+    $metadata = @{ batch = $Batch; base = $oldRevision; candidate = $revision; profile = $profile; bases = $fallback }
     if ($runFull) {
         $metadata.fullBaseline = $fullReport
     } else {
         $metadata.selector = $Selector
+        if ($RetryBaseline) {
+            $metadata.retryBaseline = (Resolve-Path -LiteralPath $RetryBaseline).Path
+            $metadata.retryBaselineSha256 = $RetryBaselineSha256
+        }
     }
     $metadata | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'batch.json')
     $patch = git -C $lanePath diff --binary "$oldRevision..$revision"
@@ -94,7 +103,32 @@ try {
 
         $env:B5_CASES_ONLY = $filters -join ','
         $baselineReport = Join-Path $baseline 'rust-cases-only.json'
-        if ((Invoke-CaseRun $oldBinary $baseline 3 $baselineReport) -ne 0) {
+        if ($RetryBaseline) {
+            $archivedRun = $metadata.retryBaseline
+            $archivedInfo = Get-Content -LiteralPath (Join-Path $archivedRun 'batch.json') -Raw | ConvertFrom-Json
+            $archivedBaseline = Join-Path $archivedRun 'baseline'
+            $archivedReport = Join-Path $archivedBaseline 'rust-cases-only.json'
+            $archivedRevision = (Get-Content -LiteralPath (Join-Path $archivedBaseline 'source-revision.txt') -Raw).Trim()
+            $archivedBinary, $archivedHash = Get-Content -LiteralPath (Join-Path $archivedBaseline 'binary.txt')
+            if ($archivedInfo.batch -ne $Batch -or $archivedInfo.base -ne $oldRevision -or
+                $archivedInfo.selector -cne $Selector -or $archivedInfo.profile -ne 'test' -or
+                ($archivedInfo.bases -and $archivedInfo.bases -ne $fallback) -or
+                $archivedRevision -ne $oldRevision -or $archivedHash -ne $oldHash -or
+                (Get-FileHash -LiteralPath $archivedBinary).Hash -ne $oldHash -or
+                (Get-FileHash -LiteralPath $archivedReport).Hash -ne $RetryBaselineSha256) {
+                throw 'The archived retry baseline does not match the reviewed report, executable, and selector union.'
+            }
+            $archivedStatus = (Get-Content -LiteralPath (Join-Path $archivedBaseline 'cargo-cases-exit.txt') -Raw).Trim()
+            $archivedTests = (Get-Content -LiteralPath $archivedReport -Raw | ConvertFrom-Json).tests
+            $knownFailures = @($archivedTests | Where-Object outcome -EQ 'fail').Count
+            if (($archivedStatus -ne '0' -or $knownFailures) -and
+                ($archivedStatus -ne '101' -or !$knownFailures)) {
+                throw 'The archived baseline did not finish with a complete case report.'
+            }
+            foreach ($artifact in 'rust-cases-only.json', 'cargo-cases.log', 'cargo-cases-exit.txt') {
+                Copy-Item -LiteralPath (Join-Path $archivedBaseline $artifact) -Destination $baseline
+            }
+        } elseif ((Invoke-CaseRun $oldBinary $baseline 3 $baselineReport) -ne 0) {
             throw "The previous binary failed the focused baseline. See $baseline/cargo-cases.log."
         }
 
