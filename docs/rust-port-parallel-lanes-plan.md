@@ -197,6 +197,9 @@ about 20; none merged.
    TypeScript method from `engine.ts` (33,000+ lines, many methods on one line), the methods it calls,
    and the Rust functions whose `// ts:` locator names it. Lane tasks start from ~100 relevant lines
    instead of searching huge files: the main input-token saving.
+   - Op drafts (added, untested in a lane): `node tools/kernel-parity/op-drafts.mjs --list` lists the
+     325 `if (op.op === ...)` handlers in `engine.ts` (190 matched in Rust, 135 to do); `--op <name>` prints
+     the TypeScript block and a text-rewritten Rust draft for a model to finish. Never merge a draft unread.
 4. **Rank tasks by unlocks per effort:** tests unlocked divided by TypeScript lines to translate (from
    item 3). 12,933 of the unsupported tests are card-matrix variants that often share one guard.
 5. **Cut compile-retry loops:** about half of cycles 4-5 batches needed a compile or assembly retry.
