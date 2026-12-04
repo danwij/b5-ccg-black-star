@@ -67,7 +67,7 @@ impl Engine {
                 treatments.push(("severe2", "remove 2 severe damage", 2.0));
             }
             for (mode, label, points) in treatments {
-                if has_ability && let (Some(actor), Some(source)) = (actor, source) {
+                if has_ability && let Some(actor) = actor {
                     let per_point = self.healing_influence_cost(card, 1.0)?;
                     if per_point > 0.0 {
                         let target_seat = faction(&self.state, &card.controller_seat)?;

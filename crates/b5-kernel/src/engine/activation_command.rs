@@ -1086,6 +1086,7 @@ impl Engine {
             }
         }
         if super::activation_options::heralds_boost(activated) {
+            let card = self.instance(instance_id)?;
             let payers = self.heralds_rotation_payers(actor, card)?;
             if let Some(selected) = named_payer {
                 if !payers.iter().any(|payer| payer.id == selected) {
