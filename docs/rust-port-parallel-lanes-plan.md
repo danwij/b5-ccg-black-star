@@ -240,12 +240,9 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
 - **Selecting a lane's tests:** the report lists the stop reason per test, so a lane runs only the files
   whose tests stop on its guards (`B5_CASES_ONLY=<file names>`).
 
-- **Run cost:** a build of a few minutes, and the full suite in 335 s using every core
-  (`B5_CASES_THREADS` defaults to the cores, at most 16). So:
-  - a lane runs only its own files (`B5_CASES_ONLY`) with `B5_CASES_THREADS=3`, so 4-5 lanes share the
-    cores;
-  - the full suite runs at full width under the heavy-run lock on the tenth-batch cadence in section 5;
-  - the intermediate batches run the selected files while lanes prepare the next patches.
+- **Run cost:** the earlier full run took 335 s after a build of a few minutes. The shared runner
+  runs the full suite at full width under the heavy-run lock on batches 5 and 10. For the other
+  batches it runs the selected files with `B5_CASES_THREADS=3` while lanes prepare the next patches.
 - **`cargo clippy --all-targets --all-features -D warnings` passes** again since `6eb783bb` (the case
   harness had 7 errors after the engine-cases merge), so it can be every lane's lint check.
 
