@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import ts from "typescript";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
@@ -16,7 +17,7 @@ const srcDir = "packages/engine-kernel/src";
 
 let index;
 // name -> [{ file, line, text, calls }]
-function definitions() {
+export function definitions() {
   if (index) return index;
   index = new Map();
   for (const f of readdirSync(join(root, srcDir), { recursive: true })) {
@@ -99,7 +100,9 @@ function selfTest() {
 }
 
 const args = process.argv.slice(2);
-if (args.includes("--self-test")) selfTest();
+if (!(process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)) {
+  // imported for definitions()
+} else if (args.includes("--self-test")) selfTest();
 else {
   const at = args.indexOf("--depth");
   const name = args.find((a, i) => !a.startsWith("--") && (at < 0 || i !== at + 1));

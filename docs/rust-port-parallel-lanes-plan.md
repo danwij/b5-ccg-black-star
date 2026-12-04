@@ -286,6 +286,7 @@ about 20; none merged.
      the TypeScript block and a text-rewritten Rust draft for a model to finish. Never merge a draft unread.
 4. **Rank tasks by unlocks per effort:** tests unlocked divided by TypeScript lines to translate (from
    item 3). 12,933 of the unsupported tests are card-matrix variants that often share one guard.
+   - Added: `node tools/kernel-parity/rank-guards.mjs [report.json] [--top 40] [--json <file>]` (`--self-test`); sizes exclude callees.
 5. **Cut compile-retry loops:** about half of cycles 4-5 batches needed a compile or assembly retry.
    Lanes run `cargo check` and clippy before any case run, and take one guard family per batch.
 6. **Start stage F in parallel** (completion plan phase 4): point the existing addon and server
