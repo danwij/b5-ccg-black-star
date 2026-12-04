@@ -1781,6 +1781,10 @@ impl Engine {
                 self.refresh_shadow_hand(actor, source_id, &queue)?;
                 continue;
             }
+            if op.op() == "entryPolicyEvent" {
+                self.apply_charting_agenda(actor, source_id)?;
+                continue;
+            }
             if op.op() == "revealUntilCharacterRestore" {
                 self.begin_revealed_character_prefix(actor, source_id)?;
                 continue;
