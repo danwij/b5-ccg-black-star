@@ -916,10 +916,12 @@ impl Engine {
                 "kind":"suppress-support","turn":self.state.turn,"sourceSeat":actor,"conflictId":conflict_id,
             }))?;
             self.state.participation_effects.get_or_insert_default().push(effect);
-            self.record_benefit(json!({
-                "kind":"participationEffect","ruleEffectId":rule,"sourceInstanceId":id,
-                "seatId":actor,"amount":1,"conflictId":conflict_id,
-            }))?;
+            self.with_conflict_benefit(conflict_id, |engine| {
+                engine.record_benefit(json!({
+                    "kind":"participationEffect","ruleEffectId":rule,"sourceInstanceId":id,
+                    "seatId":actor,"amount":1,"conflictId":conflict_id,
+                }))
+            })?;
             let choice = self.choice(
                 json!({
                     "chooserSeat":initiator,"kind":"list","optional":true,"visibility":"public",

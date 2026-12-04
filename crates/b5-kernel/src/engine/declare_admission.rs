@@ -564,13 +564,31 @@ impl Engine {
         seat_id: &str,
         against: Option<&str>,
     ) -> EngineResult<bool> {
+        self.blocked_military_with_cease_fire(seat_id, against, true)
+    }
+
+    /// Outside-conflict attacks ignore Cease-Fire but retain non-aggression and racial-tension checks.
+    pub(super) fn blocked_military_outside_attack(
+        &self,
+        seat_id: &str,
+        against: Option<&str>,
+    ) -> EngineResult<bool> {
+        self.blocked_military_with_cease_fire(seat_id, against, false)
+    }
+
+    fn blocked_military_with_cease_fire(
+        &self,
+        seat_id: &str,
+        against: Option<&str>,
+        include_cease_fire: bool,
+    ) -> EngineResult<bool> {
         let seat = faction(&self.state, seat_id)?;
         if let Some(against) = against.filter(|a| !a.is_empty()) {
             let other_race = faction(&self.state, against)?.race.clone();
             if self.non_aggression_between_races(&seat.race, &other_race) {
                 return Ok(true);
             }
-            if self.cease_fire_blocks(seat_id, against, false)? {
+            if include_cease_fire && self.cease_fire_blocks(seat_id, against, false)? {
                 return Ok(true);
             }
         }

@@ -177,7 +177,7 @@ impl Engine {
         } else {
             attacker.controller_seat.as_str()
         };
-        if self.blocked_military(acting, Some(&target.controller_seat))? {
+        if self.blocked_military_outside_attack(acting, Some(&target.controller_seat))? {
             return Ok(None);
         }
         // mutualDefenseAuthority needs the payer to differ from the fleet's controller.
@@ -362,7 +362,7 @@ impl Engine {
         if !combatant(kind)
             || !combatant(target_kind)
             || (kind == CardType::Fleet
-                && self.blocked_military(&attacker.controller_seat, Some(&target.controller_seat))?)
+                && self.blocked_military_outside_attack(&attacker.controller_seat, Some(&target.controller_seat))?)
         {
             return Ok(None);
         }

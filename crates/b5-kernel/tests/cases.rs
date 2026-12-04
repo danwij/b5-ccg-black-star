@@ -2387,6 +2387,30 @@ impl Run<'_> {
                 return Ok(json!({"conflictId": conflict["id"], "position": position}));
             }
             if method == "contribution" && let Some(path) = arg.get("$ref").and_then(Value::as_str) {
+                if index == 0
+                    && let Some(conflict_path) = step.get("args")
+                        .and_then(|args| args.get(1))
+                        .and_then(|arg| arg.get("$ref")).and_then(Value::as_str)
+                {
+                    let entry_segments = self.segments(path)?;
+                    let conflict_segments = self.segments(conflict_path)?;
+                    if let ([root, key, entry_conflict, collection, selector],
+                        [other_root, other_key, selected_conflict]) =
+                        (entry_segments.as_slice(), conflict_segments.as_slice())
+                        && root == "state" && key == "conflicts" && collection == "commitments"
+                        && root == other_root && key == other_key
+                    {
+                        let conflicts = &self.slot()?.state["conflicts"];
+                        if let (Some(entry_parent), Some(conflict)) =
+                            (descend(conflicts, entry_conflict), descend(conflicts, selected_conflict))
+                            && std::ptr::eq(entry_parent, conflict)
+                            && let Some(Position::Index(position)) = position(&conflict["commitments"], selector)
+                            && descend(&conflict["commitments"], selector).is_some()
+                        {
+                            return Ok(json!({"commitmentPosition": position}));
+                        }
+                    }
+                }
                 return self.value(path);
             }
             let mut value = self.argument(arg)?;

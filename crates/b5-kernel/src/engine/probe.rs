@@ -1608,9 +1608,21 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .ok_or(EngineError::Unsupported("commitmentContests: no current commitment"))?;
             json(engine.commitment_contests(entry)?)
         }
-        "contribution" => json(JsNumber(
-            engine.contribution_probe(&arguments.parsed(0)?, &arguments.parsed(1)?)?,
-        )),
+        "contribution" => {
+            let conflict: ConflictState = arguments.parsed(1)?;
+            let contribution = if let Some(position) = args.first()
+                .and_then(|value| value.get("commitmentPosition"))
+            {
+                let position = position.as_u64().and_then(|index| usize::try_from(index).ok())
+                    .ok_or_else(|| arguments.error(0, "expected a commitment index"))?;
+                let entry = conflict.commitments.get(position)
+                    .ok_or_else(|| arguments.error(0, "no commitment at that index"))?;
+                engine.contribution_probe(entry, &conflict)?
+            } else {
+                engine.contribution_probe(&arguments.parsed(0)?, &conflict)?
+            };
+            json(JsNumber(contribution))
+        }
         "distrustOpposition" => json(JsNumber(
             engine.distrust_opposition(arguments.conflict(0)?)?,
         )),
@@ -2521,7 +2533,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     return Err(EngineError::Unsupported("rotateCard: a stale card reference"));
                 }
                 if card.rotated {
-                    return Ok(());
+                    return Ok(serde_json::json!({"$undefined": true}));
                 }
                 if !copy.can_rotate_card_for_cost(card)? {
                     return Err(EngineError::Rejected("That card cannot rotate for this action.".to_owned()));
@@ -2529,7 +2541,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 if copy.host_rotate_influence_cost(card)? > 0.0 {
                     return Err(EngineError::Unsupported("rotateCard: a paid rotation"));
                 }
-                copy.mark_rotated_for_cost(&id)
+                copy.mark_rotated_for_cost(&id)?;
+                Ok(serde_json::json!({"$undefined": true}))
             })
         }
         "racesAtWar" if args.len() == 2 => json(engine.races_at_war(
@@ -2556,6 +2569,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
 
             if !engine.state.operations.iter().find(|op| op.id == id).is_some_and(|op| {
                 if matches!(op.kind, OperationKind::RestrictedRestoration | OperationKind::ReadySkip) {
+                    return true;
+                }
+                if op.kind == OperationKind::ParticipationEffect
+                    && op.conflict_id.is_some()
+                    && op.rule_effect_id.as_deref().is_some_and(|id| id.starts_with("participation-effect-"))
+                    && op.source_instance_id.as_deref().and_then(|id| engine.state.instances.get(id))
+                        .is_some_and(|source| source.definition_id == "owner:1560")
+                {
                     return true;
                 }
                 if op.kind == OperationKind::ReadyAction
