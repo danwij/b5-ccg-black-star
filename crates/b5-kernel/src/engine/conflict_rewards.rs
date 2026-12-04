@@ -3147,6 +3147,12 @@ impl Engine {
         };
         let who = op.get("who").and_then(Value::as_str);
         match kind {
+            "conflictBenefit" if op.get("kind").and_then(Value::as_str) == Some("aid") => {
+                self.apply_aid_benefit(actor, source_id)
+            }
+            "conflictBenefit" if op.get("kind").and_then(Value::as_str) == Some("squeeze") => {
+                self.prompt_squeeze_benefit(actor, source_id)
+            }
             "conflictBenefit" => self.prompt_neutralization_benefit(
                 actor,
                 source_id,

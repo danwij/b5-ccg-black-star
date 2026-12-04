@@ -1522,6 +1522,9 @@ impl Engine {
             return self.finish_attack_reveal_choice(actor, pending, option_ids);
         }
         if flow == Some("conflict-benefit") {
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("squeeze") {
+                return self.finish_squeeze_benefit(actor, pending, option_ids);
+            }
             return self.finish_neutralization_benefit(pending, option_ids);
         }
         if flow == Some("council-location") {
