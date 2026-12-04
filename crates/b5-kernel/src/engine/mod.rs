@@ -62,6 +62,7 @@ pub mod error;
 mod event_costs;
 mod events;
 mod chaos_reigns;
+mod council_outcomes;
 mod final_temporal;
 mod inspected_hand_entry;
 mod revealed_prefix;

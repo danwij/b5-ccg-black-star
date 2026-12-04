@@ -4690,6 +4690,12 @@ impl Engine {
                     "kind": "councilVoteControl", "seatId": actor, "amount": 1, "ruleEffectId": id,
                 }))
             }
+            "councilOutcome" if op.get("kind").and_then(Value::as_str) == Some("allies") => {
+                self.apply_allies_outcome(source_id)
+            }
+            "councilOutcome" if op.get("kind").and_then(Value::as_str) == Some("plague") => {
+                self.apply_plague_outcome(source_id)
+            }
             "councilOutcome" if op.get("kind").and_then(Value::as_str) == Some("league") => {
                 if let Some(conflict) = self.current_resolving()?.filter(|conflict| {
                     conflict.behavior_id == "conflict.non-aligned-support"
