@@ -12,7 +12,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{action_active, active_factions, controlled, faction},
 };
-use crate::model::{
+use crate::model::{CardType, 
     AgendaBehaviorAgendaRoundPolicy, CardDefinition, CardInstance,
     CharacterBehaviorLeadersWorldCharacter, ConflictModifierKind, ConflictState,
     ConflictStateStatus, ContinuityCardPolicy, EntryPolicyEventKind, EventBehaviorConflictControl,
@@ -74,13 +74,13 @@ fn canonical_name(name: &str) -> EngineResult<String> {
 }
 
 pub(crate) fn is_zathras_character(definition: &CardDefinition) -> EngineResult<bool> {
-    Ok(definition.primary_type == crate::model::CardType::Character
+    Ok(definition.primary_type == CardType::Character
         && ZATHRAS_NAMES.contains(&canonical_name(&definition.name)?.as_str()))
 }
 
 fn is_zathras_family_card(definition: &CardDefinition) -> EngineResult<bool> {
     Ok(is_zathras_character(definition)?
-        || (definition.primary_type == crate::model::CardType::Group
+        || (definition.primary_type == CardType::Group
             && canonical_name(&definition.name)? == "the family zathras"))
 }
 
@@ -103,7 +103,7 @@ impl Engine {
         let definition = self.def(card)?;
         // A converted type is an enhancement, contingency or aftermath, never a character.
         let current = card.converted_card_type.is_none()
-            && definition.primary_type == crate::model::CardType::Character;
+            && definition.primary_type == CardType::Character;
         Ok(current && is_zathras_family_card(&definition)?)
     }
 
@@ -742,7 +742,7 @@ impl Engine {
             let kind = self.def(card)?.primary_type;
             if !matches!(
                 kind,
-                crate::model::CardType::Character | crate::model::CardType::Fleet
+                CardType::Character | CardType::Fleet
             ) {
                 continue;
             }
@@ -803,7 +803,7 @@ impl Engine {
             };
             if self.in_play(card)
                 && card.controller_seat == actor
-                && self.def(card)?.primary_type == crate::model::CardType::Character
+                && self.def(card)?.primary_type == CardType::Character
                 && conflict.commitments.iter().any(|entry| {
                     entry.instance_id == card.id
                         && entry
@@ -970,8 +970,29 @@ impl Engine {
                     .reader()
                     .current_ability(target, definition.as_ref(), ability);
             }
-            if event.ability_trade.is_some() {
-                return Err(EngineError::Unsupported("abilityTradeCharacters"));
+            // ts: Engine.abilityTradeCharacters, counting the qualifying characters
+            if let Some(spec) = &event.ability_trade {
+                let mut qualifying = 0.0;
+                for card in controlled(&self.state.instances, actor) {
+                    if !self.in_play(card) {
+                        continue;
+                    }
+                    let definition = self.def(card)?;
+                    if definition.primary_type != CardType::Character {
+                        continue;
+                    }
+                    let qualifies = if spec.teeps == Some(true) {
+                        self.is_teep(card)?
+                    } else {
+                        self.reader()
+                            .current_ability(card, definition.as_ref(), spec.ability)?
+                            > 0.0
+                    };
+                    if qualifies {
+                        qualifying += 1.0;
+                    }
+                }
+                return Ok(qualifying);
             }
             if let (Some(spec), Some(target)) = (event.ready_action.as_ref(), target) {
                 return self.ready_action_cost(spec, target);
@@ -1198,7 +1219,7 @@ impl Engine {
         target_id: Option<&str>,
     ) -> EngineResult<f64> {
         let definition = self.def(card)?;
-        let event = definition.primary_type == crate::model::CardType::Event;
+        let event = definition.primary_type == CardType::Event;
         let mut total =
             self.aid_entry_fee(actor, &definition, target_id)? + self.agenda_round_fee(actor)?;
         if event {

@@ -4000,7 +4000,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 }
                 Some(_) => arguments.text(2)?,
             };
-            json(engine.event_effect_text_cost(&source, target, actor)?)
+            json(JsNumber(engine.event_effect_text_cost(&source, target, actor)?))
         }
         "eventGlobalCostSurcharge" => json(engine.event_global_cost_surcharge()),
         "eventHostProtected" => {
