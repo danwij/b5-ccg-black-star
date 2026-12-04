@@ -246,10 +246,14 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
 - **Done:** all three lanes are merged into `rust-port`, with a stack-overflow fix, two probe fixes, the
   clippy cleanup and a generated-conflict fix. Full suite at `26f97664`: 19,438 pass, 1 fail (fixed in
   `0d6cbb91`), 20,434 unsupported. Clippy (`--all-features`) and lib tests pass.
-- **Run first (no model tokens):** the 54-file shadow gate on `rust-port`. It last ran before the fixes
-  (0 command divergences; its two probe faults are fixed). Planted errors were skipped for the lane merge.
-- **Lanes:** rebase each lane worktree onto `origin/rust-port` before its next task. Their build caches
-  were removed in the 2026-12-04 cleanup, so each first build is cold (about 15-20 min).
+- **Shadow gate clean** at `873e0a51`: 2,118 tests pass, gameplay 7,530 / 7,698, 0 command and 0 probe
+  divergences, no Rust errors. Planted errors were skipped for the lane merge.
+- **Matrix bases committed** (`51aceb1d`): the 3,223 fixture bases the 119 `cases/matrix/` files start
+  from, so a fresh checkout runs the Rust case suite without `npm run cases:bases` first.
+- **Lanes ready:** lane-1..3 are reset to `rust-port` at `51aceb1d`, each on `codex/rust-port-lane-<n>`
+  (old lane-2 tip kept as `backup/rust-port-lane-2-20261204`; its one unmerged commit is already on
+  `rust-port` in another form). Deleted `card_images`, `graphics` and `rule_books` files there are from
+  the cleanup; leave them. Build caches were removed, so each first build is cold (about 15-20 min).
 - **Rule that was broken:** lane work went straight onto `rust-port`. Lanes commit on their own
   branches; only the merge worktree merges, runs the checks and pushes.
 - Items 2 (guard names) and 3 (method extractor) below are not done yet; `op-drafts.mjs` exists.
