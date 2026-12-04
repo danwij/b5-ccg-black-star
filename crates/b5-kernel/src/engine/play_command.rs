@@ -3034,13 +3034,15 @@ impl Engine {
             card.entry_promotion_applications.is_some(),
             "finishPlay: promotion applications",
         )?;
-        guard(
-            event
-                .ops
-                .iter()
-                .any(|op| matches!(op.op(), "blindDiscardToDeck" | "refreshShadowHands")),
-            "finishPlay: a reordered instance",
-        )?;
+        // These replays read the discard pile, so TypeScript moves the played card to the end.
+        if event
+            .ops
+            .iter()
+            .any(|op| matches!(op.op(), "blindDiscardToDeck" | "refreshShadowHands"))
+            && let Some(card) = self.state.instances.remove(card_id)
+        {
+            self.state.instances.insert(card_id.to_owned(), card)?;
+        }
         let summary = format!("{} plays {}.", self.name(actor), definition.name);
         self.log("public", &summary, None)?;
         let paid = PlayCost {

@@ -61,6 +61,7 @@ mod entry;
 pub mod error;
 mod event_costs;
 mod events;
+mod chaos_reigns;
 mod final_temporal;
 mod inspected_hand_entry;
 mod revealed_prefix;

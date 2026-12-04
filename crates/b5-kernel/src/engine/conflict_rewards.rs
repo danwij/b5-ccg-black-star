@@ -1776,6 +1776,11 @@ impl Engine {
                 self.begin_hand_entry_inspection(actor, source_id, &seat, entry)?;
                 continue;
             }
+            if op.op() == "refreshShadowHands" {
+                let queue: Vec<String> = self.turn_order().into_iter().filter(|seat| seat != actor).collect();
+                self.refresh_shadow_hand(actor, source_id, &queue)?;
+                continue;
+            }
             if op.op() == "revealUntilCharacterRestore" {
                 self.begin_revealed_character_prefix(actor, source_id)?;
                 continue;
