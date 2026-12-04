@@ -538,6 +538,9 @@ impl Engine {
             return self.filtered_options(collected, &[]);
         }
         self.entry_and_special_actions_guard(actor)?;
+        if self.state.substep != "mercenary" {
+            collected.options.extend(self.delenn_entry_promotion_options(actor)?);
+        }
         if self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {
             collected.options.extend(self.inspection_declaration_options(actor)?);
         }
@@ -562,6 +565,15 @@ impl Engine {
         self.duty_options(actor, &mut collected)?;
         self.build_options(seat, &mut collected)?;
         self.promotion_options(seat, &mut collected)?;
+        for card in self.state.instances.values() {
+            if self.can_isa_ambassador_repair(actor, card)? {
+                let maximum = self.isa_repair_maximum(card)?;
+                let definition = self.def(card)?;
+                let name = &definition.name;
+                collected.push(format!("isa-repair:{}", card.id),
+                    format!("Rotate your ambassador to repair up to {maximum} damage from {name}."));
+            }
+        }
         self.character_action_options(actor, &mut collected)?;
         self.attachment_and_replacement_guards(actor, &mut collected)?;
         self.attack_and_assist_options(actor, &mut collected)?;
@@ -725,24 +737,12 @@ impl Engine {
         guard(
             self.any_live_behavior(|card, behavior| {
                 card.controller_seat == actor
-                    && (behavior
+                    && behavior
                         .group
                         .as_ref()
                         .is_some_and(|g| g.entry_promotion_rumors.is_some())
-                        || behavior
-                            .character
-                            .as_ref()
-                            .is_some_and(|c| c.entry_promotion_delenn.is_some()))
             })?,
             "entryPromotionActions",
-        )?;
-        guard(
-            self.state
-                .entry_promotion_installments
-                .iter()
-                .flatten()
-                .any(|due| due.actor == actor && due.due == turn),
-            "entryPromotionActions: an installment",
         )?;
         // loyaltyBidOptions
         guard(
@@ -926,7 +926,9 @@ impl Engine {
                             .is_some_and(|c| c.recovery_service.is_some())
                             || b.enhancement
                                 .as_ref()
-                                .is_some_and(|e| e.recovery_service.is_some())
+                                .is_some_and(|e| e.recovery_service.is_some_and(|service| {
+                                    service != crate::model::EnhancementBehaviorRecoveryService::Luxuries
+                                }))
                             || b.aftermath
                                 .as_ref()
                                 .is_some_and(|a| a.recovery_service.is_some())
@@ -1335,21 +1337,6 @@ impl Engine {
                 .any(|grant| grant.seat_id == actor && grant.turn == self.state.turn),
             "abilityActionPlans",
         )?;
-        // canIsaAmbassadorRepair needs the Isa and a damaged fleet the ambassador can repair.
-        if self.state.isa.exists && self.state.isa.members.iter().any(|seat| seat == actor) {
-            for card in self.state.instances.values() {
-                guard(
-                    self.in_play(card)
-                        && card.normal_damage > 0
-                        && self.behaves(card, |b| {
-                            b.fleet
-                                .as_ref()
-                                .is_some_and(|f| f.isa_ambassador_repair.is_some())
-                        })?,
-                    "canIsaAmbassadorRepair",
-                )?;
-            }
-        }
         // recoveryActionLegal
         guard(
             self.any_behavior(|card, behavior| {
@@ -2086,17 +2073,8 @@ impl Engine {
         if !card.neutralized {
             return Ok(false);
         }
-        // luxuryHealing: a neutralized supporting card with a healing Luxury recovery.
-        guard(
-            card.zone == ZoneName::Support
-                && self
-                    .state
-                    .instances
-                    .values()
-                    .any(|source| source.recovery_data.is_some()),
-            "luxurySources",
-        )?;
         Ok(in_inner
+            || self.luxury_healing(card)?
             || organelle(card, "inner")
             || card.location_character_healing_generation == Some(card.entry_generation)
                 && self.in_play(card))
@@ -2631,7 +2609,12 @@ impl Engine {
                             format!("Call a Babylon 5 vote ({})",self.def(card)?.name));
                     }
                 }
-                Some(_) => return Err(EngineError::Unsupported("councilActionLegal")),
+                Some(crate::model::EnhancementBehaviorCouncilAction::PointOfNoReturn) => {
+                    if self.point_of_no_return_payer(actor, card)?.is_some() {
+                        collected.push(format!("council-call:{}", card.id),
+                            format!("Call a Babylon 5 vote ({})", self.def(card)?.name));
+                    }
+                }
                 None => {}
             }
         }

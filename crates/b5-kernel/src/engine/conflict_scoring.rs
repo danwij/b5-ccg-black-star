@@ -419,25 +419,229 @@ impl Engine {
 
     // ts: Engine.setResolutionContext
     fn set_resolution_context(&mut self, id: Option<&str>) -> EngineResult<()> {
-        for reference in [self.state.resolving_conflict_id.as_deref(), id] {
-            for conflict in &self.state.conflicts {
-                if Some(conflict.id.as_str()) != reference {
-                    continue;
-                }
-                guard(
-                    get_behavior(Some(&conflict.behavior_id))?
-                        .as_ref()
-                        .and_then(|b| b.conflict.as_ref())
-                        .is_some_and(|c| {
-                            c.resolution_package
-                                == Some(ConflictBehaviorResolutionPackage::CompleteSupport)
-                        }),
-                    "setResolutionContext: Complete Support",
-                )?;
+        let mut check_all = false;
+        for reference in [self.state.resolving_conflict_id.as_deref(), id].into_iter().flatten() {
+            if self.state.conflicts.iter().any(|conflict| conflict.id == reference)
+                && self.printed_conflict_is(reference, |rule| {
+                    rule.resolution_package == Some(ConflictBehaviorResolutionPackage::CompleteSupport)
+                })?
+            {
+                check_all = true;
             }
         }
         self.state.resolving_conflict_id = id.map(str::to_owned);
+        if check_all {
+            self.with_discard_batch(|engine| {
+                for id in engine.instance_ids() {
+                    if engine.in_play(engine.instance(&id)?) {
+                        engine.check_neutralization(&id)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
         Ok(())
+    }
+
+    // ts: Engine.offerFleetResolutionSupport
+    pub(crate) fn offer_fleet_resolution_support(&mut self, id: &str) -> EngineResult<bool> {
+        let conflict = self.conflict(id)?;
+        for entry in &conflict.commitments {
+            let Some(fleet) = self.state.instances.get(&entry.instance_id) else { continue };
+            let Some(spec) = self.fleet_resolution_support_spec(fleet)? else { continue };
+            let key = format!("fleet-support:{}:{}", fleet.id, fleet.entry_generation);
+            if spec.optional != Some(true)
+                || entry.role != CommitmentRole::Support
+                || entry.entry_generation.is_some_and(|generation| generation != fleet.entry_generation)
+                || !action_active(&self.state, entry.card_action_id.as_deref())
+                || conflict.resolution_opposition_offers.iter().flatten().any(|offer| offer == &key)
+            {
+                continue;
+            }
+            let matches = |name: &String| spec.traits.iter().any(|trait_name| {
+                name.to_lowercase().contains(&trait_name.to_lowercase())
+            });
+            let has_trait = if let Some(traits) = &conflict.initiating_card_traits {
+                traits.iter().any(matches)
+            } else if let Some(source) = conflict.card_instance_id.as_deref().and_then(|id| self.state.instances.get(id)) {
+                self.def(source)?.bold_traits.iter().any(matches)
+            } else {
+                false
+            };
+            if !has_trait {
+                continue;
+            }
+            let amount = crate::model::js::number_to_string(spec.amount.0);
+            let choice = self.choice(
+                json!({
+                    "chooserSeat":fleet.controller_seat,"kind":"list","optional":true,"visibility":"public",
+                    "prompt":format!("Apply {amount} additional support; discard this fleet at end of turn and raise other races' tension toward you?"),
+                    "publicPrompt":format!("{} may provide additional support.",self.def(fleet)?.name),
+                    "options":[{"id":"accept","label":format!("Apply +{amount} support and accept its consequences")},
+                        {"id":"decline","label":"Do not use the additional support"}],"min":1,"max":1,
+                }),
+                literal(json!({
+                    "flow":"fleet-resolution-support","conflictId":id,"sourceId":fleet.id,
+                    "generation":fleet.entry_generation,"sideSeat":entry.side_seat,"turn":self.state.turn,
+                }))?,
+            )?;
+            self.conflict_mut(id)?.resolution_opposition_offers.get_or_insert_default().push(key);
+            self.prompt(choice);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    fn fleet_resolution_support_spec(
+        &self, fleet: &CardInstance,
+    ) -> EngineResult<Option<crate::model::FleetBehaviorResolutionSupport>> {
+        if !self.in_play(fleet) || fleet.neutralized || self.host_text_blanked(fleet)? {
+            return Ok(None);
+        }
+        Ok(self.behavior(fleet)?.as_ref().and_then(|b| b.fleet.as_ref())
+            .and_then(|rule| rule.resolution_support.clone()))
+    }
+
+    pub(super) fn finish_fleet_resolution_support(
+        &mut self, actor: &str, choice: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That fleet support offer changed.".to_owned());
+        let id = pending.resume.get("conflictId").and_then(Value::as_str).ok_or_else(changed)?;
+        let source = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == id).ok_or_else(changed)?;
+        let fleet = self.state.instances.get(source).ok_or_else(changed)?;
+        let generation = fleet.entry_generation;
+        let spec = self.fleet_resolution_support_spec(fleet)?.ok_or_else(changed)?;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(generation)
+            || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || fleet.controller_seat != actor
+            || !conflict.commitments.iter().any(|entry| {
+                entry.instance_id == source && entry.role == CommitmentRole::Support
+                    && entry.entry_generation.is_none_or(|value| value == generation)
+                    && action_active(&self.state, entry.card_action_id.as_deref())
+            })
+        {
+            return Err(changed());
+        }
+        if choice == "accept" {
+            let checkpoint = self.clone();
+            let result: EngineResult<()> = (|| {
+                let amount = safe_integer(spec.amount.0, "fleet support amount")?;
+                let bonus = literal(json!({"id":source,"generation":generation,"amount":amount}))?;
+                self.conflict_mut(id)?.fleet_resolution_bonuses.get_or_insert_default().push(bonus);
+                if spec.discard_at_end == Some(true) {
+                    self.instance_mut(source)?.temporary_until_end_of_turn = true;
+                }
+                if let Some(delta) = spec.tension_toward_controller.filter(|amount| amount.0 != 0.0) {
+                    let race = self.political_race(faction(&self.state, actor)?);
+                    let others: Vec<_> = active_factions(&self.state).filter(|seat| seat.seat_id != actor)
+                        .map(|seat| (seat.seat_id.clone(), self.political_race(seat))).collect();
+                    let mut seen = std::collections::BTreeSet::new();
+                    for (seat, other) in others {
+                        let key = tension_key(&other, &race);
+                        if seen.insert(key.clone()) {
+                            let before = self.tension_toward_seat(&seat, actor)?;
+                            let after = self.set_tension(&key, before + delta.0, Some(actor))?;
+                            self.record_tension_change(&key, after as f64 - before)?;
+                        }
+                    }
+                }
+                self.resolve_next_conflict()
+            })();
+            if result.as_ref().is_err_and(|error| {
+                !matches!(error, EngineError::Paused | EngineError::Settled)
+            }) {
+                *self = checkpoint;
+            }
+            return result;
+        }
+        if choice != "decline" {
+            return Err(EngineError::Rejected("Choose an offered fleet benefit.".to_owned()));
+        }
+        self.resolve_next_conflict()
+    }
+
+    // ts: Engine.promptResolutionCharacterOpposition, character branch
+    fn prompt_resolution_character_opposition(&mut self, id: &str) -> EngineResult<bool> {
+        let conflict = self.conflict(id)?;
+        let Some(target) = self.live_conflict_card_target(conflict) else { return Ok(false) };
+        if self.def(target)?.primary_type != CardType::Character {
+            return Ok(false);
+        }
+        let mut sources = Vec::new();
+        for source in controlled(&self.state.instances, &target.controller_seat) {
+            let key = format!("{}:{}", source.id, source.entry_generation);
+            if self.resolution_character_opposition_source(source)?
+                && !conflict.resolution_opposition_offers.iter().flatten().any(|offer| offer == &key)
+            {
+                guard(crate::model::js::locale_compare(&source.id, &source.id).is_none(),
+                    "promptResolutionCharacterOpposition: source order")?;
+                sources.push((source, key));
+            }
+        }
+        sources.sort_by(|(left, _), (right, _)| {
+            crate::model::js::locale_compare(&left.id, &right.id).unwrap_or(std::cmp::Ordering::Equal)
+        });
+        let Some((source, key)) = sources.into_iter().next() else { return Ok(false) };
+        let babylon = self.effective_babylon_influence()?.0;
+        let choice = self.choice(
+            json!({
+                "chooserSeat":source.controller_seat,"kind":"list","optional":true,"visibility":"public",
+                "prompt":format!("Apply opposition equal to Babylon 5's current influence ({}) before resolving this conflict?",
+                    crate::model::js::number_to_string(babylon)),
+                "publicPrompt":format!("{} may supply additional opposition.",self.def(source)?.name),
+                "options":[{"id":"accept","label":"Apply Babylon 5 influence as opposition"},
+                    {"id":"decline","label":"Do not apply opposition"}],"min":1,"max":1,
+            }),
+            literal(json!({
+                "flow":"resolution-character-opposition","conflictId":id,"sourceId":source.id,
+                "generation":source.entry_generation,"targetId":target.id,"targetGeneration":target.entry_generation,
+            }))?,
+        )?;
+        self.conflict_mut(id)?.resolution_opposition_offers.get_or_insert_default().push(key);
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    fn resolution_character_opposition_source(&self, source: &CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(source) && !self.host_text_blanked(source)?
+            && self.behavior(source)?.is_some_and(|behavior| {
+                behavior.character.as_ref().is_some_and(|rule| {
+                    truthy(rule.resolution_opposition_for_own_character)
+                })
+            }))
+    }
+
+    pub(super) fn finish_resolution_character_opposition(
+        &mut self, actor: &str, choice: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let id = pending.resume.get("conflictId").and_then(Value::as_str).unwrap_or_default();
+        let expired = || EngineError::Rejected("This conflict is no longer resolving.".to_owned());
+        let Some(conflict) = self.current_resolving()?.filter(|entry| {
+            entry.id == id && entry.status == ConflictStateStatus::Initiated
+                && self.state.phase == crate::model::PhaseName::Resolution
+        }) else { return Err(expired()) };
+        if choice == "accept" {
+            let illegal = || EngineError::Rejected("This resolution opposition is no longer legal.".to_owned());
+            let source = pending.resume.get("sourceId").and_then(Value::as_str)
+                .and_then(|id| self.state.instances.get(id)).ok_or_else(illegal)?;
+            let target = self.live_conflict_card_target(conflict).ok_or_else(illegal)?;
+            if Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
+                || source.controller_seat != actor || !self.resolution_character_opposition_source(source)?
+                || Some(target.id.as_str()) != pending.resume.get("targetId").and_then(Value::as_str)
+                || Some(target.entry_generation) != pending.resume.get("targetGeneration").and_then(Value::as_i64)
+                || target.controller_seat != actor || self.def(target)?.primary_type != CardType::Character
+            {
+                return Err(illegal());
+            }
+            let source = source.id.clone();
+            let amount = self.effective_babylon_influence()?.0;
+            let op = literal(json!({"op":"conflictStrength","role":"oppose","amount":amount}))?;
+            self.apply_ops(actor, &source, &[op], &[id.to_owned()])?;
+        } else if choice != "decline" {
+            return Err(EngineError::Rejected("Choose whether to supply opposition.".to_owned()));
+        }
+        self.resolve_next_conflict()
     }
 
     /// The prompts and effects `resolveNextConflict` runs before it scores a conflict.
@@ -451,18 +655,8 @@ impl Engine {
                 .any(|grant| grant.turn == turn && grant.conflict_id == id),
             "applyHomunculusSupport",
         )?;
-        for entry in &self.conflict(id)?.commitments {
-            let optional = match self.state.instances.get(&entry.instance_id) {
-                Some(fleet) => self.behavior(fleet)?.is_some_and(|b| {
-                    b.fleet.as_ref().is_some_and(|f| {
-                        f.resolution_support
-                            .as_ref()
-                            .is_some_and(|support| truthy(support.optional))
-                    })
-                }),
-                None => false,
-            };
-            guard(optional, "offerFleetResolutionSupport")?;
+        if self.offer_fleet_resolution_support(id)? {
+            return Ok(true);
         }
         guard(
             self.any_in_play(|_, behavior| {
@@ -477,11 +671,13 @@ impl Engine {
             self.any_in_play(|_, behavior| {
                 behavior.character.as_ref().is_some_and(|c| {
                     truthy(c.resolution_opposition_per_location)
-                        || c.resolution_opposition_for_own_character.is_some()
                 })
             })?,
-            "promptResolutionCharacterOpposition",
+            "promptResolutionCharacterOpposition: location opposition",
         )?;
+        if self.prompt_resolution_character_opposition(id)? {
+            return Ok(true);
+        }
         if !truthy(self.conflict(id)?.pre_score_contingencies_done) {
             let conflict = self.conflict(id)?;
             let mut eligible = false;
@@ -659,7 +855,7 @@ impl Engine {
         let printed = behavior.as_ref().and_then(|b| b.conflict.as_ref());
         guard(
             printed.is_some_and(|rule| {
-                rule.ranked_resolution.is_some()
+                rule.ranked_resolution.is_some_and(|kind| kind != ConflictBehaviorRankedResolution::Campaign)
                     || rule.multilateral_outcome.is_some()
                     // The reward dispatch still runs for these printed rules when blanked.
                     || truthy(rule.unique_leading_hand_discard)
@@ -695,6 +891,9 @@ impl Engine {
 
         let adjustments = self.active_strength_adjustments(conflict)?;
         let mut sides = Vec::new();
+        if printed.is_some_and(|rule| rule.ranked_resolution == Some(ConflictBehaviorRankedResolution::Campaign)) {
+            sides.extend(active_factions(&self.state).map(|seat| (seat.seat_id.clone(), 0.0)));
+        }
         for (effect, amount) in &adjustments {
             if effect.role == crate::model::SupportOrOppose::Support
                 && let Some(side) = effect.side_seat.as_deref().filter(|side| !side.is_empty())
@@ -765,11 +964,12 @@ impl Engine {
         });
         let sides = seat_record(sides)?;
         let support = safe_integer(support, "conflict support")?;
+        let opposition = safe_integer(self.intrigue_policy_opposition(conflict), "conflict opposition")?;
         let conflict = self.conflict_mut(id)?;
         conflict.sides = sides;
         conflict.support = support;
-        // The general scope guard rejects intrigue policies, unrest and Universal Policeman.
-        conflict.opposition = 0;
+        // The general scope guard still rejects unrest and Universal Policeman.
+        conflict.opposition = opposition;
         conflict.won = Some(won);
         conflict.contested = Some(contested_sides > 1);
         conflict.reward_threshold_met = Some(won);
@@ -878,7 +1078,7 @@ impl Engine {
     }
 
     // ts: conflictSupporterCount (stats.ts)
-    fn conflict_supporter_count(&self, conflict: &ConflictState) -> EngineResult<i64> {
+    pub(super) fn conflict_supporter_count(&self, conflict: &ConflictState) -> EngineResult<i64> {
         let live = |entry: &Commitment| {
             self.state
                 .instances
@@ -1837,13 +2037,16 @@ impl Engine {
             .card_instance_id
             .as_deref()
             .is_some_and(|card| self.state.instances.contains_key(card));
-        guard(
-            has_card
-                && !blanked
-                && !truthy(conflict.conference_done)
-                && self.printed_conflict_is(id, |c| c.conference.is_some())?,
-            "beginConferenceOutcome",
-        )?;
+        if has_card && !blanked && !truthy(conflict.conference_done)
+            && conflict.status == ConflictStateStatus::Resolved
+            && self.printed_conflict_is(id, |rule| rule.conference.is_some())?
+        {
+            guard(!self.printed_conflict_is(id, |rule| {
+                rule.conference == Some(crate::model::ConflictBehaviorConference::Bluff)
+            })?, "beginConferenceOutcome")?;
+            self.settle_bluff_conference(id)?;
+        }
+        let conflict = self.conflict(id)?;
         if has_card
             && won
             && !blanked
@@ -1865,13 +2068,109 @@ impl Engine {
                 && self.printed_conflict_is(id, |c| c.civic_outcome.is_some())?,
             "promptCivicCounterpart",
         )?;
-        guard(
-            won && !blanked
-                && !truthy(conflict.settlement_done)
-                && self.printed_conflict_is(id, |c| c.settlement.is_some())?,
-            "beginSettlementResolution",
-        )?;
+        if won && !blanked && !truthy(conflict.settlement_done)
+            && conflict.status == ConflictStateStatus::Resolved
+            && self.printed_conflict_is(id, |rule| rule.settlement.is_some())?
+        {
+            guard(!self.printed_conflict_is(id, |rule| {
+                rule.settlement == Some(crate::model::ConflictBehaviorSettlement::Carve)
+            })?, "beginSettlementResolution")?;
+            return self.begin_carve_settlement(id);
+        }
         Ok(false)
+    }
+
+    // ts: Engine.beginSettlementResolution and Engine.promptSettlementReward, Carve
+    fn begin_carve_settlement(&mut self, id: &str) -> EngineResult<bool> {
+        let conflict = self.conflict(id)?;
+        let actor = conflict.initiator_seat.clone();
+        let source = conflict.card_instance_id.clone()
+            .filter(|card| self.state.instances.contains_key(card));
+        self.conflict_mut(id)?.settlement_done = Some(true);
+        let Some(source) = source else { return Ok(false) };
+        self.gain_printed_settlement_reward(&actor, id)?;
+        if !active_factions(&self.state).any(|seat| seat.seat_id == actor) {
+            return Ok(false);
+        }
+        let options: Vec<_> = active_factions(&self.state)
+            .filter(|seat| seat.seat_id != actor)
+            .map(|seat| json!({"id":seat.seat_id,"label":self.name(&seat.seat_id)}))
+            .collect();
+        if options.is_empty() {
+            return Ok(false);
+        }
+        let choice = self.choice(
+            json!({
+                "questionSourceId":source,"chooserSeat":actor,"kind":"list","optional":false,
+                "visibility":"public","prompt":"Choose another player to gain one influence.",
+                "publicPrompt":format!("{} is choosing a conflict reward.",self.name(&actor)),
+                "options":options,"min":1,"max":1,
+            }),
+            literal(json!({
+                "flow":"settlement-reward","conflictId":id,"stage":"carve",
+                "queue":[],"turn":self.state.turn,"entries":{},
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    pub(super) fn finish_carve_settlement(
+        &mut self, actor: &str, target: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let expired = || EngineError::Rejected("That conflict reward changed.".to_owned());
+        let id = pending.resume.get("conflictId").and_then(Value::as_str).ok_or_else(expired)?;
+        if pending.resume.get("stage").and_then(Value::as_str) != Some("carve") {
+            return unsupported("settlement-reward: another stage");
+        }
+        let conflict = self.current_resolving()?.filter(|entry| {
+            entry.id == id && entry.status == ConflictStateStatus::Resolved
+                && entry.won == Some(true) && entry.initiator_seat == actor
+                && self.state.phase == crate::model::PhaseName::Resolution
+                && pending.resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn)
+        }).ok_or_else(expired)?;
+        if !conflict.card_instance_id.as_deref().is_some_and(|id| self.state.instances.contains_key(id)) {
+            return Err(EngineError::Rejected("The conflict source is missing.".to_owned()));
+        }
+        if target == actor || !active_factions(&self.state).any(|seat| seat.seat_id == target) {
+            return Err(EngineError::Rejected("Choose another player.".to_owned()));
+        }
+        self.with_conflict_benefit(id, |engine| engine.gain_printed_settlement_reward(target, id))?;
+        self.continue_resolved_conflict(id)
+    }
+
+    // ts: Engine.beginConferenceOutcome, Bluff
+    fn settle_bluff_conference(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let source = conflict.card_instance_id.clone()
+            .ok_or(EngineError::Invariant("Bluff resolution without its conflict card"))?;
+        let actor = conflict.initiator_seat.clone();
+        let target = conflict.target_card_id.as_deref().and_then(|id| self.state.instances.get(id))
+            .filter(|card| conflict.won == Some(true)
+                && Some(card.entry_generation) == conflict.target_card_generation);
+        guard(target.is_some_and(|card| card.zone == ZoneName::Outside
+            && card.stored_on_instance_id.is_some()), "beginConferenceOutcome: stored Bluff target")?;
+        let target = target.filter(|card| self.in_play(card)).map(|card| card.id.clone());
+        let target_seat = conflict.target_faction_seat.clone();
+        let support = conflict.resolved_support_by_seat.as_ref()
+            .and_then(|totals| totals.get(&actor)).copied().unwrap_or_default();
+        let opposing = target_seat.as_ref().and_then(|seat| {
+            conflict.resolved_opposition_by_seat.as_ref().and_then(|totals| totals.get(seat))
+        }).copied().unwrap_or_default();
+        self.conflict_mut(id)?.conference_done = Some(true);
+        self.with_conflict_benefit(id, |engine| {
+            if let Some(target) = target {
+                let discard = literal(json!({"op":"discardEnhancementReversibly"}))?;
+                engine.apply_ops(&actor, &source, &[discard], &[target])?;
+            }
+            if support > opposing {
+                let loss = literal(json!({"op":"loseInfluence","amount":1}))?;
+                let targets = target_seat.into_iter().map(|seat| format!("seat:{seat}"))
+                    .collect::<Vec<_>>();
+                engine.apply_ops(&actor, &source, &[loss], &targets)?;
+            }
+            Ok(())
+        })
     }
 
     /// The first half of `promptTimingResolution`: the offers it captures once. A card that
@@ -1932,12 +2231,25 @@ impl Engine {
                 && self.printed_conflict_is(id, |c| c.targeted_resolution.is_some())?,
             "promptTargetedResolution",
         )?;
-        guard(
-            !blanked
-                && !truthy(conflict.ranked_resolution_done)
-                && self.printed_conflict_is(id, |c| c.ranked_resolution.is_some())?,
-            "beginRankedResolution",
-        )?;
+        if !blanked && !truthy(conflict.ranked_resolution_done)
+            && self.printed_conflict_is(id, |rule| rule.ranked_resolution.is_some())?
+        {
+            guard(!self.printed_conflict_is(id, |rule| {
+                rule.ranked_resolution == Some(ConflictBehaviorRankedResolution::Campaign)
+            })?, "beginRankedResolution")?;
+            self.settle_campaign_rank(id)?;
+        }
+        let conflict = self.conflict(id)?;
+        if !truthy(conflict.complete_support_finished)
+            && self.printed_conflict_is(id, |rule| {
+                rule.resolution_package == Some(ConflictBehaviorResolutionPackage::CompleteSupport)
+            })?
+        {
+            self.conflict_mut(id)?.complete_support_finished = Some(true);
+            let current = self.state.resolving_conflict_id.clone();
+            self.set_resolution_context(current.as_deref())?;
+        }
+        let conflict = self.conflict(id)?;
         if !blanked
             && conflict.status == ConflictStateStatus::Resolved
             && !truthy(conflict.verdict_done)
@@ -2526,6 +2838,43 @@ impl Engine {
     }
 
     // ts: Engine.promptHomeworldBonus
+    // ts: Engine.beginRankedResolution and Engine.addCampaignAllowance
+    fn settle_campaign_rank(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if conflict.status == ConflictStateStatus::Canceled {
+            return Ok(());
+        }
+        let source_exists = conflict.card_instance_id.as_deref()
+            .is_some_and(|source| self.state.instances.contains_key(source));
+        let mut ranked = active_factions(&self.state).map(|seat| {
+            let amount = conflict.sides.get(&seat.seat_id).copied().unwrap_or_default();
+            (seat.seat_id.clone(), amount)
+        }).collect::<Vec<_>>();
+        ranked.sort_by(|left, right| right.1.cmp(&left.1));
+        self.conflict_mut(id)?.ranked_resolution_done = Some(true);
+        if source_exists && let Some((winner, high)) = ranked.first() {
+            let second = ranked.get(1).map_or(0, |(_, amount)| *amount).max(0);
+            if *high > second {
+                let amount = high - second;
+                let grant_id = format!("campaign-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                let grant = literal(json!({
+                    "id": grant_id, "turn": self.state.turn + 1, "amount": amount,
+                    "purpose": "character-sponsor", "countsForInitiative": false,
+                }))?;
+                let index = self.seat_index(winner)?;
+                self.state.factions.get_mut(index)
+                    .ok_or(EngineError::Invariant("Campaign winner is missing"))?
+                    .scheduled_influence.get_or_insert_default().push(grant);
+                self.with_conflict_benefit(id, |engine| engine.record_benefit(json!({
+                    "kind": "scheduledInfluence", "seatId": winner,
+                    "amount": amount, "ruleEffectId": grant_id,
+                })))?;
+            }
+        }
+        Ok(())
+    }
+
     fn homeworld_bonus_offers(&mut self, id: &str) -> EngineResult<bool> {
         let conflict = self.conflict(id)?;
         if conflict.status != ConflictStateStatus::Resolved

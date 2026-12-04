@@ -293,6 +293,52 @@ impl Engine {
         self.enter_play_by(id, zone, controller, sponsoring, method)
     }
 
+    // ts: Engine.returnToPlayFromDiscard, the Zathras revival boundary.
+    pub(crate) fn return_zathras_from_discard(&mut self) -> EngineResult<()> {
+        let mut next = self.clone();
+        let seats: Vec<_> = super::helpers::active_factions(&next.state)
+            .map(|seat| seat.seat_id.clone())
+            .collect();
+        for seat in seats {
+            let mut selected = None;
+            for card in next.state.instances.values() {
+                if card.owner_seat != seat || card.zone != ZoneName::Discard {
+                    continue;
+                }
+                let definition = next.def(card)?;
+                if definition.primary_type != CardType::Character {
+                    continue;
+                }
+                if !next.is_zathras(&definition) {
+                    return Err(EngineError::Unsupported(
+                        "returnToPlayFromDiscard: a non-Zathras candidate",
+                    ));
+                }
+                if card.zathras_removed_by_effect != Some(true)
+                    && next.identity_allows(&definition, None)?
+                {
+                    selected = Some(card.id.clone());
+                    break;
+                }
+            }
+            if let Some(id) = selected {
+                if next.probe_try_discard_retrieve(&seat, &id)? {
+                    continue;
+                }
+                next.enter_play_by(&id, ZoneName::Support, &seat, &seat, EntryMethod::ReturnToPlay)?;
+                let name = next.def(next.instance(&id)?)?.name.clone();
+                next.instance_mut(&id)?.temporary_until_end_of_turn = true;
+                next.log(
+                    "public",
+                    &format!("{} returns {name} to play (Day of the Dead).", next.name(&seat)),
+                    None,
+                )?;
+            }
+        }
+        *self = next;
+        Ok(())
+    }
+
     // ts: Engine.enterPlay
     pub(crate) fn enter_play_by(
         &mut self,
@@ -819,7 +865,7 @@ impl Engine {
             group.is_some_and(|g| yes(g.choose_effect_race_on_entry)),
             "enterPlay: an affected race",
         )?;
-        self.overworked_guard(id)?;
+        self.discard_overworked_on_assistant_entry(id)?;
         if enhancement.is_some_and(|e| e.direct_sponsor_rating_bonus.is_some()) {
             self.reconcile_direct_rating()?;
         }
@@ -1231,26 +1277,34 @@ impl Engine {
     }
 
     // ts: Engine.discardOverworkedOnAssistantEntry
-    fn overworked_guard(&self, id: &str) -> EngineResult<()> {
-        let entrant = self
-            .state
-            .instances
-            .get(id)
-            .ok_or(EngineError::Invariant("enterPlay: the card"))?;
-        if self.def(entrant)?.primary_type != CardType::Character {
+    fn discard_overworked_on_assistant_entry(&mut self, id: &str) -> EngineResult<()> {
+        if self.def(self.instance(id)?)?.primary_type != CardType::Character {
             return Ok(());
         }
-        for source in self.state.instances.values() {
-            guard(
-                source.attached_to.is_some()
-                    && self.in_play(source)
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.enhancement
-                            .as_ref()
-                            .is_some_and(|e| yes(e.discard_on_assistant_entry))
-                    }),
-                "discardOverworkedOnAssistantEntry",
-            )?;
+        for source_id in self.instance_ids() {
+            let source = self.instance(&source_id)?;
+            let Some(host) = source.attached_to.as_deref()
+                .filter(|host| self.state.instances.contains_key(*host)) else { continue; };
+            if !self.in_play(source) || self.host_text_blanked(source)?
+                || !self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref()
+                        .is_some_and(|effect| yes(effect.discard_on_assistant_entry))
+                })
+            {
+                continue;
+            }
+            let mut discard = false;
+            for seat in &self.state.factions {
+                if seat.ambassador_instance_id.as_deref() == Some(host)
+                    && self.assistant_for(seat, self.instance(id)?)?
+                {
+                    discard = true;
+                    break;
+                }
+            }
+            if discard {
+                self.remove_instance(&source_id, ZoneName::Discard)?;
+            }
         }
         Ok(())
     }

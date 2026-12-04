@@ -844,6 +844,16 @@ impl Engine {
                     }
                 }
             }
+            OperationKind::EntryPolicy => {
+                if let Some(policy) = self.state.conflict_entry_policies.iter_mut().flatten()
+                    .find(|policy| Some(policy.id.as_str()) == op.entry_policy_id.as_deref())
+                {
+                    policy.canceled = Some(true);
+                }
+                if let Some(retaliations) = self.state.entry_retaliations.as_mut() {
+                    retaliations.retain(|entry| Some(entry.policy_id.as_str()) != op.entry_policy_id.as_deref());
+                }
+            }
             OperationKind::ConflictPolicy => {
                 self.state.conflict_policies.get_or_insert_default().retain(|policy| {
                     Some(&policy.id) != op.rule_effect_id.as_ref()

@@ -54,6 +54,24 @@ fn reaches(left: f64, right: f64) -> bool {
     left >= right
 }
 
+
+fn has_babylon_four(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    lower.match_indices("babylon").any(|(start, _)| {
+        let Some(after_name) = lower.get(start + "babylon".len()..) else {
+            return false;
+        };
+        let mut characters = after_name.chars().peekable();
+        if !characters.next().is_some_and(super::traits::js_whitespace) {
+            return false;
+        }
+        while characters.peek().is_some_and(|character| super::traits::js_whitespace(*character)) {
+            characters.next();
+        }
+        characters.next() == Some('4')
+    })
+}
+
 fn positive_or_negative(value: f64) -> bool {
     value != 0.0 && !value.is_nan()
 }
@@ -1159,6 +1177,58 @@ impl Engine {
             }
         }
         Ok(self.reader().effective_influence_rating(seat)? > highest)
+    }
+
+    // ts: Engine.agendaVictoryReadyMilitary
+    pub(crate) fn agenda_victory_ready_military(&self, actor: &str) -> EngineResult<f64> {
+        let mut total = 0.0;
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card)
+                && !card.face_down
+                && !card.rotated
+                && !card.neutralized
+                && self.def(card)?.primary_type == CardType::Fleet
+            {
+                let definition = self.def(card)?;
+                total += self.reader().effective_printed_ability(
+                    card,
+                    &definition,
+                    AbilityName::Military,
+                )?;
+            }
+        }
+        Ok(total)
+    }
+
+    // ts: Engine.responseStealCount
+    pub(crate) fn response_steal_count(&self, actor: &str) -> EngineResult<f64> {
+        let mut count = 0.0;
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card) || card.enhanced_faction_seat.as_deref() != Some(actor) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            let is_aftermath = card.converted_card_type.map_or(
+                definition.primary_type == CardType::Aftermath,
+                |converted| converted == EnhancementOrContingencyOrAftermath::Aftermath,
+            );
+            if !is_aftermath {
+                continue;
+            }
+            let subtypes = card.converted_subtypes.as_deref().unwrap_or(&definition.subtypes);
+            if !subtypes.iter().any(|subtype| crate::model::js::contains_word_ignore_ascii_case(subtype, "won")) {
+                continue;
+            }
+            let text = definition
+                .effective_text_by_ruleset
+                .get(&self.state.manifest.ruleset_id)
+                .map(String::as_str)
+                .unwrap_or(definition.printed_text.as_str());
+            if has_babylon_four(text) {
+                count += 1.0;
+            }
+        }
+        Ok(count)
     }
 
     // ts: Engine.currentVictoryCandidates

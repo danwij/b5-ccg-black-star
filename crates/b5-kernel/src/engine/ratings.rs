@@ -198,7 +198,7 @@ impl Engine {
                     data.goal = Some(if blanked { "missed" } else { "healing" }.to_owned());
                 }
                 if !host_neutralized && matches!(data.goal.as_deref(), Some("healing" | "missed")) {
-                    return Err(EngineError::Unsupported("removeInstance"));
+                    self.remove_instance(&id, ZoneName::Discard)?;
                 }
             }
         }

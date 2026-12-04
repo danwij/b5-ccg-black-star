@@ -128,7 +128,14 @@ impl Engine {
                 .collect();
             for card in hand {
                 self.kulan_entry_guard(&seat_id, &card, &conflict)?;
-                self.fleet_aftermath_entry_guard(&seat_id, &card, &conflict)?;
+                if self.fleet_aftermath_entry_legal(&seat_id, &card, &conflict)? {
+                    let definition = self.def(self.aftermath_card(&card)?)?;
+                    let name = &definition.name;
+                    options.push(json!({
+                        "id": format!("fleet-aftermath:{card}"),
+                        "label": format!("Put {name} into play after winning this conflict"),
+                    }));
+                }
                 if self.aftermath_legal(&seat_id, &card, &conflict)? {
                     self.aftermath_preview_guards(&card)?;
                     let name = self.def(self.aftermath_card(&card)?)?.name.clone();
@@ -178,32 +185,74 @@ impl Engine {
         )
     }
 
-    // ts: Engine.fleetAftermathEntryLegal; a card it could admit is not translated.
-    fn fleet_aftermath_entry_guard(
+    // ts: Engine.fleetAftermathEntryLegal
+    fn fleet_aftermath_entry_legal(
         &self,
         actor: &str,
         card: &str,
         conflict: &str,
-    ) -> EngineResult<()> {
+    ) -> EngineResult<bool> {
         let card = self.aftermath_card(card)?;
         let conflict = self.conflict(conflict)?;
-        let enters = self.behavior(card)?.is_some_and(|b| {
-            b.fleet
-                .as_ref()
-                .is_some_and(|f| f.aftermath_entry.is_some())
-                || b.character
-                    .as_ref()
-                    .is_some_and(|c| c.aftermath_entry.is_some())
-        });
-        guard(
-            enters
-                && self.zone_seat(card) == actor
-                && card.zone == ZoneName::Hand
-                && conflict.status == ConflictStateStatus::Resolved
-                && conflict.won == Some(true)
-                && conflict.initiator_seat == actor,
-            "fleetAftermathEntryLegal",
-        )
+        let behavior = self.behavior(card)?;
+        let Some(spec) = behavior.as_ref().and_then(|behavior| {
+            behavior.fleet.as_ref().and_then(|fleet| fleet.aftermath_entry.as_ref())
+                .or_else(|| {
+                    behavior.character.as_ref().and_then(|card| card.aftermath_entry.as_ref())
+                })
+        }) else {
+            return Ok(false);
+        };
+        if self.zone_seat(card) != actor
+            || card.zone != ZoneName::Hand
+            || conflict.status != ConflictStateStatus::Resolved
+            || conflict.won != Some(true)
+            || conflict.initiator_seat != actor
+        {
+            return Ok(false);
+        }
+        guard(card.definition_id != "owner:111", "fleetAftermathEntryLegal")?;
+        let definition = self.def(card)?;
+        if self.reader().effective_influence_rating(faction(&self.state, actor)?)?
+            < spec.minimum_influence.0
+            || !self.identity_allows(&definition, Some(actor))?
+            || self.entry_mark_gain_prohibited(&definition, actor)?
+        {
+            return Ok(false);
+        }
+        let trait_name = spec.r#trait.to_lowercase();
+        if let Some(traits) = &conflict.initiating_card_traits {
+            return Ok(traits.iter().any(|entry| entry.to_lowercase().contains(&trait_name)));
+        }
+        let Some(printed) = text_is(&conflict.card_instance_id)
+            .and_then(|id| self.state.instances.get(id)) else {
+            return Ok(false);
+        };
+        Ok(self.def(printed)?.bold_traits.iter()
+            .any(|entry| entry.to_lowercase().contains(&trait_name)))
+    }
+
+    fn finish_fleet_aftermath_entry(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+    ) -> EngineResult<()> {
+        self.enter_play_by(
+            card_id, ZoneName::Support, actor, actor, super::entry::EntryMethod::PutIntoPlay,
+        )?;
+        let card = self.instance(card_id)?;
+        let name = self.def(card)?.name.clone();
+        let play = super::helpers::literal(json!({
+            "definitionId": card.definition_id,
+            "instanceId": card.id,
+            "generation": card.entry_generation,
+            "playerSeat": actor,
+            "turn": self.state.turn,
+        }))?;
+        self.state.special_card_play_history.get_or_insert_default().push(play);
+        self.state.aftermath_marks.clear();
+        self.log("public", &format!("{} puts {name} into play after the conflict.", self.name(actor)), None)?;
+        self.advance_aftermath_round()
     }
 
     /// The previews a playable aftermath's option carries: each is empty unless its card is one
@@ -1197,8 +1246,18 @@ impl Engine {
         let Some(conflict) = conflict else {
             return self.advance_aftermath_round();
         };
+        if let Some(card_id) = option.strip_prefix("fleet-aftermath:") {
+            if !self.state.instances.contains_key(card_id)
+                || !self.fleet_aftermath_entry_legal(actor, card_id, &conflict)?
+            {
+                return Err(EngineError::Rejected(
+                    "That card cannot enter in this aftermath window.".to_owned(),
+                ));
+            }
+            return self.finish_fleet_aftermath_entry(actor, card_id);
+        }
         guard(
-            option.starts_with("kulan-aftermath:") || option.starts_with("fleet-aftermath:"),
+            option.starts_with("kulan-aftermath:"),
             "resolveAftermath: a card entering after the conflict",
         )?;
         // TypeScript takes the rest of any other option as the card.

@@ -14,7 +14,7 @@ use super::minor_action_probes::ActionAnswerProbe;
 use super::{Engine, error::EngineError, participation};
 use crate::model::{
     ActivatedBehavior, CardDefinition, CardInstance, CardInstanceSponsorActionMode, CardType,
-    ConflictState, ConflictStateStatus, EffectOp, EnhancementBehavior, FactionState, JsNumber,
+    ConflictState, ConflictStateStatus, ContextualMarkGrant, EffectOp, EnhancementBehavior, FactionState, JsNumber,
     DrawRecordKind, DrawRecordPile, PhaseName, SponsorOrPromote, ZoneName,
 };
 use serde::{Serialize, de::DeserializeOwned};
@@ -26,12 +26,14 @@ pub const METHODS: &[&str] = &[
     "abilityDevelopmentPreview",
     "abilityDevelopmentPreviewBoard",
     "action-lifetime.beginCardAction",
+    "action-lifetime.latestCardAction",
     "action-lifetime.ledFleetIds",
     "action-lifetime.reverseActionDisposition",
     "action-lifetime.setActionDisposition",
     "actionBanned",
     "actionDutyAnswer",
     "actionOpportunityOptions",
+    "actionOpportunityPreview",
     "actionOptions",
     "actionOptionsReadied",
     "activatedInfluenceCost",
@@ -62,6 +64,7 @@ pub const METHODS: &[&str] = &[
     "agendaRoundSeedsOccurrence",
     "agendaRoundSources",
     "agendaVictoryHomeAllowances",
+    "agendaVictoryReadyMilitary",
     "allFactionHomeworlds",
     "alternatePricingPlans",
     "altruismHomeworlds",
@@ -71,6 +74,7 @@ pub const METHODS: &[&str] = &[
     "ancientSponsorshipAvailable",
     "ancientTargetDiscount",
     "anyContingencyMatches",
+    "anyInPlayConflictTargets",
     "appliedSponsorshipDiscount",
     "appliesFirstStrike",
     "applyAttachEnhancement",
@@ -117,6 +121,7 @@ pub const METHODS: &[&str] = &[
     "bumpWarTension",
     "calculateAttackTargets",
     "calculateInitiative",
+    "calculatePromotionCost",
     "calculateSponsorCost",
     "canAssist",
     "canBecomeAmbassador",
@@ -124,6 +129,7 @@ pub const METHODS: &[&str] = &[
     "canCycleHand",
     "canDeclareFromDeck",
     "canDeclarePsiInspection",
+    "canDeclareRecapture",
     "canHeal",
     "canNamedReplace",
     "canParticipate",
@@ -137,6 +143,7 @@ pub const METHODS: &[&str] = &[
     "canSustainAbility",
     "cannotBeAttacked",
     "cannotDeclareAttack",
+    "card-behaviors.getBehavior",
     "cardConflictOfferLegal",
     "cardEntryApplication",
     "casualtyAftermath",
@@ -155,6 +162,7 @@ pub const METHODS: &[&str] = &[
     "cleanupConflict",
     "coParticipantFleetResistance",
     "combatConversion",
+    "commitTargetedLocationOpposition",
     "commitmentContests",
     "completeVerdictReveal",
     "conditionConflictAdmission",
@@ -171,8 +179,10 @@ pub const METHODS: &[&str] = &[
     "conflictSource",
     "conflictStrength",
     "conflictTargetsController",
+    "contextual-marks.addContextualMark",
     "contextualParticipationOptions",
     "contingencyActionLegal",
+    "contingencyFleetTargets",
     "contingencyHosts",
     "contingencyMatchesTrigger",
     "contingencyRevealAnswer",
@@ -201,6 +211,11 @@ pub const METHODS: &[&str] = &[
     "definitionPlayedMark",
     "determineDeclarationConflict",
     "diplomaticAttackBanned",
+    "discard-order.discardEdge",
+    "discard-order.finishDiscardOrder",
+    "discard-order.orderedDiscard",
+    "discard-order.prepareDiscardOrder",
+    "discard-recovery.prepareDiscardRecovery",
     "discardAftermathsOnHostFactionWin",
     "discardEnhancementsOnConflictLoss",
     "discardGuards",
@@ -257,6 +272,7 @@ pub const METHODS: &[&str] = &[
     "fleetHasLeaderSpace",
     "fleetLeaderAdmissionAllowed",
     "fleetLeaderAllowed",
+    "fleetPreludeDamage",
     "fleetRepairBlocked",
     "fleetWithdrawalSources",
     "foreignCharacterSponsored",
@@ -343,6 +359,7 @@ pub const METHODS: &[&str] = &[
     "observeMarkedCardPlays",
     "offerBuy",
     "offerEndTurnEventReturns",
+    "offerFleetResolutionSupport",
     "omenDirectValues",
     "omenPrimeDirectProviders",
     "ongoingKind",
@@ -350,6 +367,7 @@ pub const METHODS: &[&str] = &[
     "openConflictDeclarations",
     "openPlayerVote",
     "openVote",
+    "oppositionAbilities",
     "optionalSponsorSavings",
     "ordinaryEventTargets",
     "otherLoyalCardSponsored",
@@ -444,15 +462,18 @@ pub const METHODS: &[&str] = &[
     "resist",
     "resolutionParticipantEntries",
     "resolutionPreview",
+    "resolutionReactionEligible",
     "resolutionRevealEligible",
     "resolveDeclare",
     "resolveNextConflict",
     "resolvedParticipationSource",
     "responseEventLegal",
     "responseMilitaryAllowed",
+    "responseStealCount",
     "restingAbility",
     "restore",
     "restrictedCount",
+    "returnToPlayFromDiscard",
     "revealConflicts",
     "reverseBenefit",
     "reverseEventPlay",
@@ -524,6 +545,7 @@ pub const METHODS: &[&str] = &[
     "supportProviders",
     "supportingSponsorsActive",
     "sustainedActions",
+    "tableAgendaLegal",
     "takeOverBlocks",
     "targetedMarkRequirementMet",
     "targetsFor",
@@ -535,6 +557,7 @@ pub const METHODS: &[&str] = &[
     "uniqueFewestInnerCircleSeat",
     "universalPolicemanOpposition",
     "valariusSponsorshipActions",
+    "validateDeck",
     "verdictAbilities",
     "victoryCheckBlocked",
     "visibleAppliedMarks",
@@ -1057,6 +1080,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             json(JsNumber(engine.futility_participation_cost(arguments.card(0)?, arguments.parsed(1)?)?))
         }
+        "tableAgendaLegal" => json(engine.table_agenda_legal(
+            arguments.text(0)?, arguments.card(1)?,
+        )?),
         "targetedMarkRequirementMet" => {
             if !(3..=4).contains(&arguments.values.len()) { return Err(arguments.error(3, "expected three or four arguments")); }
             let requirement=arguments.optional_parsed::<crate::model::MarkAmount>(1)?;
@@ -1081,6 +1107,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let Some(mode) = mode else { return json(false); };
             json(engine.resolution_reveal_eligible(card, &conflict, mode)?)
         }
+        "resolutionReactionEligible" if args.len() == 3 => {
+            let source = arguments.card(0)?;
+            let conflict = arguments.conflict_value(1)?;
+            if !engine.state.conflicts.iter().any(|entry| entry == conflict.as_ref()) {
+                return Err(EngineError::Unsupported("resolutionReactionEligible: detached conflict").into());
+            }
+            let trigger: crate::model::ContingencyTrigger = arguments.parsed(2)?;
+            json(engine.resolution_reaction_eligible(source, conflict.as_ref(), trigger)?)
+        }
         "sponsorshipConspiracy" => {
             let seat = arguments.seat_value(0)?;
             let definition: CardDefinition = arguments.parsed(1)?;
@@ -1094,6 +1129,37 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 copy.state.source_actions.iter().flatten().find(|action| action.id == id)
                     .cloned().ok_or(EngineError::Invariant("a newly begun fixture action"))
             })
+        }
+        "action-lifetime.latestCardAction" => {
+            if args.len() != 1 {
+                return Err(arguments.error(args.len(), "expected one source card"));
+            }
+            let card = arguments.card(0)?;
+            match engine.latest_card_action(&card.id, card.entry_generation) {
+                Some(action) => json(action),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
+        }
+        "actionOpportunityPreview" => {
+            if args.len() != 3 {
+                return Err(arguments.error(args.len(), "expected actor, source card, and selection"));
+            }
+            let actor = arguments.text(0)?;
+            let source = arguments.card(1)?;
+            let selection: Value = arguments.parsed(2)?;
+            if !selection.as_object().is_some_and(serde_json::Map::is_empty) {
+                return Err(EngineError::Unsupported("actionOpportunityPreview: selected option").into());
+            }
+            let is_lennan_repair = engine.behavior(source)?.as_deref()
+                .and_then(super::action_options::activated_of)
+                .is_some_and(super::activation_options::lennan_repair);
+            if !is_lennan_repair {
+                return Err(EngineError::Unsupported("actionOpportunityPreview: a non-Lennan opportunity").into());
+            }
+            match engine.lennan_opportunity(actor, source, None)? {
+                Some(quote) => json(quote),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
         }
         "action-lifetime.ledFleetIds" if args.len() == 1 => {
             json(super::stat_reads::led_fleet_ids(&engine.state, arguments.card(0)?))
@@ -1633,6 +1699,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .map(|(option, _)| option)
                 .collect::<Vec<_>>(),
         ),
+        "oppositionAbilities" => json(engine.opposition_abilities(arguments.conflict(0)?)?),
+        "commitTargetedLocationOpposition" => {
+            let conflict_id = arguments.conflict(0)?.id.clone();
+            mutate(engine, move |copy| copy.commit_targeted_location_opposition(&conflict_id))
+        }
+        "fleetPreludeDamage" => json(JsNumber(engine.fleet_prelude_damage(
+            arguments.card(0)?, arguments.card(1)?,
+        )?)),
         "ancientSponsorshipAvailable" => {
             json(engine.ancient_sponsorship_available(arguments.seat(0)?, arguments.card(1)?)?)
         }
@@ -1825,6 +1899,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "activeIsaMembers" => json(engine.active_isa_members()),
         "activeAgenda" => json(engine.active_agenda(arguments.seat(0)?)?.as_deref()),
         "allFactionHomeworlds" => json(engine.all_faction_homeworlds(arguments.text(0)?)?),
+        "anyInPlayConflictTargets" => json(engine.any_in_play_conflict_target_options(
+            arguments.text(0)?, &arguments.parsed(1)?,
+        )?),
         "activeParticipantPolicies" => json(engine.active_participant_policies()),
         "activeStrengthAdjustments" => {
             if args.len() != 1 {
@@ -2061,6 +2138,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "canPromoteRequirements" => {
             json(engine.can_promote(arguments.seat(0)?, arguments.card(1)?, true)?)
         }
+        "calculatePromotionCost" => {
+            let seat = arguments.seat_value(0)?;
+            let cost = engine.calculate_promotion_cost(
+                seat.as_ref(),
+                arguments.card(1)?,
+                arguments.optional_text(2)?,
+                engine.context.agenda_round_forging_pricing,
+            )?;
+            json(participation::number(cost)?)
+        }
         "promotionCost" => {
             let seat = arguments.seat_value(0)?;
             let cost = engine.promotion_cost(
@@ -2072,6 +2159,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "promotionPermission" => json(engine.promotion_permission(arguments.card(0)?)?),
         "promotionRestriction" => json(engine.promotion_restriction(arguments.card(0)?)?),
+        "returnToPlayFromDiscard" if args.is_empty() => {
+            mutate(engine, Engine::return_zathras_from_discard)
+        }
         "highestPsiRaceTension" => {
             if args.len() != 1 { return Err(arguments.error(1, "expected one faction")); }
             let seat = arguments.seat_value(0)?;
@@ -3022,6 +3112,223 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
         }
         "behavior" => json(engine.behavior(arguments.card(0)?)?.as_deref()),
+        "card-behaviors.getBehavior" => {
+            if args.len() != 1 {
+                return Err(arguments.error(args.len(), "expected one behavior ID"));
+            }
+            match super::content::get_behavior(arguments.optional_text(0)?)? {
+                Some(behavior) => json(behavior.as_ref()),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
+        }
+        "contextual-marks.addContextualMark" => {
+            if args.len() != 2 {
+                return Err(arguments.error(args.len(), "expected recipient card and grant"));
+            }
+            let recipient_id = arguments.card(0)?.id.clone();
+            let generation = arguments.card(0)?.entry_generation;
+            let mut value = args[1].clone();
+            let Some(fields) = value.as_object_mut() else {
+                return Err(arguments.error(1, "expected a mark grant object"));
+            };
+            fields.insert("recipientGeneration".to_owned(), Value::from(generation));
+            fields.insert("purged".to_owned(), Value::from(0));
+            let grant: ContextualMarkGrant = serde_json::from_value(value)
+                .map_err(|error| arguments.error(1, error.to_string()))?;
+            if grant.amount <= 0 || grant.amount > 9_007_199_254_740_991 {
+                return Err(EngineError::Rejected(
+                    "A mark grant requires a positive integer amount.".to_owned(),
+                ).into());
+            }
+            mutate(engine, move |copy| {
+                let recipient = copy.instance_mut(&recipient_id)?;
+                let recipient_generation = recipient.entry_generation;
+                let grants = recipient.contextual_mark_grants.get_or_insert_default();
+                if grants.iter().any(|existing| {
+                    existing.id == grant.id && existing.recipient_generation == recipient_generation
+                }) {
+                    return Ok(false);
+                }
+                grants.push(grant);
+                Ok(true)
+            })
+        }
+        "discard-order.orderedDiscard" => {
+            if args.len() != 1 {
+                return Err(arguments.error(args.len(), "expected one owner seat"));
+            }
+            let owner = arguments.text(0)?;
+            let pile = engine.checked_discard_pile(owner, &[])?;
+            if engine.state.discard_unknown.as_ref().and_then(|unknown| unknown.get(owner))
+                .is_some_and(|unknown| !unknown.is_empty())
+            {
+                return Err(EngineError::Rejected(
+                    "Discard history is unavailable; do not infer order from instance enumeration.".to_owned(),
+                ).into());
+            }
+            json(pile)
+        }
+        "discard-order.discardEdge" => {
+            if args.len() != 2 {
+                return Err(arguments.error(args.len(), "expected owner seat and edge"));
+            }
+            let owner = arguments.text(0)?;
+            let edge = arguments.text(1)?;
+            let pile = engine.checked_discard_pile(owner, &[])?;
+            if engine.state.discard_unknown.as_ref().and_then(|unknown| unknown.get(owner))
+                .is_some_and(|unknown| !unknown.is_empty())
+            {
+                return Err(EngineError::Rejected(
+                    "Discard history is unavailable; do not infer order from instance enumeration.".to_owned(),
+                ).into());
+            }
+            let id = if edge == "top" { pile.first() } else { pile.last() };
+            match id.and_then(|id| engine.state.instances.get(id)) {
+                Some(card) => json(card),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
+        }
+        "discard-order.prepareDiscardOrder" => {
+            if args.len() != 1 {
+                return Err(arguments.error(args.len(), "expected a discard batch"));
+            }
+            let ids: Vec<String> = arguments.parsed(0)?;
+            let mut seen = std::collections::HashSet::new();
+            if ids.iter().any(|id| !seen.insert(id.as_str())) {
+                return Err(EngineError::Rejected("A discard batch repeats a card.".to_owned()).into());
+            }
+            let mut owners: Vec<crate::model::DiscardOrderBatchOwners> = Vec::new();
+            for id in &ids {
+                let card = engine.state.instances.get(id).ok_or_else(|| {
+                    EngineError::Rejected("Ordering requires a card in its discard pile.".to_owned())
+                })?;
+                if card.zone != ZoneName::Discard {
+                    return Err(EngineError::Rejected("Ordering requires a card in its discard pile.".to_owned()).into());
+                }
+                let owner = match owners.iter_mut().find(|owner| owner.owner_seat == card.owner_seat) {
+                    Some(owner) => owner,
+                    None => {
+                        owners.push(crate::model::DiscardOrderBatchOwners {
+                            owner_seat: card.owner_seat.clone(),
+                            previous_top_to_bottom: Vec::new(),
+                            cards: Vec::new(),
+                        });
+                        owners.last_mut().ok_or_else(|| EngineError::Invariant("a discard-order owner"))?
+                    }
+                };
+                owner.cards.push(crate::model::DiscardOrderBatchOwnersCards {
+                    instance_id: id.clone(), generation: card.entry_generation,
+                });
+            }
+            for owner in &mut owners {
+                let incoming: Vec<String> = owner.cards.iter().map(|card| card.instance_id.clone()).collect();
+                owner.previous_top_to_bottom = engine.checked_discard_pile(&owner.owner_seat, &incoming)?;
+            }
+            json(crate::model::DiscardOrderBatch { owners })
+        }
+        "discard-order.finishDiscardOrder" => {
+            if args.len() != 2 {
+                return Err(arguments.error(args.len(), "expected discard batch and owner answers"));
+            }
+            let batch: crate::model::DiscardOrderBatch = arguments.parsed(0)?;
+            let answers: std::collections::HashMap<String, Vec<String>> = arguments.parsed(1)?;
+            let owners: std::collections::HashSet<&str> = batch.owners.iter()
+                .map(|owner| owner.owner_seat.as_str()).collect();
+            if owners.len() != batch.owners.len() {
+                return Err(EngineError::Rejected("A discard batch repeats an owner.".to_owned()).into());
+            }
+            if answers.keys().any(|seat| !owners.contains(seat.as_str())) {
+                return Err(EngineError::Rejected("Only a discarded card's owner may order that pile.".to_owned()).into());
+            }
+            let answer_lists: Vec<Vec<String>> = batch.owners.iter().map(|owner| {
+                answers.get(&owner.owner_seat).cloned().or_else(|| {
+                    (owner.cards.len() == 1).then(|| owner.cards.iter().map(|card| card.instance_id.clone()).collect())
+                }).ok_or_else(|| EngineError::Rejected("Choose the exact order of all simultaneously discarded cards.".to_owned()))
+            }).collect::<Result<_, _>>()?;
+            mutate(engine, move |copy| {
+                if batch.owners.is_empty() {
+                    copy.state.discard_order.get_or_insert_with(crate::model::JsRecord::new);
+                }
+                for (owner, answer) in batch.owners.iter().zip(answer_lists.iter()) {
+                    copy.finish_discard_order(owner, answer)?;
+                }
+                Ok(serde_json::json!({"$undefined": true}))
+            })
+        }
+        "discard-recovery.prepareDiscardRecovery" => {
+            if args.len() != 2 {
+                return Err(arguments.error(args.len(), "expected owner seat and recovery query"));
+            }
+            let owner = arguments.text(0)?;
+            let query = arguments.parsed::<Value>(1)?;
+            let fields = query.as_object().ok_or_else(|| arguments.error(1, "expected a recovery query"))?;
+            let selection = fields.get("selection").and_then(Value::as_str)
+                .ok_or_else(|| arguments.error(1, "expected a recovery selection"))?;
+            if selection != "top" && selection != "first-matching" {
+                return Err(EngineError::Rejected("Invalid discard recovery selection.".to_owned()).into());
+            }
+            let types: Option<Vec<String>> = fields.get("types").map(|value| {
+                serde_json::from_value(value.clone()).map_err(|error| arguments.error(1, error.to_string()))
+            }).transpose()?;
+            let names: Option<Vec<String>> = fields.get("names").map(|value| {
+                serde_json::from_value(value.clone()).map_err(|error| arguments.error(1, error.to_string()))
+            }).transpose()?;
+            if types.as_ref().is_some_and(Vec::is_empty) || names.as_ref().is_some_and(Vec::is_empty) {
+                return Err(EngineError::Rejected("Discard recovery filters cannot be empty.".to_owned()).into());
+            }
+            let pile = engine.checked_discard_pile(owner, &[])?;
+            if engine.state.discard_unknown.as_ref().and_then(|unknown| unknown.get(owner))
+                .is_some_and(|unknown| !unknown.is_empty())
+            {
+                return Err(EngineError::Rejected(
+                    "Discard history is unavailable; do not infer order from instance enumeration.".to_owned(),
+                ).into());
+            }
+            let matches = |id: &str| -> Result<bool, ProbeError> {
+                let Some(card) = engine.state.instances.get(id) else { return Ok(false); };
+                let base = engine.content.definition(&card.definition_id).ok_or_else(|| {
+                    EngineError::Rejected("Discard recovery card definition is unavailable.".to_owned())
+                })?;
+                let definition = match card.copied_card.as_ref()
+                    .filter(|copy| copy.generation == card.entry_generation
+                        && copy.scope != crate::model::CardInstanceCopiedCardScope::Text)
+                {
+                    Some(copy) => &copy.definition,
+                    None => base,
+                };
+                let primary_type = serde_json::to_value(definition.primary_type).map_err(ProbeError::Result)?;
+                Ok(types.as_ref().is_none_or(|types| primary_type.as_str().is_some_and(|kind| types.iter().any(|entry| entry == kind)))
+                    && names.as_ref().is_none_or(|names| names.contains(&definition.name)))
+            };
+            let selected = if selection == "top" {
+                match pile.first() {
+                    Some(id) if matches(id)? => Some(id),
+                    _ => None,
+                }
+            } else {
+                let mut selected = None;
+                for id in &pile {
+                    if matches(id)? {
+                        selected = Some(id);
+                        break;
+                    }
+                }
+                selected
+            };
+            let Some(id) = selected else {
+                return json(serde_json::json!({"$undefined": true}));
+            };
+            let card = engine.state.instances.get(id).ok_or_else(|| {
+                ProbeError::Argument { method: method.to_owned(), index: 0, reason: format!("no instance {id}") }
+            })?;
+            json(serde_json::json!({
+                "ownerSeat": owner,
+                "instanceId": card.id,
+                "definitionId": card.definition_id,
+                "generation": card.entry_generation,
+                "query": query,
+            }))
+        }
         "continuityKind" => json(engine.continuity_kind(arguments.card(0)?)?),
         "continuitySources" => {
             let include_blanked = arguments.optional_parsed(1)?.unwrap_or(false);
@@ -3091,6 +3398,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let race: Option<String> = arguments.parsed(1)?;
             json(engine.loyal_to(arguments.card(0)?, race.as_deref())?)
         }
+        "offerFleetResolutionSupport" => {
+            let conflict_id = arguments.conflict_value(0)?.id.clone();
+            mutate(engine, |copy| copy.offer_fleet_resolution_support(&conflict_id))
+        }
+        "contingencyFleetTargets" => json(engine.contingency_fleet_targets()?),
         "bluffRevealBanned" => json(engine.bluff_reveal_banned(arguments.card(0)?)),
         "contextualParticipationOptions" => {
             if args.len() != 3 {
@@ -3582,6 +3894,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "eventPlayLegal" => json(engine.event_play_legal(arguments.text(0)?, arguments.card(1)?)?),
         "entryPromotionActions" if args.len() == 1 => {
             json(engine.delenn_entry_promotion_options(arguments.text(0)?)?)
+        }
+        "validateDeck" if args.len() == 2 => {
+            let actor = arguments.text(0)?;
+            let deck: Value = arguments.parsed(1)?;
+            json(engine.validate_deck(actor, &deck)?)
         }
         "valariusSponsorshipActions" if args.len() == 1 => {
             json(engine.valarius_sponsorship_options(arguments.text(0)?)?)
@@ -4116,6 +4433,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             mutate(engine, |copy| copy.declare_own_war(from, to))
         }
+        "agendaVictoryReadyMilitary" => {
+            json(JsNumber(engine.agenda_victory_ready_military(arguments.text(0)?)?))
+        }
         "currentVictoryCandidates" => json(engine.current_victory_candidates()?),
         "standardVictoryBlocked" => {
             let seat = arguments.seat_value(0)?;
@@ -4137,6 +4457,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     .play_definition_allowed(&*engine.def(arguments.card(0)?)?, seat.as_deref())?,
             )
         }
+        "responseStealCount" => json(JsNumber(engine.response_steal_count(arguments.text(0)?)?)),
         "responseEventLegal" => {
             json(engine.response_event_legal(arguments.text(0)?, arguments.card(1)?)?)
         }
@@ -4287,6 +4608,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 arguments.card(2)?,
             )?)
         }
+        "canDeclareRecapture" => json(engine.can_declare_recapture(
+            arguments.text(0)?, arguments.card(1)?,
+        )?),
         "canDeclareFromDeck" => {
             if args.len() != 2 {
                 return Err(arguments.error(args.len(), "expected actor and source card"));

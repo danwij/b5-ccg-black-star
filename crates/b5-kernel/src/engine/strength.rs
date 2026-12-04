@@ -132,7 +132,7 @@ impl Engine {
         )?;
         guard(
             state.conflict_policies.iter().flatten().any(|policy| {
-                policy.kind != crate::model::ConflictPolicyKind::NoConflictGains
+                !matches!(policy.kind, crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
             }),
             "conflictStrength: conflict policies",
         )?;
@@ -169,7 +169,6 @@ impl Engine {
             guard(
                 truthy(rule.rebellion_location)
                     || rule.automatic_support_from_target_faction_marks.is_some()
-                    || rule.automatic_support_marks.is_some()
                     || truthy(rule.add_target_current_military_to_opposition)
                     || truthy(rule.add_target_printed_military_to_opposition),
                 "conflictStrength: a conflict card's strength text",
@@ -264,8 +263,12 @@ impl Engine {
                 rule.late_conflict_kind.is_some()
                     || truthy(rule.double_racial_diplomacy_at_resolution)
                     || rule.civic_outcome.is_some()
-                    || rule.resolution_package.is_some()
-                    || rule.ranked_resolution.is_some()
+                    || rule.resolution_package.is_some_and(|kind| {
+                        kind != crate::model::ConflictBehaviorResolutionPackage::CompleteSupport
+                    })
+                    || rule.ranked_resolution.is_some_and(|kind| {
+                        kind != crate::model::ConflictBehaviorRankedResolution::Campaign
+                    })
                     || rule.participant_resolution_cap.is_some(),
                 "conflictStrength: a conflict's resolution text",
             )?;
@@ -425,6 +428,14 @@ impl Engine {
         Ok(count as f64 * tension)
     }
 
+    pub(super) fn intrigue_policy_opposition(&self, conflict: &ConflictState) -> f64 {
+        if conflict.r#type == "intrigue" {
+            5.0 * self.active_conflict_policies(crate::model::ConflictPolicyKind::IntrigueOpposition) as f64
+        } else {
+            0.0
+        }
+    }
+
     // ts: Engine.conflictStrength
     /// The support and opposition totals.
     pub(crate) fn conflict_strength(&self, conflict: &ConflictState) -> EngineResult<(f64, f64)> {
@@ -439,7 +450,8 @@ impl Engine {
         {
             support += (self.effective_babylon_influence()?.0 / 2.0).ceil();
         }
-        let mut opposition = distrust + adjusted_opposition + conflict.automatic_opposition as f64;
+        let mut opposition = distrust + adjusted_opposition + conflict.automatic_opposition as f64
+            + self.intrigue_policy_opposition(conflict);
         let resolution = self.state.phase == PhaseName::Resolution;
         for source in self.state.instances.values() {
             if resolution
@@ -481,6 +493,16 @@ impl Engine {
                 .current_ability(host, &definition, AbilityName::Military)?;
         }
         opposition += self.shadow_mark_opposition(conflict)?;
+        if let Some(source) = self.conflict_card(conflict)
+            && let Some(marks) = self.behavior(source)?.as_ref()
+                .and_then(|behavior| behavior.conflict.as_ref())
+                .and_then(|rule| rule.automatic_support_marks.clone())
+        {
+            support += self.faction_mark_total(faction(&self.state, &conflict.initiator_seat)?, marks.actor)?;
+            if let Some(target) = self.live_conflict_card_target(conflict) {
+                support += self.mark_total(target, marks.target)?;
+            }
+        }
         if let Some(host) = conflict
             .target_card_id
             .as_deref()
@@ -803,14 +825,24 @@ impl Engine {
         if card.resolution_double {
             value *= 2.0;
         }
-        guard(
-            !blanked
-                && character.is_some_and(|c| {
-                    c.double_contribution_while_supporting_trait_at_resolution
-                        .is_some()
-                }),
-            "conflictStrength: a trait doubling",
-        )?;
+        if !blanked && commitment.role == CommitmentRole::Support
+            && let Some(trait_name) = character
+                .and_then(|rule| rule.double_contribution_while_supporting_trait_at_resolution.as_deref())
+                .filter(|name| !name.is_empty())
+        {
+            let trait_name = trait_name.to_lowercase();
+            let matches_trait = |entry: &String| entry.to_lowercase().contains(&trait_name);
+            let matched = if let Some(traits) = &conflict.initiating_card_traits {
+                traits.iter().any(matches_trait)
+            } else if let Some(source) = self.conflict_card(conflict) {
+                self.def(source)?.bold_traits.iter().any(matches_trait)
+            } else {
+                false
+            };
+            if matched {
+                value *= 2.0;
+            }
+        }
         if conflict.status == ConflictStateStatus::Canceled {
             return Ok(value);
         }

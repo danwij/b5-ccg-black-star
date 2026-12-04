@@ -1827,12 +1827,12 @@ impl Engine {
         {
             return Ok(false);
         }
-        if enhancement
-            .and_then(|e| e.all_players_minimum_influence)
-            .is_some()
-            && active_factions(state).next().is_some()
-        {
-            return Err(EngineError::Unsupported("effectiveInfluenceRating"));
+        if let Some(minimum) = enhancement.and_then(|rule| rule.all_players_minimum_influence) {
+            for participant in active_factions(state) {
+                if self.reader().effective_influence_rating(participant)? < minimum.0 {
+                    return Ok(false);
+                }
+            }
         }
         if let Some(bans) = character.and_then(|c| c.sponsor_forbid_faction_traits.as_ref()) {
             for wanted in bans {

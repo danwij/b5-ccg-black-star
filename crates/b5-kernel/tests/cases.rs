@@ -631,6 +631,8 @@ struct Run<'s> {
     bindings: HashMap<String, Value>,
     /// Live addConflict results reference the creating slot's conflict by its generated ID.
     live_conflicts: HashMap<String, (String, String)>,
+    /// Live beginCardAction results reference the creating slot's source-action record by ID.
+    live_source_actions: HashMap<String, (String, String)>,
     saved: HashMap<String, Value>,
     result: Value,
     serial: u64,
@@ -642,6 +644,7 @@ struct Run<'s> {
 impl Run<'_> {
     fn bind_value(&mut self, name: String, value: Value) {
         self.live_conflicts.remove(&name);
+        self.live_source_actions.remove(&name);
         self.bindings.insert(name, value);
     }
 
@@ -649,6 +652,9 @@ impl Run<'_> {
         let names: Vec<_> = self.live_conflicts.iter()
             .filter(|(_, (slot, _))| slot == slot_name)
             .map(|(name, _)| name.clone())
+            .chain(self.live_source_actions.iter()
+                .filter(|(_, (slot, _))| slot == slot_name)
+                .map(|(name, _)| name.clone()))
             .collect();
         for name in names {
             match self.value(&format!("${name}")) {
@@ -743,6 +749,18 @@ impl Run<'_> {
                         }));
                     live.cloned().ok_or_else(|| {
                         Stop::Unsupported(format!("live addConflict binding {other} left its creating slot"))
+                    })?
+                }
+                Some(name) if self.live_source_actions.contains_key(name) => {
+                    let (slot, id) = self.live_source_actions.get(name)
+                        .ok_or_else(|| Stop::Failed(format!("unbound name {other}")))?;
+                    let live = self.slots.get(slot).and_then(|slot| slot.state.get("sourceActions"))
+                        .and_then(Value::as_array)
+                        .and_then(|actions| actions.iter().find(|action| {
+                            action.get("id").and_then(Value::as_str) == Some(id.as_str())
+                        }));
+                    live.cloned().ok_or_else(|| {
+                        Stop::Unsupported(format!("live beginCardAction binding {other} left its creating slot"))
                     })?
                 }
                 Some(name) => match self.bindings.get(name) {
@@ -1023,19 +1041,29 @@ impl Run<'_> {
         let mut current = if root == "state" {
             &mut self.slot_mut()?.state
         } else if let Some(name) = root.strip_prefix('$') {
-            let live = self.live_conflicts.get(name).and_then(|(slot, id)| {
-                self.slots.get_mut(slot).and_then(|slot| slot.state.get_mut("conflicts"))
+            if let Some((slot_name, id)) = self.live_conflicts.get(name) {
+                let slot_name = slot_name.clone();
+                let id = id.clone();
+                self.slots.get_mut(&slot_name).and_then(|slot| slot.state.get_mut("conflicts"))
                     .and_then(Value::as_array_mut)
                     .and_then(|conflicts| conflicts.iter_mut().find(|conflict| {
                         conflict.get("id").and_then(Value::as_str) == Some(id.as_str())
                     }))
-            });
-            if live.is_none() && self.live_conflicts.contains_key(name) {
-                return unsupported(format!("live addConflict binding {root} left its creating slot"));
-            }
-            match live.or_else(|| self.bindings.get_mut(name)) {
-                Some(value) => value,
-                None => return failed(format!("unbound name {root}")),
+                    .ok_or_else(|| Stop::Unsupported(format!("live addConflict binding {root} left its creating slot")))?
+            } else if let Some((slot_name, id)) = self.live_source_actions.get(name) {
+                let slot_name = slot_name.clone();
+                let id = id.clone();
+                self.slots.get_mut(&slot_name).and_then(|slot| slot.state.get_mut("sourceActions"))
+                    .and_then(Value::as_array_mut)
+                    .and_then(|actions| actions.iter_mut().find(|action| {
+                        action.get("id").and_then(Value::as_str) == Some(id.as_str())
+                    }))
+                    .ok_or_else(|| Stop::Unsupported(format!("live beginCardAction binding {root} left its creating slot")))?
+            } else {
+                match self.bindings.get_mut(name) {
+                    Some(value) => value,
+                    None => return failed(format!("unbound name {root}")),
+                }
             }
         } else {
             return unsupported(format!("writing under {root}"));
@@ -1720,8 +1748,11 @@ impl Run<'_> {
         let args = step.get("args").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
         let is_state = |arg: &Value| arg.get("$ref").and_then(Value::as_str) == Some("state");
         let is_catalog = |arg: &Value| arg.get("$catalog") == Some(&Value::Bool(true));
-        if (step.get("live") == Some(&Value::Bool(true)) && function != "action-lifetime.setActionDisposition")
-            || step.get("throws").is_some() {
+        if (step.get("live") == Some(&Value::Bool(true))
+            && function != "action-lifetime.setActionDisposition"
+            && function != "action-lifetime.beginCardAction"
+            && function != "card-behaviors.getBehavior")
+            || (step.get("throws").is_some() && function != "discard-order.finishDiscardOrder") {
             return unsupported(format!("`call` with a live result or exception assertion: {function}"));
         }
         let result = match (function, args) {
@@ -1848,6 +1879,104 @@ impl Run<'_> {
                     return unsupported("ledFleetIds: card outside the current state");
                 }
                 Self::read_helper_probe(&self.engine()?, function, &[self.argument(card)?])?
+            }
+            ("action-lifetime.latestCardAction", [state, card]) if is_state(state) => {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("latestCardAction: card outside the current state");
+                }
+                Self::read_helper_probe(&self.engine()?, function, &[self.argument(card)?])?
+            }
+            ("card-behaviors.getBehavior", [behavior_id]) => {
+                Self::read_helper_probe(&self.engine()?, function, &[self.argument(behavior_id)?])?
+            }
+            ("actionOpportunityPreview", [actor, card, selection]) => {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("actionOpportunityPreview: source outside the current state");
+                }
+                let selection = self.substitute(selection)?;
+                if !selection.as_object().is_some_and(serde_json::Map::is_empty) {
+                    return unsupported("actionOpportunityPreview: selected option");
+                }
+                let args = [self.argument(actor)?, self.argument(card)?, selection];
+                Self::read_helper_probe(&self.engine()?, function, &args)?
+            }
+            ("discard-order.orderedDiscard", [state, owner]) if is_state(state) => {
+                Self::read_helper_probe(&self.engine()?, function, &[self.argument(owner)?])?
+            }
+            ("discard-order.prepareDiscardOrder", [state, ids]) if is_state(state) => {
+                let ids = self.substitute(ids)?;
+                Self::read_helper_probe(&self.engine()?, function, &[ids])?
+            }
+            ("discard-order.discardEdge", [state, owner, edge]) if is_state(state) => {
+                let args = [self.argument(owner)?, self.argument(edge)?];
+                Self::read_helper_probe(&self.engine()?, function, &args)?
+            }
+            ("discard-order.finishDiscardOrder", [state, batch, answers]) if is_state(state) => {
+                let args = [self.substitute(batch)?, self.substitute(answers)?];
+                let expected_throw = step.get("throws").map(|pattern| self.substitute(pattern)).transpose()?;
+                let engine = self.engine()?;
+                let (result, state) = match probe::call(&engine, function, &args) {
+                    Ok(probe::ProbeValue::Mutated { result, state }) if expected_throw.is_none() => (result, state),
+                    Ok(probe::ProbeValue::Mutated { .. }) => {
+                        let pattern = expected_throw.as_ref().map(as_text).unwrap_or_default();
+                        self.expectations.push((index, Some(format!("expected {function} to throw /{pattern}/, it returned"))));
+                        return Ok(());
+                    }
+                    Ok(probe::ProbeValue::Plain(_)) => return failed("finishDiscardOrder did not return fixture state"),
+                    Err(error) if error.is_unsupported() => return unsupported(error.to_string()),
+                    Err(error) if expected_throw.is_some() => {
+                        let message = error.rejection().map_or_else(|| error.to_string(), str::to_owned);
+                        let pattern = expected_throw.as_ref().map(as_text).unwrap_or_default();
+                        let ok = expected_throw.as_ref().is_some_and(|expected| expected == &Value::Bool(true))
+                            || text_matches(&pattern, &message, true)?;
+                        self.expectations.push((index, (!ok).then(|| format!("expected /{pattern}/, threw {message}"))));
+                        return Ok(());
+                    }
+                    Err(error) => return failed(format!("{function}: {error}")),
+                };
+                let result_state: Value = serde_json::from_str(state.get())?;
+                let discard_order = result_state.get("discardOrder").cloned().ok_or_else(|| {
+                    Stop::Failed("finishDiscardOrder did not return discardOrder".to_owned())
+                })?;
+                let state = self.slot_mut()?.state.as_object_mut().ok_or_else(|| {
+                    Stop::Failed("finishDiscardOrder expected a state object".to_owned())
+                })?;
+                state.insert("discardOrder".to_owned(), discard_order);
+                result
+            }
+            ("discard-recovery.prepareDiscardRecovery", [state, owner, query, catalog])
+                if is_state(state) && is_catalog(catalog) =>
+            {
+                let args = [self.argument(owner)?, self.substitute(query)?];
+                Self::read_helper_probe(&self.engine()?, function, &args)?
+            }
+            ("contextual-marks.addContextualMark", [card, grant]) => {
+                if !card.get("$ref").and_then(Value::as_str).is_some_and(|path| {
+                    path.starts_with("state.instances.") || path.starts_with("state.instances[")
+                }) {
+                    return unsupported("addContextualMark: recipient outside the current state");
+                }
+                let args = [self.argument(card)?, self.substitute(grant)?];
+                let engine = self.engine()?;
+                let (result, state) = match probe::call(&engine, function, &args) {
+                    Ok(probe::ProbeValue::Mutated { result, state }) => (result, state),
+                    Ok(probe::ProbeValue::Plain(_)) => return failed("addContextualMark did not return fixture state"),
+                    Err(error) if error.is_unsupported() => return unsupported(error.to_string()),
+                    Err(error) => return failed(format!("{function}: {error}")),
+                };
+                let result_state: Value = serde_json::from_str(state.get())?;
+                let instances = result_state.get("instances").cloned().ok_or_else(|| {
+                    Stop::Failed("addContextualMark did not return instances".to_owned())
+                })?;
+                let state = self.slot_mut()?.state.as_object_mut().ok_or_else(|| {
+                    Stop::Failed("addContextualMark expected a state object".to_owned())
+                })?;
+                state.insert("instances".to_owned(), instances);
+                result
             }
             ("invariants.invariantProblems", [state]) if is_state(state) => {
                 let state = typed_state(&self.slot()?.state)?;
@@ -2045,7 +2174,19 @@ impl Run<'_> {
             _ => return unsupported(format!("`call` of the TypeScript helper {function}")),
         };
         if let Some(name) = step.get("as").and_then(Value::as_str) {
+            let live_action_id = if function == "action-lifetime.beginCardAction"
+                && step.get("live") == Some(&Value::Bool(true))
+            {
+                Some(result.get("id").and_then(Value::as_str)
+                    .ok_or_else(|| Stop::Failed("beginCardAction: live result has no action ID".to_owned()))?
+                    .to_owned())
+            } else {
+                None
+            };
             self.bind_value(name.to_owned(), result);
+            if let Some(id) = live_action_id {
+                self.live_source_actions.insert(name.to_owned(), (self.current.clone(), id));
+            }
         }
         Ok(())
     }
@@ -2148,6 +2289,21 @@ impl Run<'_> {
         }
         let method = as_text(&step.get("method").cloned().unwrap_or(Value::Null));
         let mut args = step.get("args").and_then(Value::as_array).into_iter().flatten().enumerate().map(|(index, arg)| {
+            if method == "anyInPlayConflictTargets" && index == 1 {
+                let mut partial = self.substitute(arg)?;
+                let Some(fields) = partial.as_object_mut() else {
+                    return unsupported("anyInPlayConflictTargets: expected a partial conflict");
+                };
+                if let Some(behavior_id) = fields.get_mut("behaviorId")
+                    && let Some(path) = behavior_id.get("$path")
+                {
+                    let Some(path) = path.as_str() else {
+                        return unsupported("anyInPlayConflictTargets: behaviorId path must be a string");
+                    };
+                    *behavior_id = self.value(path)?;
+                }
+                return Ok(partial);
+            }
             if method == "calculateAttackTargets" && index == 1
                 && arg.get("commitments").is_some()
             {
@@ -2815,7 +2971,7 @@ fn run_file(shared: &mut Shared, name: &str, case: &Value, mut targets: Option<&
             continue;
         }
         let mut run = Run {
-            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(),
+            shared: &mut *shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(), live_conflicts: HashMap::new(), live_source_actions: HashMap::new(),
             saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(), agents: HashMap::new(),
         };
         let mut stop = None;

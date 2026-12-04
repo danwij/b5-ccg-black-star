@@ -247,6 +247,7 @@ pub(crate) struct CommandContext {
     pub(crate) native_character_selection: Option<IdGeneration>,
     /// ts: Engine.conflictRewardContextId: the conflict whose rewards are being applied.
     pub(crate) conflict_reward_context_id: Option<String>,
+    pub(super) recording_conflict_discard: bool,
     /// ts: Engine.aftermathPlayContextId: the aftermath play whose ops are being applied.
     pub(crate) aftermath_play_context_id: Option<String>,
     /// ts: Engine.currentSourceActionId: the card action whose ops are being applied.

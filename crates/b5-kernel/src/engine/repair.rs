@@ -12,6 +12,107 @@ use crate::model::{
 use serde_json::{Value, json};
 
 impl Engine {
+    // ts: Engine.isaRepairMaximum
+    pub(super) fn isa_repair_maximum(&self, source: &CardInstance) -> EngineResult<i64> {
+        let printed = self.behavior(source)?.and_then(|behavior| {
+            behavior.fleet.as_ref().and_then(|fleet| fleet.isa_ambassador_repair)
+        }).map_or(0.0, |amount| amount.0);
+        if printed <= 0.0 || source.normal_damage <= 0 {
+            return Ok(0);
+        }
+        let cap = self.repair_cap_remaining(source)?.unwrap_or(f64::INFINITY);
+        let maximum = js::min(source.normal_damage as f64, js::min(printed, cap));
+        safe_integer(maximum, "ISA repair maximum")
+    }
+
+    pub(super) fn can_isa_ambassador_repair(
+        &self, actor: &str, source: &CardInstance,
+    ) -> EngineResult<bool> {
+        if !self.active_isa_members().iter().any(|member| member == actor)
+            || !self.in_play(source)
+            || self.host_text_blanked(source)?
+            || self.isa_repair_maximum(source)? <= 0
+            || self.fleet_repair_blocked(source)?
+        {
+            return Ok(false);
+        }
+        let seat = faction(&self.state, actor)?;
+        let Some(ambassador) = self.ambassador_card(seat) else { return Ok(false); };
+        Ok(self.in_play(ambassador)
+            && !ambassador.rotated
+            && !ambassador.neutralized
+            && ambassador.neutralized_at_turn != Some(self.state.turn)
+            && !self.action_banned(ambassador, "isa-repair")?
+            && self.can_rotate_card_for_cost(ambassador)?
+            && self.payment_spendable(seat)? >= self.host_rotate_influence_cost(ambassador)?)
+    }
+
+    pub(super) fn begin_isa_ambassador_repair(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let source = self.instance(source)?;
+        if !self.can_isa_ambassador_repair(actor, source)? {
+            return Err(EngineError::Rejected("That ISA repair is not legal.".to_owned()));
+        }
+        let ambassador = self.ambassador_card(faction(&self.state, actor)?)
+            .ok_or(EngineError::Invariant("ISA repair ambassador"))?;
+        let source_name = self.def(source)?.name.clone();
+        let options: Vec<_> = (1..=self.isa_repair_maximum(source)?).map(|amount| {
+            json!({"id":amount.to_string(),"label":format!("Remove {amount} damage")})
+        }).collect();
+        let resume = literal(json!({
+            "flow":"isa-ambassador-repair","sourceId":source.id,"generation":source.entry_generation,
+            "ambassadorId":ambassador.id,"ambassadorGeneration":ambassador.entry_generation,
+        }))?;
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+            "prompt":format!("Choose damage to remove from {source_name}."),
+            "publicPrompt":format!("{} is choosing repair damage.",self.name(actor)),
+            "options":options,"min":1,"max":1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn finish_isa_ambassador_repair(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let stale = || EngineError::Rejected("That ISA repair payment or target changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(stale)?;
+        let source = self.state.instances.get(id).ok_or_else(stale)?;
+        let ambassador = self.ambassador_card(faction(&self.state, actor)?).ok_or_else(stale)?;
+        let amount = option.parse::<i64>().map_err(|_| stale())?;
+        let generation = source.entry_generation;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(generation)
+            || pending.resume.get("ambassadorId").and_then(Value::as_str) != Some(ambassador.id.as_str())
+            || pending.resume.get("ambassadorGeneration").and_then(Value::as_i64)
+                != Some(ambassador.entry_generation)
+            || amount < 1
+            || !self.can_isa_ambassador_repair(actor, source)?
+            || amount > self.isa_repair_maximum(source)?
+        {
+            return Err(stale());
+        }
+        let ambassador_id = ambassador.id.clone();
+        let before = source.normal_damage;
+        let ops = literal::<Vec<crate::model::EffectOp>>(json!([
+            {"op":"removeDamage","kind":"normal","amount":amount,"repair":true}
+        ]))?;
+        self.rotate_for_cost(&ambassador_id, actor)?;
+        let action_id = self.begin_card_action(&ambassador_id, "isa-repair")?;
+        self.apply_ops(actor, id, &ops, &[id.to_owned()])?;
+        let removed = before - self.instance(id)?.normal_damage;
+        let receipt = crate::model::IsaRepairRecord {
+            target_id: id.to_owned(),
+            target_generation: JsNumber(generation as f64),
+            amount: JsNumber(removed as f64),
+        };
+        let action = self.state.source_actions.iter_mut().flatten()
+            .find(|action| action.id == action_id)
+            .ok_or(EngineError::Invariant("ISA repair action"))?;
+        action.isa_repair = Some(receipt);
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
     // ts: Engine.medicalLazarenn
     /// Lazarenn's ordered recipient and treatment options, including the public payer's price.
     pub(crate) fn medical_lazarenn(

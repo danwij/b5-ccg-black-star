@@ -767,7 +767,11 @@ impl Engine {
                 self.state
                     .conflict_entry_policies
                     .as_ref()
-                    .is_some_and(|policies| !policies.is_empty()),
+                    .is_some_and(|policies| policies.iter().any(|policy| !matches!(
+                        policy.kind,
+                        crate::model::ConflictEntryPoliciesKind::Gravity
+                            | crate::model::ConflictEntryPoliciesKind::Intervention
+                    ))),
                 "applyFleetEntryHazards: an entry policy",
             )?;
         }
@@ -803,8 +807,55 @@ impl Engine {
             self.queue_monitored_psi(id)?;
             self.state.monitored_fulfillment = None;
         }
-        if fleet && conflict.war {
-            self.apply_participation_minefields(conflict, id)?;
+        if fleet {
+            self.apply_gravity_wells(conflict, id)?;
+            if conflict.war {
+                self.apply_participation_minefields(conflict, id)?;
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn apply_gravity_wells(&mut self, conflict: &ConflictState, joining: &str) -> EngineResult<()> {
+        let joining = self.instance(joining)?;
+        let Some(sequence) = joining.rotation_sequence else { return Ok(()); };
+        let key = format!("{}:{}:{sequence}", joining.id, joining.entry_generation);
+        let policies: Vec<_> = self.entry_policies(crate::model::ConflictEntryPoliciesKind::Gravity)
+            .into_iter().filter(|policy| {
+                policy.conflict_id.as_deref() == Some(conflict.id.as_str())
+                    && !policy.seen.contains(&key)
+            }).cloned().collect();
+        if policies.is_empty() {
+            return Ok(());
+        }
+        let mut fleets = Vec::new();
+        for entry in &conflict.commitments {
+            let Some(card) = self.state.instances.get(&entry.instance_id) else { continue; };
+            if entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+                && super::helpers::action_active(&self.state, entry.card_action_id.as_deref())
+                && self.in_play(card) && self.def(card)?.primary_type == CardType::Fleet
+                && !fleets.contains(&card.id)
+            {
+                fleets.push(card.id.clone());
+            }
+        }
+        for policy in policies {
+            let live = self.state.conflict_entry_policies.iter_mut().flatten()
+                .find(|live| live.id == policy.id)
+                .ok_or(EngineError::Invariant("a Gravity Well policy disappeared"))?;
+            live.seen.push(key.clone());
+            guard(!self.state.instances.contains_key(&policy.source.id), "Gravity Well: detached source")?;
+            self.record_conflict_entry_policy_effects(&policy.id, |engine| {
+                engine.with_discard_batch(|engine| {
+                    let damage = literal(json!({"op":"dealDamage","amount":1,"attack":false}))?;
+                    for id in &fleets {
+                        if engine.state.instances.get(id).is_some_and(|card| engine.in_play(card)) {
+                            engine.apply_ops(&policy.actor, &policy.source.id, std::slice::from_ref(&damage), std::slice::from_ref(id))?;
+                        }
+                    }
+                    Ok(())
+                })
+            })?;
         }
         Ok(())
     }

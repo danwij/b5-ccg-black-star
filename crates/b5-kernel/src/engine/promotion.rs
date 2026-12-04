@@ -18,6 +18,57 @@ use crate::model::{
 };
 
 impl Engine {
+    // ts: Engine.entryPromotionAction, start and finish of Delenn's installment.
+    pub(super) fn delenn_entry_promotion(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let stale = || EngineError::Rejected("That delayed promotion changed.".to_owned());
+        if !self.delenn_entry_promotion_options(actor)?.iter().any(|entry| {
+            entry.get("id").and_then(serde_json::Value::as_str) == Some(option)
+        }) {
+            return Err(stale());
+        }
+        if let Some(id) = option.strip_prefix("entry-promotion:finish:") {
+            let (index, due) = self.state.entry_promotion_installments.iter().flatten()
+                .enumerate().find(|(_, due)| due.id == id).ok_or_else(stale)?;
+            let target = due.target_id.clone();
+            let cost = due.remaining as f64 + self.agenda_round_fee(actor)?;
+            if let Some(error) = self.pay_development_influence(actor, cost)? {
+                return Err(EngineError::Rejected(error));
+            }
+            self.state.entry_promotion_installments.get_or_insert_default().remove(index);
+            self.move_zone(&target, ZoneName::InnerCircle)?;
+            self.log("public", &format!("{} completes the promotion of {}.",
+                self.name(actor), self.def(self.instance(&target)?)?.name), None)?;
+        } else {
+            let parts: Vec<_> = option.strip_prefix("entry-promotion:start:")
+                .ok_or_else(stale)?.split(':').collect();
+            let [source_id, _, sponsor, _, target_id, _] = parts.as_slice() else { return Err(stale()); };
+            let seat = super::helpers::faction(&self.state, actor)?;
+            let target = self.instance(target_id)?;
+            let generation = target.entry_generation;
+            let source_name = self.def(self.instance(source_id)?)?.name.clone();
+            let total = self.calculate_promotion_cost(
+                seat, target, Some(*sponsor), self.context.agenda_round_forging_pricing,
+            )?;
+            let first = (total / 2.0).ceil();
+            let remaining = super::helpers::safe_integer(total - first, "promotion installment")?;
+            let card_action_id = self.begin_card_action(sponsor, "entry-promotion")?;
+            if let Some(error) = self.pay_influence(actor, first)? {
+                return Err(EngineError::Rejected(error));
+            }
+            self.rotate_for_cost(sponsor, actor)?;
+            let id = format!("installment-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let due = crate::model::EntryPromotionInstallments {
+                id, actor: actor.to_owned(), target_id: (*target_id).to_owned(),
+                generation, due: self.state.turn + 1, remaining, card_action_id,
+            };
+            self.state.entry_promotion_installments.get_or_insert_default().push(due);
+            self.log("public", &format!("{source_name} arranges a promotion for next turn."), None)?;
+        }
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
     fn free_corporate_promotion_legal(&self, source: &CardInstance) -> EngineResult<bool> {
         Ok(source.zone == ZoneName::Support && self.in_play(source)
             && !source.rotated && !source.neutralized && !self.host_text_blanked(source)?

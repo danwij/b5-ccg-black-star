@@ -611,6 +611,14 @@ impl Engine {
         }))
     }
 
+    // ts: Engine.luxuryHealing
+    pub(super) fn luxury_healing(&self, card: &CardInstance) -> EngineResult<bool> {
+        Ok(card.zone == ZoneName::Support && card.neutralized
+            && self.luxury_sources(card)?.iter().any(|source| {
+                source.recovery_data.as_ref().and_then(|data| data.goal.as_deref()) == Some("healing")
+            }))
+    }
+
     // ts: Engine.supportingSponsorsActive
     pub(crate) fn supporting_sponsors_active(&self, seat_id: &str) -> EngineResult<bool> {
         Ok(faction(&self.state, seat_id)?

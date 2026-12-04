@@ -131,7 +131,33 @@ impl Engine {
         if let Some(source) = source_id.and_then(|id| self.state.instances.get(id))
             && self.def(source)?.primary_type == CardType::Agenda
         {
-            return unsupported("agendaConflictBlocked");
+            for aftermath in self.state.instances.values() {
+                if aftermath.attached_to.as_deref() != Some(source.id.as_str())
+                    || !self.in_play(aftermath)
+                    || self.host_text_blanked(aftermath)?
+                    || !self.behavior(aftermath)?.is_some_and(|behavior| {
+                        behavior
+                            .aftermath
+                            .as_ref()
+                            .is_some_and(|effect| effect.led_astray == Some(true))
+                    })
+                {
+                    continue;
+                }
+                let Some(start) = aftermath
+                    .effect_counters
+                    .as_ref()
+                    .and_then(|counters| counters.get("ledAstrayStart"))
+                    .copied()
+                else {
+                    continue;
+                };
+                if self.state.turn >= start
+                    && self.state.turn <= aftermath.discard_at_end_of_turn_number.flatten().unwrap_or(-1)
+                {
+                    return Ok(false);
+                }
+            }
         }
         let turn = self.state.turn;
         if option != "decline"
@@ -1274,6 +1300,62 @@ impl Engine {
         Ok(targets)
     }
 
+    // ts: Engine.anyInPlayConflictTargets
+    pub(crate) fn any_in_play_conflict_target_options(
+        &self,
+        actor: &str,
+        partial: &Value,
+    ) -> EngineResult<Vec<Value>> {
+        let behavior_id = match partial.get("behaviorId") {
+            None | Some(Value::Null) => "",
+            Some(Value::String(id)) => id.as_str(),
+            Some(value) if value.get("$undefined") == Some(&Value::Bool(true)) => "",
+            Some(_) => {
+                return Err(EngineError::Unsupported(
+                    "anyInPlayConflictTargets: behaviorId is not a string".to_owned(),
+                ));
+            }
+        };
+        let behavior = super::content::get_behavior((!behavior_id.is_empty()).then_some(behavior_id))?;
+        let effect = behavior.as_ref().and_then(|behavior| behavior.conflict.as_ref());
+        let ids = if let Some(effect) = effect {
+            self.any_in_play_targets(actor, behavior_id, effect)?
+        } else {
+            let mut targets = Vec::new();
+            for card in self.state.instances.values() {
+                if !self.crusade_protected(card)?
+                    && matches!(
+                        card.zone,
+                        ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda
+                    )
+                    && self.conflict_asset_legal(actor, card, behavior_id, None)?
+                {
+                    targets.push(card.id.clone());
+                }
+            }
+            targets
+        };
+        let mut options = Vec::with_capacity(ids.len());
+        for id in ids {
+            let card = self
+                .state
+                .instances
+                .get(&id)
+                .ok_or(EngineError::Invariant("a computed in-play conflict target"))?;
+            let definition = self.def(card)?;
+            let label = if card.face_down && definition.primary_type == CardType::Agenda {
+                "Face-down agenda"
+            } else {
+                definition.name.as_str()
+            };
+            options.push(json!({
+                "id": format!("any-play-target:{}", card.id),
+                "label": label,
+            }));
+        }
+        Ok(options)
+    }
+
     // ts: Engine.controlConflictTargetRefs
     /// Which targets a declaration offer names in advance.
     pub(crate) fn control_conflict_target_refs(
@@ -1769,7 +1851,7 @@ impl Engine {
     }
 
     // ts: Engine.commitTargetedLocationOpposition
-    fn commit_targeted_location_opposition(&mut self, conflict_id: &str) -> EngineResult<()> {
+    pub(crate) fn commit_targeted_location_opposition(&mut self, conflict_id: &str) -> EngineResult<()> {
         let conflict = self.conflict(conflict_id)?;
         let Some(location) = conflict
             .target_location_id

@@ -88,6 +88,7 @@ impl Engine {
                     && !Self::heavy_resistance_effect(effect) && !Self::peace_accord_effect(effect)
                     && !Self::time_for_peace_effect(effect) && !Self::mutual_understanding_effect(effect)
                     && !Self::recognition_effect(effect) && !Self::new_era_effect(effect)
+                    && !Self::point_of_no_return_effect(effect)
             })
             || self.state.monitored_deals.is_some()
         {
@@ -208,6 +209,10 @@ impl Engine {
             let ambassador = self.new_era_payer(actor,source)?.ok_or_else(invalid)?;
             return self.call_new_era_vote(actor,source_id,&ambassador);
         }
+        if behavior.as_ref().is_some_and(|behavior| behavior.id == "enhancement.point-of-no-return") {
+            let ambassador = self.point_of_no_return_payer(actor, source)?.ok_or_else(invalid)?;
+            return self.call_point_of_no_return_vote(actor, source_id, &ambassador);
+        }
         if !behavior.is_some_and(|behavior| behavior.id == "enhancement.diplomatic-recognition") {
             return Err(SPECIAL);
         }
@@ -307,6 +312,70 @@ impl Engine {
             *self = checkpoint;
         }
         result
+    }
+
+    // ts: Engine.councilActionLegal and Engine.finishCouncilAction, Point of No Return
+    pub(super) fn point_of_no_return_payer(
+        &self, actor: &str, source: &crate::model::CardInstance,
+    ) -> EngineResult<Option<String>> {
+        if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)?
+            || self.action_banned(source, "council-call")?
+        {
+            return Ok(None);
+        }
+        let seat = faction(&self.state, actor)?;
+        let Some(ambassador) = self.ambassador_card(seat) else { return Ok(None) };
+        if !self.search_cost_character_ready(actor, ambassador)?
+            || self.action_banned(ambassador, "council-call")?
+            || !self.can_rotate_card_for_cost(ambassador)?
+            || self.payment_spendable(seat)? < self.host_rotate_influence_cost(ambassador)?
+        {
+            return Ok(None);
+        }
+        Ok(Some(ambassador.id.clone()))
+    }
+
+    fn call_point_of_no_return_vote(&mut self, actor: &str, source: &str, ambassador: &str) -> EngineResult<()> {
+        self.ordinary_council_guard()?;
+        let checkpoint = self.clone();
+        let result: EngineResult<()> = (|| {
+            self.rotate_for_cost(ambassador, actor)?;
+            self.begin_card_action(ambassador, "council-call")?;
+            self.open_named_council_vote(actor, source, &json!({
+                "pass":[{"kind":"discardVoteSource"}],"fail":[],
+            }), &[])?;
+            self.note_chance(actor, true)?;
+            self.after_action(actor, true)
+        })();
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled)
+        }) {
+            *self = checkpoint;
+        }
+        result
+    }
+
+    fn point_of_no_return_effect(effect: &CouncilVoteEffect) -> bool {
+        effect.after_conflict_id.is_none()
+            && effect.source_snapshot.as_ref().is_some_and(|source| source.definition_id == "owner:1106")
+            && json!(effect.spec) == json!({"pass":[{"kind":"discardVoteSource"}],"fail":[]})
+    }
+
+    fn finish_point_of_no_return_vote(&mut self, passed: bool) -> EngineResult<()> {
+        let effect = self.state.council_vote_effect.clone().ok_or(SPECIAL)?;
+        if passed && let Some(source) = self.state.instances.get(&effect.source_id)
+            && self.in_play(source)
+            && Some(source.entry_generation) == effect.source_snapshot.as_ref().map(|card| card.entry_generation)
+        {
+            let op = literal(json!({"op":"discardEnhancementReversibly"}))?;
+            let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let result = self.apply_ops(&effect.actor_seat, &effect.source_id, &[op],
+                std::slice::from_ref(&effect.source_id));
+            self.context.recording_event_effects = recording;
+            result?;
+        }
+        self.state.council_vote_effect = None;
+        Ok(())
     }
 
     fn new_era_effect(effect: &CouncilVoteEffect) -> bool {
@@ -570,7 +639,7 @@ impl Engine {
             conflict.behavior_id == "conflict.affirmation-of-peace"
                 && conflict.card_instance_id.as_deref() == Some(source)
         });
-        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:627" | "owner:1073" | "owner:20" | "owner:954" | "owner:369" | "owner:15") {
+        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:627" | "owner:1073" | "owner:20" | "owner:954" | "owner:369" | "owner:15" | "owner:1106") {
             return Err(SPECIAL);
         }
         if matches!(source_card.definition_id.as_str(), "owner:20" | "owner:954")
@@ -1583,6 +1652,9 @@ impl Engine {
         if self.state.council_vote_effect.as_ref().is_some_and(Self::new_era_effect) {
             self.finish_new_era_vote(passed,yes)?;
         }
+        if self.state.council_vote_effect.as_ref().is_some_and(Self::point_of_no_return_effect) {
+            self.finish_point_of_no_return_vote(passed)?;
+        }
         if self.state.council_vote_effect.as_ref().is_some_and(Self::spirit_effect) {
             if self.finish_spirit_vote(passed, yes_seats)? {
                 return Ok(());
@@ -2189,7 +2261,7 @@ impl Engine {
             && !Self::censure_effect(effect) && !Self::heavy_resistance_effect(effect)
             && !Self::peace_accord_effect(effect) && !Self::time_for_peace_effect(effect)
             && !Self::mutual_understanding_effect(effect) && !Self::recognition_effect(effect)
-            && !Self::new_era_effect(effect)
+            && !Self::new_era_effect(effect) && !Self::point_of_no_return_effect(effect)
         {
             return Err(SPECIAL);
         }

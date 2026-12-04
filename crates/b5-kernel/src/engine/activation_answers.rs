@@ -51,6 +51,289 @@ struct DrawnRef {
 }
 
 impl Engine {
+    pub(super) fn watch_healing_affordable(&self, actor: &str, target: &CardInstance) -> EngineResult<bool> {
+        let normal = (target.normal_damage as f64 - self.normal_damage_floor(target)?).max(0.0);
+        let points = normal + target.severe_damage as f64;
+        let price = self.healing_influence_cost(target,1.0)?;
+        Ok(price <= 0.0 || points <= (self.payment_spendable(super::helpers::faction(&self.state,actor)?)? / price)
+            .floor().max(0.0))
+    }
+
+    pub(super) fn watch_attachments(&self, target: &CardInstance) -> EngineResult<Vec<&CardInstance>> {
+        let mut choices = Vec::new();
+        for entry in self.state.instances.values() {
+            if self.in_play(entry) && entry.attached_to.as_deref() == Some(target.id.as_str())
+                && matches!(self.def(entry)?.primary_type, CardType::Aftermath | CardType::Enhancement)
+            {
+                choices.push(entry);
+            }
+        }
+        Ok(choices)
+    }
+
+    pub(super) fn prompt_watch_restoration(&mut self, actor: &str, id: &str, target: &str) -> EngineResult<()> {
+        let source = self.instance(id)?;
+        let card = self.instance(target)?;
+        let heal = self.watch_healing_affordable(actor,card)?;
+        let mut options = Vec::new();
+        let mut entries = serde_json::Map::new();
+        if heal {
+            options.push(json!({"id":"heal","label":"Fully heal"}));
+        }
+        for attached in self.watch_attachments(card)? {
+            let name = &self.def(attached)?.name;
+            let id = &attached.id;
+            options.push(json!({"id":format!("discard:{id}"),"label":format!("Discard {name}")}));
+            if heal {
+                options.push(json!({"id":format!("both:{id}"),"label":format!("Fully heal and discard {name}")}));
+            }
+            entries.insert(id.clone(),json!(attached.entry_generation));
+        }
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+            "prompt":"Choose healing, one attached card to discard, or both.",
+            "publicPrompt":format!("{} is choosing the restoration effect.",self.name(actor)),
+            "options":options,"min":1,"max":1,
+        }),super::helpers::literal(json!({
+            "flow":"activated-restoration","instanceId":id,"generation":source.entry_generation,
+            "targetId":target,"targetGeneration":card.entry_generation,"entries":entries,
+        }))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    pub(super) fn answer_watch_restoration(
+        &mut self, actor: &str, pending: &PendingChoice, selected: &str,
+    ) -> EngineResult<()> {
+        let id = js_string(pending.resume.get("instanceId"))?;
+        let target = js_string(pending.resume.get("targetId"))?;
+        if !self.entry_is(&id,pending.resume.get("generation"))
+            || !self.entry_is(&target,pending.resume.get("targetGeneration"))
+        {
+            return rejected("That restoration entry changed.");
+        }
+        if let Some((_,attached)) = selected.split_once(':')
+            && !self.entry_is(attached,pending.resume.get("entries").and_then(|entries| entries.get(attached)))
+        {
+            return rejected("That attachment entry changed.");
+        }
+        let behavior = self.behavior(self.instance(&id)?)?;
+        let ability = behavior.as_deref().filter(|behavior| behavior.id == "conflict.watch-your-back")
+            .and_then(|behavior| activated_of(behavior)).filter(|ability| super::activation_options::watch_your_back(ability))
+            .ok_or(EngineError::Unsupported("activated-restoration: another ability"))?;
+        self.finish_activate_with(actor,&id,Some(&target),ability,None,None,Some(selected))
+    }
+
+    pub(super) fn commit_watch_restoration(
+        &mut self, actor: &str, id: &str, target: &str, selected: &str,
+    ) -> EngineResult<()> {
+        let card = self.instance(target)?;
+        let (heal, attachment) = match selected {
+            "heal" => (true,None),
+            _ => match selected.split_once(':') {
+                Some(("discard",attachment)) => (false,Some(attachment)),
+                Some(("both",attachment)) => (true,Some(attachment)),
+                _ => return rejected("Choose a legal restoration effect."),
+            },
+        };
+        if heal && !self.watch_healing_affordable(actor,card)? {
+            return rejected("The healing payment is no longer affordable.");
+        }
+        if let Some(attachment) = attachment
+            && !self.watch_attachments(card)?.iter().any(|entry| entry.id == attachment)
+        {
+            return rejected("That attachment changed.");
+        }
+        let name = self.def(self.instance(id)?)?.name.clone();
+        if self.action_banned(self.instance(id)?,"activate:default")? {
+            return rejected("That canceled ability cannot be repeated this turn.");
+        }
+        let action = self.begin_card_action(id,"activate:default")?;
+        let previous = self.context.current_source_action_id.replace(action);
+        let applied = (|| {
+            if heal {
+                let op = super::helpers::literal(json!({"op":"fullyHealCharacter"}))?;
+                self.apply_ops(actor,id,&[op],&[target.to_owned()])?;
+            }
+            if let Some(attachment) = attachment {
+                let op = super::helpers::literal(json!({"op":"discardEnhancementReversibly"}))?;
+                self.apply_ops(actor,id,&[op],&[attachment.to_owned()])?;
+            }
+            self.remove_instance(id,ZoneName::Discard)
+        })();
+        self.context.current_source_action_id = previous;
+        applied?;
+        self.log("public",&format!("{} uses {name}'s ability.",self.name(actor)),None)?;
+        self.note_chance(actor,true)?;
+        if self.state.pending.is_some() {
+            self.defer(actor,true,PremonitionReplaysResumeStackType::AfterAction)
+        } else {
+            self.after_action(actor,true)
+        }
+    }
+
+    pub(super) fn mothership_chaos_holders(&self, actor: &str) -> Vec<&CardInstance> {
+        super::helpers::controlled(&self.state.instances, actor)
+            .filter(|card| self.in_play(card) && card.chaos > 0).collect()
+    }
+
+    pub(super) fn mothership_chaos_cost(
+        &self, actor: &str, source: &CardInstance, target: &CardInstance,
+    ) -> EngineResult<Option<i64>> {
+        let definition = self.def(target)?;
+        if self.ongoing_kind(source)? != Some(crate::model::OngoingCardPolicy::Mothership)
+            || !self.in_play(target) || definition.primary_type != CardType::Fleet
+            || target.controller_seat != actor || !self.loyal_to(target,Some("Drakh"))?
+            || definition.undefined_influence_cost == Some(true)
+        {
+            return Ok(None);
+        }
+        let Some(cost) = definition.printed_cost else { return Ok(None); };
+        let source_definition = self.def(source)?;
+        let military = self.reader().current_ability(source,source_definition.as_ref(),AbilityName::Military)?;
+        Ok(Some(super::helpers::safe_integer((cost as f64-military).max(0.0),"Mothership Chaos cost")?))
+    }
+
+    pub(super) fn prompt_mothership_payment(
+        &mut self, actor: &str, id: &str, target: &str, remaining: i64, action: &str,
+    ) -> EngineResult<()> {
+        let generation = self.instance(id)?.entry_generation;
+        let target_generation = self.instance(target)?.entry_generation;
+        let turn = self.state.turn;
+        if remaining == 0 {
+            self.state.ongoing_admissions.get_or_insert_default().push(crate::model::OngoingAdmissions {
+                actor:actor.to_owned(),source_id:id.to_owned(),source_generation:generation,
+                target_id:target.to_owned(),generation:target_generation,turn,action_id:action.to_owned(),
+            });
+            return Ok(());
+        }
+        let mut options = Vec::new();
+        let mut entries = serde_json::Map::new();
+        let mut holders = self.mothership_chaos_holders(actor);
+        super::sponsor_acolyte::by_id(&mut holders)?;
+        for payer in holders {
+            let name = &self.def(payer)?.name;
+            options.push(json!({"id":payer.id,"label":format!("Discard a Chaos Token from {name}")}));
+            entries.insert(payer.id.clone(),json!(payer.entry_generation));
+        }
+        if options.is_empty() {
+            return rejected("There is no legal choice for that ability.");
+        }
+        let name = self.def(self.instance(id)?)?.name.clone();
+        let pending = self.choice(json!({
+            "questionSourceId":id,"chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+            "prompt":format!("{name}: choose mothership-cost."),
+            "publicPrompt":format!("{} is resolving {name}.",self.name(actor)),
+            "options":options,"min":1,"max":1,
+        }),super::helpers::literal(json!({
+            "flow":"ongoing-choice","kind":"mothership-cost","sourceId":id,"generation":generation,
+            "turn":turn,"actionId":action,"targetId":target,"targetGeneration":target_generation,
+            "remaining":remaining,"entries":entries,
+        }))?)?;
+        self.prompt(pending);
+        Ok(())
+    }
+
+    pub(super) fn finish_mothership_payment(
+        &mut self, actor: &str, pending: &PendingChoice, selected: &str,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That ongoing-card source changed.".to_owned());
+        let target_changed = || EngineError::Rejected("That Chaos payment changed.".to_owned());
+        let text = |key| pending.resume.get(key).and_then(Value::as_str);
+        let integer = |key| pending.resume.get(key).and_then(Value::as_i64);
+        let id = text("sourceId").ok_or_else(changed)?;
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        if integer("generation") != Some(source.entry_generation) || integer("turn") != Some(self.state.turn)
+            || !self.in_play(source) || self.host_text_blanked(source)?
+            || self.ongoing_kind(source)? != Some(crate::model::OngoingCardPolicy::Mothership)
+        {
+            return Err(changed());
+        }
+        let target = text("targetId").ok_or_else(target_changed)?;
+        let fleet = self.state.instances.get(target).ok_or_else(target_changed)?;
+        let payer = self.state.instances.get(selected).ok_or_else(target_changed)?;
+        if pending.resume.get("entries").and_then(|entries| entries.get(selected))
+            .and_then(Value::as_i64) != Some(payer.entry_generation)
+        {
+            return rejected("That selected entry changed.");
+        }
+        if fleet.entry_generation != integer("targetGeneration").ok_or_else(target_changed)?
+            || !self.in_play(fleet) || fleet.controller_seat != actor || !self.loyal_to(fleet,Some("Drakh"))?
+            || !self.mothership_chaos_holders(actor).iter().any(|entry| entry.id == payer.id)
+        {
+            return Err(target_changed());
+        }
+        let remaining = integer("remaining").filter(|number| *number > 0).ok_or_else(target_changed)?;
+        let action = text("actionId").ok_or_else(target_changed)?;
+        self.instance_mut(selected)?.chaos -= 1;
+        self.prompt_mothership_payment(actor,id,target,remaining-1,action)?;
+        if self.state.pending.is_some() {
+            return Ok(());
+        }
+        self.after_action(actor,true)
+    }
+
+    pub(super) fn prompt_galen_store(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        let source = self.instance(id)?;
+        let name = self.def(source)?.name.clone();
+        let mut options = Vec::new();
+        let mut entries = serde_json::Map::new();
+        for card in self.hand(actor)? {
+            options.push(json!({"id":card.id,"label":self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        if options.is_empty() {
+            return rejected("There is no legal choice for that ability.");
+        }
+        let pending = self.choice(json!({
+            "questionSourceId":id,"chooserSeat":actor,"kind":"list","optional":false,
+            "visibility":"chooser","prompt":format!("{name}: choose store."),
+            "publicPrompt":format!("{} is resolving {name}.",self.name(actor)),
+            "options":options,"min":1,"max":1,
+        }),super::helpers::literal(json!({
+            "flow":"ongoing-choice","kind":"store","sourceId":id,"generation":source.entry_generation,
+            "turn":self.state.turn,"actionId":self.context.current_source_action_id,"entries":entries,
+        }))?)?;
+        self.prompt(pending);
+        Ok(())
+    }
+
+    pub(super) fn finish_galen_store(
+        &mut self, actor: &str, pending: &PendingChoice, selected: &str,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That ongoing-card source changed.".to_owned());
+        let target_changed = || EngineError::Rejected("That selected entry changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let card = self.state.instances.get(id).ok_or_else(changed)?;
+        let turn = self.state.turn;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(card.entry_generation)
+            || pending.resume.get("turn").and_then(Value::as_i64) != Some(turn)
+            || !self.in_play(card) || self.host_text_blanked(card)?
+            || self.ongoing_kind(card)? != Some(crate::model::OngoingCardPolicy::Galen)
+        {
+            return Err(changed());
+        }
+        let target = self.state.instances.get(selected).ok_or_else(target_changed)?;
+        if pending.resume.get("entries").and_then(|entries| entries.get(selected))
+            .and_then(Value::as_i64) != Some(target.entry_generation)
+        {
+            return Err(target_changed());
+        }
+        if card.controller_seat != actor || target.zone != ZoneName::Hand || self.zone_seat(target) != actor
+            || card.effect_counters.as_ref().and_then(|counters| counters.get("galenStored")) == Some(&turn)
+        {
+            return rejected("Choose a current card from your hand.");
+        }
+        self.move_zone(selected, ZoneName::Outside)?;
+        let target = self.instance_mut(selected)?;
+        target.face_down = true;
+        target.stored_on_instance_id = Some(id.to_owned());
+        let card = self.instance_mut(id)?;
+        card.stored_instance_ids.push(selected.to_owned());
+        card.effect_counters.get_or_insert_default().insert("galenStored".to_owned(),turn)?;
+        self.after_action(actor,true)
+    }
+
     /// The shadow probe of these answers: activate the card on the readied board, then answer up
     /// to three activation prompts, starting each list at option `pick`. With `stale`, the source
     /// changes entry before the first answer. Returns the flows answered, or the rejection.
@@ -309,6 +592,30 @@ impl Engine {
         let (holder, _) = option.rsplit_once('|')
             .ok_or_else(|| EngineError::Rejected("Choose offered marks.".to_owned()))?;
         let generation = pending.resume.get("entries").and_then(|entries| entries.get(option));
+        if let Some(target) = pending.resume.get("targetId").and_then(Value::as_str)
+            && self.state.instances.get(&source).is_some_and(|card| self.behavior(card).is_ok_and(|behavior| {
+                behavior.is_some_and(|behavior| behavior.id == "enhancement.master-manipulation")
+            }))
+        {
+            if !self.entry_is(&source,pending.resume.get("generation"))
+                || !self.entry_is(target,pending.resume.get("targetGeneration"))
+                || !self.entry_is(holder,generation)
+                || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            {
+                return rejected("That mark payment target changed.");
+            }
+            let behavior = self.behavior(self.instance(&source)?)?;
+            let ability = behavior.as_deref().and_then(|value| activated_of(value))
+                .filter(|ability| super::activation_options::master_lost_rotation(ability))
+                .ok_or(EngineError::Unsupported("activated-mark-payment: changed source"))?;
+            let checkpoint = self.context.command_checkpoint.as_deref().cloned()
+                .unwrap_or_else(|| self.state.clone());
+            let result = self.finish_activate_with(actor,&source,Some(target),ability,None,None,Some(holder));
+            if matches!(&result,Err(EngineError::Unsupported(_))) {
+                self.state = checkpoint;
+            }
+            return result;
+        }
         if !self.entry_is(&source, pending.resume.get("generation")) || !self.entry_is(holder, generation)
             || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
             || pending.resume.get("targetId").is_some_and(|id| !id.is_null())

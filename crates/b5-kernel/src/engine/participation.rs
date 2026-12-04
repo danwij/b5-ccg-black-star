@@ -168,6 +168,30 @@ impl Engine {
             .any(|effect| effect.turn == self.state.turn && sourceless_entry_ban(effect))
     }
 
+    fn ongoing_mothership_grant(&self, card: &CardInstance, conflict: &ConflictState) -> EngineResult<bool> {
+        if self.def(card)?.primary_type != CardType::Fleet
+            || !self.state.ongoing_admissions.iter().flatten().any(|entry| {
+                entry.turn == self.state.turn && entry.target_id == card.id && entry.generation == card.entry_generation
+                    && action_active(&self.state,Some(entry.action_id.as_str()))
+            })
+        {
+            return Ok(false);
+        }
+        if self.ability_use_allowed(card,AbilityName::Military,SupportOrOppose::Support,conflict,AbilityName::Military)?
+            || self.ability_use_allowed(card,AbilityName::Military,SupportOrOppose::Oppose,conflict,AbilityName::Military)?
+        {
+            return Ok(true);
+        }
+        let printed = printed_conflict(conflict)?;
+        if !truthy(conflict.declaration_blanked_at_reveal)
+            && conflict_part(&printed).is_some_and(|rule| truthy(rule.pawn_conflict))
+        {
+            return Ok(false);
+        }
+        // participation_scope_guard already excludes live Irrelevant fees.
+        self.attack_ability_use_allowed(card,AbilityName::Military,AbilityName::Military)
+    }
+
     /// The state and conflict mechanisms the participation path does not translate. Each one
     /// leaves TypeScript's answer unchanged when its list is empty.
     pub(crate) fn participation_scope_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
@@ -183,14 +207,12 @@ impl Engine {
         )?;
         guard(
             state.conflict_policies.iter().flatten().any(|policy| {
-                policy.kind != crate::model::ConflictPolicyKind::NoConflictGains
+                !matches!(policy.kind, crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
             }),
             "participation: conflict policies",
         )?;
         guard(
-            filled(&state.ongoing_admissions)
-                || filled(&state.kemmer_admissions)
-                || filled(&state.ability_admissions),
+            filled(&state.kemmer_admissions) || filled(&state.ability_admissions),
             "participation: admissions",
         )?;
         guard(
@@ -592,7 +614,8 @@ impl Engine {
         }
         let declared = !truthy(conflict.declaration_blanked_at_reveal);
         let ignore_race =
-            self.citizen_permission(card)? || self.mobilization_president(card, conflict)?;
+            self.citizen_permission(card)? || self.mobilization_president(card, conflict)?
+                || self.ongoing_mothership_grant(card, conflict)?;
         if declared
             && rule.is_some_and(|r| truthy(r.racial_fleet_skirmish))
             && !self.skirmish_role_allowed(card, conflict, role)?
@@ -1068,7 +1091,8 @@ impl Engine {
         let conflict_behavior = self.conflict_behavior_for(conflict, card)?;
         let rule = conflict_part(&conflict_behavior);
         let ignore_race =
-            self.citizen_permission(card)? || self.mobilization_president(card, conflict)?;
+            self.citizen_permission(card)? || self.mobilization_president(card, conflict)?
+                || self.ongoing_mothership_grant(card, conflict)?;
         if !truthy(conflict.declaration_blanked_at_reveal)
             && rule.is_some_and(|rule| truthy(rule.original_race_characters_only))
         {

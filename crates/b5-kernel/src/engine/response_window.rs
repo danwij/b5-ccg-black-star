@@ -581,6 +581,43 @@ impl Engine {
         Ok(true)
     }
 
+    // ts: Engine.resolutionReactionEligible
+    pub(crate) fn resolution_reaction_eligible(
+        &self,
+        source: &CardInstance,
+        conflict: &crate::model::ConflictState,
+        trigger: ContingencyTrigger,
+    ) -> EngineResult<bool> {
+        let Some(behavior) = self.behavior(source)? else {
+            return Ok(false);
+        };
+        let Some(contingency) = behavior.contingency.as_ref() else {
+            return Ok(false);
+        };
+        if contingency.trigger != trigger {
+            return Ok(false);
+        }
+        match (trigger, contingency.resolution_reaction) {
+            (
+                ContingencyTrigger::HostConflictResolved,
+                Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences),
+            ) => self.dire_consequences_eligible(source, conflict),
+            (
+                ContingencyTrigger::HostConflictResolving,
+                Some(crate::model::ContingencyBehaviorResolutionReaction::Treachery),
+            ) => self.treachery_reveal_eligible(source, conflict),
+            (
+                ContingencyTrigger::HostConflictResolving,
+                Some(crate::model::ContingencyBehaviorResolutionReaction::LastDitch),
+            ) => self.last_ditch_eligible(source, conflict),
+            (
+                ContingencyTrigger::HostConflictResolving,
+                Some(crate::model::ContingencyBehaviorResolutionReaction::JoinConflict),
+            ) => self.reaction_join_eligible(source, conflict),
+            _ => Ok(false),
+        }
+    }
+
     // ts: Engine.openResponses with Engine.promptResponse, for `characterSponsored`
     pub(crate) fn open_character_sponsored_responses(&mut self) -> EngineResult<()> {
         self.state.trigger_serial += 1;

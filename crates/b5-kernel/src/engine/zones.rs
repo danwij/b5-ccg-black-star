@@ -174,6 +174,7 @@ impl Engine {
         if leaving_play {
             self.leaving_play_guards(id, zone)?;
             self.release_lethke_top(id, zone == ZoneName::Outside)?;
+            self.release_galen_pile(id)?;
         }
         let from = self.instance_ref(id)?.zone;
         if zone == ZoneName::Discard && from != ZoneName::Discard {
@@ -374,13 +375,28 @@ impl Engine {
             "reconcileProvidedHostMarks",
         )?;
         refuse(
-            self.ongoing_kind(card)? == Some(OngoingCardPolicy::Galen),
-            "galenStored",
-        )?;
-        refuse(
             card.retained_deck_entry.is_some() && card.definition_id != "owner:796",
             "releaseRetainedDeckEntry",
         )
+    }
+
+    fn release_galen_pile(&mut self, source: &str) -> EngineResult<()> {
+        let card = self.instance_ref(source)?;
+        if self.ongoing_kind(card)? != Some(OngoingCardPolicy::Galen) {
+            return Ok(());
+        }
+        let stored = card.stored_instance_ids.clone();
+        for id in stored {
+            if self.state.instances.get(&id).is_some_and(|entry| {
+                entry.zone == ZoneName::Outside && entry.stored_on_instance_id.as_deref() == Some(source)
+            }) {
+                self.instance_mut_ref(&id)?.stored_on_instance_id = None;
+                self.move_zone(&id, ZoneName::Discard)?;
+                self.instance_mut_ref(&id)?.face_down = false;
+            }
+        }
+        self.instance_mut_ref(source)?.stored_instance_ids.clear();
+        Ok(())
     }
 
     /// Return the original retained entry once, whether the source changes control or not.

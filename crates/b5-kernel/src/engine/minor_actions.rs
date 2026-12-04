@@ -1386,8 +1386,65 @@ impl Engine {
                                 .target_card_generation
                                 .is_none_or(|at| at == host.entry_generation))
             });
+        if kind == "location-fleet-damage" {
+            return Ok(threatened && !self.contingency_fleet_targets()?.is_empty());
+        }
         guard(threatened, "contingencyFleetTargets")?;
         Ok(false)
+    }
+
+    // ts: Engine.contingencyFleetTargets
+    pub(crate) fn contingency_fleet_targets(&self) -> EngineResult<Vec<&CardInstance>> {
+        let mut fleets = Vec::new();
+        let mut seen = std::collections::BTreeSet::new();
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated {
+                continue;
+            }
+            for entry in self.resolution_participant_entries(conflict) {
+                if seen.insert(&entry.instance_id)
+                    && let Some(card) = self.state.instances.get(&entry.instance_id)
+                    && self.def(card)?.primary_type == CardType::Fleet
+                {
+                    fleets.push(card);
+                }
+            }
+        }
+        Ok(fleets)
+    }
+
+    pub(super) fn finish_contingency_action_target(
+        &mut self, actor: &str, target: &str, pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That reveal source or target entry changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        let target_card = self.state.instances.get(target).ok_or_else(changed)?;
+        if Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
+            || self.contingency_host_live(source).map(|host| host.entry_generation)
+                != pending.resume.get("hostGeneration").and_then(Value::as_i64)
+            || Some(target_card.entry_generation) != pending.resume.get("entries")
+                .and_then(|entries| entries.get(target)).and_then(Value::as_i64)
+        {
+            return Err(changed());
+        }
+        if !self.contingency_action_legal(actor, source)? {
+            return rejected("That contingency cannot be revealed as an action.");
+        }
+        if !self.contingency_fleet_targets()?.iter().any(|fleet| fleet.id == target) {
+            return rejected("Choose a current participant fleet.");
+        }
+        let ops = self.behavior(source)?.as_ref().and_then(|b| b.contingency.as_ref())
+            .filter(|rule| rule.action_reveal.as_ref().and_then(js_name).as_deref() == Some("location-fleet-damage"))
+            .map(|rule| rule.ops.clone()).ok_or_else(changed)?;
+        let checkpoint = self.clone();
+        let result = self.settle_action_contingency(actor, id, "location-fleet-damage", Some((target, &ops)));
+        if result.as_ref().is_err_and(|error| {
+            !matches!(error, EngineError::Paused | EngineError::Settled)
+        }) {
+            *self = checkpoint;
+        }
+        result
     }
 
     // ts: the `reveal-action:` answer and Engine.revealActionContingency
@@ -1421,34 +1478,65 @@ impl Engine {
             .and_then(|b| b.contingency.as_ref())
             .and_then(|c| c.action_reveal.as_ref())
             .and_then(js_name);
-        // Only a return to hand is legal here; a damaging reveal is refused above.
-        let Some(kind) = kind.filter(|kind| kind == "return-self") else {
-            return unsupported("revealActionContingency: a damaging reveal");
-        };
-        let name = self.def(source)?.name.clone();
-        self.agenda_round_reveal(&id, actor)?;
-        self.instance_mut(&id)?.face_down = false;
-        self.begin_card_action(&id, "reveal-contingency")?;
-        self.remove_instance(&id, ZoneName::Discard)?;
-        self.instance_mut(&id)?.attached_to = None;
+        if kind.as_deref() == Some("location-fleet-damage") {
+            let targets = self.contingency_fleet_targets()?;
+            let mut options = Vec::new();
+            let mut entries = serde_json::Map::new();
+            for target in targets {
+                options.push(json!({"id":target.id,"label":self.def(target)?.name}));
+                entries.insert(target.id.clone(), json!(target.entry_generation));
+            }
+            let choice = self.choice(
+                json!({
+                    "chooserSeat":actor,"kind":"target","optional":false,"visibility":"chooser",
+                    "prompt":"Choose a participant fleet to receive 5 damage.",
+                    "publicPrompt":format!("{} is choosing a fleet.",self.name(actor)),
+                    "options":options,"min":1,"max":1,
+                }),
+                literal(json!({
+                    "flow":"contingency-action-target","sourceId":id,"generation":generation,
+                    "hostGeneration":host_generation,"entries":entries,
+                }))?,
+            )?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        guard(kind.as_deref() != Some("return-self"), "revealActionContingency: a damaging reveal")?;
+        self.settle_action_contingency(actor, &id, "return-self", None)
+    }
+
+    fn settle_action_contingency(
+        &mut self, actor: &str, id: &str, kind: &str,
+        damage: Option<(&str, &[crate::model::EffectOp])>,
+    ) -> EngineResult<()> {
+        let name = self.def(self.instance(id)?)?.name.clone();
+        self.agenda_round_reveal(id, actor)?;
+        self.instance_mut(id)?.face_down = false;
+        self.begin_card_action(id, "reveal-contingency")?;
+        self.remove_instance(id, ZoneName::Discard)?;
+        self.instance_mut(id)?.attached_to = None;
         let summary = format!("{} reveals {name}.", self.name(actor));
         self.log("public", &summary, None)?;
-        let used = literal(json!({
-            "seatId": actor,
-            "turn": self.state.turn,
-            "kind": kind,
-        }))?;
-        self.state
-            .contingency_action_uses
-            .get_or_insert_default()
-            .push(used);
-        self.move_zone(&id, ZoneName::Hand)?;
-        let serial = self.state.next_serial;
-        let card = self.instance_mut(&id)?;
-        card.controller_seat = card.owner_seat.clone();
-        card.face_down = true;
-        card.secret_key = format!("hand-{}-{serial}", card.id);
-        self.state.next_serial += 1;
+        if let Some((target, ops)) = damage {
+            self.apply_ops(actor, id, ops, &[target.to_owned()])?;
+        } else {
+            let used = literal(json!({
+                "seatId": actor,
+                "turn": self.state.turn,
+                "kind": kind,
+            }))?;
+            self.state
+                .contingency_action_uses
+                .get_or_insert_default()
+                .push(used);
+            self.move_zone(id, ZoneName::Hand)?;
+            let serial = self.state.next_serial;
+            let card = self.instance_mut(id)?;
+            card.controller_seat = card.owner_seat.clone();
+            card.face_down = true;
+            card.secret_key = format!("hand-{}-{serial}", card.id);
+            self.state.next_serial += 1;
+        }
         self.note_chance(actor, true)?;
         if self.state.pending.is_some() {
             self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)

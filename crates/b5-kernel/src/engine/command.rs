@@ -368,6 +368,13 @@ impl Engine {
                 && self.state.discard_command_continuation.as_ref().is_some_and(|frame| {
                     schism_choice(&frame.command, &frame.checkpoint)
                 }))).then(|| self.clone());
+        let resolution_checkpoint = (resolution_reward_choice(command, &self.state)
+            || (command.kind == "submitChoice"
+                && self.state.pending.as_ref().and_then(|pending| pending.flow()) == Some("discard-command-order")
+                && self.state.discard_command_continuation.as_ref().is_some_and(|frame| {
+                    resolution_reward_choice(&frame.command, &frame.checkpoint)
+                })))
+            .then(|| self.clone());
         let continuing = self.state.damage_command_continuation.is_some()
             || self.state.discard_command_continuation.is_some()
             || self.state.guarded_discard_continuation.is_some();
@@ -386,12 +393,39 @@ impl Engine {
         let recovery_checkpoint = (recovery_checkpoint_command(command, &self.state)
             || self.minefield_participation_checkpoint(command, &self.state)
             || nightwatch_answer
+            || (command.kind == "submitChoice" && self.state.pending.as_ref().is_some_and(|pending| {
+                pending.flow() == Some("draw-award-exhaustion")
+                    || (pending.flow() == Some("buy") && self.active_turn_rules(crate::model::TurnRuleKind::Relaxation)
+                        .iter().any(|rule| rule.target_seat.as_deref() == Some(pending.chooser_seat.as_str())))
+            }))
+            || self.entry_policies(crate::model::ConflictEntryPoliciesKind::Intervention)
+                .iter().any(|policy| policy.done != Some(true))
+            || !self.entry_policies(crate::model::ConflictEntryPoliciesKind::Gravity).is_empty()
+            || (command.kind == "submitChoice" && self.state.pending.as_ref().is_some_and(|pending| {
+                pending.flow() == Some("activated-restoration")
+                    && pending.resume.get("instanceId").and_then(Value::as_str)
+                        .and_then(|id| self.state.instances.get(id))
+                        .is_some_and(|source| self.behavior(source).is_ok_and(|behavior|
+                            behavior.is_some_and(|behavior| behavior.id == "conflict.watch-your-back")))
+            }))
+            || (command.kind == "submitChoice" && self.state.pending.as_ref().is_some_and(|pending| {
+                pending.flow() == Some("ongoing-choice")
+                    && pending.resume.get("kind").and_then(Value::as_str) == Some("mothership-cost")
+            }))
+            || (command.kind == "submitChoice" && self.state.pending.as_ref().is_some_and(|pending| {
+                pending.flow() == Some("ongoing-choice")
+                    && pending.resume.get("kind").and_then(Value::as_str) == Some("store")
+                    && pending.resume.get("sourceId").and_then(Value::as_str)
+                        .and_then(|id| self.state.instances.get(id))
+                        .is_some_and(|source| self.ongoing_kind(source)
+                            .is_ok_and(|kind| kind == Some(crate::model::OngoingCardPolicy::Galen)))
+            }))
             || (command.kind == "submitChoice"
                 && self.state.pending.as_ref().and_then(|pending| pending.flow()) == Some("guarded-discard"))
             || (command.kind == "submitChoice"
                 && matches!(
                     self.state.pending.as_ref().and_then(|pending| pending.flow()),
-                    Some("enhancement-draw-upkeep" | "sponsorship-race")
+                    Some("enhancement-draw-upkeep" | "sponsorship-race" | "isa-ambassador-repair")
                 ))
             || (command.kind == "submitChoice"
                 && self.state.pending.as_ref().and_then(|pending| pending.flow())
@@ -407,7 +441,7 @@ impl Engine {
                 None => self.succeed(command).map(Ok),
             }
         });
-        if let Some(checkpoint) = recovery_checkpoint.or(schism_checkpoint)
+        if let Some(checkpoint) = recovery_checkpoint.or(schism_checkpoint).or(resolution_checkpoint)
             && outcome.as_ref().is_err_and(|error| {
                 !matches!(error, EngineError::Rejected(_) | EngineError::Paused | EngineError::Settled)
             })
@@ -505,6 +539,21 @@ fn council_reveal_checkpoint(
         })
 }
 
+fn resolution_reward_choice(command: &MatchCommand, state: &crate::model::MatchState) -> bool {
+    command.kind == "submitChoice" && state.pending.as_ref().is_some_and(|pending| {
+        match pending.flow() {
+            Some("resolution-package") => {
+                pending.resume.get("kind").and_then(Value::as_str) == Some("complete-support")
+            }
+            Some("settlement-reward") => {
+                pending.resume.get("stage").and_then(Value::as_str) == Some("carve")
+            }
+            Some("resolution-character-opposition" | "fleet-resolution-support") => true,
+            _ => false,
+        }
+    })
+}
+
 fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::MatchState) -> bool {
     if council_reveal_checkpoint(command, state, "councilVotePassed", "owner:218")
         || council_reveal_checkpoint(command, state, "duringCouncilVote", "owner:368")
@@ -534,8 +583,26 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
     let Some(pending) = state.pending.as_ref() else { return false; };
     let first = command.args.get("optionIds").and_then(Value::as_array)
         .and_then(|ids| ids.first()).and_then(Value::as_str);
+    if command.kind == "submitChoice" && pending.flow() == Some("aftermath")
+        && first.and_then(|id| id.strip_prefix("fleet-aftermath:"))
+            .and_then(|id| state.instances.get(id))
+            .is_some_and(|source| source.definition_id == "owner:111")
+    {
+        return true;
+    }
     if command.kind == "submitChoice" && pending.flow() == Some("action")
-        && first.is_some_and(|id| id.starts_with("promote-location:"))
+        && first.and_then(|id| id.strip_prefix("heal:")).is_some_and(|target| {
+            state.instances.values().any(|source| {
+                source.definition_id == "owner:844" && source.attached_to.as_deref() == Some(target)
+            })
+        })
+    {
+        return true;
+    }
+    if command.kind == "submitChoice" && pending.flow() == Some("action")
+        && first.is_some_and(|id| id.starts_with("promote-location:")
+            || id.starts_with("entry-promotion:start:")
+            || id.starts_with("entry-promotion:finish:"))
     {
         return true;
     }
@@ -549,7 +616,15 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
     if command.kind == "submitChoice" && pending.flow() == Some("action")
         && first.and_then(|id| id.strip_prefix("replace:"))
             .and_then(|parts| parts.split_once(':')).and_then(|(_, id)| state.instances.get(id))
-            .is_some_and(|source| source.definition_id == "owner:235")
+            .is_some_and(|source| {
+                matches!(source.definition_id.as_str(), "owner:235" | "owner:448" | "owner:449")
+                    || {
+                        first.and_then(|id| id.strip_prefix("replace:"))
+                            .and_then(|parts| parts.split_once(':'))
+                            .and_then(|(target, _)| state.instances.get(target))
+                            .is_some_and(|target| target.definition_id == "owner:198")
+                    }
+            })
     {
         return true;
     }

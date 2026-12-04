@@ -174,6 +174,18 @@ impl Engine {
                 let target = self.damage_target(targets, "Severe damage needs a target.")?;
                 self.severe_effect_damage(actor, source_id, targets, &target, number(op, "amount")?)?;
             }
+            "neutralizeWithSevereFromMarks" => {
+                let target = self.damage_target(targets, "Choose a character to neutralize.")?;
+                let actor_mark = literal(op.get("actorMark").cloned().unwrap_or(Value::Null))?;
+                let target_mark = literal(op.get("targetMark").cloned().unwrap_or(Value::Null))?;
+                let amount = self.faction_mark_total(faction(&self.state, actor)?, actor_mark)?
+                    + self.mark_total(self.instance(&target)?, target_mark)?;
+                let ops = [
+                    literal(json!({"op":"neutralizeTarget"}))?,
+                    literal(json!({"op":"dealSevereDamage","amount":amount}))?,
+                ];
+                self.apply_ops(actor, source_id, &ops, &[target])?;
+            }
             "dealSevereDamagePerTargetDoomMarks" => {
                 let target = self.damage_target(targets, "Severe damage needs a target.")?;
                 let amount = self.mark_total(self.instance(&target)?, MarkName::Doom)?;
@@ -265,7 +277,10 @@ impl Engine {
             }
             "declareWarState" => self.declare_war_state(actor, source_id, targets)?,
             "neutralizeTarget" => self.neutralize_target(targets)?,
-            "grantTrait" if matches!(op.get("trait").and_then(Value::as_str), Some("Techno-mage" | "Nightwatch"))
+            "grantTrait" if (matches!(op.get("trait").and_then(Value::as_str), Some("Techno-mage" | "Nightwatch"))
+                || (op.get("trait").and_then(Value::as_str) == Some("Ranger")
+                    && self.behavior(self.instance(source_id)?)?
+                        .is_some_and(|behavior| behavior.id == "enhancement.ranger-training")))
                 && op.get("allowFleet").is_none() =>
             {
                 self.grant_acquired_trait(source_id, targets, text(op, "trait")?)?;

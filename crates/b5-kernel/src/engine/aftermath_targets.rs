@@ -1114,10 +1114,17 @@ impl Engine {
                 if truthy(effect.require_target_neutralized) && !fleet.neutralized {
                     continue;
                 }
-                guard(
-                    truthy(effect.require_target_damage_at_least_half_military),
-                    "repairBaseMilitary",
-                )?;
+                if truthy(effect.require_target_damage_at_least_half_military) {
+                    let military = self.repair_base_military(&fleet.id)?;
+                    let damage = fleet
+                        .normal_damage_taken
+                        .as_ref()
+                        .filter(|record| record.turn == self.state.turn)
+                        .map_or(0, |record| record.amount);
+                    if military <= 0.0 || 2.0 * (damage as f64) < military {
+                        continue;
+                    }
+                }
             }
             found.push(fleet.id.clone());
         }

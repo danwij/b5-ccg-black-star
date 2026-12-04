@@ -236,12 +236,7 @@ impl Engine {
                 .is_empty(),
             "settleLiquidationGains",
         )?;
-        guard(
-            self.entry_policies(crate::model::ConflictEntryPoliciesKind::Intervention)
-                .iter()
-                .any(|policy| policy.done != Some(true)),
-            "applyInterventionPolicies",
-        )?;
+        self.apply_intervention_policies()?;
         self.refuse_in_play("reconcileResolutionPsiDeparture", |_, behavior| {
             behavior
                 .character
@@ -250,6 +245,46 @@ impl Engine {
         })?;
         "order".clone_into(&mut self.state.substep);
         self.queue_conflicts()
+    }
+
+    fn apply_intervention_policies(&mut self) -> EngineResult<()> {
+        let policies: Vec<_> = self.entry_policies(crate::model::ConflictEntryPoliciesKind::Intervention)
+            .into_iter().filter(|policy| policy.done != Some(true)).cloned().collect();
+        let turn = self.state.turn;
+        for policy in policies {
+            let effect = self.state.conflict_entry_policies.iter_mut().flatten()
+                .find(|effect| effect.id == policy.id)
+                .ok_or(EngineError::Invariant("an intervention policy disappeared"))?;
+            effect.done = Some(true);
+            let mut seats = Vec::new();
+            for conflict in &self.state.conflicts {
+                if !conflict.war || conflict.initiated_turn != Some(turn) {
+                    continue;
+                }
+                let candidates = conflict.historical_participant_seats.as_ref()
+                    .map(|seats| seats.iter().map(String::as_str).collect::<Vec<_>>())
+                    .unwrap_or_else(|| conflict.commitments.iter().map(|entry| entry.seat_id.as_str()).collect());
+                for seat in candidates {
+                    if seat != conflict.initiator_seat && !self.conflict_targets_controller(conflict, seat)?
+                        && !seats.iter().any(|entry| entry == seat)
+                    {
+                        seats.push(seat.to_owned());
+                    }
+                }
+            }
+            if seats.is_empty() {
+                continue;
+            }
+            guard(!self.state.instances.contains_key(&policy.source.id), "applyInterventionPolicies: detached source")?;
+            self.record_conflict_entry_policy_effects(&policy.id, |engine| {
+                let op = literal(json!({"op":"adjustUnrest","amount":1,"record":true}))?;
+                for seat in seats {
+                    engine.apply_ops(&policy.actor, &policy.source.id, std::slice::from_ref(&op), &[format!("seat:{seat}")])?;
+                }
+                Ok(())
+            })?;
+        }
+        Ok(())
     }
 
     // ts: Engine.beginDraw
@@ -646,16 +681,9 @@ impl Engine {
             if !card.neutralized || card.zone != ZoneName::Support {
                 continue;
             }
-            // ts: Engine.luxuryHealing; a healing service is not translated.
-            guard(
-                self.state.instances.values().any(|source| {
-                    source
-                        .recovery_data
-                        .as_ref()
-                        .is_some_and(|data| data.goal.as_deref() == Some("healing"))
-                }),
-                "luxuryHealing",
-            )?;
+            if self.luxury_healing(card)? {
+                continue;
+            }
             // ts: Engine.organelleMode(card, "inner")
             let organelle = self.state.organelle_healing.iter().flatten().any(|grant| {
                 grant.id == card.id

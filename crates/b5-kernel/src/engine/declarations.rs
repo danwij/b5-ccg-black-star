@@ -65,6 +65,54 @@ impl Engine {
         !self.active_turn_rules(TurnRuleKind::NoConflicts).is_empty()
     }
 
+    // ts: Engine.canDeclareRecapture
+    pub(crate) fn can_declare_recapture(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<bool> {
+        if self.state.phase != PhaseName::Conflict
+            || source.controller_seat != actor
+            || !self.in_play(source)
+            || source.neutralized
+            || self.host_text_blanked(source)?
+            || !self.behavior(source)?.is_some_and(|behavior| {
+                behavior.enhancement.as_ref().is_some_and(|enhancement| {
+                    enhancement.recapture_location_conflict == Some(true)
+                })
+            })
+        {
+            return Ok(false);
+        }
+        let Some(host) = source
+            .attached_to
+            .as_deref()
+            .and_then(|host_id| self.state.instances.get(host_id))
+            .filter(|host| self.in_play(host) && host.controller_seat != actor)
+        else {
+            return Ok(false);
+        };
+        if self.no_conflicts_rule()
+            || !self.isa_declaration_allowed(
+                actor,
+                "intrigue",
+                "conflict.armed-resistance",
+                Some(&host.controller_seat),
+                None,
+            )?
+            || self.only_initiator_blocks(actor)
+            || self.state.conflicts.iter().any(|conflict| {
+                conflict.declared_turn == Some(self.state.turn)
+                    && conflict.recapture_source.as_ref().is_some_and(|recapture| {
+                        recapture.id == source.id && recapture.generation == source.entry_generation
+                    })
+            })
+        {
+            return Ok(false);
+        }
+        Ok(true)
+    }
+
     // ts: Engine.canDeclareFromDeck
     pub(crate) fn can_declare_from_deck(
         &self,
@@ -429,6 +477,80 @@ impl Engine {
             }
         }
         Ok(())
+    }
+
+    // ts: Engine.tableAgendaLegal
+    pub(crate) fn table_agenda_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<bool> {
+        if self.ongoing_kind(source)? == Some(OngoingCardPolicy::MasterAll)
+            && !["diplomacy", "intrigue", "military", "psi"].iter().all(|ability| {
+                source
+                    .effect_counters
+                    .as_ref()
+                    .and_then(|counters| counters.get(&format!("master:{ability}")))
+                    .is_some_and(|value| *value > 0)
+            })
+        {
+            return Ok(false);
+        }
+        let Some(behavior) = self.behavior(source)? else {
+            return Ok(false);
+        };
+        let Some(spec) = behavior
+            .agenda
+            .as_ref()
+            .and_then(|agenda| agenda.declaration_conflict.as_ref())
+        else {
+            return Ok(false);
+        };
+        if spec.action_only == Some(true)
+            || self.state.phase != PhaseName::Conflict
+            || source.controller_seat != actor
+            || !self.in_play(source)
+            || source.face_down
+            || self.host_text_blanked(source)?
+            || self.no_conflicts_rule()
+        {
+            return Ok(false);
+        }
+        let mut discount = 0.0;
+        for candidate in self.state.instances.values() {
+            if candidate.attached_to.as_deref() != Some(source.id.as_str())
+                || !self.in_play(candidate)
+                || self.host_text_blanked(candidate)?
+                || !self.behavior(candidate)?.is_some_and(|behavior| {
+                    behavior
+                        .enhancement
+                        .as_ref()
+                        .is_some_and(|enhancement| enhancement.team_player == Some(true))
+                })
+            {
+                continue;
+            }
+            if let Some(payment) = candidate.team_player_discount.as_ref()
+                && payment.generation == candidate.entry_generation
+                && payment.host_id == source.id
+                && payment.host_generation == source.entry_generation
+                && payment.turn == self.state.turn
+            {
+                discount += payment.amount as f64;
+            }
+        }
+        let cost = crate::model::js::max(0.0, spec.cost.0 - discount);
+        let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+        if spendable.is_nan() || cost.is_nan() || spendable < cost
+            || !self.isa_declaration_allowed(actor, &spec.r#type, &spec.behavior_id, None, None)?
+            || !self.declaration_source_available(
+                actor,
+                &format!("declare-table-agenda:{}:{}", source.id, source.entry_generation),
+            )?
+        {
+            return Ok(false);
+        }
+        Ok(true)
     }
 
     fn inspection_declaration_kind(&self, source: &CardInstance) -> EngineResult<Option<InspectionDeclaration>> {
@@ -1038,6 +1160,7 @@ impl Engine {
                     | "aftermath-recovery"
                     | "drakh-pawn-target"
                     | "repair-amount"
+                    | "isa-ambassador-repair"
                     | "ready-action-cost"
                     | "recovery-plan"
                     | "recovery-recycle"
@@ -1067,6 +1190,7 @@ impl Engine {
                     | "ready-round-fee"
                     | "drawn-discard"
                     | "event-draw-exhaustion"
+                    | "draw-award-exhaustion"
                     | "bottom-hand-card"
                     | "follow-discard"
                     | "follow-hand-player"
@@ -1149,6 +1273,7 @@ impl Engine {
                     | "aftermath-copies"
                     | "location-draw-keep"
                     | "location-damage-restore"
+                    | "activated-restoration"
                     | "activated-conflict-strength"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
                     | "normal-heal-amount"
@@ -1341,8 +1466,23 @@ impl Engine {
         if flow == Some("council-location") {
             return self.finish_council_recognition(actor, option_ids.first().map_or("", String::as_str), pending);
         }
+        if flow == Some("resolution-package") {
+            return self.finish_complete_support_reward(actor, option_ids, pending);
+        }
+        if flow == Some("fleet-resolution-support") {
+            return self.finish_fleet_resolution_support(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("resolution-character-opposition") {
+            return self.finish_resolution_character_opposition(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
         if flow == Some("resolution-reaction-tension") {
             return self.finish_treachery_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("settlement-reward") {
+            return self.finish_carve_settlement(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("contingency-action-target") {
+            return self.finish_contingency_action_target(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("resolution-reaction-choice") {
             return self.finish_native_resolution_choice(actor, option_ids.first().map_or("", String::as_str), pending);
@@ -1380,6 +1520,9 @@ impl Engine {
         }
         if flow == Some("activated-mark-payment") {
             return self.finish_servants_mark_payment(actor, &option, pending);
+        }
+        if flow == Some("activated-restoration") {
+            return self.answer_watch_restoration(actor,pending,&option);
         }
         if flow == Some("normal-heal-amount") {
             return self.finish_matheson_healing(actor, &option, pending);
@@ -1490,6 +1633,9 @@ impl Engine {
         if flow == Some("aftermath-target") {
             return self.finish_aftermath_target(actor, &option, pending);
         }
+        if flow == Some("isa-ambassador-repair") {
+            return self.finish_isa_ambassador_repair(actor, &option, pending);
+        }
         if flow == Some("repair-amount") {
             return self.finish_fleet_repair_amount(actor, &option, pending);
         }
@@ -1565,6 +1711,9 @@ impl Engine {
         if flow == Some("activate-target") {
             return self.finish_activation_target(actor, &option, pending);
         }
+        if flow == Some("draw-award-exhaustion") {
+            return self.finish_relaxation_award_exhaustion(actor, &option);
+        }
         if flow == Some("buy") {
             return self.finish_buy(actor, &option);
         }
@@ -1581,6 +1730,12 @@ impl Engine {
             return self.finish_lorien_promotion(actor, pending, &option);
         }
         if flow == Some("ongoing-choice") {
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("store") {
+                return self.finish_galen_store(actor, pending, &option);
+            }
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("mothership-cost") {
+                return self.finish_mothership_payment(actor, pending, &option);
+            }
             if pending.resume.get("kind").and_then(Value::as_str) != Some("galen-mark") {
                 return unsupported("resolveOptionNative: ongoing-card choice");
             }

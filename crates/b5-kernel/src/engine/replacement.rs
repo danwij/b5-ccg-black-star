@@ -109,6 +109,17 @@ impl Engine {
         Ok(others as f64 >= required)
     }
 
+    fn supported_named_replacement(
+        target: &CardInstance,
+        replacement: &CardInstance,
+        behavior_id: &str,
+    ) -> bool {
+        behavior_id == "character.citizen-gkar"
+            || (target.controller_seat == replacement.owner_seat
+                && (behavior_id == "character.emperor-mollari-ii"
+                    || (behavior_id == "character.john-sheridan" && target.definition_id == "owner:198")))
+    }
+
     // ts: Engine.replacementInfluenceCost
     /// Citizen G'Kar is paid for by its hand owner even when the target has another controller.
     pub(crate) fn replacement_influence_cost(
@@ -119,8 +130,9 @@ impl Engine {
         let behavior = self.behavior(replacement)?;
         let citizen = behavior.as_ref().is_some_and(|b| b.id == "character.citizen-gkar");
         guard(
-            !citizen && behavior.as_ref().is_some_and(|b| {
+            behavior.as_ref().is_some_and(|b| {
                 b.character.as_ref().is_some_and(|c| c.replace_foreign_named.is_some())
+                    && !Self::supported_named_replacement(target, replacement, &b.id)
             }),
             "replacementInfluenceCost: a foreign named replacement",
         )?;
@@ -428,7 +440,10 @@ impl Engine {
         let target_character = own.as_ref().and_then(|b| b.character.as_ref());
         let citizen = behavior.as_ref().is_some_and(|b| b.id == "character.citizen-gkar");
         guard(
-            !citizen && character.is_some_and(|c| c.replace_foreign_named.is_some()),
+            character.is_some_and(|c| c.replace_foreign_named.is_some())
+                && !behavior.as_ref().is_some_and(|b| {
+                    Self::supported_named_replacement(target, replacement, &b.id)
+                }),
             "canNamedReplace: a foreign named replacement",
         )?;
         if citizen && !self.citizen_replacement_target(target, &replacement.owner_seat)? {
@@ -585,8 +600,11 @@ impl Engine {
             guard(
                 !free
                     && self.behavior(card)?.is_some_and(|b| {
-                        b.id != "character.citizen-gkar"
-                            && b.character.as_ref().is_some_and(|c| c.replace_foreign_named.is_some())
+                        b.character.as_ref().is_some_and(|c| c.replace_foreign_named.is_some())
+                            && !self.state.instances.get(target_id).is_some_and(|target| {
+                                Self::supported_named_replacement(target, card, &b.id)
+                            })
+                            && b.id != "character.citizen-gkar"
                     }),
                 "finishReplace: a foreign replacement",
             )?;

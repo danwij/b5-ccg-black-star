@@ -491,7 +491,10 @@ impl Engine {
         // `applyFleetEntryHazards`
         guard(
             index.is_some() && attacker_type == CardType::Fleet
-                && self.state.conflict_entry_policies.as_ref().is_some_and(|policies| !policies.is_empty()),
+                && self.state.conflict_entry_policies.iter().flatten().any(|policy| !matches!(
+                    policy.kind, crate::model::ConflictEntryPoliciesKind::Gravity
+                        | crate::model::ConflictEntryPoliciesKind::Intervention
+                )),
             "applyFleetEntryHazards",
         )?;
         let target_controller = target.controller_seat.clone();
@@ -524,6 +527,7 @@ impl Engine {
         self.rotate_attacker(&attack.attacker)?;
         if attacker_type == CardType::Fleet && let Some(index) = index {
             let conflict = self.conflict_at(index)?.clone();
+            self.apply_gravity_wells(&conflict, &attack.attacker)?;
             if conflict.war {
                 self.apply_participation_minefields(&conflict, &attack.attacker)?;
             }
@@ -1656,7 +1660,7 @@ impl Engine {
     }
 
     // ts: Engine.fleetPreludeDamage
-    fn fleet_prelude_damage(
+    pub(crate) fn fleet_prelude_damage(
         &self,
         host: &CardInstance,
         opponent: &CardInstance,

@@ -540,6 +540,18 @@ pub(super) fn crystal_cities_paid_strength(ability: &ActivatedBehavior) -> bool 
         })
 }
 
+pub(super) fn assault_troops_paid_strength(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate && ability.allow_rotated == Some(true) && ability.any_player == Some(true)
+        && ability.beneficiary_only == Some(true) && ability.conflict_targets_location == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.conflict_type.as_deref() == Some("military") && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_none() && ability.choice_id.is_none() && ability.ops.is_empty()
+        && ability.paid_conflict_strength.as_ref().is_some_and(|spec| {
+            spec.per_point.0 == 1.0 && spec.support_only == Some(true)
+                && spec.multiplier.is_some_and(|value| value.0 == 2.0)
+        })
+}
+
 pub(super) fn trent_paid_strength(ability: &ActivatedBehavior) -> bool {
     ability.rotate && ability.target == ActivatedBehaviorTarget::Conflict
         && ability.conflict_type.is_none() && ability.validate_targets == Some(true)
@@ -547,6 +559,81 @@ pub(super) fn trent_paid_strength(ability: &ActivatedBehavior) -> bool {
         && ability.paid_conflict_strength.as_ref().is_some_and(|spec| {
             spec.per_point.0 == 1.0 && spec.support_only == Some(true) && spec.multiplier.is_none()
         })
+}
+
+pub(super) fn galen_storage_activation(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate && ability.allow_rotated == Some(true) && ability.validate_targets == Some(true)
+        && ability.target == ActivatedBehaviorTarget::NoneValue && ability.choice_id.is_none()
+        && ability.influence_cost.is_none()
+        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object64(op)] if op.kind == crate::model::OngoingCardPolicy::Galen)
+}
+
+pub(super) fn mothership_admission(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Fleet
+        && ability.require_target_controlled == Some(true) && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_none() && ability.choice_id.is_none()
+        && matches!(ability.ops.as_slice(),
+            [crate::model::EffectOp::Object64(op)] if op.kind == crate::model::OngoingCardPolicy::Mothership)
+}
+
+pub(super) fn watch_your_back(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Character && ability.validate_targets == Some(true)
+        && ability.require_converted_type == Some(crate::model::EnhancementOrAftermath::Aftermath)
+        && ability.require_faction_enhancement == Some(true)
+        && ability.discard_self == Some(true) && ability.restore_character == Some(true)
+        && ability.require_target_controlled == Some(true) && ability.ops.is_empty()
+        && ability.influence_cost.is_none() && ability.choice_id.is_none()
+}
+
+pub(super) fn probes_counter_strength(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.conflict_type.is_none() && ability.validate_targets == Some(true)
+        && ability.require_converted_type == Some(crate::model::EnhancementOrAftermath::Enhancement)
+        && ability.require_faction_enhancement == Some(true)
+        && ability.influence_cost.is_none() && ability.choice_id.is_none() && ability.ops.is_empty()
+        && matches!(ability.chosen_conflict_strength.as_ref(),
+            Some(crate::model::ActivatedBehaviorChosenConflictStrength::Object1(spec))
+                if spec.token == "probe" && spec.spend_all.is_none() && spec.discard_when_empty.is_none())
+}
+
+pub(super) fn hunter_prey_strength(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.conflict_type.as_deref() == Some("intrigue")
+        && ability.validate_targets == Some(true)
+        && ability.require_converted_type == Some(crate::model::EnhancementOrAftermath::Enhancement)
+        && ability.require_faction_enhancement == Some(true)
+        && ability.influence_cost.is_none() && ability.choice_id.is_none() && ability.ops.is_empty()
+        && matches!(ability.chosen_conflict_strength.as_ref(),
+            Some(crate::model::ActivatedBehaviorChosenConflictStrength::Object0(spec))
+                if matches!(&spec.amount, crate::model::ActivatedBehaviorChosenConflictStrengthObject0Amount::Number(amt)
+                    if amt.0 == 2.0))
+}
+
+pub(super) fn justin_mark_doubling(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::AnyInPlay
+        && ability.validate_targets == Some(true) && ability.choice_id.is_none()
+        && ability.influence_cost.is_none() && ability.ops.is_empty()
+        && ability.specialist_action == Some(crate::model::ActivatedBehaviorSpecialistAction::Justin)
+}
+
+pub(super) fn power_brokers(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Character
+        && ability.validate_targets == Some(true) && ability.any_player == Some(true)
+        && ability.power_broker == Some(true)
+        && ability.influence_cost.is_none() && ability.choice_id.is_none()
+        && matches!(ability.ops.as_slice(),
+            [crate::model::EffectOp::Object84(op)] if op.kind == crate::model::ParticipationPolicyKind::Highest
+                && op.one_conflict == Some(true) && op.require_initiated.is_none())
+}
+
+pub(super) fn master_lost_rotation(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Character && ability.validate_targets == Some(true)
+        && ability.purge_faction_mark_cost.as_ref()
+            .is_some_and(|cost| cost.mark == MarkName::Conspiracy && cost.amount == 1)
+        && matches!(ability.ops.as_slice(),
+            [crate::model::EffectOp::Object62(op)] if op.kind == ContinuityCardPolicy::MasterRotate)
 }
 
 pub(super) fn psi_suppressors(ability: &ActivatedBehavior) -> bool {
@@ -567,6 +654,19 @@ pub(super) fn heralds_boost(ability: &ActivatedBehavior) -> bool {
             if op.race == "Minbari" && op.exclude_trait.as_deref() == Some("Grey Council Member")
                 && op.abilities.as_slice() == [AbilityName::Diplomacy, AbilityName::Leadership]
                 && op.amount.0 == 1.0)
+}
+
+pub(super) fn ranger_training(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::ControlledCharacter
+        && ability.validate_targets == Some(true) && ability.rotate_target_cost == Some(true)
+        && ability.policy_action == Some(crate::model::ActivatedBehaviorPolicyAction::RangerTraining)
+        && ability.influence_cost.is_some_and(|cost| cost.0 == 10.0)
+        && matches!(ability.ops.as_slice(),
+            [crate::model::EffectOp::Object43(mark), crate::model::EffectOp::Object90(acquisition)]
+                if mark.mark == MarkName::Vorlon && mark.amount.0 == 1.0 && mark.ongoing.is_none()
+                    && mark.to_actor_ambassador.is_none() && mark.suppress_first_new_bonus.is_none()
+                    && acquisition.r#trait == "Ranger" && acquisition.allow_fleet.is_none())
 }
 
 pub(super) fn yellow_journalism_restore(ability: &ActivatedBehavior) -> bool {
@@ -707,13 +807,19 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                 || matches!(key.as_str(), "conflictTargetsNonCorpsTeep" | "oppositionOnly")
                     && underground_leader_opposition(ability)
                 || key == "conflictInitiatorMarks" && nejokk_opposition(ability)
-                || key == "purgeFactionMarkCost" && servants_mark_search(ability)
+                || key == "purgeFactionMarkCost" && (servants_mark_search(ability) || master_lost_rotation(ability))
                 || key == "requireAmbassadorSupporting" && immolan_ambassador_boost(ability)
                 || key == "targetFleetOfActorRace" && resupply_damage(ability)
                 || key == "recoverNamedDiscard" && resupply_recovery(ability)
                 || key == "supportFromTargetTension" && war_fever_support(ability)
                 || key == "targetLostAftermathOnControlledCharacter" && dodger_lost_aftermath(ability)
                 || matches!(key.as_str(), "hostPsiSuppression" | "requireConvertedType") && psi_suppressors(ability)
+                || key == "requireTargetControlled" && mothership_admission(ability)
+                || matches!(key.as_str(), "requireFactionEnhancement" | "requireConvertedType" | "requireTargetControlled" | "restoreCharacter")
+                    && watch_your_back(ability)
+                || key == "specialistAction" && justin_mark_doubling(ability)
+                || matches!(key.as_str(), "policyAction" | "rotateTargetCost") && ranger_training(ability)
+                || key == "powerBroker" && power_brokers(ability)
                 || key == "rotateNamedCost" && heralds_boost(ability)
                 || matches!(key.as_str(), "requireReadyTarget" | "rotateTargetCost")
                     && yellow_journalism_restore(ability)
@@ -722,7 +828,11 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                     && government_opposition(ability)
                 || matches!(key.as_str(), "requireFactionInfluenceReward" | "fixedRewardSupport")
                     && rising_power_support(ability)
+                || matches!(key.as_str(), "requireFactionEnhancement" | "requireConvertedType")
+                    && hunter_prey_strength(ability)
                 || key == "requireFactionEnhancement" && biased_reporting(ability)
+                || matches!(key.as_str(), "requireFactionEnhancement" | "requireConvertedType")
+                    && probes_counter_strength(ability)
                 || key == "requireUndamagedTarget" && katz_protection(ability)
                 || key == "conflictMustTargetController" && gobel_opposition(ability)
                 || key == "paidConflictStrength"
@@ -733,6 +843,8 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                 || key == "targetSharesHostConflict" && first_squadron_activation(ability)
                 || key == "targetParticipatingConflictType" && lurkers_activation(ability)
                 || key == "hiddenCardAction" && lethke_retains_top(ability)
+                || matches!(key.as_str(), "beneficiaryOnly" | "conflictTargetsLocation" | "paidConflictStrength")
+                    && assault_troops_paid_strength(ability)
                 || key == "beneficiaryOnly" && shadow_medallion_search(ability)
                 || key == "medicalService" && fleet_support_base_repair(ability)
                 || matches!(key.as_str(), "requireTargetControlled" | "requireTargetMultiple" | "rotateNamedCost")
@@ -780,9 +892,7 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
         .flatten()
     {
         let name = op.get("op").and_then(Value::as_str).unwrap_or("");
-        let galen_storage = name == "ongoingCard"
-            && op.get("kind").and_then(Value::as_str) == Some("galen")
-            && ability.target == ActivatedBehaviorTarget::NoneValue;
+        let galen_storage = name == "ongoingCard" && galen_storage_activation(ability);
         let fleet_effect_rotate = name == "rotateTargetIfReady"
             && (movekk_activation(ability) || hyach_matriarch_activation(ability) || drakh_raiders_attack(ability));
         let wisdom = name == "addWisdomTokens" && gerontocracy_collection(ability);
@@ -803,7 +913,10 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                 && !(name == "turnRule" && deep_agent_draw_ban(ability))
                 && !(name == "oppositionPerInitiatorMarks" && nejokk_opposition(ability))
                 && !(name == "filteredDeckSearch" && servants_mark_search(ability))
+                && !(name == "continuityCard" && master_lost_rotation(ability))
+                && !(name == "ongoingCard" && mothership_admission(ability))
                 && !(name == "boostRaceCharacters" && heralds_boost(ability))
+                && !(matches!(name, "grantTrait" | "addMark") && ranger_training(ability))
                 && !(name == "restoreAppliedInfluence" && yellow_journalism_restore(ability))
                 && !(matches!(name, "adjustTensionFromTargetRace" | "adjustUnrest") && nightwatch_tension(ability))
                 && !(name == "suppressTextUntilEot" && government_opposition(ability))
@@ -901,7 +1014,8 @@ impl Engine {
     ) -> EngineResult<f64> {
         guard(
             self.continuity_kind(source)?
-                .is_some_and(|kind| kind != ContinuityCardPolicy::Legend),
+                .is_some_and(|kind| kind != ContinuityCardPolicy::Legend)
+                && !master_lost_rotation(ability.ability),
             "activatedInfluenceCost: a continuity card",
         )?;
         let base = ability.ability.influence_cost.map_or(0.0, |cost| cost.0);
@@ -960,6 +1074,12 @@ impl Engine {
     ) -> EngineResult<bool> {
         if shadow_medallion_search(ability)
             && (!self.behavior(source)?.is_some_and(|behavior| behavior.id == "enhancement.shadow-medallion")
+                || !self.faction_enhancement_targets(source)?.iter().any(|seat| seat == actor))
+        {
+            return Ok(false);
+        }
+        if assault_troops_paid_strength(ability)
+            && (!self.behavior(source)?.is_some_and(|behavior| behavior.id == "enhancement.assault-troops")
                 || !self.faction_enhancement_targets(source)?.iter().any(|seat| seat == actor))
         {
             return Ok(false);
@@ -1248,7 +1368,8 @@ impl Engine {
         }
         let continuity = self.continuity_kind(source)?;
         guard(
-            continuity.is_some_and(|kind| kind != ContinuityCardPolicy::Legend),
+            continuity.is_some_and(|kind| kind != ContinuityCardPolicy::Legend)
+                && !master_lost_rotation(ability),
             "activatedTargetLegal: a continuity card",
         )?;
         if continuity == Some(ContinuityCardPolicy::Legend) && !self.legend_has_sheridan()? {
@@ -1259,7 +1380,8 @@ impl Engine {
         }
         // ts: Engine.ongoingActivationLegal, the untargeted Galen storage option.
         if activated.needs_galen_storage
-            && (source.effect_counters.as_ref().and_then(|counters| counters.get("galenStored"))
+            && (self.ongoing_kind(source)? != Some(crate::model::OngoingCardPolicy::Galen)
+                || source.effect_counters.as_ref().and_then(|counters| counters.get("galenStored"))
                 == Some(&self.state.turn)
                 || self.hand(actor)?.is_empty())
         {
@@ -1331,6 +1453,66 @@ impl Engine {
         {
             return Ok(false);
         }
+        if mothership_admission(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let Some(amount) = self.mothership_chaos_cost(actor, source, target)? else { return Ok(false); };
+            if self.mothership_chaos_holders(actor).iter().map(|holder| holder.chaos).sum::<i64>() < amount {
+                return Ok(false);
+            }
+        }
+        if watch_your_back(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "conflict.watch-your-back")
+                || source.converted_card_type != Some(EnhancementOrContingencyOrAftermath::Aftermath)
+                || source.enhanced_faction_seat.as_deref() != Some(actor)
+                || !self.in_play(target) || target.controller_seat != actor
+                || self.def(target)?.primary_type != CardType::Character
+                || (!self.watch_healing_affordable(actor,target)? && self.watch_attachments(target)?.is_empty())
+            {
+                return Ok(false);
+            }
+        }
+        if assault_troops_paid_strength(ability) {
+            let Some(conflict) = self.conflict_by_id(target_id) else { return Ok(false); };
+            let Some(location) = conflict.target_location_id.as_deref().or(conflict.target_card_id.as_deref())
+                .and_then(|id| self.state.instances.get(id))
+            else { return Ok(false); };
+            if !self.in_play(location) || self.def(location)?.primary_type != CardType::Location {
+                return Ok(false);
+            }
+        }
+        if justin_mark_doubling(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let seat = faction(&self.state, actor)?;
+            if !behavior.is_some_and(|behavior| behavior.id == "character.justin")
+                || source.sponsored_by_seat.as_deref() != Some(actor)
+                || source.last_entry_method != Some(crate::model::CardInstanceLastEntryMethod::Sponsor)
+                || !self.in_play(target) || self.def(target)?.primary_type != CardType::Character
+                || target.controller_seat != actor
+                || self.faction_mark_gain_blocked(actor,MarkName::Shadow)?
+                || self.faction_has_mark(seat,MarkName::Vorlon)?
+                || !self.mark_gain_allowed(target,MarkName::Shadow)?
+                || self.payment_spendable(seat)?
+                    < 5.0 * self.mark_total(target,MarkName::Shadow)? + self.host_rotate_influence_cost(source)?
+            {
+                return Ok(false);
+            }
+        }
+        if power_brokers(ability)
+            && (!behavior.is_some_and(|behavior| behavior.id == "group.power-brokers")
+                || faction(&self.state,actor)?.influence_rating < 4)
+        {
+            return Ok(false);
+        }
+        if master_lost_rotation(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "enhancement.master-manipulation")
+                || !self.master_lost_host(target)? || self.master_conspiracy_holders(actor)?.is_empty()
+            {
+                return Ok(false);
+            }
+            guard(target.neutralized,"Master Manipulation: a neutralized target rotation")?;
+        }
         if crystal_cities_paid_strength(ability)
             && !behavior.is_some_and(|behavior| behavior.id == "enhancement.crystal-cities")
         {
@@ -1338,6 +1520,20 @@ impl Engine {
         }
         if trent_paid_strength(ability)
             && !behavior.is_some_and(|behavior| behavior.id == "character.elizabeth-trent")
+        {
+            return Ok(false);
+        }
+        if probes_counter_strength(ability)
+            && (!behavior.is_some_and(|behavior| behavior.id == "conflict.probes")
+                || source.converted_card_type != Some(EnhancementOrContingencyOrAftermath::Enhancement)
+                || source.enhanced_faction_seat.as_deref() != Some(actor))
+        {
+            return Ok(false);
+        }
+        if hunter_prey_strength(ability)
+            && (!behavior.is_some_and(|behavior| behavior.id == "conflict.hunter-prey")
+                || source.converted_card_type != Some(EnhancementOrContingencyOrAftermath::Enhancement)
+                || source.enhanced_faction_seat.as_deref() != Some(actor))
         {
             return Ok(false);
         }
@@ -1351,6 +1547,25 @@ impl Engine {
                 || self.heralds_rotation_payers(actor, source)?.is_empty())
         {
             return Ok(false);
+        }
+        if ranger_training(ability) {
+            let Some(target) = target else { return Ok(false); };
+            let seat = faction(&self.state, actor)?;
+            let definition = self.def(target)?;
+            if !behavior.is_some_and(|behavior| behavior.id == "enhancement.ranger-training")
+                || !self.in_play(target) || definition.primary_type != CardType::Character
+                || target.controller_seat != actor || target.rotated || target.neutralized
+                || target.neutralized_at_turn == Some(self.state.turn)
+                || self.action_banned(target,"media-restore")? || !self.can_rotate_card_for_cost(target)?
+                || self.payment_spendable(seat)? < 10.0 + self.host_rotate_influence_cost(target)?
+                || self.has_character_trait(Some(target), definition.as_ref(), "Ranger")?
+                || self.mark_total(target, MarkName::Shadow)? != 0.0
+                || self.faction_mark_total(seat, MarkName::Shadow)? != 0.0
+                || self.faction_mark_gain_blocked(actor, MarkName::Vorlon)?
+                || !self.mark_gain_allowed(target, MarkName::Vorlon)?
+            {
+                return Ok(false);
+            }
         }
         if yellow_journalism_restore(ability) {
             let Some(target) = target else { return Ok(false); };
@@ -2076,6 +2291,47 @@ impl Engine {
             }
         }
         Ok(cards)
+    }
+
+    pub(super) fn master_lost_host(&self, target: &CardInstance) -> EngineResult<bool> {
+        if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character || target.rotated {
+            return Ok(false);
+        }
+        for card in self.state.instances.values() {
+            if !self.in_play(card) || card.attached_to.as_deref() != Some(target.id.as_str()) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            let aftermath = card.converted_card_type.map_or(
+                definition.primary_type == CardType::Aftermath,
+                |kind| kind == EnhancementOrContingencyOrAftermath::Aftermath,
+            );
+            if aftermath && card.converted_subtypes.as_ref().unwrap_or(&definition.subtypes)
+                .iter().any(|subtype| subtype == "Lost")
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    pub(super) fn master_conspiracy_holders(&self, actor: &str) -> EngineResult<Vec<(&CardInstance,i64)>> {
+        if self.purge_mark_blocked(MarkName::Conspiracy)? {
+            return Ok(Vec::new());
+        }
+        self.fate_awaits_guard()?;
+        let mut holders = Vec::new();
+        for card in controlled(&self.state.instances,actor) {
+            if self.in_play(card) && matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location) {
+                let quantity = super::helpers::safe_integer(
+                    self.simple_purgeable_total(card, MarkName::Conspiracy)?.floor(), "Conspiracy mark payment",
+                )?;
+                if quantity > 0 {
+                    holders.push((card, quantity));
+                }
+            }
+        }
+        Ok(holders)
     }
 
     pub(super) fn servants_mark_holders(&self, actor: &str) -> EngineResult<Vec<(&CardInstance, i64)>> {

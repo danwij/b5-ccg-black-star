@@ -972,7 +972,7 @@ impl Engine {
     }
 
     // ts: Engine.abilityUseAllowed, for an attack, which names no conflict
-    fn attack_ability_use_allowed(
+    pub(super) fn attack_ability_use_allowed(
         &self,
         card: &CardInstance,
         source: AbilityName,

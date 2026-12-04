@@ -1024,10 +1024,11 @@ impl Engine {
             return Ok(false);
         }
         // `markConflictIrreversible` marks the conflict whose rewards are applying, if any.
-        guard(
-            self.context.conflict_reward_context_id.is_some(),
-            "drawOne: inside a conflict reward",
-        )?;
+        if let Some(id) = self.context.conflict_reward_context_id.clone() {
+            guard(self.conflict(&id)?.behavior_id != "conflict.removed-from-power",
+                  "drawOne: inside a conflict reward")?;
+            self.mark_conflict_irreversible(&id, "A printed conflict effect drew private information (REV03).");
+        }
         let next = deck
             .first()
             .filter(|id| {
@@ -1366,21 +1367,121 @@ impl Engine {
                 influence_paid: Some(paid),
             },
         )?;
-        guard(
-            cost > 0.0
-                && self
-                    .active_turn_rules(TurnRuleKind::Relaxation)
-                    .iter()
-                    .any(|rule| {
-                        rule.target_seat.as_deref() == Some(actor)
-                            && rule.actor_seat.as_deref().is_some_and(|seat| {
-                                !seat.is_empty()
-                                    && !rule.passed_seats.iter().any(|passed| passed == seat)
-                            })
-                    }),
-            "continueDrawAwards",
-        )?;
+        if cost > 0.0 && self.begin_relaxation_awards(actor)? {
+            return self.continue_relaxation_awards();
+        }
         self.offer_buy(actor)
+    }
+
+    fn begin_relaxation_awards(&mut self, buyer: &str) -> EngineResult<bool> {
+        use crate::model::{DrawAwards, DrawAwardsAfter, EnhancementDrawQueue};
+        let rules: Vec<_> = self.active_turn_rules(TurnRuleKind::Relaxation).into_iter()
+            .filter_map(|rule| {
+                let seat = rule.actor_seat.as_ref()?;
+                if rule.target_seat.as_deref() != Some(buyer) || seat.is_empty()
+                    || rule.passed_seats.contains(seat)
+                {
+                    return None;
+                }
+                let generation = self.state.instances.get(&rule.source_id)
+                    .map_or(0, |source| source.entry_generation);
+                Some((rule.id.clone(), EnhancementDrawQueue {
+                    seat_id: seat.clone(), count: JsNumber(3.0),
+                    source_id: rule.source_id.clone(), generation: JsNumber(generation as f64),
+                }))
+            }).collect();
+        if rules.is_empty() {
+            return Ok(false);
+        }
+        guard(self.state.draw_awards.is_some(), "Relaxation: another pending draw award")?;
+        let mut queue = Vec::new();
+        for (id, award) in rules {
+            let rule = self.state.turn_rules.iter_mut().flatten().find(|rule| rule.id == id)
+                .ok_or(EngineError::Invariant("a Relaxation rule disappeared"))?;
+            rule.passed_seats.push(award.seat_id.clone());
+            queue.push(award);
+        }
+        self.state.draw_awards = Some(DrawAwards {
+            queue, return_seat: buyer.to_owned(), after: DrawAwardsAfter::Buy,
+            conflict_id: None, discard_count: None,
+        });
+        Ok(true)
+    }
+
+    fn continue_relaxation_awards(&mut self) -> EngineResult<()> {
+        use crate::model::DrawAwardsAfter;
+        let Some(mut frame) = self.state.draw_awards.take() else { return Ok(()); };
+        guard(frame.after != DrawAwardsAfter::Buy, "continueDrawAwards: another draw continuation")?;
+        while !frame.queue.is_empty() {
+            let award = frame.queue.remove(0);
+            let actor = award.seat_id.as_str();
+            let seat = faction(&self.state, actor)?;
+            if seat.eliminated || self.draws_forbidden(actor)? {
+                continue;
+            }
+            let mut remaining = whole(award.count.0)?;
+            while remaining > 0 {
+                let deck = self.deck(actor);
+                if deck.is_empty() {
+                    break;
+                }
+                let previous = self.state.draw_history.as_ref().map_or(0, Vec::len);
+                self.draw_one(actor, &deck, DrawKind {
+                    kind: DrawRecordKind::CardEffect, influence_paid: None,
+                })?;
+                let record = self.state.draw_history.as_mut().and_then(|records| records.get_mut(previous))
+                    .ok_or(EngineError::Invariant("a Relaxation draw was not recorded"))?;
+                record.source_id = Some(award.source_id.clone());
+                record.source_generation = Some(whole(award.generation.0)?);
+                if let Some(play) = self.state.event_plays.iter_mut().rev().find(|play| {
+                    play.source_instance_id.as_deref() == Some(award.source_id.as_str())
+                        && play.turn == Some(self.state.turn)
+                }) {
+                    play.irreversible_reason = Some("Drawn information cannot be unrevealed (REV03).".to_owned());
+                }
+                remaining -= 1;
+            }
+            if remaining == 0 {
+                continue;
+            }
+            let mut options = Vec::new();
+            for card in controlled(&self.state.instances, actor) {
+                if card.zone == ZoneName::InnerCircle
+                    && faction(&self.state, actor)?.ambassador_instance_id.as_deref() != Some(card.id.as_str())
+                {
+                    options.push(json!({"id":card.id,"label":self.def(card)?.name}));
+                }
+            }
+            if options.is_empty() {
+                let seat = self.faction_mut(actor)?;
+                seat.eliminated = true;
+                seat.forfeit_cause = Some("deck-exhaustion".to_owned());
+                continue;
+            }
+            let choice = self.choice(json!({
+                "questionSourceId":award.source_id,"chooserSeat":actor,"kind":"forfeit-pick",
+                "optional":false,"visibility":"public",
+                "prompt":"Your deck is empty, so you could not draw. Discard an Inner Circle character other than your ambassador.",
+                "publicPrompt":format!("{} could not draw because their deck is empty and must discard an Inner Circle character other than their ambassador.",self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }), literal(json!({"flow":"draw-award-exhaustion"}))?)?;
+            self.state.draw_awards = Some(frame);
+            self.prompt(choice);
+            return Ok(());
+        }
+        self.offer_buy(&frame.return_seat)
+    }
+
+    pub(super) fn finish_relaxation_award_exhaustion(&mut self, actor: &str, target: &str) -> EngineResult<()> {
+        let seat = faction(&self.state, actor)?;
+        if !self.state.instances.get(target).is_some_and(|card| {
+            card.controller_seat == actor && card.zone == ZoneName::InnerCircle
+                && seat.ambassador_instance_id.as_deref() != Some(target)
+        }) {
+            return Err(EngineError::Rejected("Choose a current non-ambassador Inner Circle character.".to_owned()));
+        }
+        self.remove_instance(target, ZoneName::Discard)?;
+        self.continue_relaxation_awards()
     }
 
     // ts: payWithPolicy (final-payments.ts), through Engine.payInfluence

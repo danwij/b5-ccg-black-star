@@ -201,7 +201,9 @@ impl Engine {
                 return Ok(());
             }
         }
-        if let Some(context) = self.context.conflict_reward_context_id.clone() {
+        if let Some(context) = self.context.conflict_reward_context_id.clone()
+            && !self.context.recording_conflict_discard
+        {
             if zone == ZoneName::Removed {
                 self.mark_conflict_irreversible(
                     &context,

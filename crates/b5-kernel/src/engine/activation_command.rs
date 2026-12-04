@@ -146,6 +146,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
             (!COMMAND_OPS.contains(&name) && !fleet_effect_rotate && !wisdom && !psi_bottom && !ranger_reveal && !centauri_inspection
                 && !super::activation_options::lennan_repair(ability)
                 && !super::activation_options::looking_ahead_inspection(ability)
+                && !super::activation_options::galen_storage_activation(ability)
                 && !super::activation_options::quest_activation_op(ability, op)
                 && !(name == "temporaryMark"
                     && (super::activation_options::thug_mark_activation(ability)
@@ -155,7 +156,10 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "turnRule" && super::activation_options::deep_agent_draw_ban(ability))
                 && !(name == "oppositionPerInitiatorMarks" && super::activation_options::nejokk_opposition(ability))
                 && !(name == "filteredDeckSearch" && super::activation_options::servants_mark_search(ability))
+                && !(name == "continuityCard" && super::activation_options::master_lost_rotation(ability))
+                && !(name == "ongoingCard" && super::activation_options::mothership_admission(ability))
                 && !(name == "boostRaceCharacters" && super::activation_options::heralds_boost(ability))
+                && !(matches!(name, "grantTrait" | "addMark") && super::activation_options::ranger_training(ability))
                 && !(name == "restoreAppliedInfluence" && super::activation_options::yellow_journalism_restore(ability))
                 && !(matches!(name, "adjustTensionFromTargetRace" | "adjustUnrest")
                     && super::activation_options::nightwatch_tension(ability))
@@ -520,7 +524,9 @@ impl Engine {
                     || (matches!(key.as_str(), "conflictTargetsNonCorpsTeep" | "oppositionOnly")
                         && super::activation_options::underground_leader_opposition(ability))
                     || (key == "conflictInitiatorMarks" && super::activation_options::nejokk_opposition(ability))
-                    || (key == "purgeFactionMarkCost" && super::activation_options::servants_mark_search(ability))
+                    || (key == "purgeFactionMarkCost"
+                        && (super::activation_options::servants_mark_search(ability)
+                            || super::activation_options::master_lost_rotation(ability)))
                     || (key == "requireAmbassadorSupporting" && super::activation_options::immolan_ambassador_boost(ability))
                     || (key == "targetFleetOfActorRace" && super::activation_options::resupply_damage(ability))
                     || (key == "recoverNamedDiscard" && super::activation_options::resupply_recovery(ability))
@@ -528,6 +534,12 @@ impl Engine {
                     || (key == "targetLostAftermathOnControlledCharacter" && super::activation_options::dodger_lost_aftermath(ability))
                     || (matches!(key.as_str(), "hostPsiSuppression" | "requireConvertedType")
                         && super::activation_options::psi_suppressors(ability))
+                    || (key == "requireTargetControlled" && super::activation_options::mothership_admission(ability))
+                    || (matches!(key.as_str(), "requireFactionEnhancement" | "requireConvertedType" | "requireTargetControlled" | "restoreCharacter")
+                        && super::activation_options::watch_your_back(ability))
+                    || (key == "specialistAction" && super::activation_options::justin_mark_doubling(ability))
+                    || (matches!(key.as_str(), "policyAction" | "rotateTargetCost") && super::activation_options::ranger_training(ability))
+                    || (key == "powerBroker" && super::activation_options::power_brokers(ability))
                     || (key == "rotateNamedCost" && super::activation_options::heralds_boost(ability))
                     || (matches!(key.as_str(), "requireReadyTarget" | "rotateTargetCost")
                         && super::activation_options::yellow_journalism_restore(ability))
@@ -537,7 +549,11 @@ impl Engine {
                         && super::activation_options::government_opposition(ability))
                     || (matches!(key.as_str(), "requireFactionInfluenceReward" | "fixedRewardSupport")
                         && super::activation_options::rising_power_support(ability))
+                    || (matches!(key.as_str(), "requireFactionEnhancement" | "requireConvertedType")
+                        && super::activation_options::hunter_prey_strength(ability))
                     || (key == "requireFactionEnhancement" && super::activation_options::biased_reporting(ability))
+                    || (matches!(key.as_str(), "requireFactionEnhancement" | "requireConvertedType")
+                        && super::activation_options::probes_counter_strength(ability))
                     || (key == "requireUndamagedTarget" && super::activation_options::katz_protection(ability))
                     || (key == "conflictMustTargetController" && super::activation_options::gobel_opposition(ability))
                     || (key == "paidConflictStrength"
@@ -551,6 +567,8 @@ impl Engine {
                     || (key == "targetParticipatingConflictType"
                         && super::activation_options::lurkers_activation(ability))
                     || (key == "hiddenCardAction" && super::activation_options::lethke_retains_top(ability))
+                    || (matches!(key.as_str(), "beneficiaryOnly" | "conflictTargetsLocation" | "paidConflictStrength")
+                        && super::activation_options::assault_troops_paid_strength(ability))
                     || (key == "beneficiaryOnly" && super::activation_options::shadow_medallion_search(ability))
                     || (key == "medicalService" && super::activation_options::fleet_support_base_repair(ability))
                     || (matches!(key.as_str(), "healing" | "targetActorAmbassadorInjured")
@@ -956,7 +974,7 @@ impl Engine {
         variable_amount: Option<f64>,
     ) -> EngineResult<()> {
         let ranger = activated.ops.iter().any(|op| matches!(op, crate::model::EffectOp::Object219(_)));
-        if !ranger {
+        if !ranger && !super::activation_options::mothership_admission(activated) && !super::activation_options::galen_storage_activation(activated) {
             return self.finish_activate_with(actor, instance_id, target_id, activated, variable_amount, None, None);
         }
         let checkpoint = self.context.command_checkpoint.as_deref().cloned()
@@ -989,7 +1007,8 @@ impl Engine {
         }
         guard(
             self.continuity_kind(card)?
-                .is_some_and(|kind| kind != ContinuityCardPolicy::Legend),
+                .is_some_and(|kind| kind != ContinuityCardPolicy::Legend)
+                && !super::activation_options::master_lost_rotation(activated),
             "finishActivate: a continuity card",
         )?;
         if activated.rotate && !self.can_rotate_for_activation(card, actor)? {
@@ -1033,6 +1052,14 @@ impl Engine {
         if super::activation_options::nightwatch_tension(activated) {
             return self.prompt_nightwatch_tension_race(actor, instance_id);
         }
+        if super::activation_options::watch_your_back(activated) {
+            let target = target_id.ok_or(EngineError::Invariant("Watch Your Back: a restoration target"))?;
+            return if let Some(selected) = named_payer {
+                self.commit_watch_restoration(actor,instance_id,target,selected)
+            } else {
+                self.prompt_watch_restoration(actor,instance_id,target)
+            };
+        }
         if super::activation_options::lethke_retains_top(activated) {
             guard(self.host_rotate_influence_cost(card)? > 0.0, "Lethke: a rotation cost")?;
             self.begin_card_action(instance_id, "activate:default")?;
@@ -1049,9 +1076,10 @@ impl Engine {
             return Ok(());
         }
         let paid_strength = super::activation_options::crystal_cities_paid_strength(activated)
-            || super::activation_options::trent_paid_strength(activated);
+            || super::activation_options::trent_paid_strength(activated)
+            || super::activation_options::assault_troops_paid_strength(activated);
         if let Some(spec) = activated.paid_conflict_strength.as_ref().filter(|_| paid_strength)
-            && !self.paid_conflict_strength(actor, instance_id, target_id, strength, spec)?
+            && !self.paid_conflict_strength(actor, instance_id, target_id, strength, spec, activated.rotate)?
         {
             return Ok(());
         }
@@ -1107,6 +1135,40 @@ impl Engine {
                     "targetId":null,"entries":entries,
                 }))?)?;
                 self.prompt(choice);
+                return Ok(());
+            }
+        }
+        if super::activation_options::master_lost_rotation(activated) {
+            let target = self.instance(target_id.ok_or_else(|| {
+                EngineError::Rejected("Choose an unrotated character with a Lost aftermath.".to_owned())
+            })?)?;
+            let holders = self.master_conspiracy_holders(actor)?;
+            if let Some(payer) = named_payer {
+                if !holders.iter().any(|(holder, _)| holder.id == payer) {
+                    return rejected("That mark payment changed.");
+                }
+            } else {
+                let mut options = Vec::new();
+                let mut entries = Map::new();
+                for (holder,count) in holders {
+                    let name = &self.def(holder)?.name;
+                    for index in 0..count {
+                        let id = format!("{}|{index}",holder.id);
+                        options.push(json!({"id":id,"label":format!("{name}: conspiracy mark {}",index+1)}));
+                        entries.insert(id,json!(holder.entry_generation));
+                    }
+                }
+                let pending = self.choice(json!({
+                    "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                    "prompt":"Choose 1 conspiracy marks to purge.",
+                    "publicPrompt":format!("{} is choosing mark payment.",self.name(actor)),
+                    "options":options,"min":1,"max":1,
+                }),super::helpers::literal(json!({
+                    "flow":"activated-mark-payment","sourceId":instance_id,"generation":card.entry_generation,
+                    "targetId":target.id,"targetGeneration":target.entry_generation,
+                    "turn":self.state.turn,"entries":entries,
+                }))?)?;
+                self.prompt(pending);
                 return Ok(());
             }
         }
@@ -1346,6 +1408,21 @@ impl Engine {
         {
             return rejected(&error);
         }
+        let variable_amount = if super::activation_options::justin_mark_doubling(activated) {
+            let target = self.instance(target_id.ok_or(EngineError::Invariant("Justin: a target"))?)?;
+            let marks = self.mark_total(target,crate::model::MarkName::Shadow)?;
+            if let Some(error) = self.pay_activation_influence(actor,5.0 * marks)? {
+                return rejected(error);
+            }
+            Some(marks)
+        } else {
+            variable_amount
+        };
+        if super::activation_options::ranger_training(activated) {
+            let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
+            self.rotate_for_cost(target, actor)?;
+            self.begin_card_action(target, "media-restore")?;
+        }
         let influence = activated.influence_cost.map_or(0.0, |cost| cost.0);
         if js::truthy_number(influence) || super::activation_options::sector_90_ready(activated).is_some() {
             let cost = if super::activation_options::sniper_activation(activated) {
@@ -1386,8 +1463,24 @@ impl Engine {
             self.rotate_for_cost(target, actor)?;
             self.begin_card_action(target, "media-restore")?;
         }
+        if super::activation_options::power_brokers(activated) {
+            let owner = self.instance(instance_id)?.controller_seat.clone();
+            if owner == actor {
+                let op = super::helpers::literal(json!({"op":"loseInfluence","amount":1}))?;
+                self.apply_ops(actor,instance_id,&[op],&[])?;
+            } else {
+                self.transfer_rating(actor,&owner,1.0,None)?;
+            }
+        }
         if let Some(payer) = named_payer {
-            self.rotate_for_cost(payer, actor)?;
+            if super::activation_options::master_lost_rotation(activated) {
+                let op = super::helpers::literal(json!({
+                    "op":"purgeMark","mark":"conspiracy","amount":1,"exactQuantity":true,
+                }))?;
+                self.apply_ops(actor, instance_id, &[op], &[payer.to_owned()])?;
+            } else {
+                self.rotate_for_cost(payer, actor)?;
+            }
         }
         if super::activation_options::servants_mark_search(activated) {
             let payer = target_id.ok_or(EngineError::Invariant("Servants of Order: a mark payer"))?;
@@ -1651,6 +1744,19 @@ impl Engine {
         variable_amount: Option<f64>,
         strength: Option<&StrengthChoice>,
     ) -> EngineResult<()> {
+        if super::activation_options::galen_storage_activation(activated) {
+            return self.prompt_galen_store(actor, instance_id);
+        }
+        if super::activation_options::mothership_admission(activated) {
+            let target = target_id.ok_or(EngineError::Invariant("Mothership: target fleet"))?;
+            let source = self.instance(instance_id)?;
+            let fleet = self.instance(target)?;
+            let amount = self.mothership_chaos_cost(actor, source, fleet)?
+                .ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
+            let action = self.context.current_source_action_id.clone()
+                .ok_or(EngineError::Invariant("Mothership: source action"))?;
+            return self.prompt_mothership_payment(actor, instance_id, target, amount, &action);
+        }
         if let Some(race) = activated.raise_tension_race.as_deref() {
             let causer = self.instance(instance_id)?.controller_seat.clone();
             self.raise_race_tension(actor, race, &causer)?;
@@ -1684,9 +1790,24 @@ impl Engine {
             self.draw_to_keep(actor, instance_id, order.draw.0, order.keep.0)?;
         }
         if let Some(choice) = strength {
-            if super::activation_options::crystal_cities_paid_strength(activated) {
+            if super::activation_options::probes_counter_strength(activated) {
+                let spent = super::helpers::safe_integer(choice.paid, "Probes payment")?;
+                let source = self.instance_mut(instance_id)?;
+                let counters = source.effect_counters.get_or_insert_default();
+                let remaining = counters.get("probe").copied().unwrap_or(0) - spent;
+                counters.insert("probe".to_owned(), remaining)?;
+                self.apply_chosen_strength(actor, instance_id, target_id, choice)?;
+                if remaining == 0 {
+                    self.remove_instance(instance_id, ZoneName::Discard)?;
+                }
+            } else if super::activation_options::crystal_cities_paid_strength(activated) {
                 let contribution = StrengthChoice {
                     paid: (choice.paid / 3.0).floor(), role: choice.role.clone(), side_seat: choice.side_seat.clone(),
+                };
+                self.apply_chosen_strength(actor, instance_id, target_id, &contribution)?;
+            } else if super::activation_options::assault_troops_paid_strength(activated) {
+                let contribution = StrengthChoice {
+                    paid: choice.paid * 2.0, role: choice.role.clone(), side_seat: choice.side_seat.clone(),
                 };
                 self.apply_chosen_strength(actor, instance_id, target_id, &contribution)?;
             } else {
@@ -1809,7 +1930,18 @@ impl Engine {
         } else {
             None
         };
-        if super::activation_options::servants_mark_search(activated) {
+        if super::activation_options::justin_mark_doubling(activated) {
+            let marks = variable_amount.ok_or(EngineError::Invariant("Justin: a mark snapshot"))?;
+            let op = super::helpers::literal(json!({"op":"addMark","mark":"shadow","amount":marks}))?;
+            self.apply_ops(actor,instance_id,&[op],&targets)?;
+        } else if super::activation_options::master_lost_rotation(activated) {
+            let target = self.instance(target_id.ok_or(EngineError::Invariant("Master Manipulation: target"))?)?;
+            if !self.master_lost_host(target)? || !self.can_rotate_card_for_cost(target)? {
+                return rejected("That character cannot rotate.");
+            }
+            let op = super::helpers::literal(json!({"op":"rotateTargetIfReady","record":true}))?;
+            self.apply_ops(actor, instance_id, &[op], &targets)?;
+        } else if super::activation_options::servants_mark_search(activated) {
             self.finish_servants_deck_search(actor, instance_id)?;
         } else if super::activation_options::fleet_support_base_repair(activated) {
             self.apply_fleet_support_repairs(actor, instance_id)?;
@@ -1854,6 +1986,7 @@ impl Engine {
         target: Option<&str>,
         choice: Option<&StrengthChoice>,
         spec: &crate::model::ActivatedBehaviorPaidConflictStrength,
+        rotate: bool,
     ) -> EngineResult<bool> {
         let conflict = self.state.conflicts.iter().find(|conflict| {
             Some(conflict.id.as_str()) == target && conflict.status == crate::model::ConflictStateStatus::Initiated
@@ -1877,7 +2010,7 @@ impl Engine {
             {
                 return rejected("That payment or side is no longer legal.");
             }
-            guard(self.host_rotate_influence_cost(card)? > 0.0, "paid conflict strength: a rotation cost")?;
+            guard(rotate && self.host_rotate_influence_cost(card)? > 0.0, "paid conflict strength: a rotation cost")?;
             if let Some(error) = self.pay_influence(actor, choice.paid)? {
                 return rejected(&error);
             }
@@ -1886,7 +2019,8 @@ impl Engine {
         let mut options = Vec::new();
         for (role, side) in roles {
             for paid in 0..=maximum {
-                let points = (paid as f64 / spec.per_point.0).floor();
+                let points = (paid as f64 / spec.per_point.0).floor()
+                    * spec.multiplier.map_or(1.0, |value| value.0);
                 let (id, label) = match side {
                     Some(seat) => (
                         format!("{role}:{seat}:{paid}"),
@@ -1929,19 +2063,22 @@ impl Engine {
         }) else {
             return rejected("Choose an active conflict.");
         };
-        let ActivatedBehaviorChosenConflictStrength::Object0(fixed) = spec else {
-            return Err(EngineError::Unsupported("activate: a token-paid conflict strength"));
+        let card = self.instance(instance_id)?;
+        let token_strength = super::activation_options::probes_counter_strength(activated);
+        let maximum = match spec {
+            ActivatedBehaviorChosenConflictStrength::Object0(fixed) => {
+                let ActivatedBehaviorChosenConflictStrengthObject0Amount::Number(maximum) = &fixed.amount
+                else { return Err(EngineError::Unsupported("activate: an influence-gap strength")); };
+                maximum.0
+            }
+            ActivatedBehaviorChosenConflictStrength::Object1(_) if token_strength => {
+                card.effect_counters.as_ref().and_then(|counters| counters.get("probe"))
+                    .copied().unwrap_or(0).max(0) as f64
+            }
+            ActivatedBehaviorChosenConflictStrength::Object1(_) => {
+                return Err(EngineError::Unsupported("activate: a token-paid conflict strength"));
+            }
         };
-        let ActivatedBehaviorChosenConflictStrengthObject0Amount::Number(maximum) = &fixed.amount
-        else {
-            return Err(EngineError::Unsupported("activate: an influence-gap strength"));
-        };
-        let maximum = maximum.0;
-        let card = self
-            .state
-            .instances
-            .get(instance_id)
-            .ok_or(EngineError::Invariant("an activation: the source"))?;
         let roles: Vec<(&str, Option<String>)> = if super::activation_options::underground_leader_opposition(activated) {
             if conflict.multi_side {
                 return rejected("Choose an opposable conflict.");
@@ -1958,7 +2095,8 @@ impl Engine {
             ]
         };
         if let Some(choice) = choice {
-            if choice.paid != maximum
+            if ((!token_strength && choice.paid != maximum)
+                || (token_strength && (choice.paid.fract() != 0.0 || choice.paid < 0.0 || choice.paid > maximum)))
                 || !roles
                     .iter()
                     .any(|(role, side)| *role == choice.role && *side == choice.side_seat)
@@ -1968,19 +2106,22 @@ impl Engine {
             return Ok(true);
         }
         let amount = super::helpers::safe_integer(maximum, "a chosen strength")?;
-        let options: Vec<Value> = roles
-            .iter()
-            .map(|(role, side)| match side {
-                Some(seat) => json!({
-                    "id": format!("{role}:{seat}:{amount}"),
-                    "label": format!("+{amount} {role} for {}", self.name(seat)),
-                }),
-                None => json!({
-                    "id": format!("{role}:{amount}"),
-                    "label": format!("+{amount} {role}"),
-                }),
-            })
-            .collect();
+        let minimum = if token_strength { 0 } else { amount };
+        let mut options = Vec::new();
+        for (role, side) in &roles {
+            for amount in minimum..=amount {
+                options.push(match side {
+                    Some(seat) => json!({
+                        "id": format!("{role}:{seat}:{amount}"),
+                        "label": format!("+{amount} {role} for {}", self.name(seat)),
+                    }),
+                    None => json!({
+                        "id": format!("{role}:{amount}"),
+                        "label": format!("+{amount} {role}"),
+                    }),
+                });
+            }
+        }
         let mut resume = Map::new();
         resume.insert("flow".to_owned(), json!("activated-conflict-strength"));
         resume.insert("instanceId".to_owned(), json!(instance_id));
