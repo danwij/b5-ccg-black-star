@@ -241,6 +241,45 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
 - **`cargo clippy --all-targets --all-features -D warnings` passes** again since `6eb783bb` (the case
   harness had 7 errors after the engine-cases merge), so it can be every lane's lint check.
 
+## 7b. Next steps, in order (2026-12-04)
+
+State: the Codex lanes' latest full run (`.b5-experiments/rust-port-lanes/cycle-05-batch-05-full-compile-retry2-20261204/full`)
+has 18,323 pass, 23 fail, 21,527 unsupported: 19,188 behind 913 engine guards (top 50 cover 46%, top
+200 76%), about 2,300 harness or method gaps. Lane 1 is 144 commits ahead of `rust-port`, lanes 2-3
+about 20; none merged.
+
+1. **Merge lane 1** (then lanes 2-3) through the merge worktree: full suite, planted errors, one shadow
+   gate. Every later commit makes this merge and the other lanes' rebases dearer.
+2. **Name what a dispatcher guard is missing** (one owner, about an hour): add the op or field name to
+   the dispatcher guards, e.g. `activation options: an untranslated effect op: drawCrusadeCards`.
+   Biggest: activation ability fields (1,387 tests), activation effect ops (1,218), `applyOps:
+   another reward op` (971), `applyOps: card targets` (459). The report then becomes an exact per-op
+   task list, and simple ops go to the cheapest model. Verify with a targeted file run only (message
+   text changes, not behavior).
+3. **A method extractor** (one owner): `node tools/kernel-parity/show-method.mjs <name>` prints the
+   TypeScript method from `engine.ts` (33,000+ lines, many methods on one line), the methods it calls,
+   and the Rust functions whose `// ts:` locator names it. Lane tasks start from ~100 relevant lines
+   instead of searching huge files: the main input-token saving.
+   - Op drafts (added, untested in a lane): `node tools/kernel-parity/op-drafts.mjs --list` lists the
+     325 `if (op.op === ...)` handlers in `engine.ts` (190 matched in Rust, 135 to do); `--op <name>` prints
+     the TypeScript block and a text-rewritten Rust draft for a model to finish. Never merge a draft unread.
+4. **Rank tasks by unlocks per effort:** tests unlocked divided by TypeScript lines to translate (from
+   item 3). 12,933 of the unsupported tests are card-matrix variants that often share one guard.
+5. **Cut compile-retry loops:** about half of cycles 4-5 batches needed a compile or assembly retry.
+   Lanes run `cargo check` and clippy before any case run, and take one guard family per batch.
+6. **Start stage F in parallel** (completion plan phase 4): point the existing addon and server
+   selector (`rust-resident`) at the translated engine. Independent of the guard work; shortens the
+   calendar by about two weeks.
+
+Estimates (from lane 1's ~540 passes per 2-2.5 h batch, assuming the rate halves in the tail and each
+cleared guard reveals 30-50% more): case suite mostly green in 1.5-2 weeks; shadow burn-down about a
+week, overlapping; `rust-resident` switch about 2 weeks (less if item 6 starts now); then retiring
+`resident_*` once the 46 resident scenarios pass.
+
+Model notes from use: Codex 6.2 Sol at low effort worked for lanes. Claude: Haiku for registry and
+harness wiring; Sonnet (low, medium for typical guards, high for hard guards) for lanes and reviewer;
+Haiku for simple guards only after a trial lane passes two merges cleanly.
+
 ## 8. Still open
 
 1. The one-day Luna trial (section 6, Models) before committing the limit.
