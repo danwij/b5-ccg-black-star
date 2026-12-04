@@ -89,7 +89,8 @@ const SUPPORTED_KEYS: [&str; 57] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 34] = [
+const SUPPORTED_OPS: [&str; 35] = [
+    "rotateTargetIfReady",
     "agendaRoundNeutralize",
     "protectFleetLeader",
     "protectFactionParticipantsWhenAttacked",
