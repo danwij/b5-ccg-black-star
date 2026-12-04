@@ -1236,6 +1236,7 @@ impl Engine {
                     | "inspected-hand-entry"
                     | "shadow-refresh-offer"
                     | "shadow-refresh-exhaustion"
+                    | "inspection-order"
                     | "third-age-order"
                     | "revealed-prefix-restore"
                     | "inspection-rotation-costs"
@@ -1677,6 +1678,9 @@ impl Engine {
             }
             Some("shadow-refresh-offer" | "shadow-refresh-exhaustion") => {
                 return self.answer_shadow_refresh(actor, pending, &option);
+            }
+            Some("inspection-order") => {
+                return self.answer_inspection_order(actor, pending, &option);
             }
             Some("third-age-order") => {
                 return self.answer_third_age_order(actor, pending, &option);

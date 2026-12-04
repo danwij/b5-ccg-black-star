@@ -1786,6 +1786,20 @@ impl Engine {
                 self.apply_charting_agenda(actor, source_id)?;
                 continue;
             }
+            if let EffectOp::Object18(inspection) = op {
+                let seat = match inspection.who {
+                    crate::model::ActorOrTarget::Actor => actor.to_owned(),
+                    crate::model::ActorOrTarget::Target => {
+                        let raw: Vec<&str> = targets.iter().map(String::as_str).collect();
+                        self.target_seat(&raw, actor)
+                    }
+                };
+                let amount = safe_integer(inspection.amount.0, "a deck inspection count").ok()
+                    .and_then(|count| usize::try_from(count).ok())
+                    .ok_or_else(|| EngineError::Rejected("Choose a nonnegative inspection count.".to_owned()))?;
+                self.begin_deck_order_inspection(actor, source_id, &seat, amount)?;
+                continue;
+            }
             if op.op() == "revealUntilCharacterRestore" {
                 self.begin_revealed_character_prefix(actor, source_id)?;
                 continue;

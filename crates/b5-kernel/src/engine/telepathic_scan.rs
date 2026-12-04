@@ -1094,6 +1094,18 @@ impl Engine {
             serde_json::to_value(resume).map_err(|error| EngineError::Unrepresentable(error.to_string()))?
         };
         if review
+            && context.get("kind").and_then(Value::as_str) == Some("order")
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+        {
+            let entries = context.get("entries").cloned().unwrap_or(Value::Null);
+            if option == "done" {
+                let seat: String = literal(context.get("deckSeat").cloned().unwrap_or(Value::Null))?;
+                return self.prompt_inspected_deck_order(actor, source, &seat, &entries, &[]);
+            }
+            let cards: Vec<IdGenerationKey> = literal(entries)?;
+            return self.prompt_inspection_review(actor, source, &cards, inspection_page(option)?, DeckOrHand::Deck, Some(context));
+        }
+        if review
             && context.get("kind").and_then(Value::as_str) == Some("hand-entry")
             && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
         {
