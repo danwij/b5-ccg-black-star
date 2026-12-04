@@ -1765,6 +1765,10 @@ impl Engine {
                 )?;
                 self.card_targets_accept(actor, source_id, &card_targets, targets)?;
             }
+            if let EffectOp::Object59(temporal) = op {
+                self.apply_final_temporal(actor, source_id, temporal.kind, targets)?;
+                continue;
+            }
             if matches!(op, EffectOp::Object234(_)) {
                 let seat = faction(&self.state, actor)?;
                 let amount = self

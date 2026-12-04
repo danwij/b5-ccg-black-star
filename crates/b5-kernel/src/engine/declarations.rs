@@ -1233,6 +1233,7 @@ impl Engine {
                     | "hand-inspection"
                     | "retain-top-entry"
                     | "typed-hand-discard"
+                    | "third-age-order"
                     | "inspection-rotation-costs"
                     | "inspection-hand-target"
                     | "inspection-bottom"
@@ -1663,6 +1664,9 @@ impl Engine {
             }
             Some("inspection-hand-target") => {
                 return self.answer_portents_hand(actor, pending, &option);
+            }
+            Some("third-age-order") => {
+                return self.answer_third_age_order(actor, pending, &option);
             }
             Some("typed-hand-discard") => {
                 return self.finish_uncertain_futures_discard(actor, &option, pending);
