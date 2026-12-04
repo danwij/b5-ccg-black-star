@@ -32,8 +32,9 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 44] = [
+const COMMAND_KEYS: [&str; 45] = [
     "targetNonIrrevocableEnhancement",
+    "targetOtherPlayerConflict",
     "choiceId",
     "label",
     "rotate",
@@ -80,7 +81,8 @@ const COMMAND_KEYS: [&str; 44] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 27] = [
+const COMMAND_OPS: [&str; 28] = [
+    "opposeConflictWithBabylon",
     "transformerSearch",
     "zathrasEffect",
     "addConstructionToken",

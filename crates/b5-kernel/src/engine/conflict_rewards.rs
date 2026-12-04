@@ -4177,6 +4177,7 @@ impl Engine {
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
             "zathrasEffect" => self.add_zathras_effect(actor, source_id, op, targets),
+            "opposeConflictWithBabylon" => self.oppose_conflict_with_babylon(actor, source_id, targets),
             "transformerSearch" => self.transformer_search(actor, source_id),
             "growingDistrust" => self.add_growing_distrust(actor, source_id, targets),
             "drawCrusadeCards" => self.draw_crusade_cards(actor, amount()?),
@@ -6063,6 +6064,18 @@ impl Engine {
         }))?;
         self.state.doomed_searches.get_or_insert_default().push(row);
         Ok(())
+    }
+
+    // ts: Engine.applyOps, the opposeConflictWithBabylon op
+    fn oppose_conflict_with_babylon(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let amount = safe_integer(self.effective_babylon_influence()?.0, "babylon5Influence")?;
+        let op = json!({"op": "conflictStrength", "role": "oppose", "amount": amount});
+        self.add_conflict_strength(actor, source_id, &op, targets)
     }
 
     // ts: Engine.loseRating
