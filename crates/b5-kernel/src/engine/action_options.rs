@@ -15,7 +15,7 @@ use super::{
     helpers::{controlled, faction},
     sponsor_costs::Price,
 };
-use crate::model::{
+use crate::model::{BehaviorCopyEntryKind, 
     ActivatedBehavior, Behavior, CardInstance, CardType, IdentityClass,
     ConflictBehaviorLateConflictKind,
     ConflictEntryPoliciesKind, ConflictState, ConflictStateOrigin,
@@ -524,7 +524,7 @@ impl Engine {
         }
         self.pass_duties_guard(actor)?;
         collected.push("pass".to_owned(), "Pass".to_owned());
-        self.batch_and_foreign_actions_guard(actor)?;
+        self.batch_and_foreign_actions(actor, &mut collected)?;
         collected.options.extend(self.drakh_pawn_conflict_options(actor)?);
         collected.options.extend(foreign);
         // messiahRemoval
@@ -669,7 +669,11 @@ impl Engine {
 
     /// `drakhBatchActions`, `foreignFleetActions`, `copyEntryNetActions` and
     /// `copyEntryShadowActions`.
-    fn batch_and_foreign_actions_guard(&self, actor: &str) -> EngineResult<()> {
+    fn batch_and_foreign_actions(
+        &self,
+        actor: &str,
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
         // drakhBatchActions: its sources, its pawns, and the two first-action conflicts.
         guard(
             self.any_live_behavior(|card, behavior| {
@@ -694,12 +698,64 @@ impl Engine {
             self.first_action_conflict_guard(actor)?;
         }
         self.foreign_fleet_actions_guard(actor)?;
-        // copyEntryNetActions
+        self.copy_entry_net_actions(actor, collected)?;
+        // copyEntryShadowActions need a shadow copy-entry source.
         guard(
-            self.any_live_behavior(|_, behavior| behavior.copy_entry_kind.is_some())?,
-            "copyEntryNetActions",
+            self.any_live_behavior(|_, behavior| {
+                behavior.copy_entry_kind == Some(BehaviorCopyEntryKind::Shadow)
+            })?,
+            "copyEntryShadowActions",
         )?;
-        // copyEntryShadowActions share the shadow copy-entry sources tested above.
+        Ok(())
+    }
+
+    // ts: Engine.copyEntryNetActions
+    // ts: Engine.copyEntryNetHost
+    fn copy_entry_net_actions(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+        for source in self.state.instances.values() {
+            if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
+                continue;
+            }
+            // ts: Engine.copyEntryPhysicalKind
+            let physical = match self.content.definition(&source.definition_id) {
+                Some(definition) => self
+                    .definition_behavior(definition)?
+                    .and_then(|b| b.copy_entry_kind),
+                None => None,
+            };
+            if physical != Some(BehaviorCopyEntryKind::Changeling) {
+                continue;
+            }
+            let Some(host) = self
+                .state
+                .instances
+                .get(source.attached_to.as_deref().unwrap_or(""))
+            else {
+                continue;
+            };
+            if !self.in_play(host)
+                || self.def(host)?.primary_type != CardType::Character
+                || (host.neutralized || host.neutralized_at_turn == Some(self.state.turn))
+                    && !self.leaders_world_theo_allowed(host)?
+                || !self.character_action_authority(actor, host)?
+                || source.rotated
+                || self.action_banned(host, "copy-entry:changeling")?
+                || self.action_banned(source, "copy-entry:changeling")?
+                || !self.can_rotate_card_for_cost(source)?
+            {
+                continue;
+            }
+            self.character_action_offer(
+                collected,
+                host,
+                json!({
+                    "id": format!("copy-net:{}", source.id),
+                    "label": format!("Rotate Changeling Net on {}", self.def(host)?.name),
+                }),
+                NativeCharacterActionKind::Effect,
+                None,
+            )?;
+        }
         Ok(())
     }
 
