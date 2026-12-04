@@ -1982,7 +1982,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "sponsorshipSponsors" => {
             let seat = arguments.seat_value(0)?;
             let sources = engine.sponsorship_sponsors(seat.as_ref(), arguments.card(1)?)?;
-            json(sources)
+            json(sources.iter().map(|card| &card.id).collect::<Vec<_>>())
         }
         "vorlonDreamPotential" => json(JsNumber(engine.vorlon_dream_potential(
             arguments.seat(0)?,

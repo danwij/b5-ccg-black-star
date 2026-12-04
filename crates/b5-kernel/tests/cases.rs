@@ -52,7 +52,8 @@ fn unsupported<T>(message: impl Into<String>) -> Step<T> {
 /// Probe methods that answer with card IDs where the TypeScript method returns the cards, as
 /// `tools/kernel-parity/shadow-probes.ts` maps them: (method, field). An empty field means the
 /// list's elements are the cards; otherwise that field of each element (or of the one object) is.
-const CARD_ID_RESULTS: [(&str, &str); 15] = [
+const CARD_ID_RESULTS: [(&str, &str); 16] = [
+    ("sponsorshipSponsors", ""),
     ("ordinaryEventTargets", ""),
     ("recurringLocationTargets", ""),
     ("contingencyHosts", ""),
@@ -1599,7 +1600,7 @@ impl Run<'_> {
             }
             "invoke" => self.invoke(index, step)?,
             "agent" => self.agent(index, step)?,
-            "engineFlag" if field("name") == Value::from("retrievingCardId") => {
+            "engineFlag" if field("name") == "retrievingCardId" => {
                 let target = self.substitute(&field("value"))?;
                 let Some(target) = target.as_str().filter(|target| !target.is_empty()) else {
                     return unsupported("retrievingCardId: expected a target id");
@@ -2456,8 +2457,8 @@ impl Run<'_> {
             {
                 return unsupported(format!("{method}: conflict outside the current state"));
             }
-            if method == "eventPlayLegal" && index == 1 {
-                if let Some(path) = arg.get("$path").and_then(Value::as_str) {
+            if method == "eventPlayLegal" && index == 1
+                && let Some(path) = arg.get("$path").and_then(Value::as_str) {
                     if !path.starts_with("state.instances.") && !path.starts_with("state.instances[") {
                         return unsupported("eventPlayLegal: card outside current instances");
                     }
@@ -2467,7 +2468,6 @@ impl Run<'_> {
                     };
                     return Ok(Value::from(id));
                 }
-            }
             if method == "ancientTargetDiscount" && index == 0 {
                 return self.definition_argument(arg);
             }
@@ -2782,6 +2782,17 @@ impl Run<'_> {
 
 #[test]
 fn structural_reconstruction_visibility_preserves_quiet_owner_and_secret_key_boundaries() -> Fallible<()> {
+    // The debug build's projection needs more than a test thread's default stack (2 MB on Windows).
+    let worker = std::thread::Builder::new()
+        .stack_size(256 * 1024 * 1024)
+        .spawn(|| reconstruction_visibility_boundaries().map_err(|error| error.to_string()))?;
+    match worker.join() {
+        Ok(result) => result.map_err(Into::into),
+        Err(_) => Err("the reconstruction visibility thread panicked".into()),
+    }
+}
+
+fn reconstruction_visibility_boundaries() -> Fallible<()> {
     use b5_kernel::model::ZoneName;
 
     let base: Value = serde_json::from_str(&std::fs::read_to_string(

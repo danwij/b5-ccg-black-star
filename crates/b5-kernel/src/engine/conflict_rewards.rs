@@ -4262,14 +4262,15 @@ impl Engine {
                 let partial = json!({
                     "generatedSource":self.conflict_source(source)?,
                     "generatedByEvent":source_type == CardType::Event,
-                    "initiationInfluenceCost":cost,"origin":origin,
+                    // The state keeps these as integers; the JSON value is passed on as written (default 0).
+                    "initiationInfluenceCost":op.get("initiationCost").cloned().unwrap_or(json!(0)),"origin":origin,
                     "initiatingCardTraits":self.effective_bold_traits(source)?,
                     "initiatorSeat":actor,"type":conflict_type,"cardInstanceId":null,"faceDown":false,
                     "behaviorId":op.get("behaviorId").and_then(Value::as_str).unwrap_or("agenda.generate"),
                     "resolveFirst":op.get("resolveFirst").and_then(Value::as_bool).unwrap_or(false),
                     "rewardMargin":op.get("rewardMargin").cloned().unwrap_or(Value::Null),
                     "multiSide":op.get("multiSide").and_then(Value::as_bool).unwrap_or(false),
-                    "war":false,"automaticOpposition":op.get("automaticOpposition").and_then(Value::as_f64).unwrap_or(0.0),
+                    "war":false,"automaticOpposition":op.get("automaticOpposition").cloned().unwrap_or(json!(0)),
                     "status":"initiated",
                 });
                 let partial = partial.as_object().ok_or(EngineError::Invariant("a generated conflict description"))?;
