@@ -1,11 +1,10 @@
-// Ranks the guards of a case report by tests unlocked per TypeScript line.
+// Ranks the guards of a case report by tests unlocked per 100 TypeScript characters.
 //
 //   node tools/kernel-parity/rank-guards.mjs [report.json] [--top 40] [--json <file>]
 //   node tools/kernel-parity/rank-guards.mjs --self-test
 //
 // A guard's size is known when its message ends in an op or method name. shortcut: it counts that
-// block only, not its callees, and a long line counts as one line per 100 characters (engine.ts puts
-// several statements or methods on a line); add callee sizes if the ranking misleads.
+// block only (whitespace collapsed), not its callees; add callee sizes if the ranking misleads.
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,17 +17,17 @@ const reports = [
   ".b5-experiments/rust-port-lanes/cycle-05-batch-05-full-compile-retry2-20261204/full/rust-cases.json",
 ];
 
-const lineCount = (text) => text.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.trim().length / 100)), 0);
+const charCount = (text) => text.replace(/\s+/g, " ").trim().length;
 
 // The TypeScript behind a guard message, or undefined when it names none we can find.
 function sizeOf(guard, ops, methods) {
-  const name = guard.match(/(?:: |^no translated method )`?(\w+)`?$/)?.[1];
+  const name = guard.match(/(?:^|: |^no translated method )`?(\w+)`?$/)?.[1];
   if (!name) return;
   const op = ops.filter((b) => b.op === name).map((b) => b.body);
   const method = (methods.get(name) ?? []).map((d) => d.text);
   const opFirst = /applyOps| op\b/.test(guard);
   const [kind, texts] = (opFirst ? op.length : !method.length) ? ["op", op] : ["method", method];
-  if (texts.length) return { name, kind, lines: texts.reduce((n, t) => n + lineCount(t), 0) };
+  if (texts.length) return { name, kind, chars: texts.reduce((n, t) => n + charCount(t), 0) };
 }
 
 export function rank(tests, ops, methods) {
@@ -43,7 +42,7 @@ export function rank(tests, ops, methods) {
   }
   return [...guards]
     .map(([guard, g]) => ({ guard, tests: g.tests, files: g.files.size, ...sizeOf(guard, ops, methods) }))
-    .sort((a, b) => (b.lines ? b.tests / b.lines : -1) - (a.lines ? a.tests / a.lines : -1) || b.tests - a.tests);
+    .sort((a, b) => (b.chars ? b.tests / b.chars : -1) - (a.chars ? a.tests / a.chars : -1) || b.tests - a.tests);
 }
 
 function selfTest() {
@@ -51,13 +50,14 @@ function selfTest() {
   const rows = rank(
     [t("step 1: no size here", "a"), t("step 2: no size here", "a"), t("step 1: no size here", "b"),
       t("step 4: not translated yet: applyOps: another reward op: small", "a"),
-      t("no translated method big", "a"), t("no translated method big", "b"), t("small", "a", "pass")],
-    [{ op: "small", body: "x();" }],
-    new Map([["big", [{ text: "a\nb\nc\nd" }]]]),
+      t("no translated method big", "a"), t("no translated method big", "b"), t("small", "a", "pass"), t("not translated yet: big", "c")],
+    [{ op: "small", body: "x(  );\n" }],
+    new Map([["big", [{ text: "abcd;".repeat(20) }]]]),
   );
-  assert.deepEqual(rows.map((r) => [r.guard, r.tests, r.files, r.lines]), [
-    ["applyOps: another reward op: small", 1, 1, 1],
-    ["no translated method big", 2, 2, 4],
+  assert.deepEqual(rows.map((r) => [r.guard, r.tests, r.files, r.chars]), [
+    ["applyOps: another reward op: small", 1, 1, 5],
+    ["no translated method big", 2, 2, 100],
+    ["big", 1, 1, 100],
     ["no size here", 3, 2, undefined],
   ]);
   assert(opBlocks().length > 100 && definitions().has("applyOps"), "real parsers import");
@@ -80,10 +80,10 @@ function main(args) {
   const rows = rank(tests, opBlocks(), definitions());
   const json = value("--json");
   if (json) writeFileSync(json, JSON.stringify({ report: path, guards: rows }, null, 1));
-  console.log(`report: ${path}\n${rows.length} guards, ${rows.filter((r) => r.lines).length} with a known size`);
-  console.log(" tests files lines  t/line  guard");
+  console.log(`report: ${path}\n${rows.length} guards, ${rows.filter((r) => r.chars).length} with a known size`);
+  console.log(" tests files  chars  t/100c  guard");
   for (const r of rows.slice(0, Number(value("--top") ?? 40))) {
-    console.log(`${String(r.tests).padStart(6)}${String(r.files).padStart(6)}${String(r.lines ?? "?").padStart(6)}${(r.lines ? (r.tests / r.lines).toFixed(1) : "?").padStart(8)}  ${r.guard}`);
+    console.log(`${String(r.tests).padStart(6)}${String(r.files).padStart(6)}${String(r.chars ?? "?").padStart(7)}${(r.chars ? (100 * r.tests / r.chars).toFixed(1) : "?").padStart(8)}  ${r.guard}`);
   }
 }
 
