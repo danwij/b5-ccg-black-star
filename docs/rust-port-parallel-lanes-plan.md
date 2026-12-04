@@ -241,6 +241,19 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
 - **`cargo clippy --all-targets --all-features -D warnings` passes** again since `6eb783bb` (the case
   harness had 7 errors after the engine-cases merge), so it can be every lane's lint check.
 
+## 7a. Status before the next run (2026-12-04 evening)
+
+- **Done:** all three lanes are merged into `rust-port`, with a stack-overflow fix, two probe fixes, the
+  clippy cleanup and a generated-conflict fix. Full suite at `26f97664`: 19,438 pass, 1 fail (fixed in
+  `0d6cbb91`), 20,434 unsupported. Clippy (`--all-features`) and lib tests pass.
+- **Run first (no model tokens):** the 54-file shadow gate on `rust-port`. It last ran before the fixes
+  (0 command divergences; its two probe faults are fixed). Planted errors were skipped for the lane merge.
+- **Lanes:** rebase each lane worktree onto `origin/rust-port` before its next task. Their build caches
+  were removed in the 2026-12-04 cleanup, so each first build is cold (about 15-20 min).
+- **Rule that was broken:** lane work went straight onto `rust-port`. Lanes commit on their own
+  branches; only the merge worktree merges, runs the checks and pushes.
+- Items 2 (guard names) and 3 (method extractor) below are not done yet; `op-drafts.mjs` exists.
+
 ## 7b. Next steps, in order (2026-12-04)
 
 State: the Codex lanes' latest full run (`.b5-experiments/rust-port-lanes/cycle-05-batch-05-full-compile-retry2-20261204/full`)
@@ -248,7 +261,7 @@ has 18,323 pass, 23 fail, 21,527 unsupported: 19,188 behind 913 engine guards (t
 200 76%), about 2,300 harness or method gaps. Lane 1 is 144 commits ahead of `rust-port`, lanes 2-3
 about 20; none merged.
 
-1. **Merge lane 1** (then lanes 2-3) through the merge worktree: full suite, planted errors, one shadow
+1. ~~**Merge lane 1** (then lanes 2-3)~~ done, see 7a. through the merge worktree: full suite, planted errors, one shadow
    gate. Every later commit makes this merge and the other lanes' rebases dearer.
 2. **Name what a dispatcher guard is missing** (one owner, about an hour): add the op or field name to
    the dispatcher guards, e.g. `activation options: an untranslated effect op: drawCrusadeCards`.
