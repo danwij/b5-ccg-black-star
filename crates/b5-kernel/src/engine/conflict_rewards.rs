@@ -1760,6 +1760,7 @@ impl Engine {
                                 && recalled_to_service)
                             || kind == "modifyPendingAttack"
                             || kind == "zathrasEffect"
+                            || kind == "grantAttackOutgoingBonus"
                             || kind == "protectFleetLeader"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
@@ -4178,6 +4179,7 @@ impl Engine {
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
             "zathrasEffect" => self.add_zathras_effect(actor, source_id, op, targets),
+            "grantAttackOutgoingBonus" => self.grant_outgoing_bonus(source_id, op, targets),
             "protectFleetLeader" => self.protect_fleet_leader(source_id, targets),
             "protectFactionParticipantsWhenAttacked" => self.protect_attacked_participants(actor, source_id, op, targets),
             "opposeConflictWithBabylon" => self.oppose_conflict_with_babylon(actor, source_id, targets),
@@ -6158,6 +6160,33 @@ impl Engine {
         Err(EngineError::Rejected(
             "Leader protection needs an accepted source action.".to_owned(),
         ))
+    }
+
+    // ts: Engine.applyApplicableOps, grantAttackOutgoingBonus
+    fn grant_outgoing_bonus(
+        &mut self,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let target = targets
+            .first()
+            .filter(|id| self.state.instances.contains_key(*id))
+            .ok_or_else(|| EngineError::Rejected("Choose a target.".to_owned()))?;
+        if op.get("until").and_then(Value::as_str) != Some("endOfTurn") {
+            return Ok(());
+        }
+        let amount = op
+            .get("amount")
+            .and_then(Value::as_i64)
+            .ok_or(EngineError::Invariant("an attack bonus without an amount"))?;
+        let kind = crate::model::ActionGrantKind::Outgoing;
+        if !self.grant_action_effect(source_id, target, kind, amount)? {
+            let card = self.instance_mut(target)?;
+            card.attack_outgoing_bonus_until_eot =
+                Some(card.attack_outgoing_bonus_until_eot.unwrap_or(0) + amount);
+        }
+        Ok(())
     }
 
     // ts: Engine.loseRating
