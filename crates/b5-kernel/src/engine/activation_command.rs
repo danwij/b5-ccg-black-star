@@ -32,7 +32,8 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 45] = [
+const COMMAND_KEYS: [&str; 46] = [
+    "peaceTension",
     "targetNonIrrevocableEnhancement",
     "targetOtherPlayerConflict",
     "choiceId",
@@ -81,7 +82,8 @@ const COMMAND_KEYS: [&str; 45] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 33] = [
+const COMMAND_OPS: [&str; 34] = [
+    "peaceTension",
     "grantAttackOutgoingBonus",
     "rotateTargetIfReady",
     "agendaRoundNeutralize",
@@ -1272,6 +1274,9 @@ fields
                 "targetId":null,"turn":self.state.turn,"entries":entries,
             }))?)?;
             self.prompt(pending);
+            return Ok(());
+        }
+        if activated.peace_tension == Some(true) && self.prepare_peace_tension(actor, instance_id)? {
             return Ok(());
         }
         if super::activation_options::fleet_support_base_repair(activated)

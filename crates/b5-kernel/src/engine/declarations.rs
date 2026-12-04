@@ -1333,6 +1333,7 @@ impl Engine {
                     | "activated-service-entries"
                     | "filtered-deck-search"
                     | "medical-service"
+                    | "peace-tension-pair"
                     | "activated-healing-amount"
                     | "activate-named-rotation"
                     | "foreign-character-action"
@@ -1571,6 +1572,9 @@ impl Engine {
         }
         if flow == Some("activated-healing-amount") {
             return self.finish_stephen_healing(actor, &option, pending);
+        }
+        if flow == Some("peace-tension-pair") {
+            return self.finish_peace_tension(actor, pending, &option);
         }
         if flow == Some("medical-service") {
             return self.finish_fleet_support_repairs(actor, pending, option_ids);

@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 57] = [
+const SUPPORTED_KEYS: [&str; 58] = [
+    "peaceTension",
     "choiceId",
     "label",
     "rotate",
@@ -89,7 +90,8 @@ const SUPPORTED_KEYS: [&str; 57] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 36] = [
+const SUPPORTED_OPS: [&str; 37] = [
+    "peaceTension",
     "grantAttackOutgoingBonus",
     "rotateTargetIfReady",
     "agendaRoundNeutralize",
@@ -1113,6 +1115,17 @@ impl Engine {
                 && !master_lost_rotation(ability.ability),
             "activatedInfluenceCost: a continuity card",
         )?;
+        // ts: Engine.activatedInfluenceCost, the chosen or cheapest tension reduction
+        if ability.ability.peace_tension == Some(true) {
+            if let Some(chosen) = source.peace_tension_choice.as_ref() {
+                return self.peace_tension_cost(&chosen.from);
+            }
+            let mut cheapest = f64::INFINITY;
+            for (from, _) in self.peace_tension_pairs()? {
+                cheapest = js::min(cheapest, self.peace_tension_cost(&from)?);
+            }
+            return Ok(cheapest);
+        }
         let base = ability.ability.influence_cost.map_or(0.0, |cost| cost.0);
         Ok(js::max(0.0, if sniper_activation(ability.ability) { base - 2.0 } else { base }))
     }
@@ -1292,6 +1305,9 @@ impl Engine {
         target_id: Option<&str>,
     ) -> EngineResult<bool> {
         let ability = activated.ability;
+        if ability.peace_tension == Some(true) {
+            return Ok(!self.affordable_peace_tensions(actor)?.is_empty());
+        }
         if nobody_psi_win_cost(ability)
             && (!self.behavior(source)?.is_some_and(|rule| rule.id == "agenda.nobody-can-stop-us")
                 || source.effect_counters.as_ref().and_then(|counters| counters.get("psi-win"))

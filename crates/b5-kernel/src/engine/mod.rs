@@ -79,6 +79,7 @@ mod participation;
 mod participation_command;
 mod participation_mechanisms;
 mod payments;
+mod peace_tension;
 mod play_answers;
 mod play_command;
 mod play_legality;

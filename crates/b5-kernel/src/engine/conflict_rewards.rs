@@ -4179,6 +4179,7 @@ impl Engine {
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
             "zathrasEffect" => self.add_zathras_effect(actor, source_id, op, targets),
+            "peaceTension" => self.apply_peace_tension(source_id),
             "grantAttackOutgoingBonus" => self.grant_outgoing_bonus(source_id, op, targets),
             "protectFleetLeader" => self.protect_fleet_leader(source_id, targets),
             "protectFactionParticipantsWhenAttacked" => self.protect_attacked_participants(actor, source_id, op, targets),
