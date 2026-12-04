@@ -813,13 +813,13 @@ impl Engine {
                 .and_then(|entries| entries.get(id)).and_then(Value::as_i64) == Some(source.entry_generation)
         }).ok_or_else(invalid)?;
         let conflict = self.current_resolving()?.ok_or_else(invalid)?;
+        let reaction = self.behavior(source)?.and_then(|behavior| {
+            behavior.contingency.as_ref()
+                .filter(|rule| rule.trigger == trigger)
+                .and_then(|rule| rule.resolution_reaction)
+        });
         if trigger == ContingencyTrigger::HostConflictResolved
-            && self.behavior(source)?.is_some_and(|behavior| {
-                behavior.contingency.as_ref().is_some_and(|rule| {
-                    rule.trigger == trigger
-                        && rule.resolution_reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences)
-                })
-            })
+            && reaction == Some(crate::model::ContingencyBehaviorResolutionReaction::DireConsequences)
         {
             if self.state.revealed_this_trigger.contains(&source.definition_id)
                 || !self.dire_consequences_eligible(source, conflict)?
@@ -828,6 +828,20 @@ impl Engine {
             }
             let initiator = conflict.initiator_seat.clone();
             return self.reveal_dire_consequences(actor, id, &initiator);
+        }
+        if reaction.is_some() {
+            let timely = match trigger {
+                ContingencyTrigger::HostConflictResolving => conflict.status == crate::model::ConflictStateStatus::Initiated,
+                ContingencyTrigger::HostConflictResolved => conflict.status == crate::model::ConflictStateStatus::Resolved,
+                _ => false,
+            };
+            if !timely || !source.face_down || self.contingency_host_live(source).is_none()
+                || self.state.revealed_this_trigger.contains(&source.definition_id)
+                || self.host_text_blanked(source)? || !self.reveal_affordable(source)?
+            {
+                return Err(invalid());
+            }
+            return unsupported("resolveOptionNative: response");
         }
         if self.state.revealed_this_trigger.contains(&source.definition_id)
             || !self.resolution_reveal_eligible(source, conflict, mode)?
