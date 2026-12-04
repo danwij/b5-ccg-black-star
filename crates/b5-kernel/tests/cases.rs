@@ -1605,7 +1605,7 @@ impl Run<'_> {
                 self.slot_mut()?.retrieving_card_id = Some(target.to_owned());
             }
             "engineFlag" => return unsupported(format!("engine flag {}", as_text(&field("name")))),
-            "call" => self.call_helper(step)?,
+            "call" => self.call_helper(index, step)?,
             "scope" => return unsupported("`scope`: steps inside a TypeScript callback"),
             "spy" | "unspy" | "watch" | "unwatch" => return unsupported("`spy`/`watch`: TypeScript call and read recorders"),
             // Every combination of the `over` lists, in key order (the last varies fastest), each name
@@ -1743,7 +1743,7 @@ impl Run<'_> {
         Ok(())
     }
 
-    fn call_helper(&mut self, step: &Value) -> Step<()> {
+    fn call_helper(&mut self, index: usize, step: &Value) -> Step<()> {
         let function = step.get("function").and_then(Value::as_str).unwrap_or_default();
         let args = step.get("args").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
         let is_state = |arg: &Value| arg.get("$ref").and_then(Value::as_str) == Some("state");
@@ -1898,7 +1898,7 @@ impl Run<'_> {
                     return unsupported("actionOpportunityPreview: source outside the current state");
                 }
                 let selection = self.substitute(selection)?;
-                if !selection.as_object().is_some_and(serde_json::Map::is_empty) {
+                if !selection.as_object().is_some_and(Map::is_empty) {
                     return unsupported("actionOpportunityPreview: selected option");
                 }
                 let args = [self.argument(actor)?, self.argument(card)?, selection];
