@@ -1674,7 +1674,7 @@ impl Engine {
             }
             guard(self.host_rotate_influence_cost(card)? > 0.0, "Crystal Cities: a rotation cost")?;
             if let Some(error) = self.pay_influence(actor, choice.paid)? {
-                return rejected(error);
+                return rejected(&error);
             }
             return Ok(true);
         }

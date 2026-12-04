@@ -127,7 +127,7 @@ pub(crate) fn conflict_part(
 }
 
 pub(super) fn sourceless_entry_ban(effect: &crate::model::ParticipationEffect) -> bool {
-    effect.kind == crate::model::ParticipationEffectKind::GlobalEntryBan
+    effect.kind == ParticipationEffectKind::GlobalEntryBan
         && effect.source_id.is_none() && effect.action_id.is_none()
 }
 
@@ -1526,7 +1526,7 @@ impl Engine {
                 .flatten()
                 .any(|effect| effect.turn == turn && !self.milashi_participation_effect(effect)
                     && !sourceless_entry_ban(effect)
-                    && effect.kind != crate::model::ParticipationEffectKind::ResolutionPsi),
+                    && effect.kind != ParticipationEffectKind::ResolutionPsi),
             "participation: participation effects",
         )?;
         Ok(false)

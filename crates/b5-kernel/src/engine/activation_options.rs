@@ -1069,7 +1069,7 @@ impl Engine {
         if drakh_raiders_attack(ability) {
             let Some(target) = target else { return Ok(false); };
             let target_definition = self.def(target)?;
-            if !behavior.is_some_and(|behavior| behavior.id == "fleet.drakh-raiders")
+            if !self.behavior(source)?.is_some_and(|behavior| behavior.id == "fleet.drakh-raiders")
                 || !self.in_play(target) || target_definition.primary_type != CardType::Fleet
                 || target.controller_seat == actor || target.rotated || target.neutralized
                 || !self.can_effect_rotate_fleet(actor, target)?
@@ -3112,7 +3112,7 @@ impl Engine {
                 .filter(|name| !name.is_empty())
             {
                 self.def(target)?.name == name
-            } else if action.spec.require_target_current_ability == Some(true) {
+            } else if activated.require_target_current_ability.is_some() {
                 let mut preview = target.clone();
                 preview.continuous.retain(|modifier| {
                     modifier.sustain_action_id.as_deref() != Some(action.id.as_str())

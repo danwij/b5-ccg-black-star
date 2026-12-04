@@ -11,9 +11,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$runFull = $Batch -eq 10
+$runFull = ($Batch % 5) -eq 0
 if ($runFull -ne [bool]$FullBaseline) {
-    throw 'Supply the last full report for batch 10.'
+    throw 'Supply the last full report only for batches 5 and 10.'
 }
 if ([bool]$RetryBaseline -ne [bool]$RetryBaselineSha256 -or ($runFull -and $RetryBaseline)) {
     throw 'Supply both the archived focused retry run and its reviewed baseline report SHA-256.'

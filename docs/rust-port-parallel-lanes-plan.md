@@ -68,9 +68,9 @@ Cold builds cost 1,000-1,800 s, and today every milestone starts from a new, emp
 
 After the in-flight activation and discard gates, gather the independently reviewed lane patches
 into one integration candidate before compiling. Keep the individual patches identifiable and record each
-change’s fixed witnesses. Compile each candidate once. For batches 1–9, run the union of focused
-selectors on the previous and candidate executables. For batch 10, run the complete 39,873-case
-Rust inventory on the candidate and compare it with the last verified full report. Keep mutation
+change’s fixed witnesses. Compile each candidate once. For batches 5 and 10, run the complete 39,873-case
+Rust inventory on the candidate and compare it with the last verified full report. On the other
+batches, run the focused selector union on the previous and candidate executables. Keep mutation
 patches for investigating a mismatch or checking an uncertain witness. Run a narrower selector
 when a failure needs isolation.
 
@@ -80,8 +80,8 @@ every patch a reviewer other than its author. Record each change-set's owner, ex
 archived patch, fixed witness, and review. Count substantive changes with distinct acceptance
 witnesses. Keep prerequisites and corrective hunks with their owning change-set. Replace any
 deferred item with an independently reviewed change-set from the same owner before assembling
-the next candidate. The single shared gate retains three build jobs. Batches 1–9 use three
-workers for their selected cases. Every tenth batch runs the full inventory once.
+the next candidate. The single shared gate retains three build jobs. Focused batches use three
+workers for their selected cases. Every fifth batch runs the full inventory once.
 
 Each integration fast-forward gets one progress line with the merge SHA, included changes,
 passing, unsupported, and failed by the scope actually run. Focused batches carry forward the
@@ -92,8 +92,8 @@ comes from its focused witnesses.
 | When | What runs | Who |
 |---|---|---|
 | While translating | prepare the selectors and fixed witnesses for each lane | lane agent |
-| Batches 1–9 | the same focused cases on the previous and candidate builds | integrator |
-| Batch 10 | all native cases once on the optimized candidate build | integrator, under the lock |
+| Batches 1 through 4 and 6 through 9 | the same focused cases on the previous and candidate builds | integrator |
+| Batches 5 and 10 | all native cases once on the optimized candidate build | integrator, under the lock |
 | End of the Rust migration | one final TypeScript shadow verification | integrator |
 
 Run the full Rust inventory with `B5_CASES_THREADS` set to the process’s available logical CPU
@@ -117,9 +117,9 @@ a separate record of mutations masked by another failed check.
 3. Use [`run-rust-batch.ps1`](../tools/kernel-parity/run-rust-batch.ps1) with PowerShell 7 from the primary checkout.
    Pass `-Lane`, `-PreviousRun` (the prior candidate directory), a fresh `-Output` under
    `.b5-experiments/rust-port-lanes/`, the read-only `-Bases` fallback directory, and `-Batch`
-   from 1 to 10. For batches 1–9, pass the comma-separated `-Selector`. The runner captures the
+   from 1 to 10. For focused batches, pass the comma-separated `-Selector`. The runner captures the
    focused baseline using the archived previous executable and runs the same cases on the candidate.
-   For batch 10, pass `-FullBaseline` with the last complete report. The runner builds the optimized
+   For batches 5 and 10, pass `-FullBaseline` with the last complete report. The runner builds the optimized
    candidate and runs the full inventory using all logical processors. It saves the source revision,
    executable and hash, logs, counts, and comparison. The shared lock serializes the runs.
 4. Inspect the intended assertions and the candidate comparison before a local fast-forward to
@@ -1471,8 +1471,13 @@ counts above are read from the report only; no test was rerun.
   [Successful setup ordering](../.b5-experiments/rust-port-lanes/lane-4-evidence/cycle-05-resident-setup-order/)
 
 - **Cycle 5, batch 3 of 10** — Merged at `f5fa0c68dbf3f2a30b12ca5d3c9c0e83ac4a37c9`
-  with 60 change-sets, ten each from Activation, Council, Recovery, Typed effects, Frontier,
-  and Reviewer. Initial integration was `b0164a6613291ce5ca8b5df84dbc245e6bd02348`.
+  with 60 planned change-sets. A post-merge audit found that the Frontier bundle contained
+  only line-ending changes and omitted all ten of its planned probe registrations. The case
+  results below describe the exact merged executable. Cycle 5, batch 5 is restoring the
+  omitted Frontier behavior under the normal shared gate.
+  [Owner content audit](../.b5-experiments/rust-port-lanes/cycle-05-batch-03-assembly-20261204/postmerge-owner-content-audit.json)
+  [Registration audit](../.b5-experiments/rust-port-lanes/cycle-05-batch-05-assembly-20261204/frontier-registration-audit.json)
+  Initial integration was `b0164a6613291ce5ca8b5df84dbc245e6bd02348`.
   The 84-file baseline ran the verified C5B2 executable. It exposed 20 failures in the
   newly included resolution reaction file. The retry kept that complete 7,546-case report,
   verified its hash and exact selector union, and ran the corrected candidate against it.
