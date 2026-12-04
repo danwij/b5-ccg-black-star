@@ -1491,15 +1491,15 @@ impl Engine {
                 self.check_shadow_war_threshold()?;
                 continue;
             }
-            if let EffectOp::Object34(discard) = op
-                && discard.card_type == crate::model::EffectOpObject34CardType::Aftermath
-                && self.behavior(self.instance(source_id)?)?
-                    .is_some_and(|behavior| behavior.id == "event.uncertain-futures")
-            {
+            if let EffectOp::Object34(discard) = op {
                 let named: Vec<_> = targets.iter().map(String::as_str).collect();
                 let target = self.target_seat(&named, actor);
                 let remaining = safe_integer(discard.amount.0, "a typed hand discard quantity")?;
-                self.prompt_uncertain_futures_discard(actor, source_id, &target, remaining)?;
+                let card_type = serde_json::to_value(discard.card_type)
+                    .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+                let card_type = card_type.as_str()
+                    .ok_or(EngineError::Invariant("a discarded card type is not a name"))?;
+                self.prompt_typed_hand_discard(actor, source_id, &target, card_type, remaining)?;
                 self.check_shadow_war_threshold()?;
                 continue;
             }

@@ -1682,7 +1682,7 @@ impl Engine {
                 return self.answer_third_age_order(actor, pending, &option);
             }
             Some("typed-hand-discard") => {
-                return self.finish_uncertain_futures_discard(actor, &option, pending);
+                return self.finish_typed_hand_discard(actor, &option, pending);
             }
             Some("follow-hand-player") => {
                 return self.answer_precision_strike_hand(actor, pending, &option);
