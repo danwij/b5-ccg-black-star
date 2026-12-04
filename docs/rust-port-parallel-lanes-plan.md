@@ -1544,19 +1544,41 @@ counts above are read from the report only; no test was rerun.
   [Preserved compiler attempts and failed case evidence](../.b5-experiments/rust-port-lanes/cycle-05-batch-05-assembly-20261204/README.md)
   [Comparison of the 23 previous failures](../.b5-experiments/rust-port-lanes/cycle-05-batch-05-full-behavior-retry-20261204/full/repaired-cases.json)
 
-  **Restart here.** Cycle 5, batch 6 uses `cycle-05-batch-05-full-behavior-retry-20261204/candidate`
-  as `-PreviousRun` and its `full/rust-cases.json` as `-FullBaseline`. Every numbered batch now
-  requires the full inventory before merging. All six owners began isolated drafts on the exact
-  verified engine revision. The first 40 changes have completed a joint source rehearsal, and the
-  owners are finishing independent review, exact witness refresh, and the Frontier and Reviewer
-  bundles. Only the coordinator stages, builds, and runs the numbered gate.
-  [Batch 6 source and witness handoff](../.b5-experiments/rust-port-lanes/cycle-05-batch-06-assembly-20261204/)
+- **Cycle 5, batch 6 of 10** — Merged at `979dcdab93a1b67041b90c4ee13d4540605db2d3` with 60
+  change-sets, ten each from Activation, Council, Recovery, Typed effects, Frontier, and Reviewer.
+  **19,041 passed (+696), 20,832 were unsupported (−696), and zero failed or regressed.
+  Overall coverage is 47.75% across all 39,873 fixed cases.** Another 576 reached a later step
+  and 208 changed their guard at the same step. Zero stopped earlier or entered or left the inventory.
+  The 612 exact witness memberships included 291 new passes, 275 later steps, 41 changed guards,
+  and five unchanged guards. Of 54 indexed assertions, 46 were reached. Call Their Bluff now
+  reaches reversible enhancement discard within its resolution step. The discard guard still
+  blocks the authored outcome assertion.
+  [Full comparison](../.b5-experiments/rust-port-lanes/cycle-05-batch-06-full-compile-retry3-20261204/full/frontier.json)
+  [Fixed witness audit](../.b5-experiments/rust-port-lanes/cycle-05-batch-06-full-compile-retry3-20261204/full/witness-audit.json)
+
+  The accepted shared build took 14.10 seconds with cached dependencies and the full run took
+  876.58 seconds, with 20 jobs and 20 case workers. Three prior builds stopped at compilation.
+  The accepted build emitted one unreachable-pattern warning for the older `getBehavior` harness
+  branch. The executable SHA-256 was `D948D8EBA236347E4C34B2E7D8EA572C09C1772586F0B34A3A45840C4FC9321E`
+  and the full report SHA-256 was `E9C8228E1EE05622895DCEAC0E8C040F7323EAD59957107F88F05BD52050F0EF`.
+  [Source, compilation attempts, and artifact paths](../.b5-experiments/rust-port-lanes/cycle-05-batch-06-assembly-20261204/RESTART.md)
+
+  **Restart here.** Cycle 5, batch 7 uses `cycle-05-batch-06-full-compile-retry3-20261204/candidate`
+  as `-PreviousRun` and its `full/rust-cases.json` as `-FullBaseline`. The coordinator stages the next
+  60 reviewed changes in `lane-1`, runs the full inventory with 20 build jobs and case workers, and
+  merges after the gate. The first 40 draft changes passed strict source replay together on the
+  accepted revision. All six agents are refreshing their exact first-stop witnesses against the
+  Batch 6 report and finishing the Frontier and Reviewer bundles.
+  [Batch 7 source and witness handoff](../.b5-experiments/rust-port-lanes/cycle-05-batch-07-assembly-20261204/)
+  [40-change source rehearsal](../.b5-experiments/rust-port-lanes/cycle-05-batch-07-preselection-20261204/forty-council-typed-final-on-979dcdab/provisional-40-scopes-979dcdab.json)
 
   The verified engine revision also anchors a fresh editable resident validation workspace. The
   rebased resident chain retains all strict fixture assertions and accounts for chooser-only
   declaration-decline events in final opening. All 22 source files match the archived replay.
-  Dependency validation and structural resident runtime verification are running separately under
-  the shared lock. Keep the legacy resident modules until all 46 scenarios pass on the translated engine.
+  Dependency validation passed. The strict resident runner completed 16 scenarios and 649 matching
+  operations, then stopped at the first Draw snapshot in fixture 101. The next quiet Draw ordering
+  correction is staged in the editable resident workspace. Keep the legacy resident modules until
+  all 46 scenarios pass on the translated engine.
   [Resident runtime evidence](../.b5-experiments/rust-resident-on-cycle-05-batch-05-20261204/)
 
 ## 10. Merge coverage ledger
@@ -1787,6 +1809,10 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
 - **`337fdd22`, cycle 5 batch 5 of 10** — Full 39,873 cases. **18,345 passing (+3,608),
   21,528 unsupported (−3,608), zero failures or regressions, 46.01% overall coverage**.
   [Full Rust report](../.b5-experiments/rust-port-lanes/cycle-05-batch-05-full-behavior-retry-20261204/full/frontier.json)
+
+- **`979dcdab`, cycle 5 batch 6 of 10** — Full 39,873 cases. **19,041 passing (+696),
+  20,832 unsupported (−696), zero failures or regressions, 47.75% overall coverage**.
+  [Full Rust report](../.b5-experiments/rust-port-lanes/cycle-05-batch-06-full-compile-retry3-20261204/full/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.
