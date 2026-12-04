@@ -56,27 +56,7 @@ impl Engine {
             .filter(|card| card.id != source_id)
             .map(|card| card.id.clone())
             .collect();
-        // ts: Engine.concealInDeck
-        let mut order: Vec<String> = self
-            .state
-            .deck_order
-            .get(actor)
-            .into_iter()
-            .flatten()
-            .filter(|id| !hidden.contains(id))
-            .cloned()
-            .collect();
-        for id in &hidden {
-            self.move_zone(id, ZoneName::Deck)?;
-            let serial = self.state.next_serial;
-            self.state.next_serial += 1;
-            let card = self.instance_mut(id)?;
-            card.face_down = true;
-            card.controller_seat = card.owner_seat.clone();
-            card.secret_key = format!("deck-{actor}-{serial}");
-        }
-        order.extend(hidden);
-        self.set_deck_order(actor, order)?;
+        self.conceal_in_deck(actor, hidden)?;
         self.shuffle_owned_deck(actor, "chaos-reigns")?;
         let available = self.deck(actor).len();
         let mut drawn = 0_u32;

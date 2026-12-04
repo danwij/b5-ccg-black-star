@@ -64,6 +64,7 @@ mod events;
 mod chaos_reigns;
 mod council_outcomes;
 mod deck_order_inspection;
+mod blind_discard;
 mod final_temporal;
 mod inspected_hand_entry;
 mod revealed_prefix;

@@ -1800,6 +1800,11 @@ impl Engine {
                 self.begin_deck_order_inspection(actor, source_id, &seat, amount)?;
                 continue;
             }
+            if let EffectOp::Object114(blind) = op {
+                let amount = safe_integer(blind.amount.0, "a blind discard count")?;
+                self.blind_discard_to_deck(actor, amount)?;
+                continue;
+            }
             if op.op() == "revealUntilCharacterRestore" {
                 self.begin_revealed_character_prefix(actor, source_id)?;
                 continue;
