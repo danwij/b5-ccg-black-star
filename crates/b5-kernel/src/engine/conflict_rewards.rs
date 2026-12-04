@@ -1760,6 +1760,7 @@ impl Engine {
                                 && recalled_to_service)
                             || kind == "modifyPendingAttack"
                             || kind == "zathrasEffect"
+                            || kind == "protectFleetLeader"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
@@ -4177,6 +4178,7 @@ impl Engine {
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
             "zathrasEffect" => self.add_zathras_effect(actor, source_id, op, targets),
+            "protectFleetLeader" => self.protect_fleet_leader(source_id, targets),
             "protectFactionParticipantsWhenAttacked" => self.protect_attacked_participants(actor, source_id, op, targets),
             "opposeConflictWithBabylon" => self.oppose_conflict_with_babylon(actor, source_id, targets),
             "transformerSearch" => self.transformer_search(actor, source_id),
@@ -6110,6 +6112,52 @@ impl Engine {
             .ok_or_else(|| EngineError::Rejected("Choose an active conflict.".to_owned()))?;
         conflict.attacked_reductions.get_or_insert_default().push(reduction);
         Ok(())
+    }
+
+    // ts: Engine.grantActionEffect
+    /// `false` when the source has no card action to bind the grant to.
+    fn grant_action_effect(
+        &mut self,
+        source_id: &str,
+        target_id: &str,
+        kind: crate::model::ActionGrantKind,
+        amount: i64,
+    ) -> EngineResult<bool> {
+        let target = self.instance(target_id)?;
+        if !self.effect_source_applies(self.instance(source_id)?, target, None, &[])? {
+            return Ok(true);
+        }
+        let generation = target.entry_generation;
+        let Some(action_id) = self.ongoing_action_id(source_id)? else {
+            return Ok(false);
+        };
+        let grant = crate::model::ActionGrant {
+            action_id,
+            target_id: target_id.to_owned(),
+            generation,
+            turn: self.state.turn,
+            kind,
+            sustain_action_id: None,
+            amount: Some(amount),
+            ability: None,
+            seat_id: None,
+        };
+        self.state.action_grants.get_or_insert_default().push(grant);
+        Ok(true)
+    }
+
+    // ts: Engine.applyOps, the protectFleetLeader op
+    fn protect_fleet_leader(&mut self, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let kind = crate::model::ActionGrantKind::ProtectLeader;
+        if let Some(target) = targets.first()
+            && self.state.instances.contains_key(target)
+            && self.grant_action_effect(source_id, target, kind, 1)?
+        {
+            return Ok(());
+        }
+        Err(EngineError::Rejected(
+            "Leader protection needs an accepted source action.".to_owned(),
+        ))
     }
 
     // ts: Engine.loseRating
