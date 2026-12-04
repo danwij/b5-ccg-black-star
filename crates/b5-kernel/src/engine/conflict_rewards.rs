@@ -4177,6 +4177,7 @@ impl Engine {
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
             "zathrasEffect" => self.add_zathras_effect(actor, source_id, op, targets),
+            "transformerSearch" => self.transformer_search(actor, source_id),
             "growingDistrust" => self.add_growing_distrust(actor, source_id, targets),
             "drawCrusadeCards" => self.draw_crusade_cards(actor, amount()?),
             "reduceInfluencePerAttachedHostDestiny" => {
@@ -6001,6 +6002,66 @@ impl Engine {
         }
         let record = literal(Value::Object(record))?;
         self.state.zathras_effects.get_or_insert_default().push(record);
+        Ok(())
+    }
+
+    // ts: Engine.performTransformerSearch
+    fn transformer_search(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let generation = source.entry_generation;
+        if source.controller_seat != actor
+            || !self.in_play(source)
+            || self.host_text_blanked(source)?
+            // ts: Engine.transformerSearchUsed
+            || self.state.source_actions.iter().flatten().any(|action| {
+                action.source_id == source_id
+                    && action.game_use_key.as_deref() == Some("delenn-transformer-search")
+            })
+        {
+            return Err(EngineError::Rejected(
+                "That once-per-game search is unavailable.".to_owned(),
+            ));
+        }
+        let action_id = self.ongoing_action_id(source_id)?;
+        let action = self
+            .state
+            .source_actions
+            .iter_mut()
+            .flatten()
+            .find(|action| Some(&action.id) == action_id.as_ref())
+            .ok_or_else(|| {
+                EngineError::Rejected("The search must be a native character action.".to_owned())
+            })?;
+        action.game_use_key = Some("delenn-transformer-search".to_owned());
+        let deck = self.deck(actor);
+        let mut ids: Vec<&str> = Vec::new();
+        for name in ["Delenn Transformed", "Triluminary", "Chrysalis"] {
+            for id in &deck {
+                if self.def(self.instance(id)?)?.name == name {
+                    ids.push(id);
+                    break;
+                }
+            }
+        }
+        self.finish_search(actor, &ids)?;
+        // ts: Engine.recordDoomedSearch
+        if ids.is_empty() {
+            return Ok(());
+        }
+        let mut cards = Vec::new();
+        for id in ids {
+            let card = self.instance(id)?;
+            cards.push(json!({"id": id, "generation": card.entry_generation, "key": card.secret_key}));
+        }
+        let row = literal(json!({
+            "sourceId": source_id,
+            "sourceGeneration": generation,
+            "actor": actor,
+            "turn": self.state.turn,
+            "sequence": self.state.sequence,
+            "cards": cards,
+        }))?;
+        self.state.doomed_searches.get_or_insert_default().push(row);
         Ok(())
     }
 
