@@ -7,6 +7,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{action_active, active_factions, controlled, faction},
 };
+use crate::model::js::contains_word_ignore_ascii_case;
 use crate::model::{
     AbilityName, AftermathBehavior, CardInstance, CardType, CommitmentRole, ConflictState, MarkName, ZoneName,
 };
@@ -50,35 +51,127 @@ const MARKS: [MarkName; 6] = [
 ];
 
 impl Engine {
-    // ts: Engine.settlementEntries, rivalry branch
-    /// The fixed rivalry helper returns only unprotected, in-play Inner Circle characters
-    /// controlled by the selected target seat, excluding that faction's ambassador.
+    // ts: Engine.settlementEntries
     pub(crate) fn settlement_entries(
         &self,
         actor: &str,
         kind: &str,
-        _conflict: &ConflictState,
+        conflict: &ConflictState,
         targets: &[String],
     ) -> EngineResult<Vec<&CardInstance>> {
-        guard(kind != "rivalry", "settlementEntries: another settlement kind")?;
-        let target_refs: Vec<&str> = targets.iter().map(String::as_str).collect();
-        let target_seat = self.target_seat(&target_refs, actor);
+        let target_seat = if kind == "damned" {
+            conflict.initiator_seat.clone()
+        } else {
+            let target_refs: Vec<&str> = targets.iter().map(String::as_str).collect();
+            self.target_seat(&target_refs, actor)
+        };
         let mut entries = Vec::new();
         for card in self.state.instances.values() {
-            if !self.in_play(card)
-                || self.aftermath_protected(&card.controller_seat)
-                || card.controller_seat != target_seat
-                || card.zone != ZoneName::InnerCircle
-                || self.def(card)?.primary_type != CardType::Character
-                || self.state.factions.iter().any(|faction| {
-                    faction.ambassador_instance_id.as_deref() == Some(card.id.as_str())
-                })
-            {
+            if !self.in_play(card) || self.aftermath_protected(&card.controller_seat) {
                 continue;
             }
-            entries.push(card);
+            let eligible = if kind == "techno-virus" {
+                self.settlement_participant(card, conflict)
+                    && !self.has_techno_mage(&card.controller_seat)?
+            } else {
+                card.controller_seat == target_seat
+                    && self.def(card)?.primary_type == CardType::Character
+                    && (kind != "rivalry"
+                        || card.zone == ZoneName::InnerCircle
+                            && !self.state.factions.iter().any(|faction| {
+                                faction.ambassador_instance_id.as_deref() == Some(card.id.as_str())
+                            }))
+            };
+            if eligible {
+                entries.push(card);
+            }
         }
         Ok(entries)
+    }
+
+    // ts: Engine.settlementParticipant
+    fn settlement_participant(&self, card: &CardInstance, conflict: &ConflictState) -> bool {
+        conflict.commitments.iter().any(|c| {
+            c.instance_id == card.id
+                && c.entry_generation
+                    .is_none_or(|generation| generation == card.entry_generation)
+                && action_active(&self.state, c.card_action_id.as_deref())
+        })
+    }
+
+    /// The Techno-mage test of the `techno-virus` branch of `settlementEntries`.
+    fn has_techno_mage(&self, seat: &str) -> EngineResult<bool> {
+        for card in controlled(&self.state.instances, seat) {
+            if self.in_play(card)
+                && matches!(
+                    self.def(card)?.primary_type,
+                    CardType::Character | CardType::Fleet
+                )
+                && !self.host_text_blanked(card)?
+                && self
+                    .effective_bold_traits(card)?
+                    .iter()
+                    .any(|name| contains_word_ignore_ascii_case(name, "Techno-mage"))
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.settlementPayers
+    fn settlement_payers(&self, actor: &str, kind: &str) -> EngineResult<Vec<&CardInstance>> {
+        let word = match kind {
+            "front-page" => "Media",
+            "techno-virus" | "incantation" => "Techno-mage",
+            _ => return Ok(Vec::new()),
+        };
+        let mut payers = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card)
+                && !card.rotated
+                && !card.neutralized
+                && card.neutralized_at_turn != Some(self.state.turn)
+                && !self.host_text_blanked(card)?
+                && self
+                    .effective_bold_traits(card)?
+                    .iter()
+                    .any(|name| contains_word_ignore_ascii_case(name, word))
+                && self.can_rotate_card_for_cost(card)?
+                && self.payment_spendable(faction(&self.state, actor)?)?
+                    >= self.host_rotate_influence_cost(card)?
+            {
+                payers.push(card);
+            }
+        }
+        Ok(payers)
+    }
+
+    // ts: Engine.settlementLegal
+    pub(crate) fn settlement_legal(
+        &self,
+        actor: &str,
+        kind: &str,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if matches!(kind, "front-page" | "techno-virus" | "incantation")
+            && self.settlement_payers(actor, kind)?.is_empty()
+        {
+            return Ok(false);
+        }
+        if kind == "techno-virus" {
+            return Ok(conflict.initiator_seat == actor);
+        }
+        if kind == "damned" {
+            let entries = self.settlement_entries(actor, kind, conflict, &[])?;
+            return Ok(entries.len() >= 2
+                && entries.iter().any(|card| {
+                    !self.state.factions.iter().any(|faction| {
+                        faction.ambassador_instance_id.as_deref() == Some(card.id.as_str())
+                    })
+                }));
+        }
+        Ok(true)
     }
 
     // ts: Engine.resolutionAftermathPayers, the Pundits payer branch

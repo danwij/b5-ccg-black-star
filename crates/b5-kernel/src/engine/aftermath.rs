@@ -577,7 +577,12 @@ impl Engine {
                 return Ok(false);
             }
         }
-        guard(behavior.settlement.is_some(), "settlementLegal")?;
+        if let Some(settlement) = &behavior.settlement {
+            let kind = spelled(settlement).ok_or(EngineError::Invariant("a settlement kind"))?;
+            if !self.settlement_legal(seat_id, &kind, conflict)? {
+                return Ok(false);
+            }
+        }
         if let Some(recovery) = &behavior.recovery {
             match spelled(recovery).as_deref() {
                 Some("enhancements") => return unsupported("crystalParticipant"),
