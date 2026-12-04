@@ -854,7 +854,7 @@ impl Engine {
             }
             let mut exposed = false;
             for entry in self.resolution_participant_entries(conflict) {
-                if entry.role == crate::model::CommitmentRole::Support {
+                if entry.role == CommitmentRole::Support {
                     let card = self.instance(&entry.instance_id)?;
                     let definition = self.def(card)?;
                     if definition.primary_type == CardType::Character

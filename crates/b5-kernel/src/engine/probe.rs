@@ -1644,7 +1644,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let target = arguments.text(1)?;
             let replacement = arguments.text(2)?;
             let options: Value = arguments.parsed(3)?;
-            if options != json!({"free": false, "transferMarks": false}) {
+            if options != serde_json::json!({"free": false, "transferMarks": false}) {
                 return Err(EngineError::Unsupported("finishReplace: explicit options").into());
             }
             return mutate(engine, |copy| copy.finish_replace(actor, target, replacement, false));

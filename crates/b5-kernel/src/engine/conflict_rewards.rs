@@ -1129,7 +1129,8 @@ impl Engine {
         let conflict = self.conflict(id)?;
         let actor = &conflict.initiator_seat;
         let targets = self.arrest_dissidents_targets(actor)?;
-        let count = ((conflict.support - conflict.opposition).max(0) / 20).min(length_i64(targets.len())?);
+        let count = ((conflict.support - conflict.opposition).max(0) / 20)
+            .min(length_i64(targets.len(), "Arrest Dissidents target count")?);
         if count == 0 {
             return Ok(());
         }
@@ -1172,8 +1173,9 @@ impl Engine {
             return Err(changed());
         }
         let targets = self.arrest_dissidents_targets(actor)?;
-        let count = ((conflict.support - conflict.opposition).max(0) / 20).min(length_i64(targets.len())?);
-        if length_i64(answers.len())? != count
+        let count = ((conflict.support - conflict.opposition).max(0) / 20)
+            .min(length_i64(targets.len(), "Arrest Dissidents target count")?);
+        if length_i64(answers.len(), "Arrest Dissidents selection count")? != count
             || answers.iter().collect::<std::collections::BTreeSet<_>>().len() != answers.len()
             || answers.iter().any(|answer| {
                 !targets.iter().any(|card| {
@@ -3236,7 +3238,7 @@ impl Engine {
                 let victim = self.target_seat(&borrowed(targets), actor);
                 let free_trades: std::collections::HashSet<_> = self.state.relations.iter()
                     .filter(|relation| relation.kind == "free-trade"
-                        && self.diplomatic_state_active(relation) && relation.parties.contains(&victim))
+                        && self.reader().diplomatic_state_active(relation) && relation.parties.contains(&victim))
                     .map(|relation| relation.treaty.as_ref().map_or(relation.id.as_str(), |treaty| treaty.id.as_str()))
                     .collect();
                 let magnitude = |field: &str| op.get(field).and_then(Value::as_f64)

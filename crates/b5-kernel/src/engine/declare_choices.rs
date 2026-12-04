@@ -766,7 +766,7 @@ impl Engine {
             }))?;
         }
         if shai_temporary_strife {
-            host.purged_attached_marks = Some(Box::new(PublicCardMarks {
+            self.instance_mut(&host_id)?.purged_attached_marks = Some(Box::new(PublicCardMarks {
                 conspiracy: None,
                 destiny: None,
                 doom: None,

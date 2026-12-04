@@ -1585,6 +1585,7 @@ impl Engine {
             activated,
             variable_amount,
             strength,
+            tension_destination,
         ).and_then(|()| {
             if let Some((id, generation, severe, amount)) = stephen_target
                 && self.state.instances.get(&id).is_some_and(|target| {
@@ -1807,6 +1808,7 @@ impl Engine {
     }
 
     /// The effects inside the ability's card action.
+    #[allow(clippy::too_many_arguments)]
     fn activation_effects(
         &mut self,
         actor: &str,
@@ -1815,6 +1817,7 @@ impl Engine {
         activated: &ActivatedBehavior,
         variable_amount: Option<f64>,
         strength: Option<&StrengthChoice>,
+        tension_destination: Option<&str>,
     ) -> EngineResult<()> {
         if super::activation_options::galen_storage_activation(activated) {
             return self.prompt_galen_store(actor, instance_id);
