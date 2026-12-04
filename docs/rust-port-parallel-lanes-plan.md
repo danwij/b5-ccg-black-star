@@ -52,8 +52,8 @@ Cold builds cost 1,000-1,800 s, and today every milestone starts from a new, emp
 - Do **not** share one cargo target folder across worktrees. Tried 2026-12-01: cargo judges freshness by
   file times only, so a checkout can silently load another checkout's build, and the safe variant
   (forced rebuild on each switch) took 1,813 s, slower than a cold build.
-- About **4-5 lanes** on the 16 performance cores, each with `CARGO_BUILD_JOBS=3`, so lanes don't slow
-  each other's builds. Use the heavy-run lock to serialize full inventory runs and final verification.
+- The coordinator runs the shared build and verification under the heavy-run lock. The lanes prepare
+  patches concurrently while the coordinator verifies the candidate.
 
 ## 4. No duplicate work
 
@@ -68,11 +68,10 @@ Cold builds cost 1,000-1,800 s, and today every milestone starts from a new, emp
 
 After the in-flight activation and discard gates, gather the independently reviewed lane patches
 into one integration candidate before compiling. Keep the individual patches identifiable and record each
-change’s fixed witnesses. Compile each candidate once. For batches 5 and 10, run the complete 39,873-case
-Rust inventory on the candidate and compare it with the last verified full report. On the other
-batches, run the focused selector union on the previous and candidate executables. Keep mutation
-patches for investigating a mismatch or checking an uncertain witness. Run a narrower selector
-when a failure needs isolation.
+change’s fixed witnesses. Compile each candidate once. Starting with cycle 5 batch 6, run the complete
+39,873-case Rust inventory on every candidate before merging and compare it with the previous batch's
+verified full report. Check individual witnesses in that same report. Use focused selectors only to
+diagnose a failure or check an uncertain witness. Keep any mutation patches used in those diagnoses.
 
 Starting with cycle 4 batch 7, each of the six agents contributes ten change-sets per batch,
 for 60 total. The frontier and review agents also contribute implementation patches. Assign
@@ -80,25 +79,22 @@ every patch a reviewer other than its author. Record each change-set's owner, ex
 archived patch, fixed witness, and review. Count substantive changes with distinct acceptance
 witnesses. Keep prerequisites and corrective hunks with their owning change-set. Replace any
 deferred item with an independently reviewed change-set from the same owner before assembling
-the next candidate. The single shared gate retains three build jobs. Focused batches use three
-workers for their selected cases. Every fifth batch runs the full inventory once.
+the next candidate. Each numbered batch runs the full inventory once.
 
-Each integration fast-forward gets one progress line with the merge SHA, included changes,
-passing, unsupported, and failed by the scope actually run. Focused batches carry forward the
-last measured full-suite percentage with its checkpoint SHA. Report focused results in case counts
-and count changes. Measure the full-suite change at the next complete run. Per-change evidence
-comes from its focused witnesses.
+Each integration fast-forward gets one progress line with the merge SHA, included changes, full
+case counts and deltas, and the overall passing percentage. Per-change evidence comes from the
+fixed witness rows in the full report.
 
 | When | What runs | Who |
 |---|---|---|
 | While translating | prepare the selectors and fixed witnesses for each lane | lane agent |
-| Batches 1 through 4 and 6 through 9 | the same focused cases on the previous and candidate builds | integrator |
-| Batches 5 and 10 | all native cases once on the optimized candidate build | integrator, under the lock |
+| Every numbered batch | all native cases once on the optimized candidate build | integrator, under the lock |
 | End of the Rust migration | one final TypeScript shadow verification | integrator |
 
-Run the full Rust inventory with `B5_CASES_THREADS` set to the process’s available logical CPU
-count. The current host reports 20. The final shadow verification executes TypeScript fixtures to
-obtain the complete command, state, and projection reference for Rust.
+The shared runner sets Cargo's job limit and the case worker count to the process's available logical
+CPU count and records both in the run metadata. The current host reports 20. The final shadow
+verification executes TypeScript fixtures to obtain the complete command, state, and projection
+reference for Rust.
 
 Each lane saves its planted changes as a small patch file. If mutation testing is needed, run the
 compatible patches together in one isolated build and restore the clean source afterward. Keep
@@ -116,12 +112,11 @@ a separate record of mutations masked by another failed check.
    fixed integration worktree and combine the selectors before compiling.
 3. Use [`run-rust-batch.ps1`](../tools/kernel-parity/run-rust-batch.ps1) with PowerShell 7 from the primary checkout.
    Pass `-Lane`, `-PreviousRun` (the prior candidate directory), a fresh `-Output` under
-   `.b5-experiments/rust-port-lanes/`, the read-only `-Bases` fallback directory, and `-Batch`
-   from 1 to 10. For focused batches, pass the comma-separated `-Selector`. The runner captures the
-   focused baseline using the archived previous executable and runs the same cases on the candidate.
-   For batches 5 and 10, pass `-FullBaseline` with the last complete report. The runner builds the optimized
-   candidate and runs the full inventory using all logical processors. It saves the source revision,
-   executable and hash, logs, counts, and comparison. The shared lock serializes the runs.
+   `.b5-experiments/rust-port-lanes/`, the read-only `-Bases` fallback directory, `-Batch` from 1 to 10,
+   and `-FullBaseline` with the last verified full report. The runner builds the optimized candidate
+   and runs the full inventory using all logical processors. It saves the source revision, executable
+   and hash, logs, counts, and comparison. The shared lock serializes the runs. For a separate focused
+   diagnostic, `-Selector` runs the same selected cases on the previous and candidate builds.
 4. Inspect the intended assertions and the candidate comparison before a local fast-forward to
    `rust-port`. Report one merge line with passing, unsupported, failed, delta, and the percentage
    and revision of the latest full result. Update section 10 and retain candidate failures in fresh
@@ -241,8 +236,8 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
   whose tests stop on its guards (`B5_CASES_ONLY=<file names>`).
 
 - **Run cost:** the earlier full run took 335 s after a build of a few minutes. The shared runner
-  runs the full suite at full width under the heavy-run lock on batches 5 and 10. For the other
-  batches it runs the selected files with `B5_CASES_THREADS=3` while lanes prepare the next patches.
+  runs the full suite at full width under the heavy-run lock for every batch. A focused diagnostic
+  uses the same worker limit for its selected files.
 - **`cargo clippy --all-targets --all-features -D warnings` passes** again since `6eb783bb` (the case
   harness had 7 errors after the engine-cases merge), so it can be every lane's lint check.
 
@@ -1519,23 +1514,50 @@ counts above are read from the report only; no test was rerun.
   [Verified comparison](../.b5-experiments/rust-port-lanes/cycle-05-batch-04-compile-retry-20261204/candidate/frontier.json)
   [Exact selector union](../.b5-experiments/rust-port-lanes/cycle-05-batch-04-assembly-20261204/selectors.txt)
 
-  **Restart here.** Cycle 5, batch 5 uses `cycle-05-batch-04-compile-retry-20261204/candidate`
-  as `-PreviousRun`. The runner now uses a full-only check every fifth batch. Pass
-  `cycle-04-batch-10-full-retry-20261203/full/rust-cases.json` as `-FullBaseline` for the one
-  39,873-case run. Read the intended witness rows and check interim focused passes directly
-  from that full report. The last full Rust result remains **36.96%** at `433d557d`, with
-  14,737 passing and 25,136 unsupported out of 39,873. A strict source archive already
-  combines 50 changes from five owners, including the ten previously omitted Frontier methods.
-  Reviewer witness selection and source preparation are in progress.
-  [C5B5 source and checkpoint preparation](../.b5-experiments/rust-port-lanes/cycle-05-batch-05-assembly-20261204/)
-  [Last full report](../.b5-experiments/rust-port-lanes/cycle-04-batch-10-full-retry-20261203/full/frontier.json)
+- **Cycle 5, batch 5 of 10** — Merged at `337fdd223c4fee9beddd126e0b516e1211af1370` with 60
+  change-sets, ten each from Activation, Council, Recovery, Typed effects, Frontier, and Reviewer.
+  The Frontier stack restores the ten methods previously omitted from C5B3. The final candidate
+  also preserves Nightwatch rollback, Treachery tension attribution, and shared participation
+  ability ordering. The ownership archive records the corrective hunks and exact fixed witnesses.
+  [Source and ownership archive](../.b5-experiments/rust-port-lanes/cycle-05-batch-05-assembly-20261204/)
 
-  The structural resident diagnostic verified all 35 tutorial concession operations and all
-  36 recipient-history and replay operations. It then exposed setup pre-dispatch normalization
-  missing from the snapshot-order proof. The combined setup and final ordinary opening source
-  patch was applied and verified byte-for-byte in the separate validation workspace. Its native
-  runtime verification remains pending.
-  [Resident runtime evidence](../.b5-experiments/rust-resident-f5fa0c68-retry-20261204/)
+  **18,345 passed (+3,608), 21,528 were unsupported (−3,608), and zero failed or regressed.
+  Overall coverage is 46.01% across all 39,873 cases.** Another 1,332 reached a later step and 555
+  changed their guard at the same step. Zero stopped earlier or entered or left the inventory.
+  The supplemental comparison preserved all 17,433 distinct passes from the previous full checkpoint
+  and the four accepted interim focused comparisons. The full report also supplied 575 witness rows
+  for the 60 change-sets. The build took 5m 19s and the full run 987.13 seconds. The runner recorded
+  20 build jobs and 20 case workers. The executable SHA-256 was
+  `EBABDB81948CA8A1270F0489DA4B3DB0B760BE270B515CAC155D7128AAC6B17C` and the full report SHA-256 was
+  `4B49D0E7C593176246BDBD85E968A5771B5FEF11BD6256B25CAF4F9E7254F559`.
+  [Full comparison](../.b5-experiments/rust-port-lanes/cycle-05-batch-05-full-behavior-retry-20261204/full/frontier.json)
+  [Interim pass comparison](../.b5-experiments/rust-port-lanes/cycle-05-batch-05-full-behavior-retry-20261204/full/interim-accepted-passes.json)
+  [Fixed witness audit](../.b5-experiments/rust-port-lanes/cycle-05-batch-05-full-behavior-retry-20261204/full/witness-audit.json)
+
+  The initial two builds exposed compiler errors, and the first complete run at `1484ced9`
+  found 23 failures across Treachery, Ivory Towers, and outside-combat Military permission.
+  Treachery now preserves live commitment identity and the independent reversible receipt. The
+  rotation probe returns `undefined`, and outside attacks ignore only the Cease-Fire restriction.
+  The accepted retry passed 22 previously failing cases. The final one passed the earlier Treachery
+  assertion and reached the separate special-conflict scoring guard at step 53. Fixtures and expected
+  assertions remained fixed.
+  [Preserved compiler attempts and failed case evidence](../.b5-experiments/rust-port-lanes/cycle-05-batch-05-assembly-20261204/README.md)
+  [Comparison of the 23 previous failures](../.b5-experiments/rust-port-lanes/cycle-05-batch-05-full-behavior-retry-20261204/full/repaired-cases.json)
+
+  **Restart here.** Cycle 5, batch 6 uses `cycle-05-batch-05-full-behavior-retry-20261204/candidate`
+  as `-PreviousRun` and its `full/rust-cases.json` as `-FullBaseline`. Every numbered batch now
+  requires the full inventory before merging. All six owners began isolated drafts on the exact
+  verified engine revision. The first 40 changes have completed a joint source rehearsal, and the
+  owners are finishing independent review, exact witness refresh, and the Frontier and Reviewer
+  bundles. Only the coordinator stages, builds, and runs the numbered gate.
+  [Batch 6 source and witness handoff](../.b5-experiments/rust-port-lanes/cycle-05-batch-06-assembly-20261204/)
+
+  The verified engine revision also anchors a fresh editable resident validation workspace. The
+  rebased resident chain retains all strict fixture assertions and accounts for chooser-only
+  declaration-decline events in final opening. All 22 source files match the archived replay.
+  Dependency validation and structural resident runtime verification are running separately under
+  the shared lock. Keep the legacy resident modules until all 46 scenarios pass on the translated engine.
+  [Resident runtime evidence](../.b5-experiments/rust-resident-on-cycle-05-batch-05-20261204/)
 
 ## 10. Merge coverage ledger
 
@@ -1761,6 +1783,10 @@ cases, 585 reached a later step and 592 changed guards within a step. Zero stopp
 - **`53b99f0a`, cycle 5 batch 4 of 10** — 6,941 cases. **4,895 passing (+548), 2,046 unsupported
   (−548), zero failures and zero regressions**. Last full-suite coverage **36.96%** at `433d557d`.
   [Rust-only focused report](../.b5-experiments/rust-port-lanes/cycle-05-batch-04-compile-retry-20261204/candidate/frontier.json)
+
+- **`337fdd22`, cycle 5 batch 5 of 10** — Full 39,873 cases. **18,345 passing (+3,608),
+  21,528 unsupported (−3,608), zero failures or regressions, 46.01% overall coverage**.
+  [Full Rust report](../.b5-experiments/rust-port-lanes/cycle-05-batch-05-full-behavior-retry-20261204/full/frontier.json)
 
 The frontier tooling, case path isolation, registry order, and documentation commits contributed
 zero change to the case counts.

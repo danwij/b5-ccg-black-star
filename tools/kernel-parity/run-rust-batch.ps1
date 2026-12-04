@@ -11,16 +11,17 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$runFull = ($Batch % 5) -eq 0
-if ($runFull -ne [bool]$FullBaseline) {
-    throw 'Supply the last full report only for batches 5 and 10.'
+$filters = @($Selector -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$runFull = $filters.Count -eq 0
+if ($runFull -and !$FullBaseline) {
+    throw 'Supply the last verified full report in -FullBaseline.'
+}
+if (!$runFull -and $FullBaseline) {
+    throw 'Use -Selector for a focused diagnostic or -FullBaseline for full verification.'
 }
 if ([bool]$RetryBaseline -ne [bool]$RetryBaselineSha256 -or ($runFull -and $RetryBaseline)) {
     throw 'Supply both the archived focused retry run and its reviewed baseline report SHA-256.'
 }
-$filters = @($Selector -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-if (!$runFull -and !$filters) { throw 'Supply at least one focused fixture selector.' }
-
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $lanePath = (Resolve-Path -LiteralPath $Lane).Path
 $previous = (Resolve-Path -LiteralPath $PreviousRun).Path
@@ -28,6 +29,7 @@ $fallback = (Resolve-Path -LiteralPath $Bases).Path
 $fullReport = if ($FullBaseline) { (Resolve-Path -LiteralPath $FullBaseline).Path }
 $frontier = Join-Path $PSScriptRoot 'rust-case-frontier.mjs'
 $lockPath = Join-Path $root '.b5-experiments/rust-port-lanes/heavy-run.lock'
+$processorCount = [Environment]::ProcessorCount
 
 function Invoke-CaseRun($binary, $directory, $threads, $expectedReport) {
     $env:B5_CASES_OUT = $directory
@@ -65,7 +67,10 @@ try {
     $out = (New-Item -ItemType Directory -Path $Output).FullName
     $candidate = (New-Item -ItemType Directory -Path (Join-Path $out 'candidate')).FullName
     $profile = if ($runFull) { 'probe' } else { 'test' }
-    $metadata = @{ batch = $Batch; base = $oldRevision; candidate = $revision; profile = $profile; bases = $fallback }
+    $metadata = @{
+        batch = $Batch; base = $oldRevision; candidate = $revision; profile = $profile; bases = $fallback
+        buildJobs = $processorCount; caseWorkers = $processorCount
+    }
     if ($runFull) {
         $metadata.fullBaseline = $fullReport
     } else {
@@ -83,7 +88,7 @@ try {
 
     $env:B5_CASES_BASES_DIR = $fallback
     Remove-Item Env:B5_CASES_ONLY, Env:B5_CASES_RESUME, Env:B5_CASES_MATRIX_ONLY, Env:B5_CASES_MATRIX_TARGETS -ErrorAction SilentlyContinue
-    $env:CARGO_BUILD_JOBS = '3'
+    $env:CARGO_BUILD_JOBS = $processorCount
     $env:CARGO_PROFILE_TEST_DEBUG = '0'
     $env:CARGO_TARGET_DIR = Join-Path $lanePath 'crates/b5-kernel/target'
 
@@ -128,7 +133,7 @@ try {
             foreach ($artifact in 'rust-cases-only.json', 'cargo-cases.log', 'cargo-cases-exit.txt') {
                 Copy-Item -LiteralPath (Join-Path $archivedBaseline $artifact) -Destination $baseline
             }
-        } elseif ((Invoke-CaseRun $oldBinary $baseline 3 $baselineReport) -ne 0) {
+        } elseif ((Invoke-CaseRun $oldBinary $baseline $processorCount $baselineReport) -ne 0) {
             throw "The previous binary failed the focused baseline. See $baseline/cargo-cases.log."
         }
 
@@ -161,12 +166,12 @@ try {
     if ($runFull) {
         $full = (New-Item -ItemType Directory -Path (Join-Path $out 'full')).FullName
         $report = Join-Path $full 'rust-cases.json'
-        $fullStatus = Invoke-CaseRun $binary $full ([Environment]::ProcessorCount) $report
+        $fullStatus = Invoke-CaseRun $binary $full $processorCount $report
         Compare-CaseRun $full $report $fullReport
         if ($fullStatus -ne 0) { throw 'The full Rust runner failed.' }
     } else {
         $focusedReport = Join-Path $candidate 'rust-cases-only.json'
-        $focusedStatus = Invoke-CaseRun $binary $candidate 3 $focusedReport
+        $focusedStatus = Invoke-CaseRun $binary $candidate $processorCount $focusedReport
         Compare-CaseRun $candidate $focusedReport $baselineReport
         if ($focusedStatus -ne 0) { throw 'The focused Rust runner failed.' }
     }
