@@ -1759,6 +1759,7 @@ impl Engine {
                             || (kind == "retrieveDiscardToHand"
                                 && recalled_to_service)
                             || kind == "modifyPendingAttack"
+                            || kind == "zathrasEffect"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
@@ -4175,6 +4176,7 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "zathrasEffect" => self.add_zathras_effect(actor, source_id, op, targets),
             "growingDistrust" => self.add_growing_distrust(actor, source_id, targets),
             "drawCrusadeCards" => self.draw_crusade_cards(actor, amount()?),
             "reduceInfluencePerAttachedHostDestiny" => {
@@ -5871,16 +5873,12 @@ impl Engine {
                 "gainInfluence: redirected income",
             )?;
         }
-        guard(
-            gaining
-                && self.state.phase == PhaseName::Action
-                && self
-                    .state
-                    .zathras_effects
-                    .as_ref()
-                    .is_some_and(|effects| !effects.is_empty()),
-            "gainInfluence: intercepted influence",
-        )?;
+        let intercepted = if gaining && self.state.phase == PhaseName::Action {
+            self.intercepted_recipient(seat)?
+        } else {
+            None
+        };
+        let seat = intercepted.as_deref().unwrap_or(seat);
         guard(
             gaining
                 && self.state.instances.values().any(|card| {
@@ -5928,6 +5926,81 @@ impl Engine {
         }
         let record: OperationRecord = literal(record)?;
         self.state.operations.push(record);
+        Ok(())
+    }
+
+    // ts: gainInfluence (stats.ts), the intercept-influence chain of an Action round gain
+    fn intercepted_recipient(&self, seat: &str) -> EngineResult<Option<String>> {
+        let mut recipient = None::<String>;
+        let order: Vec<&str> = if self.state.initiative.is_empty() {
+            self.state.factions.iter().map(|f| f.seat_id.as_str()).collect()
+        } else {
+            self.state.initiative.iter().map(String::as_str).collect()
+        };
+        for actor in order {
+            for effect in self.state.zathras_effects.iter().flatten() {
+                if effect.kind != crate::model::NextCardCostOrRestoreTextOrInterceptInfluence::InterceptInfluence
+                    || effect.actor != actor
+                    || effect.target != recipient.as_deref().unwrap_or(seat)
+                    || effect.turn != self.state.turn
+                    || !super::helpers::action_active(&self.state, effect.card_action_id.as_deref())
+                {
+                    continue;
+                }
+                if self.state.factions.iter().any(|f| f.seat_id == actor && !f.eliminated) {
+                    recipient = Some(actor.to_owned());
+                }
+            }
+        }
+        Ok(recipient)
+    }
+
+    // ts: Engine.applyOps, the zathrasEffect op
+    fn add_zathras_effect(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let kind = op
+            .get("kind")
+            .and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("a zathrasEffect without a kind"))?;
+        let restore = kind == "restore-text";
+        let target = if restore {
+            targets
+                .first()
+                .cloned()
+                .ok_or(EngineError::Invariant("a text restoration without a target"))?
+        } else {
+            let targets: Vec<&str> = targets.iter().map(String::as_str).collect();
+            self.target_seat(&targets, actor)
+        };
+        let generation = self
+            .state
+            .instances
+            .get(source_id)
+            .ok_or(EngineError::Invariant("an effect source is missing"))?
+            .entry_generation;
+        let mut record = serde_json::Map::new();
+        record.insert("kind".to_owned(), json!(kind));
+        record.insert("sourceId".to_owned(), json!(source_id));
+        record.insert("sourceGeneration".to_owned(), json!(generation));
+        record.insert("actor".to_owned(), json!(actor));
+        record.insert("target".to_owned(), json!(target));
+        record.insert("turn".to_owned(), json!(self.state.turn));
+        if restore && let Some(card) = self.state.instances.get(&target) {
+            record.insert("targetGeneration".to_owned(), json!(card.entry_generation));
+        }
+        if let Some(id) = self.ongoing_action_id(source_id)? {
+            record.insert("cardActionId".to_owned(), json!(id));
+        }
+        if kind == "next-card-cost" {
+            record.insert("observedPlays".to_owned(), json!(self.zathras_play_count(&target)));
+        }
+        let record = literal(Value::Object(record))?;
+        self.state.zathras_effects.get_or_insert_default().push(record);
         Ok(())
     }
 

@@ -89,7 +89,8 @@ const SUPPORTED_KEYS: [&str; 57] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 28] = [
+const SUPPORTED_OPS: [&str; 29] = [
+    "zathrasEffect",
     "addConstructionToken",
     "addMark",
     "bankSponsorshipDiscount",
@@ -860,6 +861,16 @@ pub(super) fn servants_mark_search(ability: &ActivatedBehavior) -> bool {
                 && op.count.0 == 1.0 && op.reveal.is_none())
 }
 
+/// A `zathrasEffect` op, of the given kind when one is named.
+pub(super) fn zathras_effect(ability: &ActivatedBehavior, kind: Option<&str>) -> bool {
+    ability.ops.iter().any(|op| {
+        op.op() == "zathrasEffect"
+            && kind.is_none_or(|kind| {
+                serde_json::to_value(op).is_ok_and(|value| value.get("kind").and_then(Value::as_str) == Some(kind))
+            })
+    })
+}
+
 pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'_>> {
     let value = ability_value(ability)?;
     let fields = value
@@ -1280,6 +1291,17 @@ impl Engine {
                     .copied().unwrap_or(0) < 3)
         {
             return Ok(false);
+        }
+        if zathras_effect(ability, Some("restore-text")) {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            if (target.converted_card_type.is_none() && self.def(target)?.primary_type != CardType::Enhancement)
+                || !self.in_play(target)
+                || !self.host_text_blanked(target)?
+            {
+                return Ok(false);
+            }
         }
         if jeffrey_tension_rule(ability)
             && !self.behavior(source)?.is_some_and(|rule| rule.id == "character.jeffrey-sinclair")

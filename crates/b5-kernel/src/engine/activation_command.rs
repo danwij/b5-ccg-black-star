@@ -80,7 +80,8 @@ const COMMAND_KEYS: [&str; 44] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 25] = [
+const COMMAND_OPS: [&str; 26] = [
+    "zathrasEffect",
     "addConstructionToken",
     "addMark",
     "continuityCard",
@@ -619,6 +620,7 @@ fields
                     || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf")
                         && super::activation_options::abbut_conversion(ability)
                     || key == "allowSelfFactionTarget" && (super::activation_options::abbut_inspection(ability)
+                            || super::activation_options::zathras_effect(ability, None)
                             || super::activation_options::centauri_hand_top_activation(ability)))).map(String::as_str),
 "activate: an untranslated ability field",
         )?;
@@ -925,7 +927,8 @@ fields
                     || (super::activation_options::kullenbrak_event_gain(ability) && behavior.id == "character.kullenbrak")
                     || (super::activation_options::abbut_inspection(ability) && behavior.id == "character.abbut")
                     || (super::activation_options::ranger_reveal_activation(ability) && behavior.id == "group.ranger-operations")
-                    || (super::activation_options::centauri_hand_top_activation(ability) && behavior.id == "character.centauri-telepath") =>
+                    || (super::activation_options::centauri_hand_top_activation(ability) && behavior.id == "character.centauri-telepath")
+                    || super::activation_options::zathras_effect(ability, None) =>
             {
                 options = self.inspection_activation_faction_options(actor, source, activated)?;
             }
