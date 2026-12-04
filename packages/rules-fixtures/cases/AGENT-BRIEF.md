@@ -1,6 +1,6 @@
 # Brief for translation agents
 
-You translate engine test files into JSON case files. Work only in the git worktree `C:\Users\user\repos\b5-ccg-play\.claude\worktrees\engine-cases`; run every command from there and never `cd` to the main checkout.
+You translate engine test files into JSON case files. Work only in the git worktree `.claude\worktrees\engine-cases`; run every command from there and never `cd` to the main checkout.
 
 ## Before the first file
 

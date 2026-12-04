@@ -21,7 +21,7 @@
     {
       "seed": 43,
       "order": "forward",
-      "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\minbari-43-47\\43-forward.json",
+      "output": "tools\\import\\out\\computer-diagnostics\\minbari-43-47\\43-forward.json",
       "status": "wall-timeout",
       "elapsedMs": 120038.7687,
       "execution": {
@@ -57,7 +57,7 @@
     {
       "seed": 43,
       "order": "reverse",
-      "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\minbari-43-47\\43-reverse.json",
+      "output": "tools\\import\\out\\computer-diagnostics\\minbari-43-47\\43-reverse.json",
       "status": "wall-timeout",
       "elapsedMs": 120041.9132,
       "execution": {
@@ -93,7 +93,7 @@
     {
       "seed": 47,
       "order": "forward",
-      "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\minbari-43-47\\47-forward.json",
+      "output": "tools\\import\\out\\computer-diagnostics\\minbari-43-47\\47-forward.json",
       "status": "finished",
       "elapsedMs": 88631.95019999999,
       "execution": {
@@ -263,7 +263,7 @@
     {
       "seed": 47,
       "order": "reverse",
-      "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\minbari-43-47\\47-reverse.json",
+      "output": "tools\\import\\out\\computer-diagnostics\\minbari-43-47\\47-reverse.json",
       "status": "finished",
       "elapsedMs": 91569.8587,
       "execution": {
