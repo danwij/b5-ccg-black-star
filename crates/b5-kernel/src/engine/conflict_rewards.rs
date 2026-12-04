@@ -1760,6 +1760,7 @@ impl Engine {
                                 && recalled_to_service)
                             || kind == "modifyPendingAttack"
                             || kind == "inspectHandForEntry"
+                            || kind == "councilVote"
                             || kind == "continuityCard"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
@@ -1916,7 +1917,8 @@ impl Engine {
                 continue;
             }
             if op.op() == "councilVote" && (affirmation
-                || matches!(self.instance(source_id)?.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073" | "owner:20" | "owner:954"))
+                || matches!(self.instance(source_id)?.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073" | "owner:20" | "owner:954"
+                    | "owner:604" | "owner:1425" | "owner:1554" | "owner:712"))
             {
                 let spec = value.get("spec").ok_or(EngineError::Invariant("a named Council vote spec"))?;
                 self.open_named_council_vote(actor, source_id, spec, targets)?;

@@ -639,7 +639,7 @@ impl Engine {
             conflict.behavior_id == "conflict.affirmation-of-peace"
                 && conflict.card_instance_id.as_deref() == Some(source)
         });
-        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:720" | "owner:627" | "owner:1073" | "owner:20" | "owner:954" | "owner:369" | "owner:15" | "owner:1106") {
+        if conflict.is_none() && !matches!(source_card.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:211" | "owner:720" | "owner:627" | "owner:1073" | "owner:20" | "owner:954" | "owner:369" | "owner:15" | "owner:1106" | "owner:604" | "owner:1425" | "owner:1554" | "owner:712") {
             return Err(SPECIAL);
         }
         if matches!(source_card.definition_id.as_str(), "owner:20" | "owner:954")
