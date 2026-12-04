@@ -23,7 +23,7 @@ impl Engine {
         let mut has_ability = false;
         if let (Some(actor), Some(source)) = (actor, source) {
             let behavior = self.behavior(source)?;
-            if let Some(ability) = behavior.as_deref().and_then(super::action_options::activated_of) {
+            if let Some(ability) = behavior.as_deref().and_then(|behavior| super::action_options::activated_of(behavior)) {
                 has_ability = true;
                 if behavior.as_deref().is_none_or(|behavior| behavior.id != "character.lazarenn") {
                     return Err(EngineError::Unsupported("medicalLazarenn: another source"));

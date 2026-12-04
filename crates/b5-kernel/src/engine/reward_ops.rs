@@ -5,7 +5,7 @@
 use super::{
     Engine,
     draw::DrawKind,
-    error::{EngineError, EngineResult, guard},
+    error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, literal, safe_integer},
 };
 use crate::model::{
@@ -369,8 +369,9 @@ impl Engine {
     // ts: Engine.applyApplicableOps ignoreNormalDamageUntilEot
     fn katz_ignore_normal_damage(&mut self, source_id: &str, targets: &[String]) -> EngineResult<()> {
         let source = self.instance(source_id)?;
-        guard(!self.behavior(source)?.is_some_and(|behavior| behavior.id == "character.katz"),
-              "ignoreNormalDamageUntilEot: another source")?;
+        if !self.behavior(source)?.is_some_and(|behavior| behavior.id == "character.katz") {
+            return Err(EngineError::Unsupported("ignoreNormalDamageUntilEot: another source"));
+        }
         let target_id = self.damage_target(targets, "Choose a target.")?;
         let target = self.instance(&target_id)?;
         if !self.effect_source_applies(source, target, None, &[])? {

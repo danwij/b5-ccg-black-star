@@ -1063,7 +1063,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let faction_target=arguments.optional_parsed::<bool>(3)?.unwrap_or(false);
             json(engine.targeted_mark_requirement_met(arguments.text(0)?,requirement.as_ref(),arguments.text(2)?,faction_target)?)
         }
-        "resolutionPreview" => engine.resolution_preview(&arguments.conflict(0)?.id)?,
+        "resolutionPreview" => Ok(ProbeValue::Plain(
+            engine.resolution_preview(&arguments.conflict(0)?.id)?,
+        )),
         "resolutionParticipantEntries" => json(engine.resolution_participant_entries(arguments.conflict(0)?)),
         "lastDitchTargets" => json(engine.last_ditch_targets(
             arguments.text(0)?, arguments.conflict(1)?,

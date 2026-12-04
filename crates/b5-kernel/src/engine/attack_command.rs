@@ -2637,7 +2637,7 @@ impl Engine {
         let mut seizing = None;
         if attacking && amount > 0.0 {
             let actor = history.attacker_seat.as_deref()
-                .or_else(|| self.state.attack_context.as_ref().map(|context| context.actor.as_str()))
+                .or_else(|| self.state.attack_context.as_ref().and_then(|context| context.actor.as_deref()))
                 .unwrap_or(&source.controller_seat);
             if source.controller_seat == actor && source.controller_seat != controller
                 && card_type == CardType::Character && self.def(source)?.primary_type == CardType::Character

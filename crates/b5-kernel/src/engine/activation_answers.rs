@@ -209,9 +209,11 @@ impl Engine {
             }
             let behavior = self.behavior(self.instance(&source)?)?;
             let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "group.heralds-of-the-grey")
-                .and_then(activated_of).filter(|ability| super::activation_options::heralds_boost(ability))
+                .and_then(|behavior| activated_of(behavior))
+                .filter(|ability| super::activation_options::heralds_boost(ability))
+                .cloned()
             else { return rejected("That ability is not available."); };
-            return self.finish_activate_with(actor, &source, None, ability, None, None, Some(option));
+            return self.finish_activate_with(actor, &source, None, &ability, None, None, Some(option));
         }
         let target = js_string(pending.resume.get("targetId"))?;
         if !self.entry_is(&source, pending.resume.get("generation"))

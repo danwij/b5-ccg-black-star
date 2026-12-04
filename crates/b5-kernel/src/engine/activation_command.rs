@@ -1368,7 +1368,7 @@ impl Engine {
             let printed = self.def(self.instance(target)?)?.printed_cost
                 .ok_or_else(|| EngineError::Rejected("That target has no printed cost.".to_owned()))?;
             if let Some(error) = self.pay_influence(actor, printed.max(0) as f64)? {
-                return rejected(error);
+                return rejected(&error);
             }
         }
         if let Some(loss) = activated.lose_influence_cost

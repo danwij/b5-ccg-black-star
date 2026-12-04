@@ -361,7 +361,7 @@ impl Engine {
     fn resolve_minor_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         type Answer = fn(&mut Engine, &str, &str) -> EngineResult<()>;
         // `true` hands the answer the whole option, otherwise what follows the prefix.
-        let answers: [(&str, bool, Answer); 12] = [
+        let answers: [(&str, bool, Answer); 13] = [
             ("assist:", true, Engine::assist),
             ("heal:", false, Engine::heal),
             ("repair:", false, Engine::begin_fleet_repair),
@@ -997,7 +997,7 @@ impl Engine {
                 "publicPrompt":format!("{} may restore 1 influence.", seat.display_name),
                 "options":[{"id":"restore","label":"Restore 1 influence"},{"id":"decline","label":"Decline"}],
                 "min":1, "max":1,
-            }), super::helpers::literal(json!({
+            }), literal(json!({
                 "flow":"air-restore", "turn":self.state.turn, "actionActor":actor, "substantive":substantive,
             }))?)?;
             self.prompt(choice);
@@ -1006,7 +1006,7 @@ impl Engine {
     }
 
     pub(super) fn finish_air_restoration(
-        &mut self, actor: &str, choice: &crate::model::PendingChoice, answer: &str,
+        &mut self, actor: &str, choice: &PendingChoice, answer: &str,
     ) -> EngineResult<()> {
         let changed = || EngineError::Rejected("That restoration opportunity changed.".to_owned());
         if !matches!(answer, "restore" | "decline")

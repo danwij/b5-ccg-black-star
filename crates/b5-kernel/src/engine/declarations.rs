@@ -1159,7 +1159,6 @@ impl Engine {
                     | "activated-healing-amount"
                     | "activate-named-rotation"
                     | "foreign-character-action"
-                    | "response-card"
                     | "continuity-card"
                     | "card-play-negation"
                     | "conscript-entry"
