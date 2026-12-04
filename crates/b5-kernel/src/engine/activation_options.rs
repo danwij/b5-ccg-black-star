@@ -89,7 +89,8 @@ const SUPPORTED_KEYS: [&str; 57] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 33] = [
+const SUPPORTED_OPS: [&str; 34] = [
+    "agendaRoundNeutralize",
     "protectFleetLeader",
     "protectFactionParticipantsWhenAttacked",
     "opposeConflictWithBabylon",
@@ -1304,6 +1305,19 @@ impl Engine {
                 || !self.in_play(target)
                 || !self.host_text_blanked(target)?
             {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
+        if ability.ops.iter().any(|op| op.op() == "agendaRoundNeutralize") {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            let mut marks = 0.0;
+            for mark in [MarkName::Doom, MarkName::Shadow, MarkName::Vorlon] {
+                marks += self.mark_total(target, mark)?;
+            }
+            if marks < 5.0 {
                 return Ok(false);
             }
         }
