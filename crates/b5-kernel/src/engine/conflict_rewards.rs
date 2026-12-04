@@ -1491,15 +1491,15 @@ impl Engine {
                 self.check_shadow_war_threshold()?;
                 continue;
             }
-            if let EffectOp::Object34(discard) = op
-                && discard.card_type == crate::model::EffectOpObject34CardType::Aftermath
-                && self.behavior(self.instance(source_id)?)?
-                    .is_some_and(|behavior| behavior.id == "event.uncertain-futures")
-            {
+            if let EffectOp::Object34(discard) = op {
                 let named: Vec<_> = targets.iter().map(String::as_str).collect();
                 let target = self.target_seat(&named, actor);
                 let remaining = safe_integer(discard.amount.0, "a typed hand discard quantity")?;
-                self.prompt_uncertain_futures_discard(actor, source_id, &target, remaining)?;
+                let card_type = serde_json::to_value(discard.card_type)
+                    .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+                let card_type = card_type.as_str()
+                    .ok_or(EngineError::Invariant("a discarded card type is not a name"))?;
+                self.prompt_typed_hand_discard(actor, source_id, &target, card_type, remaining)?;
                 self.check_shadow_war_threshold()?;
                 continue;
             }
@@ -1746,9 +1746,7 @@ impl Engine {
                             || kind == "combatHistoryEvent"
                             || kind == "neutralizeTarget"
                             || kind == "neutralizeWithSevereFromMarks"
-                            || (kind == "grantTrait"
-                                && matches!(value.get("trait").and_then(Value::as_str), Some("Techno-mage" | "Nightwatch" | "Ranger"))
-                                && value.get("allowFleet").is_none())
+                            || kind == "grantTrait"
                             || (kind == "temporaryMark"
                                 && value.get("mark").and_then(Value::as_str) == Some("strife")
                                 && value.get("amount").and_then(Value::as_f64) == Some(1.0))
@@ -1762,11 +1760,60 @@ impl Engine {
                             || kind == "zathrasEffect"
                             || kind == "grantAttackOutgoingBonus"
                             || kind == "protectFleetLeader"
+                            || kind == "inspectHandForEntry"
+                            || kind == "councilVote"
+                            || kind == "continuityCard"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
                 )?;
                 self.card_targets_accept(actor, source_id, &card_targets, targets)?;
+            }
+            if let EffectOp::Object95(inspection) = op {
+                let entry = match inspection.entry {
+                    crate::model::EffectOpObject95Entry::Location => "location",
+                    crate::model::EffectOpObject95Entry::Agenda => "agenda",
+                };
+                let raw: Vec<&str> = targets.iter().map(String::as_str).collect();
+                let seat = self.target_seat(&raw, actor);
+                self.begin_hand_entry_inspection(actor, source_id, &seat, entry)?;
+                continue;
+            }
+            if op.op() == "refreshShadowHands" {
+                let queue: Vec<String> = self.turn_order().into_iter().filter(|seat| seat != actor).collect();
+                self.refresh_shadow_hand(actor, source_id, &queue)?;
+                continue;
+            }
+            if op.op() == "entryPolicyEvent" {
+                self.apply_charting_agenda(actor, source_id)?;
+                continue;
+            }
+            if let EffectOp::Object18(inspection) = op {
+                let seat = match inspection.who {
+                    crate::model::ActorOrTarget::Actor => actor.to_owned(),
+                    crate::model::ActorOrTarget::Target => {
+                        let raw: Vec<&str> = targets.iter().map(String::as_str).collect();
+                        self.target_seat(&raw, actor)
+                    }
+                };
+                let amount = safe_integer(inspection.amount.0, "a deck inspection count").ok()
+                    .and_then(|count| usize::try_from(count).ok())
+                    .ok_or_else(|| EngineError::Rejected("Choose a nonnegative inspection count.".to_owned()))?;
+                self.begin_deck_order_inspection(actor, source_id, &seat, amount)?;
+                continue;
+            }
+            if let EffectOp::Object114(blind) = op {
+                let amount = safe_integer(blind.amount.0, "a blind discard count")?;
+                self.blind_discard_to_deck(actor, amount)?;
+                continue;
+            }
+            if op.op() == "revealUntilCharacterRestore" {
+                self.begin_revealed_character_prefix(actor, source_id)?;
+                continue;
+            }
+            if let EffectOp::Object59(temporal) = op {
+                self.apply_final_temporal(actor, source_id, temporal.kind, targets)?;
+                continue;
             }
             if matches!(op, EffectOp::Object234(_)) {
                 let seat = faction(&self.state, actor)?;
@@ -1871,7 +1918,8 @@ impl Engine {
                 continue;
             }
             if op.op() == "councilVote" && (affirmation
-                || matches!(self.instance(source_id)?.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073" | "owner:20" | "owner:954"))
+                || matches!(self.instance(source_id)?.definition_id.as_str(), "owner:1385" | "owner:40" | "owner:851" | "owner:1073" | "owner:20" | "owner:954"
+                    | "owner:604" | "owner:1425" | "owner:1554" | "owner:712"))
             {
                 let spec = value.get("spec").ok_or(EngineError::Invariant("a named Council vote spec"))?;
                 self.open_named_council_vote(actor, source_id, spec, targets)?;
@@ -3100,6 +3148,12 @@ impl Engine {
         };
         let who = op.get("who").and_then(Value::as_str);
         match kind {
+            "conflictBenefit" if op.get("kind").and_then(Value::as_str) == Some("aid") => {
+                self.apply_aid_benefit(actor, source_id)
+            }
+            "conflictBenefit" if op.get("kind").and_then(Value::as_str) == Some("squeeze") => {
+                self.prompt_squeeze_benefit(actor, source_id)
+            }
             "conflictBenefit" => self.prompt_neutralization_benefit(
                 actor,
                 source_id,
@@ -4675,6 +4729,12 @@ impl Engine {
                 self.record_benefit(json!({
                     "kind": "councilVoteControl", "seatId": actor, "amount": 1, "ruleEffectId": id,
                 }))
+            }
+            "councilOutcome" if op.get("kind").and_then(Value::as_str) == Some("allies") => {
+                self.apply_allies_outcome(source_id)
+            }
+            "councilOutcome" if op.get("kind").and_then(Value::as_str) == Some("plague") => {
+                self.apply_plague_outcome(source_id)
             }
             "councilOutcome" if op.get("kind").and_then(Value::as_str) == Some("league") => {
                 if let Some(conflict) = self.current_resolving()?.filter(|conflict| {

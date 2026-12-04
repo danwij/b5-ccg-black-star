@@ -545,7 +545,7 @@ impl Engine {
     }
 
     /// `finishCopiedEventChoice`: only a stored event replay of this seat does anything.
-    fn copied_event_choice_guard(&self, actor: &str) -> EngineResult<()> {
+    pub(super) fn copied_event_choice_guard(&self, actor: &str) -> EngineResult<()> {
         guard(
             self.state
                 .premonition_replays

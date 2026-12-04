@@ -7,6 +7,7 @@ use super::{
     draw::DrawKind,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, literal, safe_integer},
+    monitored_contracts::wire,
 };
 use crate::model::{
     AbilityName, ActionGrant, ActionGrantKind, CardType, CommitmentRole, ConflictState,
@@ -71,17 +72,40 @@ impl Engine {
         Ok(())
     }
 
-    fn grant_acquired_trait(&mut self, source_id: &str, targets: &[String], acquired: &str) -> EngineResult<()> {
+    fn grant_acquired_trait(
+        &mut self, source_id: &str, targets: &[String], acquired: &str, allow_fleet: bool,
+    ) -> EngineResult<()> {
         let target_id = self.damage_target(targets, "Choose an in-play eligible card to acquire bold text.")?;
         let target = self.instance(&target_id)?;
-        if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {
+        let kind = match target.converted_card_type {
+            Some(converted) => wire(&converted)?,
+            None => wire(&self.def(target)?.primary_type)?,
+        };
+        if !self.in_play(target) || !(kind == "character" || allow_fleet && kind == "fleet") {
             return rejected("Choose an in-play eligible card to acquire bold text.");
+        }
+        let acquired = acquired.trim();
+        if acquired.is_empty() {
+            return rejected("An acquired trait must be named.");
         }
         let wanted = acquired.to_lowercase();
         if self.effective_bold_traits(target)?.iter().any(|text| text.to_lowercase().contains(&wanted)) {
             return Ok(());
         }
-        self.acquired_trait_benefit_guard(target, acquired)?;
+        if wanted.contains("psi corps")
+            && (!self.host_text_blanked(target)?
+                && self.behavior(target)?.is_some_and(|behavior| {
+                    behavior.character.as_ref().is_some_and(|c| c.cannot_be_psi_corps == Some(true))
+                })
+                || self.active_host_enhancements(target)?.iter()
+                    .any(|effect| effect.host_cannot_be_psi_corps == Some(true)))
+        {
+            return Ok(());
+        }
+        // Only a character earns a group's acquired-trait benefit.
+        if kind == "character" {
+            self.acquired_trait_benefit_guard(target, acquired)?;
+        }
         let generation = target.entry_generation;
         let seat = target.controller_seat.clone();
         let source_generation = self.instance(source_id)?.entry_generation;
@@ -280,13 +304,9 @@ impl Engine {
             }
             "declareWarState" => self.declare_war_state(actor, source_id, targets)?,
             "neutralizeTarget" => self.neutralize_target(targets)?,
-            "grantTrait" if (matches!(op.get("trait").and_then(Value::as_str), Some("Techno-mage" | "Nightwatch"))
-                || (op.get("trait").and_then(Value::as_str) == Some("Ranger")
-                    && self.behavior(self.instance(source_id)?)?
-                        .is_some_and(|behavior| behavior.id == "enhancement.ranger-training")))
-                && op.get("allowFleet").is_none() =>
-            {
-                self.grant_acquired_trait(source_id, targets, text(op, "trait")?)?;
+            "grantTrait" => {
+                let fleets = op.get("allowFleet").and_then(Value::as_bool) == Some(true);
+                self.grant_acquired_trait(source_id, targets, text(op, "trait")?, fleets)?;
             }
             "temporaryMark" if op.get("mark").and_then(Value::as_str) == Some("strife")
                 && op.get("amount").and_then(Value::as_f64) == Some(1.0) =>

@@ -49,6 +49,12 @@ fn inspection_page(option: &str) -> EngineResult<usize> {
         .map_err(|_| EngineError::Rejected("Choose a hand page.".to_owned()))
 }
 
+fn is_card_type(kind: crate::model::CardType, name: &str) -> EngineResult<bool> {
+    let value = serde_json::to_value(kind)
+        .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+    Ok(value.as_str() == Some(name))
+}
+
 fn object(value: Value) -> EngineResult<Map<String, Value>> {
     match value {
         Value::Object(fields) => Ok(fields),
@@ -165,9 +171,9 @@ impl Engine {
         self.begin_inspection_review(actor, source, &entries, &names, DeckOrHand::Deck)
     }
 
-    // ts: Engine.beginTypedHandDiscard, exclusively the printed Uncertain Futures effect.
-    pub(super) fn prompt_uncertain_futures_discard(
-        &mut self, actor: &str, source: &str, target: &str, remaining: i64,
+    // ts: Engine.beginTypedHandDiscard
+    pub(super) fn prompt_typed_hand_discard(
+        &mut self, actor: &str, source: &str, target: &str, card_type: &str, remaining: i64,
     ) -> EngineResult<()> {
         if remaining <= 0 {
             return Ok(());
@@ -177,7 +183,7 @@ impl Engine {
         let mut names = Vec::new();
         for card in self.hand(target)?.into_iter().filter(|card| card.id != source) {
             let definition = self.def(card)?;
-            if definition.primary_type == crate::model::CardType::Aftermath {
+            if is_card_type(definition.primary_type, card_type)? {
                 options.push(json!({"id":card.id,"label":definition.name}));
             }
             entries.push(IdGenerationKey { id: card.id.clone(), key: card.secret_key.clone(),
@@ -187,11 +193,11 @@ impl Engine {
         if !options.is_empty() {
             let choice = self.choice(json!({
                 "chooserSeat":target,"kind":"hand-discard","optional":false,"visibility":"chooser",
-                "prompt":format!("Choose a aftermath to discard ({remaining} remaining)."),
+                "prompt":format!("Choose a {card_type} to discard ({remaining} remaining)."),
                 "publicPrompt":format!("{} is choosing cards to discard.", self.name(target)),
                 "options":options,"min":1,"max":1
             }),object(json!({"flow":"typed-hand-discard","sourceId":source,"effectActor":actor,
-                "cardType":"aftermath","remaining":remaining}))?)?;
+                "cardType":card_type,"remaining":remaining}))?)?;
             self.prompt(choice);
             return Ok(());
         }
@@ -207,7 +213,7 @@ impl Engine {
         self.prompt_inspection_review(actor, source, &entries, 0, DeckOrHand::Hand, None)
     }
 
-    pub(super) fn finish_uncertain_futures_discard(
+    pub(super) fn finish_typed_hand_discard(
         &mut self, actor: &str, selected: &str, pending: &PendingChoice,
     ) -> EngineResult<()> {
         let resume = &pending.resume;
@@ -215,17 +221,14 @@ impl Engine {
             .ok_or(EngineError::Invariant("a typed discard source is missing"))?;
         let owner = resume.get("effectActor").and_then(Value::as_str)
             .ok_or(EngineError::Invariant("a typed discard effect actor is missing"))?;
-        if resume.get("cardType").and_then(Value::as_str) != Some("aftermath")
-            || !self.behavior(self.instance(source)?)?.is_some_and(|behavior| behavior.id == "event.uncertain-futures")
-        {
-            return Err(EngineError::Unsupported("typed-hand-discard: a different effect"));
-        }
+        let card_type = resume.get("cardType").and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("a typed discard card type is missing"))?;
         let rejected = || EngineError::Rejected("Choose a matching card from your hand.".to_owned());
         let card = self.state.instances.get(selected).filter(|card|
             selected != source && card.zone == ZoneName::Hand && self.zone_seat(card) == actor
         ).ok_or_else(rejected)?;
         let definition = self.def(card)?.into_owned();
-        if definition.primary_type != crate::model::CardType::Aftermath {
+        if !is_card_type(definition.primary_type, card_type)? {
             return Err(rejected());
         }
         let play = self.state.event_plays.iter().rposition(|play|
@@ -250,7 +253,7 @@ impl Engine {
         self.state.event_plays.get_mut(play).ok_or(EngineError::Invariant("a typed discard event play is missing"))?
             .operation_ids.extend(ids);
         self.log("public", &format!("{} discards {}.", self.name(actor), definition.name), None)?;
-        self.prompt_uncertain_futures_discard(owner, source, actor, remaining - 1)
+        self.prompt_typed_hand_discard(owner, source, actor, card_type, remaining - 1)
     }
 
     // ts: Engine.startFollowReview and Engine.promptFollowDiscard (Underutilized Resources)
@@ -516,7 +519,7 @@ impl Engine {
         Ok(())
     }
 
-    fn begin_inspection_review(
+    pub(super) fn begin_inspection_review(
         &mut self,
         actor: &str,
         source: &str,
@@ -1073,8 +1076,10 @@ impl Engine {
             && self.definition_behavior(self.def(card)?.as_ref())?
                 .is_some_and(|behavior| matches!(
                     (behavior.id.as_str(), zone),
-                    ("event.minds-eye" | "event.conspiracy" | "event.uncertain-futures", DeckOrHand::Hand) | ("event.things-to-come" | "character.abbut", DeckOrHand::Deck)
-                ))
+                    ("event.minds-eye" | "event.conspiracy", DeckOrHand::Hand) | ("event.things-to-come" | "character.abbut", DeckOrHand::Deck)
+                ) || (zone == DeckOrHand::Hand && behavior.event.as_ref().is_some_and(|event| {
+                    event.ops.iter().any(|op| op.op() == "discardHandTypeOrShow")
+                })))
         {
             if option == "done" {
                 return Ok(());
@@ -1088,6 +1093,28 @@ impl Engine {
         } else {
             serde_json::to_value(resume).map_err(|error| EngineError::Unrepresentable(error.to_string()))?
         };
+        if review
+            && context.get("kind").and_then(Value::as_str) == Some("order")
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+        {
+            let entries = context.get("entries").cloned().unwrap_or(Value::Null);
+            if option == "done" {
+                let seat: String = literal(context.get("deckSeat").cloned().unwrap_or(Value::Null))?;
+                return self.prompt_inspected_deck_order(actor, source, &seat, &entries, &[]);
+            }
+            let cards: Vec<IdGenerationKey> = literal(entries)?;
+            return self.prompt_inspection_review(actor, source, &cards, inspection_page(option)?, DeckOrHand::Deck, Some(context));
+        }
+        if review
+            && context.get("kind").and_then(Value::as_str) == Some("hand-entry")
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+        {
+            if option == "done" {
+                return self.prompt_inspected_hand_entry(actor, &context);
+            }
+            let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(Value::Null))?;
+            return self.prompt_inspection_review(actor, source, &entries, inspection_page(option)?, DeckOrHand::Hand, Some(context));
+        }
         if review && context.get("kind").and_then(Value::as_str) == Some("hand-top")
             && zone == Some(DeckOrHand::Hand)
             && let Some(source) = resume.get("sourceId").and_then(Value::as_str)

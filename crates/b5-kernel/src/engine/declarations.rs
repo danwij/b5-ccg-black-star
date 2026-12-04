@@ -1233,6 +1233,12 @@ impl Engine {
                     | "hand-inspection"
                     | "retain-top-entry"
                     | "typed-hand-discard"
+                    | "inspected-hand-entry"
+                    | "shadow-refresh-offer"
+                    | "shadow-refresh-exhaustion"
+                    | "inspection-order"
+                    | "third-age-order"
+                    | "revealed-prefix-restore"
                     | "inspection-rotation-costs"
                     | "inspection-hand-target"
                     | "inspection-bottom"
@@ -1517,6 +1523,9 @@ impl Engine {
             return self.finish_attack_reveal_choice(actor, pending, option_ids);
         }
         if flow == Some("conflict-benefit") {
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("squeeze") {
+                return self.finish_squeeze_benefit(actor, pending, option_ids);
+            }
             return self.finish_neutralization_benefit(pending, option_ids);
         }
         if flow == Some("council-location") {
@@ -1668,8 +1677,23 @@ impl Engine {
             Some("inspection-hand-target") => {
                 return self.answer_portents_hand(actor, pending, &option);
             }
+            Some("revealed-prefix-restore") => {
+                return self.answer_revealed_prefix(actor, pending, &option);
+            }
+            Some("inspected-hand-entry") => {
+                return self.finish_inspected_hand_entry(actor, pending, &option);
+            }
+            Some("shadow-refresh-offer" | "shadow-refresh-exhaustion") => {
+                return self.answer_shadow_refresh(actor, pending, &option);
+            }
+            Some("inspection-order") => {
+                return self.answer_inspection_order(actor, pending, &option);
+            }
+            Some("third-age-order") => {
+                return self.answer_third_age_order(actor, pending, &option);
+            }
             Some("typed-hand-discard") => {
-                return self.finish_uncertain_futures_discard(actor, &option, pending);
+                return self.finish_typed_hand_discard(actor, &option, pending);
             }
             Some("follow-hand-player") => {
                 return self.answer_precision_strike_hand(actor, pending, &option);

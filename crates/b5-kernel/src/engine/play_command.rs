@@ -3034,13 +3034,15 @@ impl Engine {
             card.entry_promotion_applications.is_some(),
             "finishPlay: promotion applications",
         )?;
-        guard(
-            event
-                .ops
-                .iter()
-                .any(|op| matches!(op.op(), "blindDiscardToDeck" | "refreshShadowHands")),
-            "finishPlay: a reordered instance",
-        )?;
+        // These replays read the discard pile, so TypeScript moves the played card to the end.
+        if event
+            .ops
+            .iter()
+            .any(|op| matches!(op.op(), "blindDiscardToDeck" | "refreshShadowHands"))
+            && let Some(card) = self.state.instances.remove(card_id)
+        {
+            self.state.instances.insert(card_id.to_owned(), card)?;
+        }
         let summary = format!("{} plays {}.", self.name(actor), definition.name);
         self.log("public", &summary, None)?;
         let paid = PlayCost {
@@ -3394,7 +3396,8 @@ impl Engine {
         self.finish_play(actor, id, None)
     }
 
-    fn apply_charting_agenda(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+    // ts: Engine.applyEntryPolicyEvent, the chart kind
+    pub(super) fn apply_charting_agenda(&mut self, actor: &str, id: &str) -> EngineResult<()> {
         let source = self.instance(id)?;
         guard(source.definition_id != "owner:229", "applyEntryPolicyEvent")?;
         let Some(choice) = &source.entry_policy_choice else {
@@ -3443,9 +3446,6 @@ impl Engine {
                 receipt.insert("effectSequence".into(), json!(sequence));
             }
             self.record_benefit(Value::Object(receipt))?;
-        }
-        if event.entry_policy_event == Some(crate::model::EntryPolicyEventKind::Chart) {
-            self.apply_charting_agenda(actor, card_id)?;
         }
         let control = event.conflict_control.map(wire).transpose()?;
         let records_application = is_reversal(event)

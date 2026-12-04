@@ -1620,7 +1620,7 @@ impl Engine {
 
     // ts: Engine.removePriorAgendasForReplacement
     /// An attachment the old agenda would pass to the new one is not translated.
-    fn remove_prior_agendas_for_replacement(
+    pub(super) fn remove_prior_agendas_for_replacement(
         &mut self,
         actor: &str,
         replacement: &str,
