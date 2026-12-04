@@ -7,6 +7,7 @@
 //! `activatedTargetLegal` cannot be skipped. The option previews are not translated: an option
 //! that TypeScript would give one is refused by name.
 
+use super::error::guard_named;
 use super::{
     CharacterPaymentContext, Engine,
     action_options::{Collected, activation_choices, activated_of, character_activated_choices},
@@ -864,8 +865,8 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
     let fields = value
         .as_object()
         .ok_or(EngineError::Invariant("an activated ability: an object"))?;
-    guard(
-        fields.keys().any(|key| {
+    guard_named(
+fields.keys().find(|&key| {
             !(SUPPORTED_KEYS.contains(&key.as_str())
                 || key == "conditionAction" && quest_activation(ability)
                 || matches!(key.as_str(), "requireTargetEventInfluenceGain" | "oncePerTargetPerTurn")
@@ -949,8 +950,8 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                 || key == "endReadyInfluenceCost"
                     && ability.ordered_discard == Some(ActivatedBehaviorOrderedDiscard::TopToDeck)
                     && ability.end_ready_influence_cost.is_some_and(|cost| cost.0 == 7.0))
-        }),
-        "activation options: an untranslated ability field",
+        }).map(String::as_str),
+"activation options: an untranslated ability field",
     )?;
     let mut repairs_per_military = false;
     let mut repairs_damage = false;
@@ -973,8 +974,8 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
             && ability.target == ActivatedBehaviorTarget::NoneValue
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
-        guard(
-            (!SUPPORTED_OPS.contains(&name) && !fleet_effect_rotate && !wisdom && !galen_storage && !psi_bottom && !ranger_reveal && !centauri_inspection && !abbut_inspection(ability) && !lennan_repair(ability) && !looking_ahead_inspection(ability) && !quest_activation_op(ability, op)
+        guard_named(
+((!SUPPORTED_OPS.contains(&name) && !fleet_effect_rotate && !wisdom && !galen_storage && !psi_bottom && !ranger_reveal && !centauri_inspection && !abbut_inspection(ability) && !lennan_repair(ability) && !looking_ahead_inspection(ability) && !quest_activation_op(ability, op)
                 && !(name == "readyAction" && (sector_90_ready(ability).is_some()
                       || repeating_lasers_ready(ability).is_some() || katai_ready(ability).is_some()
                       || shal_mayan_ready(ability).is_some()))
@@ -1002,8 +1003,8 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
                 && !(name == "grantAlternateOpposition" && gobel_opposition(ability))
                 && !(name == "suppressOppositionAtResolution" && milashi_suppression(ability))
                 && !(name == "loseInfluence" && kullenbrak_event_gain(ability)))
-                || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
-            "activation options: an untranslated effect op",
+                || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true))).then_some(name),
+"activation options: an untranslated effect op",
         )?;
         needs_galen_storage |= galen_storage;
         repairs_per_military |= name == "repairPerBaseMilitary";

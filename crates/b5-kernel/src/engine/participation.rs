@@ -15,6 +15,7 @@
 //! directly.
 
 use super::content::BehaviorCow;
+use super::error::guard_named;
 use super::{
     Engine,
     blanking::unstuck_placeholder,
@@ -239,8 +240,8 @@ impl Engine {
         )?;
         let behavior = printed_conflict(conflict)?;
         if let Some(rule) = conflict_part(&behavior) {
-            guard(
-                rule.faction_service.is_some()
+            guard_named(
+(rule.faction_service.is_some()
                     || truthy(rule.psi_attack_sustain)
                     || truthy(rule.limited_strike)
                     || rule.multilateral_outcome.is_some()
@@ -249,8 +250,8 @@ impl Engine {
                     || rule.highest_trait_participation.is_some()
                     || rule.targeted_resolution.is_some()
                     || truthy(rule.babylon_excalibur_military_support)
-                    || rule.civic_outcome.is_some_and(|kind| kind != crate::model::ConflictBehaviorCivicOutcome::Agitation),
-                "participation: special conflict",
+                    || rule.civic_outcome.is_some_and(|kind| kind != crate::model::ConflictBehaviorCivicOutcome::Agitation)).then_some(conflict.behavior_id.as_str()),
+"participation: special conflict",
             )?;
         }
         for card in state.instances.values() {
@@ -270,14 +271,14 @@ impl Engine {
                     || e.continuity_policy
                         .is_some_and(|p| p != ContinuityCardPolicy::IsaPresident)
             });
-            guard(enhancement, "participation: an enhancement mechanism")?;
-            guard(
-                behavior.aftermath.as_ref().is_some_and(|a| {
+            guard_named(enhancement.then_some(behavior.id.as_str()), "participation: an enhancement mechanism")?;
+            guard_named(
+(behavior.aftermath.as_ref().is_some_and(|a| {
                     truthy(a.learned_participation)
                         || a.host_participation.is_some()
                         || a.recovery_constraint.is_some()
-                }),
-                "participation: an aftermath mechanism",
+                })).then_some(behavior.id.as_str()),
+"participation: an aftermath mechanism",
             )?;
             guard(
                 self.ongoing_kind(card)? == Some(OngoingCardPolicy::Irrelevant),

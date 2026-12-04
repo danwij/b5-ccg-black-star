@@ -5,6 +5,7 @@
 //! is translated: [`COMMAND_KEYS`] and [`COMMAND_OPS`]. Anything else is refused before the first
 //! write that would depend on it.
 
+use super::error::guard_named;
 use super::{
     Engine, NativeOffer,
     activation_options::Supported,
@@ -143,8 +144,8 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
             && ability.target == ActivatedBehaviorTarget::NoneValue
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
-        guard(
-            (!COMMAND_OPS.contains(&name) && !fleet_effect_rotate && !wisdom && !psi_bottom && !ranger_reveal && !centauri_inspection
+        guard_named(
+((!COMMAND_OPS.contains(&name) && !fleet_effect_rotate && !wisdom && !psi_bottom && !ranger_reveal && !centauri_inspection
                 && !super::activation_options::lennan_repair(ability)
                 && !super::activation_options::looking_ahead_inspection(ability)
                 && !super::activation_options::galen_storage_activation(ability)
@@ -181,8 +182,8 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                     || super::activation_options::katai_ready(ability).is_some()
                     || super::activation_options::shal_mayan_ready(ability).is_some()))
                 && !super::activation_options::abbut_inspection(ability))
-                || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true)),
-            "activate: an untranslated effect op",
+                || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true))).then_some(name),
+"activate: an untranslated effect op",
         )?;
     }
     Ok(())
@@ -517,10 +518,10 @@ impl Engine {
         let fields = value
             .as_object()
             .ok_or(EngineError::Invariant("an activated ability: an object"))?;
-        guard(
-            fields
+        guard_named(
+fields
                 .keys()
-                .any(|key| !(COMMAND_KEYS.contains(&key.as_str())
+                .find(|&key| !(COMMAND_KEYS.contains(&key.as_str())
                     || (key == "conditionAction" && super::activation_options::quest_activation(ability))
                     || (matches!(key.as_str(), "requireTargetEventInfluenceGain" | "oncePerTargetPerTurn")
                         && super::activation_options::kullenbrak_event_gain(ability))
@@ -618,8 +619,8 @@ impl Engine {
                     || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf")
                         && super::activation_options::abbut_conversion(ability)
                     || key == "allowSelfFactionTarget" && (super::activation_options::abbut_inspection(ability)
-                            || super::activation_options::centauri_hand_top_activation(ability)))),
-            "activate: an untranslated ability field",
+                            || super::activation_options::centauri_hand_top_activation(ability)))).map(String::as_str),
+"activate: an untranslated ability field",
         )?;
         command_ops(ability)?;
         super::activation_options::supported(ability)

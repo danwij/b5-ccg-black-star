@@ -317,8 +317,9 @@ impl Engine {
                 continue;
             }
             if self.in_play(source) && !self.host_text_blanked(source)? {
-                return Err(EngineError::Unsupported(
+                return Err(EngineError::unsupported_named(
                     "reconcileMarkProvider: active source",
+                    &self.def(source)?.name,
                 ));
             }
             if let Some(prior) = source

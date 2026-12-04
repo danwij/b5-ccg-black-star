@@ -1226,7 +1226,7 @@ impl Engine {
             return self.prompt_precision_strike_discard(actor, &scan, context);
         }
         if context.get("rewardKind").and_then(Value::as_str) != Some(REWARD_KIND) {
-            return Err(EngineError::Unsupported("resolveOptionNative: an untranslated flow"));
+            return Err(EngineError::unsupported_named("resolveOptionNative: an untranslated flow", "telepathic scan"));
         }
         let mut scan: ScanDiscard = literal(context.clone())?;
         if scan.kind != "follow-reward" || scan.zone != ZoneName::Hand || scan.remaining != 1

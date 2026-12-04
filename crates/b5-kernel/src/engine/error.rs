@@ -4,7 +4,12 @@
 //! divergences. The control-flow classes of `apply` join this type when `apply` is translated.
 
 use crate::model::ArrayIndexKey;
-use std::{error::Error, fmt};
+use std::{
+    collections::BTreeSet,
+    error::Error,
+    fmt,
+    sync::{Mutex, PoisonError},
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EngineError {
@@ -27,6 +32,27 @@ pub enum EngineError {
 }
 
 pub type EngineResult<T> = Result<T, EngineError>;
+
+impl EngineError {
+    /// `Unsupported` naming what is missing, as `path: name`.
+    pub(crate) fn unsupported_named(path: &str, name: &str) -> Self {
+        // Names come from content and op tags, so the leaked set stays small.
+        static PATHS: Mutex<BTreeSet<&'static str>> = Mutex::new(BTreeSet::new());
+        let text = format!("{path}: {name}");
+        let mut paths = PATHS.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(known) = paths.get(text.as_str()) {
+            return Self::Unsupported(known);
+        }
+        let leaked: &'static str = text.leak();
+        paths.insert(leaked);
+        Self::Unsupported(leaked)
+    }
+}
+
+/// Refuse as untranslated when a guard found something, naming it.
+pub(crate) fn guard_named(found: Option<&str>, path: &str) -> EngineResult<()> {
+    found.map_or(Ok(()), |name| Err(EngineError::unsupported_named(path, name)))
+}
 
 impl fmt::Display for EngineError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {

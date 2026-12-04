@@ -8,6 +8,7 @@
 //! answer. The command-scoped instance maps `nativeCharacterOffers` and `nativeNonCharacterOffers`
 //! are read only by gameplay commands, which are not translated yet.
 
+use super::error::guard_named;
 use super::{
     Engine, NativeOffer,
     error::{EngineError, EngineResult},
@@ -1302,9 +1303,9 @@ impl Engine {
             )?;
         }
         // fleetRecoveryPlans, hostBoostPlans, hostToolPlans, abilityActionPlans
-        guard(
-            self.any_live_behavior(|card, behavior| {
-                behavior
+        let host_plan = std::cell::OnceCell::new();
+        self.any_live_behavior(|card, behavior| {
+            let hit = behavior
                     .fleet
                     .as_ref()
                     .is_some_and(|f| f.neutralized_fleet_recovery.is_some())
@@ -1318,10 +1319,14 @@ impl Engine {
                         }) || behavior
                             .aftermath
                             .as_ref()
-                            .is_some_and(|a| a.host_boost.is_some() && behavior.id != "aftermath.pushing-limits")))
-            })?,
-            "host plans",
-        )?;
+                            .is_some_and(|a| a.host_boost.is_some() && behavior.id != "aftermath.pushing-limits")));
+            if hit {
+                // The first match names the guard.
+                host_plan.get_or_init(|| behavior.id.clone());
+            }
+            hit
+        })?;
+        guard_named(host_plan.get().map(String::as_str), "host plans")?;
         guard(
             self.state
                 .granted_ability_actions
@@ -2330,7 +2335,10 @@ impl Engine {
                     guard(!self.honored_position_replacement(target, replacement, true),
                         "canFreeReplace: an action option")?;
                     if self.can_free_replace(target, replacement)? {
-                        guard(!self.context.offers_only, "replacementPreview: a public quote")?;
+                        guard_named(
+(!self.context.offers_only).then_some(definition.name.as_str()),
+"replacementPreview: a public quote",
+)?;
                         collected.push(
                             format!("replace-free:{}:{}", target.id, replacement.id),
                             format!("Replace {} with {} for free.", self.def(target)?.name, definition.name),
@@ -2348,7 +2356,7 @@ impl Engine {
                     let Some(behavior) = behavior.as_ref().filter(|behavior| {
                         matches!(behavior.id.as_str(), "character.alyt-neroon" | "character.prime-minister-refa")
                     }) else {
-                        return unsupported("replacementPreview: a public quote");
+                        return Err(EngineError::unsupported_named("replacementPreview: a public quote", &definition.name));
                     };
                     Some(behavior)
                 } else {

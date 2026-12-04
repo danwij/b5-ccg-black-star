@@ -3,6 +3,7 @@
 //! them. Card mechanisms are sound guards: each is refused whenever a card or a recorded rule that
 //! could make TypeScript act is present.
 
+use super::error::guard_named;
 use super::{
     Engine,
     content::get_behavior,
@@ -90,8 +91,8 @@ pub(crate) const DISCARDED_ENTRY_FIELDS: [&str; 46] = [
 ];
 
 /// The named guard for a reward op that is not translated.
-fn reward_op_path(op: &str) -> &'static str {
-    match op {
+fn reward_op_unsupported(op: &str) -> EngineError {
+    EngineError::Unsupported(match op {
         "protectionExchange" => "applyOps: protectionExchange",
         "conditionAftermath" => "applyOps: conditionAftermath",
         "offerDiscardedConflict" => "applyOps: offerDiscardedConflict",
@@ -110,8 +111,8 @@ fn reward_op_path(op: &str) -> &'static str {
         "spotlightReplayAftermaths" => "applyOps: spotlightReplayAftermaths",
         "initiatorPowerBonusRotatingMedia" => "applyOps: initiatorPowerBonusRotatingMedia",
         "transferInfluence" => "applyOps: transferInfluence",
-        _ => "applyOps: another reward op",
-    }
+        _ => return EngineError::unsupported_named("applyOps: another reward op", op),
+    })
 }
 
 impl Engine {
@@ -543,9 +544,9 @@ impl Engine {
                     _ => None,
                 };
             }
-            guard(
-                inspection_due && inspection.is_none(),
-                "applyConflictCardRewards: an inspection reward",
+            guard_named(
+(inspection_due && inspection.is_none()).then_some(conflict.behavior_id.as_str()),
+"applyConflictCardRewards: an inspection reward",
             )?;
             guard(
                 rule.elder_target_reward.is_some() && conflict.elder_target.is_some(),
@@ -1639,8 +1640,8 @@ impl Engine {
             // Only a purge, or an op that ignores its card targets, runs with one, and only when
             // the effect applies to each of them.
             if !card_targets.is_empty() {
-                guard(
-                    !minds_eye && !conspiracy && !reduces && !affirmation && !value
+                guard_named(
+(!minds_eye && !conspiracy && !reduces && !affirmation && !value
                         .get("op")
                         .is_some_and(|kind| {
                             kind == "convertConflict"
@@ -1758,8 +1759,9 @@ impl Engine {
                             || (kind == "retrieveDiscardToHand"
                                 && recalled_to_service)
                             || kind == "modifyPendingAttack"
-                        }),
-                    "applyOps: card targets",
+                        }))
+.then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
+"applyOps: card targets",
                 )?;
                 self.card_targets_accept(actor, source_id, &card_targets, targets)?;
             }
@@ -4809,7 +4811,7 @@ impl Engine {
                 if self.apply_combat_reward_op(actor, source_id, op, targets)? {
                     Ok(())
                 } else {
-                    Err(EngineError::Unsupported(reward_op_path(other)))
+                    Err(reward_op_unsupported(other))
                 }
             }
         }

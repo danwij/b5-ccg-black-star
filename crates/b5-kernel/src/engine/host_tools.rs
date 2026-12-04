@@ -133,7 +133,7 @@ impl Engine {
                         self.state.instances.get(id).is_some_and(|host| self.in_play(host))
                     })
                 {
-                    return Err(EngineError::Unsupported("hostToolPlans: an untranslated kind"));
+                    return Err(EngineError::unsupported_named("hostToolPlans: an untranslated kind", &format!("{kind:?}")));
                 }
                 continue;
             }
@@ -454,7 +454,7 @@ impl Engine {
             .ok_or_else(unavailable)?;
         let kind = self.host_tool_kind(source)?.ok_or_else(unavailable)?;
         if !native_host_tool(kind) {
-            return Err(EngineError::Unsupported("host plans"));
+            return Err(EngineError::unsupported_named("host plans", &format!("{kind:?}")));
         }
         let host = self.host_tool_host(actor, source, kind)?.ok_or_else(unavailable)?;
         let targets = self.host_tool_targets(source, host, kind)?;
@@ -503,7 +503,7 @@ impl Engine {
         let invalid = || EngineError::Rejected("That hosted action target is no longer legal.".to_owned());
         let kind = self.host_tool_kind(source)?.ok_or_else(invalid)?;
         if !native_host_tool(kind) {
-            return Err(EngineError::Unsupported("host plans"));
+            return Err(EngineError::unsupported_named("host plans", &format!("{kind:?}")));
         }
         if resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
             || self.host_tool_host(actor, source, kind)?.is_none()

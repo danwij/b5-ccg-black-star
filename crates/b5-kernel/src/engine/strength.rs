@@ -4,6 +4,7 @@
 //! Strength queries support translated card mechanisms. Resolution-only effects apply in
 //! Resolution, and untranslated strength mechanisms remain guarded.
 
+use super::error::guard_named;
 use super::{
     Engine,
     error::{EngineError, EngineResult},
@@ -145,8 +146,8 @@ impl Engine {
         )?;
         let printed = printed_conflict(conflict)?;
         if let Some(rule) = conflict_part(&printed) {
-            guard(
-                rule.cosmic_outcome.is_some()
+            guard_named(
+(rule.cosmic_outcome.is_some()
                     // Outside the Resolution round only these two continuity conflicts change
                     // strength.
                     || rule.continuity_policy.is_some_and(|p| {
@@ -156,8 +157,8 @@ impl Engine {
                                 ContinuityCardPolicy::DestroyBabylon
                                     | ContinuityCardPolicy::Maintain
                             )
-                    }),
-                "conflictStrength: a special conflict",
+                    })).then_some(conflict.behavior_id.as_str()),
+"conflictStrength: a special conflict",
             )?;
         }
         let card_behavior = match self.conflict_card(conflict) {
@@ -257,8 +258,8 @@ impl Engine {
         )?;
         let printed = printed_conflict(conflict)?;
         if let Some(rule) = conflict_part(&printed) {
-            guard(
-                rule.late_conflict_kind.is_some()
+            guard_named(
+(rule.late_conflict_kind.is_some()
                     || (truthy(rule.double_racial_diplomacy_at_resolution)
                         && conflict.behavior_id != "conflict.test-their-mettle")
                     || rule.civic_outcome.is_some_and(|kind| kind != crate::model::ConflictBehaviorCivicOutcome::Agitation)
@@ -269,8 +270,8 @@ impl Engine {
                     || rule.ranked_resolution.is_some_and(|kind| {
                         kind != crate::model::ConflictBehaviorRankedResolution::Campaign
                     })
-                    || rule.participant_resolution_cap.is_some(),
-                "conflictStrength: a conflict's resolution text",
+                    || rule.participant_resolution_cap.is_some()).then_some(conflict.behavior_id.as_str()),
+"conflictStrength: a conflict's resolution text",
             )?;
         }
         for card in self.state.instances.values() {

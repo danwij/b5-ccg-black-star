@@ -1355,10 +1355,13 @@ impl Engine {
                     | "council-location"
             )
         ) {
-            return unsupported(match flow {
-                Some("mercenary-action") => "resolveOptionNative: mercenary-action",
-                Some("chaos") => "resolveOptionNative: chaos",
-                _ => "resolveOptionNative: an untranslated flow",
+            return Err(match flow {
+                Some("mercenary-action") => EngineError::Unsupported("resolveOptionNative: mercenary-action"),
+                Some("chaos") => EngineError::Unsupported("resolveOptionNative: chaos"),
+                other => EngineError::unsupported_named(
+                    "resolveOptionNative: an untranslated flow",
+                    other.unwrap_or("none"),
+                ),
             });
         }
         if flow == Some("conflict-declaration-tension") {

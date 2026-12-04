@@ -403,7 +403,10 @@ impl Engine {
                 return answer(self, actor, if whole { option } else { rest });
             }
         }
-        unsupported("resolveActionNative: an action other than pass")
+        Err(EngineError::unsupported_named(
+            "resolveActionNative: an action other than pass",
+            option.split(':').next().unwrap_or(option),
+        ))
     }
 
     pub(crate) fn faction_mut(&mut self, seat_id: &str) -> EngineResult<&mut crate::model::FactionState> {

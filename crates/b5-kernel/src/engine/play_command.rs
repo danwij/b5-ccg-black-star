@@ -4,6 +4,7 @@
 //! record and what follows. Event mechanisms that are not translated are refused by name; a guard
 //! may refuse more than TypeScript would act on, never less.
 
+use super::error::guard_named;
 use super::{
     payments::restricted_restored,
     play_negation::Declaration,
@@ -1677,8 +1678,8 @@ impl Engine {
         rotation_cost_id: Option<&str>,
     ) -> EngineResult<()> {
         let mode = wire(mode)?;
-        guard(
-            !matches!(
+        guard_named(
+(!matches!(
                 mode.as_str(),
                 "fireball"
                     | "military-strength"
@@ -1688,8 +1689,8 @@ impl Engine {
                     | "over-brink"
                     | "hire-raiders"
                     | "restore-services"
-            ),
-            "finishPlay: a chosen influence",
+            )).then_some(mode.as_str()),
+"finishPlay: a chosen influence",
         )?;
         if mode == "fireball" && amount > self.techno_mage_count(actor)? {
             return rejected("The payment exceeds your Techno-mage count.");
@@ -2265,8 +2266,8 @@ impl Engine {
             .choose_influence
             .ok_or(EngineError::Invariant("an event without a chosen influence"))?;
         let mode = wire(mode)?;
-        guard(
-            matches!(
+        guard_named(
+(matches!(
                 mode.as_str(),
                 "per-player-inspection"
                     | "first-one"
@@ -2274,8 +2275,8 @@ impl Engine {
                     | "reveal-agendas"
                     | "return-half"
                     | "retributive"
-            ),
-            "finishPlay: a chosen influence",
+            )).then_some(mode.as_str()),
+"finishPlay: a chosen influence",
         )?;
         let seat = faction(&self.state, actor)?;
         let limit = match mode.as_str() {
