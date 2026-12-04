@@ -52,7 +52,7 @@ fn inspection_page(option: &str) -> EngineResult<usize> {
 fn object(value: Value) -> EngineResult<Map<String, Value>> {
     match value {
         Value::Object(fields) => Ok(fields),
-        _ => Err(EngineError::Invariant("Telepathic Scan resume should be an object")),
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Array(_) => Err(EngineError::Invariant("Telepathic Scan resume should be an object")),
     }
 }
 

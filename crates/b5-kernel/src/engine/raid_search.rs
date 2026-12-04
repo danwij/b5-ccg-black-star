@@ -20,7 +20,7 @@ fn ability_increase_op(value: &Value) -> bool {
             };
             increases || fields.values().any(ability_increase_op)
         }
-        _ => false,
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => false,
     }
 }
 

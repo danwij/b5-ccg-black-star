@@ -12,7 +12,7 @@
 #![forbid(unsafe_code)]
 
 use b5_kernel::agent::{self, AgentError, AgentInput, DecisionAgent};
-use b5_kernel::engine::content::{Content, get_behavior};
+use b5_kernel::engine::content::Content;
 use b5_kernel::engine::error::EngineError;
 use b5_kernel::engine::{Engine, NativeOffers, probe};
 use b5_kernel::model::{FactionState, MatchCommand, MatchState, ZoneName};
@@ -2141,19 +2141,6 @@ impl Run<'_> {
                 })?;
                 Self::read_helper_probe(&self.engine()?, function, &[seat])?
             }
-            ("card-behaviors.getBehavior", [id]) => {
-                let id = self.argument(id)?;
-                let reference = id.as_str();
-                if reference.is_none() && !id.is_null() && id.get("$undefined").is_none() {
-                    return unsupported("getBehavior: reference is not a string");
-                }
-                match get_behavior(reference) {
-                    Ok(Some(behavior)) => serde_json::to_value(behavior.as_ref())?,
-                    Ok(None) => json!({"$undefined": true}),
-                    Err(error @ EngineError::Unsupported(_)) => return unsupported(error.to_string()),
-                    Err(error) => return failed(format!("{function}: {error}")),
-                }
-            }
             ("stats.applyInfluence" | "stats.applyDevelopmentInfluence", [faction, amount]) => {
                 self.call_fixture_payment(function, faction, amount, None)?
             }
@@ -2267,7 +2254,8 @@ impl Run<'_> {
             function == "stats.applyDevelopmentInfluence",
         ).or_else(|error| match error {
             EngineError::Unsupported(_) | EngineError::Unrepresentable(_) => unsupported(error.to_string()),
-            _ => failed(format!("{function}: {error}")),
+            EngineError::Rejected(_) | EngineError::InvalidContent(_) | EngineError::Invariant(_) | EngineError::Paused
+            | EngineError::Settled => failed(format!("{function}: {error}")),
         })?;
         *value = serde_json::to_value(faction)?;
         Ok(json!(result))
@@ -2558,7 +2546,7 @@ impl Run<'_> {
                         && root == "state" && key == "conflicts" && collection == "commitments"
                         && root == other_root && key == other_key
                     {
-                        let conflicts = &self.slot()?.state["conflicts"];
+                        let conflicts = self.slot()?.state.get("conflicts").unwrap_or(&Value::Null);
                         if let (Some(entry_parent), Some(conflict)) =
                             (descend(conflicts, entry_conflict), descend(conflicts, selected_conflict))
                             && std::ptr::eq(entry_parent, conflict)

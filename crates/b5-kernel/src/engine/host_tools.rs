@@ -75,7 +75,7 @@ impl Engine {
                     return Ok(None);
                 }
             }
-            _ => return Ok(None),
+            PairedPurge | PastVictories | PlanetaryDefenses | Doomsday | Organelle => return Ok(None),
         }
         Ok(Some(host))
     }
@@ -226,7 +226,7 @@ impl Engine {
                     ZoneName::InnerCircle => (
                         "ambassador", format!("Discard Organelle Transfer: {name} heals as ambassador this turn"),
                     ),
-                    _ => continue,
+                    ZoneName::Support | ZoneName::Agenda | ZoneName::Submitted | ZoneName::Deck | ZoneName::Hand | ZoneName::Discard | ZoneName::Removed | ZoneName::Outside | ZoneName::Crusade => continue,
                 };
                 targets.push(HostToolTarget {
                     card, option: format!("{mode}|{}", card.id), label, mark: None,
@@ -299,6 +299,7 @@ impl Engine {
         Ok(targets)
     }
 
+    #[expect(clippy::type_complexity, reason = "a local plan tuple")]
     fn host_boost_plans(&self, actor: &str) -> EngineResult<Vec<(&CardInstance, &CardInstance, AbilityName, String, bool)>> {
         let mut plans = Vec::new();
         for source in self.state.instances.values() {
@@ -585,10 +586,10 @@ impl Engine {
                 || self.effective_bold_traits(card)?.iter().any(|trait_text| {
                     let text = trait_text.to_lowercase();
                     text.match_indices("ambassador").any(|(index, prefix)| {
-                        let after = &text[index + prefix.len()..];
+                        let after = text.get(index + prefix.len()..).unwrap_or_default();
                         after.char_indices().nth(1).is_some_and(|(next, _)| {
-                            after[next..].starts_with("s assistant")
-                                && !after[..next].contains(['\r', '\n', '\u{2028}', '\u{2029}'])
+                            after.get(next..).is_some_and(|rest| rest.starts_with("s assistant"))
+                                && after.get(..next).is_some_and(|gap| !gap.contains(['\r', '\n', '\u{2028}', '\u{2029}']))
                         })
                     })
                 })

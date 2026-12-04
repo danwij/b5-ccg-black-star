@@ -102,7 +102,7 @@ impl Engine {
                             .as_ref()
                             .is_some_and(|names| names.contains(&definition.name))
                 }
-                filter => {
+                filter @ Group | filter @ Any | filter @ NonAmbassador | filter @ DifferentAmbassador => {
                     let drakh = definition.printed_race.as_deref() == Some("Drakh")
                         || definition.subtypes.iter().any(|subtype| subtype == "Drakh");
                     let ambassador = definition.primary_type == CardType::Character

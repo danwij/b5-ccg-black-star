@@ -1647,7 +1647,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             if options != serde_json::json!({"free": false, "transferMarks": false}) {
                 return Err(EngineError::Unsupported("finishReplace: explicit options").into());
             }
-            return mutate(engine, |copy| copy.finish_replace(actor, target, replacement, false));
+            mutate(engine, |copy| copy.finish_replace(actor, target, replacement, false))
         }
         "repairBaseMilitary" => {
             if args.len() != 1 {
@@ -2107,8 +2107,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .transpose()?
                 .map_or(attacker.controller_seat.as_str(), |seat| seat);
             match engine.outside_attack_ability(
-                &attacker,
-                &target,
+                attacker,
+                target,
                 special.then_some(granted),
                 payer,
             )? {
@@ -2197,7 +2197,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                     "repair: outside native controlled fleet repair",
                 ).into());
             }
-            return mutate(engine, |copy| copy.begin_fleet_repair(actor, id));
+            mutate(engine, |copy| copy.begin_fleet_repair(actor, id))
         }
         "repairInfluenceCost" => {
             let card = arguments.card(0)?;
@@ -2521,7 +2521,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             if live != card.as_ref() || engine.def(live)?.primary_type != CardType::Fleet {
                 return Err(EngineError::Unsupported("applyParticipationEntry: outside live fleet entry").into());
             }
-            return mutate(engine, |copy| copy.apply_participation_entry(index, &card.id, None));
+            mutate(engine, |copy| copy.apply_participation_entry(index, &card.id, None))
         }
         "applyOps" => {
             let actor = arguments.text(0)?;
@@ -2622,7 +2622,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 return Err(EngineError::Unsupported("issueEntryCharacterMarks: detached entry").into());
             }
             let definition = engine.def(live)?;
-            return mutate(engine, |copy| copy.issue_entry_character_marks(&entered.id, &definition));
+            mutate(engine, |copy| copy.issue_entry_character_marks(&entered.id, &definition))
         }
         "enterPlay" => {
             if !(3..=4).contains(&args.len())
@@ -3137,7 +3137,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 _ if targets.is_empty() => {
                     json(engine.probe_aftermath_discard_recovery_spec(actor, source, conflict)?)
                 }
-                _ => return Err(arguments.error(3, "expected an empty list for a discard recovery")),
+                _ => Err(arguments.error(3, "expected an empty list for a discard recovery")),
             }
         }
         "aftermathTargets" => {
@@ -3238,7 +3238,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(JsNumber(engine.co_participant_fleet_resistance(arguments.card(0)?, None)?))
         }
         "uniqueFewestInnerCircleSeat" => {
-            if args.len() != 0 {
+            if !args.is_empty() {
                 return Err(arguments.error(args.len(), "expected 0 argument(s)"));
             }
             match engine.unique_fewest_inner_circle_seat()? {
@@ -3259,7 +3259,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             match arguments.text(1)? {
                 "postAttack" => json(engine.newton_post_attack_matches(arguments.card(0)?)?),
                 "buildInfluence" => json(engine.corporate_connections_eligible(arguments.card(0)?)?),
-                _ => return Err(arguments.error(1, "expected a translated contingency trigger")),
+                _ => Err(arguments.error(1, "expected a translated contingency trigger")),
             }
         }
         "behavior" => json(engine.behavior(arguments.card(0)?)?.as_deref()),
@@ -3278,7 +3278,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             let recipient_id = arguments.card(0)?.id.clone();
             let generation = arguments.card(0)?.entry_generation;
-            let mut value = args[1].clone();
+            let mut value = args.get(1).cloned()
+                .ok_or_else(|| arguments.error(1, "expected a mark grant object"))?;
             let Some(fields) = value.as_object_mut() else {
                 return Err(arguments.error(1, "expected a mark grant object"));
             };
@@ -3364,7 +3365,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                             previous_top_to_bottom: Vec::new(),
                             cards: Vec::new(),
                         });
-                        owners.last_mut().ok_or_else(|| EngineError::Invariant("a discard-order owner"))?
+                        owners.last_mut().ok_or(EngineError::Invariant("a discard-order owner"))?
                     }
                 };
                 owner.cards.push(crate::model::DiscardOrderBatchOwnersCards {
@@ -3534,7 +3535,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             } else {
                 ""
             };
-            json(engine.conflict_asset_legal(actor, &card, behavior_id, effect.as_ref())?)
+            json(engine.conflict_asset_legal(actor, card, behavior_id, effect.as_ref())?)
         }
         "conflictAttackEventBonus" => {
             if args.len() != 2 {
@@ -3721,7 +3722,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "isaMembershipBlocked" => json(engine.isa_membership_blocked(arguments.text(0)?)?),
         "isSpeciesMember" => {
             let card = arguments.card(0)?;
-            json(engine.is_species_member(&card, arguments.text(1)?)?)
+            json(engine.is_species_member(card, arguments.text(1)?)?)
         }
         "isLostAftermath" => {
             let card = arguments.card(0)?;
@@ -4486,7 +4487,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let compatible = match mark {
                 MarkName::Shadow => !engine.faction_has_mark(&seat, MarkName::Vorlon)?,
                 MarkName::Vorlon => !engine.faction_has_mark(&seat, MarkName::Shadow)?,
-                _ => true,
+                MarkName::Conspiracy | MarkName::Destiny | MarkName::Doom | MarkName::Strife => true,
             };
             json(compatible)
         }
@@ -4841,7 +4842,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             if args.len() > 2 {
                 return Err(arguments.error(args.len(), "expected an optional actor and source"));
             }
-            let actor = args.get(0).map(|_| arguments.text(0)).transpose()?;
+            let actor = args.first().map(|_| arguments.text(0)).transpose()?;
             let source = args.get(1).map(|_| arguments.card(1)).transpose()?;
             json(engine.medical_lazarenn(actor, source)?)
         }

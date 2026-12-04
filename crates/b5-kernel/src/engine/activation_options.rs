@@ -3656,7 +3656,7 @@ impl Engine {
                 && !self.host_text_blanked(control)?
                 && data.start_turn.is_some_and(|turn| {
                     let current_turn = self.state.turn as f64;
-                    current_turn >= turn.0 && current_turn <= turn.0
+                    current_turn == turn.0
                 })
             {
                 return Ok(false);

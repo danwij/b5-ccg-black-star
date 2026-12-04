@@ -742,9 +742,9 @@ impl Engine {
             });
             if self.behavior(card)?.is_some_and(|behavior| behavior.id == "event.emergency-repairs")
                 && let Some(quotes) = self.emergency_repair_quotes(actor, card, event, Some(id))?
-            {
-                option["recoveryChoices"] = Value::Array(quotes);
-            }
+                && let Some(fields) = option.as_object_mut() {
+                    fields.insert("recoveryChoices".to_owned(), Value::Array(quotes));
+                }
             options.push(option);
             generations.insert(id.clone(), Value::from(target.entry_generation));
         }
@@ -932,12 +932,11 @@ impl Engine {
                     return Ok(None);
                 }
             }
-            Some(crate::model::RecoveryEventKind::Ideals) => {
-                if self.prepare_return_to_ideals(actor, card_id)? {
+            Some(crate::model::RecoveryEventKind::Ideals)
+                if self.prepare_return_to_ideals(actor, card_id)? => {
                     return Ok(None);
                 }
-            }
-            None => {}
+            Some(crate::model::RecoveryEventKind::Ideals) | None => {}
         }
         guard(event.tactical_event.is_some(), "prepareTacticalEvent")?;
         guard(event.combat_search_policy.is_some(), "finishPlay: a combat search")?;
@@ -1449,6 +1448,7 @@ impl Engine {
         }))
     }
 
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     fn prompt_variable_repair(
         &mut self,
         actor: &str,
@@ -1476,12 +1476,13 @@ impl Engine {
                 format!("Apply {price} influence")
             };
             let mut option = json!({"id": amount.to_string(), "label": label});
-            if let Some(quotes) = quotes.as_ref() {
-                option["recoveryChoices"] = Value::Array(quotes.iter()
+            if let Some(quotes) = quotes.as_ref()
+                && let Some(fields) = option.as_object_mut() {
+                    fields.insert("recoveryChoices".to_owned(), Value::Array(quotes.iter()
                     .filter(|quote| quote["paymentAmount"].as_i64() == Some(amount))
                     .cloned()
-                    .collect());
-            }
+                    .collect()));
+                }
             options.push(option);
         }
         let partial = json!({
@@ -1924,7 +1925,7 @@ impl Engine {
             EventBehaviorStateTreatment::ShadowStrike => {
                 Ok(self.def(target)?.primary_type == CardType::Fleet)
             }
-            _ => Err(EngineError::Unsupported("stateTreatmentTargetLegal: another treatment kind")),
+            EventBehaviorStateTreatment::Burnt | EventBehaviorStateTreatment::Regroup | EventBehaviorStateTreatment::Scapegoats | EventBehaviorStateTreatment::VorlonRescue => Err(EngineError::Unsupported("stateTreatmentTargetLegal: another treatment kind")),
         }
     }
 
@@ -2552,7 +2553,7 @@ impl Engine {
             let maximum = super::helpers::safe_integer(maximum, "Truce payment maximum")?;
             let options: Vec<_> = (0..=maximum).map(|amount| json!({
                 "id":format!("apply:{amount}"),
-                "label":format!("Apply {amount} influence ({} turns)", amount / 5),
+                "label":format!("Apply {amount} influence ({} turns)", amount.div_euclid(5)),
             })).collect();
             ("Choose influence to apply: one turn per complete five influence.",
              format!("{} is choosing a Truce payment.",self.name(actor)),
@@ -2860,7 +2861,7 @@ impl Engine {
             let remaining = restricted_after.iter().find(|row| row.id == grant.id)
                 .map_or(0, |row| row.remaining);
             let amount = grant.remaining - remaining;
-            (amount > 0).then(|| IdAmount {id: grant.id, amount: crate::model::JsNumber(amount as f64)})
+            (amount > 0).then_some(IdAmount {id: grant.id, amount: crate::model::JsNumber(amount as f64)})
         }).collect();
         if set(event.require_free_trade) && !self.has_free_trade(actor)? {
             return rejected("Requires a state of Free Trade.");
@@ -3140,7 +3141,7 @@ impl Engine {
             if spendable < event_cost + additional
                 || !self.effective_bold_traits(card)?.iter().any(|name| js::contains_word_ignore_ascii_case(name, "corporate"))
                 || definition.undefined_influence_cost == Some(true)
-                || !definition.printed_cost.is_some_and(|cost| cost >= 0 && (cost as usize) <= hand.len().saturating_sub(2))
+                || !definition.printed_cost.is_some_and(|cost| usize::try_from(cost).is_ok_and(|cost| cost <= hand.len().saturating_sub(2)))
                 || self.promotion_restriction_allow_starting(card, true)?
             {
                 continue;
@@ -3164,10 +3165,10 @@ impl Engine {
                 self.business_discard_ids(actor, id)?;
                 return Ok(false);
             }
-            let count = self.def(target)?.printed_cost.ok_or_else(|| EngineError::Invariant("Business: printed cost"))?;
+            let count = self.def(target)?.printed_cost.ok_or(EngineError::Invariant("Business: printed cost"))?;
             if count == 0 {
                 let choice = self.instance_mut(id)?.entry_event_choice.as_mut()
-                    .ok_or_else(|| EngineError::Invariant("Business: selected target"))?;
+                    .ok_or(EngineError::Invariant("Business: selected target"))?;
                 choice.costs = Some(Vec::new());
                 return Ok(false);
             }
@@ -3206,7 +3207,7 @@ impl Engine {
         &mut self, actor: &str, pending: &crate::model::PendingChoice, options: &[String],
     ) -> EngineResult<()> {
         let id = pending.resume.get("sourceId").and_then(Value::as_str)
-            .ok_or_else(|| EngineError::Invariant("Business: choice source"))?;
+            .ok_or(EngineError::Invariant("Business: choice source"))?;
         let source = self.must_control_hand(actor, id)?;
         if source.definition_id != "owner:658"
             || Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
@@ -3245,7 +3246,7 @@ impl Engine {
         let target = self.must_control_hand(actor, &choice.target_id)?;
         let Some(costs) = &choice.costs else { return rejected("Those hand discard costs changed."); };
         if target.entry_generation != choice.target_generation || source.entry_generation != choice.source_generation
-            || self.def(target)?.printed_cost != Some(costs.len() as i64)
+            || self.def(target)?.printed_cost.and_then(|cost| usize::try_from(cost).ok()) != Some(costs.len())
         {
             return rejected("Those hand discard costs changed.");
         }
@@ -3289,7 +3290,7 @@ impl Engine {
 
     fn apply_business_entry(&mut self, actor: &str, id: &str) -> EngineResult<()> {
         let target = self.instance(id)?.entry_event_choice.as_ref()
-            .ok_or_else(|| EngineError::Invariant("Business: selected target"))?.target_id.clone();
+            .ok_or(EngineError::Invariant("Business: selected target"))?.target_id.clone();
         let seat = faction(&self.state, actor)?;
         let applied = seat.applied_influence;
         let temporary = seat.temporary_influence;
@@ -3298,7 +3299,7 @@ impl Engine {
         let additional = seat.applied_influence - applied + temporary - seat.temporary_influence;
         let generation = self.instance(&target)?.entry_generation;
         let choice = self.instance_mut(id)?.entry_event_choice.as_mut()
-            .ok_or_else(|| EngineError::Invariant("Business: selected target"))?;
+            .ok_or(EngineError::Invariant("Business: selected target"))?;
         choice.additional_influence_paid = Some(crate::model::JsNumber(additional as f64));
         self.record_benefit(json!({
             "kind":"eventEntry","entryOrigin":"hand","seatId":actor,"amount":1,
@@ -3370,7 +3371,7 @@ impl Engine {
         &mut self, actor: &str, pending: &crate::model::PendingChoice, option: &str,
     ) -> EngineResult<()> {
         let id = pending.resume.get("sourceId").and_then(Value::as_str)
-            .ok_or_else(|| EngineError::Invariant("entry-policy-selection: source"))?;
+            .ok_or(EngineError::Invariant("entry-policy-selection: source"))?;
         let source = self.must_control_hand(actor, id)?;
         if source.definition_id != "owner:229" || source.controller_seat != actor
             || Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
@@ -3378,7 +3379,7 @@ impl Engine {
             return rejected("That event changed.");
         }
         let entries = pending.resume.get("entries").and_then(Value::as_array)
-            .ok_or_else(|| EngineError::Invariant("entry-policy-selection: entries"))?;
+            .ok_or(EngineError::Invariant("entry-policy-selection: entries"))?;
         let Some(value) = entries.iter().find(|value| value.get("id").and_then(Value::as_str) == Some(option))
         else { return rejected("Choose an offered card."); };
         let entry = literal::<crate::model::IdGenerationKey>(value.clone())?;
@@ -3412,6 +3413,7 @@ impl Engine {
     }
 
     /// The effects of `finishPlay`, between its recording flags.
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     fn play_effects(
         &mut self,
         actor: &str,

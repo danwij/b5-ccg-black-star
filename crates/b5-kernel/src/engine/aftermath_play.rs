@@ -889,6 +889,7 @@ impl Engine {
         self.log("public", &format!("{} takes {count} card(s) into hand and shuffles their deck.", self.name(actor)), None)
     }
 
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     fn prompt_aftermath_recovery(
         &mut self, actor: &str, source: &str, conflict: &str, targets: &[String], entries: &[IdGeneration],
         limit: usize, deck_recovery: bool,

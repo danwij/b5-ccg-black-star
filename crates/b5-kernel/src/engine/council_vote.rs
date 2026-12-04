@@ -840,7 +840,7 @@ impl Engine {
             let mut current = seat;
             while let Some((actor, _)) = bindings.get(current) {
                 if let Some(start) = chain.iter().position(|entry| *entry == current) {
-                    let latest = chain[start..].iter().filter_map(|seat| bindings.get(*seat))
+                    let latest = chain.iter().skip(start).filter_map(|seat| bindings.get(*seat))
                         .max_by_key(|(_, index)| *index).ok_or(SPECIAL)?;
                     current = &latest.0;
                     break;
@@ -1226,7 +1226,7 @@ impl Engine {
         Ok(true)
     }
 
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     fn prompt_backroom(
         &mut self,
         source: &str,
@@ -1655,11 +1655,10 @@ impl Engine {
         if self.state.council_vote_effect.as_ref().is_some_and(Self::point_of_no_return_effect) {
             self.finish_point_of_no_return_vote(passed)?;
         }
-        if self.state.council_vote_effect.as_ref().is_some_and(Self::spirit_effect) {
-            if self.finish_spirit_vote(passed, yes_seats)? {
+        if self.state.council_vote_effect.as_ref().is_some_and(Self::spirit_effect)
+            && self.finish_spirit_vote(passed, yes_seats)? {
                 return Ok(());
             }
-        }
         if self.state.council_vote_effect.as_ref().is_some_and(Self::affirmation_support_effect) {
             self.finish_affirmation_support_vote(passed, league, no, yes)?;
         }
@@ -1753,6 +1752,7 @@ impl Engine {
         self.finish_ordinary_council_tally(order, votes, league)
     }
 
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     pub(crate) fn probe_resume_native_ballot(
         &mut self,
         order: &[String],
@@ -1820,7 +1820,7 @@ impl Engine {
         if let Some(effect) = self.state.council_vote_effect.as_ref()
             && !ordered && index + 1 < order.len()
         {
-            let options: Vec<_> = order[index..].iter().map(|id| {
+            let options: Vec<_> = order.iter().skip(index).map(|id| {
                 let owner = self.name(self.council_ballot_owner(id));
                 let label = match self.state.instances.get(id) {
                     Some(card) if league => format!("{owner}: {}", self.def(card)?.name),
@@ -2067,9 +2067,10 @@ impl Engine {
                     i64::try_from(count).map_err(|_| SPECIAL)?
                 },
             });
-            if passed {
-                effect_op["sideSeat"] = json!(target.initiator_seat);
-            }
+            if passed
+                && let Some(fields) = effect_op.as_object_mut() {
+                    fields.insert("sideSeat".to_owned(), json!(target.initiator_seat));
+                }
             let target = target.id.clone();
             let op: EffectOp = literal(effect_op)?;
             let start = self.state.operations.len();
@@ -2089,7 +2090,7 @@ impl Engine {
         if let Some(play) = self.state.event_plays.iter_mut()
             .find(|play| Some(play.id.as_str()) == effect.event_play_id.as_deref())
         {
-            for op in &self.state.operations[start..] {
+            for op in self.state.operations.iter().skip(start) {
                 if !play.operation_ids.contains(&op.id) {
                     play.operation_ids.push(op.id.clone());
                 }

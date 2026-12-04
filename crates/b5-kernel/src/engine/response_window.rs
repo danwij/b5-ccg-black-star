@@ -555,7 +555,7 @@ impl Engine {
         let mode = match trigger {
             ContingencyTrigger::HostConflictResolving => Some(crate::model::ContingencyBehaviorResolutionEffect::UsePsi),
             ContingencyTrigger::HostConflictResolved => Some(crate::model::ContingencyBehaviorResolutionEffect::ForbidLost),
-            _ => None,
+            ContingencyTrigger::BuildInfluence | ContingencyTrigger::ConquerLocation | ContingencyTrigger::HostConquestThreat | ContingencyTrigger::ConflictInitiated | ContingencyTrigger::ResolutionBegins | ContingencyTrigger::HostSupports | ContingencyTrigger::HostDiscarded | ContingencyTrigger::CardPlay | ContingencyTrigger::ActionReveal | ContingencyTrigger::DuringCouncilVote | ContingencyTrigger::CouncilVotePassed | ContingencyTrigger::HostAboutToBeAttacked | ContingencyTrigger::HostAboutToAttack | ContingencyTrigger::HostOpposesUsingPsi | ContingencyTrigger::CharacterSponsored | ContingencyTrigger::HostAttacked | ContingencyTrigger::HostAttackedAndNeutralized | ContingencyTrigger::HostAttacksForeignCharacter | ContingencyTrigger::HostNeutralizesAttackTarget | ContingencyTrigger::LoseInfluenceNotYourAction | ContingencyTrigger::DiscardRetrieve => None,
         };
         if let Some(mode) = mode {
             let Some(conflict) = self.current_resolving()? else { return Ok(false) };
@@ -768,7 +768,7 @@ impl Engine {
             let after = self.set_tension(&key, before as f64 + delta, None)?;
             self.record_tension_change(&key, (after - before) as f64)?;
         }
-        let changes: Vec<_> = self.state.change_log[start..].iter().map(|change| (change.id.clone(), change.amount)).collect();
+        let changes: Vec<_> = self.state.change_log.iter().skip(start).map(|change| (change.id.clone(), change.amount)).collect();
         for (id, amount) in changes {
             self.record_benefit(json!({"kind": "directedChange", "seatId": actor, "amount": amount, "ruleEffectId": id}))?;
         }
@@ -1520,7 +1520,7 @@ impl Engine {
             let timely = match trigger {
                 ContingencyTrigger::HostConflictResolving => conflict.status == ConflictStateStatus::Initiated,
                 ContingencyTrigger::HostConflictResolved => conflict.status == ConflictStateStatus::Resolved,
-                _ => false,
+                ContingencyTrigger::BuildInfluence | ContingencyTrigger::ConquerLocation | ContingencyTrigger::HostConquestThreat | ContingencyTrigger::ConflictInitiated | ContingencyTrigger::ResolutionBegins | ContingencyTrigger::HostSupports | ContingencyTrigger::HostDiscarded | ContingencyTrigger::CardPlay | ContingencyTrigger::ActionReveal | ContingencyTrigger::DuringCouncilVote | ContingencyTrigger::CouncilVotePassed | ContingencyTrigger::HostAboutToBeAttacked | ContingencyTrigger::HostAboutToAttack | ContingencyTrigger::HostOpposesUsingPsi | ContingencyTrigger::CharacterSponsored | ContingencyTrigger::HostAttacked | ContingencyTrigger::HostAttackedAndNeutralized | ContingencyTrigger::HostAttacksForeignCharacter | ContingencyTrigger::HostNeutralizesAttackTarget | ContingencyTrigger::LoseInfluenceNotYourAction | ContingencyTrigger::DiscardRetrieve => false,
             };
             if !timely || !source.face_down || self.contingency_host_live(source).is_none()
                 || self.state.revealed_this_trigger.contains(&source.definition_id)
@@ -2160,7 +2160,7 @@ impl Engine {
             ContingencyTrigger::ResolutionBegins => "resolutionBegins",
             ContingencyTrigger::DuringCouncilVote => "duringCouncilVote",
             ContingencyTrigger::CouncilVotePassed => "councilVotePassed",
-            _ => "discardRetrieve",
+            ContingencyTrigger::ConquerLocation | ContingencyTrigger::HostConquestThreat | ContingencyTrigger::ConflictInitiated | ContingencyTrigger::HostSupports | ContingencyTrigger::HostDiscarded | ContingencyTrigger::CardPlay | ContingencyTrigger::ActionReveal | ContingencyTrigger::HostAboutToBeAttacked | ContingencyTrigger::HostAboutToAttack | ContingencyTrigger::HostOpposesUsingPsi | ContingencyTrigger::HostAttacked | ContingencyTrigger::HostAttackedAndNeutralized | ContingencyTrigger::HostAttacksForeignCharacter | ContingencyTrigger::HostNeutralizesAttackTarget | ContingencyTrigger::LoseInfluenceNotYourAction | ContingencyTrigger::DiscardRetrieve => "discardRetrieve",
         };
         self.prompt_response_choice(&seat_id, name, options, entries, &revealable)
     }

@@ -473,8 +473,8 @@ impl Engine {
                 && character.is_some_and(|c| c.entry_promotion_president == Some(true)),
             "attackTargets: a protection from Shadow and Vorlon marks",
         )?;
-        if let (Some(attacker), Some(attacker_definition)) = (attacker, attacker_definition.as_ref()) {
-            if attacker_character
+        if let (Some(attacker), Some(attacker_definition)) = (attacker, attacker_definition.as_ref())
+            && attacker_character
                 && self.response_kind(Some(card))? == Some(ResponseCardPolicy::Ivanova)
                 && !blanked
                 && (self
@@ -486,7 +486,6 @@ impl Engine {
             {
                 return Ok(true);
             }
-        }
         if let Some(conflict) = conflict
             && self.response_tactical_target(card, conflict)?
         {
@@ -542,8 +541,8 @@ impl Engine {
                 }),
             "factionAttackWardRaces",
         )?;
-        if let (Some(attacker), Some(attacker_definition)) = (attacker, attacker_definition.as_ref()) {
-            if self.war_fleet_attack_entry(card)?
+        if let (Some(attacker), Some(attacker_definition)) = (attacker, attacker_definition.as_ref())
+            && self.war_fleet_attack_entry(card)?
                 && (attacker_definition.primary_type != CardType::Fleet
                     || !self
                         .war_enemy_seats(&attacker.controller_seat)
@@ -551,7 +550,6 @@ impl Engine {
             {
                 return Ok(true);
             }
-        }
         if let Some(attacker) = attacker
             && definition.primary_type == CardType::Character
         {

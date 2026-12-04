@@ -38,7 +38,7 @@ impl Engine {
         }
 
         let card_type = js_name(&op.card_type)
-            .ok_or_else(|| EngineError::Invariant("A revealed card type has no name."))?;
+            .ok_or(EngineError::Invariant("A revealed card type has no name."))?;
         let mut zones = Vec::new();
         for zone in &op.zones {
             if zones.contains(zone) {

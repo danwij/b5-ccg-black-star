@@ -1181,7 +1181,7 @@ impl Engine {
                 continue;
             }
             for conflict in &self.state.conflicts {
-                let initiated_turn = conflict.initiated_turn.or_else(|| {
+                let initiated_turn = conflict.initiated_turn.or({
                     if matches!(
                         conflict.status,
                         ConflictStateStatus::Declared | ConflictStateStatus::Canceled

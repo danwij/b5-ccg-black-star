@@ -344,7 +344,7 @@ impl Engine {
                 stored.attached_to = Some(stop_id);
                 stored.converted_card_type = Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement);
                 let link = stored.continuity_stops.as_mut()
-                    .ok_or_else(|| EngineError::Invariant("Continuity Stops storage link changed"))?;
+                    .ok_or(EngineError::Invariant("Continuity Stops storage link changed"))?;
                 link.converted_here = true;
             }
         }

@@ -886,6 +886,7 @@ impl Engine {
     }
 
     /// `beginCardAction` and the commitment `participate` pushes.
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     fn commit_participant(
         &mut self,
         actor: &str,

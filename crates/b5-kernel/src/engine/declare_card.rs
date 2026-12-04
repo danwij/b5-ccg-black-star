@@ -959,7 +959,7 @@ impl Engine {
             return Err(changed());
         }
         let Some((pair, _)) = self.agitation_targets(actor)?.into_iter()
-            .find(|(pair, _)| json!(pair).to_string() == selected)
+            .find(|(pair, _)| json!(pair) == selected)
         else { return Err(changed()) };
         let seats = pair.iter().map(|endpoint| {
             active_factions(&self.state).find(|seat| self.political_race(seat) == *endpoint)

@@ -52,6 +52,7 @@ fn seat_record(totals: Vec<(String, f64)>) -> EngineResult<JsRecord<i64>> {
     Ok(record)
 }
 
+#[expect(clippy::wildcard_enum_match_arm, reason = "only the listed ops among hundreds carry the field")]
 fn positive_conflict_influence_amount(op: &EffectOp) -> bool {
     let amount = match op {
         EffectOp::Object129(value) => Some(value.amount.0),
@@ -65,6 +66,7 @@ fn positive_conflict_influence_amount(op: &EffectOp) -> bool {
     amount.is_some_and(|amount| amount > 0.0)
 }
 
+#[expect(clippy::wildcard_enum_match_arm, reason = "only the listed ops among hundreds carry the field")]
 fn conflict_op_influence_subject(op: &EffectOp) -> Option<ActorOrTarget> {
     match op {
         EffectOp::Object47(value) => value.who,
@@ -2195,7 +2197,7 @@ impl Engine {
         self.state.next_serial += 1;
         let rule = literal(json!({
             "id":key,"kind":"elder-gain-limit","sourceId":source,"actorSeat":actor,
-            "startTurn":turn,"endTurn":turn+margin/5,"passedSeats":[],
+            "startTurn":turn,"endTurn":turn+margin.wrapping_div(5),"passedSeats":[],
         }))?;
         self.state.turn_rules.get_or_insert_default().push(rule);
         self.with_conflict_benefit(id, |engine| engine.record_benefit(json!({
@@ -2973,7 +2975,7 @@ impl Engine {
             let amount = conflict.sides.get(&seat.seat_id).copied().unwrap_or_default();
             (seat.seat_id.clone(), amount)
         }).collect::<Vec<_>>();
-        ranked.sort_by(|left, right| right.1.cmp(&left.1));
+        ranked.sort_by_key(|row| std::cmp::Reverse(row.1));
         self.conflict_mut(id)?.ranked_resolution_done = Some(true);
         if source_exists && let Some((winner, high)) = ranked.first() {
             let second = ranked.get(1).map_or(0, |(_, amount)| *amount).max(0);
@@ -3011,7 +3013,7 @@ impl Engine {
         })?;
         for seat in self.turn_order() {
             for index in 0..self.state.operations.len() {
-                let gain = &self.state.operations[index];
+                let gain = self.state.operations.get(index).ok_or(EngineError::Invariant("homeworld bonus operation"))?;
                 if !(gain.kind == OperationKind::GainInfluence
                     || campaign && gain.kind == OperationKind::ScheduledInfluence)
                     || gain.conflict_id.as_deref() != Some(id)
@@ -3033,9 +3035,9 @@ impl Engine {
                             });
                         }
                     }
-                    self.state.operations[index].homeworld_candidates = Some(candidates);
+                    self.state.operations.get_mut(index).ok_or(EngineError::Invariant("homeworld bonus operation"))?.homeworld_candidates = Some(candidates);
                 }
-                let gain = &self.state.operations[index];
+                let gain = self.state.operations.get(index).ok_or(EngineError::Invariant("homeworld bonus operation"))?;
                 for candidate in gain.homeworld_candidates.iter().flatten() {
                     let key = format!("{}@{}", candidate.instance_id, candidate.generation);
                     let Some(card) = self.state.instances.get(&candidate.instance_id) else {
@@ -3161,7 +3163,7 @@ impl Engine {
                 None,
             )?;
         }
-        self.state.operations[gain_index]
+        self.state.operations.get_mut(gain_index).ok_or(EngineError::Invariant("homeworld bonus operation"))?
             .homeworld_offers
             .get_or_insert_with(Vec::new)
             .push(key);

@@ -421,7 +421,7 @@ impl Engine {
         for choice in open {
             checked.push(super::activation_options::supported(choice)?);
         }
-        if grouped || open.iter().any(|choice| super::activation_options::abbut_conversion(choice)) {
+        if grouped || open.iter().any(super::activation_options::abbut_conversion) {
             let mut any = false;
             for choice in open {
                 if self.activation_has_target(actor, card, choice)? {
@@ -1005,7 +1005,7 @@ impl Engine {
     }
 
     /// [`Engine::finish_activate`] with the answered conflict strength or named rotation payer.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     pub(super) fn finish_activate_with(
         &mut self,
         actor: &str,
@@ -1021,7 +1021,7 @@ impl Engine {
         )
     }
 
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     fn finish_activate_with_destination(
         &mut self,
         actor: &str,
@@ -1808,7 +1808,7 @@ impl Engine {
     }
 
     /// The effects inside the ability's card action.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     fn activation_effects(
         &mut self,
         actor: &str,
@@ -1896,7 +1896,8 @@ impl Engine {
             let op = serde_json::from_value(json!({
                 "op": "conflictStrength", "role": "support", "sideSeat": side, "amount": 5,
             })).map_err(|error| EngineError::Unrepresentable(format!("an agenda support op: {error}")))?;
-            self.apply_ops(actor, instance_id, &[op], &[conflict.id.clone()])?;
+            let conflict_ids = [conflict.id.clone()];
+            self.apply_ops(actor, instance_id, &[op], &conflict_ids)?;
         }
         if super::activation_options::lochley_support(activated) {
             let conflict = self.state.conflicts.iter().find(|conflict| Some(conflict.id.as_str()) == target_id)
@@ -1908,7 +1909,8 @@ impl Engine {
             let op = serde_json::from_value(json!({
                 "op": "conflictStrength", "role": "support", "sideSeat": conflict.initiator_seat, "amount": amount,
             })).map_err(|error| EngineError::Unrepresentable(format!("a Babylon support op: {error}")))?;
-            self.apply_ops(actor, instance_id, &[op], &[conflict.id.clone()])?;
+            let conflict_ids = [conflict.id.clone()];
+            self.apply_ops(actor, instance_id, &[op], &conflict_ids)?;
         }
         if let Some(amount) = activated.target_sponsorship_allowance
             && js::truthy_number(amount.0)
@@ -1944,7 +1946,8 @@ impl Engine {
             let unrest = faction(&self.state, &conflict.initiator_seat)?.unrest;
             let amount = super::helpers::safe_integer(3.0 * unrest as f64, "Saboteurs opposition strength")?;
             let op = super::helpers::literal(json!({"op":"conflictStrength","role":"oppose","amount":amount}))?;
-            self.apply_ops(actor, instance_id, &[op], &[conflict.id.clone()])?;
+            let conflict_ids = [conflict.id.clone()];
+            self.apply_ops(actor, instance_id, &[op], &conflict_ids)?;
         }
         if super::activation_options::war_fever_support(activated) {
             let (id, target) = self.war_fever_conflict_target(actor, target_id)

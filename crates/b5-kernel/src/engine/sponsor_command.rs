@@ -73,7 +73,7 @@ impl Engine {
     ) -> EngineResult<()> {
         let resume = &pending.resume;
         let source = resume.get("sourceId").and_then(Value::as_str)
-            .ok_or_else(|| EngineError::Invariant("Observers choice source"))?;
+            .ok_or(EngineError::Invariant("Observers choice source"))?;
         let stale = || EngineError::Rejected("That effect entry expired.".to_owned());
         let sponsor_args = resume.get("sponsorArgs").cloned().ok_or_else(stale)?;
         let (sponsor, instance, destination, host):
@@ -1135,7 +1135,9 @@ impl Engine {
         entered?;
         if variable {
             let card = self.instance_mut(instance_id)?;
-            card.sponsorship_investment = Some(investment as i64);
+            #[expect(clippy::cast_possible_truncation, reason = "a whole influence amount")]
+            let whole = investment as i64;
+            card.sponsorship_investment = Some(whole);
             card.quoted_investment = None;
             self.log("public", &format!("{} has {investment} applied influence; removal costs {}.", definition.name, investment + 1.0), None)?;
         }
@@ -1262,12 +1264,11 @@ impl Engine {
             self.propaganda_race_guard(instance_id)?;
             return self.open_character_sponsored_responses();
         }
-        if let Some(enhancement) = behavior.as_ref().and_then(|b| b.enhancement.as_ref()) {
-            if enhancement.name_non_shadow_event_on_sponsor == Some(true) {
+        if let Some(enhancement) = behavior.as_ref().and_then(|b| b.enhancement.as_ref())
+            && enhancement.name_non_shadow_event_on_sponsor == Some(true) {
                 guard(self.instance(instance_id)?.definition_id != "owner:1635", "finishSponsor: Vorlon Order")?;
                 return self.prompt_vorlon_order(actor, instance_id, generation);
             }
-        }
         if let Some(host) = host_id {
             return self.apply_attach_enhancement(actor, instance_id, &host, true);
         }
@@ -1312,11 +1313,11 @@ impl Engine {
     ) -> EngineResult<()> {
         guard(!maximum.is_finite() || maximum > f64::from(u32::MAX - 1), "sponsor-investment: amount range")?;
         let card = self.instance(id)?;
-        let host_id = card.sponsorship_host_id.as_deref().ok_or_else(||
-            EngineError::Invariant("sponsor-investment: a selected host"))?;
-        let host_generation = card.sponsorship_host_generation.ok_or_else(||
-            EngineError::Invariant("sponsor-investment: a selected host generation"))?;
-        let options: Vec<_> = (0..=maximum as u32).map(|amount| json!({
+        let host_id = card.sponsorship_host_id.as_deref().ok_or(EngineError::Invariant("sponsor-investment: a selected host"))?;
+        let host_generation = card.sponsorship_host_generation.ok_or(EngineError::Invariant("sponsor-investment: a selected host generation"))?;
+        #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "range guarded above; negatives saturate to zero")]
+        let count = maximum as u32;
+        let options: Vec<_> = (0..=count).map(|amount| json!({
             "id": format!("amount:{amount}"),
             "label": format!("Apply {amount}; removal will cost {}", amount + 1),
         })).collect();
@@ -1332,7 +1333,7 @@ impl Engine {
             ("generation".to_owned(), json!(card.entry_generation)),
             ("sponsorId".to_owned(), json!(sponsor)),
             ("destinationSeat".to_owned(), json!(destination)),
-            ("maximum".to_owned(), json!(maximum as u32)),
+            ("maximum".to_owned(), json!(count)),
             ("hostId".to_owned(), json!(host_id)),
             ("hostGeneration".to_owned(), json!(host_generation)),
         ]);

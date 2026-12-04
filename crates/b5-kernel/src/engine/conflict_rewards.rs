@@ -393,7 +393,7 @@ impl Engine {
             return Ok(());
         }
         let actor = conflict.initiator_seat.clone();
-        let increment = 1 + (conflict.support - conflict.opposition).max(0) / 10;
+        let increment = 1 + (conflict.support - conflict.opposition).max(0).div_euclid(10);
         let pair = conflict.civic_targets.clone().filter(|_| conflict.won == Some(true));
         let mut next = self.clone();
         next.conflict_mut(id)?.civic_reward_done = Some(true);
@@ -1096,11 +1096,11 @@ impl Engine {
             )?;
         }
         if is_won && let Some(kind) = rule.resolution_package {
-            use crate::model::ConflictBehaviorResolutionPackage::{ArrestDissidents, CompleteSupport};
+            use crate::model::ConflictBehaviorResolutionPackage::{ArrestDissidents, CompleteSupport, MakeAngry, MicroHelper, StopHostilities};
             match kind {
                 CompleteSupport => self.begin_complete_support_reward(id, card_id)?,
                 ArrestDissidents => self.begin_arrest_dissidents_reward(id, card_id)?,
-                _ => return Err(EngineError::Unsupported("beginResolutionPackage")),
+                MicroHelper | MakeAngry | StopHostilities => return Err(EngineError::Unsupported("beginResolutionPackage")),
             }
         }
         guard(
@@ -1129,7 +1129,7 @@ impl Engine {
         let conflict = self.conflict(id)?;
         let actor = &conflict.initiator_seat;
         let targets = self.arrest_dissidents_targets(actor)?;
-        let count = ((conflict.support - conflict.opposition).max(0) / 20)
+        let count = (conflict.support - conflict.opposition).max(0).div_euclid(20)
             .min(length_i64(targets.len(), "Arrest Dissidents target count")?);
         if count == 0 {
             return Ok(());
@@ -1173,7 +1173,7 @@ impl Engine {
             return Err(changed());
         }
         let targets = self.arrest_dissidents_targets(actor)?;
-        let count = ((conflict.support - conflict.opposition).max(0) / 20)
+        let count = (conflict.support - conflict.opposition).max(0).div_euclid(20)
             .min(length_i64(targets.len(), "Arrest Dissidents target count")?);
         if length_i64(answers.len(), "Arrest Dissidents selection count")? != count
             || answers.iter().collect::<std::collections::BTreeSet<_>>().len() != answers.len()
@@ -4826,10 +4826,10 @@ impl Engine {
 
         let kind = kind
             .filter(|kind| matches!(*kind, "night" | "ghost"))
-            .ok_or_else(|| EngineError::Unsupported("applyOps: conflictBenefit"))?;
+            .ok_or(EngineError::Unsupported("applyOps: conflictBenefit"))?;
         let ghost = kind == "ghost";
         let conflict_id = self.context.conflict_reward_context_id.as_deref()
-            .ok_or_else(|| EngineError::Invariant("Conflict benefit context is missing."))?;
+            .ok_or(EngineError::Invariant("Conflict benefit context is missing."))?;
         let conflict = self.conflict(conflict_id)?;
         let Some(target_seat) = conflict.target_faction_seat.as_deref() else {
             return Ok(());
@@ -4837,7 +4837,8 @@ impl Engine {
         let maximum = if ghost {
             2
         } else {
-            (((conflict.support - conflict.opposition) as f64).max(0.0) / 5.0).floor() as usize
+            usize::try_from((conflict.support - conflict.opposition).max(0).div_euclid(5))
+                .map_err(|_| EngineError::Invariant("a conflict benefit maximum"))?
         };
         if maximum == 0 {
             return Ok(());

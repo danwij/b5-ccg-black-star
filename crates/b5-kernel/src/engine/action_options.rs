@@ -565,7 +565,8 @@ impl Engine {
         collected.options.extend(self.empire_builder_options(actor)?);
         collected.options.extend(self.mother_ship_options(actor)?);
         collected.options.extend(self.mark_discard_recovery_options(actor)?);
-        collected.options[recovery_start..].sort_by_key(|option| {
+        collected.options.get_mut(recovery_start..)
+            .ok_or(EngineError::Invariant("action options: recovery start"))?.sort_by_key(|option| {
             option_id(option).split(':').nth(1)
                 .and_then(|id| self.state.instances.get_index_of(id))
                 .unwrap_or(usize::MAX)
@@ -2601,13 +2602,12 @@ impl Engine {
                             format!("Call a Babylon 5 vote ({})",self.def(card)?.name));
                     }
                 }
-                Some(crate::model::EnhancementBehaviorCouncilAction::PointOfNoReturn) => {
-                    if self.point_of_no_return_payer(actor, card)?.is_some() {
+                Some(crate::model::EnhancementBehaviorCouncilAction::PointOfNoReturn)
+                    if self.point_of_no_return_payer(actor, card)?.is_some() => {
                         collected.push(format!("council-call:{}", card.id),
                             format!("Call a Babylon 5 vote ({})", self.def(card)?.name));
                     }
-                }
-                None => {}
+                Some(crate::model::EnhancementBehaviorCouncilAction::PointOfNoReturn) | None => {}
             }
         }
         Ok(())

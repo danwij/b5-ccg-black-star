@@ -831,6 +831,7 @@ impl Engine {
     }
 
     // ts: Engine.sustainRecordOptions, one ordinary leader with two healthy led fleets.
+    #[expect(clippy::type_complexity, reason = "a local plan tuple")]
     fn ordinary_two_fleet_sustain(
         &self,
     ) -> EngineResult<Option<(&CardInstance, Vec<(&crate::model::CardActionRecord, &CardInstance)>)>> {
@@ -1624,11 +1625,10 @@ impl Engine {
             if aftermath.is_some_and(|a| a.recovery_constraint == Some(AftermathBehaviorRecoveryConstraint::Fame)) {
                 cost += self.mark_total(card, crate::model::MarkName::Destiny)?;
             }
-            if ready_phase {
-                if let Some(amount) = behavior.enhancement.as_ref().and_then(|e| e.host_ready_round_cost) {
+            if ready_phase
+                && let Some(amount) = behavior.enhancement.as_ref().and_then(|e| e.host_ready_round_cost) {
                     cost += amount.0;
                 }
-            }
             if aftermath.is_some_and(|a| a.host_ready_double_printed_cost_and_discard == Some(true)) {
                 return Err(EngineError::Unsupported("hostReadyInfluenceCost: double printed cost"));
             }
@@ -1876,7 +1876,7 @@ impl Engine {
             {
                 continue;
             }
-            let resume = literal(serde_json::json!({"flow": "ordered-discard-ready", "queue": &queue[index..]}))?;
+            let resume = literal(serde_json::json!({"flow": "ordered-discard-ready", "queue": queue.iter().skip(index).collect::<Vec<_>>()}))?;
             let choice = self.choice(serde_json::json!({
                 "questionSourceId": entry.id, "chooserSeat": actor, "kind": "list",
                 "optional": true, "visibility": "public",
@@ -1928,7 +1928,7 @@ impl Engine {
         let queue: Vec<crate::model::IdGeneration> = literal(pending.resume.get("queue").cloned().unwrap_or(serde_json::Value::Null))?;
         let source = queue.first().ok_or(EngineError::Invariant("an empty Ready discard queue"))?;
         if option == "decline" {
-            return self.prompt_ordered_discard_end_ready(Some(queue[1..].to_vec()));
+            return self.prompt_ordered_discard_end_ready(Some(queue.iter().skip(1).cloned().collect()));
         }
         let Some((_, cost)) = self.ready_discard_source(actor, source)? else {
             return Err(EngineError::Rejected("That discard ability is unavailable.".to_owned()));
@@ -2077,7 +2077,7 @@ impl Engine {
         self.set_deck_order(&owner, order)?;
         self.log("public", &format!("{source_name} retrieves {name} from its owner's discard pile."), None)?;
         if let Some(queue) = queue {
-            self.prompt_ordered_discard_end_ready(Some(queue[1..].to_vec()))
+            self.prompt_ordered_discard_end_ready(Some(queue.iter().skip(1).cloned().collect()))
         } else {
             self.note_chance(actor, true)?;
             self.defer(actor, true, crate::model::PremonitionReplaysResumeStackType::AfterAction)

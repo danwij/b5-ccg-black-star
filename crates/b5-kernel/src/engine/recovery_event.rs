@@ -1016,9 +1016,10 @@ impl Engine {
             "kind": "eventRotation", "rotationBefore": false, "seatId": actor, "amount": 1,
             "targetInstanceId": leader, "targetEntryGeneration": leader_generation, "effectTurn": self.state.turn,
         });
-        if let Some(sequence) = self.instance(leader)?.rotation_sequence {
-            rotation["effectSequence"] = json!(sequence);
-        }
+        if let Some(sequence) = self.instance(leader)?.rotation_sequence
+            && let Some(fields) = rotation.as_object_mut() {
+                    fields.insert("effectSequence".to_owned(), json!(sequence));
+                }
         self.record_benefit(rotation)?;
         let op = literal::<EffectOp>(json!({
             "op": "removeDamage", "kind": "severe", "amount": crate::MAX_SAFE_INTEGER,
@@ -1035,8 +1036,8 @@ impl Engine {
             "targetInstanceId": fleet_id, "targetEntryGeneration": plan.target_generation,
         }))?;
         for index in 0..self.state.conflicts.len() {
-            if self.state.conflicts[index].status == ConflictStateStatus::Initiated
-                && self.state.conflicts[index].commitments.iter().any(|entry| entry.instance_id == fleet_id)
+            if self.state.conflicts.get(index).is_some_and(|conflict| conflict.status == ConflictStateStatus::Initiated
+                && conflict.commitments.iter().any(|entry| entry.instance_id == fleet_id))
             {
                 self.join_fleet_leaders(index, fleet_id)?;
             }

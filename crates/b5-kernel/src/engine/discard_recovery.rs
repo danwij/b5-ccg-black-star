@@ -422,7 +422,7 @@ impl Engine {
         let Some((payer, mark)) = selected.and_then(|_| option.split_once('|')) else {
             return Err(EngineError::Rejected("That mark payment changed.".to_owned()));
         };
-        let target_id = plan["instanceId"].as_str()
+        let target_id = plan.get("instanceId").and_then(Value::as_str)
             .ok_or(EngineError::Invariant("discard recovery: plan target"))?;
         let target = self.instance(target_id)?;
         let generation = target.entry_generation;

@@ -208,7 +208,7 @@ impl Engine {
                                 })
                         })
                 }
-                _ => false,
+                EventBehaviorSelection::CoordinatedFire | EventBehaviorSelection::SevereDamage | EventBehaviorSelection::DiplomaticAdjustments | EventBehaviorSelection::CheatFate | EventBehaviorSelection::AmbassadorOffers => false,
             };
             if eligible {
                 cards.push(target);
@@ -1674,7 +1674,7 @@ impl Engine {
                 crate::model::EventBehaviorConflictControl::GeneratedCancel => {
                     !matches!(conflict.origin, crate::model::ConflictStateOrigin::Card | crate::model::ConflictStateOrigin::Event)
                 }
-                _ => false,
+                crate::model::EventBehaviorConflictControl::StrikeBack | crate::model::EventBehaviorConflictControl::RetargetFaction | crate::model::EventBehaviorConflictControl::DiscardOwnEmpty | crate::model::EventBehaviorConflictControl::EarlyRacialCancel | crate::model::EventBehaviorConflictControl::EmptyMutualPeace | crate::model::EventBehaviorConflictControl::TargetedWarning | crate::model::EventBehaviorConflictControl::PsiDiplomacy => false,
             }
     }
 
@@ -1732,7 +1732,7 @@ impl Engine {
         match kind {
             EventBehaviorPoliticalIntervention::Truce => Ok(!self.truce_pairs()?.is_empty()),
             EventBehaviorPoliticalIntervention::PopularWar => Ok(!self.popular_war_pairs()?.is_empty()),
-            _ => Ok(false),
+            EventBehaviorPoliticalIntervention::Armistice | EventBehaviorPoliticalIntervention::SkipReady => Ok(false),
         }
     }
 
@@ -1859,12 +1859,11 @@ impl Engine {
                     return Ok(false);
                 }
             }
-            Some(crate::model::RecoveryEventKind::Position) => {
-                if self.offer_a_position_plans(actor)?.is_empty() {
+            Some(crate::model::RecoveryEventKind::Position)
+                if self.offer_a_position_plans(actor)?.is_empty() => {
                     return Ok(false);
                 }
-            }
-            None => {}
+            Some(crate::model::RecoveryEventKind::Position) | None => {}
         }
         if behavior.combat_search_policy == Some(CombatSearchPolicy::FirstOne) {
             return unsupported("combatSearchFirstOneReady");
@@ -1957,8 +1956,8 @@ impl Engine {
         if behavior.purge_mark_cost == Some(MarkName::Vorlon) {
             return unsupported("factionMarkTotal");
         }
-        if let Some(kind) = behavior.political_intervention {
-            if matches!(
+        if let Some(kind) = behavior.political_intervention
+            && matches!(
                 kind,
                 EventBehaviorPoliticalIntervention::Truce
                     | EventBehaviorPoliticalIntervention::PopularWar
@@ -1966,7 +1965,6 @@ impl Engine {
             {
                 return Ok(false);
             }
-        }
 
         if behavior
             .forbid_actor_marks

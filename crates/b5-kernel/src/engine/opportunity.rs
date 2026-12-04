@@ -431,7 +431,7 @@ impl Engine {
         let paid = faction(&world.state, actor)?.applied_influence - faction(&world.state, actor)?.temporary_influence;
         let baseline = world.imperial_filtering_cards(actor, &[])?;
         let quote = self.measure_imperial_filter(
-            &mut world, actor, &source.id, &knowledge, &before, paid, &baseline, None, &[source.id.clone()],
+            &mut world, actor, &source.id, &knowledge, &before, paid, &baseline, None, std::slice::from_ref(&source.id),
         )?;
         Ok(Some(json!(quote.into_iter().collect::<Vec<_>>())))
     }
@@ -492,6 +492,7 @@ impl Engine {
         Ok(results)
     }
 
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     fn measure_imperial_filter(
         &self, world: &mut Self, actor: &str, source: &str,
         knowledge: &crate::model::DeckKnowledge, before: &[PowerRow], paid: i64,

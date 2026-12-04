@@ -647,7 +647,7 @@ impl Engine {
             {
                 parent
                     .operation_ids
-                    .extend(self.state.operations[start..].iter().map(|op| op.id.clone()));
+                    .extend(self.state.operations.iter().skip(start).map(|op| op.id.clone()));
             }
         }
         Ok(())

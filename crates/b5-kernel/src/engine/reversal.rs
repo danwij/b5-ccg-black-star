@@ -674,7 +674,7 @@ impl Engine {
                             && card.neutralized_at_sequence == op.neutralization_sequence
                     })
                 {
-                    let before = op.neutralization_before.ok_or_else(|| {
+                    let before = op.neutralization_before.ok_or({
                         EngineError::Invariant("a neutralization reversal without its prior state")
                     })?;
                     self.instance_mut(id)?.neutralized = before;

@@ -328,12 +328,12 @@ impl Engine {
             return Err(EngineError::Rejected("That recovery release is no longer legal.".to_owned()));
         }
         let mut fields = option.split(':').skip(1);
-        let source = fields.next().ok_or_else(|| EngineError::Invariant("recovery release source"))?;
+        let source = fields.next().ok_or(EngineError::Invariant("recovery release source"))?;
         let _source_generation = fields.next();
-        let host = fields.next().ok_or_else(|| EngineError::Invariant("recovery release host"))?;
+        let host = fields.next().ok_or(EngineError::Invariant("recovery release host"))?;
         let _host_generation = fields.next();
-        let quoted = fields.next().ok_or_else(|| EngineError::Invariant("recovery release price"))?;
-        let method = fields.next().ok_or_else(|| EngineError::Invariant("recovery release method"))?;
+        let quoted = fields.next().ok_or(EngineError::Invariant("recovery release price"))?;
+        let method = fields.next().ok_or(EngineError::Invariant("recovery release method"))?;
         let price = quoted.parse::<f64>()
             .map_err(|_| EngineError::Invariant("nonnumeric recovery release price"))?;
         match method {
