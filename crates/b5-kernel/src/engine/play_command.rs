@@ -1345,7 +1345,7 @@ impl Engine {
             set(event.require_conflict_target_character),
             "finishPlay: the event-target-conflict prompt",
         )?;
-        guard(set(event.sortie), "sortieConflicts")?;
+        guard(set(event.sortie), "finishPlay: the sortie-conflict prompt")?;
         let variable = choices.variable_amount;
         if event.choose_influence.is_some() && variable.is_none() {
             let rotation = choices.rotation_cost_id.as_deref();
@@ -1996,6 +1996,27 @@ impl Engine {
         Ok(self.faction_enhancement_targets(target)?.iter().any(|seat| seat != actor))
     }
 
+    // ts: Engine.sortieConflicts, as "is there one"
+    fn has_sortie_conflict(&self, target: &CardInstance) -> EngineResult<bool> {
+        let kind = match target.converted_card_type {
+            Some(kind) => wire(kind)?,
+            None => wire(self.def(target)?.primary_type)?,
+        };
+        if !self.in_play(target) || kind != "location" {
+            return Ok(false);
+        }
+        for conflict in &self.state.conflicts {
+            if conflict.status == ConflictStateStatus::Initiated
+                && conflict.r#type == "military"
+                && !conflict.multi_side
+                && self.conflict_targets_controller(conflict, &target.controller_seat)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.eventAdditionalTargetLegal
     /// Clauses that need an untranslated helper are refused for any event that has them.
     pub(crate) fn event_additional_target_legal(
@@ -2060,7 +2081,9 @@ impl Engine {
         if set(event.target_foreign_enhancement) && !self.foreign_enhancement_target(actor, target)? {
             return Ok(false);
         }
-        guard(set(event.sortie), "sortieConflicts")?;
+        if set(event.sortie) && !self.has_sortie_conflict(target)? {
+            return Ok(false);
+        }
         if set(event.require_ready_own_fleet)
             && (!own || target.rotated || target.neutralized || kind != CardType::Fleet)
         {
