@@ -1104,13 +1104,8 @@ impl Engine {
             }
         }
         self.state.cult_sponsorship = None;
-        let card = self
-            .state
-            .instances
-            .get(instance_id)
-            .ok_or(EngineError::Invariant("finishSponsor: the card"))?;
-        // `copyEntryDroneValidate` is unreachable; `copyEntryShadowPay` needs a Shadow War card.
-        self.shadow_war_entry_guard(card)?;
+        // `copyEntryDroneValidate` is unreachable.
+        self.copy_entry_shadow_pay(actor, instance_id)?;
         // A transferred attachment is not translated, so none passes to the new agenda.
         if definition.primary_type == CardType::Agenda {
             self.remove_prior_agendas_for_replacement(actor, instance_id)?;
@@ -1595,31 +1590,6 @@ impl Engine {
         Ok(())
     }
 
-    /// `copyEntryShadowPay`: only a card that waits on the Shadow War pays a Shadow source.
-    fn shadow_war_entry_guard(&self, card: &CardInstance) -> EngineResult<()> {
-        let behavior = self.behavior(card)?;
-        let during = behavior.as_ref().is_some_and(|b| {
-            b.character
-                .as_ref()
-                .is_some_and(|c| c.sponsor_during_shadow_war == Some(true))
-                || b.fleet
-                    .as_ref()
-                    .is_some_and(|f| f.sponsor_during_shadow_war == Some(true))
-        });
-        let conflict = self.def(card)?.primary_type == CardType::Conflict
-            && behavior
-                .as_ref()
-                .and_then(|b| b.conflict.as_ref())
-                .is_some_and(|c| {
-                    c.requires_shadow_war == Some(true)
-                        || js_name(&c.condition_conflict).as_deref() == Some("force-back")
-                });
-        guard(
-            !self.state.shadow_war && (during || conflict),
-            "copyEntryShadowPay",
-        )
-    }
-
     // ts: Engine.removePriorAgendasForReplacement
     /// An attachment the old agenda would pass to the new one is not translated.
     pub(super) fn remove_prior_agendas_for_replacement(
@@ -1923,6 +1893,34 @@ impl Engine {
         self.log("public", &format!("{} sponsors {name}.", self.name(actor)), None)?;
         self.note_chance(actor, true)?;
         self.after_action(actor, true)
+    }
+
+    // ts: Engine.copyEntryShadowAct
+    pub(super) fn copy_entry_shadow_act(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let refused = "That card cannot be sponsored with Shadow of a Shadow.";
+        let (source_id, card_id) = option.split_once(':').unwrap_or((option, ""));
+        let Some(card) = self.state.instances.get(card_id) else {
+            return rejected(refused);
+        };
+        let source = self
+            .copy_entry_shadow_sources(actor, card)?
+            .into_iter()
+            .find(|source| source.id == source_id);
+        let Some(source) = source else {
+            return rejected(refused);
+        };
+        if self.def(card)?.primary_type == CardType::Conflict
+            || !self.can_sponsor(faction(&self.state, actor)?, card, false, false)?
+        {
+            return rejected(refused);
+        }
+        let selected = literal(json!({
+            "id": source.id,
+            "generation": source.entry_generation,
+            "cardGeneration": card.entry_generation,
+        }))?;
+        self.instance_mut(card_id)?.shadow_of_shadow_selected_source = Some(selected);
+        self.begin_sponsor(actor, card_id, None)
     }
 
     // ts: Engine.releaseFleetLeaders

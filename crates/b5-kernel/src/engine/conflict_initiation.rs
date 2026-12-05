@@ -565,7 +565,7 @@ impl Engine {
     }
 
     // ts: Engine.copyEntryShadowPay
-    /// A copied Shadow War permission source is not translated.
+    /// Choosing between several Shadow sources needs a replayed rule decision.
     pub(crate) fn copy_entry_shadow_pay(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
         let card = self.instance(card_id)?;
         let admitted = card
@@ -579,33 +579,63 @@ impl Engine {
         if admitted {
             return Ok(());
         }
-        if !self.copy_entry_shadow_sources(actor, card)?.is_empty() {
-            return unsupported("copyEntryShadowPay");
+        let sources = self.copy_entry_shadow_sources(actor, card)?;
+        if sources.is_empty() {
+            let behavior = self.behavior(card)?;
+            let needs_conflict_war = !self.state.shadow_war
+                && behavior.as_ref().and_then(|b| b.conflict.as_ref()).is_some_and(|s| {
+                    s.requires_shadow_war == Some(true)
+                        || s.condition_conflict
+                            == Some(crate::model::ConflictBehaviorConditionConflict::ForceBack)
+                });
+            if (self.needs_shadow_war_admission(card)? || needs_conflict_war)
+                && !self.shadow_war_sponsor_admitted(actor, card)?
+            {
+                return Err(EngineError::Rejected(
+                    "There is no Shadow War entry permission.".to_owned(),
+                ));
+            }
+            return Ok(());
         }
-        let behavior = self.behavior(card)?;
-        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
-        let needs_conflict_war = !self.state.shadow_war
-            && spec.is_some_and(|s| {
-                s.requires_shadow_war == Some(true)
-                    || s.condition_conflict
-                        == Some(crate::model::ConflictBehaviorConditionConflict::ForceBack)
-            });
-        let needs_war = behavior.as_ref().is_some_and(|b| {
-            let during = b
-                .character
-                .as_ref()
-                .is_some_and(|c| c.sponsor_during_shadow_war == Some(true))
-                || b.fleet
-                    .as_ref()
-                    .is_some_and(|f| f.sponsor_during_shadow_war == Some(true));
-            during && !self.state.shadow_war
-                || b.fleet
-                    .as_ref()
-                    .is_some_and(|f| f.sponsor_after_shadow_war_and_named_entry.is_some())
-        });
-        if needs_war || needs_conflict_war {
-            return unsupported("shadowWarSponsorAdmitted");
+        let selection = card.shadow_of_shadow_selected_source.as_deref();
+        if let Some(selection) = selection
+            && (selection.card_generation != card.entry_generation
+                || !sources.iter().any(|source| {
+                    source.id == selection.id && source.entry_generation as f64 == selection.generation.0
+                }))
+        {
+            return Err(EngineError::Rejected(
+                "That chosen Shadow of a Shadow source changed.".to_owned(),
+            ));
         }
+        let source = match (selection, sources.as_slice()) {
+            (Some(selection), _) => sources.iter().find(|source| source.id == selection.id),
+            (None, [_]) => sources.first(),
+            (None, _) => return unsupported("copyEntryShadowPay: continuityRuleDecision"),
+        };
+        let Some(source) = source else {
+            return Err(EngineError::Rejected(
+                "That Shadow of a Shadow payment changed.".to_owned(),
+            ));
+        };
+        let (source_id, source_generation) = (source.id.clone(), source.entry_generation);
+        let admission = literal(serde_json::json!({
+            "generation": card.entry_generation,
+            "actor": actor,
+            "turn": self.state.turn,
+            "sourceId": source_id,
+            "sourceGeneration": source_generation,
+        }))?;
+        let used = literal(serde_json::json!({
+            "actor": actor,
+            "sourceId": source_id,
+            "cardId": card_id,
+        }))?;
+        let card = self.instance_mut(card_id)?;
+        card.shadow_of_shadow_admission = Some(admission);
+        card.shadow_of_shadow_selected_source = None;
+        self.instance_mut(&source_id)?.chaos -= 10;
+        self.state.shadow_of_shadow_history.get_or_insert_default().push(used);
         Ok(())
     }
 

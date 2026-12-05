@@ -721,13 +721,30 @@ impl Engine {
         }
         self.foreign_fleet_actions_guard(actor)?;
         self.copy_entry_net_actions(actor, collected)?;
-        // copyEntryShadowActions need a shadow copy-entry source.
-        guard(
-            self.any_live_behavior(|_, behavior| {
-                behavior.copy_entry_kind == Some(BehaviorCopyEntryKind::Shadow)
-            })?,
-            "copyEntryShadowActions",
-        )?;
+        self.copy_entry_shadow_actions(actor, collected)?;
+        Ok(())
+    }
+
+    // ts: Engine.copyEntryShadowActions
+    fn copy_entry_shadow_actions(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+        for card in self.hand(actor)? {
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Conflict {
+                continue;
+            }
+            let sources = self.copy_entry_shadow_sources(actor, card)?;
+            if sources.is_empty()
+                || !self.can_sponsor(faction(&self.state, actor)?, card, false, false)?
+            {
+                continue;
+            }
+            for source in sources {
+                collected.options.push(json!({
+                    "id": format!("shadow-entry:{}:{}", source.id, card.id),
+                    "label": format!("Remove 10 Chaos from Shadow of a Shadow to sponsor {}", definition.name),
+                }));
+            }
+        }
         Ok(())
     }
 

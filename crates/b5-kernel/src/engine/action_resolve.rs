@@ -369,7 +369,7 @@ impl Engine {
     fn resolve_minor_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         type Answer = fn(&mut Engine, &str, &str) -> EngineResult<()>;
         // `true` hands the answer the whole option, otherwise what follows the prefix.
-        let answers: [(&str, bool, Answer); 16] = [
+        let answers: [(&str, bool, Answer); 17] = [
             ("bureaucratic-counter:", true, Engine::begin_ongoing_counter),
             ("assist:", true, Engine::assist),
             ("heal:", false, Engine::heal),
@@ -386,6 +386,7 @@ impl Engine {
             ("council-call:", false, Engine::begin_council_host_call),
             ("attachment-action:", false, Engine::begin_quarantine_action),
             ("united-fleet:", false, Engine::begin_united_fleet),
+            ("shadow-entry:", false, Engine::copy_entry_shadow_act),
         ];
         if option.starts_with("entry-promotion:start:") || option.starts_with("entry-promotion:finish:") {
             self.action_answer_preamble(actor, option)?;
