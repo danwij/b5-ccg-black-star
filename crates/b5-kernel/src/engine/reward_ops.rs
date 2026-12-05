@@ -692,25 +692,46 @@ impl Engine {
             if amount > 0 {
                 card.last_damage_turn = Some(turn);
             }
-            self.fleet_severe_to_leaders_guard(source_id, id)?;
+            self.apply_fleet_severe_to_leaders(source_id, id, amount as f64)?;
         }
         Ok(())
     }
 
     // ts: Engine.applyFleetSevereToLeaders
-    /// Passing the damage on to the leaders is not translated.
-    fn fleet_severe_to_leaders_guard(&self, source_id: &str, id: &str) -> EngineResult<()> {
+    pub(super) fn apply_fleet_severe_to_leaders(
+        &mut self,
+        source_id: &str,
+        id: &str,
+        amount: f64,
+    ) -> EngineResult<()> {
         let source = self.instance(source_id)?;
         let fleet = self.instance(id)?;
-        if fleet.neutralized
-            && self.def(source)?.primary_type == CardType::Fleet
-            && self.def(fleet)?.primary_type == CardType::Fleet
-            && self
-                .active_turn_rules(TurnRuleKind::FleetSevereToLeader)
-                .iter()
-                .any(|rule| rule.actor_seat.as_deref() == Some(source.controller_seat.as_str()))
+        if !fleet.neutralized
+            || self.def(source)?.primary_type != CardType::Fleet
+            || self.def(fleet)?.primary_type != CardType::Fleet
         {
-            return Err(EngineError::Unsupported("applyFleetSevereToLeaders"));
+            return Ok(());
+        }
+        let copies = self
+            .active_turn_rules(TurnRuleKind::FleetSevereToLeader)
+            .iter()
+            .filter(|rule| rule.actor_seat.as_deref() == Some(source.controller_seat.as_str()))
+            .count();
+        if copies == 0 {
+            return Ok(());
+        }
+        let leaders: Vec<String> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| {
+                self.in_play(card)
+                    && super::stat_reads::led_fleet_ids(&self.state, card).contains(&id)
+            })
+            .map(|card| card.id.clone())
+            .collect();
+        for leader in leaders {
+            self.add_scoped_severe_damage(source_id, &leader, amount * copies as f64)?;
         }
         Ok(())
     }
