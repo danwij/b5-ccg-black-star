@@ -631,10 +631,8 @@ impl Engine {
         if let Some(fields) = plan.as_object_mut() {
             fields.insert(key.to_owned(), value);
         }
-        let previous = std::mem::replace(
-            &mut self.instance_mut(source)?.medical_selection,
-            Some(Box::new(literal(plan)?)),
-        );
+        let plan = Box::new(literal(plan)?);
+        let previous = self.instance_mut(source)?.medical_selection.replace(plan);
         let result = self.finish_activate(actor, source, None, &ability, None);
         if result.is_err()
             && let Some(source) = self.state.instances.get_mut(source)
@@ -703,7 +701,7 @@ impl Engine {
                 };
                 self.apply_ops(actor, source, &[op], &[target.id])?;
             }
-            _ => {
+            MedicalServiceKind::Nhuk | MedicalServiceKind::Repair => {
                 let donor = plan.donor.ok_or(EngineError::Invariant("a medical donor"))?;
                 self.remove_instance(&donor.id, ZoneName::Removed)?;
                 let ops = [whole_damage("normal")?, whole_damage("severe")?];
