@@ -732,6 +732,76 @@ impl Engine {
         Ok(false)
     }
 
+    fn prompt_replacement_discard(
+        &mut self,
+        actor: &str,
+        target_id: &str,
+        replacement_id: &str,
+        free: bool,
+        cost: f64,
+        candidates: &[(String, i64, String)],
+    ) -> EngineResult<()> {
+        let options: Vec<Value> = candidates
+            .iter()
+            .map(|(id, _, label)| serde_json::json!({"id":id,"label":label}))
+            .collect();
+        let entries: serde_json::Map<String, Value> = candidates
+            .iter()
+            .map(|(id, generation, _)| (id.clone(), serde_json::json!(generation)))
+            .collect();
+        let cost = super::helpers::safe_integer(cost, "a replacement discard cost")?;
+        let resume = literal(serde_json::json!({
+            "flow":"replacement-discard-cost","targetId":target_id,"replacementId":replacement_id,
+            "targetGeneration":self.instance(target_id)?.entry_generation,
+            "replacementGeneration":self.instance(replacement_id)?.entry_generation,
+            "opts":{"free":free},"entries":entries,
+        }))?;
+        let choice = self.choice(serde_json::json!({
+            "questionSourceId":replacement_id,"chooserSeat":actor,"kind":"list","optional":false,
+            "visibility":"chooser",
+            "prompt":format!("Choose {cost} cards to discard as the additional replacement cost."),
+            "publicPrompt":format!("{} is paying a replacement cost.", self.name(actor)),
+            "options":options,"min":cost,"max":cost,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishReplacementDiscard
+    pub(crate) fn finish_replacement_discard(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        ids: &[String],
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That replacement entry changed.".to_owned());
+        let resume = |key: &str| pending.resume.get(key);
+        let target = resume("targetId").and_then(Value::as_str).ok_or_else(changed)?;
+        let replacement = resume("replacementId").and_then(Value::as_str).ok_or_else(changed)?;
+        for (id, key) in [(target, "targetGeneration"), (replacement, "replacementGeneration")] {
+            if self.state.instances.get(id).map(|card| card.entry_generation)
+                != resume(key).and_then(Value::as_i64)
+            {
+                return Err(changed());
+            }
+        }
+        let discards = ids
+            .iter()
+            .map(|id| {
+                resume("entries")
+                    .and_then(|entries| entries.get(id))
+                    .and_then(Value::as_i64)
+                    .map(|generation| (id.clone(), generation))
+                    .ok_or_else(|| EngineError::Rejected("Choose offered discard costs.".to_owned()))
+            })
+            .collect::<EngineResult<Vec<_>>>()?;
+        let free = resume("opts").and_then(|opts| opts.get("free")).and_then(Value::as_bool) == Some(true);
+        self.context.replacement_cost_discards = Some(discards);
+        let result = self.finish_replace(actor, target, replacement, free);
+        self.context.replacement_cost_discards = None;
+        result
+    }
+
     // ts: Engine.finishReplace, for a replacement from the action menu
     pub(crate) fn finish_replace(
         &mut self,
@@ -835,10 +905,36 @@ impl Engine {
                 )?;
             }
         }
-        guard(
-            self.replacement_discard_requirement(target, actor)? != 0.0,
-            "finishReplace: an additional discard cost",
-        )?;
+        let discard_cost = self.replacement_discard_requirement(target, actor)?;
+        let discards = self.context.replacement_cost_discards.take();
+        if discard_cost != 0.0 {
+            let mut candidates = Vec::new();
+            for card in self.hand(actor)? {
+                if card.id != replacement_id {
+                    candidates.push((card.id.clone(), card.entry_generation, self.def(card)?.name.clone()));
+                }
+            }
+            let Some(chosen) = &discards else {
+                return self.prompt_replacement_discard(
+                    actor, target_id, replacement_id, free, discard_cost, &candidates,
+                );
+            };
+            let distinct: std::collections::BTreeSet<&str> =
+                chosen.iter().map(|(id, _)| id.as_str()).collect();
+            if chosen.len() as f64 != discard_cost
+                || distinct.len() != chosen.len()
+                || chosen.iter().any(|(id, generation)| {
+                    !candidates.iter().any(|(card, entry, _)| card == id && entry == generation)
+                })
+            {
+                return rejected("That additional replacement cost changed.");
+            }
+        }
+        let target = self.instance(target_id)?;
+        let replacement = self.instance(replacement_id)?;
+        let behavior = self.behavior(replacement)?;
+        let b = behavior.as_deref();
+        let character = b.and_then(|b| b.character.as_ref());
         let outgoing_zathras = self.is_zathras(self.def(target)?.as_ref());
         let return_zathras = outgoing_zathras && !free
             && character.is_some_and(|c| yes(c.zathras_replacement) && !yes(c.entry_destiny_transfer));
@@ -874,6 +970,14 @@ impl Engine {
             return rejected(error);
         }
         self.copy_entry_shadow_pay(actor, replacement_id)?;
+        if let Some(chosen) = discards.filter(|_| discard_cost != 0.0) {
+            self.with_discard_batch(|engine| {
+                for (id, _) in &chosen {
+                    engine.remove_instance(id, ZoneName::Discard)?;
+                }
+                Ok(())
+            })?;
+        }
         let target = self.instance(target_id)?;
         let prior_zone = target.zone;
         let outgoing = self.def(target)?.into_owned();

@@ -1285,6 +1285,7 @@ impl Engine {
                     | "promotion-fleet-discount"
                     | "ongoing-choice"
                     | "chrysalis-choice"
+                    | "replacement-discard-cost"
                     | "ongoing-counter"
                     | "response-card"
                     | "entry-policy-selection"
@@ -1838,6 +1839,9 @@ impl Engine {
         }
         if flow == Some("ongoing-counter") {
             return self.finish_ongoing_counter(actor, pending, &option);
+        }
+        if flow == Some("replacement-discard-cost") {
+            return self.finish_replacement_discard(actor, pending, option_ids);
         }
         if flow == Some("chrysalis-choice") {
             return self.finish_chrysalis_choice(actor, pending, &option);
