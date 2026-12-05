@@ -75,6 +75,7 @@ mod foreign_actions;
 mod host_tools;
 mod helpers;
 mod marked_plays;
+pub mod lab_install;
 mod marks;
 mod match_start;
 mod minor_action_probes;

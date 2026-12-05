@@ -202,7 +202,7 @@ export class GameGateway {
       return { direct: [{ type: "error", code: "auth", message: "Authenticate before using the table." }], projections: [] };
     }
     if (this.matchAuthority && (message.type === "createTutorial" || message.type === "advanceTutorial"
-        || message.type === "createPractice" || message.type === "createLab" || message.type === "setLabSeat")) {
+        || message.type === "createPractice")) {
       return { direct: [{ type: "error", code: "match", message: "This table type requires the TypeScript match engine." }], projections: [] };
     }
     if (message.type === "createTutorial") {
@@ -702,7 +702,10 @@ export class GameGateway {
     }));
     const matchId = randomUUID();
     const engine = new Engine(matchId, manifest, setups, 11, { catalog: catalogMap(), lab: true });
-    engine.installLab({ extraInfluence: message.extraInfluence, note, placements: resolved });
+    const install = { extraInfluence: message.extraInfluence, note, placements: resolved };
+    if (this.matchAuthority) engine.restore(this.matchAuthority.installLab(engine.state, install));
+    else engine.installLab(install);
+    this.selectMatchAuthority(engine);
     this.record?.(engine, seats);
     const lobby: LobbyRecord = {
       id: randomUUID(),
@@ -1060,7 +1063,7 @@ export class GameGateway {
       voiceMuted: new Map(),
     };
     const manifest = saved.snapshot.manifest;
-    if (this.matchAuthority && (saved.snapshot.lab || saved.snapshot.tutorial)) return false;
+    if (this.matchAuthority && saved.snapshot.tutorial) return false;
     const setups: FactionSetup[] = seats.map((seat) => ({
       seatId: seat.seatId,
       race: seat.race,

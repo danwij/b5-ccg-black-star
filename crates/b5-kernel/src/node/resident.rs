@@ -126,6 +126,12 @@ enum Stateless {
         packet: Value,
         expected: Value,
     },
+    /// `snapshot` is the lab's fresh state; the answer is the installed one.
+    InstallLab {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        request: crate::engine::lab_install::LabInstallRequest,
+    },
     /// `baseline` is a fresh state for the match's factions.
     ExportPublicHealing {
         catalog: u32,
@@ -290,6 +296,11 @@ impl Sessions {
             Stateless::ReconstructPublicState { catalog, snapshot, packet, expected } => serde_json::to_string(
                 &engine(catalog, snapshot)?.reconstruct_public_state(&packet, &expected)?,
             )?,
+            Stateless::InstallLab { catalog, snapshot, request } => {
+                let mut engine = engine(catalog, snapshot)?;
+                engine.install_lab(&request)?;
+                serde_json::to_string(&engine.state)?
+            }
             Stateless::ExportPublicHealing { catalog, snapshot, baseline, recipient } => {
                 match engine(catalog, snapshot)?.export_public_healing(&recipient, &baseline)? {
                     Ok(packet) => json!({"packet": packet}).to_string(),
@@ -519,7 +530,7 @@ pub(super) fn resident_response(input: &str) -> String {
             .and_then(|request| SESSIONS.with_borrow(|sessions| sessions.structural_apply(request))),
         Some(
             "preview-placement" | "capture-public-state" | "reconstruct-public-state" | "export-public-healing"
-            | "simulate-public-healing" | "continuation-boundary-problem" | "sample-continuation",
+            | "simulate-public-healing" | "continuation-boundary-problem" | "sample-continuation" | "install-lab",
         ) => {
             serde_json::from_str::<Stateless>(input)
                 .map_err(Box::<dyn Error>::from)

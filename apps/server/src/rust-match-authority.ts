@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { isDeepStrictEqual } from "node:util";
 import { isAbsolute } from "node:path";
 import { catalogMap } from "@b5/card-catalog";
-import { Engine, type ContinuationPosition, type MatchState } from "@b5/engine-kernel";
+import { Engine, type ContinuationPosition, type LabInstallRequest, type MatchState } from "@b5/engine-kernel";
 import type { CardDefinition, CardPlacementPreview, CommandResult, MatchCommand, PublicHealingExport, PublicStateReconstruction, SeatObservation } from "@b5/rules-api";
 import type { NativePlacement } from "./visual-placement";
 
@@ -16,6 +16,7 @@ export type MatchAuthority = ((engine: Engine, actor: string, command: MatchComm
   isOpen: (engine: Engine) => boolean;
   injectPanic: (engine: Engine) => void;
   exportHealing: (state: MatchState, recipient: string) => PublicHealingExport | undefined;
+  installLab: (state: MatchState, request: LabInstallRequest) => MatchState;
   /** The planning packet a computer seat reads. */
   capture: (state: MatchState, recipient: string) => PublicStateReconstruction;
 };
@@ -78,6 +79,11 @@ export function loadRustSandbox(path: string, definitions: ReadonlyMap<string, C
   };
 }
 
+export function loadRustLab(path: string, definitions: ReadonlyMap<string, CardDefinition> = catalogMap()) {
+  const run = loadStateless(path, definitions);
+  return (state: MatchState, request: LabInstallRequest) => run<MatchState>("install-lab", state, { request });
+}
+
 export function loadRustReconstruction(path: string, definitions: ReadonlyMap<string, CardDefinition> = catalogMap()) {
   const run = loadStateless(path, definitions);
   return {
@@ -132,7 +138,9 @@ export function loadRustMatchAuthority(path: string): MatchAuthority {
   // Rust is the authority and the engine's state a mirror of it. Anything else that replaces that
   // state (resume, a rollback) is a new save to open from.
   const open = (engine: Engine, match: Resident): number => {
-    if (match.handle !== undefined && match.state === engine.state) return match.handle;
+    // A mechanic lab and the tutorial edit their state between commands, so they open from it every time.
+    const edited = engine.state.lab || engine.state.tutorial;
+    if (match.handle !== undefined && match.state === engine.state && !edited) return match.handle;
     close(match);
     match.handle = native.matchOpen(catalog, JSON.stringify(engine.state));
     match.state = engine.state;
@@ -204,6 +212,7 @@ export function loadRustMatchAuthority(path: string): MatchAuthority {
     throw new Error("The injected panic did not poison the match.");
   };
   authority.capture = loadRustReconstruction(path).capture;
+  authority.installLab = loadRustLab(path);
   const sandbox = loadRustSandbox(path);
   authority.exportHealing = (state, recipient) => sandbox.exportHealing(state, recipient).packet;
   return authority;
