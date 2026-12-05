@@ -1934,6 +1934,39 @@ impl Engine {
         }
     }
 
+    // ts: Engine.variableTargetLegal
+    fn variable_target_legal(
+        &self,
+        actor: &str,
+        spec: &VariableInfluenceSpec,
+        target: &CardInstance,
+    ) -> EngineResult<bool> {
+        if !self.in_play(target) {
+            return Ok(false);
+        }
+        let character = || -> EngineResult<bool> {
+            Ok(self.def(target)?.primary_type == CardType::Character)
+        };
+        Ok(match spec {
+            VariableInfluenceSpec::DiscardHand(_) => active_factions(&self.state)
+                .any(|seat| seat.ambassador_instance_id.as_deref() == Some(target.id.as_str())),
+            VariableInfluenceSpec::Repair(_) => {
+                self.def(target)?.primary_type == CardType::Fleet
+                    && target.controller_seat == actor
+                    && !target.neutralized
+                    && !self.fleet_repair_blocked(target)?
+            }
+            VariableInfluenceSpec::HealNormal(_) => {
+                character()?
+                    && !target.neutralized
+                    && target.cannot_heal_until_turn != Some(Some(self.state.turn))
+            }
+            VariableInfluenceSpec::RemoveSevere(_) | VariableInfluenceSpec::Ability(_) => {
+                character()?
+            }
+        })
+    }
+
     // ts: Engine.eventAdditionalTargetLegal
     /// Clauses that need an untranslated helper are refused for any event that has them.
     pub(crate) fn event_additional_target_legal(
@@ -2224,29 +2257,10 @@ impl Engine {
             }
         }
         guard(event.ops.iter().any(|op| op.op() == "raceDrink"), "raceDrink")?;
-        match event.variable_influence.as_ref() {
-            Some(VariableInfluenceSpec::Repair(_)) => {
-                if !self.in_play(target)
-                    || kind != CardType::Fleet
-                    || !own
-                    || target.neutralized
-                    || self.fleet_repair_blocked(target)?
-                {
-                    return Ok(false);
-                }
-            }
-            Some(VariableInfluenceSpec::DiscardHand(spec))
-                if spec.card_type == crate::model::VariableInfluenceSpecDiscardHandCardType::Aftermath
-                    && spec.per_point.0 == 4.0 =>
-            {
-                if !self.in_play(target) || !active_factions(&self.state).any(|seat|
-                    seat.ambassador_instance_id.as_deref() == Some(target.id.as_str()))
-                {
-                    return Ok(false);
-                }
-            }
-            Some(_) => return Err(EngineError::Unsupported("variableTargetLegal")),
-            None => {}
+        if let Some(spec) = event.variable_influence.as_ref()
+            && !self.variable_target_legal(actor, spec, target)?
+        {
+            return Ok(false);
         }
         if set(event.require_target_ambassador) && !ambassador {
             return Ok(false);
