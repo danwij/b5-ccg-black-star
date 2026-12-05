@@ -4232,6 +4232,7 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "damagePerTargetDoomAndLostAftermath" => self.damage_per_doom_and_lost(actor, source_id, targets),
             "grantChaosPerRaceInfluence" => self.grant_chaos_per_race(source_id, op),
             "reduceConflictCharacterContribution" => self.reduce_character_contribution(source_id, amount()?, targets),
             "rotateTarget" => self.rotate_target_op(actor, targets),
@@ -6255,6 +6256,29 @@ impl Engine {
         });
         self.instance_mut(source_id)?.chaos += amount;
         self.record_benefit(receipt)
+    }
+
+    // ts: Engine.applyOps, the damagePerTargetDoomAndLostAftermath op
+    fn damage_per_doom_and_lost(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let Some(target) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+            return Err(EngineError::Rejected("Choose a character.".to_owned()));
+        };
+        let id = target.id.clone();
+        let mut lost = 0.0;
+        for card in self.state.instances.values() {
+            if card.attached_to.as_deref() != Some(id.as_str()) || !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            let subtypes = card.converted_subtypes.as_deref().unwrap_or(&definition.subtypes);
+            if definition.primary_type == CardType::Aftermath
+                && subtypes.iter().any(|subtype| subtype.to_lowercase().contains("lost"))
+            {
+                lost += 1.0;
+            }
+        }
+        let amount = self.mark_total(target, MarkName::Doom)? + lost;
+        self.recorded_effect_damage(actor, source_id, targets, &id, amount)
     }
 
     // ts: Engine.grantActionEffect

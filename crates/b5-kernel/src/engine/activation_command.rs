@@ -83,7 +83,8 @@ const COMMAND_KEYS: [&str; 46] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 41] = [
+const COMMAND_OPS: [&str; 42] = [
+    "damagePerTargetDoomAndLostAftermath",
     "grantChaosPerRaceInfluence",
     "reduceConflictCharacterContribution",
     "rotateTarget",
