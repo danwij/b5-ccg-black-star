@@ -816,4 +816,13 @@ impl Engine {
         Ok(())
     }
 
+    // ts: the resolutionDouble op of Engine.applyApplicableOps
+    pub(super) fn apply_resolution_double(&mut self, targets: &[String]) -> EngineResult<()> {
+        if let Some(id) = targets.first().filter(|id| self.state.instances.get(id.as_str()).is_some())
+        {
+            self.instance_mut(id)?.resolution_double = true;
+        }
+        Ok(())
+    }
+
 }

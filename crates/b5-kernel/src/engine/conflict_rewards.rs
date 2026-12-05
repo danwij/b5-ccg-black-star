@@ -1801,6 +1801,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "resolutionDouble"
                             || kind == "grantChaos"
                             || kind == "pushedWar"
                             || kind == "protectionExchange"
@@ -3333,6 +3334,7 @@ impl Engine {
             "protectionExchange" => self.apply_protection_exchange(source_id, op, targets),
             "pushedWar" => self.apply_pushed_war(actor, source_id, targets),
             "grantChaos" => self.apply_grant_chaos(source_id, op, targets),
+            "resolutionDouble" => self.apply_resolution_double(targets),
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),
