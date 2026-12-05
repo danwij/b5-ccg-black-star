@@ -176,7 +176,7 @@ impl Engine {
                 }
             }
         }
-        if !self.ranger_one_available(&definition)? {
+        if !self.ranger_one_available_except(&definition, Some(card.id.as_str()))? {
             return rejected("Only one Ranger One may be in play.");
         }
         if character.is_some_and(|c| yes(c.entilzha_entry_gate))
@@ -808,7 +808,7 @@ impl Engine {
             }
         }
         // A replacement completes its entry after its transfers.
-        if sponsored {
+        if !matches!(method, EntryMethod::Replace { .. }) {
             self.complete_character_entry(id, controller, b)?;
         }
         if sponsored && primary == CardType::Character {

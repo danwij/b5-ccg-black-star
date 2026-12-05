@@ -1081,6 +1081,15 @@ impl Engine {
 
     // ts: Engine.rangerOneAvailable
     pub(crate) fn ranger_one_available(&self, definition: &CardDefinition) -> EngineResult<bool> {
+        self.ranger_one_available_except(definition, None)
+    }
+
+    // ts: rangerOneAvailable's exceptId, the card that is itself entering
+    pub(crate) fn ranger_one_available_except(
+        &self,
+        definition: &CardDefinition,
+        except: Option<&str>,
+    ) -> EngineResult<bool> {
         let behavior = self.definition_behavior(definition)?;
         let inherent = behavior
             .as_ref()
@@ -1095,7 +1104,7 @@ impl Engine {
             return Ok(true);
         }
         for card in self.state.instances.values() {
-            if self.in_play(card) && ranger(&self.effective_bold_traits(card)?) {
+            if except != Some(card.id.as_str()) && self.in_play(card) && ranger(&self.effective_bold_traits(card)?) {
                 return Ok(false);
             }
         }
