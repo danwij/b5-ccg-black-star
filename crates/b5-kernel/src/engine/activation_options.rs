@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 68] = [
+const SUPPORTED_KEYS: [&str; 69] = [
+    "requireConvertedType",
     "discardWhenCounterEmpty",
     "counterPayment",
     "conflictMustTargetController",
@@ -1452,6 +1453,12 @@ impl Engine {
         if let Some(cost) = ability.counter_payment.as_ref()
             && (source.effect_counters.as_ref().and_then(|counters| counters.get(cost.counter.as_str()))
                 .copied().unwrap_or(0) as f64) < cost.amount.0
+        {
+            return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, requireConvertedType
+        if let Some(wanted) = ability.require_converted_type
+            && serde_json::to_value(source.converted_card_type).ok() != serde_json::to_value(Some(wanted)).ok()
         {
             return Ok(false);
         }

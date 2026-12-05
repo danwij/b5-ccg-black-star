@@ -33,7 +33,8 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 59] = [
+const COMMAND_KEYS: [&str; 60] = [
+    "requireConvertedType",
     "discardWhenCounterEmpty",
     "counterPayment",
     "conflictMustTargetController",
