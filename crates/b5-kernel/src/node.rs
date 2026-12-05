@@ -4,6 +4,7 @@ use crate::classify_command;
 use crate::influence_payment::plan_influence_payment;
 use neon::prelude::*;
 
+mod bridge;
 mod resident;
 
 fn check_arity(cx: &mut FunctionContext<'_>, count: usize, message: &str) -> NeonResult<()> {
@@ -74,11 +75,80 @@ fn resident_request(mut cx: FunctionContext<'_>) -> JsResult<'_, JsString> {
     }
 }
 
+fn string_argument(cx: &mut FunctionContext<'_>, index: usize) -> NeonResult<String> {
+    Ok(argument::<JsString>(cx, index, "Expected a string.")?.value(cx))
+}
+
+fn handle_argument(cx: &mut FunctionContext<'_>) -> NeonResult<u32> {
+    let value = argument::<JsNumber>(cx, 0, "Expected a match handle.")?.value(cx);
+    // A handle is a small positive integer; anything else names no match.
+    match format!("{value}").parse() {
+        Ok(handle) => Ok(handle),
+        Err(_) => cx.throw_type_error("Expected a match handle."),
+    }
+}
+
+/// `registerCatalog(key, catalogJson?)`: false when the key is unknown and no catalog was given.
+fn register_catalog(mut cx: FunctionContext<'_>) -> JsResult<'_, JsBoolean> {
+    let key = string_argument(&mut cx, 0)?;
+    let catalog = cx
+        .argument_opt(1)
+        .and_then(|value| value.downcast::<JsString, _>(&mut cx).ok())
+        .map(|value| value.value(&mut cx));
+    match bridge::register_catalog(key, catalog.as_deref()) {
+        Ok(known) => Ok(cx.boolean(known)),
+        Err(error) => cx.throw_error(error),
+    }
+}
+
+fn match_open(mut cx: FunctionContext<'_>) -> JsResult<'_, JsNumber> {
+    let (catalog, snapshot) = (string_argument(&mut cx, 0)?, string_argument(&mut cx, 1)?);
+    match bridge::open(&catalog, &snapshot) {
+        Ok(handle) => Ok(cx.number(handle)),
+        Err(error) => cx.throw_error(error),
+    }
+}
+
+fn match_close(mut cx: FunctionContext<'_>) -> JsResult<'_, JsBoolean> {
+    let handle = handle_argument(&mut cx)?;
+    Ok(cx.boolean(bridge::close(handle)))
+}
+
+fn match_apply_sync(mut cx: FunctionContext<'_>) -> JsResult<'_, JsString> {
+    let handle = handle_argument(&mut cx)?;
+    let (actor, command) = (string_argument(&mut cx, 1)?, string_argument(&mut cx, 2)?);
+    Ok(cx.string(bridge::apply(handle, &actor, &command)))
+}
+
+/// `matchApply`: the same on the libuv thread pool, resolving to the answer text.
+fn match_apply(mut cx: FunctionContext<'_>) -> JsResult<'_, JsPromise> {
+    let handle = handle_argument(&mut cx)?;
+    let (actor, command) = (string_argument(&mut cx, 1)?, string_argument(&mut cx, 2)?);
+    Ok(cx
+        .task(move || bridge::apply(handle, &actor, &command))
+        .promise(|mut cx, answer| Ok(cx.string(answer))))
+}
+
+/// Test only, and only when the process asks for it.
+fn match_inject_panic(mut cx: FunctionContext<'_>) -> JsResult<'_, JsString> {
+    let handle = handle_argument(&mut cx)?;
+    if std::env::var_os("B5_RUST_ALLOW_TEST_PANIC").is_none() {
+        return cx.throw_error("Panic injection is disabled.");
+    }
+    Ok(cx.string(bridge::injected_panic(handle)))
+}
+
 #[neon::main]
 fn register(mut cx: ModuleContext<'_>) -> NeonResult<()> {
     cx.export_function("admit", admit)?;
     cx.export_function("planInfluencePayment", influence_payment)?;
     cx.export_function("residentRequest", resident_request)?;
+    cx.export_function("registerCatalog", register_catalog)?;
+    cx.export_function("matchOpen", match_open)?;
+    cx.export_function("matchClose", match_close)?;
+    cx.export_function("matchApply", match_apply)?;
+    cx.export_function("matchApplySync", match_apply_sync)?;
+    cx.export_function("matchInjectPanic", match_inject_panic)?;
     let abi = cx.number(2);
     cx.export_value("abi", abi)?;
     Ok(())

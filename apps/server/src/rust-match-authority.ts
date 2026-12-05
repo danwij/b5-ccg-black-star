@@ -4,15 +4,21 @@ import { isDeepStrictEqual } from "node:util";
 import { isAbsolute } from "node:path";
 import { catalogMap } from "@b5/card-catalog";
 import { Engine, type MatchState } from "@b5/engine-kernel";
-import type { CardDefinition, CardPlacementPreview, CommandResult, MatchCommand, PublicStateReconstruction } from "@b5/rules-api";
+import type { CardDefinition, CardPlacementPreview, CommandResult, MatchCommand, PublicStateReconstruction, SeatObservation } from "@b5/rules-api";
 import type { NativePlacement } from "./visual-placement";
 
 export type MatchAuthority = ((engine: Engine, actor: string, command: MatchCommand) => CommandResult) & {
+  deferred: (engine: Engine, actor: string, command: MatchCommand) => Promise<CommandResult>;
+  /** The seat's view as Rust returned it with the last command, when it did. */
+  view: (engine: Engine, recipient: string) => SeatObservation | undefined;
+  /** Close the native match; the next command opens it again from the engine's state. */
+  release: (engine: Engine) => void;
+  isOpen: (engine: Engine) => boolean;
+  injectPanic: (engine: Engine) => void;
   /** The planning packet a computer seat reads. */
-  capture?: (state: MatchState, recipient: string) => PublicStateReconstruction;
+  capture: (state: MatchState, recipient: string) => PublicStateReconstruction;
 };
 
-type Applied = { result: CommandResult; state: MatchState; offers: unknown };
 type NativeReply<T> = { ok: true; value: T } | { ok: false; error: string };
 
 function loadResidentRequest(path: string) {
@@ -61,33 +67,114 @@ export function loadRustReconstruction(path: string, definitions: ReadonlyMap<st
   };
 }
 
-export function loadRustMatchAuthority(path: string): MatchAuthority {
-  // The translated engine, one command per call: the state goes in and comes back.
-  const run = loadStateless(path, catalogMap());
-  // The engine's performer records live beside a state object and end when it is replaced.
-  const offers = new WeakMap<MatchState, unknown>();
+type NativeBridge = {
+  registerCatalog(key: string, catalog?: string): boolean;
+  matchOpen(catalog: string, snapshot: string): number;
+  matchClose(handle: number): boolean;
+  matchApply(handle: number, actor: string, command: string): Promise<string>;
+  matchApplySync(handle: number, actor: string, command: string): string;
+  matchInjectPanic(handle: number): string;
+};
+type Answer =
+  | { ok: true; result: CommandResult; state: MatchState; views: Record<string, SeatObservation> }
+  | { ok: false; error: string; unsupported?: boolean; poisoned?: boolean };
+type Resident = { handle?: number; state?: MatchState; views: Record<string, SeatObservation>; queue: Promise<unknown>; pending: number };
 
-  const authority: MatchAuthority = (engine, actor, command) => {
-    const state = engine.state;
-    const reject = (code: string, message: string): CommandResult => ({
-      ok: false, commandId: command.commandId, version: state.version, error: { code, message }, events: [],
-    });
-    if (command.matchId !== state.matchId) return reject("match", "Match mismatch.");
+export function loadRustMatchAuthority(path: string): MatchAuthority {
+  if (!isAbsolute(path)) throw new Error("B5_RUST_KERNEL_ADDON must be an absolute path to the compiled .node file.");
+  const native = createRequire(import.meta.url)(path) as NativeBridge & { abi?: number };
+  if (native.abi !== 2 || typeof native.matchApply !== "function") {
+    throw new Error("Rust match authority requires the resident bridge. Rebuild with npm run build:kernel:rust.");
+  }
+  // One catalog per process, sent once.
+  const entries = JSON.stringify(Object.fromEntries(catalogMap()));
+  const catalog = createHash("sha256").update(entries).digest("hex");
+  native.registerCatalog(catalog, entries);
+
+  const residents = new WeakMap<Engine, Resident>();
+  const resident = (engine: Engine): Resident => {
+    let found = residents.get(engine);
+    if (!found) residents.set(engine, found = { views: {}, queue: Promise.resolve(), pending: 0 });
+    return found;
+  };
+  const close = (match: Resident) => {
+    if (match.handle !== undefined) native.matchClose(match.handle);
+    match.handle = match.state = undefined;
+    match.views = {};
+  };
+  // Rust is the authority and the engine's state a mirror of it. Anything else that replaces that
+  // state (resume, a rollback) is a new save to open from.
+  const open = (engine: Engine, match: Resident): number => {
+    if (match.handle !== undefined && match.state === engine.state) return match.handle;
+    close(match);
+    match.handle = native.matchOpen(catalog, JSON.stringify(engine.state));
+    match.state = engine.state;
+    return match.handle;
+  };
+  const refusal = (engine: Engine, command: MatchCommand, code: string, message: string): CommandResult => ({
+    ok: false, commandId: command.commandId, version: engine.state.version, error: { code, message }, events: [],
+  });
+  const admit = (engine: Engine, command: MatchCommand): CommandResult | undefined => {
+    if (command.matchId !== engine.state.matchId) return refusal(engine, command, "match", "Match mismatch.");
     if (!command.commandId.includes("-") || /[^a-z0-9-]/i.test(command.commandId)) {
-      return reject("illegal", "Invalid command ID.");
+      return refusal(engine, command, "illegal", "Invalid command ID.");
     }
-    const outcome = run<NativeReply<Applied> & { unsupported?: boolean }>("structural-apply", state,
-      { actor, command, offers: offers.get(state) });
-    if (!outcome.ok) {
-      if (!outcome.unsupported) throw new Error(outcome.error);
-      return reject("unsupported", `This command is outside the Rust match engine's current coverage (${outcome.error}).`);
+  };
+  const settle = (engine: Engine, match: Resident, command: MatchCommand, text: string): CommandResult => {
+    const answer = JSON.parse(text) as Answer;
+    if (!answer.ok) {
+      if (answer.unsupported) {
+        return refusal(engine, command, "unsupported",
+          `This command is outside the Rust match engine's current coverage (${answer.error}).`);
+      }
+      // A poisoned match reopens from the last accepted state, which is the one saved.
+      if (answer.poisoned) close(match);
+      throw new Error(answer.error);
     }
-    const applied = outcome.value;
     // The typed model writes keys in its own order; recording recovery compares the manifest as text.
-    if (isDeepStrictEqual(applied.state.manifest, state.manifest)) applied.state.manifest = state.manifest;
-    engine.restore(applied.state);
-    offers.set(engine.state, applied.offers);
-    return applied.result;
+    if (isDeepStrictEqual(answer.state.manifest, engine.state.manifest)) answer.state.manifest = engine.state.manifest;
+    engine.restore(answer.state);
+    match.state = engine.state;
+    match.views = answer.views;
+    return answer.result;
+  };
+
+  // Setup and recording recovery are synchronous in the gateway.
+  const authority = ((engine, actor, command) => {
+    const match = resident(engine);
+    if (match.pending) throw new Error("A command is still running for this match.");
+    return admit(engine, command)
+      ?? settle(engine, match, command, native.matchApplySync(open(engine, match), actor, JSON.stringify(command)));
+  }) as MatchAuthority;
+  /** Off the event loop, one command at a time per match, in call order. */
+  authority.deferred = (engine, actor, command) => {
+    const match = resident(engine);
+    const text = JSON.stringify(command);
+    match.pending += 1;
+    const run = match.queue.then(async () => {
+      try {
+        return admit(engine, command)
+          ?? settle(engine, match, command, await native.matchApply(open(engine, match), actor, text));
+      } finally { match.pending -= 1; }
+    });
+    match.queue = run.catch(() => undefined);
+    return run;
+  };
+  authority.view = (engine, recipient) => {
+    const match = residents.get(engine);
+    return match && match.state === engine.state ? match.views[recipient] : undefined;
+  };
+  authority.release = engine => {
+    const match = residents.get(engine);
+    if (match && !match.pending) close(match);
+  };
+  authority.isOpen = engine => residents.get(engine)?.handle !== undefined;
+  authority.injectPanic = engine => {
+    const match = resident(engine);
+    const handle = open(engine, match);
+    const answer = JSON.parse(native.matchInjectPanic(handle)) as Answer;
+    if (!answer.ok && answer.poisoned) return;
+    throw new Error("The injected panic did not poison the match.");
   };
   authority.capture = loadRustReconstruction(path).capture;
   return authority;

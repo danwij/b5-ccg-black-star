@@ -15,7 +15,7 @@ import type { DecisionAgent } from "@b5/rules-api";
 import { ComputerPlayerRegistry } from "./computer-players";
 import { recordComputerDiagnostics } from "./computer-diagnostics";
 import type { ClientMessage, LobbyView, ServerMessage } from "@b5/protocol";
-import type { DeckList, FactionSetup, MatchCommand } from "@b5/rules-api";
+import type { DeckList, FactionSetup, MatchCommand, CommandResult } from "@b5/rules-api";
 import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_FORMAT } from "@b5/rules-variants";
 import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import { ChatRoom, parseIceServers } from "./chat-room";
@@ -98,13 +98,56 @@ export class GameGateway {
     }
   }
 
+  /** Engines whose current `apply` call may answer later, off the event loop. */
+  private readonly deferring = new WeakSet<Engine>();
+  private readonly lastActive = new WeakMap<LobbyRecord, number>();
+
   private selectMatchAuthority(engine: Engine): void {
-    if (!this.matchAuthority) return;
     const execute = this.matchAuthority;
-    engine.apply = (actor, command) => execute(engine, actor, command);
-    const capture = execute.capture;
-    if (capture) engine.observeWithPlanningState = recipient =>
-      ({ observation: engine.project(recipient), planningState: capture(engine.state, recipient) });
+    if (!execute) return;
+    engine.apply = (actor, command) => this.deferring.has(engine)
+      ? execute.deferred(engine, actor, command) as unknown as CommandResult : execute(engine, actor, command);
+    const project = engine.project.bind(engine);
+    engine.project = (recipient, includeDeckKnowledge) => {
+      const view = includeDeckKnowledge === false ? undefined : execute.view(engine, recipient);
+      return view ? structuredClone(view) : project(recipient, includeDeckKnowledge);
+    };
+    engine.observeWithPlanningState = recipient =>
+      ({ observation: engine.project(recipient), planningState: execute.capture(engine.state, recipient) });
+  }
+
+  /** A live command. With Rust authority it runs off the event loop; recording sees the same call. */
+  private async command(engine: Engine, actor: string, command: MatchCommand): Promise<CommandResult> {
+    if (!this.matchAuthority) return engine.apply(actor, command);
+    this.deferring.add(engine);
+    let answer: CommandResult | Promise<CommandResult>;
+    try { answer = engine.apply(actor, command); } finally { this.deferring.delete(engine); }
+    return await answer;
+  }
+
+  /** Persist and unload started matches that no connected human has used for `idleMs`. */
+  async unloadIdle(connected: (token: string) => boolean, idleMs: number, now = Date.now()): Promise<string[]> {
+    const unloaded: string[] = [];
+    for (const lobby of [...this.lobbies.values()]) {
+      const engine = lobby.engine;
+      if (!engine || !lobby.matchId || lobby.lab || this.computerRuns.has(lobby)) continue;
+      if (lobby.seats.some(seat => seat.controller === "human" && connected(seat.token))) {
+        this.lastActive.set(lobby, now);
+        continue;
+      }
+      const seen = this.lastActive.get(lobby);
+      if (seen === undefined) { this.lastActive.set(lobby, now); continue; }
+      if (now - seen < idleMs) continue;
+      await this.persist(lobby);
+      // A command may have arrived during the save.
+      if (this.lastActive.get(lobby) !== seen || this.lobbies.get(lobby.id) !== lobby) continue;
+      this.matchAuthority?.release(engine);
+      this.lobbies.delete(lobby.id);
+      for (const seat of lobby.seats) if (this.tokenLobby.get(seat.token) === lobby.id) this.tokenLobby.delete(seat.token);
+      if (lobby.privateCode && this.codeLobby.get(lobby.privateCode) === lobby.id) this.codeLobby.delete(lobby.privateCode);
+      unloaded.push(lobby.matchId);
+    }
+    return unloaded;
   }
 
   openSession(displayName: string, resumeToken?: string): { token: string } {
@@ -152,6 +195,8 @@ export class GameGateway {
       return result;
     }
     const session = this.sessions.get(token);
+    const used = this.lobbyFor(token);
+    if (used) this.lastActive.set(used, Date.now());
     if (!session) {
       return { direct: [{ type: "error", code: "auth", message: "Authenticate before using the table." }], projections: [] };
     }
@@ -356,7 +401,7 @@ export class GameGateway {
         seat.deck = seat.humanDeckId ? seat.deck ?? loadDeck(seat.humanDeckId, lobby.seats.filter(s => s !== seat).map(s => s.race), this.decks, true).deck : message.deck!;
       }
       const command = this.lobbyCommand(lobby, message, seat.seatId);
-      const result = lobby.engine.apply(seat.seatId, command);
+      const result = await this.command(lobby.engine, seat.seatId, command);
       if (!result.ok) {
         if (this.matchAuthority) Object.assign(seat, previous);
         direct.push({ type: "commandResult", commandId: command.commandId, ok: false, error: result.error?.message, version: result.version });
@@ -380,7 +425,7 @@ export class GameGateway {
         return { direct: [{ type: "error", code: "match", message: "You can only finish your own solo game early." }], projections: [] };
       }
       const result = command.kind !== "finishGame" && lobby.engine.state.tutorial && lobby.engine.state.tutorial.stage !== "complete"
-        ? applyTutorialCommand(lobby.engine, seat.seatId, command) : lobby.engine.apply(seat.seatId, command);
+        ? applyTutorialCommand(lobby.engine, seat.seatId, command) : await this.command(lobby.engine, seat.seatId, command);
       direct.push({
         type: "commandResult",
         commandId: command.commandId,
@@ -429,7 +474,7 @@ export class GameGateway {
       const seat = lobby ? this.actingSeat(lobby, session.token) : undefined;
       if (!lobby?.engine || !seat) return { direct: [{ type: "error", code: "match", message: "No active match." }], projections: [] };
       if (lobby.matchId !== message.matchId) return { direct: [{ type: "error", code: "match", message: "Match mismatch." }], projections: [] };
-      const result = lobby.engine.apply(seat.seatId, this.makeCommand(lobby.engine, "setPreference", { autoDeclineOptional: message.autoDeclineOptional }));
+      const result = await this.command(lobby.engine, seat.seatId, this.makeCommand(lobby.engine, "setPreference", { autoDeclineOptional: message.autoDeclineOptional }));
       if (this.matchAuthority && !result.ok) direct.push({ type: "error", code: "match", message: result.error?.message ?? "Could not set preference." });
       await this.persist(lobby);
     } else if (
@@ -863,7 +908,7 @@ export class GameGateway {
           const key=`${participant.seatId}:${String(reply.args.contextId)}:${String(reply.args.revision??reply.args.expectedRevision)}:${reply.args.op}`;
           if(attemptedNegotiations.has(key))continue;
           attemptedNegotiations.add(key);
-          const result=engine.apply(participant.seatId,{...reply,matchId:engine.state.matchId,commandId:`computer-negotiation-${engine.state.version}-${guard}`});
+          const result=await this.command(engine,participant.seatId,{...reply,matchId:engine.state.matchId,commandId:`computer-negotiation-${engine.state.version}-${guard}`});
           if(result.ok){await this.persist(lobby);this.publish?.(this.projections(lobby));replied=true;break;}
         }
       }
@@ -893,7 +938,7 @@ export class GameGateway {
       const current = engine.decisionStamp();
       if (current.version !== observation.version || current.decisionId !== observation.pending?.decisionId) continue;
       const applyStarted=performance.now();
-      const result = engine.apply(seat.seatId, {
+      const result = await this.command(engine, seat.seatId, {
         ...decision.command,
         commandId: `computer-${engine.state.version}-${guard}`,
         matchId: engine.state.matchId,
@@ -907,6 +952,8 @@ export class GameGateway {
             inspection:"inspectDiagnostics" in agent&&typeof agent.inspectDiagnostics==="function"?agent.inspectDiagnostics():undefined});
         }catch(error){console.warn("Computer diagnostics could not be written:",String(error));}
       }
+      // Another seat's command may have run first while this one waited its turn.
+      if (result.error?.code === "stale-version") continue;
       if (!result.ok) throw new Error(`Computer decision rejected: ${result.error?.message ?? "Unknown error"}. Reconnect to retry.`);
       await this.persist(lobby);
       this.publish?.(this.projections(lobby));

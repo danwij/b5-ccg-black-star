@@ -287,6 +287,18 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
 - **Setup stays in TypeScript:** the preview and reconstruction take a fresh state built there.
 - **Authority is stricter than TypeScript:** it refuses a mismatched `matchId`, which one gateway
   test (`repeated command id`) sends.
+- **Resident bridge (phase 5 item 1):** `node/bridge.rs`. Matches stay open in a handle table with
+  one shared catalog; gameplay commands run on the libuv pool, one ordered queue per match; a panic
+  poisons only its match, which reopens from the last accepted (saved) state.
+  `B5_IDLE_UNLOAD_MINUTES` (default off) persists and unloads matches with no human connected.
+  Tests: `rust-resident-bridge.test.ts`.
+- **Event-loop delay** (4 matches, 200 `setPreference` commands, probe build, P-cores, other Rust
+  builds running, 2 runs): mean 14.9 and 17.2 ms before, 6.0 and 5.8 after; p99 25-28 before,
+  16-18 after. Not measured on gameplay commands or a release build.
+- **Still on the main thread:** match setup, recording crash recovery, and parsing the returned
+  state, which Rust sends after every command to feed the TypeScript mirror used for saves.
+- **Rust is the authority:** in-place edits of `engine.state` are not read back (one gateway test,
+  `two humans finish a match`, does this and fails on `rust-resident`).
 
 ## 7b. Next steps, in order (2026-12-04)
 
