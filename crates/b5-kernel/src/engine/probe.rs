@@ -249,6 +249,7 @@ pub const METHODS: &[&str] = &[
     "entryPromotionActions",
     "eventActionLegal",
     "eventAdditionalTargetLegal",
+    "abilityTradeCharacters",
     "eventEffectTextCost",
     "eventGlobalCostSurcharge",
     "eventHostProtected",
@@ -3984,6 +3985,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "extraCardConflictAvailable" => {
             json(engine.extra_card_conflict_available(arguments.text(0)?)?)
+        }
+        "abilityTradeCharacters" if args.len() == 2 => {
+            let event: crate::model::EventBehavior = arguments.parsed(1)?;
+            let mut characters = Vec::new();
+            for (id, qualifies) in engine.ability_trade_characters(arguments.text(0)?, &event)? {
+                let card = engine.state.instances.get(&id);
+                characters.push(serde_json::json!({"card": card, "qualifies": qualifies}));
+            }
+            json(characters)
         }
         "eventEffectTextCost" => {
             if !(1..=3).contains(&args.len()) {
