@@ -1324,6 +1324,17 @@ impl Engine {
         self.state.phase == PhaseName::Conflict && self.state.immediate_declaration.is_none()
     }
 
+    // ts: Engine.shadowMarksInPlay
+    pub(crate) fn shadow_marks_in_play(&self) -> EngineResult<f64> {
+        let mut total = 0.0;
+        for card in self.state.instances.values() {
+            if self.in_play(card) {
+                total += self.mark_total(card, MarkName::Shadow)?;
+            }
+        }
+        Ok(total)
+    }
+
     // ts: Engine.conditionConflictAdmission
     pub(crate) fn condition_conflict_admission(
         &self,
@@ -1334,9 +1345,7 @@ impl Engine {
     ) -> EngineResult<bool> {
         Ok(match kind {
             Some(ConflictBehaviorConditionConflict::OutSky) => self.out_sky_declaration_allowed(),
-            Some(ConflictBehaviorConditionConflict::Virus) => {
-                return unsupported("shadowMarksInPlay");
-            }
+            Some(ConflictBehaviorConditionConflict::Virus) => self.shadow_marks_in_play()? >= 7.0,
             Some(ConflictBehaviorConditionConflict::ForceBack) => {
                 self.state.shadow_war || self.conflict_shadow_war_allowed(actor, card, spec)?
             }
