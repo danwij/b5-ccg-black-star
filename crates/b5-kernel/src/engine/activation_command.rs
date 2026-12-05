@@ -2235,8 +2235,10 @@ fields
         } else if !activated.ops.is_empty() || self.def(source)?.primary_type == CardType::Group {
             self.apply_ops(actor, instance_id, &activated.ops, &targets)?;
         }
+        // A Rising Power's support is applied by its own branch above, with the multi-side rule.
         if let Some(amount) = activated.fixed_reward_support
             && let Some(target) = target_id
+            && !super::activation_options::rising_power_support(activated)
         {
             let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == target)
                 .ok_or(EngineError::Invariant("a supported conflict is missing"))?;
