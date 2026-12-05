@@ -538,13 +538,12 @@ impl Engine {
             }
             guard(event.participation_event.is_some(), "vipConflictLegal")?;
             guard(set(event.require_war_or_shadow_military), "eyesConflictLegal")?;
-            guard(
-                event
-                    .ops
-                    .iter()
-                    .any(|op| matches!(op, EffectOp::Object84(_))),
-                "policyConflictLegal",
-            )?;
+            if event.ops.iter().any(|op| {
+                matches!(op, EffectOp::Object84(policy)
+                    if !super::events::policy_conflict_legal(actor, policy.kind, conflict))
+            }) {
+                continue;
+            }
             if let Some(control @ (crate::model::EventBehaviorConflictControl::AgendaNoGain
                 | crate::model::EventBehaviorConflictControl::GeneratedCancel
                 | crate::model::EventBehaviorConflictControl::DiscardOwnEmpty
