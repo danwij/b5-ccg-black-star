@@ -876,6 +876,45 @@ impl Engine {
         Ok(found)
     }
 
+    // ts: Engine.lineOfDutyTargets
+    pub(crate) fn line_of_duty_targets(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+        let participants: Vec<&str> = self
+            .resolution_participant_entries(conflict)
+            .iter()
+            .map(|entry| entry.seat_id.as_str())
+            .collect();
+        let mut targets = Vec::new();
+        for card in self.state.instances.values() {
+            let definition = self.def(card)?;
+            if card.zone != ZoneName::Support
+                || definition.primary_type != CardType::Character
+                || definition.identity_class == crate::model::IdentityClass::Multiple
+                || !participants.contains(&card.controller_seat.as_str())
+                || self.state.factions.iter().any(|seat| {
+                    seat.ambassador_instance_id.as_deref() == Some(card.id.as_str())
+                })
+            {
+                continue;
+            }
+            let fallen = self.state.attack_history.iter().flatten().any(|attack| {
+                attack.completed
+                    && attack.conflict_id.as_deref() == Some(conflict.id.as_str())
+                    && attack.turn == self.state.turn
+                    && (attack.neutralized_targets.iter().flatten().any(|victim| {
+                        victim.id == card.id
+                            && victim.generation == card.entry_generation
+                            && victim.r#type == "character"
+                    }) || (attack.neutralized == Some(true)
+                        && attack.target_id == card.id
+                        && attack.target_generation == card.entry_generation))
+            });
+            if fallen {
+                targets.push(card.id.clone());
+            }
+        }
+        Ok(targets)
+    }
+
     // ts: Engine.unprotectedAftermathTargets
     fn unprotected_aftermath_targets(
         &self,
@@ -908,7 +947,9 @@ impl Engine {
                 }),
                 "aftermathTargets: a recovery service",
             )?;
-            guard(truthy(effect.line_of_duty), "lineOfDutyTargets")?;
+            if truthy(effect.line_of_duty) {
+                return self.line_of_duty_targets(conflict);
+            }
         }
         if target == "initiator-agenda" {
             return self.initiator_agenda_targets(conflict, effect);
