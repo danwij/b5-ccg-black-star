@@ -1723,6 +1723,7 @@ impl Engine {
                             || kind == "reduceAllAbilities"
                             || kind == "boostNonZeroAbilities"
                             || kind == "shuffleDeck"
+                            || kind == "entryEconomy"
                             || kind == "damagePerTargetDoomAndLostAftermath"
                             || kind == "rotateTarget"
                             || kind == "continuousAbility"
