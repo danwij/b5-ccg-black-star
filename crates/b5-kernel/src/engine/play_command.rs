@@ -2752,7 +2752,8 @@ impl Engine {
             .and_then(|b| b.event.as_ref())
             .ok_or(EngineError::Invariant("a played event without a behavior"))?;
         let marks_required = self.play_marks_required(card, event)?;
-        guard(event.ability_trade.is_some(), "abilityTradeCharacters")?;
+        // Qualification is fixed before any cost is paid.
+        let trade = self.ability_trade_characters(actor, event)?;
         let repair = match event.variable_influence.as_ref() {
             Some(VariableInfluenceSpec::Repair(spec))
                 if full.as_ref().is_some_and(|behavior| behavior.id == "event.emergency-repairs")
@@ -3053,6 +3054,7 @@ impl Engine {
             },
             (strength.as_ref(), choices),
             repair,
+            &trade,
         );
         self.context.recording_event_effects = false;
         effects?;
@@ -3466,6 +3468,7 @@ impl Engine {
         payment: EffectPayment,
         (strength, choices): (Option<&StrengthChoice>, &PlayChoices),
         repair: Option<EffectOp>,
+        trade: &[(String, bool)],
     ) -> EngineResult<()> {
         if event.conflict_modifier == Some(crate::model::ConflictModifierKind::Demons)
             && let Some(id) = choices.rotation_cost_id.as_deref().filter(|id| !id.is_empty())
@@ -3528,6 +3531,23 @@ impl Engine {
                 "applicationPayments": refunds,
                 "effectTurn": self.state.turn,
             }))?;
+        }
+        if let Some(spec) = &event.ability_trade {
+            let ability = wire(spec.ability)?;
+            for (recipient, qualifies) in trade {
+                if *qualifies {
+                    let boost = json!({"op":"continuousAbility","ability":ability,"amount":1,
+                        "until":"endOfTurn","requiresExistingPsi":ability == "psi"});
+                    self.apply_ops(actor, card_id, &[literal(boost)?], std::slice::from_ref(recipient))?;
+                }
+                for penalty in &spec.penalties {
+                    let op = json!({"op":"continuousAbility","ability":penalty,"amount":-1,"until":"endOfTurn"});
+                    self.apply_ops(actor, card_id, &[literal(op)?], std::slice::from_ref(recipient))?;
+                }
+            }
+            for (recipient, _) in trade {
+                self.check_neutralization(recipient)?;
+            }
         }
         // ts: Engine.payPurgeCost, of one mark from the chosen source
         if let (Some(mark), Some(source)) = (event.purge_mark_cost, choices.mark_source_id.as_ref())

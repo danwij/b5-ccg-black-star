@@ -12,7 +12,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{action_active, active_factions, controlled, faction},
 };
-use crate::model::{CardType, 
+use crate::model::{CardType, EventBehavior, 
     AgendaBehaviorAgendaRoundPolicy, CardDefinition, CardInstance,
     CharacterBehaviorLeadersWorldCharacter, ConflictModifierKind, ConflictState,
     ConflictStateStatus, ContinuityCardPolicy, EntryPolicyEventKind, EventBehaviorConflictControl,
@@ -132,6 +132,37 @@ impl Engine {
                 .filter(|chance| chance.turn == self.state.turn)
                 .map_or(0, |chance| chance.count),
         }
+    }
+
+    // ts: Engine.abilityTradeCharacters
+    /// The actor's characters in play, each with whether it qualifies for the trade's boost.
+    pub(crate) fn ability_trade_characters(
+        &self,
+        actor: &str,
+        event: &EventBehavior,
+    ) -> EngineResult<Vec<(String, bool)>> {
+        let mut characters = Vec::new();
+        let Some(spec) = &event.ability_trade else {
+            return Ok(characters);
+        };
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Character {
+                continue;
+            }
+            let qualifies = if spec.teeps == Some(true) {
+                self.is_teep(card)?
+            } else {
+                self.reader()
+                    .current_ability(card, definition.as_ref(), spec.ability)?
+                    > 0.0
+            };
+            characters.push((card.id.clone(), qualifies));
+        }
+        Ok(characters)
     }
 
     // ts: Engine.zathrasPlayCount
@@ -970,29 +1001,9 @@ impl Engine {
                     .reader()
                     .current_ability(target, definition.as_ref(), ability);
             }
-            // ts: Engine.abilityTradeCharacters, counting the qualifying characters
-            if let Some(spec) = &event.ability_trade {
-                let mut qualifying = 0.0;
-                for card in controlled(&self.state.instances, actor) {
-                    if !self.in_play(card) {
-                        continue;
-                    }
-                    let definition = self.def(card)?;
-                    if definition.primary_type != CardType::Character {
-                        continue;
-                    }
-                    let qualifies = if spec.teeps == Some(true) {
-                        self.is_teep(card)?
-                    } else {
-                        self.reader()
-                            .current_ability(card, definition.as_ref(), spec.ability)?
-                            > 0.0
-                    };
-                    if qualifies {
-                        qualifying += 1.0;
-                    }
-                }
-                return Ok(qualifying);
+            if event.ability_trade.is_some() {
+                let characters = self.ability_trade_characters(actor, event)?;
+                return Ok(characters.iter().filter(|(_, qualifies)| *qualifies).count() as f64);
             }
             if let (Some(spec), Some(target)) = (event.ready_action.as_ref(), target) {
                 return self.ready_action_cost(spec, target);
