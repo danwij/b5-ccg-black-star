@@ -1134,7 +1134,7 @@ impl Engine {
             return Ok(None);
         }
         let card = self.instance(card_id)?;
-        guard(set(event.ambassador_attack_rebuke), "rebukeAttacks")?;
+        guard(set(event.ambassador_attack_rebuke), "finishPlay: the rebuked attack")?;
         let influence = self.event_influence_cost(actor, card, target_id)?;
         let reversal = is_reversal(event);
         if reversal
@@ -2228,7 +2228,9 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(set(event.ambassador_attack_rebuke), "rebukeAttacks")?;
+        if set(event.ambassador_attack_rebuke) && self.rebuke_attacks(actor, Some(&target.id))?.is_empty() {
+            return Ok(false);
+        }
         guard(set(event.move_attached_enhancement), "enhancementMoveHosts")?;
         if let Some(mark) = event.target_faction_mark
             && self.faction_mark_total(faction(&self.state, seat)?, mark)? < 1.0
