@@ -1335,7 +1335,7 @@ impl Engine {
         )?;
         guard(
             set(event.require_conflict_target_character),
-            "targetConflicts",
+            "finishPlay: the event-target-conflict prompt",
         )?;
         guard(set(event.sortie), "sortieConflicts")?;
         let variable = choices.variable_amount;
@@ -2161,7 +2161,18 @@ impl Engine {
             return Ok(false);
         }
         guard(event.rotation_target_comparison.is_some(), "eventRotationCandidates")?;
-        guard(set(event.require_conflict_target_character), "targetConflicts")?;
+        // ts: Engine.targetConflicts
+        if set(event.require_conflict_target_character)
+            && !self.state.conflicts.iter().any(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.target_card_id.as_deref() == Some(target.id.as_str())
+                    && conflict
+                        .target_card_generation
+                        .is_none_or(|generation| generation == target.entry_generation)
+            })
+        {
+            return Ok(false);
+        }
         if set(event.target_own_loyal_character)
             && (!own || !character || !self.loyal_to(target, Some(&faction(&self.state, actor)?.race))?)
         {
