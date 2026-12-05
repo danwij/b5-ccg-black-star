@@ -3,12 +3,12 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction, literal},
+    helpers::{controlled, faction, literal, safe_integer},
 };
 use crate::model::{
     CardType, EffectOp, FactionEventKind, PendingChoice, TurnRuleKind, ZoneName,
 };
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
@@ -109,18 +109,21 @@ impl Engine {
             }
             FactionEventKind::Resigned if source.resigned_turns.is_none() => {
                 let (spendable, overhead) = self.faction_event_budget(actor)?;
-                let max = ((spendable - 1.0 - overhead) / 5.0).floor().max(0.0) as u32;
-                let options: Vec<_> = (0..=max)
+                let max = ((spendable - 1.0 - overhead) / 5.0).floor().max(0.0);
+                let options: Vec<_> = (0_u32..)
+                    .take_while(|n| f64::from(*n) <= max)
                     .map(|n| {
                         json!({"id": n.to_string(), "label": format!("{n} extra turns ({} extra influence)", 5 * n)})
                     })
                     .collect();
-                let mut resume = json!({
-                    "flow": "resigned-turns", "sourceId": source_id, "generation": generation,
-                    "targetId": target_id,
-                });
+                let mut resume = Map::from_iter([
+                    ("flow".to_owned(), json!("resigned-turns")),
+                    ("sourceId".to_owned(), json!(source_id)),
+                    ("generation".to_owned(), json!(generation)),
+                    ("targetId".to_owned(), json!(target_id)),
+                ]);
                 if let Some(target) = target_id.and_then(|id| self.state.instances.get(id)) {
-                    resume["targetGeneration"] = json!(target.entry_generation);
+                    resume.insert("targetGeneration".to_owned(), json!(target.entry_generation));
                 }
                 (
                     json!({
@@ -130,10 +133,13 @@ impl Engine {
                         "publicPrompt": format!("{} is choosing how long the ambassadors remain rotated.", self.name(actor)),
                         "options": options, "min": 1, "max": 1,
                     }),
-                    resume,
+                    Value::Object(resume),
                 )
             }
-            _ => return Ok(false),
+            FactionEventKind::Resigned
+            | FactionEventKind::Stinker
+            | FactionEventKind::AllCards
+            | FactionEventKind::Destiny => return Ok(false),
         };
         let Value::Object(resume) = resume else {
             return Err(EngineError::Invariant("a faction event resume"));
@@ -349,17 +355,17 @@ impl Engine {
             .clone();
         let rotate: EffectOp = literal(json!({"op": "rotateTargetIfReady", "record": true}))?;
         self.apply_ops(actor, source_id, &[rotate], std::slice::from_ref(&target))?;
-        let turns = self
-            .instance(source_id)?
-            .resigned_turns
-            .map_or(0, |turns| turns.0 as i64);
+        let turns = safe_integer(
+            self.instance(source_id)?.resigned_turns.map_or(0.0, |turns| turns.0),
+            "resignedTurns",
+        )?;
         if turns == 0 {
             return Ok(());
         }
         for card_id in [ambassador, target] {
             let id = format!("resigned-lock-{}", self.state.next_serial);
             self.state.next_serial += 1;
-            let turn = self.state.turn as i64;
+            let turn = self.state.turn;
             let until = turn + turns;
             let card = self.instance_mut(&card_id)?;
             let generation = card.entry_generation;

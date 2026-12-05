@@ -139,6 +139,10 @@ impl Engine {
             }
             return self.begin_sponsor(actor, id, None);
         }
+        if let Some(plan) = option.strip_prefix("ability-permission:") {
+            let (id, payer) = plan.split_once(':').unwrap_or((plan, ""));
+            return self.begin_ability_action(actor, id, payer);
+        }
         if let Some(id) = option.strip_prefix("play:") {
             self.next_action_duties_guard(actor)?;
             self.prepare_dark_legacy_guard(actor)?;

@@ -1290,6 +1290,7 @@ impl Engine {
                     | "response-card"
                     | "entry-policy-selection"
                     | "assembly-choice"
+                    | "ability-permission-target"
                     | "faction-event-selection"
                     | "resigned-turns"
                     | "entry-economy-choice"
@@ -1877,6 +1878,9 @@ impl Engine {
         }
         if flow == Some("entry-policy-selection") {
             return self.finish_charting_agenda(actor, pending, &option);
+        }
+        if flow == Some("ability-permission-target") {
+            return self.finish_ability_action_choice(actor, pending, &option);
         }
         if flow == Some("response-card") {
             if pending.resume.get("kind").and_then(Value::as_str) != Some("lorien-promotion") {
