@@ -117,6 +117,16 @@ pub struct Phases {
     pub apply_ms: f64,
     pub rankings: u32,
     pub ranking_ms: f64,
+    /// Seat views inside the search.
+    pub project_ms: f64,
+    /// `board_key` and `rule_key` text, without the reads they are made from.
+    pub key_ms: f64,
+    /// The packet `rules` captures, with its own view.
+    pub capture_ms: f64,
+    /// Plan scoring after its view.
+    pub score_ms: f64,
+    /// Victory forecasts, their fork included.
+    pub forecast_ms: f64,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -486,6 +496,7 @@ impl Search<'_> {
             return Ok(view.clone());
         }
         self.check()?;
+        let started = Instant::now();
         let planning = world.engine.context.planning_actor.take();
         let projected = world.engine.project_planning(&self.recipient);
         world.engine.context.planning_actor = planning;
@@ -554,6 +565,7 @@ impl Search<'_> {
             };
         }
         world.view = Some(projected.clone());
+        self.phases.project_ms += millis(started);
         Ok(projected)
     }
 
@@ -586,7 +598,9 @@ impl Search<'_> {
             .values()
             .map(|card| (card.id.clone(), card.entry_generation as f64))
             .collect();
+        let started = Instant::now();
         let board = board_key(&view, generations);
+        self.phases.key_ms += millis(started);
         world.board = Some(board.clone());
         Ok(board)
     }
@@ -596,6 +610,7 @@ impl Search<'_> {
             return Ok(rules.clone());
         }
         self.check()?;
+        let started = Instant::now();
         let pending = world.engine.state.pending.take();
         let planning = world.engine.context.planning_actor.take();
         // The planning view: the full one stops on anytime actions the packet never reads.
@@ -605,7 +620,11 @@ impl Search<'_> {
             .and_then(|view| world.engine.capture_public_state_from(&self.recipient, &view));
         world.engine.state.pending = pending;
         world.engine.context.planning_actor = planning;
-        let rules = rule_key(&self.engine(captured)?);
+        self.phases.capture_ms += millis(started);
+        let captured = self.engine(captured)?;
+        let started = Instant::now();
+        let rules = rule_key(&captured);
+        self.phases.key_ms += millis(started);
         self.check()?;
         world.rules = Some(rules.clone());
         Ok(rules)
@@ -975,10 +994,12 @@ impl Search<'_> {
         if !self.budget.remaining() {
             return Ok(None);
         }
+        let started = Instant::now();
         let mut future = self.fork(&world.engine, false)?.engine;
         future.state.pending = None;
         future.state.phase = PhaseName::Resolution;
         let outcome = self.forecast_resolution(&mut future);
+        self.phases.forecast_ms += millis(started);
         // A genuine unknown transition cannot certify a win.
         Ok(outcome.ok().flatten())
     }
@@ -1058,6 +1079,7 @@ impl Search<'_> {
 
     fn score(&mut self, world: &mut World, declared: bool) -> Work<f64> {
         let after = self.project(world)?;
+        let started = Instant::now();
         let own = |view: &Value| {
             list(view, "factions")
                 .iter()
@@ -1070,6 +1092,7 @@ impl Search<'_> {
         let assets = Self::assets(&after, &self.recipient);
         let held = Self::assets(self.view, &self.recipient);
         let reward = self.reward_value(&world.engine)?;
+        self.phases.score_ms += millis(started);
         Ok(delta("power") * 50.0
             + delta("influenceRating") * 32.0
             + delta("availableInfluence") * 3.0

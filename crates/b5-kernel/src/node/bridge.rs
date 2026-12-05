@@ -176,10 +176,13 @@ pub(super) fn decide(handle: u32, seat: &str, request: &str) -> String {
     let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let mut engine = Engine::new(state.clone(), content.clone());
         engine.offers = offers.clone();
+        let started = std::time::Instant::now();
+        let ms = || started.elapsed().as_secs_f64() * 1000.0;
         let observation = match engine.project(seat) {
             Ok(view) => view,
             Err(error) => return failed(&error),
         };
+        let project_ms = ms();
         let packet = match engine.capture_public_state(seat) {
             Ok(packet) => packet,
             Err(error) => return failed(&error),
@@ -189,6 +192,7 @@ pub(super) fn decide(handle: u32, seat: &str, request: &str) -> String {
         let agent = planners
             .entry(seat.to_owned())
             .or_insert_with(|| TurnPlanningAgent::new(HeuristicAgent::new(content.clone())));
+        let capture_ms = ms() - project_ms;
         let decided = agent.decide(&PlanRequest {
             input: &input,
             packet: Some(&packet),
@@ -201,6 +205,7 @@ pub(super) fn decide(handle: u32, seat: &str, request: &str) -> String {
             Ok(decided) => json!({
                 "ok": true, "command": decided.command, "path": decided.path,
                 "plan": agent.plan(), "diagnostics": agent.diagnostics,
+                "outer": {"projectMs": project_ms, "captureMs": capture_ms, "decideMs": ms() - project_ms - capture_ms},
             })
             .to_string(),
             Err(error) => failed(&error),
