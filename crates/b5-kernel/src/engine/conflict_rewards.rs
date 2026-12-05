@@ -4232,6 +4232,7 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "rotateTarget" => self.rotate_target_op(actor, targets),
             "shuffleDeck" => {
                 let seat = if who == Some("target") {
                     self.target_seat(&borrowed(targets), actor)
@@ -6183,6 +6184,30 @@ impl Engine {
             .ok_or_else(|| EngineError::Rejected("Choose an active conflict.".to_owned()))?;
         conflict.attacked_reductions.get_or_insert_default().push(reduction);
         Ok(())
+    }
+
+    // ts: Engine.applyOps, the rotateTarget op
+    fn rotate_target_op(&mut self, actor: &str, targets: &[String]) -> EngineResult<()> {
+        let Some(card) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+            return Err(EngineError::Rejected("Choose a character to rotate.".to_owned()));
+        };
+        if self.def(card)?.primary_type != CardType::Character {
+            return Err(EngineError::Rejected("Target must be a character.".to_owned()));
+        }
+        if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
+            return Err(EngineError::Rejected("Target must be in play.".to_owned()));
+        }
+        if card.rotated || card.neutralized {
+            return Err(EngineError::Rejected("That character cannot be rotated.".to_owned()));
+        }
+        let id = card.id.clone();
+        if !self.effect_application_allows(&id)? {
+            return Ok(());
+        }
+        if !self.can_rotate_for_activation(self.instance(&id)?, actor)? {
+            return Err(EngineError::Rejected("That card cannot rotate for this action.".to_owned()));
+        }
+        self.rotate_location_for_effect(&id, actor)
     }
 
     // ts: Engine.grantActionEffect

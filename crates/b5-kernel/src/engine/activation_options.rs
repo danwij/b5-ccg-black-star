@@ -90,7 +90,8 @@ const SUPPORTED_KEYS: [&str; 58] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 41] = [
+const SUPPORTED_OPS: [&str; 42] = [
+    "rotateTarget",
     "suppressTextUntilEot",
     "turnRule",
     "shuffleDeck",
@@ -2297,6 +2298,11 @@ impl Engine {
             return Ok(false);
         }
         if flag(ability.exclude_self) && target.id == source.id {
+            return Ok(false);
+        }
+        if has_op(ability, "rotateTarget")?
+            && (target.rotated || target.neutralized || ability.rotate && target.id == source.id)
+        {
             return Ok(false);
         }
         if let Some(wanted) = ability.require_target_trait.as_deref() {
