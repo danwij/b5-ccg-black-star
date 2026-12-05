@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 69] = [
+const SUPPORTED_KEYS: [&str; 70] = [
+    "printedPayment",
     "requireConvertedType",
     "discardWhenCounterEmpty",
     "counterPayment",
@@ -1463,6 +1464,13 @@ impl Engine {
             && serde_json::to_value(source.converted_card_type).ok() != serde_json::to_value(Some(wanted)).ok()
         {
             return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, printedPayment
+        if let Some(payment) = ability.printed_payment.as_ref() {
+            let definition = self.def(source)?;
+            if self.reader().effective_printed_ability(source, &definition, payment.ability)? < payment.amount as f64 {
+                return Ok(false);
+            }
         }
         // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
         if ability.ops.iter().any(|op| op.op() == "agendaRoundNeutralize") {

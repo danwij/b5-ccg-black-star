@@ -33,7 +33,8 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 60] = [
+const COMMAND_KEYS: [&str; 61] = [
+    "printedPayment",
     "requireConvertedType",
     "discardWhenCounterEmpty",
     "counterPayment",
@@ -1615,6 +1616,24 @@ fields
         } else {
             None
         };
+        // ts: Engine.finishActivate, printedPayment
+        if let Some(payment) = activated.printed_payment.as_ref() {
+            let card = self.instance(instance_id)?;
+            let definition = self.def(card)?;
+            if self.reader().effective_printed_ability(card, &definition, payment.ability)? < payment.amount as f64 {
+                return rejected("Printed ability payment is insufficient.");
+            }
+            let amount = payment.amount;
+            let deltas = &mut self.instance_mut(instance_id)?.printed_delta;
+            let slot = match payment.ability {
+                AbilityName::Diplomacy => &mut deltas.diplomacy,
+                AbilityName::Intrigue => &mut deltas.intrigue,
+                AbilityName::Military => &mut deltas.military,
+                AbilityName::Psi => &mut deltas.psi,
+                AbilityName::Leadership => &mut deltas.leadership,
+            };
+            *slot = Some(slot.unwrap_or(0) - amount);
+        }
         // ts: Engine.finishActivate, counterPayment
         if let Some(cost) = activated.counter_payment.as_ref() {
             let amount = super::helpers::safe_integer(cost.amount.0, "a counter payment")?;
