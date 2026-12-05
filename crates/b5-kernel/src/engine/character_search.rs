@@ -7,11 +7,11 @@ use serde_json::{Value, json};
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{faction, literal},
+    helpers::{controlled, faction, literal},
 };
 use crate::model::{
-    CharacterSearchRequest, CharacterSearchRequestFilter, CharacterSearchResume, ConflictState,
-    ConflictStateStatus, PendingChoice, ZoneName,
+    CardInstance, CardType, CharacterSearchRequest, CharacterSearchRequestFilter, CharacterSearchResume,
+    ConflictState, ConflictStateStatus, PendingChoice, ZoneName,
 };
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
@@ -201,6 +201,77 @@ impl Engine {
             self.prompt_action(self.state.substep == "mercenary")?;
         }
         Ok(())
+    }
+
+    // ts: Engine.openFindFocus, with Engine.promptFindFocusSelection
+    pub(super) fn open_find_focus(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        if !self.find_focus_legal(actor)? {
+            return rejected("Find Focus prerequisites changed.");
+        }
+        let ambassador = self
+            .ambassador_card(faction(&self.state, actor)?)
+            .ok_or(EngineError::Invariant("Find Focus: an ambassador"))?
+            .id
+            .clone();
+        self.rotate_for_cost(&ambassador, actor)?;
+        let (mut options, mut entries) = (Vec::new(), Vec::new());
+        for id in self.deck(actor) {
+            let card = self.instance(&id)?;
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Agenda
+                && self.can_sponsor(faction(&self.state, actor)?, card, true, false)?
+            {
+                options.push(json!({"id": id, "label": definition.name}));
+                entries.push(json!({"id": id, "generation": card.entry_generation, "key": card.secret_key}));
+            }
+        }
+        if options.is_empty() {
+            return self.shuffle_owned_deck(actor, "find-focus");
+        }
+        let partial = json!({
+            "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": false,
+            "visibility": "chooser", "prompt": "Choose a legal agenda to sponsor for free.",
+            "publicPrompt": format!("{} is searching for an agenda.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        });
+        let resume = literal(json!({"flow": "find-focus-agenda", "entries": entries}))?;
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishFindFocus
+    pub(super) fn finish_find_focus(&mut self, actor: &str, pending: &PendingChoice, id: &str) -> EngineResult<()> {
+        let offered = |card: &CardInstance| {
+            pending.resume.get("entries").and_then(Value::as_array).is_some_and(|entries| {
+                entries.iter().any(|e| {
+                    e.get("id").and_then(Value::as_str) == Some(id)
+                        && e.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+                        && e.get("key").and_then(Value::as_str) == Some(card.secret_key.as_str())
+                })
+            })
+        };
+        let card = self.state.instances.get(id).filter(|card| card.zone == ZoneName::Deck && offered(card));
+        let legal = match card {
+            Some(card) => {
+                !controlled(&self.state.instances, actor).any(|other| other.zone == ZoneName::Agenda)
+                    && self.can_sponsor(faction(&self.state, actor)?, card, true, false)?
+            }
+            None => false,
+        };
+        if !legal {
+            return rejected("That agenda is no longer a legal search choice.");
+        }
+        self.enter_play_sponsored(id, ZoneName::Agenda, actor, actor, None)?;
+        let card = self.instance(id)?;
+        let marks = &self.def(card)?.marks_granted;
+        if marks.shadow.unwrap_or(0) != 0 || marks.vorlon.unwrap_or(0) != 0 {
+            return Err(EngineError::Unsupported("giveMarks"));
+        }
+        let binding = literal(json!({"seatId": actor, "agendaId": id, "generation": card.entry_generation}))?;
+        self.state.influence_only_agenda_bindings.get_or_insert_default().push(binding);
+        self.shuffle_owned_deck(actor, "find-focus")?;
+        self.open_character_sponsored_responses()
     }
 
     // ts: Engine.elderCancelConflicts

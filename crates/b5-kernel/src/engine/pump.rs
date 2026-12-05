@@ -15,7 +15,7 @@ use super::{
     traits::babylon5_fleet,
 };
 use crate::model::{
-    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictStateStatus, ContinuityCardPolicy, MarkName, OngoingCardPolicy,
+    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictState, PendingChoice, ConflictStateStatus, ContinuityCardPolicy, MarkName, OngoingCardPolicy,
     PhaseName, ZoneName, js,
 };
 
@@ -531,6 +531,7 @@ impl Engine {
         if self.pending_flow() == Some("settlement-partner") || self.pending_kind_is("response") {
             return Ok(false);
         }
+        let mut found = None;
         for conflict in &self.state.conflicts {
             if conflict.status != ConflictStateStatus::Initiated
                 || conflict.face_down
@@ -545,10 +546,88 @@ impl Engine {
                 settlement,
                 Some(ConflictBehaviorSettlement::Trust | ConflictBehaviorSettlement::Partnership)
             ) {
-                return unsupported("promptSettlementPartner");
+                found = Some(conflict.clone());
+                break;
             }
         }
-        Ok(false)
+        let Some(conflict) = found else {
+            return Ok(false);
+        };
+        let options: Vec<_> = self
+            .settlement_partners(&conflict)
+            .into_iter()
+            .map(|id| serde_json::json!({"label": self.name(&id), "id": id}))
+            .collect();
+        if options.is_empty() {
+            return Err(EngineError::Rejected("A distinct conflict partner is required.".to_owned()));
+        }
+        let mut partial = serde_json::json!({
+            "chooserSeat": conflict.initiator_seat, "kind": "list", "optional": false, "visibility": "public",
+            "prompt": "Designate another player as your conflict partner.",
+            "publicPrompt": format!("{} is designating a conflict partner.", self.name(&conflict.initiator_seat)),
+            "options": options, "min": 1, "max": 1,
+        });
+        if let (Some(source), Some(fields)) = (&conflict.card_instance_id, partial.as_object_mut()) {
+            fields.insert("questionSourceId".to_owned(), source.clone().into());
+        }
+        let mut resume = serde_json::json!({
+            "flow": "settlement-partner", "conflictId": conflict.id, "turn": self.state.turn,
+        });
+        let previous = serde_json::to_value(&self.state.pending)
+            .map_err(|error| EngineError::Unrepresentable(format!("a pending choice: {error}")))?;
+        if let Some(fields) = resume.as_object_mut() {
+            if let Some(target) = &conflict.target_faction_seat {
+                fields.insert("target".to_owned(), target.clone().into());
+            }
+            fields.insert("previous".to_owned(), previous);
+        }
+        let choice = self.choice(partial, literal(resume)?)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.settlementPartners
+    fn settlement_partners(&self, conflict: &ConflictState) -> Vec<String> {
+        active_factions(&self.state)
+            .map(|seat| seat.seat_id.clone())
+            .filter(|id| {
+                *id != conflict.initiator_seat && Some(id) != conflict.target_faction_seat.as_ref()
+            })
+            .collect()
+    }
+
+    // ts: Engine.finishSettlementPartner
+    pub(super) fn finish_settlement_partner(
+        &mut self,
+        actor: &str,
+        id: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let read = |key: &str| pending.resume.get(key);
+        let conflict_id = read("conflictId").and_then(serde_json::Value::as_str);
+        let index = self.state.conflicts.iter().position(|c| {
+            Some(c.id.as_str()) == conflict_id
+                && c.status == ConflictStateStatus::Initiated
+                && c.initiator_seat == actor
+                && !js::truthy_str(c.settlement_partner.as_deref())
+                && c.target_faction_seat.as_deref() == read("target").and_then(serde_json::Value::as_str)
+                && read("turn").and_then(serde_json::Value::as_i64) == Some(self.state.turn)
+                && self.settlement_partners(c).iter().any(|seat| seat == id)
+        });
+        let Some(conflict) = index.and_then(|index| self.state.conflicts.get_mut(index)) else {
+            return Err(EngineError::Rejected("That partner changed.".to_owned()));
+        };
+        conflict.settlement_partner = Some(id.to_owned());
+        let summary = format!("{} designates {} as conflict partner.", self.name(actor), self.name(id));
+        self.log("public", &summary, None)?;
+        if read("afterReveal").is_some_and(|flag| flag.as_bool() == Some(true)) {
+            return Err(EngineError::Unsupported("finishSettlementPartner: completeVerdictReveal"));
+        }
+        self.state.pending = match read("previous") {
+            Some(previous) if !previous.is_null() => Some(literal(previous.clone())?),
+            _ => None,
+        };
+        Ok(())
     }
 
     // ts: Engine.promptOverwhelmed
@@ -1753,22 +1832,8 @@ impl Engine {
         {
             return unsupported("promptEntryRetaliation");
         }
-        // ts: Engine.promptDrawRotationOffer
-        let draw_offer = self.state.phase == PhaseName::Draw
-            && self.state.draw_rotation_resume.is_none()
-            && self
-                .state
-                .pending
-                .as_ref()
-                .is_none_or(|pending| matches!(pending.flow(), Some("discard" | "buy")));
-        if draw_offer {
-            let turn = self.state.turn;
-            if let Some(offers) = self.state.draw_rotation_offers.as_mut() {
-                offers.retain(|offer| offer.turn == turn);
-                if !offers.is_empty() {
-                    return unsupported("promptDrawRotationOffer");
-                }
-            }
+        if self.prompt_draw_rotation_offer()? {
+            return Ok(true);
         }
         if self.pending_flow() != Some("pressure-hand-discard")
             && self
@@ -1837,7 +1902,7 @@ impl Engine {
     /// lists are empty.
     pub(crate) fn auto_option(
         &self,
-        choice: &crate::model::PendingChoice,
+        choice: &PendingChoice,
     ) -> EngineResult<Option<String>> {
         if self.context.planning_actor.is_some() {
             return Ok(None);

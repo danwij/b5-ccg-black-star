@@ -104,7 +104,7 @@ impl Engine {
                 .any(|relation| relation.kind == "neutrality" && relation.treaty.is_some()),
             "neutralityCancelOptions",
         )?;
-        self.draw_service_options_guard()?;
+        options.extend(self.draw_service_options(&seat_id)?);
         let partial = json!({
             "chooserSeat": seat_id,
             "kind": "discard",
@@ -126,24 +126,13 @@ impl Engine {
     /// `promptDiscard` after the last seat: a rotation offer or upkeep payment, then the victory
     /// check that ends the turn.
     fn end_discard_round(&mut self) -> EngineResult<()> {
-        self.draw_rotation_offer_guard()?;
+        if self.prompt_draw_rotation_offer()? {
+            return Ok(());
+        }
         if self.prompt_enhancement_upkeep()? {
             return Ok(());
         }
         self.check_victory()
-    }
-
-    /// `promptDrawRotationOffer`: only a queued offer of this turn prompts.
-    fn draw_rotation_offer_guard(&self) -> EngineResult<()> {
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .draw_rotation_offers
-                .iter()
-                .flatten()
-                .any(|offer| offer.turn == turn),
-            "promptDrawRotationOffer",
-        )
     }
 
     fn translated_upkeep_cost(&self, source: &CardInstance, actor: &str) -> EngineResult<Option<i64>> {
@@ -280,29 +269,267 @@ impl Engine {
         self.prompt_discard()
     }
 
-    /// `drawServiceOptions` during the Draw round: a draw-cycle enhancement or a Crusade draw
-    /// service in play is not translated.
-    fn draw_service_options_guard(&self) -> EngineResult<()> {
-        if self.state.phase != PhaseName::Draw {
-            return Ok(());
-        }
-        for card in self.state.instances.values() {
-            if self.in_play(card)
-                && self.behavior(card)?.is_some_and(|behavior| {
-                    behavior
-                        .enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.draw_rotation_cycle == Some(true))
-                        || behavior
-                            .character
-                            .as_ref()
-                            .is_some_and(|c| c.draw_crusade_service_cost.is_some())
+    // ts: Engine.drawCycleSources
+    fn draw_cycle_sources(&self, actor: &str) -> EngineResult<Vec<(String, i64)>> {
+        let mut sources = Vec::new();
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && !source.neutralized
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement.as_ref().is_some_and(|e| e.draw_rotation_cycle == Some(true))
                 })
+                && self.faction_enhancement_targets(source)?.iter().any(|seat| seat == actor)
             {
-                return unsupported("drawServiceOptions");
+                sources.push((source.id.clone(), source.entry_generation));
             }
         }
+        Ok(sources)
+    }
+
+    // ts: Engine.markRotated, the Draw rotation offers
+    pub(super) fn queue_draw_rotation_offers(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.instance(id)?;
+        if self.state.phase != PhaseName::Draw
+            || card.neutralized
+            || card.zone != ZoneName::InnerCircle
+            || self.def(card)?.primary_type != CardType::Character
+        {
+            return Ok(());
+        }
+        let actor = card.controller_seat.clone();
+        let (generation, rotation, turn) = (card.entry_generation, card.rotation_sequence, self.state.turn);
+        for (source_id, source_generation) in self.draw_cycle_sources(&actor)? {
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let offer = literal(json!({
+                "id": format!("draw-rotation-{serial}"), "sourceId": source_id,
+                "sourceGeneration": source_generation, "hostId": id, "hostGeneration": generation,
+                "rotation": rotation, "actor": actor, "turn": turn,
+            }))?;
+            self.state.draw_rotation_offers.get_or_insert_default().push(offer);
+        }
         Ok(())
+    }
+
+    // ts: Engine.promptDrawRotationOffer
+    pub(super) fn prompt_draw_rotation_offer(&mut self) -> EngineResult<bool> {
+        if self.state.phase != PhaseName::Draw
+            || self.state.draw_rotation_resume.is_some()
+            || self.state.pending.is_some() && !matches!(self.pending_flow(), Some("discard" | "buy"))
+        {
+            return Ok(false);
+        }
+        let turn = self.state.turn;
+        let Some(offers) = self.state.draw_rotation_offers.as_mut() else {
+            return Ok(false);
+        };
+        offers.retain(|offer| offer.turn == turn);
+        let Some(offer) = offers.first().cloned() else {
+            return Ok(false);
+        };
+        let deck_empty = self.deck(&offer.actor).is_empty();
+        let mut options = vec![json!({"id": "decline", "label": "Decline"})];
+        let mut entries = Vec::new();
+        for card in self.hand(&offer.actor)? {
+            entries.push(json!({"id": card.id, "generation": card.entry_generation, "key": card.secret_key}));
+            if !deck_empty {
+                options.push(json!({"id": card.id, "label": format!("Discard {} and draw one", self.def(card)?.name)}));
+            }
+        }
+        self.state.draw_rotation_resume = Some(crate::model::Pending {
+            pending: self.state.pending.clone(),
+        });
+        let partial = json!({
+            "questionSourceId": offer.source_id, "chooserSeat": offer.actor, "kind": "list",
+            "optional": true, "visibility": "chooser",
+            "prompt": "Discard one card and draw one for Efficiency, or decline.",
+            "publicPrompt": format!("{} may discard and draw for Efficiency.", self.name(&offer.actor)),
+            "options": options, "min": 1, "max": 1,
+        });
+        let resume = literal(json!({"flow": "draw-rotation-cycle", "offerId": offer.id, "entries": entries}))?;
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.resolveOptionNative, the draw-rotation-cycle flow
+    pub(super) fn finish_draw_rotation(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let offer = self
+            .state
+            .draw_rotation_offers
+            .as_ref()
+            .and_then(|offers| offers.first())
+            .filter(|offer| {
+                pending.resume.get("offerId").and_then(Value::as_str) == Some(offer.id.as_str())
+                    && offer.actor == actor
+                    && offer.turn == self.state.turn
+                    && self.state.phase == PhaseName::Draw
+            })
+            .cloned()
+            .ok_or_else(|| EngineError::Rejected("That Draw rotation opportunity changed.".to_owned()))?;
+        if option != "decline" {
+            let entry = pending
+                .resume
+                .get("entries")
+                .and_then(Value::as_array)
+                .and_then(|list| list.iter().find(|e| e.get("id").and_then(Value::as_str) == Some(option)));
+            let legal = self.state.instances.get(option).zip(entry).is_some_and(|(card, entry)| {
+                card.zone == ZoneName::Hand
+                    && self.zone_seat(card) == actor
+                    && entry.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+                    && entry.get("key").and_then(Value::as_str) == Some(card.secret_key.as_str())
+            });
+            if !legal || self.deck(actor).is_empty() {
+                return Err(EngineError::Rejected("That discard or draw pile changed.".to_owned()));
+            }
+            self.with_discard_batch(|engine| {
+                engine.move_zone(option, ZoneName::Discard)?;
+                engine.instance_mut(option)?.face_down = false;
+                let deck = engine.deck(actor);
+                let context = DrawKind { kind: DrawRecordKind::CardEffect, influence_paid: None };
+                engine.draw_one_from(actor, &deck, context, Some((offer.source_id.clone(), offer.source_generation)))?;
+                Ok(())
+            })?;
+        }
+        if let Some(offers) = self.state.draw_rotation_offers.as_mut()
+            && !offers.is_empty()
+        {
+            offers.remove(0);
+        }
+        let saved = self.state.draw_rotation_resume.take().and_then(|r| r.pending);
+        self.state.pending = None;
+        match saved {
+            Some(saved) if saved.flow() == Some("buy") => self.offer_buy(&saved.chooser_seat),
+            _ => self.prompt_discard(),
+        }
+    }
+
+    // ts: Engine.drawServiceOptions
+    pub(crate) fn draw_service_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let mut options = Vec::new();
+        if self.state.phase != PhaseName::Draw {
+            return Ok(options);
+        }
+        let turn = self.state.turn;
+        let cycle = !self.draw_cycle_sources(actor)?.is_empty();
+        let ready = |card: &CardInstance| !card.neutralized && card.neutralized_at_turn != Some(turn);
+        if cycle && !self.hand(actor)?.is_empty() && !self.deck(actor).is_empty() {
+            for host in controlled(&self.state.instances, actor).filter(|card| card.zone == ZoneName::InnerCircle) {
+                if self.def(host)?.primary_type == CardType::Character
+                    && !host.rotated
+                    && ready(host)
+                    && self.can_rotate_card_for_cost(host)?
+                    && self.payment_spendable(faction(&self.state, actor)?)?
+                        >= self.host_rotate_influence_cost(host)?
+                {
+                    options.push(json!({
+                        "id": format!("draw-cycle:{}:{}", host.id, host.entry_generation),
+                        "label": format!("Rotate {} for an optional discard and draw", self.def(host)?.name),
+                    }));
+                }
+            }
+        }
+        for source in controlled(&self.state.instances, actor) {
+            let behavior = self.behavior(source)?;
+            let Some((cost, behavior_id)) = behavior.as_ref().and_then(|b| {
+                let cost = b.character.as_ref()?.draw_crusade_service_cost?.0;
+                Some((cost, b.id.clone()))
+            }) else {
+                continue;
+            };
+            let key = format!("{actor}:{behavior_id}");
+            if cost != 0.0
+                && self.in_play(source)
+                && ready(source)
+                && !self.host_text_blanked(source)?
+                && self.payment_spendable(faction(&self.state, actor)?)? >= cost
+                && self.state.crusade_order.get(actor).is_some_and(|order| {
+                    order.iter().any(|id| {
+                        self.state.instances.get(id).is_some_and(|c| c.zone == ZoneName::Crusade)
+                    })
+                })
+                && self.state.draw_service_uses.as_ref().and_then(|uses| uses.get(&key)) != Some(&turn)
+            {
+                options.push(json!({
+                    "id": format!("draw-crusade:{}:{}", source.id, source.entry_generation),
+                    "label": format!(
+                        "Apply {} influence to draw the top Crusade card with {}",
+                        js::number_to_string(cost),
+                        self.def(source)?.name
+                    ),
+                }));
+            }
+        }
+        Ok(options)
+    }
+
+    // ts: Engine.resolveDrawService, without the following prompt
+    /// Whether `option` was a Draw service, which is then resolved.
+    fn resolve_draw_service(&mut self, actor: &str, option: &str) -> EngineResult<bool> {
+        if !option.starts_with("draw-cycle:") && !option.starts_with("draw-crusade:") {
+            return Ok(false);
+        }
+        let changed = || EngineError::Rejected("That Draw service changed.".to_owned());
+        if !self
+            .draw_service_options(actor)?
+            .iter()
+            .any(|entry| entry.get("id").and_then(Value::as_str) == Some(option))
+        {
+            return Err(changed());
+        }
+        let id = option.split(':').nth(1).ok_or_else(changed)?.to_owned();
+        if option.starts_with("draw-cycle:") {
+            self.rotate_for_cost(&id, actor)?;
+            return Ok(true);
+        }
+        let source = self.instance(&id)?;
+        let generation = source.entry_generation;
+        let behavior = self.behavior(source)?;
+        let (cost, behavior_id) = behavior
+            .as_ref()
+            .and_then(|b| Some((b.character.as_ref()?.draw_crusade_service_cost?.0, b.id.clone())))
+            .ok_or_else(changed)?;
+        let mut order = self.state.crusade_order.get(actor).cloned().unwrap_or_default();
+        let top = order
+            .first()
+            .filter(|top| {
+                self.state
+                    .instances
+                    .get(*top)
+                    .is_some_and(|c| c.zone == ZoneName::Crusade && c.owner_seat == actor)
+            })
+            .cloned()
+            .ok_or_else(|| EngineError::Rejected("That Crusade pile changed.".to_owned()))?;
+        if let Some(error) = self.pay_influence(actor, cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let turn = self.state.turn;
+        let key = format!("{actor}:{behavior_id}");
+        self.state.draw_service_uses.get_or_insert_default().insert(key, turn)?;
+        order.remove(0);
+        self.state.crusade_order.insert(actor.to_owned(), order)?;
+        self.move_zone(&top, ZoneName::Hand)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self
+            .state
+            .instances
+            .get_mut(&top)
+            .ok_or(EngineError::Invariant("a Crusade card"))?;
+        card.face_down = true;
+        card.secret_key = format!("hand-{top}-{serial}");
+        let context = DrawKind {
+            kind: DrawRecordKind::CardEffect,
+            influence_paid: Some(whole(cost)?),
+        };
+        self.record_draw(actor, &top, context, Some((id, generation)))?;
+        Ok(true)
     }
 
     // ts: Engine.finishDiscard
@@ -315,10 +542,9 @@ impl Engine {
         option_ids: &[String],
     ) -> EngineResult<()> {
         let option = option_ids.first().map_or("none", String::as_str);
-        guard(
-            option.starts_with("draw-cycle:") || option.starts_with("draw-crusade:"),
-            "resolveDrawService",
-        )?;
+        if self.resolve_draw_service(actor, option)? {
+            return self.prompt_discard();
+        }
         guard(
             option.starts_with("cancel-neutrality:"),
             "finishDiscard: cancel neutrality",
@@ -1021,6 +1247,17 @@ impl Engine {
         deck: &[String],
         context: DrawKind,
     ) -> EngineResult<bool> {
+        self.draw_one_from(actor, deck, context, None)
+    }
+
+    // ts: Engine.drawOne, with the `sourceId` and `sourceGeneration` of its context
+    fn draw_one_from(
+        &mut self,
+        actor: &str,
+        deck: &[String],
+        context: DrawKind,
+        source: Option<(String, i64)>,
+    ) -> EngineResult<bool> {
         if self.draws_forbidden(actor)? {
             return Ok(false);
         }
@@ -1066,7 +1303,7 @@ impl Engine {
         for (observer, positions) in observations {
             self.remember_deck_positions(&observer, actor, &positions)?;
         }
-        self.record_draw(actor, &next, context, None)?;
+        self.record_draw_with_pile(actor, &next, context, DrawRecordPile::Deck, source)?;
         if context.kind == DrawRecordKind::Free
             && self.state.phase == PhaseName::Draw
             && self.forfeits_free_draw(actor)?
@@ -1364,16 +1601,21 @@ impl Engine {
     // ts: Engine.offerBuy
     pub(crate) fn offer_buy(&mut self, actor: &str) -> EngineResult<()> {
         self.close_catchup_draws(actor)?;
-        self.draw_service_options_guard()?;
+        let services = self.draw_service_options(actor)?;
         let forbidden = self.draws_forbidden(actor)?;
         let can_buy = !forbidden
             && !self.deck(actor).is_empty()
             && self.payment_spendable(faction(&self.state, actor)?)?
                 >= self.paid_draw_cost(actor)?;
-        if !can_buy {
+        if !can_buy && services.is_empty() {
             return self.next_draw_seat();
         }
         let cost = js::number_to_string(self.paid_draw_cost(actor)?);
+        let mut options = vec![json!({ "id": "decline", "label": "Decline" })];
+        if can_buy {
+            options.push(json!({ "id": "buy", "label": format!("Apply {cost} influence and draw") }));
+        }
+        options.extend(services);
         let partial = json!({
             "chooserSeat": actor,
             "kind": "buy",
@@ -1381,10 +1623,7 @@ impl Engine {
             "visibility": "public",
             "prompt": format!("Buy another card for {cost} influence, or decline."),
             "publicPrompt": format!("{} may buy a card.", self.name(actor)),
-            "options": [
-                { "id": "decline", "label": "Decline" },
-                { "id": "buy", "label": format!("Apply {cost} influence and draw") },
-            ],
+            "options": options,
             "min": 1,
             "max": 1,
         });
@@ -1397,10 +1636,9 @@ impl Engine {
 
     // ts: Engine.finishBuy
     pub(crate) fn finish_buy(&mut self, actor: &str, option: &str) -> EngineResult<()> {
-        guard(
-            option.starts_with("draw-cycle:") || option.starts_with("draw-crusade:"),
-            "resolveDrawService",
-        )?;
+        if self.resolve_draw_service(actor, option)? {
+            return self.offer_buy(actor);
+        }
         if option != "buy" {
             return self.next_draw_seat();
         }

@@ -3323,6 +3323,7 @@ impl Engine {
                 self.grant_participant_half_damage(actor, source_id, targets)
             }
             "cancelConflict" => self.cancel_effect_conflict(targets),
+            "findFocusAgenda" => self.open_find_focus(actor, source_id),
             "cancelWarOrCardConflict" => self.begin_elder_cancel(actor, source_id),
             "controlConflict" if op.get("mode").and_then(Value::as_str) == Some("cancel") => {
                 self.apply_conflict_control_cancel(actor, source_id, targets)

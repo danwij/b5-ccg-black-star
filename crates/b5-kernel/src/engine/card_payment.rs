@@ -219,6 +219,7 @@ impl Engine {
             rotations.retain(|rotation| rotation.turn >= turn - 1);
             rotations.push(rotation);
         }
+        self.queue_draw_rotation_offers(id)?;
         if stim_damage > 0.0 {
             // Damage is part of paying to rotate, so it has no event-benefit receipt.
             self.add_direct_damage(id, stim_damage)?;
