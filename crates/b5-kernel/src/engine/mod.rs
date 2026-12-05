@@ -282,6 +282,8 @@ pub(crate) struct CommandContext {
     pub(crate) recording_event_effects: bool,
     /// ts: `preserveSponsorDiscounts`, set while a seductive character enters.
     pub(crate) preserve_sponsor_discounts: bool,
+    /// ts: `withContinuityVictory`, set on the copy that reads victory candidates.
+    pub(crate) continuity_victory: bool,
     /// Set while `actionOptions` is read only for its performer records (milestone 20): the
     /// option previews, which no record depends on, are then neither computed nor refused. No
     /// TypeScript field matches it.

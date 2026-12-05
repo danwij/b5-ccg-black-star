@@ -947,10 +947,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        if spec.late_conflict_kind
-            == Some(crate::model::ConflictBehaviorLateConflictKind::Legitimacy)
-        {
-            return unsupported("lateConflictTarget");
+        if !self.late_conflict_target(spec, target_id)? {
+            return Ok(false);
         }
         let is_seat = active_factions(&self.state).any(|seat| seat.seat_id == target_id);
         let mark_seat = if is_seat {
@@ -1294,6 +1292,19 @@ impl Engine {
         Ok(true)
     }
 
+    // ts: Engine.lateConflictRaces, for a raid, as "is there one"
+    fn raid_races_available(&self, actor: &str) -> EngineResult<bool> {
+        for seat in active_factions(&self.state) {
+            if self.corporate_race_protection(&self.political_race(seat))? {
+                continue;
+            }
+            if self.tension_toward_seat(actor, &seat.seat_id)? >= 3.0 {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.lateConflictAdmission
     pub(crate) fn late_conflict_admission(
         &self,
@@ -1340,7 +1351,12 @@ impl Engine {
             Some(crate::model::ConflictBehaviorLateConflictKind::Legitimacy)
             | Some(crate::model::ConflictBehaviorLateConflictKind::Sleeper)
             | Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny) => Ok(true),
-            Some(_) => unsupported("lateConflictAdmission"),
+            Some(crate::model::ConflictBehaviorLateConflictKind::Raid) => self.raid_races_available(actor),
+            Some(crate::model::ConflictBehaviorLateConflictKind::Machine) => {
+                let behavior = self.behavior(card)?.map(|b| b.id.clone())
+                    .ok_or(EngineError::Invariant("a machine conflict behavior"))?;
+                self.response_military_allowed(actor, "military", &behavior, None, None, true)
+            }
         }
     }
 
@@ -1898,7 +1914,7 @@ impl Engine {
     }
 
     // ts: Engine.unexpectedHandPermission
-    fn unexpected_hand_permission(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn unexpected_hand_permission(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
         let Some(permission) = self.state.unexpected_declaration.as_ref() else {
             return Ok(false);
         };

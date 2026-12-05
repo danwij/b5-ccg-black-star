@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "applyFleetSevereToLeaders",
     "sameRoleProtection",
     "factionEnhancementTargets",
     "assemblyReturnLegal",
@@ -5075,6 +5076,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "assemblyReturnLegal" if args.len() == 2 => json(engine.assembly_return_legal(arguments.text(0)?, arguments.card(1)?)?),
         "factionEnhancementTargets" if args.len() == 1 => json(engine.faction_enhancement_targets(arguments.card(0)?)?),
         "sameRoleProtection" if args.len() == 1 => json(engine.same_role_protection(arguments.card(0)?)?),
+        "applyFleetSevereToLeaders" if (2..=3).contains(&args.len()) => {
+            let fleet = &arguments.card(0)?.id;
+            let amount: JsNumber = arguments.parsed(1)?;
+            match arguments.optional_text(2)? {
+                Some(source) => mutate(engine, |copy| {
+                    copy.apply_fleet_severe_to_leaders(source, fleet, amount.0)
+                }),
+                None => mutate(engine, |_| Ok(())),
+            }
+        }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
         }

@@ -644,9 +644,10 @@ impl Engine {
         let enhancement = b.and_then(|b| b.enhancement.as_ref());
         let location = b.and_then(|b| b.location.as_ref());
         let group = b.and_then(|b| b.group.as_ref());
-        self.entry_marks_guards(id, controller, definition, b)?;
+        self.entry_marks_guards(controller, definition, b)?;
         if primary == CardType::Agenda {
             self.agenda_round_enter(id)?;
+            self.agenda_victory_entry(id)?;
         }
         guard(
             enhancement.and_then(|e| js_name(&e.mage_policy)).as_deref() == Some("take-over"),
@@ -956,27 +957,14 @@ impl Engine {
         Ok(())
     }
 
-    /// `agendaVictoryEntry`, `aidMarkGained` and the Signs and Portents reaction of
+    /// `aidMarkGained` and the Signs and Portents reaction of
     /// `searchReactionCardPlayed`.
     fn entry_marks_guards(
         &self,
-        id: &str,
         controller: &str,
         definition: &CardDefinition,
         b: Option<&crate::model::Behavior>,
     ) -> EngineResult<()> {
-        let card = self
-            .state
-            .instances
-            .get(id)
-            .ok_or(EngineError::Invariant("enterPlay: the card"))?;
-        if definition.primary_type == CardType::Agenda {
-            let kind = self.continuity_kind(card)?.as_ref().and_then(js_name);
-            guard(
-                !card.face_down && matches!(kind.as_deref(), Some("people-first" | "feast")),
-                "agendaVictoryEntry",
-            )?;
-        }
         if matches!(
             definition.primary_type,
             CardType::Character | CardType::Fleet | CardType::Location

@@ -721,13 +721,30 @@ impl Engine {
         }
         self.foreign_fleet_actions_guard(actor)?;
         self.copy_entry_net_actions(actor, collected)?;
-        // copyEntryShadowActions need a shadow copy-entry source.
-        guard(
-            self.any_live_behavior(|_, behavior| {
-                behavior.copy_entry_kind == Some(BehaviorCopyEntryKind::Shadow)
-            })?,
-            "copyEntryShadowActions",
-        )?;
+        self.copy_entry_shadow_actions(actor, collected)?;
+        Ok(())
+    }
+
+    // ts: Engine.copyEntryShadowActions
+    fn copy_entry_shadow_actions(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+        for card in self.hand(actor)? {
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Conflict {
+                continue;
+            }
+            let sources = self.copy_entry_shadow_sources(actor, card)?;
+            if sources.is_empty()
+                || !self.can_sponsor(faction(&self.state, actor)?, card, false, false)?
+            {
+                continue;
+            }
+            for source in sources {
+                collected.options.push(json!({
+                    "id": format!("shadow-entry:{}:{}", source.id, card.id),
+                    "label": format!("Remove 10 Chaos from Shadow of a Shadow to sponsor {}", definition.name),
+                }));
+            }
+        }
         Ok(())
     }
 
@@ -1034,10 +1051,7 @@ impl Engine {
             let Some(kind) = self.attachment_action_kind(source)? else {
                 continue;
             };
-            guard(kind != EnhancementBehaviorAttachmentPolicy::Quarantine, "attachmentActionOptions")?;
-            if let Some((host, _)) = self.quarantine_action_terms(actor, source)?
-                && self.quarantine_has_destination(source, host)?
-            {
+            if self.attachment_action_legal(actor, source, kind)? {
                 options.push(json!({
                     "id": format!("attachment-action:{}:{}", source.id, source.entry_generation),
                     "label": format!("Use {}", self.def(source)?.name),
@@ -1045,6 +1059,45 @@ impl Engine {
             }
         }
         Ok(options)
+    }
+
+    // ts: Engine.attachmentActionLegal, past the shared source checks
+    pub(super) fn attachment_action_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        kind: EnhancementBehaviorAttachmentPolicy,
+    ) -> EngineResult<bool> {
+        let turn = Some(self.state.turn);
+        // The card that rotates to pay: the host for Knowledge, the source for Seasons.
+        let payer = match kind {
+            EnhancementBehaviorAttachmentPolicy::Quarantine => {
+                return Ok(match self.quarantine_action_terms(actor, source)? {
+                    Some((host, _)) => self.quarantine_has_destination(source, host)?,
+                    None => false,
+                });
+            }
+            EnhancementBehaviorAttachmentPolicy::Knowledge => {
+                let host = source
+                    .attached_to
+                    .as_deref()
+                    .and_then(|id| self.state.instances.get(id));
+                match host {
+                    Some(host) if self.in_play(host) && !self.action_banned(host, "knowledge")? => host,
+                    _ => return Ok(false),
+                }
+            }
+            EnhancementBehaviorAttachmentPolicy::Independence
+            | EnhancementBehaviorAttachmentPolicy::Seasons
+            | EnhancementBehaviorAttachmentPolicy::Preeminence => source,
+        };
+        Ok(payer.controller_seat == actor
+            && !payer.rotated
+            && !(kind == EnhancementBehaviorAttachmentPolicy::Knowledge && payer.neutralized)
+            && payer.neutralized_at_turn != turn
+            && self.can_rotate_card_for_cost(payer)?
+            && self.payment_spendable(faction(&self.state, actor)?)?
+                >= self.host_rotate_influence_cost(payer)?)
     }
 
     // ts: the shared source checks of Engine.attachmentActionLegal
@@ -1444,8 +1497,12 @@ impl Engine {
                 .as_ref()
                 .and_then(|b| b.fleet.as_ref())
                 .is_some_and(|f| f.united_fleet.is_some())
+                && self.united_fleet_ready(actor, card)?
             {
-                return unsupported("unitedFleetReady");
+                collected.options.push(json!({
+                    "id": format!("united-fleet:{}", card.id),
+                    "label": format!("Sponsor {} by discarding fleets. No influence. No character rotates.", definition.name),
+                }));
             }
             if self.context.native_character_selection.is_none()
                 && let Some(option) = self.event_action_option(actor, card)?
@@ -1931,7 +1988,7 @@ impl Engine {
     }
 
     /// `legalSponsors(seat, "build")` that can pay the build, under each one's action quote.
-    fn builders(&self, seat: &FactionState) -> EngineResult<Vec<&CardInstance>> {
+    pub(crate) fn builders(&self, seat: &FactionState) -> EngineResult<Vec<&CardInstance>> {
         self.character_quote_guard()?;
         let mut builders = Vec::new();
         for source in self.legal_sponsors(seat, Some("build"))? {

@@ -658,16 +658,9 @@ impl Engine {
                 {
                     return Ok(false);
                 }
-                // ts: Engine.markedFleetSupport
                 if support
-                    && let Some(mark) = fleet.support_military_mark
-                    && (conflict.r#type != "military"
-                        || !self.conflict_behavior_for(conflict, card)?.is_some_and(|b| {
-                            b.conflict
-                                .as_ref()
-                                .and_then(|c| c.require_faction_marks.as_ref())
-                                .is_some_and(|need| need.mark == mark && need.amount > 0)
-                        }))
+                    && fleet.support_military_mark.is_some()
+                    && !self.marked_fleet_support(card, conflict)?
                 {
                     return Ok(false);
                 }
@@ -853,6 +846,27 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: Engine.markedFleetSupport
+    pub(crate) fn marked_fleet_support(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        let Some(mark) = self
+            .behavior(card)?
+            .and_then(|b| b.fleet.as_ref()?.support_military_mark)
+        else {
+            return Ok(false);
+        };
+        Ok(conflict.r#type == "military"
+            && self.conflict_behavior_for(conflict, card)?.is_some_and(|b| {
+                b.conflict
+                    .as_ref()
+                    .and_then(|c| c.require_faction_marks.as_ref())
+                    .is_some_and(|need| need.mark == mark && need.amount > 0)
+            }))
+    }
+
     // ts: Engine.warleaderReadyLockBlocks
     fn warleader_ready_lock_blocks(&self, fleet: &CardInstance) -> EngineResult<bool> {
         let definition = self.def(fleet)?;
@@ -922,11 +936,21 @@ impl Engine {
         let only = fleet.is_some_and(|f| truthy(f.rotation_only_attack_repair_or_marked_support));
         let priority = fleet.is_some_and(|f| truthy(f.marked_support_priority));
         if (only || priority) && !self.host_text_blanked(card)? {
-            if only {
-                guard(role == SupportOrOppose::Support, "markedFleetSupport")?;
+            if only
+                && !(role == SupportOrOppose::Support && self.marked_fleet_support(card, conflict)?)
+            {
                 return Ok(false);
             }
-            guard(role != SupportOrOppose::Support, "markedFleetDuty")?;
+            // ts: Engine.markedFleetDuty
+            if priority && role != SupportOrOppose::Support {
+                for other in &self.state.conflicts {
+                    if self.marked_fleet_support(card, other)?
+                        && self.can_participate(card, other, SupportOrOppose::Support, &card.controller_seat)?
+                    {
+                        return Ok(false);
+                    }
+                }
+            }
         }
         if self.host_has_aftermath_flag(card, AftermathFlag::HostCannotAct)? {
             return Ok(false);

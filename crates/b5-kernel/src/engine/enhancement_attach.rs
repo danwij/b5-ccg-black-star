@@ -10,7 +10,8 @@ use super::{
     sponsor_costs::{Price, js_name},
 };
 use crate::model::{
-    AbilityName, CardInstance, CardInstanceHostAbilitySelection, CardType, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy,
+    AbilityName, CardInstance, CardInstanceSeasonsExclusions, ConflictStateStatus, IdGeneration,
+    ImmediateActionBurst, JsNumber, ZoneName, CardInstanceHostAbilitySelection, CardType, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy,
     OngoingCardPolicy, PendingChoice, js,
     js::contains_word_ignore_ascii_case,
 };
@@ -33,7 +34,7 @@ fn yes(value: Option<bool>) -> bool {
 }
 
 impl Engine {
-    // ts: Engine.beginAttachmentAction (Quarantine)
+    // ts: Engine.beginAttachmentAction
     pub(super) fn begin_quarantine_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         let mut parts = option.split(':');
         let id = parts.next().unwrap_or_default();
@@ -49,51 +50,105 @@ impl Engine {
         let Some(kind) = self.attachment_action_kind(source)? else {
             return rejected("That enhancement action is unavailable.");
         };
-        guard(
-            kind != EnhancementBehaviorAttachmentPolicy::Quarantine,
-            "beginAttachmentAction: another attachment policy",
-        )?;
-        let Some((host, _)) = self.quarantine_action_terms(actor, source)? else {
+        if !self.attachment_action_legal(actor, source, kind)? {
             return rejected("That enhancement action is unavailable.");
-        };
+        }
+        let host = source
+            .attached_to
+            .as_deref()
+            .and_then(|id| self.state.instances.get(id));
+        if kind == EnhancementBehaviorAttachmentPolicy::Knowledge {
+            let (Some(host), source_id) = (host, source.id.clone()) else {
+                return rejected("That enhancement action is unavailable.");
+            };
+            let blocked = literal(json!({ "id": host.id, "generation": host.entry_generation }))?;
+            let host_id = host.id.clone();
+            return self.knowledge_action(actor, &source_id, &host_id, blocked);
+        }
+        let quarantine = kind == EnhancementBehaviorAttachmentPolicy::Quarantine;
         let mut options = Vec::new();
         let mut entries = Map::new();
-        for target in self.state.instances.values() {
-            if target.id != host.id && self.enhancement_attachment_legal(source, target)? {
-                options.push(json!({ "id": target.id, "label": self.def(target)?.name }));
-                entries.insert(target.id.clone(), json!(target.entry_generation));
+        if quarantine {
+            let Some(host) = host else {
+                return rejected("That enhancement action is unavailable.");
+            };
+            for target in self.state.instances.values() {
+                if target.id != host.id && self.enhancement_attachment_legal(source, target)? {
+                    options.push(json!({ "id": target.id, "label": self.def(target)?.name }));
+                    entries.insert(target.id.clone(), json!(target.entry_generation));
+                }
+            }
+        } else {
+            for conflict in &self.state.conflicts {
+                if conflict.status == ConflictStateStatus::Initiated {
+                    options.push(json!({ "id": conflict.id, "label": self.conflict_title(conflict, actor)? }));
+                    entries.insert(conflict.id.clone(), json!(0));
+                }
             }
         }
-        if options.is_empty() {
-            return rejected("That enhancement action is unavailable.");
-        }
+        let max = if quarantine { 1 } else { options.len() };
         let partial = json!({
             "questionSourceId": source.id,
             "chooserSeat": actor,
             "kind": "target",
             "optional": false,
             "visibility": "public",
-            "prompt": "Choose a new supporting character or fleet for Quarantine.",
+            "prompt": if quarantine {
+                "Choose a new supporting character or fleet for Quarantine."
+            } else {
+                "Choose any conflicts that will ignore this enhancement's opposition."
+            },
             "publicPrompt": format!("{} is choosing enhancement targets.", self.name(actor)),
             "options": options,
-            "min": 1,
-            "max": 1,
+            "min": i32::from(quarantine),
+            "max": max,
         });
-        let resume = Map::from_iter([
+        let mut resume = Map::from_iter([
             ("flow".to_owned(), json!("attachment-action")),
             ("sourceId".to_owned(), json!(source.id)),
             ("generation".to_owned(), json!(source.entry_generation)),
-            ("kind".to_owned(), json!("quarantine")),
-            ("hostId".to_owned(), json!(host.id)),
-            ("hostGeneration".to_owned(), json!(host.entry_generation)),
+            ("kind".to_owned(), json!(if quarantine { "quarantine" } else { "seasons" })),
             ("entries".to_owned(), Value::Object(entries)),
         ]);
+        if let Some(host) = host {
+            resume.insert("hostId".to_owned(), json!(host.id));
+            resume.insert("hostGeneration".to_owned(), json!(host.entry_generation));
+        }
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
         Ok(())
     }
 
-    // ts: Engine.finishAttachmentAction (Quarantine)
+    // ts: Engine.beginAttachmentAction, the Knowledge branch
+    fn knowledge_action(
+        &mut self,
+        actor: &str,
+        source: &str,
+        host: &str,
+        blocked: IdGeneration,
+    ) -> EngineResult<()> {
+        self.rotate_for_cost(host, actor)?;
+        self.begin_card_action(host, "knowledge")?;
+        self.remove_instance(source, ZoneName::Discard)?;
+        if self.in_play(self.instance(source)?) {
+            return rejected("The enhancement could not be discarded.");
+        }
+        if let Some(burst) = &mut self.state.immediate_action_burst {
+            burst.remaining += 2;
+            burst.blocked.push(blocked);
+        } else {
+            self.state.immediate_action_burst = Some(ImmediateActionBurst {
+                actor: actor.to_owned(),
+                remaining: 2,
+                fresh: Some(true),
+                blocked: vec![blocked],
+            });
+        }
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.finishAttachmentAction
     pub(super) fn finish_quarantine_action(
         &mut self,
         actor: &str,
@@ -101,10 +156,6 @@ impl Engine {
         ids: &[String],
     ) -> EngineResult<()> {
         let resume = &pending.resume;
-        guard(
-            resume.get("kind").and_then(Value::as_str) != Some("quarantine"),
-            "finishAttachmentAction: another attachment policy",
-        )?;
         let generation = resume.get("generation").and_then(Value::as_i64);
         let source = resume
             .get("sourceId")
@@ -114,15 +165,38 @@ impl Engine {
         let Some(source) = source else {
             return rejected("That enhancement action changed.");
         };
-        if self.attachment_action_kind(source)? != Some(EnhancementBehaviorAttachmentPolicy::Quarantine) {
+        let Some(kind) = self.attachment_action_kind(source)? else {
             return rejected("That enhancement action changed.");
+        };
+        if !self.attachment_action_legal(actor, source, kind)? {
+            return rejected("That enhancement action changed.");
+        }
+        if resume.get("kind").and_then(Value::as_str) != Some("quarantine") {
+            let current = |id: &String| {
+                resume.get("entries").and_then(|entries| entries.get(id)).is_some()
+                    && self.state.conflicts.iter().any(|conflict| {
+                        conflict.id == *id && conflict.status == ConflictStateStatus::Initiated
+                    })
+            };
+            if !ids.iter().all(current) {
+                return rejected("Choose current conflicts.");
+            }
+            let source_id = source.id.clone();
+            self.rotate_for_cost(&source_id, actor)?;
+            self.begin_card_action(&source_id, "attachment-action")?;
+            let card = self.instance_mut(&source_id)?;
+            let generation = card.entry_generation as f64;
+            let exclusions = card.seasons_exclusions.get_or_insert_default();
+            exclusions.extend(ids.iter().map(|id| CardInstanceSeasonsExclusions {
+                generation: JsNumber(generation),
+                conflict_id: id.clone(),
+            }));
+            self.note_chance(actor, true)?;
+            return self.after_action(actor, true);
         }
         let Some((host, cost)) = self.quarantine_action_terms(actor, source)? else {
             return rejected("That enhancement action changed.");
         };
-        if !self.quarantine_has_destination(source, host)? {
-            return rejected("That enhancement action changed.");
-        }
         let [id] = ids else {
             return rejected("That Quarantine destination changed.");
         };
@@ -224,7 +298,7 @@ impl Engine {
                 "label": format!("{name}: {} influence", js::number_to_string(cost)),
             }));
             generations.insert(host.id.clone(), json!(host.entry_generation));
-            costs.insert(host.id.clone(), json!(crate::model::JsNumber(cost)));
+            costs.insert(host.id.clone(), json!(JsNumber(cost)));
         }
         if options.is_empty() {
             return rejected("No affordable enhancement host.");
@@ -583,7 +657,7 @@ impl Engine {
                     && !other.neutralized
                     && matches!(
                         other.zone,
-                        crate::model::ZoneName::Support | crate::model::ZoneName::InnerCircle
+                        ZoneName::Support | ZoneName::InnerCircle
                     )
                     && self
                         .def(other)?

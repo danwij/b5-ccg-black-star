@@ -1259,6 +1259,7 @@ impl Engine {
                     | "consumed-choice"
                     | "condition-choice"
                     | "attachment-action"
+                    | "united-fleet"
                     | "participation-ability"
                     | "participation-side"
                     | "event-strength-choice"
@@ -1285,6 +1286,8 @@ impl Engine {
                     | "promotion-fleet-discount"
                     | "ongoing-choice"
                     | "chrysalis-choice"
+                    | "build-pick"
+                    | "conversion-initiation-rotation"
                     | "replacement-discard-cost"
                     | "ongoing-counter"
                     | "response-card"
@@ -1490,6 +1493,9 @@ impl Engine {
             None => actor,
         };
         self.target_consent_guard(actor, pending, option_ids)?;
+        if flow == Some("united-fleet") {
+            return self.finish_united_fleet(actor, pending, option_ids);
+        }
         if flow == Some("attachment-action") {
             return self.finish_quarantine_action(actor, pending, option_ids);
         }
@@ -1883,6 +1889,12 @@ impl Engine {
         }
         if flow == Some("replacement-discard-cost") {
             return self.finish_replacement_discard(actor, pending, option_ids);
+        }
+        if flow == Some("conversion-initiation-rotation") {
+            return self.finish_initiation_rotation(actor, pending, &option);
+        }
+        if flow == Some("build-pick") {
+            return self.build(actor, Some(&option));
         }
         if flow == Some("chrysalis-choice") {
             return self.finish_chrysalis_choice(actor, pending, &option);

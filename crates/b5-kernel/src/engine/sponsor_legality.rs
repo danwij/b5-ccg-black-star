@@ -848,7 +848,7 @@ impl Engine {
     }
 
     // ts: Engine.needsShadowWarAdmission
-    fn needs_shadow_war_admission(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn needs_shadow_war_admission(&self, card: &CardInstance) -> EngineResult<bool> {
         let behavior = self.behavior(card)?;
         let during = behavior.as_ref().is_some_and(|b| {
             flag(

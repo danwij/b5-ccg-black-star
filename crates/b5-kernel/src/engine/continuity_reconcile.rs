@@ -275,13 +275,20 @@ impl Engine {
                 seat.reaction_nexus_rating = Some(JsNumber(desired));
             }
         }
-        for source in self.continuity_sources(ContinuityCardPolicy::MasterPlan, false)? {
-            if source
-                .enhanced_faction_seat
-                .as_deref()
-                .is_some_and(|seat| !seat.is_empty())
-            {
-                return Err(EngineError::Unsupported("ambassadorCard"));
+        // ts: the Master Plan loop: discarded without a Conspiracy mark on its ambassador.
+        let plans: Vec<(String, String)> = self
+            .continuity_sources(ContinuityCardPolicy::MasterPlan, false)?
+            .iter()
+            .filter(|source| source.enhanced_faction_seat.as_deref().is_some_and(|seat| !seat.is_empty()))
+            .map(|source| (source.id.clone(), source.controller_seat.clone()))
+            .collect();
+        for (source, controller) in plans {
+            let held = match self.ambassador_card(faction(&self.state, &controller)?) {
+                Some(ambassador) => self.mark_total(ambassador, MarkName::Conspiracy)? != 0.0,
+                None => false,
+            };
+            if !held {
+                self.remove_instance(&source, ZoneName::Discard)?;
             }
         }
         Ok(())

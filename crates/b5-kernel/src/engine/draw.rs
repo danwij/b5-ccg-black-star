@@ -9,6 +9,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{controlled, faction, length_i64, literal},
 };
+use crate::model::MarkName;
 use crate::model::{
     CardInstance, CardType, ConflictModifierKind, DrawRecord, DrawRecordKind, DrawRecordPile, EnhancementBehaviorPaidDrawCost, JsNumber,
     JsRecord, PaymentReceipts, PendingChoice, PhaseName, TurnRuleKind, ZoneName, js,
@@ -1154,6 +1155,63 @@ impl Engine {
         self.record_draw_with_pile(actor, id, context, pile, crusade)
     }
 
+    // ts: Engine.roundDraw
+    fn round_draw(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+        let card = self.instance(card_id)?;
+        let definition = self.def(card)?.into_owned();
+        let marks: Vec<MarkName> = [MarkName::Destiny, MarkName::Doom, MarkName::Conspiracy, MarkName::Strife]
+            .into_iter()
+            .filter(|mark| definition.printed_marks.get(*mark).unwrap_or(0) > 0)
+            .collect();
+        let Some(index) = self.state.factions.iter().position(|seat| seat.seat_id == actor) else {
+            return Ok(());
+        };
+        let seat = super::helpers::at_mut(&mut self.state.factions, index, "factions")?;
+        let Some(opening) = seat.round_gambler.as_mut() else {
+            return Ok(());
+        };
+        opening.cards_drawn += 1;
+        let first_marks = !opening.marks_seen && !marks.is_empty();
+        if !marks.is_empty() {
+            opening.marks_seen = true;
+        }
+        let (source_id, generation, drawn) =
+            (opening.id.clone(), opening.generation, opening.cards_drawn);
+        let Some(source) = self.state.instances.get(&source_id) else {
+            return Ok(());
+        };
+        if source.entry_generation != generation
+            || !self.in_play(source)
+            || self.host_text_blanked(source)?
+        {
+            return Ok(());
+        }
+        // ts: Engine.agendaRoundSecondary
+        let start = self.state.operations.len();
+        // `/^Won\b/i`
+        let won = definition.subtypes.iter().any(|name| {
+            let lower = name.to_lowercase();
+            lower.strip_prefix("won")
+                .is_some_and(|rest| !rest.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_'))
+        });
+        if drawn <= 3 && won {
+            self.gain_from_source(&source_id, actor, 1.0)?;
+        }
+        if first_marks {
+            for mark in marks {
+                let op = literal(serde_json::json!({"op":"addMark","mark":mark,"amount":1}))?;
+                self.apply_ops(actor, &source_id, &[op], std::slice::from_ref(&source_id))?;
+            }
+        }
+        for operation in self.state.operations.iter_mut().skip(start) {
+            operation.source_instance_id.get_or_insert_with(|| source_id.clone());
+            operation.reversible = false;
+            operation.conflict_id = None;
+            operation.aftermath_play_id = None;
+        }
+        Ok(())
+    }
+
     pub(crate) fn record_draw_with_pile(
         &mut self,
         actor: &str,
@@ -1185,11 +1243,7 @@ impl Engine {
             .draw_history
             .get_or_insert_with(Vec::new)
             .push(record);
-        // `roundDraw` acts only for a seat with a round gambler.
-        guard(
-            faction(&self.state, actor)?.round_gambler.is_some(),
-            "roundDraw",
-        )?;
+        self.round_draw(actor, id)?;
         // Information Overload discards each draw by a seat tied for the largest hand at the
         // start of this Draw round. Its receipt follows the draw, so purchases still pay first.
         let turn = self.state.turn;
