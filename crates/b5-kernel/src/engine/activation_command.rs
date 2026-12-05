@@ -1071,7 +1071,8 @@ fields
                     || (super::activation_options::abbut_inspection(ability) && behavior.id == "character.abbut")
                     || (super::activation_options::ranger_reveal_activation(ability) && behavior.id == "group.ranger-operations")
                     || (super::activation_options::centauri_hand_top_activation(ability) && behavior.id == "character.centauri-telepath")
-                    || super::activation_options::zathras_effect(ability, None) =>
+                    || super::activation_options::zathras_effect(ability, None)
+                    || ability.allow_self_faction_target == Some(true) =>
             {
                 options = self.inspection_activation_faction_options(actor, source, activated)?;
             }
