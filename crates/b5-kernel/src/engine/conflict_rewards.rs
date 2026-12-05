@@ -1692,6 +1692,9 @@ impl Engine {
                             || kind == "removeNormalDamage"
                             || kind == "suppressTextUntilEot"
                             || kind == "turnRule"
+                            || kind == "shuffleDeck"
+                            || kind == "damagePerTargetDoomAndLostAftermath"
+                            || kind == "rotateTarget"
                             || kind == "continuousAbility"
                             || (kind == "snapshotAbilityPenalty"
                                 && value.get("family").and_then(Value::as_str) == Some("shelah"))
