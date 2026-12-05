@@ -626,6 +626,14 @@ pub(super) fn galen_storage_activation(ability: &ActivatedBehavior) -> bool {
         && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object64(op)] if op.kind == crate::model::OngoingCardPolicy::Galen)
 }
 
+/// The `ongoingCard` kinds `apply_ongoing_card` runs; kosh, jump-gate and lochley have legality conditions.
+pub(super) fn ported_ongoing(op: &Value) -> bool {
+    matches!(
+        op.get("kind").and_then(Value::as_str),
+        Some("ceo" | "regent" | "gear" | "worth" | "master-all" | "portrait" | "kosh" | "jump-gate" | "lochley")
+    )
+}
+
 pub(super) fn mothership_admission(ability: &ActivatedBehavior) -> bool {
     ability.rotate && ability.target == ActivatedBehaviorTarget::Fleet
         && ability.require_target_controlled == Some(true) && ability.validate_targets == Some(true)
@@ -1021,6 +1029,7 @@ fields.keys().find(|&key| {
                 && !(name == "oppositionPerInitiatorMarks" && nejokk_opposition(ability))
                 && !(name == "filteredDeckSearch" && servants_mark_search(ability))
                 && !(name == "continuityCard" && master_lost_rotation(ability))
+                && !(name == "ongoingCard" && ported_ongoing(op))
                 && !(name == "ongoingCard" && mothership_admission(ability))
                 && !(name == "boostRaceCharacters" && heralds_boost(ability))
                 && !(matches!(name, "grantTrait" | "addMark") && ranger_training(ability))
@@ -1554,6 +1563,27 @@ impl Engine {
             return Ok(false);
         }
         if activated.needs_kulan_fleet && self.kulan_fleets(actor, source)?.is_empty() {
+            return Ok(false);
+        }
+        // ts: Engine.ongoingActivationLegal, the kosh kind.
+        if ability.ops.iter().any(|op| matches!(op,
+            crate::model::EffectOp::Object64(op) if op.kind == crate::model::OngoingCardPolicy::Kosh))
+            && !self.kosh_activation_legal(actor)?
+        {
+            return Ok(false);
+        }
+        // ts: Engine.ongoingActivationLegal, the jump-gate kind.
+        if ability.ops.iter().any(|op| matches!(op,
+            crate::model::EffectOp::Object64(op) if op.kind == crate::model::OngoingCardPolicy::JumpGate))
+            && !self.jump_gate_activation_legal(actor, source)?
+        {
+            return Ok(false);
+        }
+        // ts: Engine.ongoingActivationLegal, the lochley kind.
+        if ability.ops.iter().any(|op| matches!(op,
+            crate::model::EffectOp::Object64(op) if op.kind == crate::model::OngoingCardPolicy::Lochley))
+            && !self.lochley_activation_legal(actor, source)?
+        {
             return Ok(false);
         }
         // ts: Engine.ongoingActivationLegal, the untargeted Galen storage option.

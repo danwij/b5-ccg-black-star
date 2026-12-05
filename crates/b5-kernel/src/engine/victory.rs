@@ -1763,7 +1763,9 @@ impl Engine {
             Some(saved) => saved.clone(),
             None => self.current_victory_candidates()?,
         };
-        self.prompt_ongoing_upkeep()?;
+        if self.prompt_ongoing_upkeep(&winners)? {
+            return Ok(());
+        }
         self.state.ongoing_victory_checkpoint = None;
         self.expire_end_of_turn()?;
         if !winners.is_empty() {
@@ -1783,8 +1785,8 @@ impl Engine {
     }
 
     // ts: Engine.promptOngoingUpkeep
-    /// A mobilization upkeep with tokens is not translated; one without marks itself paid.
-    fn prompt_ongoing_upkeep(&mut self) -> EngineResult<()> {
+    /// A source without mobilization tokens marks itself paid; true when a prompt is open.
+    fn prompt_ongoing_upkeep(&mut self, winners: &[OngoingVictoryCheckpoint]) -> EngineResult<bool> {
         let turn = self.state.turn;
         let sources: Vec<String> = self
             .ongoing_sources(OngoingCardPolicy::Gear)?
@@ -1805,15 +1807,19 @@ impl Engine {
             {
                 continue;
             }
-            if counter(source, "mobilization") != 0 {
-                return unsupported("promptOngoingUpkeep: gear upkeep");
+            let cost = counter(source, "mobilization");
+            if cost != 0 {
+                let winners = serde_json::to_value(winners)
+                    .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+                self.prompt_gear_upkeep(&id, cost, winners)?;
+                return Ok(true);
             }
             source
                 .effect_counters
                 .get_or_insert_with(crate::model::JsRecord::new)
                 .insert("gearPaid".to_owned(), turn)?;
         }
-        Ok(())
+        Ok(false)
     }
 }
 

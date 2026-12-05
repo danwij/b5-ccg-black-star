@@ -191,39 +191,53 @@ impl Engine {
         Ok(fleets)
     }
 
-    // ts: Engine.continuitySheridan with Engine.otherCharacterVersion
+    // ts: Engine.continuitySheridan
     fn continuity_sheridan(&self, card: &CardInstance) -> EngineResult<bool> {
         let Some(base) = self.content.definition("owner:735") else {
             return Ok(false);
         };
         let definition = self.def(card)?;
-        if definition.identity_key == base.identity_key {
-            return Ok(true);
-        }
-        if definition.primary_type != CardType::Character
-            || base.primary_type != CardType::Character
+        Ok(definition.identity_key == base.identity_key
+            || self.other_character_version(&definition, base)?)
+    }
+
+    // ts: Engine.otherCharacterVersion
+    pub(super) fn other_character_version(
+        &self,
+        a: &crate::model::CardDefinition,
+        b: &crate::model::CardDefinition,
+    ) -> EngineResult<bool> {
+        if a.primary_type != CardType::Character
+            || b.primary_type != CardType::Character
+            || a.identity_key == b.identity_key
         {
             return Ok(false);
         }
-        if definition
-            .personality_key
+        if a.personality_key
             .as_deref()
-            .is_some_and(|key| !key.is_empty() && base.personality_key.as_deref() == Some(key))
+            .is_some_and(|key| !key.is_empty() && b.personality_key.as_deref() == Some(key))
         {
             return Ok(true);
         }
-        let first = self.definition_behavior(&definition)?;
-        let second = self.definition_behavior(base)?;
-        let group = first
-            .as_ref()
-            .and_then(|b| b.character.as_ref()?.personality_group.as_deref());
-        Ok(group.is_some_and(|group| {
-            !group.is_empty()
-                && second
-                    .as_ref()
-                    .and_then(|b| b.character.as_ref()?.personality_group.as_deref())
-                    == Some(group)
-        }))
+        let first = self.definition_behavior(a)?;
+        let second = self.definition_behavior(b)?;
+        let first = first.as_ref().and_then(|behavior| behavior.character.as_ref());
+        let second = second.as_ref().and_then(|behavior| behavior.character.as_ref());
+        let group = first.and_then(|c| c.personality_group.as_deref());
+        if group.is_some_and(|group| {
+            !group.is_empty() && second.and_then(|c| c.personality_group.as_deref()) == Some(group)
+        }) {
+            return Ok(true);
+        }
+        let names = |character: Option<&crate::model::CharacterBehavior>, name: &str| {
+            character.is_some_and(|c| {
+                [&c.personality_names, &c.can_replace_named, &c.replaceable_by_names]
+                    .into_iter()
+                    .any(|list| list.iter().flatten().any(|entry| entry == name))
+                    || c.named_successor.as_ref().is_some_and(|next| next.name == name)
+            })
+        };
+        Ok(names(first, &b.name) || names(second, &a.name))
     }
 
     /// The `legend` clause of `activatedTargetLegal`: a card is attached to a Sheridan in play.

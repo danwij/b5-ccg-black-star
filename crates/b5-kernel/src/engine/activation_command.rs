@@ -190,6 +190,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "oppositionPerInitiatorMarks" && super::activation_options::nejokk_opposition(ability))
                 && !(name == "filteredDeckSearch" && super::activation_options::servants_mark_search(ability))
                 && !(name == "continuityCard" && super::activation_options::master_lost_rotation(ability))
+                && !(name == "ongoingCard" && super::activation_options::ported_ongoing(op))
                 && !(name == "ongoingCard" && super::activation_options::mothership_admission(ability))
                 && !(name == "boostRaceCharacters" && super::activation_options::heralds_boost(ability))
                 && !(matches!(name, "grantTrait" | "addMark") && super::activation_options::ranger_training(ability))

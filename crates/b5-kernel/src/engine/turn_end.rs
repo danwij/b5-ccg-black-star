@@ -5,7 +5,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{faction, safe_integer},
+    helpers::{faction, literal, safe_integer},
 };
 use crate::model::{
     ActionGrantKind, CardType, ConflictModifierKind, ContinuousModUntil, OngoingCardPolicy,
@@ -81,14 +81,29 @@ impl Engine {
     // ts: Engine.expireOngoingCards
     fn expire_ongoing_cards(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
-        guard(
-            self.state
-                .ongoing_kosh
-                .iter()
-                .flatten()
-                .any(|grant| grant.turn == turn),
-            "expireOngoingCards: a Kosh purge",
-        )?;
+        let grants: Vec<(String, f64)> = self
+            .state
+            .ongoing_kosh
+            .iter()
+            .flatten()
+            .filter(|grant| grant.turn == turn)
+            .map(|grant| (grant.actor.clone(), grant.amount.0))
+            .collect();
+        for (actor, granted) in grants {
+            let Some(target) = self.ambassador_card(faction(&self.state, &actor)?) else {
+                continue;
+            };
+            if self.purge_mark_blocked(crate::model::MarkName::Vorlon)? {
+                continue;
+            }
+            let amount = granted.min(self.simple_purgeable_total(target, crate::model::MarkName::Vorlon)?);
+            if amount == 0.0 {
+                continue;
+            }
+            let target = target.id.clone();
+            let op = literal(serde_json::json!({"op": "purgeMark", "mark": "vorlon", "amount": amount}))?;
+            self.apply_ops(&actor, &target, &[op], std::slice::from_ref(&target))?;
+        }
         if let Some(grants) = self.state.ongoing_kosh.as_mut() {
             grants.retain(|grant| grant.turn > turn);
         }
