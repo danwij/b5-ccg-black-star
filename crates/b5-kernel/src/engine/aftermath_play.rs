@@ -9,6 +9,7 @@ use super::{
     helpers::{faction, literal, safe_integer},
 };
 use crate::model::{
+    AftermathBehaviorAttackMark as AttackMark,
     AftermathBehavior, AftermathBehaviorRecovery, CardType, ConflictStateStatus, EffectOp, IdGeneration,
     PendingChoice, ResponseCardPolicy, ZoneName,
 };
@@ -315,6 +316,52 @@ impl Engine {
         )
     }
 
+    // ts: Engine.resolveOptionNative, the aftermath-attack-mark choice
+    pub(crate) fn finish_aftermath_attack_mark(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or("");
+        let number = |key: &str| pending.resume.get(key).and_then(Value::as_i64);
+        let (card_id, host_id, conflict_id) = (text("instanceId"), text("targetId"), text("conflictId"));
+        let card = self.state.instances.get(card_id);
+        let host = self.state.instances.get(host_id);
+        if !self.state.conflicts.iter().any(|conflict| conflict.id == conflict_id)
+            || card.is_none_or(|card| Some(card.entry_generation) != number("sourceGeneration"))
+            || host.is_none_or(|host| Some(host.entry_generation) != number("hostGeneration"))
+        {
+            return rejected("That aftermath entry changed.");
+        }
+        let spec = self
+            .behavior(self.instance(card_id)?)?
+            .and_then(|b| b.aftermath.as_ref().and_then(|a| a.attack_mark));
+        let choices = match spec {
+            Some(spec) => self.attack_mark_choices(actor, conflict_id, spec)?,
+            None => Vec::new(),
+        };
+        let offered = pending
+            .resume
+            .get("entries")
+            .and_then(|entries| entries.get(option))
+            .and_then(Value::as_i64);
+        if !choices.iter().any(|choice| {
+            choice.id == option && choice.entry.as_ref().map(|entry| entry.generation) == offered
+        }) {
+            return rejected("That attack destination changed.");
+        }
+        self.finish_aftermath_play_with_recovery(
+            actor,
+            card_id,
+            conflict_id,
+            &[host_id.to_owned()],
+            CasualtyChoice::default(),
+            None,
+            Some(option),
+        )
+    }
+
     /// The clauses of `finishAftermathPlay` that need a further choice or a special effect.
     fn aftermath_play_guards(effect: &AftermathBehavior) -> EngineResult<()> {
         guard(truthy(effect.cultural_connections), "culturalConnectionRaces")?;
@@ -332,7 +379,6 @@ impl Engine {
                 | AftermathBehaviorRecovery::LoyalCharacter | AftermathBehaviorRecovery::ReplacementCharacter)),
             "finishAftermathPlay: a recovery")?;
         guard(effect.settlement.is_some(), "prepareSettlement")?;
-        guard(effect.attack_mark.is_some(), "attackMarkChoices")?;
         guard(
             effect.ops.iter().any(|op| {
                 matches!(
@@ -428,9 +474,10 @@ impl Engine {
         targets: &[String],
         choice: CasualtyChoice,
     ) -> EngineResult<()> {
-        self.finish_aftermath_play_with_recovery(actor, card_id, conflict_id, targets, choice, None)
+        self.finish_aftermath_play_with_recovery(actor, card_id, conflict_id, targets, choice, None, None)
     }
 
+    #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
     fn finish_aftermath_play_with_recovery(
         &mut self,
         actor: &str,
@@ -439,6 +486,7 @@ impl Engine {
         targets: &[String],
         mut choice: CasualtyChoice,
         recovery: Option<Vec<IdGeneration>>,
+        attack_mark: Option<&str>,
     ) -> EngineResult<()> {
         // ts: Engine.aftermathConflictContext; a recorded outcome change is not translated.
         guard(
@@ -516,6 +564,23 @@ impl Engine {
         {
             return Ok(());
         }
+        let attack_choice = match effect.attack_mark {
+            Some(spec) => {
+                let mut choices = self.attack_mark_choices(actor, conflict_id, spec)?;
+                let host = targets.first().filter(|id| self.state.instances.contains_key(*id));
+                let Some(host) = host.filter(|_| !choices.is_empty()) else {
+                    return rejected("No legal attack-mark destination.");
+                };
+                let Some(wanted) = attack_mark.filter(|id| !id.is_empty()) else {
+                    return self.prompt_attack_mark(actor, card_id, conflict_id, host, &choices);
+                };
+                let Some(index) = choices.iter().position(|choice| choice.id == wanted) else {
+                    return rejected("That attack-mark destination is no longer legal.");
+                };
+                Some((spec, choices.swap_remove(index)))
+            }
+            None => None,
+        };
         let serial = self.state.next_serial;
         self.state.next_serial += 1;
         let play_id = format!("aftermath-play-{serial}");
@@ -553,6 +618,29 @@ impl Engine {
             }
             None => None,
         };
+        let mut attack_op = None;
+        let mut designated_seat = None;
+        if let Some((spec, chosen)) = &attack_choice {
+            self.instance_mut(card_id)?.entry_generation += 1;
+            let seat = chosen.id.strip_prefix("seat:").unwrap_or(&chosen.id);
+            let attacking = match spec {
+                AttackMark::FleetAttackerPlayer => {
+                    designated_seat = Some(seat.to_owned());
+                    None
+                }
+                AttackMark::OpposingPlayer => {
+                    Some(json!({"kind": "seat", "seatId": seat, "characterOnly": true}))
+                }
+                AttackMark::NeutralizingAttacker => {
+                    Some(json!({"kind": "card", "entry": chosen.entry}))
+                }
+            };
+            if let Some(attacking) = attacking {
+                let op = json!({"op": "contextualAttackMark", "attacking": attacking});
+                ops.push(literal(op.clone())?);
+                attack_op = Some(op);
+            }
+        }
         let effect_targets = targets.to_vec();
         let banned_seats = if targets.is_empty() {
             vec![actor.to_owned()]
@@ -623,6 +711,7 @@ impl Engine {
             if let Some(entries) = &recovery {
                 added.push(json!({"op":"recoverSelectedCards","from":if deck_recovery { "deck" } else { "discard" },"entries":entries}));
             }
+            added.extend(attack_op);
             if !added.is_empty() {
                 let mut listed: Vec<Value> = serde_json::from_str(&ops_json).map_err(|error| {
                     EngineError::Unrepresentable(format!("aftermath ops: {error}"))
@@ -645,6 +734,14 @@ impl Engine {
             self.state.aftermath_plays.push(play);
         }
         self.settle_aftermath_card(actor, card_id, conflict_id, &effect_targets, &effect)?;
+        if let Some(seat) = designated_seat {
+            let host = effect_targets
+                .first()
+                .and_then(|id| self.state.instances.get(id))
+                .ok_or(EngineError::Rejected("Missing aftermath host.".to_owned()))?;
+            let control = literal(json!({"hostGeneration": host.entry_generation, "designatedSeat": seat}))?;
+            self.instance_mut(card_id)?.aftermath_control = Some(Box::new(control));
+        }
         self.state.aftermath_marks = Vec::new();
         if let Some(bonus) = effect
             .host_ability_bonuses
@@ -985,7 +1082,7 @@ impl Engine {
                 return rejected("Those recoveries exceed the conflict's type-specific limits.");
             }
         }
-        self.finish_aftermath_play_with_recovery(actor, &id, conflict, &targets, CasualtyChoice::default(), Some(entries))
+        self.finish_aftermath_play_with_recovery(actor, &id, conflict, &targets, CasualtyChoice::default(), Some(entries), None)
     }
 
     pub(super) fn continue_aftermath_discard_recovery(&mut self) -> EngineResult<()> {

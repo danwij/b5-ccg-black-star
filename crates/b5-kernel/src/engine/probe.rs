@@ -388,6 +388,7 @@ pub const METHODS: &[&str] = &[
     "mercenaryOptions",
     "abilityActionPlans",
     "abilityActionTargets",
+    "reconcileFleetAttackMarks",
     "medicalLazarenn",
     "medicalPakmara",
     "mobilizationPresident",
@@ -988,6 +989,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "abilityActionTargets" if args.len() == 1 => {
             let plan: Value = arguments.parsed(0)?;
             json(engine.probe_ability_action_targets(&plan)?)
+        }
+        "reconcileFleetAttackMarks" if args.is_empty() => {
+            mutate(engine, |copy| copy.reconcile_fleet_attack_marks())
         }
         "canCycleHand" => {
             if args.len() != 2 {

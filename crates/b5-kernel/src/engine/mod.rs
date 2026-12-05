@@ -25,6 +25,7 @@ mod anytime;
 mod assist;
 mod attachment_legality;
 mod attack;
+mod attack_marks;
 mod attack_command;
 mod at_any_cost;
 mod attack_damage;

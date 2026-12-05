@@ -1681,6 +1681,7 @@ impl Engine {
                                 || kind == "scheduleDrawObligation"
                                 || kind == "discardEnhancementReversibly"
                                 || kind == "promoteReversibly"
+                                || kind == "contextualAttackMark"
                                 || kind == "factionEvent"
                             || kind == "grantCombatRestriction"
                             || kind == "grantCannotBeAttacked"
@@ -3878,6 +3879,10 @@ impl Engine {
                     }
                 }
                 Ok(())
+            }
+            "contextualAttackMark" => {
+                let attacking = op.get("attacking").cloned().unwrap_or(Value::Null);
+                self.apply_contextual_attack_mark(source_id, &attacking, targets)
             }
             "conflictParticipationMark" => {
                 if op.get("mark").and_then(Value::as_str) != Some("strife") {

@@ -825,17 +825,7 @@ impl Engine {
     /// `reconcileFleetAttackMarks`, `reconcileMarkBoundCharacters`, `reconcileSpecialistDemotions`
     /// and `observeMarkedCardPlays`.
     fn pump_board_reconciles(&mut self) -> EngineResult<()> {
-        for source in self.state.instances.values() {
-            let behavior = self.behavior(source)?;
-            let attack_mark = behavior.as_ref().is_some_and(|b| {
-                b.aftermath
-                    .as_ref()
-                    .is_some_and(|a| a.attack_mark.is_some())
-            });
-            if attack_mark && self.in_play(source) && source.aftermath_control.is_some() {
-                return unsupported("reconcileFleetAttackMarks");
-            }
-        }
+        self.reconcile_fleet_attack_marks()?;
         // ts: Engine.reconcileMarkBoundCharacters, its first batch: Krantz discards his side's
         // Zathras family.
         self.with_discard_batch(|engine| {

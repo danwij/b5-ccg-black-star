@@ -1290,6 +1290,7 @@ impl Engine {
                     | "response-card"
                     | "entry-policy-selection"
                     | "assembly-choice"
+                    | "aftermath-attack-mark"
                     | "ability-permission-target"
                     | "faction-event-selection"
                     | "resigned-turns"
@@ -1779,6 +1780,9 @@ impl Engine {
                 return self.finish_combat_history_choice(actor, &option, pending);
             }
             _ => {}
+        }
+        if flow == Some("aftermath-attack-mark") {
+            return self.finish_aftermath_attack_mark(actor, &option, pending);
         }
         if flow == Some("aftermath-target") {
             return self.finish_aftermath_target(actor, &option, pending);

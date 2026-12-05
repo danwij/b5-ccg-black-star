@@ -595,24 +595,7 @@ impl Engine {
             self.remove_instance(&id, ZoneName::Discard)?;
             self.attack_card_mut(&id)?.face_down = false;
         }
-        // `reconcileFleetAttackMarks`
-        for card in self.state.instances.values() {
-            guard(
-                card.aftermath_control
-                    .as_ref()
-                    .is_some_and(|data| data.designated_seat.is_some())
-                    && self.behavior(card)?.is_some_and(|b| {
-                        b.aftermath.as_ref().is_some_and(|a| {
-                            a.attack_mark
-                                .as_ref()
-                                .and_then(super::sponsor_costs::js_name)
-                                .as_deref()
-                                == Some("fleet-attacker-player")
-                        })
-                    }),
-                "reconcileFleetAttackMarks",
-            )?;
-        }
+        self.reconcile_fleet_attack_marks()?;
         let action = self.begin_card_action(&attack.attacker, "attack")?;
         // The combat conversions this attack uses last for the turn.
         let attacker = self.attack_card(&attack.attacker)?;
