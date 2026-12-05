@@ -1837,6 +1837,9 @@ impl Engine {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("mothership-cost") {
                 return self.finish_mothership_payment(actor, pending, &option);
             }
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("kosh") {
+                return self.finish_kosh(actor, pending, &option);
+            }
             if pending.resume.get("kind").and_then(Value::as_str) != Some("galen-mark") {
                 return unsupported("resolveOptionNative: ongoing-card choice");
             }

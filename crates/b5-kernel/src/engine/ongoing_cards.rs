@@ -5,10 +5,12 @@ use serde_json::{Value, json};
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::literal,
+    helpers::{faction, literal},
     random::random_shuffle,
 };
-use crate::model::{EffectOp, PhaseName, ZoneName, js::contains_word_ignore_ascii_case};
+use crate::model::{
+    EffectOp, MarkName, PendingChoice, PhaseName, ZoneName, js::contains_word_ignore_ascii_case,
+};
 
 impl Engine {
     // ts: Engine.applyOngoingCard
@@ -63,12 +65,109 @@ impl Engine {
                     "amount": 1, "effectTurn": turn,
                 }))
             }
+            Some("kosh") => self.prompt_kosh(actor, source_id),
             Some("portrait") => self.apply_portrait_of_the_past(actor),
             other => Err(EngineError::unsupported_named(
                 "applyOps: another reward op: ongoingCard",
                 other.unwrap_or("unnamed"),
             )),
         }
+    }
+
+    // ts: Engine.applyOngoingCard, the kosh kind
+    fn prompt_kosh(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let max = self.payment_spendable(faction(&self.state, actor)?)?;
+        let mut options = Vec::new();
+        let mut amount = 0_u32;
+        while f64::from(amount) <= max {
+            options.push(json!({
+                "id": amount.to_string(),
+                "label": format!("Apply {amount} influence; gain {} temporary Vorlon Marks", (f64::from(amount) / 3.0).floor()),
+            }));
+            amount += 1;
+        }
+        if options.is_empty() {
+            return Err(EngineError::Rejected("There is no legal choice for that ability.".to_owned()));
+        }
+        let source = self.instance(source_id)?;
+        let name = self.def(source)?.name.clone();
+        let Value::Object(mut resume) = json!({
+            "flow": "ongoing-choice", "kind": "kosh", "sourceId": source_id,
+            "generation": source.entry_generation, "turn": self.state.turn,
+        }) else {
+            return Err(EngineError::Invariant("an ongoing resume is not an object"));
+        };
+        if let Some(action) = &self.context.current_source_action_id {
+            resume.insert("actionId".to_owned(), json!(action));
+        }
+        let choice = self.choice(
+            json!({
+                "questionSourceId": source_id, "chooserSeat": actor, "kind": "list",
+                "optional": false, "visibility": "public",
+                "prompt": format!("{name}: choose kosh."),
+                "publicPrompt": format!("{} is resolving {name}.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            resume,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.ongoingActivationLegal, the kosh kind
+    pub(super) fn kosh_activation_legal(&self, actor: &str) -> EngineResult<bool> {
+        let seat = faction(&self.state, actor)?;
+        let Some(ambassador) = self.ambassador_card(seat) else {
+            return Ok(false);
+        };
+        Ok(self.mark_gain_allowed(ambassador, MarkName::Vorlon)?
+            && self.mark_compatible(seat, MarkName::Vorlon)?)
+    }
+
+    // ts: Engine.finishOngoingChoice, the kosh kind
+    pub(super) fn finish_kosh(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        selected: &str,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That ongoing-card source changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
+            || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || !self.in_play(source)
+            || self.host_text_blanked(source)?
+        {
+            return Err(changed());
+        }
+        let unavailable =
+            || EngineError::Rejected("Kosh’s Vorlon grant is unavailable.".to_owned());
+        if !self.kosh_activation_legal(actor)?
+            || selected.is_empty()
+            || !selected.bytes().all(|byte| byte.is_ascii_digit())
+        {
+            return Err(unavailable());
+        }
+        let amount: f64 = selected.parse().map_err(|_| unavailable())?;
+        if let Some(error) = self.pay_influence(actor, amount)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let ambassador = self
+            .ambassador_card(faction(&self.state, actor)?)
+            .ok_or_else(unavailable)?;
+        let target = ambassador.id.clone();
+        let before = self.mark_total(ambassador, MarkName::Vorlon)?;
+        let gain = (amount / 3.0).floor();
+        let op: EffectOp = literal(json!({"op": "addMark", "mark": "vorlon", "amount": gain}))?;
+        let source_id = id.to_owned();
+        self.apply_ops(actor, &source_id, &[op], std::slice::from_ref(&target))?;
+        let after = self.mark_total(self.instance(&target)?, MarkName::Vorlon)?;
+        let grant = literal(json!({
+            "actor": actor, "amount": gain.max(after - before), "turn": self.state.turn,
+        }))?;
+        self.state.ongoing_kosh.get_or_insert_default().push(grant);
+        self.after_action(actor, true)
     }
 
     // ts: Engine.applyOngoingCard, the portrait kind
