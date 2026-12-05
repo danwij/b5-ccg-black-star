@@ -33,7 +33,9 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 57] = [
+const COMMAND_KEYS: [&str; 59] = [
+    "discardWhenCounterEmpty",
+    "counterPayment",
     "conflictMustTargetController",
     "recentUnrestThisTurn",
     "requireRecentUnrestIncrease",
@@ -1606,23 +1608,16 @@ fields
         } else {
             None
         };
-        if super::activation_options::nobody_psi_win_cost(activated) {
+        // ts: Engine.finishActivate, counterPayment
+        if let Some(cost) = activated.counter_payment.as_ref() {
+            let amount = super::helpers::safe_integer(cost.amount.0, "a counter payment")?;
             let counters = self.instance_mut(instance_id)?.effect_counters.as_mut()
                 .ok_or_else(|| EngineError::Rejected("Not enough agenda counters.".to_owned()))?;
-            let held = counters.get("psi-win").copied().unwrap_or(0);
-            if held < 3 {
+            let held = counters.get(cost.counter.as_str()).copied().unwrap_or(0);
+            if held < amount {
                 return rejected("Not enough agenda counters.");
             }
-            counters.insert("psi-win".to_owned(), held - 3)?;
-        }
-        if super::activation_options::gerontocracy_spending(activated) {
-            let counters = self.instance_mut(instance_id)?.effect_counters.as_mut()
-                .ok_or_else(|| EngineError::Rejected("Not enough agenda counters.".to_owned()))?;
-            let held = counters.get("wisdom").copied().unwrap_or(0);
-            if held < 5 {
-                return rejected("Not enough agenda counters.");
-            }
-            counters.insert("wisdom".to_owned(), held - 5)?;
+            counters.insert(cost.counter.clone(), held - amount)?;
         }
         if let Some(cost) = activated.current_ability_cost.as_ref() {
             if !super::activation_options::abbut_conversion(activated)
@@ -2209,6 +2204,12 @@ fields
             self.record_benefit(json!({"kind":"participationEffect","seatId":actor,"amount":1,"ruleEffectId":id}))?;
         } else if !activated.ops.is_empty() || self.def(source)?.primary_type == CardType::Group {
             self.apply_ops(actor, instance_id, &activated.ops, &targets)?;
+        }
+        if let Some(counter) = activated.discard_when_counter_empty.as_deref()
+            && self.instance(instance_id)?.effect_counters.as_ref()
+                .and_then(|counters| counters.get(counter)).copied().unwrap_or(0) == 0
+        {
+            self.remove_instance(instance_id, ZoneName::Discard)?;
         }
         if let Some(entry) = kullenbrak_use {
             self.instance_mut(instance_id)?.activation_target_uses.get_or_insert_default().push(entry);

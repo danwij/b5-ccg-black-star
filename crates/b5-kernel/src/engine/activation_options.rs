@@ -26,7 +26,9 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 66] = [
+const SUPPORTED_KEYS: [&str; 68] = [
+    "discardWhenCounterEmpty",
+    "counterPayment",
     "conflictMustTargetController",
     "recentUnrestThisTurn",
     "requireRecentUnrestIncrease",
@@ -1441,6 +1443,13 @@ impl Engine {
             if !self.conflict_targets_controller(conflict, &source.controller_seat)? {
                 return Ok(false);
             }
+        }
+        // ts: Engine.activatedTargetLegal, counterPayment
+        if let Some(cost) = ability.counter_payment.as_ref()
+            && (source.effect_counters.as_ref().and_then(|counters| counters.get(cost.counter.as_str()))
+                .copied().unwrap_or(0) as f64) < cost.amount.0
+        {
+            return Ok(false);
         }
         // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
         if ability.ops.iter().any(|op| op.op() == "agendaRoundNeutralize") {
