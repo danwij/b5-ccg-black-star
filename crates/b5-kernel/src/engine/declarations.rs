@@ -1285,6 +1285,7 @@ impl Engine {
                     | "promotion-fleet-discount"
                     | "ongoing-choice"
                     | "chrysalis-choice"
+                    | "build-pick"
                     | "replacement-discard-cost"
                     | "ongoing-counter"
                     | "response-card"
@@ -1883,6 +1884,9 @@ impl Engine {
         }
         if flow == Some("replacement-discard-cost") {
             return self.finish_replacement_discard(actor, pending, option_ids);
+        }
+        if flow == Some("build-pick") {
+            return self.build(actor, Some(&option));
         }
         if flow == Some("chrysalis-choice") {
             return self.finish_chrysalis_choice(actor, pending, &option);

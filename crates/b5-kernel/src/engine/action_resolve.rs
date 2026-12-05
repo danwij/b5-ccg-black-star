@@ -390,6 +390,10 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.delenn_entry_promotion(actor, option);
         }
+        if option == "build" || option.starts_with("build:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.build(actor, option.strip_prefix("build:"));
+        }
         if option.starts_with("replace-free:") {
             self.action_answer_preamble(actor, option)?;
             return self.replace_option(actor, option, true);

@@ -1936,7 +1936,7 @@ impl Engine {
     }
 
     /// `legalSponsors(seat, "build")` that can pay the build, under each one's action quote.
-    fn builders(&self, seat: &FactionState) -> EngineResult<Vec<&CardInstance>> {
+    pub(crate) fn builders(&self, seat: &FactionState) -> EngineResult<Vec<&CardInstance>> {
         self.character_quote_guard()?;
         let mut builders = Vec::new();
         for source in self.legal_sponsors(seat, Some("build"))? {
