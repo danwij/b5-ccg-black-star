@@ -104,6 +104,30 @@ struct StructuralRequest {
     offers: Option<crate::engine::NativeOffers>,
 }
 
+/// Stage F operations that keep no session: one state and a registered catalog in, a value out.
+#[derive(Deserialize)]
+#[serde(tag = "op", rename_all = "kebab-case")]
+enum Stateless {
+    /// The card placement sandbox, on a fresh state.
+    PreviewPlacement {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        input: crate::engine::visual_placement::PlacementRequest,
+    },
+    CapturePublicState {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        recipient: String,
+    },
+    /// `snapshot` is a fresh state for the packet's factions.
+    ReconstructPublicState {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        packet: Value,
+        expected: Value,
+    },
+}
+
 /// One probe call's answer, with its cost for the harness's per-method totals.
 #[derive(Serialize)]
 struct ProbeAnswer {
@@ -221,6 +245,23 @@ impl Sessions {
             })
             .collect();
         Ok(serde_json::to_string(&answers)?)
+    }
+
+    fn stateless(&self, request: Stateless) -> Result<String, Box<dyn Error>> {
+        let engine = |catalog, snapshot: Box<crate::model::MatchState>| {
+            Ok::<_, Box<dyn Error>>(crate::engine::Engine::new(*snapshot, self.typed_content(catalog)?))
+        };
+        Ok(match request {
+            Stateless::PreviewPlacement { catalog, snapshot, input } => {
+                engine(catalog, snapshot)?.preview_visual_placement(&input)?.to_string()
+            }
+            Stateless::CapturePublicState { catalog, snapshot, recipient } => {
+                engine(catalog, snapshot)?.capture_public_state(&recipient)?.to_string()
+            }
+            Stateless::ReconstructPublicState { catalog, snapshot, packet, expected } => serde_json::to_string(
+                &engine(catalog, snapshot)?.reconstruct_public_state(&packet, &expected)?,
+            )?,
+        })
     }
 
     fn structural_apply(&self, request: StructuralRequest) -> Result<String, Box<dyn Error>> {
@@ -429,6 +470,11 @@ pub(super) fn resident_response(input: &str) -> String {
         Some("structural-apply") => serde_json::from_str::<StructuralRequest>(input)
             .map_err(Box::<dyn Error>::from)
             .and_then(|request| SESSIONS.with_borrow(|sessions| sessions.structural_apply(request))),
+        Some("preview-placement" | "capture-public-state" | "reconstruct-public-state") => {
+            serde_json::from_str::<Stateless>(input)
+                .map_err(Box::<dyn Error>::from)
+                .and_then(|request| SESSIONS.with_borrow(|sessions| sessions.stateless(request)))
+        }
         _ => serde_json::from_str::<Request>(input)
             .map_err(Box::<dyn Error>::from)
             .and_then(|request| SESSIONS.with_borrow_mut(|sessions| sessions.execute(request)))

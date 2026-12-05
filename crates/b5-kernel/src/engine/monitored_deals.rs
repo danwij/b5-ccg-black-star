@@ -392,6 +392,31 @@ impl Engine {
 
     // ts: Engine.primeMonitoredPublicState
     /// Without the commitment timing a public reconstruction supplies.
+    /// The face-up conflicts' commitments by cards still publicly in play: (key, actor).
+    pub(crate) fn public_commitments(&self) -> EngineResult<Vec<(String, String)>> {
+        let mut found = Vec::new();
+        for conflict in self.state.conflicts.iter().filter(|conflict| !conflict.face_down) {
+            for commitment in &conflict.commitments {
+                let shown = self.state.instances.get(&commitment.instance_id)
+                    .is_some_and(|card| self.in_play(card) && (!card.face_down || card.neutralized));
+                if shown {
+                    found.push((commitment_key(conflict, commitment)?, commitment.seat_id.clone()));
+                }
+            }
+        }
+        Ok(found)
+    }
+
+    // ts: Engine.monitoredPublicCommitmentSequences
+    pub(crate) fn monitored_public_commitment_sequences(&self) -> EngineResult<Vec<MonitoredSeenCommitments>> {
+        let keys: Vec<String> = self.public_commitments()?.into_iter().map(|(key, _)| key).collect();
+        Ok(self.state.monitored_seen.iter()
+            .flat_map(|seen| &seen.commitments)
+            .filter(|entry| keys.contains(&entry.key))
+            .cloned()
+            .collect())
+    }
+
     pub(crate) fn prime_monitored_public_state(&mut self) -> EngineResult<()> {
         if self.state.monitored_deals.is_none() {
             return Ok(());

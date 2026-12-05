@@ -183,7 +183,7 @@ const server = createServer((request, response) => {
     request.on("end", () => {
       try {
         if (size > 32768) throw new Error("Visual table is too large.");
-        const result = visualPlacement(JSON.parse(Buffer.concat(chunks).toString()));
+        const result = visualPlacement(JSON.parse(Buffer.concat(chunks).toString()), kernel.placement);
         response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
         response.end(JSON.stringify(result));
       } catch {

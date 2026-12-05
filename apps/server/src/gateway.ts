@@ -102,6 +102,9 @@ export class GameGateway {
     if (!this.matchAuthority) return;
     const execute = this.matchAuthority;
     engine.apply = (actor, command) => execute(engine, actor, command);
+    const capture = execute.capture;
+    if (capture) engine.observeWithPlanningState = recipient =>
+      ({ observation: engine.project(recipient), planningState: capture(engine.state, recipient) });
   }
 
   openSession(displayName: string, resumeToken?: string): { token: string } {

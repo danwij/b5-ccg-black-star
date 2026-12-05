@@ -2828,6 +2828,10 @@ impl Engine {
             });
         let choices = transforming.as_ref().unwrap_or(choices);
         self.with_event_payment_source(actor, instance_id, target_id, |engine| {
+            if let Some(reached) = engine.context.spatial_preview.as_mut() {
+                *reached = Some(target_id.map(str::to_owned));
+                return Err(EngineError::Settled);
+            }
             engine.participation_bans_guard(actor)?;
             match engine.finish_play_checks(actor, instance_id, target_id, choices)? {
                 Some(price) => engine.resolve_play(actor, instance_id, target_id, choices, price),

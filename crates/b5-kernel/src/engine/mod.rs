@@ -112,6 +112,7 @@ mod proj_monitored;
 mod proj_preview_guards;
 mod proj_protection;
 mod proj_token_card;
+mod public_reconstruction;
 pub mod probe;
 mod special_attack;
 mod pump;
@@ -147,6 +148,7 @@ mod traits;
 mod telepathic_scan;
 mod turn_end;
 mod victory;
+pub mod visual_placement;
 mod zones;
 
 use crate::model::MatchState;
@@ -203,6 +205,9 @@ pub struct NativeOffer {
 /// its TypeScript name in snake case and gains a translation with the first method that sets it.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct CommandContext {
+    /// ts: Engine.spatialPreview, with the thrown SpatialPreviewTarget: `Some(None)` is armed,
+    /// `Some(Some(target))` has stopped a play at its target.
+    pub(crate) spatial_preview: Option<Option<Option<String>>>,
     /// ts: Engine.timeJumpForecastStop: a Time Jump forecast stops before the next declaration.
     pub(crate) time_jump_forecast_stop: bool,
     /// ts: Engine.timeJumpForecastPath: the conflicts whose forecasts led to this one.
