@@ -33,7 +33,10 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 46] = [
+const COMMAND_KEYS: [&str; 49] = [
+    "opsTargetSelf",
+    "allowSelfFactionTarget",
+    "requireForeignConflictTargetingActor",
     "peaceTension",
     "targetNonIrrevocableEnhancement",
     "targetOtherPlayerConflict",
@@ -2115,7 +2118,7 @@ fields
         }
         let targets: Vec<String> = if super::activation_options::resupply_recovery(activated) {
             Vec::new()
-        } else if super::activation_options::abbut_conversion(activated) {
+        } else if super::activation_options::abbut_conversion(activated) || flag(activated.ops_target_self) {
             vec![instance_id.to_owned()]
         } else if super::activation_options::deep_agent_draw_ban(activated)
             || super::activation_options::kullenbrak_event_gain(activated)

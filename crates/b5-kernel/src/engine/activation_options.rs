@@ -1339,7 +1339,7 @@ impl Engine {
         // ts: Engine.activatedTargetLegal, opposing a conflict against a favor
         if ability.target == ActivatedBehaviorTarget::Conflict
             && ability.ops.iter().any(|op| {
-                serde_json::to_value(op).is_ok_and(|op| op["op"] == "conflictStrength" && op["role"] == "oppose")
+                serde_json::to_value(op).is_ok_and(|op| op.get("op").and_then(Value::as_str) == Some("conflictStrength") && op.get("role").and_then(Value::as_str) == Some("oppose"))
             })
             && self.state.favor_obligations.iter().flatten().any(|duty| {
                 duty.recipient == actor && duty.conflict_id.as_deref() == target_id
