@@ -13,6 +13,7 @@ use super::{
     participation::{ability_named, ability_text},
     post_dispatch::reconcile_restricted_influence,
 };
+use super::entry::EntryMethod;
 use crate::model::{
     AbilityName, ConflictBehaviorInspectionReward,
     Behavior, CardInstance, CardType, CharacterPenalties, ConflictBehavior, ConflictState,
@@ -3212,6 +3213,7 @@ impl Engine {
                     .ok_or(EngineError::Unsupported("repairPerBaseMilitary: no step"))?;
                 self.repair_per_base_military(actor, source_id, amount()?, per, targets)
             }
+            "becomePsiCorps" => self.resolve_become_psi_corps(actor),
             "chrysalis" => self.apply_chrysalis(actor, source_id),
             "conditionAction" => {
                 let kind = op.get("kind").and_then(Value::as_str)
@@ -6690,6 +6692,122 @@ impl Engine {
             }
             _ => Err(EngineError::Unsupported("applyConditionAction: another kind")),
         }
+    }
+
+    // ts: Engine.ensureOutsideCard
+    fn ensure_outside_card(&mut self, owner: &str, definition_id: &str) -> EngineResult<String> {
+        let existing = self.state.instances.values().find(|card| {
+            card.owner_seat == owner
+                && card.zone == ZoneName::Outside
+                && card.definition_id == definition_id
+                && card.stored_on_instance_id.as_deref().is_none_or(str::is_empty)
+        });
+        match existing {
+            Some(card) => Ok(card.id.clone()),
+            None => self.make_instance(owner, definition_id, ZoneName::Outside),
+        }
+    }
+
+    /// One replacement of `resolveBecomePsiCorps`: the outgoing card's marks and attachments move
+    /// to an outside card, which enters in its place.
+    fn psi_corps_replacement(
+        &mut self,
+        actor: &str,
+        outgoing: &str,
+        definition_id: &str,
+        zone: ZoneName,
+    ) -> EngineResult<String> {
+        let marks = self.instance(outgoing)?.marks.clone();
+        let attachments: Vec<String> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| card.attached_to.as_deref() == Some(outgoing))
+            .map(|card| card.id.clone())
+            .collect();
+        self.move_zone(outgoing, ZoneName::Removed)?;
+        self.instance_mut(outgoing)?.attached_to = None;
+        if zone == ZoneName::InnerCircle {
+            let card = self.instance_mut(outgoing)?;
+            card.leader_of = None;
+            card.additional_leader_of = None;
+        }
+        let incoming = self.ensure_outside_card(actor, definition_id)?;
+        self.enter_play_by(&incoming, zone, actor, actor, EntryMethod::Replace { explicit: false })?;
+        self.instance_mut(&incoming)?.marks = marks;
+        let generation = self.instance(&incoming)?.entry_generation;
+        for attached in attachments {
+            let card = self.instance_mut(&attached)?;
+            card.attached_to = Some(incoming.clone());
+            if let Some(provided) = card.provided_host_marks_state.as_mut().filter(|state| state.active) {
+                provided.host_id.clone_from(&incoming);
+                provided.host_generation = generation;
+            }
+            self.move_zone(&attached, ZoneName::Support)?;
+        }
+        Ok(incoming)
+    }
+
+    // ts: Engine.resolveBecomePsiCorps
+    fn resolve_become_psi_corps(&mut self, actor: &str) -> EngineResult<()> {
+        if self.state.factions.iter().any(|seat| !seat.eliminated && seat.psi_corps) {
+            return Err(EngineError::Rejected("A Psi Corps faction is already in the game.".to_owned()));
+        }
+        let bester = self
+            .content
+            .definitions()
+            .find(|definition| definition.name.eq_ignore_ascii_case("Alfred Bester"))
+            .map(|definition| definition.id.clone())
+            .ok_or_else(|| EngineError::Rejected("Alfred Bester is not in the catalog.".to_owned()))?;
+        let assistant_definition = self
+            .content
+            .definitions()
+            .find(|definition| {
+                definition.bold_traits.iter().any(|name| {
+                    name.to_lowercase().contains("psi corps ambassador's assistant")
+                })
+            })
+            .map(|definition| (definition.id.clone(), definition.name.clone()));
+        let ambassador = self
+            .ambassador_card(faction(&self.state, actor)?)
+            .map(|card| card.id.clone())
+            .ok_or_else(|| EngineError::Rejected("You have no ambassador to replace.".to_owned()))?;
+        let bester = self.psi_corps_replacement(actor, &ambassador, &bester, ZoneName::InnerCircle)?;
+        self.assign_ambassador(actor, &bester)?;
+        let summary = format!("{} replaces their ambassador with Alfred Bester.", self.name(actor));
+        self.log("public", &summary, None)?;
+
+        let mut assistant = None;
+        for card in controlled(&self.state.instances, actor) {
+            // `/ambassador'?s assistant/i`
+            if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && card.id != bester
+                && self.effective_bold_traits(card)?.iter().any(|name| {
+                    name.to_lowercase().replace('\'', "").contains("ambassadors assistant")
+                })
+            {
+                assistant = Some((card.id.clone(), self.def(card)?.name.clone()));
+                break;
+            }
+        }
+        if let (Some((old, old_name)), Some((definition, name))) = (assistant, assistant_definition) {
+            self.psi_corps_replacement(actor, &old, &definition, ZoneName::Support)?;
+            let summary = format!("{} replaces {old_name} with {name}.", self.name(actor));
+            self.log("public", &summary, None)?;
+        }
+        let index = self
+            .state
+            .factions
+            .iter()
+            .position(|seat| seat.seat_id == actor)
+            .ok_or(EngineError::Invariant("becomePsiCorps: the faction"))?;
+        let seat = super::helpers::at_mut(&mut self.state.factions, index, "factions")?;
+        seat.psi_corps = true;
+        if !seat.designations.iter().any(|name| name == "psi-corps") {
+            seat.designations.push("psi-corps".to_owned());
+        }
+        let summary = format!("{} is now the Psi Corps faction.", self.name(actor));
+        self.log("public", &summary, None)
     }
 
     /// `lose_rating` with TypeScript's `origin`: `Some` names the conflict (or none) in place of
