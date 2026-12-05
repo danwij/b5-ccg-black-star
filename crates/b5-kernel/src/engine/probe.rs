@@ -251,6 +251,17 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "actionChanceOrdinal",
+    "multilateralCandidates",
+    "nightwatchMajority",
+    "findFocusLegal",
+    "effectUntargetable",
+    "transformerSearchUsed",
+    "shadowMarksInPlay",
+    "friendlessAgendaTarget",
+    "vipConflictLegal",
+    "foreignEnhancementTarget",
+    "sheridanHistorySatisfied",
     "bodyguardHalfPsi",
     "deathKoshMarks",
     "peaceTensionCost",
@@ -4939,6 +4950,40 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 &conflict,
                 arguments.text(2)? == "oppose",
             )?)
+        }
+        "sheridanHistorySatisfied" if args.is_empty() => {
+            json(engine.sheridan_history_satisfied()?)
+        }
+        "foreignEnhancementTarget" if args.len() == 2 => {
+            json(engine.foreign_enhancement_target(arguments.text(0)?, arguments.card(1)?)?)
+        }
+        "vipConflictLegal" if args.len() == 1 => {
+            let conflict: ConflictState = arguments.parsed(0)?;
+            json(engine.vip_conflict_legal(&conflict)?)
+        }
+        "friendlessAgendaTarget" if args.len() == 1 => {
+            json(engine.friendless_agenda_target(arguments.card(0)?)?)
+        }
+        "shadowMarksInPlay" if args.is_empty() => {
+            json(JsNumber(engine.shadow_marks_in_play()?))
+        }
+        "transformerSearchUsed" if args.len() == 1 => {
+            json(engine.transformer_search_used(arguments.card(0)?))
+        }
+        "effectUntargetable" if args.len() == 1 => {
+            json(engine.effect_untargetable(arguments.card(0)?)?)
+        }
+        "findFocusLegal" if args.len() == 1 => {
+            json(engine.find_focus_legal(arguments.text(0)?)?)
+        }
+        "nightwatchMajority" if args.len() == 1 => {
+            json(engine.nightwatch_majority(arguments.text(0)?)?)
+        }
+        "multilateralCandidates" if args.len() == 1 => {
+            json(engine.multilateral_candidates(arguments.text(0)?)?)
+        }
+        "actionChanceOrdinal" if args.len() == 1 => {
+            json(engine.action_chance_ordinal(arguments.text(0)?))
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))

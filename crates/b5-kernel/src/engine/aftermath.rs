@@ -394,6 +394,25 @@ impl Engine {
         Ok(self.faction_mark_total(faction(&self.state, seat)?, mark)? >= needed)
     }
 
+    // ts: Engine.hiddenAgentParticipants
+    pub(crate) fn hidden_agent_participants(
+        &self,
+        actor: &str,
+        conflict: &ConflictState,
+    ) -> Vec<String> {
+        let mut seats: Vec<String> = Vec::new();
+        let historical = conflict.historical_participant_seats.iter().flatten();
+        for id in historical.chain(conflict.commitments.iter().map(|entry| &entry.seat_id)) {
+            if id != actor
+                && !seats.contains(id)
+                && active_factions(&self.state).any(|seat| &seat.seat_id == id)
+            {
+                seats.push(id.clone());
+            }
+        }
+        seats
+    }
+
     // ts: Engine.aftermathLegalWithBudgetQuote
     fn aftermath_legal_with_budget_quote(
         &self,
@@ -610,10 +629,12 @@ impl Engine {
             }
         }
         guard(behavior.attack_mark.is_some(), "attackMarkChoices")?;
-        guard(
-            truthy(behavior.hidden_agent) && conflict.initiator_seat == seat_id,
-            "hiddenAgentParticipants",
-        )?;
+        if truthy(behavior.hidden_agent)
+            && (conflict.initiator_seat != seat_id
+                || self.hidden_agent_participants(seat_id, conflict).is_empty())
+        {
+            return Ok(false);
+        }
         if let Some(margin) = behavior.failed_margin_at_least {
             let rival = if conflict.multi_side {
                 conflict

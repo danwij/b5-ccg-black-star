@@ -1376,7 +1376,10 @@ impl Engine {
                 continue;
             }
             if mode.event.condition_event == Some(EventBehaviorConditionEvent::NightwatchPurge) {
-                return Err(EngineError::Unsupported("nightwatchMajority"));
+                if self.any_nightwatch_majority()? {
+                    legal.push(mode);
+                }
+                continue;
             }
             let name = super::monitored_contracts::wire(&mode.event.target)?;
             if name != "none" {
@@ -1825,6 +1828,123 @@ impl Engine {
             && self.faction_mark_total(initiator, MarkName::Vorlon)? < 3.0)
     }
 
+    // ts: Engine.vipConflictLegal
+    pub(crate) fn vip_conflict_legal(&self, conflict: &ConflictState) -> EngineResult<bool> {
+        if conflict.status != ConflictStateStatus::Initiated
+            || conflict.multi_side
+            || !self.conflict_participation_unrestricted(conflict)?
+        {
+            return Ok(false);
+        }
+        let mut supporters = BTreeSet::new();
+        for entry in self.resolution_participant_entries(conflict) {
+            if entry.role != CommitmentRole::Support {
+                continue;
+            }
+            let Some(card) = self.state.instances.get(&entry.instance_id) else {
+                continue;
+            };
+            // ts: Engine.vipCharacter
+            let definition = self.def(card)?;
+            for name in ["Grey Council Member", "Senator", "General", "Lord", "Minister", "Kha'Ri", "Species Ambassador"] {
+                if self.has_character_trait(Some(card), &definition, name)? {
+                    supporters.insert(entry.instance_id.as_str());
+                }
+            }
+        }
+        Ok(supporters.len() >= 3)
+    }
+
+    // ts: Engine.remainingTacticsEventAllowed
+    pub(crate) fn remaining_tactics_event_allowed(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<bool> {
+        let kind = self
+            .behavior(source)?
+            .and_then(|b| b.event.as_ref()?.remaining_tactics)
+            .map(serde_json::to_value)
+            .transpose()
+            .map_err(|_| EngineError::Invariant("a remaining-tactics kind"))?;
+        match kind.as_ref().and_then(Value::as_str) {
+            Some("isa") => Ok(!self.state.isa.exists
+                && !faction(&self.state, actor)?.drakh
+                && !self.isa_membership_blocked(actor)?),
+            Some("expendable") => Err(EngineError::Unsupported("expendableCandidates")),
+            _ => Ok(true),
+        }
+    }
+
+    // ts: Engine.transformerSearchUsed
+    pub(crate) fn transformer_search_used(&self, source: &CardInstance) -> bool {
+        self.state.source_actions.iter().flatten().any(|action| {
+            action.source_id == source.id
+                && action.game_use_key.as_deref() == Some("delenn-transformer-search")
+        })
+    }
+
+    // ts: Engine.findFocusLegal
+    pub(crate) fn find_focus_legal(&self, actor: &str) -> EngineResult<bool> {
+        if controlled(&self.state.instances, actor).any(|card| card.zone == ZoneName::Agenda) {
+            return Ok(false);
+        }
+        match self.ambassador_card(faction(&self.state, actor)?) {
+            Some(ambassador) => self.search_cost_character_ready(actor, ambassador),
+            None => Ok(false),
+        }
+    }
+
+    // ts: Engine.nightwatchMajority
+    pub(crate) fn nightwatch_majority(&self, actor: &str) -> EngineResult<bool> {
+        let (mut characters, mut members) = (0_usize, 0_usize);
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character {
+                continue;
+            }
+            characters += 1;
+            if self.effective_bold_traits(card)?.iter().any(|name| {
+                name.strip_suffix('.').unwrap_or(name).eq_ignore_ascii_case("Nightwatch")
+            }) {
+                members += 1;
+            }
+        }
+        Ok(members * 2 > characters)
+    }
+
+    fn any_nightwatch_majority(&self) -> EngineResult<bool> {
+        for seat in active_factions(&self.state) {
+            if self.nightwatch_majority(&seat.seat_id)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.feintConflicts
+    pub(crate) fn feint_conflicts(&self, actor: &str) -> EngineResult<Vec<&ConflictState>> {
+        let mut found = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated
+                || conflict.initiator_seat != actor
+                || self.event_host_protected(actor, Some(&conflict.id), Some("conflict"), None)?
+            {
+                continue;
+            }
+            let irrevocable = match conflict.card_instance_id.as_deref() {
+                Some(id) => match self.state.instances.get(id) {
+                    Some(card) => self.reader().card_irrevocable(card)?,
+                    None => false,
+                },
+                None => false,
+            };
+            if !irrevocable {
+                found.push(conflict);
+            }
+        }
+        Ok(found)
+    }
+
     // ts: Engine.eventPlayLegalWithBudgetQuote
     /// Whether `actor` may play the event `card` now: its behavior gates in order, its identity,
     /// round and response gates, and whether some target makes it affordable.
@@ -1855,8 +1975,10 @@ impl Engine {
         }) {
             return unsupported("requiredPurgeAmount");
         }
-        if event.is_some_and(|e| e.remaining_tactics.is_some()) {
-            return unsupported("remainingTacticsEventAllowed");
+        if event.is_some_and(|e| e.remaining_tactics.is_some())
+            && !self.remaining_tactics_event_allowed(actor, card)?
+        {
+            return Ok(false);
         }
         if event.is_some_and(|e| e.entry_promotion_event.is_some()) {
             return unsupported("entryPromotionEventCandidates");
@@ -1906,8 +2028,10 @@ impl Engine {
         {
             return unsupported("retributionTargets");
         }
-        if behavior.condition_event == Some(EventBehaviorConditionEvent::NightwatchPurge) {
-            return unsupported("nightwatchMajority");
+        if behavior.condition_event == Some(EventBehaviorConditionEvent::NightwatchPurge)
+            && !self.any_nightwatch_majority()?
+        {
+            return Ok(false);
         }
         match behavior.recovery_event {
             Some(crate::model::RecoveryEventKind::Heroic) => {
@@ -2021,10 +2145,13 @@ impl Engine {
                 }
             }
             Some(EventBehaviorParticipationEvent::Vip) => {
-                if self.state.conflicts.is_empty() {
+                let mut legal = false;
+                for conflict in &self.state.conflicts {
+                    legal = legal || self.vip_conflict_legal(conflict)?;
+                }
+                if !legal {
                     return Ok(false);
                 }
-                return unsupported("vipConflictLegal");
             }
             Some(
                 EventBehaviorParticipationEvent::SacrificePlay
@@ -2222,8 +2349,8 @@ impl Engine {
         if behavior.fleet_sponsor_by_race.unwrap_or(false) {
             return unsupported("armsRaceOptions");
         }
-        if behavior.find_focus.unwrap_or(false) {
-            return unsupported("findFocusLegal");
+        if behavior.find_focus.unwrap_or(false) && !self.find_focus_legal(actor)? {
+            return Ok(false);
         }
         if behavior.selection == Some(EventBehaviorSelection::SameConflictFleets) {
             if !self
@@ -2341,10 +2468,13 @@ impl Engine {
             return unsupported("afterAttackChoices");
         }
         if behavior.require_war_or_shadow_military.unwrap_or(false) {
-            if self.state.conflicts.is_empty() {
+            let mut legal = false;
+            for conflict in &self.state.conflicts {
+                legal = legal || eyes_conflict_legal(conflict)?;
+            }
+            if !legal {
                 return Ok(false);
             }
-            return unsupported("eyesConflictLegal");
         }
         if let Some(kind) = behavior.combat_history
             && self.combat_event_attacks(actor, kind, None)?.is_empty()
@@ -2401,7 +2531,23 @@ impl Engine {
             }
         }
         if behavior.feint.unwrap_or(false) {
-            return unsupported("feintConflicts");
+            let feints = self.feint_conflicts(actor)?;
+            if feints.is_empty() {
+                return Ok(false);
+            }
+            let mut holds_conflict = false;
+            for card in self.hand(actor)? {
+                holds_conflict = holds_conflict
+                    || (self.def(card)?.primary_type == CardType::Conflict
+                        && self.behavior(card)?.is_some_and(|b| b.conflict.is_some()));
+            }
+            if !holds_conflict
+                && !feints.iter().any(|conflict| {
+                    conflict.card_instance_id.as_deref().is_some_and(|id| !id.is_empty())
+                })
+            {
+                return Ok(false);
+            }
         }
         if behavior.not_alone.unwrap_or(false) {
             return unsupported("notAloneAttackers");
@@ -2526,8 +2672,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        if behavior.call_for_help.unwrap_or(false) {
-            return unsupported("uniqueFewestInnerCircleSeat");
+        if behavior.call_for_help.unwrap_or(false) && self.unique_fewest_inner_circle_seat()?.is_none() {
+            return Ok(false);
         }
         if behavior.hidden_pressures.unwrap_or(false) {
             if self.targets_for(actor, "character")?.is_empty() {
@@ -2797,6 +2943,21 @@ impl Engine {
                     })
             }))
     }
+}
+
+// ts: Engine.eyesConflictLegal
+pub(crate) fn eyes_conflict_legal(conflict: &ConflictState) -> EngineResult<bool> {
+    if conflict.status != ConflictStateStatus::Initiated {
+        return Ok(false);
+    }
+    if conflict.war || conflict.r#type != "military" {
+        return Ok(conflict.war);
+    }
+    let behavior = super::content::get_behavior(Some(&conflict.behavior_id))?;
+    Ok(behavior
+        .as_ref()
+        .and_then(|behavior| behavior.conflict.as_ref()?.require_faction_marks.as_ref())
+        .is_some_and(|need| need.mark == MarkName::Shadow && need.amount > 0))
 }
 
 // ts: Engine.policyConflictLegal

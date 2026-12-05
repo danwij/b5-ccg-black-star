@@ -398,7 +398,9 @@ impl Engine {
         if !self.round_event_legal(actor, card)? {
             return rejected("That event has no current legal timing opportunity.");
         }
-        guard(event.remaining_tactics.is_some(), "remainingTacticsEventAllowed")?;
+        if event.remaining_tactics.is_some() && !self.remaining_tactics_event_allowed(actor, card)? {
+            return rejected("This event has no legal current use.");
+        }
         guard(event.entry_promotion_event.is_some(), "entryPromotionPrepareEvent")?;
         if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism) {
             if card.event_treatment_targets.is_none() {
@@ -415,7 +417,9 @@ impl Engine {
             let card_id = card.id.clone();
             return self.prompt_event_mode(actor, &card_id);
         }
-        guard(set(event.find_focus), "findFocusLegal")?;
+        if set(event.find_focus) && !self.find_focus_legal(actor)? {
+            return rejected("Find Focus requires no agenda and a ready ambassador.");
+        }
         guard(
             event
                 .state_treatment
@@ -536,8 +540,16 @@ impl Engine {
             {
                 continue;
             }
-            guard(event.participation_event.is_some(), "vipConflictLegal")?;
-            guard(set(event.require_war_or_shadow_military), "eyesConflictLegal")?;
+            if event.participation_event == Some(crate::model::EventBehaviorParticipationEvent::Vip) {
+                if !self.vip_conflict_legal(conflict)? {
+                    continue;
+                }
+            } else {
+                guard(event.participation_event.is_some(), "conflict options: a participation event")?;
+            }
+            if set(event.require_war_or_shadow_military) && !super::events::eyes_conflict_legal(conflict)? {
+                continue;
+            }
             if event.ops.iter().any(|op| {
                 matches!(op, EffectOp::Object84(policy)
                     if !super::events::policy_conflict_legal(actor, policy.kind, conflict))
@@ -662,8 +674,18 @@ impl Engine {
             {
                 continue;
             }
-            guard(set(event.call_for_help), "uniqueFewestInnerCircleSeat")?;
-            guard(event.condition_event.is_some(), "nightwatchMajority")?;
+            if set(event.call_for_help)
+                && self.unique_fewest_inner_circle_seat()? != Some(seat_id.as_str())
+            {
+                continue;
+            }
+            if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::NightwatchPurge) {
+                if !self.nightwatch_majority(&seat_id)? {
+                    continue;
+                }
+            } else {
+                guard(event.condition_event.is_some(), "faction options: a condition event")?;
+            }
             if (!allow_self && seat_id == actor) || (other_race_only && seat.race == race) {
                 continue;
             }
@@ -1034,7 +1056,7 @@ impl Engine {
                 return rejected("The event and rotation costs are unaffordable.");
             }
         }
-        guard(set(event.find_focus), "findFocusLegal")?;
+        guard(set(event.find_focus), "finishPlay: openFindFocus")?;
         guard(event.selection.is_some(), "finishPlay: an event selection")?;
         // ts: Engine.damageEventTargetLegal
         if event.damage_event.is_some() && !self.damage_event_target_legal(actor, event, target_id)?
@@ -1101,7 +1123,7 @@ impl Engine {
                 "addConflictModifier",
             )?;
         }
-        guard(set(event.require_war_or_shadow_military), "eyesConflictLegal")?;
+        guard(set(event.require_war_or_shadow_military), "finishPlay: a war or shadow conflict effect")?;
         guard(event.select_own_fleets_up_to.is_some(), "finishPlay: fleet selection")?;
         guard(set(event.after_attack_participation), "afterAttackChoices")?;
         if let Some(kind) = event.combat_history
@@ -1296,7 +1318,7 @@ impl Engine {
             return rejected("Choose an active player.");
         }
         if event.target == EventBehaviorTarget::Faction {
-            guard(set(event.call_for_help), "uniqueFewestInnerCircleSeat")?;
+            guard(set(event.call_for_help), "finishPlay: a call for help")?;
             let named = target_id.ok_or(EngineError::Unsupported("finishPlay: no faction"))?;
             if let Some(minimum) = event.min_target_unrest {
                 let seat = self.target_seat(&[named], actor);
@@ -1337,7 +1359,7 @@ impl Engine {
             set(event.require_conflict_target_character),
             "finishPlay: the event-target-conflict prompt",
         )?;
-        guard(set(event.sortie), "sortieConflicts")?;
+        guard(set(event.sortie), "finishPlay: the sortie-conflict prompt")?;
         let variable = choices.variable_amount;
         if event.choose_influence.is_some() && variable.is_none() {
             let rotation = choices.rotation_cost_id.as_deref();
@@ -1966,6 +1988,49 @@ impl Engine {
         })
     }
 
+    // ts: Engine.foreignEnhancementTarget
+    pub(crate) fn foreign_enhancement_target(
+        &self,
+        actor: &str,
+        target: &CardInstance,
+    ) -> EngineResult<bool> {
+        if !self.in_play(target)
+            || !self.is_effective_enhancement(target)?
+            || self.reader().card_irrevocable(target)?
+        {
+            return Ok(false);
+        }
+        if let Some(host) = target.attached_to.as_deref().filter(|id| !id.is_empty()) {
+            return Ok(self
+                .state
+                .instances
+                .get(host)
+                .is_some_and(|host| self.in_play(host) && host.controller_seat != actor));
+        }
+        Ok(self.faction_enhancement_targets(target)?.iter().any(|seat| seat != actor))
+    }
+
+    // ts: Engine.sortieConflicts, as "is there one"
+    fn has_sortie_conflict(&self, target: &CardInstance) -> EngineResult<bool> {
+        let kind = match target.converted_card_type {
+            Some(kind) => wire(kind)?,
+            None => wire(self.def(target)?.primary_type)?,
+        };
+        if !self.in_play(target) || kind != "location" {
+            return Ok(false);
+        }
+        for conflict in &self.state.conflicts {
+            if conflict.status == ConflictStateStatus::Initiated
+                && conflict.r#type == "military"
+                && !conflict.multi_side
+                && self.conflict_targets_controller(conflict, &target.controller_seat)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.eventAdditionalTargetLegal
     /// Clauses that need an untranslated helper are refused for any event that has them.
     pub(crate) fn event_additional_target_legal(
@@ -2028,8 +2093,12 @@ impl Engine {
             event.require_tension_toward_target.is_some(),
             "eventTensionTargetLegal",
         )?;
-        guard(set(event.target_foreign_enhancement), "foreignEnhancementTarget")?;
-        guard(set(event.sortie), "sortieConflicts")?;
+        if set(event.target_foreign_enhancement) && !self.foreign_enhancement_target(actor, target)? {
+            return Ok(false);
+        }
+        if set(event.sortie) && !self.has_sortie_conflict(target)? {
+            return Ok(false);
+        }
         if set(event.require_ready_own_fleet)
             && (!own || target.rotated || target.neutralized || kind != CardType::Fleet)
         {

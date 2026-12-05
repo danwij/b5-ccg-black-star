@@ -10,7 +10,7 @@ use super::{
     Engine,
     content::get_behavior,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction, literal, safe_integer},
+    helpers::{active_factions, controlled, faction, literal, safe_integer},
     stat_reads::led_fleet_ids,
     traits::babylon5_fleet,
 };
@@ -1067,6 +1067,39 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.reconcileAgendaPolicies
+    fn reconcile_agenda_policies(&mut self) -> EngineResult<()> {
+        let seats: Vec<String> = active_factions(&self.state)
+            .map(|seat| seat.seat_id.clone())
+            .collect();
+        for seat_id in seats {
+            let seat = faction(&self.state, &seat_id)?;
+            if !self
+                .active_agenda(seat)?
+                .is_some_and(|agenda| agenda.discard_psi_corps == Some(true))
+            {
+                continue;
+            }
+            let ambassador = seat.ambassador_instance_id.clone();
+            let cards: Vec<String> = controlled(&self.state.instances, &seat_id)
+                .map(|card| card.id.clone())
+                .collect();
+            for id in cards {
+                let discard = self.state.instances.get(&id).map_or(Ok(false), |card| {
+                    Ok::<_, EngineError>(
+                        self.in_play(card)
+                            && ambassador.as_deref() != Some(id.as_str())
+                            && self.instance_psi_corps(card)?,
+                    )
+                })?;
+                if discard {
+                    self.remove_instance(&id, ZoneName::Discard)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// The rating and policy reconciles in the middle of the pump loop.
     fn pump_rating_reconciles(&mut self) -> EngineResult<()> {
         // ts: Engine.reconcileDrakhEnhancementCustody
@@ -1110,19 +1143,7 @@ impl Engine {
             })?;
         }
         self.fleet_leader_eligibility_guard()?;
-        // ts: Engine.reconcileAgendaPolicies
-        let seats: Vec<String> = super::helpers::active_factions(&self.state)
-            .map(|seat| seat.seat_id.clone())
-            .collect();
-        for seat in seats {
-            let seat = faction(&self.state, &seat)?;
-            if self
-                .active_agenda(seat)?
-                .is_some_and(|agenda| agenda.discard_psi_corps == Some(true))
-            {
-                return unsupported("reconcileAgendaPolicies");
-            }
-        }
+        self.reconcile_agenda_policies()?;
         self.reconcile_direct_rating()?;
         // ts: Engine.reconcileParticipantBonuses, unforced and forced
         let policies = self.active_participant_policies().iter().any(|policy| {

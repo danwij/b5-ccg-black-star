@@ -1035,23 +1035,41 @@ impl Engine {
         }
     }
 
+    // ts: Engine.friendlessAgendaTarget
+    pub(crate) fn friendless_agenda_target(&self, card: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        Ok(definition
+            .printed_race
+            .as_deref()
+            .is_some_and(|race| !race.is_empty() && race != "Neutral")
+            && !card.face_down
+            && !self.reader().card_irrevocable(card)?
+            && !self
+                .behavior(card)?
+                .and_then(|b| b.agenda.as_ref()?.cannot_be_blanked)
+                .unwrap_or(false))
+    }
+
     fn initiator_agenda_targets(
         &self,
         conflict: &ConflictState,
         effect: Option<&AftermathBehavior>,
     ) -> EngineResult<Vec<String>> {
         guard(
-            effect.is_some_and(|e| truthy(e.friendless_forgotten)),
-            "friendlessAgendaTarget",
-        )?;
-        guard(
             effect.is_some_and(|e| truthy(e.led_astray)),
             "aftermathTargets: led astray",
         )?;
-        Ok(controlled(&self.state.instances, &conflict.initiator_seat)
-            .filter(|card| card.zone == ZoneName::Agenda && !card.face_down)
-            .map(|card| card.id.clone())
-            .collect())
+        let friendless = effect.is_some_and(|e| truthy(e.friendless_forgotten));
+        let mut targets = Vec::new();
+        for card in controlled(&self.state.instances, &conflict.initiator_seat) {
+            if card.zone == ZoneName::Agenda
+                && !card.face_down
+                && (!friendless || self.friendless_agenda_target(card)?)
+            {
+                targets.push(card.id.clone());
+            }
+        }
+        Ok(targets)
     }
 
     fn all_controlled_aftermath_targets(

@@ -913,6 +913,17 @@ impl Engine {
             .unwrap_or_else(|| actor.to_owned())
     }
 
+    // ts: Engine.nightwatchOrCorps
+    pub(crate) fn nightwatch_or_corps(&self, card: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        for name in ["Nightwatch", "Psi Corps"] {
+            if self.has_character_trait(Some(card), &definition, name)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.eventEffectTextCost
     /// The influence an event's effect text adds to its printed cost.
     pub(crate) fn event_effect_text_cost(
@@ -1085,7 +1096,13 @@ impl Engine {
                     return Ok(ready);
                 }
                 Some(EventBehaviorEffectTextCost::NightwatchCorps) => {
-                    return Err(EngineError::Unsupported("nightwatchOrCorps"));
+                    let mut members = 0.0;
+                    for card in controlled(&self.state.instances, actor) {
+                        if self.in_play(card) && self.nightwatch_or_corps(card)? {
+                            members += 1.0;
+                        }
+                    }
+                    return Ok(2.0 * members);
                 }
                 Some(EventBehaviorEffectTextCost::PlayerCount) => {
                     return Ok(length(active_factions(&self.state).count()));
