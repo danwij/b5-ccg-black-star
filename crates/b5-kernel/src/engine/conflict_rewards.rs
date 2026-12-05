@@ -3493,19 +3493,19 @@ impl Engine {
                 }
                 Ok(())
             }
-            "discardOtherPlayersCardsWithTrait"
-                if op.get("trait").and_then(Value::as_str) == Some("Media")
-                    && self.behavior(self.instance(source_id)?)?
-                        .is_some_and(|behavior| behavior.id == "conflict.suppress-the-media") =>
-            {
+            "discardOtherPlayersCardsWithTrait" => {
+                let wanted = op.get("trait").and_then(Value::as_str).ok_or(EngineError::Unsupported("discardOtherPlayersCardsWithTrait: no trait"))?.to_lowercase();
+                let suppress = self
+                    .behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "conflict.suppress-the-media");
                 self.with_discard_batch(|engine| {
                     for id in engine.instance_ids() {
                         let card = engine.instance(&id)?;
                         if card.controller_seat == actor
                             || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda)
-                            || engine.active_agenda(faction(&engine.state, &card.controller_seat)?)?
+                            || suppress && engine.active_agenda(faction(&engine.state, &card.controller_seat)?)?
                                 .is_some_and(|agenda| agenda.immune_suppress_media == Some(true))
-                            || !engine.def(card)?.bold_traits.join(" ").to_lowercase().contains("media")
+                            || !engine.def(card)?.bold_traits.join(" ").to_lowercase().contains(&wanted)
                         {
                             continue;
                         }
