@@ -1144,9 +1144,10 @@ impl Engine {
         ability: Supported<'_>,
     ) -> EngineResult<f64> {
         guard(
-            self.continuity_kind(source)?
-                .is_some_and(|kind| kind != ContinuityCardPolicy::Legend)
-                && !master_lost_rotation(ability.ability),
+            matches!(
+                self.continuity_kind(source)?,
+                Some(ContinuityCardPolicy::Incarnate | ContinuityCardPolicy::Within)
+            ),
             "activatedInfluenceCost: a continuity card",
         )?;
         // ts: Engine.activatedInfluenceCost, the chosen or cheapest tension reduction
