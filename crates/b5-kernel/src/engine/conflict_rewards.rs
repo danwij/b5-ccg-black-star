@@ -1798,6 +1798,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "takeSupportingControl"
                             || kind == "retrieveDiscardToHand"
                             || kind == "drawCards"
                             || kind == "discardControlledCharacterOnFailure"
