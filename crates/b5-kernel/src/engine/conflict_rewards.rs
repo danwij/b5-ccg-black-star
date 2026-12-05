@@ -108,6 +108,7 @@ fn reward_op_unsupported(op: &str) -> EngineError {
         "dealDamageEqualToWinMargin" => "applyOps: dealDamageEqualToWinMargin",
         "takeSupportingControl" => "applyOps: takeSupportingControl",
         "callVote" => "applyOps: callVote",
+        "stealInitiatorNonInfluenceBenefits" => "applyOps: stealInitiatorNonInfluenceBenefits",
         "spotlightReplayAftermaths" => "applyOps: spotlightReplayAftermaths",
         "initiatorPowerBonusRotatingMedia" => "applyOps: initiatorPowerBonusRotatingMedia",
         "transferInfluence" => "applyOps: transferInfluence",
@@ -3214,7 +3215,6 @@ impl Engine {
             }
             "becomePsiCorps" => self.resolve_become_psi_corps(actor),
             "chrysalis" => self.apply_chrysalis(actor, source_id),
-            "stealInitiatorNonInfluenceBenefits" => self.steal_initiator_benefits(actor),
             "conditionAction" => {
                 let kind = op.get("kind").and_then(Value::as_str)
                     .ok_or(EngineError::Invariant("conditionAction: a kind"))?;
@@ -6807,45 +6807,6 @@ impl Engine {
             seat.designations.push("psi-corps".to_owned());
         }
         let summary = format!("{} is now the Psi Corps faction.", self.name(actor));
-        self.log("public", &summary, None)
-    }
-
-    // ts: Engine.resolveStealInitiatorNonInfluenceBenefits
-    fn steal_initiator_benefits(&mut self, actor: &str) -> EngineResult<()> {
-        let conflict = match self.current_resolving()? {
-            Some(conflict) => Some(conflict),
-            None => self.state.conflicts.iter().find(|c| c.status == ConflictStateStatus::Resolved),
-        }
-        .ok_or_else(|| EngineError::Rejected("There is no resolving conflict.".to_owned()))?;
-        let (id, initiator) = (conflict.id.clone(), conflict.initiator_seat.clone());
-        let mut stolen = Vec::new();
-        for entry in &self.state.operations {
-            let kind = super::monitored_contracts::wire(&entry.kind)?;
-            // ts: Engine.isInfluenceBenefitKind and Engine.benefitBelongsToConflict
-            if !entry.reversed
-                && entry.reversible
-                && entry.reaction_faction_ready_skip.is_none()
-                && !matches!(
-                    kind.as_str(),
-                    "gainInfluence" | "loseInfluence" | "babylonInfluence" | "shadowInfluence" | "vorlonInfluence"
-                )
-                && entry.seat_id == initiator
-                && (entry.conflict_id.as_deref() == Some(id.as_str())
-                    || entry.aftermath_play_id.as_deref().is_some_and(|play_id| {
-                        self.state.aftermath_plays.iter().any(|play| play.id == play_id && play.conflict_id == id)
-                    }))
-            {
-                stolen.push(entry.id.clone());
-            }
-        }
-        for entry in &stolen {
-            self.reverse_benefit(entry)?;
-        }
-        let summary = if stolen.is_empty() {
-            format!("{} finds no non-influence benefits to steal.", self.name(actor))
-        } else {
-            format!("{} steals {} non-influence benefit(s) from the initiator.", self.name(actor), stolen.len())
-        };
         self.log("public", &summary, None)
     }
 
