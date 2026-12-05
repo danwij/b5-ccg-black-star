@@ -812,6 +812,9 @@ fields
             }
             return self.begin_blue_narn_discard(actor, instance_id);
         }
+        if activated.ordered_discard == Some(crate::model::ActivatedBehaviorOrderedDiscard::BorrowCharacter) {
+            return self.begin_borrow_discard(actor, instance_id);
+        }
         if activated.ordered_discard == Some(crate::model::ActivatedBehaviorOrderedDiscard::BottomToDeck) {
             return self.begin_crystal_ball_discard(actor, instance_id);
         }

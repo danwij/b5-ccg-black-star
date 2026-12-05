@@ -83,6 +83,7 @@ pub(crate) mod monitored_contracts;
 mod monitored_deals;
 mod ongoing_cards;
 mod reward_rules;
+mod borrow_discard;
 mod open_search;
 mod opportunity;
 mod outside_attack;
