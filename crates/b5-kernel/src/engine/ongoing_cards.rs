@@ -10,6 +10,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, CardInstance, CardType, EffectOp, EnhancementOrContingencyOrAftermath, MarkName,
+    OngoingCardPolicy,
     PendingChoice, PhaseName, ZoneName, js::contains_word_ignore_ascii_case,
 };
 
@@ -375,6 +376,73 @@ impl Engine {
         }
         let order = random_shuffle(&mut self.state, selected, "portrait-of-the-past")?;
         self.state.crusade_order.insert(actor.to_owned(), order)?;
+        Ok(())
+    }
+
+    // ts: Engine.reconcileOngoingCharacters
+    pub(super) fn reconcile_ongoing_characters(&mut self) -> EngineResult<()> {
+        let ids = |engine: &Self, kind| -> EngineResult<Vec<String>> {
+            Ok(engine.ongoing_sources(kind)?.iter().map(|source| source.id.clone()).collect())
+        };
+        for id in ids(self, OngoingCardPolicy::Lochley)? {
+            let seat = faction(&self.state, &self.instance(&id)?.controller_seat)?;
+            let Some(ambassador) = self.ambassador_card(seat) else {
+                continue;
+            };
+            let definition = self.def(ambassador)?;
+            let mut commander = false;
+            for name in ["Jeffrey Sinclair", "John Sheridan", "Susan Ivanova"] {
+                let Some(original) = self.content.definitions().find(|candidate| {
+                    candidate.primary_type == CardType::Character && candidate.name == name
+                }) else {
+                    continue;
+                };
+                commander |= definition.identity_key == original.identity_key
+                    || self.other_character_version(&definition, original)?;
+            }
+            if commander {
+                self.remove_instance(&id, ZoneName::Discard)?;
+            }
+        }
+        for id in ids(self, OngoingCardPolicy::Ceo)? {
+            let controller = &self.instance(&id)?.controller_seat;
+            let mut own = Vec::new();
+            for card in controlled(&self.state.instances, controller) {
+                if self.in_play(card) {
+                    own.push((card.zone, self.def(card)?.name.clone(), self.effective_bold_traits(card)?));
+                }
+            }
+            if own.iter().any(|(_, name, traits)| {
+                name.to_ascii_lowercase().contains("william morgan clark")
+                    || traits.iter().any(|t| contains_word_ignore_ascii_case(t, "Psi Cop"))
+            }) {
+                self.remove_instance(&id, ZoneName::Discard)?;
+                continue;
+            }
+            let source = self.instance(&id)?;
+            if source.zone != ZoneName::Support
+                || source.neutralized
+                || self.promotion_restriction(source)? && !self.promotion_permission(source)?
+            {
+                continue;
+            }
+            let inner: Vec<String> = own
+                .iter()
+                .filter(|(zone, ..)| *zone == ZoneName::InnerCircle)
+                .map(|(_, name, _)| name.to_ascii_lowercase())
+                .collect();
+            let families: [&dyn Fn(&str) -> bool; 5] = [
+                &|name| name.contains("ivanova"),
+                &|name| name == "doctor franklin" || name == "stephen franklin",
+                &|name| name.contains("lise hampton"),
+                &|name| name.contains("zack allan"),
+                &|name| name.contains("marcus cole"),
+            ];
+            let present = families.iter().filter(|family| inner.iter().any(|name| family(name))).count();
+            if present >= 3 {
+                self.move_zone(&id, ZoneName::InnerCircle)?;
+            }
+        }
         Ok(())
     }
 

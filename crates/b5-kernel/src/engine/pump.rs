@@ -1432,6 +1432,7 @@ impl Engine {
                 return unsupported("pump board discard checks");
             }
         }
+        self.reconcile_ongoing_characters()?;
         // ts: Engine.reconcileConditionalEnhancements, its sub-reconciles
         for card in self.state.instances.values() {
             if card.response_recalled.is_some() || card.response_kulan_lease.is_some() {
@@ -1445,22 +1446,15 @@ impl Engine {
             {
                 return unsupported("lateConflictConverted");
             }
-            if self.in_play(card) && !card.face_down {
-                let kind = self.ongoing_kind(card)?;
-                if matches!(
-                    kind,
-                    Some(OngoingCardPolicy::Lochley | OngoingCardPolicy::Ceo)
-                ) && !self.host_text_blanked(card)?
-                {
-                    return unsupported("reconcileOngoingCharacters");
-                }
-                if self.behavior(card)?.is_some_and(|b| {
+            if self.in_play(card)
+                && !card.face_down
+                && self.behavior(card)?.is_some_and(|b| {
                     b.enhancement
                         .as_ref()
                         .is_some_and(|e| e.captured_homeworld_income.is_some())
-                }) {
-                    return unsupported("pressureSources");
-                }
+                })
+            {
+                return unsupported("pressureSources");
             }
         }
         self.pump_conditional_attachment_discards()?;
