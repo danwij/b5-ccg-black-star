@@ -105,7 +105,8 @@ const SUPPORTED_KEYS: [&str; 73] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 55] = [
+const SUPPORTED_OPS: [&str; 56] = [
+    "adjustUnrest",
     "gainVorlonInfluence",
     "schedulePowerBonus",
     "forceApplyInfluence",

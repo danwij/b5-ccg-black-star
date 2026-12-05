@@ -101,7 +101,8 @@ const COMMAND_KEYS: [&str; 64] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 53] = [
+const COMMAND_OPS: [&str; 54] = [
+    "adjustUnrest",
     "gainVorlonInfluence",
     "schedulePowerBonus",
     "forceApplyInfluence",
