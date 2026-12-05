@@ -1609,6 +1609,12 @@ impl Engine {
         if flow == Some("activated-service-entries") {
             return self.finish_resupply_recovery(actor, &option, pending);
         }
+        if flow == Some("activated-mark-payment")
+            && pending.question_source_id.is_none()
+            && self.activation_has_mark_cost(pending)?
+        {
+            return self.finish_activation_mark_cost(actor, option_ids, pending);
+        }
         if flow == Some("activated-mark-payment") {
             return self.finish_servants_mark_payment(actor, &option, pending);
         }

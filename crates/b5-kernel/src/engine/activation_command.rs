@@ -33,7 +33,8 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 68] = [
+const COMMAND_KEYS: [&str; 69] = [
+    "purgeFactionMarkCost",
     "rotateTargetAndPurgeMark",
     "optionalRestoreUpTo",
     "requireReadyTarget",
@@ -1697,6 +1698,61 @@ fields
             };
             if !marks.contains(&chosen) {
                 return rejected("That mark cannot be removed.");
+            }
+        }
+        // ts: Engine.finishActivate, the payment of purgeFactionMarkCost
+        let mut mark_payment: Vec<String> = Vec::new();
+        if let Some(cost) = activated.purge_faction_mark_cost.as_ref() {
+            let holders = self.mark_cost_holders(actor, cost.mark)?;
+            let available: i64 = holders.iter().map(|(_, count)| count).sum();
+            if self.purge_mark_blocked(cost.mark)? || (available as f64) < cost.amount as f64 {
+                return rejected("Not enough removable marks for this action.");
+            }
+            let name = serde_json::to_value(cost.mark)
+                .ok().and_then(|value| value.as_str().map(str::to_owned))
+                .ok_or(EngineError::Invariant("a mark name"))?;
+            let Some(selected) = named_payer else {
+                let mut options = Vec::new();
+                let mut entries = Map::new();
+                for (holder, count) in holders {
+                    let title = self.def(holder)?.name.clone();
+                    for index in 0..count {
+                        let id = format!("{}|{index}", holder.id);
+                        options.push(json!({"id": id, "label": format!("{title}: {name} mark {}", index + 1)}));
+                        entries.insert(id, json!(holder.entry_generation));
+                    }
+                }
+                let generation = self.instance(instance_id)?.entry_generation;
+                let target_generation = target_id.and_then(|id| self.state.instances.get(id)).map(|card| card.entry_generation);
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": format!("Choose {} {name} marks to purge.", cost.amount),
+                    "publicPrompt": format!("{} is choosing mark payment.", self.name(actor)),
+                    "options": options, "min": cost.amount, "max": cost.amount,
+                }), super::helpers::literal(json!({
+                    "flow": "activated-mark-payment", "choiceId": activated.choice_id, "sourceId": instance_id,
+                    "generation": generation, "targetId": target_id, "targetGeneration": target_generation,
+                    "turn": self.state.turn, "entries": entries,
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            mark_payment = selected.split(',').map(str::to_owned).collect();
+            if mark_payment.len() as f64 != cost.amount as f64
+                || mark_payment.iter().any(|id| !holders.iter().any(|(holder, _)| holder.id == *id))
+                || holders.iter().any(|(holder, count)| {
+                    mark_payment.iter().filter(|id| **id == holder.id).count() as i64 > *count
+                })
+            {
+                return rejected("That mark payment changed.");
+            }
+        }
+        if let Some(cost) = activated.purge_faction_mark_cost.as_ref() {
+            for holder in &mark_payment {
+                let op = super::helpers::literal(json!({
+                    "op": "purgeMark", "mark": cost.mark, "amount": 1, "exactQuantity": true,
+                }))?;
+                self.apply_ops(actor, instance_id, &[op], std::slice::from_ref(holder))?;
             }
         }
         // ts: Engine.finishActivate, printedPayment

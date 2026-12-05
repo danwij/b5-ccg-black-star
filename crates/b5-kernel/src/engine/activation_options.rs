@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 77] = [
+const SUPPORTED_KEYS: [&str; 78] = [
+    "purgeFactionMarkCost",
     "rotateTargetAndPurgeMark",
     "optionalRestoreUpTo",
     "requireReadyTarget",
@@ -1270,6 +1271,28 @@ impl Engine {
         Ok(marks)
     }
 
+    /// The controlled cards whose marks can pay an activation's `purgeFactionMarkCost`.
+    pub(super) fn mark_cost_holders(
+        &self,
+        actor: &str,
+        mark: MarkName,
+    ) -> EngineResult<Vec<(&CardInstance, i64)>> {
+        self.fate_awaits_guard()?;
+        let mut holders = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card)
+                || !matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location)
+            {
+                continue;
+            }
+            let count = super::helpers::safe_integer(self.simple_purgeable_total(card, mark)?, "purgeable marks")?;
+            if count > 0 {
+                holders.push((card, count));
+            }
+        }
+        Ok(holders)
+    }
+
     // ts: Engine.activationTargetOptions and finishActivate, requireRecentUnrestIncrease
     /// Not part of `activatedTargetLegal`, so it never hides an ability choice.
     pub(super) fn unrest_requirement_met(
@@ -1553,6 +1576,16 @@ impl Engine {
                 || self.removable_marks(target)?.is_empty())
         {
             return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, purgeFactionMarkCost
+        if let Some(cost) = ability.purge_faction_mark_cost.as_ref() {
+            let mut total = 0.0;
+            for (_, count) in self.mark_cost_holders(actor, cost.mark)? {
+                total += count as f64;
+            }
+            if self.purge_mark_blocked(cost.mark)? || total < cost.amount as f64 {
+                return Ok(false);
+            }
         }
         // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
         if ability.ops.iter().any(|op| op.op() == "agendaRoundNeutralize") {
