@@ -1402,8 +1402,10 @@ impl Engine {
             option.starts_with("valens-war:"),
             "resolveAftermath: Valen's War",
         )?;
-        if option.starts_with("aftermath:") && quoted.is_some() {
-            self.prepare_dark_legacy_guard(actor)?;
+        if let Some(id) = option.strip_prefix("aftermath:")
+            && self.prepare_dark_legacy(actor, id, "aftermath", option)?
+        {
+            return Ok(());
         }
         let conflict = self
             .current_resolving()?

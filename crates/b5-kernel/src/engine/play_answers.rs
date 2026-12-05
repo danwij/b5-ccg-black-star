@@ -740,7 +740,7 @@ impl Engine {
         let amount = serde_json::to_value(amount)
             .map_err(|error| EngineError::Unrepresentable(format!("a strength: {error}")))?;
         Ok(match amount.as_str() {
-            Some("vorlon-influence") => self.play_vorlon_influence(card)?,
+            Some("vorlon-influence") => self.play_vorlon_influence(actor, card)?,
             Some("paid-half") => (variable_amount.unwrap_or(0.0) / 2.0).floor(),
             Some("techno-mages") => 3.0 * self.techno_mage_count(actor)?,
             Some("rotated-ability") => {

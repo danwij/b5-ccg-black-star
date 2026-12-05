@@ -56,7 +56,7 @@ impl Engine {
                 let military =
                     self.reader()
                         .current_ability(target, &*self.def(target)?, AbilityName::Military)?;
-                if military <= self.play_shadow_influence(self.instance(source_id)?)? {
+                if military <= self.play_shadow_influence(actor, self.instance(source_id)?)? {
                     self.set_direct_neutralization(actor, source_id, id, true)?;
                 }
                 continue;

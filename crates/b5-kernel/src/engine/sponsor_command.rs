@@ -167,7 +167,10 @@ impl Engine {
                 return self.prompt_observer_consent(actor, instance_id, "observer-target", options, resume);
             }
         }
-        self.prepare_dark_legacy_guard(actor)?;
+        let resumed = json!([instance_id, destination, enhancement_host]).to_string();
+        if self.prepare_dark_legacy(actor, instance_id, "sponsor", &resumed)? {
+            return Ok(());
+        }
         self.state.acolyte_uses = None;
         let card = self.must_control_hand(actor, instance_id)?;
         guard(

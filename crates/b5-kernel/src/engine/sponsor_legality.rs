@@ -1179,7 +1179,7 @@ impl Engine {
     }
 
     // ts: Engine.legacySources
-    fn legacy_sources(&self, actor: &str, side: MarkName) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn legacy_sources(&self, actor: &str, side: MarkName) -> EngineResult<Vec<&CardInstance>> {
         let mut result = Vec::new();
         for source in controlled(&self.state.instances, actor) {
             if !self.in_play(source) || source.face_down || self.host_text_blanked(source)? {

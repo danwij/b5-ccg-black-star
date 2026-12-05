@@ -13,6 +13,9 @@ use super::{
     helpers::{active_factions, controlled, faction, literal},
 };
 use crate::model::{
+    BehaviorCopyEntryKind, ConflictBehaviorTargetAgenda,
+    ConflictStateContinuityCompensationTarget,
+    CardInstanceShadowPlay, MarkName,
     CardType, ConflictBehavior, ConflictBehaviorAutomaticOppositionFrom,
     ConflictBehaviorConditionConflict, ConflictBehaviorConference, ConflictBehaviorConflictControl,
     ConflictBehaviorMultilateralOutcome, ConflictBehaviorTargetFaction, IdentityClass, JsNumber,
@@ -345,20 +348,149 @@ impl Engine {
     }
 
     // ts: Engine.prepareDarkLegacy
-    /// Without a Shadow or Vorlon legacy enhancement nothing is asked.
-    pub(crate) fn prepare_dark_legacy_guard(&self, actor: &str) -> EngineResult<()> {
-        for source in controlled(&self.state.instances, actor) {
-            if self.in_play(source)
-                && self.behavior(source)?.is_some_and(|b| {
-                    b.enhancement.as_ref().is_some_and(|e| {
-                        e.dark_legacy == Some(true) || e.vorlon_legacy == Some(true)
-                    })
-                })
+    /// True when it asked which influence value this play uses.
+    pub(crate) fn prepare_dark_legacy(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        kind: &str,
+        option: &str,
+    ) -> EngineResult<bool> {
+        let Some(card) = self.state.instances.get(card_id) else {
+            return Ok(false);
+        };
+        if self.zone_seat(card) != actor || card.zone != ZoneName::Hand {
+            return Ok(false);
+        }
+        let generation = card.entry_generation;
+        let mut ask = None;
+        for side in [MarkName::Shadow, MarkName::Vorlon] {
+            if self.selected_legacy_influence(actor, card, side)?.is_none()
+                && self.legacy_side_available(actor, card, side)?
             {
-                return unsupported("prepareDarkLegacy");
+                ask = Some(side);
+                break;
             }
         }
-        Ok(())
+        let Some(side) = ask else {
+            return Ok(false);
+        };
+        let (side_id, label, title, global) = if side == MarkName::Shadow {
+            ("shadow", "Shadow", "Dark Legacy", self.state.shadow_influence)
+        } else {
+            ("vorlon", "Vorlon", "We Have Always Been Here", self.state.vorlon_influence)
+        };
+        let marks = self.faction_mark_total(faction(&self.state, actor)?, side)?;
+        let source = self
+            .legacy_sources(actor, side)?
+            .first()
+            .map(|source| (source.id.clone(), source.entry_generation))
+            .ok_or(EngineError::Invariant("a legacy side without a source"))?;
+        let partial = json!({
+            "questionSourceId": source.0,
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": format!("Choose {label} influence for this non-agenda play."),
+            "publicPrompt": format!("{} may use {title}.", self.name(actor)),
+            "options": [
+                { "id": "global", "label": format!("Use global {label} influence ({global})") },
+                { "id": "marks", "label": format!("Use your faction's {label} Marks ({marks})") },
+            ],
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        for (key, value) in [
+            ("flow", json!("dark-legacy")),
+            ("side", json!(side_id)),
+            ("grantId", json!(source.0)),
+            ("grantGeneration", json!(source.1)),
+            ("sourceId", json!(card_id)),
+            ("generation", json!(generation)),
+            ("turn", json!(self.state.turn)),
+            ("kind", json!(kind)),
+            ("option", json!(option)),
+            ("mercenary", json!(false)),
+        ] {
+            resume.insert(key.to_owned(), value);
+        }
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    /// ts: resolveChoice's `dark-legacy` flow.
+    pub(crate) fn finish_dark_legacy(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or("");
+        let number = |key: &str| pending.resume.get(key).and_then(Value::as_i64);
+        let (id, kind, resumed) = (text("sourceId"), text("kind"), text("option"));
+        let side = if text("side") == "vorlon" { MarkName::Vorlon } else { MarkName::Shadow };
+        let changed = || EngineError::Rejected("That Dark Legacy play changed.".to_owned());
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        if Some(source.entry_generation) != number("generation")
+            || Some(self.state.turn) != number("turn")
+            || !self.legacy_side_available(actor, source, side)?
+        {
+            return Err(changed());
+        }
+        let generation = source.entry_generation;
+        let grant = Some(text("grantId")).filter(|grant| !grant.is_empty());
+        if let Some(grant) = grant
+            && !self.legacy_sources(actor, side)?.iter().any(|held| {
+                held.id == grant && Some(held.entry_generation) == number("grantGeneration")
+            })
+        {
+            return rejected("That influence substitution grant changed.");
+        }
+        if !["global", "marks"].contains(&option) {
+            return rejected(if side == MarkName::Shadow {
+                "Choose a Shadow influence value."
+            } else {
+                "Choose a Vorlon influence value."
+            });
+        }
+        let marks = option == "marks";
+        let value = if marks {
+            super::helpers::safe_integer(self.faction_mark_total(faction(&self.state, actor)?, side)?, "legacy marks")?
+        } else if side == MarkName::Shadow {
+            self.state.shadow_influence
+        } else {
+            self.state.vorlon_influence
+        };
+        let chosen = Box::new(CardInstanceShadowPlay {
+            generation,
+            turn: self.state.turn,
+            value,
+            grant_id: grant.filter(|_| marks).map(str::to_owned),
+            grant_generation: number("grantGeneration").filter(|_| marks && grant.is_some()),
+        });
+        let source = self.instance_mut(id)?;
+        if side == MarkName::Shadow {
+            source.shadow_play = Some(chosen);
+        } else {
+            source.vorlon_play = Some(chosen);
+        }
+        if self.prepare_dark_legacy(actor, id, kind, resumed)? {
+            return Ok(());
+        }
+        match kind {
+            "conflict" => self.resolve_declare(actor, resumed),
+            "aftermath" => self.resolve_aftermath(actor, resumed),
+            "play" => self.begin_play(actor, id),
+            "sponsor" => {
+                let args: (String, Option<String>, Option<String>) = serde_json::from_str(resumed)
+                    .map_err(|_| EngineError::Invariant("unreadable sponsor arguments"))?;
+                self.begin_sponsor_hosted(actor, &args.0, args.1.as_deref(), args.2.as_deref())
+            }
+            _ => self.resolve_action(actor, resumed),
+        }
     }
 
     // ts: Engine.consumeUnique
@@ -575,11 +707,9 @@ impl Engine {
             return Ok(());
         }
         if let Some(id) = option.strip_prefix("declare:")
-            && let Some(card) = self.state.instances.get(id)
-            && card.zone == ZoneName::Hand
-            && self.zone_seat(card) == actor
+            && self.prepare_dark_legacy(actor, id, "conflict", option)?
         {
-            self.prepare_dark_legacy_guard(actor)?;
+            return Ok(());
         }
         if option.starts_with("declare-deck:") {
             return unsupported("resolveDeclare: a deck declaration");
@@ -873,13 +1003,13 @@ impl Engine {
             Some(ConflictBehaviorAutomaticOppositionFrom::ShadowInfluence) => {
                 partial.insert(
                     "automaticOpposition".to_owned(),
-                    number(self.play_shadow_influence(card)?),
+                    number(self.play_shadow_influence(actor, card)?),
                 );
             }
             Some(ConflictBehaviorAutomaticOppositionFrom::MaxShadowVorlon) => {
                 let amount = crate::model::js::max(
-                    self.play_shadow_influence(card)?,
-                    self.play_vorlon_influence(card)?,
+                    self.play_shadow_influence(actor, card)?,
+                    self.play_vorlon_influence(actor, card)?,
                 );
                 partial.insert("automaticOpposition".to_owned(), number(amount));
             }
@@ -945,8 +1075,9 @@ impl Engine {
         {
             return unsupported("promptDrakhConflictDeclaration");
         }
-        if spec.target_agenda.is_some() {
-            return unsupported("promptAgendaConflictTarget");
+        if let Some(gate) = &spec.target_agenda {
+            let copies = behavior.copy_entry_kind == Some(BehaviorCopyEntryKind::Agenda);
+            return self.prompt_agenda_conflict_target(actor, partial, spec, gate, copies);
         }
         if spec.target_discard_character.is_some() {
             return unsupported("promptDiscardCharacterConflictTarget");
@@ -1135,7 +1266,7 @@ impl Engine {
             }
             let card = self.instance(card_id)?;
             let threshold =
-                2.0 * (self.play_shadow_influence(card)? + self.play_vorlon_influence(card)?);
+                2.0 * (self.play_shadow_influence(actor, card)? + self.play_vorlon_influence(actor, card)?);
             if combined < threshold {
                 return rejected(
                     "ISA influence must be at least twice combined Shadow and Vorlon influence.",
@@ -1277,6 +1408,115 @@ impl Engine {
         );
         resume.insert("targetGenerations".to_owned(), Value::Object(generations));
         Ok(resume)
+    }
+
+    // ts: Engine.promptAgendaConflictTarget
+    fn prompt_agenda_conflict_target(
+        &mut self,
+        actor: &str,
+        partial: Map<String, Value>,
+        spec: &ConflictBehavior,
+        gate: &ConflictBehaviorTargetAgenda,
+        copies: bool,
+    ) -> EngineResult<()> {
+        if copies {
+            return unsupported("copyAgendaAllowed");
+        }
+        let mut options = Vec::new();
+        for card in self.state.instances.values() {
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Agenda || card.zone != ZoneName::Agenda {
+                continue;
+            }
+            if spec.continuity_policy == Some(crate::model::ContinuityCardPolicy::Compensation)
+                && self.continuity_agenda_power(card)? <= 0.0
+            {
+                continue;
+            }
+            if gate.other_controller == Some(true) && card.controller_seat == actor
+                || gate.exclude_drakh == Some(true)
+                    && definition.printed_race.as_deref() == Some("Drakh")
+                || gate.require_non_major == Some(true)
+                    && self.behavior(card)?.is_some_and(|b| {
+                        b.agenda.as_ref().is_some_and(|a| a.major)
+                    })
+                || gate.require_hidden == Some(true) && !card.face_down
+            {
+                continue;
+            }
+            let label = if card.face_down {
+                "Hidden agenda".to_owned()
+            } else {
+                definition.name.clone()
+            };
+            options.push((format!("agenda-target:{}", card.id), label));
+        }
+        if options.is_empty() {
+            return rejected("There is no legal agenda target for that conflict.");
+        }
+        let ids: Vec<String> = options.iter().map(|(id, _)| id.clone()).collect();
+        let resume = self.conflict_target_resume("agenda-conflict-target", &partial, &ids)?;
+        self.prompt_target(
+            actor,
+            &TargetQuestion {
+                kind: "agenda-conflict-target",
+                prompt: "Choose the target agenda.",
+                public_noun: "an agenda target",
+                source: None,
+            },
+            options,
+            resume,
+        )
+    }
+
+    // ts: Engine.finishAgendaConflictTarget
+    fn finish_agenda_conflict_target(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let Some(agenda_id) = option.strip_prefix("agenda-target:") else {
+            return rejected("Illegal agenda target.");
+        };
+        let Some(agenda) = self.state.instances.get(agenda_id) else {
+            return rejected("That agenda is missing.");
+        };
+        let generation = agenda.entry_generation;
+        let controller = agenda.controller_seat.clone();
+        let face_down = agenda.face_down;
+        let definition = self.def(agenda)?;
+        let identity_key = definition.identity_key.clone();
+        let name = definition.name.clone();
+        let partial = resume_partial(pending)?;
+        self.validate_reviewed_conflict_target(actor, agenda_id, &partial, pending)?;
+        let conflict_id = self.add_conflict(&partial)?;
+        let behavior_id = self.conflict(&conflict_id)?.behavior_id.clone();
+        let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let conflict = self.conflict_mut(&conflict_id)?;
+        conflict.target_card_id = Some(agenda_id.to_owned());
+        if spec.is_some_and(|s| {
+            s.continuity_policy == Some(crate::model::ContinuityCardPolicy::Compensation)
+        }) {
+            conflict.continuity_compensation_target =
+                Some(ConflictStateContinuityCompensationTarget {
+                    id: agenda_id.to_owned(),
+                    generation,
+                    seat: controller.clone(),
+                    identity_key,
+                });
+        }
+        if spec.is_some_and(|s| {
+            s.targeted_resolution == Some(crate::model::ConflictBehaviorTargetedResolution::TrialFire)
+        }) {
+            conflict.target_faction_seat = Some(controller);
+        }
+        conflict.target_card_generation = Some(generation);
+        let target = if face_down { "a hidden agenda" } else { name.as_str() };
+        let message = format!("{} targets {target}.", self.name(actor));
+        self.log("public", &message, None)?;
+        self.next_declaration()
     }
 
     // ts: Engine.promptFactionConflictTarget
@@ -2142,6 +2382,7 @@ impl Engine {
     ) -> EngineResult<()> {
         let before = self.state.conflicts.len();
         match flow {
+            "agenda-conflict-target" => self.finish_agenda_conflict_target(actor, option, pending),
             "faction-conflict-target" => {
                 self.finish_faction_conflict_target(actor, option, pending)
             }
@@ -2450,7 +2691,7 @@ impl Engine {
         conflict.target_card_id = Some(target_id.to_owned());
         conflict.target_card_generation = Some(generation);
         if behavior.as_ref().is_some_and(|b| {
-            b.copy_entry_kind == Some(crate::model::BehaviorCopyEntryKind::Reverse)
+            b.copy_entry_kind == Some(BehaviorCopyEntryKind::Reverse)
         }) {
             return unsupported("promptCopyEnhancementDestination");
         }

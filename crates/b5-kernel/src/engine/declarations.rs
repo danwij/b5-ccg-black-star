@@ -1313,6 +1313,8 @@ impl Engine {
                     | "bluff-target"
                     | "war-target"
                     | "faction-pair-conflict-target"
+                    | "agenda-conflict-target"
+                    | "dark-legacy"
                     | "motive-payment"
                     | "search"
                     | "search-outcome"
@@ -2019,6 +2021,9 @@ impl Engine {
         if flow == Some("response") {
             return self.resolve_response(actor, &option, pending);
         }
+        if flow == Some("dark-legacy") {
+            return self.finish_dark_legacy(actor, &option, pending);
+        }
         if flow == Some("action") {
             if option.starts_with("attack:") {
                 self.attack_consent_guard(actor, &option)?;
@@ -2033,6 +2038,7 @@ impl Engine {
         }
         if let Some(
             flow @ ("faction-conflict-target"
+            | "agenda-conflict-target"
             | "character-conflict-target"
             | "location-conflict-target"
             | "any-in-play-conflict-target"),

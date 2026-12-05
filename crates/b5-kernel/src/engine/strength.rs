@@ -453,7 +453,7 @@ impl Engine {
         }
         let automatic_opposition = if text_active && rule.is_some_and(|rule| truthy(rule.death_of_kosh)) {
             match self.conflict_card(conflict) {
-                Some(source) => self.play_vorlon_influence(source)?,
+                Some(source) => self.play_vorlon_influence(&conflict.initiator_seat, source)?,
                 None => self.state.vorlon_influence as f64,
             }
         } else {

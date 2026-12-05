@@ -1881,8 +1881,8 @@ impl Engine {
             if op.op() == "conditionalElderPlayBans" {
                 let source = self.instance(source_id)?;
                 let babylon = self.effective_babylon_influence()?.0;
-                let shadow = babylon > self.play_shadow_influence(source)?;
-                let vorlon = babylon > self.play_vorlon_influence(source)?;
+                let shadow = babylon > self.play_shadow_influence(actor, source)?;
+                let vorlon = babylon > self.play_vorlon_influence(actor, source)?;
                 let mut rules = Vec::new();
                 for (active, kind) in [(shadow, "ban-shadow-plays"), (vorlon, "ban-vorlon-plays")] {
                     if active {
@@ -3856,7 +3856,7 @@ impl Engine {
                 Ok(())
             }
             "spreadUnrestFromShadowInfluence" => {
-                let amount = safe_integer((self.play_shadow_influence(self.instance(source_id)?)? / 10.0 + 0.5).floor(), "spread unrest")?;
+                let amount = safe_integer((self.play_shadow_influence(actor, self.instance(source_id)?)? / 10.0 + 0.5).floor(), "spread unrest")?;
                 let mut recipients = Vec::new();
                 for seat in active_factions(&self.state) {
                     if self.faction_mark_total(seat, MarkName::Shadow)? == 0.0

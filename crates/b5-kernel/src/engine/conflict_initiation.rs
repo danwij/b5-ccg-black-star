@@ -11,6 +11,8 @@ use super::{
     helpers::{active_factions, controlled, faction, literal, safe_integer},
 };
 use crate::model::{
+    MarkName,
+    ConflictStateInitiationOperations, ConflictStateInitiationOperationsMark, SeatIdAmount,
     CardInstance, ConflictBehaviorAutomaticOppositionFrom, ConflictBehaviorConference,
     ConflictBehaviorConflictControl, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
     PhaseName, TurnRuleKind, ZoneName,
@@ -79,29 +81,16 @@ fn flag(partial: &Map<String, Value>, key: &str) -> bool {
 }
 
 impl Engine {
-    // ts: Engine.playShadowInfluence
-    /// A chosen influence substitution from a grant is not translated.
-    pub(crate) fn play_shadow_influence(&self, card: &CardInstance) -> EngineResult<f64> {
-        if let Some(selected) = card.shadow_play.as_ref()
-            && selected.generation == card.entry_generation
-            && selected.turn == self.state.turn
-            && self.def(card)?.primary_type != crate::model::CardType::Agenda
-        {
-            return unsupported("selectedLegacyInfluence");
-        }
-        Ok(self.state.shadow_influence as f64)
+    // ts: Engine.playShadowInfluence, without a preview
+    pub(crate) fn play_shadow_influence(&self, actor: &str, card: &CardInstance) -> EngineResult<f64> {
+        let selected = self.selected_legacy_influence(actor, card, MarkName::Shadow)?;
+        Ok(selected.unwrap_or(self.state.shadow_influence as f64))
     }
 
-    // ts: Engine.playVorlonInfluence
-    pub(crate) fn play_vorlon_influence(&self, card: &CardInstance) -> EngineResult<f64> {
-        if let Some(selected) = card.vorlon_play.as_ref()
-            && selected.generation == card.entry_generation
-            && selected.turn == self.state.turn
-            && self.def(card)?.primary_type != crate::model::CardType::Agenda
-        {
-            return unsupported("selectedLegacyInfluence");
-        }
-        Ok(self.state.vorlon_influence as f64)
+    // ts: Engine.playVorlonInfluence, without a preview
+    pub(crate) fn play_vorlon_influence(&self, actor: &str, card: &CardInstance) -> EngineResult<f64> {
+        let selected = self.selected_legacy_influence(actor, card, MarkName::Vorlon)?;
+        Ok(selected.unwrap_or(self.state.vorlon_influence as f64))
     }
 
     // ts: Engine.finalizeIsaDeclaration
@@ -679,8 +668,9 @@ impl Engine {
         let blanked = self.reader().declaration_blanks(card)?;
         let card_behavior = self.behavior(card)?;
         let effect = card_behavior.as_ref().and_then(|b| b.conflict.clone());
-        let shadow = self.play_shadow_influence(card)?;
-        let vorlon = self.play_vorlon_influence(card)?;
+        let initiator_seat = self.conflict(id)?.initiator_seat.clone();
+        let shadow = self.play_shadow_influence(&initiator_seat, card)?;
+        let vorlon = self.play_vorlon_influence(&initiator_seat, card)?;
         let conflict = self.conflict_mut(id)?;
         conflict.declaration_source_generation = Some(generation);
         if tyranny {
@@ -815,6 +805,78 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.agendaRoundApplyInitiation
+    fn agenda_round_apply_initiation(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if conflict.agenda_round_initiation_done == Some(true)
+            || conflict.status != ConflictStateStatus::Initiated
+        {
+            return Ok(());
+        }
+        let skip = conflict.declaration_blanked_at_reveal == Some(true)
+            || conflict.initiation_operations.as_ref().is_some_and(|ops| !ops.is_empty());
+        let card_id = conflict.card_instance_id.clone().unwrap_or_default();
+        let actor = conflict.initiator_seat.clone();
+        let behavior = crate::engine::content::get_behavior(Some(&conflict.behavior_id))?;
+        self.conflict_mut(id)?.agenda_round_initiation_done = Some(true);
+        let Some(effect) = behavior.as_ref().and_then(|b| b.conflict.as_ref()) else {
+            return Ok(());
+        };
+        if skip || !self.state.instances.contains_key(&card_id) {
+            return Ok(());
+        }
+        self.conflict_mut(id)?.initiation_operations.get_or_insert_with(Vec::new);
+        let mut ops = Vec::new();
+        if let Some(grant) = &effect.on_initiate_ambassador_marks {
+            let mark = grant.mark;
+            let target = match self.ambassador_card(faction(&self.state, &actor)?) {
+                Some(card) if self.mark_gain_allowed(card, mark)? => Some(card.id.clone()),
+                _ => None,
+            };
+            if let Some(target) = target {
+                let before: std::collections::HashMap<String, i64> = self
+                    .state
+                    .instances
+                    .values()
+                    .map(|c| (c.id.clone(), c.marks.get(mark).unwrap_or(0)))
+                    .collect();
+                let op = literal(json!({"op":"addMark","mark":mark,"amount":grant.amount}))?;
+                self.apply_ops(&actor, &card_id, &[op], &[target])?;
+                for recipient in self.state.instances.values() {
+                    let gained = recipient.marks.get(mark).unwrap_or(0)
+                        - before.get(&recipient.id).copied().unwrap_or(0);
+                    if gained > 0 {
+                        ops.push(ConflictStateInitiationOperations::Mark(
+                            ConflictStateInitiationOperationsMark {
+                                target_id: recipient.id.clone(),
+                                generation: recipient.entry_generation,
+                                mark,
+                                amount: gained,
+                            },
+                        ));
+                    }
+                }
+            }
+        }
+        if let Some(unrest) = effect.on_initiate_set_unrest {
+            let before = faction(&self.state, &actor)?.unrest;
+            self.set_unrest(&actor, unrest.0, "", &actor)?;
+            let after = faction(&self.state, &actor)?.unrest;
+            self.record_unrest_change(&actor, after - before)?;
+            ops.push(ConflictStateInitiationOperations::Unrest(SeatIdAmount {
+                seat_id: actor.clone(),
+                amount: after - before,
+            }));
+            let message = format!("{}'s unrest is set to {after}.", self.name(&actor));
+            self.log("public", &message, None)?;
+        }
+        self.conflict_mut(id)?
+            .initiation_operations
+            .get_or_insert_with(Vec::new)
+            .extend(ops);
+        Ok(())
+    }
+
     // ts: Engine.applyInitiationSupport
     /// Treaty opposition, initiation text, plague species, late raids, the virus, arrogance,
     /// Death of Kosh, Force Majeure and taking sides are not translated.
@@ -833,27 +895,7 @@ impl Engine {
         {
             return unsupported("applyInitiationSupport: treaty opposition");
         }
-        // ts: Engine.agendaRoundApplyInitiation
-        if conflict.agenda_round_initiation_done != Some(true) && initiated {
-            let ops_pending = conflict
-                .initiation_operations
-                .as_ref()
-                .is_some_and(|ops| !ops.is_empty());
-            if !(blanked || ops_pending)
-                && self.state.instances.contains_key(&card_id)
-                && let Some(effect) = spec
-            {
-                if effect.on_initiate_ambassador_marks.is_some()
-                    || effect.on_initiate_set_unrest.is_some()
-                {
-                    return unsupported("agendaRoundApplyInitiation");
-                }
-                self.conflict_mut(id)?
-                    .initiation_operations
-                    .get_or_insert_with(Vec::new);
-            }
-            self.conflict_mut(id)?.agenda_round_initiation_done = Some(true);
-        }
+        self.agenda_round_apply_initiation(id)?;
         if spec
             .is_some_and(|s| s.council_policy == Some(crate::model::EffectOpObject70Kind::Plague))
         {

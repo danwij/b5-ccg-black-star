@@ -384,7 +384,9 @@ impl Engine {
                 entry.event_application_actual = None;
             }
         }
-        self.prepare_dark_legacy_guard(actor)?;
+        if self.prepare_dark_legacy(actor, instance_id, "play", instance_id)? {
+            return Ok(());
+        }
         let card = self.must_control_hand(actor, instance_id)?;
         let full = self.behavior(card)?;
         guard(
@@ -3088,7 +3090,7 @@ impl Engine {
         )?;
         if set(event.require_influence_above_shadow_vorlon) {
             let card = self.instance(card_id)?;
-            let floor = self.play_shadow_influence(card)? + self.play_vorlon_influence(card)?;
+            let floor = self.play_shadow_influence(actor, card)? + self.play_vorlon_influence(actor, card)?;
             if faction(&self.state, actor)?.influence_rating as f64 <= floor {
                 return rejected("Your influence must exceed combined Shadow and Vorlon influence.");
             }
