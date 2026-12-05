@@ -362,9 +362,11 @@ impl Engine {
             return Err(EngineError::Rejected("That Draw service changed.".to_owned()));
         }
         let source_id = option.split(':').nth(1).unwrap_or_default().to_owned();
+        // Rotating the host queues a discard-and-draw offer, which is not translated.
         if option.starts_with("draw-cycle:") {
-            self.rotate_location_for_effect(&source_id, actor)?;
-        } else {
+            return unsupported("resolveDrawService: draw-cycle");
+        }
+        {
             let source = self.instance(&source_id)?;
             let generation = source.entry_generation;
             let behavior = self.behavior(source)?;
