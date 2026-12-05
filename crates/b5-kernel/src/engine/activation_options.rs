@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 65] = [
+const SUPPORTED_KEYS: [&str; 66] = [
+    "conflictMustTargetController",
     "recentUnrestThisTurn",
     "requireRecentUnrestIncrease",
     "targetPassedSinceLastAction",
@@ -1429,6 +1430,15 @@ impl Engine {
                 &self.target_seat(&[id], actor),
                 ability.recent_unrest_this_turn == Some(true),
             )? {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, conflictMustTargetController
+        if ability.conflict_must_target_controller == Some(true) {
+            let Some(conflict) = self.state.conflicts.iter().find(|c| Some(c.id.as_str()) == target_id) else {
+                return Ok(false);
+            };
+            if !self.conflict_targets_controller(conflict, &source.controller_seat)? {
                 return Ok(false);
             }
         }
