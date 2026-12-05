@@ -179,6 +179,8 @@ pub struct Engine {
     pub offers: NativeOffers,
     /// Card behaviors already worked out in the `&self` read in progress, if any.
     pub(crate) behavior_scope: behavior::BehaviorScope,
+    /// Table reads kept by the `&self` read in progress, if any.
+    pub(crate) read_cache: blanking::ReadCache,
 }
 
 /// ts: the value of `Engine.nativeCharacterOfferStates` for the current state. TypeScript keys it
@@ -355,6 +357,7 @@ impl Engine {
             context: CommandContext::default(),
             offers: NativeOffers::default(),
             behavior_scope: behavior::BehaviorScope::default(),
+            read_cache: blanking::ReadCache::default(),
         }
     }
 }

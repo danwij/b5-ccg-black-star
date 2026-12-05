@@ -821,8 +821,12 @@ impl Engine {
         self.project_view(recipient, &to_json(&self.state)?, true)
     }
 
-    // ts: Engine.projectView (live)
+    // ts: Engine.projectView (live), inside withProjectionStatCache
     fn project_view(&self, recipient: &str, state: &Value, planning: bool) -> EngineResult<Value> {
+        self.read_cache.enter(|| self.scoped_project_view(recipient, state, planning))
+    }
+
+    fn scoped_project_view(&self, recipient: &str, state: &Value, planning: bool) -> EngineResult<Value> {
         let access = self.projection_access(recipient, false);
         let you = access.you;
         let pending = self.state.pending.as_ref();

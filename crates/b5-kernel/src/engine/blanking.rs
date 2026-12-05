@@ -4,8 +4,8 @@
 //! These TypeScript helpers read three pieces of module-level context keyed by the state: the
 //! effect recipient (`withEffectRecipient`), and two recursion guards (`resolvingCopies`,
 //! `virtualHostReads`). A [`Reader`] carries them explicitly: the recipient by value, the guards
-//! shared by every reader of one query. The read-scope caches are memoization and are not
-//! translated (see the crate README).
+//! shared by every reader of one query. Of the TypeScript read-scope caches, [`ReadCache`] keeps
+//! blanking, table enhancements and agenda policies.
 
 use super::content::BehaviorCow;
 use super::{
@@ -15,12 +15,54 @@ use super::{
     helpers::action_active,
 };
 use crate::model::{
-    AbilityName, ActionGrantKind, CardDefinition, CardInstance,
+    AbilityName, ActionGrantKind, AgendaBehavior, EnhancementBehavior, CardDefinition, CardInstance,
     CardInstanceCopiedCardScope, CardType, ConflictStateStatus,
     EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, MarkName, MatchState,
     NextCardCostOrRestoreTextOrInterceptInfluence, ZoneName, js,
 };
-use std::{borrow::Cow, cell::RefCell, rc::Rc};
+use std::{borrow::Cow, cell::RefCell, collections::HashMap, rc::Rc};
+
+/// Reads already worked out in one `&self` engine read (`withProjectionStatCache`). A [`Reader`]
+/// sees only the state and the content, and the borrow of the engine keeps both unchanged, so
+/// everything is dropped when the scope closes. Only reads with no effect recipient and no open
+/// recursion guard are kept. An engine copy starts with none.
+#[derive(Debug, Default)]
+pub(crate) struct ReadCache(RefCell<Option<Reads>>);
+
+#[derive(Debug, Default)]
+struct Reads {
+    /// By card identity, for the state's own cards.
+    blanked: HashMap<usize, bool>,
+    /// Source card ID and effect.
+    enhancements: Option<Vec<(String, Cow<'static, EnhancementBehavior>)>>,
+    /// By seat.
+    policies: HashMap<String, Vec<Cow<'static, AgendaBehavior>>>,
+}
+
+impl Clone for ReadCache {
+    fn clone(&self) -> Self {
+        Self::default()
+    }
+}
+
+impl ReadCache {
+    /// Run `read` inside a scope, closing it afterwards (also on panic). A nested scope keeps
+    /// the enclosing one.
+    pub(crate) fn enter<T>(&self, read: impl FnOnce() -> T) -> T {
+        struct Close<'s>(&'s ReadCache);
+        impl Drop for Close<'_> {
+            fn drop(&mut self) {
+                self.0.0.borrow_mut().take();
+            }
+        }
+        if self.0.borrow().is_some() {
+            return read();
+        }
+        *self.0.borrow_mut() = Some(Reads::default());
+        let _close = Close(self);
+        read()
+    }
+}
 
 /// The recursion guards TypeScript keeps per state for the duration of a read.
 #[derive(Debug, Default)]
@@ -55,6 +97,7 @@ pub(crate) struct Reader<'a> {
     pub content: &'a Content,
     pub(crate) recipient: Option<&'a CardInstance>,
     guards: Rc<Guards>,
+    cache: Option<&'a ReadCache>,
 }
 
 pub(crate) type TextActive<'r, 'a> = &'r dyn Fn(&'a CardInstance) -> EngineResult<bool>;
@@ -155,6 +198,7 @@ impl Engine {
             content: &self.content,
             recipient: None,
             guards: Rc::default(),
+            cache: None,
         }
     }
 
@@ -164,6 +208,7 @@ impl Engine {
             content: &self.content,
             recipient: None,
             guards: Rc::default(),
+            cache: Some(&self.read_cache),
         }
     }
 
@@ -314,7 +359,79 @@ impl<'a> Reader<'a> {
                 return Ok(true);
             }
         }
-        self.uncached_card_text_blanked(card)
+        let Some(cache) = self.cacheable() else {
+            return self.uncached_card_text_blanked(card);
+        };
+        let key = self
+            .state
+            .instances
+            .get(&card.id)
+            .filter(|own| std::ptr::eq(*own, card))
+            .map(|_| std::ptr::from_ref(card) as usize);
+        if let Some(key) = key
+            && let Some(kept) = cache.0.borrow().as_ref().and_then(|reads| reads.blanked.get(&key).copied())
+        {
+            return Ok(kept);
+        }
+        let blanked = self.uncached_card_text_blanked(card)?;
+        if let Some(key) = key
+            && let Some(reads) = cache.0.borrow_mut().as_mut()
+        {
+            reads.blanked.insert(key, blanked);
+        }
+        Ok(blanked)
+    }
+
+    /// The scope's cache, when this read may use it: the result then depends on the state alone.
+    fn cacheable(&self) -> Option<&'a ReadCache> {
+        self.cache.filter(|_| {
+            self.recipient.is_none()
+                && self.guards.resolving_copies.borrow().is_empty()
+                && self.guards.virtual_host_reads.borrow().is_empty()
+        })
+    }
+
+    // ts: tableEnhancements (stats.ts)
+    /// `uncached_table_enhancements`, once per read scope.
+    pub(crate) fn table_enhancements(
+        &self,
+    ) -> EngineResult<Vec<(&'a CardInstance, Cow<'static, EnhancementBehavior>)>> {
+        let Some(cache) = self.cacheable() else {
+            return self.uncached_table_enhancements();
+        };
+        let kept = cache.0.borrow().as_ref().and_then(|reads| reads.enhancements.clone());
+        if let Some(kept) = kept {
+            return Ok(kept
+                .into_iter()
+                .filter_map(|(id, effect)| Some((self.state.instances.get(&id)?, effect)))
+                .collect());
+        }
+        let effects = self.uncached_table_enhancements()?;
+        if let Some(reads) = cache.0.borrow_mut().as_mut() {
+            reads.enhancements =
+                Some(effects.iter().map(|(source, effect)| (source.id.clone(), effect.clone())).collect());
+        }
+        Ok(effects)
+    }
+
+    // ts: activeAgendaPolicies (stats.ts)
+    /// `uncached_active_agenda_policies`, once per seat and read scope.
+    pub(crate) fn active_agenda_policies(
+        &self,
+        seat_id: &str,
+    ) -> EngineResult<Vec<Cow<'static, AgendaBehavior>>> {
+        let Some(cache) = self.cacheable() else {
+            return self.uncached_active_agenda_policies(seat_id);
+        };
+        let kept = cache.0.borrow().as_ref().and_then(|reads| reads.policies.get(seat_id).cloned());
+        if let Some(kept) = kept {
+            return Ok(kept);
+        }
+        let policies = self.uncached_active_agenda_policies(seat_id)?;
+        if let Some(reads) = cache.0.borrow_mut().as_mut() {
+            reads.policies.insert(seat_id.to_owned(), policies.clone());
+        }
+        Ok(policies)
     }
 
     // ts: uncachedCardTextBlanked (stats.ts)
@@ -667,6 +784,7 @@ impl<'a> Reader<'a> {
             content,
             recipient: None,
             guards: Rc::default(),
+            cache: None,
         }
     }
 

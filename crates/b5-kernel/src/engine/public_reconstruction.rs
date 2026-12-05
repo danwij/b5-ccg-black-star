@@ -347,6 +347,10 @@ impl Engine {
 
     /// The packet from a view already projected; only its visible cards are read.
     pub(crate) fn capture_public_state_from(&self, recipient: &str, view: &Value) -> EngineResult<Value> {
+        self.read_cache.enter(|| self.scoped_capture(recipient, view))
+    }
+
+    fn scoped_capture(&self, recipient: &str, view: &Value) -> EngineResult<Value> {
         let state = &self.state;
         if !state.factions.iter().any(|seat| seat.seat_id == recipient) {
             return reject("Unknown reconstruction recipient.");

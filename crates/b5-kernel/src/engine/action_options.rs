@@ -491,7 +491,7 @@ impl Engine {
         foreign: Vec<Value>,
     ) -> EngineResult<Collected> {
         // One card-behavior memo for the whole read, as TypeScript's stat cache scope.
-        self.with_behavior_scope(|| self.scoped_action_options(actor, foreign))
+        self.read_cache.enter(|| self.with_behavior_scope(|| self.scoped_action_options(actor, foreign)))
     }
 
     fn scoped_action_options(&self, actor: &str, foreign: Vec<Value>) -> EngineResult<Collected> {
