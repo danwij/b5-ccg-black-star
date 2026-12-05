@@ -347,6 +347,27 @@ impl Engine {
         })
     }
 
+    // ts: Engine.recordAidEntryPayment
+    fn record_aid_entry_payment(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        amount: f64,
+    ) -> EngineResult<()> {
+        let card = self.instance(card_id)?;
+        let key = format!("{actor}:{}", card.definition_id);
+        let fee = self.context.aid_quoted_fees.borrow().get(&key).copied().unwrap_or(0.0);
+        if fee > 0.0 && fee <= amount {
+            let paid = literal(serde_json::json!({
+                "turn": self.state.turn,
+                "generation": card.entry_generation,
+                "amount": fee as i64,
+            }))?;
+            self.instance_mut(card_id)?.aid_entry_paid = Some(Box::new(paid));
+        }
+        Ok(())
+    }
+
     // ts: Engine.reactionCardPaymentNative
     /// A shadow-requirement card's restricted budget, copied applications and balance limits are
     /// not translated.
@@ -379,19 +400,7 @@ impl Engine {
         if let Some(error) = self.pay_influence(actor, amount)? {
             return Ok(Some(error));
         }
-        // ts: Engine.recordAidEntryPayment
-        let card = self.instance(card_id)?;
-        let key = format!("{actor}:{}", card.definition_id);
-        let fee = self
-            .context
-            .aid_quoted_fees
-            .borrow()
-            .get(&key)
-            .copied()
-            .unwrap_or(0.0);
-        if fee > 0.0 && fee <= amount {
-            return unsupported("recordAidEntryPayment");
-        }
+        self.record_aid_entry_payment(actor, card_id, amount)?;
         self.instance_mut(card_id)?.reaction_entry_applications = None;
         Ok(None)
     }
