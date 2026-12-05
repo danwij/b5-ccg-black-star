@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 59] = [
+const SUPPORTED_KEYS: [&str; 60] = [
+    "minimumTargetPsi",
     "targetOtherZathras",
     "peaceTension",
     "choiceId",
@@ -1371,6 +1372,16 @@ impl Engine {
                 || self.payment_spendable(faction(&self.state, actor)?)?
                     < self.host_rotate_influence_cost(source)? + self.host_rotate_influence_cost(target)?
             {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, minimumTargetPsi
+        if let Some(minimum) = ability.minimum_target_psi {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            let definition = self.def(target)?;
+            if self.reader().current_ability(target, &definition, AbilityName::Psi)? < minimum.0 {
                 return Ok(false);
             }
         }
