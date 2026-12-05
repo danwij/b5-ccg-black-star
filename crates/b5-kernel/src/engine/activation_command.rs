@@ -97,7 +97,8 @@ const COMMAND_KEYS: [&str; 60] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 50] = [
+const COMMAND_OPS: [&str; 51] = [
+    "forceApplyInfluence",
     "filteredDeckSearch",
     "reduceAllAbilities",
     "boostNonZeroAbilities",
@@ -1089,7 +1090,8 @@ fields
                     || (super::activation_options::ranger_reveal_activation(ability) && behavior.id == "group.ranger-operations")
                     || (super::activation_options::centauri_hand_top_activation(ability) && behavior.id == "character.centauri-telepath")
                     || super::activation_options::zathras_effect(ability, None)
-                    || ability.allow_self_faction_target == Some(true) =>
+                    || ability.allow_self_faction_target == Some(true)
+                    || ability.ops.iter().any(|op| op.op() == "forceApplyInfluence") =>
             {
                 options = self.inspection_activation_faction_options(actor, source, activated)?;
             }

@@ -4026,6 +4026,7 @@ impl Engine {
                 let result = (|| {
                     let seat = faction(&self.state, &recipient)?;
                     let requested = match op.get("basis").and_then(Value::as_str) {
+                        Some("fixed") => op.get("amount").and_then(Value::as_f64).ok_or(EngineError::Invariant("a forced amount is missing"))?,
                         Some("twiceUnrest") => 2.0 * seat.unrest as f64,
                         Some("handThirds") => (self.hand(&recipient)?.iter().filter(|card| card.id != source_id).count() as f64 / 3.0).floor(),
                         _ => return Err(EngineError::Unsupported("forceApplyInfluence: another basis")),
