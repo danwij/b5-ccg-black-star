@@ -3588,6 +3588,19 @@ impl Engine {
             }
             self.record_benefit(Value::Object(receipt))?;
         }
+        // ts: Engine.finishPlay, a business entry's hand discards
+        if event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Business) {
+            let costs = self.instance(card_id)?.entry_event_choice.as_ref()
+                .and_then(|choice| choice.costs.clone())
+                .ok_or(EngineError::Invariant("Business: selected discards"))?;
+            for cost in costs {
+                let generation = self.instance(&cost.id)?.entry_generation;
+                self.record_benefit(json!({
+                    "kind": "handDiscard", "entryOrigin": "hand", "seatId": actor, "amount": 1,
+                    "targetInstanceId": cost.id, "targetEntryGeneration": generation, "sourceInstanceId": card_id,
+                }))?;
+            }
+        }
         let control = event.conflict_control.map(wire).transpose()?;
         let records_application = is_reversal(event)
             || event.ongoing_policy == Some(OngoingCardPolicy::Taunts)
