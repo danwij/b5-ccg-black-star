@@ -1416,6 +1416,32 @@ impl Engine {
         Ok(found)
     }
 
+    // ts: Engine.civicTargetOptions, counting the single-race choices
+    fn civic_single_endpoints(
+        &self,
+        actor: &str,
+        behavior_id: &str,
+        narn_or_centauri: bool,
+    ) -> EngineResult<usize> {
+        let kind = DeclaredKind { conflict_type: "diplomacy", behavior_id };
+        let gate: ConflictBehaviorTargetFaction =
+            literal(serde_json::json!({"otherFaction":false,"raceWide":true}))?;
+        let mut endpoints = std::collections::BTreeMap::new();
+        for seat in active_factions(&self.state) {
+            let accepted = self.faction_conflict_target_legal(actor, seat, &gate, &kind)?;
+            let entry = endpoints
+                .entry(self.political_race(seat))
+                .or_insert_with(|| (true, seat.race.clone()));
+            entry.0 &= accepted;
+        }
+        Ok(endpoints
+            .values()
+            .filter(|(accepted, race)| {
+                *accepted && (!narn_or_centauri || race == "Narn" || race == "Centauri")
+            })
+            .count())
+    }
+
     // ts: Engine.conversionDeclarationAllowed
     /// Motive payments, civic targets, plague species, open aggression, recurring and time jump
     /// admissions are not translated.
@@ -1549,7 +1575,12 @@ impl Engine {
         use crate::model::ConflictBehaviorCivicOutcome::{Agitation, Euphrates, Genocide};
         match spec.civic_outcome {
             Some(Agitation) if self.agitation_targets(actor)?.is_empty() => return Ok(false),
-            Some(Euphrates | Genocide) => return unsupported("civicTargetOptions"),
+            Some(Euphrates) if self.civic_single_endpoints(actor, "conflict.euphrates-treaty", true)? == 0 => {
+                return Ok(false);
+            }
+            Some(Genocide) if self.civic_single_endpoints(actor, "conflict.proof-of-genocide", false)? == 0 => {
+                return Ok(false);
+            }
             _ => {}
         }
         if spec.conflict_policy
