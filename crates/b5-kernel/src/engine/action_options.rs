@@ -330,11 +330,25 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.mercenaryOptions
+    pub(crate) fn mercenary_options(&mut self, actor: &str) -> EngineResult<Vec<Value>> {
+        let previous = std::mem::replace(&mut self.context.mercenary_options, true);
+        let options = self.action_options(actor);
+        self.context.mercenary_options = previous;
+        let mut options = options?;
+        options.retain(|option| {
+            let id = option_id(option);
+            id != "bid" && !id.starts_with("bid:")
+        });
+        Ok(options)
+    }
+
     // ts: Engine.actionOptions
     pub(crate) fn action_options(&mut self, actor: &str) -> EngineResult<Vec<Value>> {
         // Collected first: these options test other characters' actions, which records their
         // offers before this seat's own replace them.
-        let foreign = if self.war_crimes_conflict(actor).is_some() {
+        let mercenary = self.context.mercenary_options;
+        let foreign = if mercenary || self.war_crimes_conflict(actor).is_some() {
             Vec::new()
         } else {
             self.foreign_character_actions(actor)?
@@ -515,34 +529,40 @@ impl Engine {
     fn collect_action_options(&self, actor: &str, foreign: Vec<Value>) -> EngineResult<Collected> {
         let seat = faction(&self.state, actor)?;
         let mut collected = Collected::default();
-        if let Some(conflict) = self.war_crimes_conflict(actor) {
+        let mercenary = self.context.mercenary_options;
+        if let Some(conflict) = self.war_crimes_conflict(actor).filter(|_| !mercenary) {
             collected.push(
                 format!("war-crimes-vote:{}", conflict.id),
                 "Call the War Crimes Trial Babylon 5 vote (next action)".to_owned(),
             );
             return Ok(collected);
         }
-        self.pass_duties_guard(actor)?;
+        if !mercenary {
+            self.pass_duties_guard(actor)?;
+        }
         collected.push("pass".to_owned(), "Pass".to_owned());
-        self.batch_and_foreign_actions(actor, &mut collected)?;
+        if !mercenary {
+            self.batch_and_foreign_actions(actor, &mut collected)?;
+        }
         collected.options.extend(self.drakh_pawn_conflict_options(actor)?);
         collected.options.extend(foreign);
         // messiahRemoval
         guard(
-            !self.bogged_down(actor)
+            !mercenary
+                && !self.bogged_down(actor)
                 && self.any_live_behavior(|card, behavior| {
                     !card.face_down && self.is_foreign_action(behavior, "messiah")
                 })?,
             "messiahRemoval",
         )?;
-        if self.bogged_down(actor) {
+        if !mercenary && self.bogged_down(actor) {
             return self.filtered_options(collected, &[]);
         }
         self.entry_and_special_actions_guard(actor)?;
-        if self.state.substep != "mercenary" {
+        if !mercenary && self.state.substep != "mercenary" {
             collected.options.extend(self.delenn_entry_promotion_options(actor)?);
         }
-        if self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {
+        if !mercenary && self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {
             collected.options.extend(self.inspection_declaration_options(actor)?);
         }
         collected.options.extend(self.ongoing_counter_actions(actor)?);
@@ -598,7 +618,8 @@ impl Engine {
         self.control_bid_guards(actor, &mut collected)?;
         let feint: Vec<String> = Vec::new();
         guard(
-            self.feint_duty_exists(actor)
+            !mercenary
+                && self.feint_duty_exists(actor)
                 && self.state.phase == PhaseName::Action
                 && self.state.substep != "mercenary",
             "feintSheridans",

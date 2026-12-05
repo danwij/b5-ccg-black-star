@@ -251,6 +251,11 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "stateTreatmentTargetLegal",
+    "characterSponsorAllowance",
+    "babylon4Victories",
+    "playedMarkThisTurn",
+    "conditionActionLegal",
     "actionChanceOrdinal",
     "multilateralCandidates",
     "nightwatchMajority",
@@ -367,6 +372,7 @@ pub const METHODS: &[&str] = &[
     "markRequiredPlayDiscount",
     "markTotal",
     "medicalDonors",
+    "mercenaryOptions",
     "medicalLazarenn",
     "medicalPakmara",
     "mobilizationPresident",
@@ -2272,7 +2278,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "promotionPermission" => json(engine.promotion_permission(arguments.card(0)?)?),
         "promotionRestriction" => json(engine.promotion_restriction(arguments.card(0)?)?),
         "returnToPlayFromDiscard" if args.is_empty() => {
-            mutate(engine, Engine::return_zathras_from_discard)
+            mutate(engine, Engine::return_to_play_from_discard)
         }
         "highestPsiRaceTension" => {
             if args.len() != 1 { return Err(arguments.error(1, "expected one faction")); }
@@ -2317,6 +2323,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "calculateInitiative" => mutate(engine, Engine::calculate_initiative),
         "completeVerdictReveal" => mutate(engine, Engine::complete_verdict_reveal),
         // Runs on a copy, as TypeScript's does: it refreshes engine fields outside the state.
+        "mercenaryOptions" => {
+            let seat = arguments.text(0)?;
+            mutate(engine, |copy| copy.mercenary_options(seat))
+        }
         "actionOptions" => {
             let seat = arguments.text(0)?;
             mutate(engine, |copy| copy.action_options(seat))
@@ -4984,6 +4994,36 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "actionChanceOrdinal" if args.len() == 1 => {
             json(engine.action_chance_ordinal(arguments.text(0)?))
+        }
+        "conditionActionLegal" if (3..=5).contains(&args.len()) => {
+            let target = match args.get(3) {
+                Some(value) if !value.is_null() && value.get("$undefined").is_none() => {
+                    Some(arguments.card(3)?)
+                }
+                _ => None,
+            };
+            json(engine.condition_action_legal(
+                arguments.text(0)?,
+                arguments.card(1)?,
+                arguments.text(2)?,
+                target,
+                arguments.optional_text(4)?,
+            )?)
+        }
+        "playedMarkThisTurn" if (1..=2).contains(&args.len()) => {
+            let mark: crate::model::MarkName = arguments.parsed(0)?;
+            json(engine.played_mark_this_turn(mark, arguments.optional_text(1)?)?)
+        }
+        "babylon4Victories" if args.len() == 1 => {
+            json(engine.babylon4_victories(arguments.text(0)?)?)
+        }
+        "characterSponsorAllowance" if args.len() == 2 => {
+            let definition: CardDefinition = arguments.parsed(1)?;
+            json(JsNumber(engine.character_sponsor_allowance(&*arguments.seat_value(0)?, &definition)))
+        }
+        "stateTreatmentTargetLegal" if args.len() == 3 => {
+            let kind: crate::model::EventBehaviorStateTreatment = arguments.parsed(1)?;
+            json(engine.state_treatment_target_legal(arguments.text(0)?, kind, arguments.card(2)?)?)
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))

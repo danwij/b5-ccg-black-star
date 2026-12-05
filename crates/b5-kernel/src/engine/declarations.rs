@@ -1284,6 +1284,8 @@ impl Engine {
                     | "corporate-promotion"
                     | "promotion-fleet-discount"
                     | "ongoing-choice"
+                    | "chrysalis-choice"
+                    | "replacement-discard-cost"
                     | "ongoing-counter"
                     | "response-card"
                     | "entry-policy-selection"
@@ -1362,6 +1364,8 @@ impl Engine {
                     | "final-premonition-replay"
                     | "conflict-verdict"
                     | "conflict-benefit"
+                    | "conflict-character-penalty"
+                    | "conflict-influence-choice"
                     | "conflict-declaration-tension"
                     | "resolution-reaction-choice"
                     | "resolution-reaction-tension"
@@ -1500,6 +1504,9 @@ impl Engine {
         }
         if flow == Some("ordered-discard-target") {
             let option = option_ids.first().map_or("", String::as_str);
+            if self.finish_borrow_discard(actor, pending, option)? {
+                return Ok(());
+            }
             return self.finish_blue_narn_discard(actor, pending, option);
         }
         if flow == Some("guarded-discard") {
@@ -1576,6 +1583,12 @@ impl Engine {
         if flow == Some("search") {
             return self.finish_open_search(actor, pending, &option);
         }
+        if flow == Some("conflict-influence-choice") {
+            return self.finish_conflict_influence_choice(actor, pending, &option);
+        }
+        if flow == Some("conflict-character-penalty") {
+            return self.finish_character_penalty(actor, pending, &option);
+        }
         if flow == Some("search-outcome") {
             return self.finish_raid_outcome(actor, &option, pending);
         }
@@ -1598,7 +1611,7 @@ impl Engine {
             return self.finish_peace_tension(actor, pending, &option);
         }
         if flow == Some("medical-service") {
-            return self.finish_fleet_support_repairs(actor, pending, option_ids);
+            return self.finish_medical_service(actor, pending, option_ids);
         }
         if flow == Some("filtered-deck-search") {
             return self.finish_shadow_medallion_search(actor, &option, pending);
@@ -1855,6 +1868,12 @@ impl Engine {
         }
         if flow == Some("ongoing-counter") {
             return self.finish_ongoing_counter(actor, pending, &option);
+        }
+        if flow == Some("replacement-discard-cost") {
+            return self.finish_replacement_discard(actor, pending, option_ids);
+        }
+        if flow == Some("chrysalis-choice") {
+            return self.finish_chrysalis_choice(actor, pending, &option);
         }
         if flow == Some("ongoing-choice") {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("store") {

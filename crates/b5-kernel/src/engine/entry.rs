@@ -11,7 +11,7 @@ use super::{
     sponsor_discounts::typed_sponsorship_matches,
     sponsor_costs::js_name,
 };
-use crate::model::{
+use crate::model::{IdentityClass, 
     AgendaBehaviorAgendaRoundPolicy, CardDefinition, CardInstance, CardInstanceLastEntryMethod,
     CardType, MarkName, TurnRuleKind, ZoneName, js,
 };
@@ -238,10 +238,9 @@ impl Engine {
                 "You may only control one Flagship at a time."
             });
         }
-        guard(
-            character.is_some_and(|c| yes(c.chrysalis_required)),
-            "enterPlay: Chrysalis",
-        )?;
+        if character.is_some_and(|c| yes(c.chrysalis_required)) && !self.context.chrysalis_replacement.get() {
+            return rejected("Chrysalis is required to bring this character into play.");
+        }
         let replace = matches!(method, EntryMethod::Replace { .. } | EntryMethod::ReturnReplacementOnly);
         if !replace && character.is_some_and(|c| yes(c.replace_entry_only)) {
             return rejected("This character may enter only through replacement.");
@@ -312,8 +311,8 @@ impl Engine {
         self.enter_play_by(id, zone, controller, sponsoring, method)
     }
 
-    // ts: Engine.returnToPlayFromDiscard, the Zathras revival boundary.
-    pub(crate) fn return_zathras_from_discard(&mut self) -> EngineResult<()> {
+    // ts: Engine.returnToPlayFromDiscard
+    pub(crate) fn return_to_play_from_discard(&mut self) -> EngineResult<()> {
         let mut next = self.clone();
         let seats: Vec<_> = super::helpers::active_factions(&next.state)
             .map(|seat| seat.seat_id.clone())
@@ -325,20 +324,33 @@ impl Engine {
                     continue;
                 }
                 let definition = next.def(card)?;
-                if definition.primary_type != CardType::Character {
+                if definition.primary_type != CardType::Character
+                    || !next.ranger_one_available(&definition)?
+                    || (next.behavior(card)?.is_some_and(|b| {
+                        b.character.as_ref().is_some_and(|c| c.entilzha_entry_gate == Some(true))
+                    }) && !next.sheridan_history_satisfied()?)
+                {
                     continue;
                 }
-                if !next.is_zathras(&definition) {
-                    return Err(EngineError::Unsupported(
-                        "returnToPlayFromDiscard: a non-Zathras candidate",
-                    ));
-                }
-                if card.zathras_removed_by_effect != Some(true)
-                    && next.identity_allows(&definition, None)?
+                let zathras = next.is_zathras(&definition);
+                if zathras
+                    && (card.zathras_removed_by_effect == Some(true)
+                        || !next.identity_allows(&definition, None)?)
                 {
-                    selected = Some(card.id.clone());
-                    break;
+                    continue;
                 }
+                if definition.identity_class == IdentityClass::Limited
+                    && !zathras
+                    && next.state.instances.values().any(|other| {
+                        other.id != card.id
+                            && other.definition_id == card.definition_id
+                            && matches!(other.zone, ZoneName::Support | ZoneName::InnerCircle)
+                    })
+                {
+                    continue;
+                }
+                selected = Some(card.id.clone());
+                break;
             }
             if let Some(id) = selected {
                 if next.probe_try_discard_retrieve(&seat, &id)? {

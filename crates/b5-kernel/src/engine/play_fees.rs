@@ -3,9 +3,44 @@
 //! in `event_costs.rs`.
 
 use super::{Engine, error::EngineResult, helpers::faction};
-use crate::model::{CardDefinition, CardType, MarkAmount, MarkName};
+use crate::model::{CardDefinition, CardType, ConflictStateStatus, MarkAmount, MarkName};
 
 impl Engine {
+    // ts: Engine.playedMarkThisTurn
+    pub(crate) fn played_mark_this_turn(
+        &self,
+        mark: MarkName,
+        player: Option<&str>,
+    ) -> EngineResult<bool> {
+        let state = &self.state;
+        let turn = state.turn;
+        let mut played: Vec<(&str, &str)> = Vec::new();
+        played.extend(state.event_plays.iter().filter(|p| p.turn == Some(turn) && !p.reversed)
+            .map(|p| (p.definition_id.as_str(), p.player_seat.as_str())));
+        played.extend(state.aftermath_plays.iter().filter(|p| p.turn == Some(turn) && !p.reversed)
+            .map(|p| (p.definition_id.as_str(), p.player_seat.as_str())));
+        played.extend(state.sponsored_card_history.iter().flatten().filter(|p| p.turn == turn)
+            .map(|p| (p.definition_id.as_str(), p.player_seat.as_str())));
+        played.extend(state.special_card_play_history.iter().flatten().filter(|p| p.turn == turn)
+            .map(|p| (p.definition_id.as_str(), p.player_seat.as_str())));
+        for conflict in &state.conflicts {
+            if conflict.declared_turn == Some(turn)
+                && conflict.status != ConflictStateStatus::Canceled
+                && let Some(card) = conflict.card_instance_id.as_deref().and_then(|id| state.instances.get(id))
+            {
+                played.push((card.definition_id.as_str(), conflict.initiator_seat.as_str()));
+            }
+        }
+        for (definition, seat) in played {
+            if player.is_none_or(|player| player == seat)
+                && self.definition_played_mark(self.content.definition(definition), mark)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.definitionPlayedMark
     /// A definition's play or sponsorship requires the mark (R2:p108:e1 and p64:e9: a mandatory
     /// purge-to-play is a mark requirement).

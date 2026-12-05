@@ -658,10 +658,19 @@ impl Engine {
                 {
                     return Ok(false);
                 }
-                guard(
-                    support && fleet.support_military_mark.is_some(),
-                    "markedFleetSupport",
-                )?;
+                // ts: Engine.markedFleetSupport
+                if support
+                    && let Some(mark) = fleet.support_military_mark
+                    && (conflict.r#type != "military"
+                        || !self.conflict_behavior_for(conflict, card)?.is_some_and(|b| {
+                            b.conflict
+                                .as_ref()
+                                .and_then(|c| c.require_faction_marks.as_ref())
+                                .is_some_and(|need| need.mark == mark && need.amount > 0)
+                        }))
+                {
+                    return Ok(false);
+                }
                 if !support && truthy(fleet.rotation_only_attack_repair_or_marked_support) {
                     return Ok(false);
                 }

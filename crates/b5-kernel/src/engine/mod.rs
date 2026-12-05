@@ -83,6 +83,7 @@ pub(crate) mod monitored_contracts;
 mod monitored_deals;
 mod ongoing_cards;
 mod reward_rules;
+mod borrow_discard;
 mod open_search;
 mod opportunity;
 mod outside_attack;
@@ -249,6 +250,10 @@ pub(crate) struct CommandContext {
     /// ts: Engine.eventCostApplicationOnly: an event cost quoted without its global surcharges.
     /// Set for the duration of one quote (`eventApplicationCost`), so a cell under `&self`.
     pub(crate) event_cost_application_only: Cell<bool>,
+    /// ts: Engine.chrysalisReplacement: Chrysalis is bringing its replacement in.
+    pub(crate) chrysalis_replacement: Cell<bool>,
+    /// ts: finishReplace's `costDiscards`, while an answered replacement resumes.
+    pub(crate) replacement_cost_discards: Option<Vec<(String, i64)>>,
     /// ts: Engine.loyaltySponsorTarget: the card a loyalty sponsorship is replacing.
     pub(crate) loyalty_sponsor_target: Option<IdGeneration>,
     /// ts: Engine.entryPromotionHeartIdentity: the identity a Heart promotion is entering.
@@ -269,6 +274,8 @@ pub(crate) struct CommandContext {
     pub(crate) continuity_discard_heavy: bool,
     /// ts: Engine.committedSearchEvent: the actor, source and entry of an event played in a round.
     pub(crate) committed_search_event: Option<(String, String, i64)>,
+    /// ts: the `mercenary` argument of Engine.actionOptions.
+    pub(crate) mercenary_options: bool,
     /// ts: Engine.recordingEventEffects: an event's effects are being recorded.
     pub(crate) recording_event_effects: bool,
     /// ts: `preserveSponsorDiscounts`, set while a seductive character enters.
