@@ -2091,12 +2091,11 @@ impl Engine {
             if matches!(
                 policy.kind,
                 ParticipationPolicyKind::LeadershipRisk | ParticipationPolicyKind::RacialFleetBonus
-            ) {
-                if !self.state.conflicts.iter().any(|conflict| {
+            ) && !self.state.conflicts.iter().any(|conflict| {
                     policy_conflict_legal(actor, policy.kind, conflict)
-                }) {
-                    return Ok(false);
-                }
+                })
+            {
+                return Ok(false);
             }
             if policy.kind == ParticipationPolicyKind::Highest
                 && !self

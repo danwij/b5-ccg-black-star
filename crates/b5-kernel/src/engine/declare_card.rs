@@ -361,7 +361,7 @@ impl Engine {
             let paid = literal(serde_json::json!({
                 "turn": self.state.turn,
                 "generation": card.entry_generation,
-                "amount": fee as i64,
+                "amount": super::helpers::safe_integer(fee, "an aid entry fee")?,
             }))?;
             self.instance_mut(card_id)?.aid_entry_paid = Some(Box::new(paid));
         }
@@ -991,8 +991,8 @@ impl Engine {
         if spec.require_unique_lowest_influence_and_power.is_some() {
             return unsupported("resolveDeclare: a lowest influence requirement");
         }
-        if spec.death_of_kosh == Some(true) {
-            return unsupported("deathKoshMarks");
+        if spec.death_of_kosh == Some(true) && !self.death_kosh_marks(actor)? {
+            return rejected("The ambassador needs five marks of one type.");
         }
         let seat = faction(&self.state, actor)?;
         if spec.require_drakh_faction == Some(true) && !seat.drakh {
