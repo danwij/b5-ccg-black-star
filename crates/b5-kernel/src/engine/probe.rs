@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "factionEnhancementTargets",
     "assemblyReturnLegal",
     "declarationSourceAvailable",
     "matchesDeckSearch",
@@ -5071,6 +5072,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "matchesDeckSearch" if args.len() == 2 => json(engine.matches_deck_search(arguments.card(0)?, arguments.text(1)?)?),
         "declarationSourceAvailable" if args.len() == 2 => json(engine.declaration_source_available(arguments.text(0)?, arguments.text(1)?)?),
         "assemblyReturnLegal" if args.len() == 2 => json(engine.assembly_return_legal(arguments.text(0)?, arguments.card(1)?)?),
+        "factionEnhancementTargets" if args.len() == 1 => json(engine.faction_enhancement_targets(arguments.card(0)?)?),
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
         }
