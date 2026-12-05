@@ -1933,7 +1933,12 @@ fields
                 self.transfer_rating(actor,&owner,1.0,None)?;
             }
         }
-        if let Some(payer) = named_payer {
+        // The same argument carries the picks of three other prompts, which pay nothing by rotating.
+        if let Some(payer) = named_payer
+            && activated.rotate_target_and_purge_mark != Some(true)
+            && activated.ready_character_selection.is_none()
+            && super::activation_options::generic_mark_cost(activated).is_none()
+        {
             if super::activation_options::master_lost_rotation(activated) {
                 let op = super::helpers::literal(json!({
                     "op":"purgeMark","mark":"conspiracy","amount":1,"exactQuantity":true,
