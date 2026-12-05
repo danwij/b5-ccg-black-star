@@ -9,7 +9,7 @@ use super::{
     random::random_shuffle,
 };
 use crate::model::{
-    AbilityName, CardInstance, CardType, EffectOp, EnhancementOrContingencyOrAftermath, MarkName,
+    AbilityName, CardInstance, CardType, ConflictStateStatus, EffectOp, EnhancementOrContingencyOrAftermath, MarkName,
     OngoingCardPolicy,
     PendingChoice, PhaseName, ZoneName, js::contains_word_ignore_ascii_case,
 };
@@ -649,5 +649,55 @@ impl Engine {
             return Err(EngineError::Unsupported("doomedSearchSource: an event"));
         }
         Ok(None)
+    }
+
+    // ts: the reduceAllFromSelectedPsi op of Engine.applyApplicableOps
+    pub(super) fn apply_reduce_all_from_selected_psi(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let card = |index: usize| targets.get(index).and_then(|id| self.state.instances.get(id));
+        let (Some(target), Some(selected)) = (card(0), card(1)) else {
+            return Err(EngineError::Rejected("Choose an effect source and target.".to_owned()));
+        };
+        let psi = self.reader().current_ability(selected, &*self.def(selected)?, AbilityName::Psi)?;
+        let amount = -psi.max(0.0);
+        let target = target.id.clone();
+        for ability in ["diplomacy", "intrigue", "psi", "military", "leadership"] {
+            let op: EffectOp = literal(json!({
+                "op": "continuousAbility", "ability": ability, "amount": amount, "until": "endOfTurn",
+            }))?;
+            self.apply_ops(actor, source_id, &[op], std::slice::from_ref(&target))?;
+        }
+        Ok(())
+    }
+
+    // ts: the gestalt op of Engine.applyApplicableOps
+    /// The damage pipeline still refuses to run while a grant exists.
+    pub(super) fn apply_gestalt(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let conflict = self
+            .state
+            .conflicts
+            .iter()
+            .find(|c| Some(&c.id) == targets.first() && c.status == ConflictStateStatus::Initiated)
+            .map(|c| c.id.clone())
+            .ok_or_else(|| EngineError::Rejected("Choose a live conflict.".to_owned()))?;
+        let id = format!("gestalt-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let grant = literal(json!({
+            "id": id, "actor": actor, "sourceId": source_id, "conflictId": conflict,
+            "turn": self.state.turn,
+        }))?;
+        self.state.gestalts.get_or_insert_default().push(grant);
+        self.record_benefit(json!({
+            "kind": "gestalt", "ruleEffectId": id, "seatId": actor, "amount": 1,
+        }))
     }
 }

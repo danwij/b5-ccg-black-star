@@ -1764,6 +1764,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "reduceAllFromSelectedPsi"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
@@ -3220,6 +3221,10 @@ impl Engine {
             }
             "retrieveTopNamedDiscard" => self.retrieve_top_named(actor, source_id, op),
             "responseCard" => self.apply_response_card(actor, source_id, op),
+            "reduceAllFromSelectedPsi" => {
+                self.apply_reduce_all_from_selected_psi(actor, source_id, targets)
+            }
+            "gestalt" => self.apply_gestalt(actor, source_id, targets),
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),
