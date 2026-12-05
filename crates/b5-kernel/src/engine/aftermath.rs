@@ -10,7 +10,7 @@ use super::{
     helpers::{active_factions, controlled, faction},
 };
 use crate::model::{
-    AftermathBehavior, CardType, CommitmentRole, ConflictPolicyKind, ConflictState,
+    AftermathBehavior, CardInstance, CardType, CommitmentRole, ConflictPolicyKind, ConflictState,
     ConflictStateStatus, ContinuityCardPolicy, MarkName, OperationRecord, PhaseName,
     ResponseCardPolicy, TurnRuleKind, ZoneName,
 };
@@ -204,7 +204,7 @@ impl Engine {
         Ok(())
     }
 
-    fn aftermath_card(&self, id: &str) -> EngineResult<&crate::model::CardInstance> {
+    fn aftermath_card(&self, id: &str) -> EngineResult<&CardInstance> {
         self.state
             .instances
             .get(id)
@@ -413,11 +413,40 @@ impl Engine {
         seats
     }
 
+    // ts: Engine.combatSearchRanger
+    pub(crate) fn combat_search_ranger(
+        &self,
+        actor: &str,
+        conflict: &ConflictState,
+    ) -> EngineResult<Option<&CardInstance>> {
+        let ambassador = faction(&self.state, actor)?.ambassador_instance_id.as_deref();
+        for entry in self.resolution_participant_entries(conflict) {
+            if entry.role != CommitmentRole::Support || entry.seat_id != actor {
+                continue;
+            }
+            let Some(card) = self.state.instances.get(&entry.instance_id) else {
+                continue;
+            };
+            // `/Ranger One/i`
+            if self.in_play(card)
+                && card.controller_seat == actor
+                && ambassador != Some(card.id.as_str())
+                && self.effective_bold_traits(card)?.iter().any(|name| {
+                    format!(" {} ", name.to_lowercase().replace(|c: char| !c.is_ascii_alphanumeric(), " "))
+                        .contains(" ranger one ")
+                })
+            {
+                return Ok(Some(card));
+            }
+        }
+        Ok(None)
+    }
+
     // ts: Engine.aftermathLegalWithBudgetQuote
     fn aftermath_legal_with_budget_quote(
         &self,
         seat_id: &str,
-        card: Option<&crate::model::CardInstance>,
+        card: Option<&CardInstance>,
         conflict_id: &str,
     ) -> EngineResult<bool> {
         let seat = faction(&self.state, seat_id)?;
@@ -747,11 +776,12 @@ impl Engine {
         if truthy(behavior.require_babylon4_conflict) && !self.conflict_is_babylon4(conflict)? {
             return Ok(false);
         }
-        guard(
-            behavior.combat_search_policy.is_some()
-                && text_is(&conflict.card_instance_id).is_some(),
-            "combatSearchRanger",
-        )?;
+        if behavior.combat_search_policy == Some(crate::model::CombatSearchPolicy::Valen)
+            && (text_is(&conflict.card_instance_id).is_none()
+                || self.combat_search_ranger(seat_id, conflict)?.is_none())
+        {
+            return Ok(false);
+        }
         if truthy(behavior.require_shadow_war_and_no_elder_marks)
             && (!self.state.shadow_war
                 || self.faction_mark_total(seat, MarkName::Shadow)? > 0.0
@@ -1077,7 +1107,7 @@ impl Engine {
     fn aftermath_remaining_requirements(
         &self,
         seat_id: &str,
-        card: &crate::model::CardInstance,
+        card: &CardInstance,
         behavior: &AftermathBehavior,
         conflict: &ConflictState,
     ) -> EngineResult<bool> {
