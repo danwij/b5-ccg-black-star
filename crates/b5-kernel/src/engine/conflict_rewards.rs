@@ -4232,6 +4232,7 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "grantTraitAttackResistance" => self.grant_trait_resistance(source_id, op),
             "recoverZathras" => self.recover_zathras(actor),
             "damagePerTargetDoomAndLostAftermath" => self.damage_per_doom_and_lost(actor, source_id, targets),
             "grantChaosPerRaceInfluence" => self.grant_chaos_per_race(source_id, op),
@@ -6298,6 +6299,35 @@ impl Engine {
             let card = self.instance_mut(&id)?;
             card.controller_seat = card.owner_seat.clone();
             card.face_down = true;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyOps, the grantTraitAttackResistance op
+    fn grant_trait_resistance(&mut self, source_id: &str, op: &Value) -> EngineResult<()> {
+        let amount = op.get("amount").and_then(Value::as_i64).ok_or(EngineError::Invariant("a resistance amount is missing"))?;
+        let selectors = op.get("selectors").and_then(Value::as_array).ok_or(EngineError::Invariant("resistance selectors are missing"))?;
+        let mut ids = Vec::new();
+        for card in self.state.instances.values() {
+            let definition = self.def(card)?;
+            if !self.in_play(card) || definition.primary_type != CardType::Character {
+                continue;
+            }
+            for selector in selectors {
+                let race = selector.get("race").and_then(Value::as_str);
+                let wanted = selector.get("trait").and_then(Value::as_str).unwrap_or_default();
+                if (race.is_none() || self.loyal_to(card, race)?)
+                    && self.has_character_trait(Some(card), &definition, wanted)?
+                {
+                    ids.push(card.id.clone());
+                    break;
+                }
+            }
+        }
+        for id in ids {
+            if !self.grant_action_effect(source_id, &id, crate::model::ActionGrantKind::Resistance, amount)? {
+                return Err(EngineError::Rejected("Trait resistance requires an accepted source action.".to_owned()));
+            }
         }
         Ok(())
     }
