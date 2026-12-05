@@ -5488,13 +5488,6 @@ impl Engine {
                 "addMark: Shadowwatch",
             )?;
         }
-        guard(
-            matches!(mark, MarkName::Shadow | MarkName::Vorlon)
-                && !self
-                    .active_turn_rules(TurnRuleKind::TemporaryAid)
-                    .is_empty(),
-            "addMark: Temporary Aid",
-        )?;
         let mut gained = safe_integer(amount, "addMark")?;
         let host = self
             .state
@@ -5539,6 +5532,20 @@ impl Engine {
         // ts: Engine.agendaRoundMarkGain
         if mark == MarkName::Doom && gained > 0 {
             self.agenda_round_seeds_occurrence(&controller)?;
+        }
+        // ts: Engine.aidMarkGained
+        if gained > 0 && matches!(mark, MarkName::Shadow | MarkName::Vorlon) {
+            let rules: Vec<String> = self
+                .active_turn_rules(TurnRuleKind::TemporaryAid)
+                .into_iter()
+                .filter(|rule| rule.actor_seat.as_deref() == Some(controller.as_str()))
+                .map(|rule| rule.id.clone())
+                .collect();
+            for rule in self.state.turn_rules.iter_mut().flatten() {
+                if rules.contains(&rule.id) {
+                    rule.aid_disabled = Some(true);
+                }
+            }
         }
         Ok(())
     }

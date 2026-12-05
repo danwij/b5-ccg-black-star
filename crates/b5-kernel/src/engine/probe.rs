@@ -250,6 +250,7 @@ pub const METHODS: &[&str] = &[
     "eventActionLegal",
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
+    "aidEntryFee",
     "eventEffectTextCost",
     "eventGlobalCostSurcharge",
     "eventHostProtected",
@@ -4914,6 +4915,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(JsNumber(
                 engine.zathras_next_card_cost(arguments.text(0)?, definition.as_ref()),
             ))
+        }
+        "aidEntryFee" if (2..=3).contains(&args.len()) => {
+            let definition: CardDefinition = arguments.parsed(1)?;
+            let target = arguments.optional_text(2)?;
+            json(JsNumber(engine.aid_entry_fee(arguments.text(0)?, &definition, target)?))
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
