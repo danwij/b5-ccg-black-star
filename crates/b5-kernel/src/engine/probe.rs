@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "ongoingTauntsRecord",
     "openAggressionAllowed",
     "stateTreatmentTargetLegal",
     "characterSponsorAllowance",
@@ -5028,6 +5029,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "openAggressionAllowed" if args.len() == 1 => {
             json(engine.open_aggression_allowed(arguments.text(0)?)?)
+        }
+        "ongoingTauntsRecord" if (1..=2).contains(&args.len()) => {
+            let target = match args.get(1) {
+                Some(value) if !value.is_null() && value.get("$undefined").is_none() => {
+                    Some(arguments.card(1)?)
+                }
+                _ => None,
+            };
+            json(engine.ongoing_taunts_record(arguments.text(0)?, target))
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
