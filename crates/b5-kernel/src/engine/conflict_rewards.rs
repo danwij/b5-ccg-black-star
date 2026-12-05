@@ -4247,6 +4247,7 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "lowerRecentUnrest" => self.lower_recent_unrest(actor, source_id, targets),
             "grantTraitAttackResistance" => self.grant_trait_resistance(source_id, op),
             "recoverZathras" => self.recover_zathras(actor),
             "damagePerTargetDoomAndLostAftermath" => self.damage_per_doom_and_lost(actor, source_id, targets),
@@ -6352,6 +6353,18 @@ impl Engine {
             }
         }
         Ok(())
+    }
+
+    // ts: Engine.applyOps, the lowerRecentUnrest op
+    fn lower_recent_unrest(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let seat_id = self.target_seat(&borrowed(targets), actor);
+        if !self.unrest_increased_since_action(actor, &seat_id, true)? {
+            return Err(EngineError::Rejected("No eligible unrest increase.".to_owned()));
+        }
+        let before = faction(&self.state, &seat_id)?.unrest;
+        self.set_unrest(&seat_id, before as f64 - 1.0, source_id, actor)?;
+        let delta = faction(&self.state, &seat_id)?.unrest - before;
+        self.record_unrest_change(&seat_id, delta)
     }
 
     // ts: Engine.grantActionEffect

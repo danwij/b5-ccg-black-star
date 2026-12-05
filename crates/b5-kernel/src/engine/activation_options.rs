@@ -26,7 +26,9 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 63] = [
+const SUPPORTED_KEYS: [&str; 65] = [
+    "recentUnrestThisTurn",
+    "requireRecentUnrestIncrease",
     "targetPassedSinceLastAction",
     "forbidAmbassadorTarget",
     "requireElderAboveBabylon",
@@ -95,7 +97,8 @@ const SUPPORTED_KEYS: [&str; 63] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 47] = [
+const SUPPORTED_OPS: [&str; 48] = [
+    "lowerRecentUnrest",
     "powerBonus",
     "grantTraitAttackResistance",
     "recoverZathras",
@@ -1229,7 +1232,7 @@ impl Engine {
     }
 
     // ts: Engine.unrestIncreasedSinceAction
-    fn unrest_increased_since_action(
+    pub(super) fn unrest_increased_since_action(
         &self,
         actor: &str,
         seat_id: &str,
@@ -1412,6 +1415,19 @@ impl Engine {
             if !active_factions(&self.state)
                 .any(|seat| Some(seat.seat_id.as_str()) == seat_id && seat.last_pass_sequence.unwrap_or(-1) > since)
             {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activationTargetOptions and finishActivate, requireRecentUnrestIncrease
+        if ability.require_recent_unrest_increase == Some(true) {
+            let Some(id) = target_id else {
+                return Ok(false);
+            };
+            if !self.unrest_increased_since_action(
+                actor,
+                &self.target_seat(&[id], actor),
+                ability.recent_unrest_this_turn == Some(true),
+            )? {
                 return Ok(false);
             }
         }
@@ -4096,7 +4112,10 @@ impl Engine {
             .is_some_and(|f| f.activated.is_some());
         let mut validate = fleet_ability;
         if let Some(check) = check {
-            validate = validate || flag(check.validate_targets) || has_op(check, "rotateTarget")?;
+            validate = validate
+                || flag(check.validate_targets)
+                || flag(check.require_recent_unrest_increase)
+                || has_op(check, "rotateTarget")?;
         }
         if validate {
             let ability = check.ok_or(EngineError::Invariant("activatedOf: a fleet ability"))?;

@@ -33,7 +33,9 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 54] = [
+const COMMAND_KEYS: [&str; 56] = [
+    "recentUnrestThisTurn",
+    "requireRecentUnrestIncrease",
     "targetPassedSinceLastAction",
     "forbidAmbassadorTarget",
     "requireElderAboveBabylon",
@@ -91,7 +93,8 @@ const COMMAND_KEYS: [&str; 54] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 45] = [
+const COMMAND_OPS: [&str; 46] = [
+    "lowerRecentUnrest",
     "powerBonus",
     "grantTraitAttackResistance",
     "recoverZathras",
