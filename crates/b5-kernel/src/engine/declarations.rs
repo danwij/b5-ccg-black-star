@@ -1359,6 +1359,7 @@ impl Engine {
                     | "final-premonition-replay"
                     | "conflict-verdict"
                     | "conflict-benefit"
+                    | "conflict-influence-choice"
                     | "conflict-declaration-tension"
                     | "resolution-reaction-choice"
                     | "resolution-reaction-tension"
@@ -1572,6 +1573,9 @@ impl Engine {
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
         if flow == Some("search") {
             return self.finish_open_search(actor, pending, &option);
+        }
+        if flow == Some("conflict-influence-choice") {
+            return self.finish_conflict_influence_choice(actor, pending, &option);
         }
         if flow == Some("search-outcome") {
             return self.finish_raid_outcome(actor, &option, pending);

@@ -9,6 +9,7 @@ use crate::model::{EffectOp, MarkName};
 use crate::model::CardType;
 use super::helpers::{controlled, faction};
 
+use crate::model::{PendingChoice, PhaseName};
 
 impl Engine {
     // ts: the marks kind of the scheduleEconomy op
@@ -309,6 +310,93 @@ impl Engine {
         self.record_benefit(json!({
             "kind": "unexpectedActivity", "ruleEffectId": id, "seatId": actor, "amount": 1,
         }))
+    }
+
+    // ts: the conflictInfluenceChoice op of Engine.applyApplicableOps
+    pub(super) fn prompt_conflict_influence_choice(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+    ) -> EngineResult<()> {
+        let id = self.context.conflict_reward_context_id.as_deref();
+        let conflict = self
+            .state
+            .conflicts
+            .iter()
+            .find(|conflict| Some(conflict.id.as_str()) == id)
+            .ok_or_else(|| {
+                EngineError::Rejected("A conflict reward is required.".to_owned())
+            })?;
+        let mut resume = serde_json::Map::new();
+        resume.insert("flow".to_owned(), json!("conflict-influence-choice"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("conflictId".to_owned(), json!(conflict.id));
+        if let Some(seat) = &conflict.target_faction_seat {
+            resume.insert("targetSeat".to_owned(), json!(seat));
+        }
+        resume.insert("actor".to_owned(), json!(actor));
+        resume.insert("turn".to_owned(), json!(self.state.turn));
+        let choice = self.choice(
+            json!({
+                "questionSourceId": source_id, "chooserSeat": actor, "kind": "list",
+                "optional": true, "visibility": "public",
+                "prompt": "Choose the conflict's influence benefit, or decline.",
+                "publicPrompt": format!("{} is choosing a conflict benefit.", self.name(actor)),
+                "options": [
+                    {"id": "gain", "label": "Gain 1 influence"},
+                    {"id": "lose", "label": "Target loses 1 influence"},
+                    {"id": "decline", "label": "Decline influence benefit"},
+                ],
+                "min": 1, "max": 1,
+            }),
+            resume,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the conflict-influence-choice flow of Engine.resolveOptionNative
+    pub(super) fn finish_conflict_influence_choice(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        selected: &str,
+    ) -> EngineResult<()> {
+        let rejected = |message: &str| EngineError::Rejected(message.to_owned());
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str);
+        let source = text("sourceId").filter(|id| self.state.instances.get(*id).is_some());
+        let conflict = text("conflictId")
+            .filter(|id| self.state.conflicts.iter().any(|conflict| conflict.id == *id));
+        let (Some(source), Some(conflict)) = (source, conflict) else {
+            return Err(rejected("That reward choice expired."));
+        };
+        if pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || text("actor") != Some(actor)
+        {
+            return Err(rejected("That reward choice expired."));
+        }
+        let op = match selected {
+            "gain" => Some("gainInfluence"),
+            "lose" => Some("loseInfluence"),
+            "decline" => None,
+            _ => return Err(rejected("Choose an offered conflict benefit.")),
+        };
+        let conflict = conflict.to_owned();
+        if let Some(op) = op {
+            let op: EffectOp = literal(json!({"op": op, "amount": 1}))?;
+            let target = format!("seat:{}", text("targetSeat").unwrap_or("undefined"));
+            let source = source.to_owned();
+            let previous = self.context.conflict_reward_context_id.replace(conflict.clone());
+            let applied = self.apply_ops(actor, &source, &[op], &[target]);
+            self.context.conflict_reward_context_id = previous;
+            applied?;
+        }
+        if self.state.phase == PhaseName::Resolution
+            && self.state.resolving_conflict_id.as_deref() == Some(conflict.as_str())
+        {
+            self.continue_resolved_conflict(&conflict)?;
+        }
+        Ok(())
     }
 
 }
