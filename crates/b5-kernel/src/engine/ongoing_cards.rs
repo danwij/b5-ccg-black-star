@@ -67,6 +67,7 @@ impl Engine {
                     "amount": 1, "effectTurn": turn,
                 }))
             }
+            Some("lochley") => self.prompt_lochley(actor, source_id),
             Some("jump-gate") => self.prompt_jump_repair(actor, source_id),
             Some("kosh") => self.prompt_kosh(actor, source_id),
             Some("portrait") => self.apply_portrait_of_the_past(actor),
@@ -102,6 +103,18 @@ impl Engine {
         options: Vec<Value>,
         extra: Value,
     ) -> EngineResult<()> {
+        self.ongoing_prompt_as(actor, source_id, kind, options, extra, "public")
+    }
+
+    fn ongoing_prompt_as(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        kind: &str,
+        options: Vec<Value>,
+        extra: Value,
+        visibility: &str,
+    ) -> EngineResult<()> {
         if options.is_empty() {
             return Err(EngineError::Rejected("There is no legal choice for that ability.".to_owned()));
         }
@@ -123,7 +136,7 @@ impl Engine {
         let choice = self.choice(
             json!({
                 "questionSourceId": source_id, "chooserSeat": actor, "kind": "list",
-                "optional": false, "visibility": "public",
+                "optional": false, "visibility": visibility,
                 "prompt": format!("{name}: choose {kind}."),
                 "publicPrompt": format!("{} is resolving {name}.", self.name(actor)),
                 "options": options, "min": 1, "max": 1,
@@ -377,6 +390,174 @@ impl Engine {
         let order = random_shuffle(&mut self.state, selected, "portrait-of-the-past")?;
         self.state.crusade_order.insert(actor.to_owned(), order)?;
         Ok(())
+    }
+
+    fn is_hand_squadron(&self, card: &CardInstance) -> EngineResult<bool> {
+        Ok(self
+            .behavior(card)?
+            .is_some_and(|b| b.enhancement.as_ref().and_then(|e| e.squadron) == Some(true)))
+    }
+
+    fn human_fleets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut fleets = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card)
+                && self.def(card)?.primary_type == CardType::Fleet
+                && self.loyal_to(card, Some("Human"))?
+            {
+                fleets.push(card);
+            }
+        }
+        Ok(fleets)
+    }
+
+    /// The discarded Squadron Enhancements Lochley can pay to recover now.
+    fn lochley_recoveries(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<String>> {
+        let mut result = Vec::new();
+        for id in self.checked_discard_pile(actor, &[])? {
+            let card = self.instance(&id)?;
+            if !self.is_hand_squadron(card)? {
+                continue;
+            }
+            let Some(cost) = self.def(card)?.printed_cost else {
+                continue;
+            };
+            if self.ongoing_ready(actor, source, "activate:lochley-recover")?
+                && cost as f64 + self.host_rotate_influence_cost(source)?
+                    <= self.payment_spendable(faction(&self.state, actor)?)?
+            {
+                result.push(id);
+            }
+        }
+        Ok(result)
+    }
+
+    // ts: Engine.ongoingActivationLegal, the lochley kind
+    pub(super) fn lochley_activation_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<bool> {
+        let mut squadron = false;
+        for card in self.hand(actor)? {
+            squadron |= self.is_hand_squadron(card)?;
+        }
+        Ok(squadron && !self.human_fleets(actor)?.is_empty()
+            || !self.lochley_recoveries(actor, source)?.is_empty())
+    }
+
+    // ts: Engine.applyOngoingCard, the lochley kind
+    fn prompt_lochley(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let mut options = Vec::new();
+        let mut entries = serde_json::Map::new();
+        for card in self.hand(actor)? {
+            if self.is_hand_squadron(card)? {
+                let label = format!("Discard {}: a Human fleet gets +1 Military", self.def(card)?.name);
+                options.push(json!({"id": format!("discard|{}", card.id), "label": label}));
+                entries.insert(card.id.clone(), json!(card.entry_generation));
+            }
+        }
+        for id in self.lochley_recoveries(actor, self.instance(source_id)?)? {
+            let card = self.instance(&id)?;
+            let definition = self.def(card)?;
+            let cost = definition.printed_cost.unwrap_or(0);
+            let label = format!("Rotate and apply {cost}: recover {}", definition.name);
+            options.push(json!({"id": format!("recover|{id}"), "label": label}));
+            entries.insert(id.clone(), json!(card.entry_generation));
+        }
+        // Squadron choices name hidden hand cards, so only the chooser sees them.
+        let extra = json!({"entries": entries});
+        self.ongoing_prompt_as(actor, source_id, "squadron", options, extra, "chooser")
+    }
+
+    // ts: the chosen() helper of Engine.finishOngoingChoice
+    fn ongoing_chosen(&self, pending: &PendingChoice, id: &str) -> EngineResult<&CardInstance> {
+        let moved = || EngineError::Rejected("That selected entry changed.".to_owned());
+        let card = self.state.instances.get(id).ok_or_else(moved)?;
+        if pending.resume.get("entries").and_then(|entries| entries.get(id))
+            .and_then(Value::as_i64) != Some(card.entry_generation)
+        {
+            return Err(moved());
+        }
+        Ok(card)
+    }
+
+    // ts: Engine.finishOngoingChoice, the squadron kind
+    pub(super) fn finish_squadron(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        selected: &str,
+    ) -> EngineResult<()> {
+        let source_id = self.ongoing_choice_source(pending)?;
+        let (mode, key) = selected.split_once('|').unwrap_or((selected, ""));
+        let card = self.ongoing_chosen(pending, key)?;
+        let source = self.instance(&source_id)?;
+        if source.controller_seat != actor || !self.lochley_activation_legal(actor, source)? {
+            return Err(EngineError::Rejected("That Lochley action changed.".to_owned()));
+        }
+        if mode == "recover" {
+            // Recovery opens a discard-retrieve response window.
+            return Err(EngineError::Unsupported("finishOngoingChoice: a Squadron recovery"));
+        }
+        if mode != "discard"
+            || card.zone != ZoneName::Hand
+            || self.zone_seat(card) != actor
+            || !self.is_hand_squadron(card)?
+        {
+            return Err(EngineError::Rejected("Choose a valid Squadron action.".to_owned()));
+        }
+        let mut options = Vec::new();
+        let mut entries = serde_json::Map::new();
+        for fleet in self.human_fleets(actor)? {
+            options.push(json!({"id": fleet.id, "label": self.def(fleet)?.name}));
+            entries.insert(fleet.id.clone(), json!(fleet.entry_generation));
+        }
+        let mut extra = json!({
+            "entries": entries, "squadronId": card.id, "squadronGeneration": card.entry_generation,
+        });
+        if let (Some(fields), Some(action)) = (extra.as_object_mut(), pending.resume.get("actionId")) {
+            fields.insert("actionId".to_owned(), action.clone());
+        }
+        self.ongoing_prompt(actor, &source_id, "lochley-fleet", options, extra)
+    }
+
+    // ts: Engine.finishOngoingChoice, the lochley-fleet kind
+    pub(super) fn finish_lochley_fleet(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        selected: &str,
+    ) -> EngineResult<()> {
+        let source_id = self.ongoing_choice_source(pending)?;
+        let changed =
+            || EngineError::Rejected("That Squadron or Human fleet changed.".to_owned());
+        let target = self.ongoing_chosen(pending, selected)?;
+        let card = pending
+            .resume
+            .get("squadronId")
+            .and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id))
+            .ok_or_else(changed)?;
+        if !self.human_fleets(actor)?.iter().any(|fleet| fleet.id == target.id)
+            || card.zone != ZoneName::Hand
+            || self.zone_seat(card) != actor
+            || pending.resume.get("squadronGeneration").and_then(Value::as_i64)
+                != Some(card.entry_generation)
+        {
+            return Err(changed());
+        }
+        let squadron = card.id.clone();
+        self.remove_instance(&squadron, ZoneName::Discard)?;
+        let op: EffectOp = literal(json!({
+            "op": "continuousAbility", "ability": "military", "amount": 1, "until": "endOfTurn",
+        }))?;
+        let action = pending.resume.get("actionId").and_then(Value::as_str).map(str::to_owned);
+        let prior = std::mem::replace(&mut self.context.current_source_action_id, action);
+        let applied = self.apply_ops(actor, &source_id, &[op], &[selected.to_owned()]);
+        self.context.current_source_action_id = prior;
+        applied?;
+        self.after_action(actor, true)
     }
 
     // ts: Engine.reconcileOngoingCharacters
