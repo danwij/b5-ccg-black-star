@@ -796,7 +796,7 @@ impl Engine {
             }
         }
         // A replacement completes its entry after its transfers.
-        if sponsored {
+        if !matches!(method, EntryMethod::Replace { .. }) {
             self.complete_character_entry(id, controller, b)?;
         }
         if sponsored && primary == CardType::Character {
