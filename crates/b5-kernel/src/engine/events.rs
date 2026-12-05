@@ -1881,6 +1881,17 @@ impl Engine {
         })
     }
 
+    // ts: Engine.findFocusLegal
+    pub(crate) fn find_focus_legal(&self, actor: &str) -> EngineResult<bool> {
+        if controlled(&self.state.instances, actor).any(|card| card.zone == ZoneName::Agenda) {
+            return Ok(false);
+        }
+        match self.ambassador_card(faction(&self.state, actor)?) {
+            Some(ambassador) => self.search_cost_character_ready(actor, ambassador),
+            None => Ok(false),
+        }
+    }
+
     // ts: Engine.eventPlayLegalWithBudgetQuote
     /// Whether `actor` may play the event `card` now: its behavior gates in order, its identity,
     /// round and response gates, and whether some target makes it affordable.
@@ -2283,8 +2294,8 @@ impl Engine {
         if behavior.fleet_sponsor_by_race.unwrap_or(false) {
             return unsupported("armsRaceOptions");
         }
-        if behavior.find_focus.unwrap_or(false) {
-            return unsupported("findFocusLegal");
+        if behavior.find_focus.unwrap_or(false) && !self.find_focus_legal(actor)? {
+            return Ok(false);
         }
         if behavior.selection == Some(EventBehaviorSelection::SameConflictFleets) {
             if !self

@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "findFocusLegal",
     "effectUntargetable",
     "transformerSearchUsed",
     "shadowMarksInPlay",
@@ -4968,6 +4969,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "effectUntargetable" if args.len() == 1 => {
             json(engine.effect_untargetable(arguments.card(0)?)?)
+        }
+        "findFocusLegal" if args.len() == 1 => {
+            json(engine.find_focus_legal(arguments.text(0)?)?)
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))

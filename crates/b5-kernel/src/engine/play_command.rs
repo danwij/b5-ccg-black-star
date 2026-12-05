@@ -417,7 +417,9 @@ impl Engine {
             let card_id = card.id.clone();
             return self.prompt_event_mode(actor, &card_id);
         }
-        guard(set(event.find_focus), "findFocusLegal")?;
+        if set(event.find_focus) && !self.find_focus_legal(actor)? {
+            return rejected("Find Focus requires no agenda and a ready ambassador.");
+        }
         guard(
             event
                 .state_treatment
@@ -1044,7 +1046,7 @@ impl Engine {
                 return rejected("The event and rotation costs are unaffordable.");
             }
         }
-        guard(set(event.find_focus), "findFocusLegal")?;
+        guard(set(event.find_focus), "finishPlay: openFindFocus")?;
         guard(event.selection.is_some(), "finishPlay: an event selection")?;
         // ts: Engine.damageEventTargetLegal
         if event.damage_event.is_some() && !self.damage_event_target_legal(actor, event, target_id)?
