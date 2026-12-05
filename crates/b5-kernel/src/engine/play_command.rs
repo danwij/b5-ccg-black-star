@@ -420,14 +420,12 @@ impl Engine {
         if set(event.find_focus) && !self.find_focus_legal(actor)? {
             return rejected("Find Focus requires no agenda and a ready ambassador.");
         }
-        guard(
-            event
-                .state_treatment
-                .map(wire)
-                .transpose()?
-                .is_some_and(|treatment| treatment == "scapegoats"),
-            "beginPlay: scapegoats",
-        )?;
+        if event.state_treatment == Some(EventBehaviorStateTreatment::Scapegoats)
+            && self.prepare_scapegoats(actor, instance_id)?
+        {
+            return Ok(());
+        }
+        let card = self.must_control_hand(actor, instance_id)?;
         if !self.event_play_legal(actor, card)? {
             return rejected("That event's requirements are not met.");
         }
@@ -1012,13 +1010,12 @@ impl Engine {
             }
         }
         match event.entry_economy {
-            Some(kind @ (crate::model::EventBehaviorEntryEconomy::Business | crate::model::EventBehaviorEntryEconomy::Visitor)) => {
+            Some(kind @ (crate::model::EventBehaviorEntryEconomy::Business | crate::model::EventBehaviorEntryEconomy::Visitor | crate::model::EventBehaviorEntryEconomy::Soul)) => {
                 if self.prepare_business_entry(actor, card_id, kind == crate::model::EventBehaviorEntryEconomy::Visitor)? {
                     return Ok(None);
                 }
             }
             Some(crate::model::EventBehaviorEntryEconomy::Good | crate::model::EventBehaviorEntryEconomy::Liberating) => {}
-            Some(_) => return Err(EngineError::Unsupported("prepareEntryEconomy")),
             None => {}
         }
         if set(event.chrysalis) && self.prepare_chrysalis(actor, card_id)? {
@@ -1144,7 +1141,7 @@ impl Engine {
             return Ok(None);
         }
         let card = self.instance(card_id)?;
-        guard(set(event.ambassador_attack_rebuke), "rebukeAttacks")?;
+        guard(set(event.ambassador_attack_rebuke), "finishPlay: the rebuked attack")?;
         let influence = self.event_influence_cost(actor, card, target_id)?;
         let reversal = is_reversal(event);
         if reversal
@@ -1291,10 +1288,15 @@ impl Engine {
         if event.target == EventBehaviorTarget::Character && !listed(self, "character")? {
             return rejected("Choose an in-play character.");
         }
-        guard(
-            set(event.require_supporting_location_conflict),
-            "supportsLocationConflict",
-        )?;
+        if set(event.require_supporting_location_conflict) {
+            let chosen = target_id.and_then(|id| self.state.instances.get(id));
+            if !match chosen {
+                Some(target) => self.supports_location_conflict(target)?,
+                None => false,
+            } {
+                return rejected("Choose a legal target.");
+            }
+        }
         if matches!(
             target_kind.as_str(),
             "character" | "controlled-character" | "character-or-fleet" | "fleet" | "enhancement"
@@ -1949,22 +1951,32 @@ impl Engine {
             || event.ops.iter().any(|op| op.op() == "raceDrink"))
     }
 
-    // ts: Engine.stateTreatmentTargetLegal, the Shadow Strike branch
+    // ts: Engine.stateTreatmentTargetLegal
     pub(crate) fn state_treatment_target_legal(
         &self,
-        _actor: &str,
+        actor: &str,
         kind: EventBehaviorStateTreatment,
         target: &CardInstance,
     ) -> EngineResult<bool> {
         if !self.in_play(target) {
             return Ok(false);
         }
-        match kind {
-            EventBehaviorStateTreatment::ShadowStrike => {
-                Ok(self.def(target)?.primary_type == CardType::Fleet)
-            }
-            EventBehaviorStateTreatment::Burnt | EventBehaviorStateTreatment::Regroup | EventBehaviorStateTreatment::Scapegoats | EventBehaviorStateTreatment::VorlonRescue => Err(EngineError::Unsupported("stateTreatmentTargetLegal: another treatment kind")),
+        let card_type = self.def(target)?.primary_type;
+        if kind == EventBehaviorStateTreatment::ShadowStrike {
+            return Ok(card_type == CardType::Fleet);
         }
+        if card_type != CardType::Character {
+            return Ok(false);
+        }
+        let own = target.controller_seat == actor;
+        Ok(match kind {
+            EventBehaviorStateTreatment::Burnt => own,
+            _ if !target.neutralized => false,
+            EventBehaviorStateTreatment::Scapegoats => own && target.zone == ZoneName::InnerCircle,
+            EventBehaviorStateTreatment::VorlonRescue => self.vorlon_rescue_target(&target.id)?,
+            EventBehaviorStateTreatment::Regroup => true,
+            EventBehaviorStateTreatment::ShadowStrike => false,
+        })
     }
 
     // ts: Engine.variableTargetLegal
@@ -2071,7 +2083,25 @@ impl Engine {
             }),
             "eventAdditionalTargetLegal: a mark purge",
         )?;
-        guard(event.remaining_tactics.is_some(), "worldGoneMadRaces")?;
+        // ts: Engine.worldGoneMadRaces, as "is there one"
+        if event.remaining_tactics == Some(crate::model::IsaOrWorldOrExpendable::World) {
+            if !self.in_play(target)
+                || self.def(target)?.primary_type != CardType::Character
+                || faction(&self.state, &target.controller_seat)?.ambassador_instance_id.as_deref()
+                    == Some(target.id.as_str())
+            {
+                return Ok(false);
+            }
+            let mut mad = false;
+            for other in active_factions(&self.state) {
+                mad = mad
+                    || (other.seat_id != target.controller_seat
+                        && self.tension_toward_seat(&target.controller_seat, &other.seat_id)? == 5.0);
+            }
+            if !mad {
+                return Ok(false);
+            }
+        }
         if set(event.unexpected_activity) && own {
             return Ok(false);
         }
@@ -2215,7 +2245,9 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(set(event.ambassador_attack_rebuke), "rebukeAttacks")?;
+        if set(event.ambassador_attack_rebuke) && self.rebuke_attacks(actor, Some(&target.id))?.is_empty() {
+            return Ok(false);
+        }
         guard(set(event.move_attached_enhancement), "enhancementMoveHosts")?;
         if let Some(mark) = event.target_faction_mark
             && self.faction_mark_total(faction(&self.state, seat)?, mark)? < 1.0
@@ -3238,7 +3270,9 @@ impl Engine {
         }
         guard(event.required_draw_cards.is_some(), "continueDrawAwards")?;
         if self.state.pending_discard_retrieval.is_some()
-            && self.behavior(self.instance(card_id)?)?.is_some_and(|behavior| behavior.id == "event.recalled-to-service" || behavior.event.as_ref().is_some_and(|event| event.assembly.is_some()))
+            && self.behavior(self.instance(card_id)?)?.is_some_and(|behavior| behavior.id == "event.recalled-to-service" || behavior.event.as_ref().is_some_and(|event| {
+                    event.assembly.is_some() || event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Soul)
+                }))
         {
             return self.open_discard_retrieve_responses();
         }
@@ -3286,6 +3320,17 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.entryEconomyTargets, the soul kind
+    pub(super) fn soul_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut candidates = Vec::new();
+        for card in self.state.instances.values() {
+            if self.borrow_soul_legal(actor, card)? {
+                candidates.push(card);
+            }
+        }
+        Ok(candidates)
+    }
+
     // ts: Engine.entryEconomyTargets, the business and visitor kinds
     pub(crate) fn business_targets(
         &self, actor: &str, source: &CardInstance, visitor: bool,
@@ -3328,7 +3373,10 @@ impl Engine {
 
     fn prepare_business_entry(&mut self, actor: &str, id: &str, visitor: bool) -> EngineResult<bool> {
         let source = self.instance(id)?;
-        let candidates = self.business_targets(actor, source, visitor)?;
+        let soul = self.behavior(source)?.is_some_and(|rule| {
+            rule.event.as_ref().and_then(|event| event.entry_economy) == Some(crate::model::EventBehaviorEntryEconomy::Soul)
+        });
+        let candidates = if soul { self.soul_targets(actor)? } else { self.business_targets(actor, source, visitor)? };
         let (cards, count, flow, prompt, public_prompt) = if let Some(choice) = &source.entry_event_choice {
             if choice.source_generation != source.entry_generation {
                 return rejected("That entry target changed.");
@@ -3336,8 +3384,8 @@ impl Engine {
             let Some(target) = candidates.into_iter().find(|card| {
                 card.id == choice.target_id && card.entry_generation == choice.target_generation
             }) else { return rejected("That entry target changed."); };
-            if visitor || choice.costs.is_some() {
-                if !visitor {
+            if visitor || soul || choice.costs.is_some() {
+                if !visitor && !soul {
                     self.business_discard_ids(actor, id)?;
                 }
                 return Ok(false);
@@ -3367,7 +3415,7 @@ impl Engine {
         }
         let partial = json!({
             "questionSourceId":id,"chooserSeat":actor,"kind":"list","optional":false,
-            "visibility":"chooser","prompt":prompt,"publicPrompt":public_prompt,
+            "visibility":if soul { "public" } else { "chooser" },"prompt":prompt,"publicPrompt":public_prompt,
             "options":options,"min":count,"max":count,
         });
         let resume = Map::from_iter([
@@ -3387,7 +3435,7 @@ impl Engine {
             .ok_or(EngineError::Invariant("Business: choice source"))?;
         let source = self.must_control_hand(actor, id)?;
         let entry_kind = self.behavior(source)?.and_then(|rule| rule.event.as_ref().and_then(|event| event.entry_economy));
-        if !matches!(entry_kind, Some(crate::model::EventBehaviorEntryEconomy::Business | crate::model::EventBehaviorEntryEconomy::Visitor))
+        if !matches!(entry_kind, Some(crate::model::EventBehaviorEntryEconomy::Business | crate::model::EventBehaviorEntryEconomy::Visitor | crate::model::EventBehaviorEntryEconomy::Soul))
             || Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
             || Some(self.state.turn) != pending.resume.get("turn").and_then(Value::as_i64)
         {
@@ -3397,7 +3445,11 @@ impl Engine {
         let entries = pending.resume.get("entries");
         let mut selected = Vec::new();
         for option in options {
-            let card = self.must_control_hand(actor, option)?;
+            let card = if entry_kind == Some(crate::model::EventBehaviorEntryEconomy::Soul) {
+                self.instance(option)?
+            } else {
+                self.must_control_hand(actor, option)?
+            };
             if Some(card.entry_generation) != entries.and_then(|entries| entries.get(option)).and_then(Value::as_i64) {
                 return rejected("That entry selection changed.");
             }
@@ -3617,7 +3669,8 @@ impl Engine {
         repair: Option<EffectOp>,
         trade: &[(String, bool)],
     ) -> EngineResult<()> {
-        if event.conflict_modifier == Some(crate::model::ConflictModifierKind::Demons)
+        if (event.conflict_modifier == Some(crate::model::ConflictModifierKind::Demons)
+            || event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Soul))
             && let Some(id) = choices.rotation_cost_id.as_deref().filter(|id| !id.is_empty())
         {
             let payer = self.instance(id)?;
@@ -4227,7 +4280,7 @@ impl Engine {
             conflict_ids: Some(conflict_ids),
             hand_reduction_seat,
             irrevocable_while_target_drakh_seat: drakh_seat,
-            origin: None,
+            origin: self.discard_event_origin(card_id)?,
             source_entry_generation: None,
             source_instance_id: Some(card_id.to_owned()),
             id: format!("event-play-{serial}"),
@@ -4259,7 +4312,29 @@ impl Engine {
             }
         }
         self.state.event_plays.push(play);
+        if self.state.discard_event_play.as_ref().is_some_and(|play| play.event_id == card_id) {
+            self.state.discard_event_play = None;
+        }
         Ok(())
+    }
+
+    /// Where an event played from a discard pile came from.
+    fn discard_event_origin(
+        &self,
+        card_id: &str,
+    ) -> EngineResult<Option<crate::model::EventPlayRecordOrigin>> {
+        let Some(play) = self
+            .state
+            .discard_event_play
+            .as_ref()
+            .filter(|play| play.event_id == card_id)
+        else {
+            return Ok(None);
+        };
+        Ok(Some(literal(serde_json::json!({
+            "zone": "discard", "ownerSeat": self.instance(card_id)?.owner_seat,
+            "permissionSourceId": play.source_id,
+        }))?))
     }
 
     /// The links and card fields `finishPlay` settles after the event play record.
@@ -4318,17 +4393,24 @@ impl Engine {
                                 })
                             });
                         !linked_spirit
-                    })
-                || state.pending.as_ref().is_some_and(|pending| {
-                    matches!(
-                        pending.resume.get("flow").and_then(Value::as_str),
-                        Some("neutralization-restore")
-                    )
-                }),
+                    }),
             "finishPlay: a rule the event left",
         )?;
+        // ts: the restoration choice of Engine.finishPlay
+        let record = self.state.event_plays.last().map(|play| play.id.clone());
+        if let (Some(pending), Some(record)) = (self.state.pending.as_mut(), record)
+            && pending.resume.get("flow").and_then(Value::as_str) == Some("neutralization-restore")
+            && pending.resume.get("sourceId").and_then(Value::as_str) == Some(card_id)
+        {
+            pending.resume.insert("eventPlayId".to_owned(), Value::String(record))?;
+        }
         // ts: the ongoing duties of Engine.finishPlay
         let play = self.state.event_plays.last().map(|play| play.id.clone());
+        if let Some(retrieval) = self.state.pending_discard_retrieval.as_mut()
+            && let Some(soul) = retrieval.soul_return.as_mut()
+        {
+            soul.play_id.clone_from(&play);
+        }
         // ts: Engine.finishPlay, binding an open assembly choice to its play
         let generation = self.instance(card_id)?.entry_generation;
         if let Some(pending) = self.state.pending.as_mut()

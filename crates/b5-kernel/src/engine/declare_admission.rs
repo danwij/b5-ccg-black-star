@@ -182,6 +182,27 @@ impl Engine {
         unsupported("conflictCanChangeBabylon")
     }
 
+    // ts: Engine.isaOverrideSource, as "is there one"
+    pub(crate) fn isa_override_source(&self, actor: &str) -> EngineResult<bool> {
+        if !self.active_isa_members().iter().any(|member| member == actor)
+            || self.effective_babylon_influence()?.0 < 6.0
+        {
+            return Ok(false);
+        }
+        for source in self.state.instances.values() {
+            if source.controller_seat == actor
+                && self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.fleet.as_ref().is_some_and(|f| f.override_isa_military_declarations == Some(true))
+                })
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.isaDeclarationAllowed
     /// The ISA override (`isaOverrideSource`) is not translated: a restricted declaration is
     /// refused.
@@ -218,7 +239,9 @@ impl Engine {
         if !self.isa_declaration_restriction(actor, conflict_type, target_seat, target_card_id)? {
             return Ok(true);
         }
-        unsupported("isaOverrideSource")
+        Ok(self.isa_override_source(actor)?
+            && self.state.babylon5_influence >= 1
+            && self.active_turn_rules(TurnRuleKind::ProtectBabylonLoss).is_empty())
     }
 
     // ts: Engine.corporateProtection
@@ -924,10 +947,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        if spec.late_conflict_kind
-            == Some(crate::model::ConflictBehaviorLateConflictKind::Legitimacy)
-        {
-            return unsupported("lateConflictTarget");
+        if !self.late_conflict_target(spec, target_id)? {
+            return Ok(false);
         }
         let is_seat = active_factions(&self.state).any(|seat| seat.seat_id == target_id);
         let mark_seat = if is_seat {
@@ -1271,6 +1292,19 @@ impl Engine {
         Ok(true)
     }
 
+    // ts: Engine.lateConflictRaces, for a raid, as "is there one"
+    fn raid_races_available(&self, actor: &str) -> EngineResult<bool> {
+        for seat in active_factions(&self.state) {
+            if self.corporate_race_protection(&self.political_race(seat))? {
+                continue;
+            }
+            if self.tension_toward_seat(actor, &seat.seat_id)? >= 3.0 {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.lateConflictAdmission
     pub(crate) fn late_conflict_admission(
         &self,
@@ -1317,7 +1351,12 @@ impl Engine {
             Some(crate::model::ConflictBehaviorLateConflictKind::Legitimacy)
             | Some(crate::model::ConflictBehaviorLateConflictKind::Sleeper)
             | Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny) => Ok(true),
-            Some(_) => unsupported("lateConflictAdmission"),
+            Some(crate::model::ConflictBehaviorLateConflictKind::Raid) => self.raid_races_available(actor),
+            Some(crate::model::ConflictBehaviorLateConflictKind::Machine) => {
+                let behavior = self.behavior(card)?.map(|b| b.id.clone())
+                    .ok_or(EngineError::Invariant("a machine conflict behavior"))?;
+                self.response_military_allowed(actor, "military", &behavior, None, None, true)
+            }
         }
     }
 
@@ -1352,6 +1391,71 @@ impl Engine {
             }
             _ => true,
         })
+    }
+
+    // ts: Engine.openAggressionAllowed
+    pub(crate) fn open_aggression_allowed(&self, actor: &str) -> EngineResult<bool> {
+        let own = self.political_race(faction(&self.state, actor)?);
+        for seat in active_factions(&self.state) {
+            if self.political_race(seat) != own && self.tension_toward_seat(actor, &seat.seat_id)? < 3.0 {
+                return Ok(false);
+            }
+        }
+        let mut military = 0.0;
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Fleet {
+                military += self.reader().effective_printed_ability(card, &definition, AbilityName::Military)?;
+            }
+        }
+        Ok(military >= 15.0)
+    }
+
+    // ts: Engine.conversionInitiators
+    pub(crate) fn conversion_initiators(&self, actor: &str, name: &str) -> EngineResult<Vec<String>> {
+        let mut found = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.def(card)?.primary_type == CardType::Character
+                && self.in_play(card)
+                && !card.rotated
+                && !card.neutralized
+                && card.neutralized_at_turn != Some(self.state.turn)
+                && self.can_rotate_card_for_cost(card)?
+                && self.has_character_trait(Some(card), &*self.def(card)?, name)?
+            {
+                found.push(card.id.clone());
+            }
+        }
+        Ok(found)
+    }
+
+    // ts: Engine.civicTargetOptions, counting the single-race choices
+    fn civic_single_endpoints(
+        &self,
+        actor: &str,
+        behavior_id: &str,
+        narn_or_centauri: bool,
+    ) -> EngineResult<usize> {
+        let kind = DeclaredKind { conflict_type: "diplomacy", behavior_id };
+        let gate: ConflictBehaviorTargetFaction =
+            literal(serde_json::json!({"otherFaction":false,"raceWide":true}))?;
+        let mut endpoints = std::collections::BTreeMap::new();
+        for seat in active_factions(&self.state) {
+            let accepted = self.faction_conflict_target_legal(actor, seat, &gate, &kind)?;
+            let entry = endpoints
+                .entry(self.political_race(seat))
+                .or_insert_with(|| (true, seat.race.clone()));
+            entry.0 &= accepted;
+        }
+        Ok(endpoints
+            .values()
+            .filter(|(accepted, race)| {
+                *accepted && (!narn_or_centauri || race == "Narn" || race == "Centauri")
+            })
+            .count())
     }
 
     // ts: Engine.conversionDeclarationAllowed
@@ -1487,20 +1591,26 @@ impl Engine {
         use crate::model::ConflictBehaviorCivicOutcome::{Agitation, Euphrates, Genocide};
         match spec.civic_outcome {
             Some(Agitation) if self.agitation_targets(actor)?.is_empty() => return Ok(false),
-            Some(Euphrates | Genocide) => return unsupported("civicTargetOptions"),
+            Some(Euphrates) if self.civic_single_endpoints(actor, "conflict.euphrates-treaty", true)? == 0 => {
+                return Ok(false);
+            }
+            Some(Genocide) if self.civic_single_endpoints(actor, "conflict.proof-of-genocide", false)? == 0 => {
+                return Ok(false);
+            }
             _ => {}
         }
         if spec.conflict_policy
             == Some(crate::model::ConflictBehaviorConflictPolicy::OpenAggression)
+            && !self.open_aggression_allowed(actor)?
         {
-            return unsupported("openAggressionAllowed");
+            return Ok(false);
         }
-        if spec
-            .rotate_character_to_initiate
-            .as_deref()
-            .is_some_and(|t| !t.is_empty())
+        if let Some(name) = spec.rotate_character_to_initiate.as_deref().filter(|t| !t.is_empty())
+            && card.effect_counters.as_ref().and_then(|c| c.get("initiation-rotation-paid"))
+                != Some(&self.state.turn)
+            && self.conversion_initiators(actor, name)?.is_empty()
         {
-            return unsupported("conversionInitiators");
+            return Ok(false);
         }
         if let Some(kind) = spec.recurring_kind.filter(|kind| {
             matches!(
@@ -1804,7 +1914,7 @@ impl Engine {
     }
 
     // ts: Engine.unexpectedHandPermission
-    fn unexpected_hand_permission(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn unexpected_hand_permission(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
         let Some(permission) = self.state.unexpected_declaration.as_ref() else {
             return Ok(false);
         };

@@ -775,7 +775,7 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
         _ => None,
     };
     source.and_then(|id| state.instances.get(id))
-        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418" | "owner:1566" | "owner:548" | "owner:87" | "owner:1657" | "owner:991" | "owner:1085" | "owner:1" | "owner:229" | "owner:658" | "owner:535" | "owner:682" | "owner:800" | "owner:1211"))
+        .is_some_and(|source| matches!(source.definition_id.as_str(), "owner:1246" | "owner:1015" | "owner:1033" | "owner:1563" | "owner:72" | "owner:425" | "owner:418" | "owner:1566" | "owner:548" | "owner:87" | "owner:1657" | "owner:991" | "owner:1085" | "owner:1" | "owner:229" | "owner:658" | "owner:535" | "owner:682" | "owner:800" | "owner:760" | "owner:1211"))
 }
 
 fn discard_recovery_choice(command: &MatchCommand, pending: Option<&crate::model::PendingChoice>) -> bool {

@@ -1285,6 +1285,8 @@ impl Engine {
                     | "promotion-fleet-discount"
                     | "ongoing-choice"
                     | "chrysalis-choice"
+                    | "build-pick"
+                    | "conversion-initiation-rotation"
                     | "replacement-discard-cost"
                     | "ongoing-counter"
                     | "response-card"
@@ -1309,6 +1311,8 @@ impl Engine {
                     | "motive-payment"
                     | "search"
                     | "search-outcome"
+                    | "neutralization-restore"
+                    | "event-state-targets"
                     | "time-jump-target"
                     | "sponsor-pick"
                     | "sponsor-destination"
@@ -1340,6 +1344,8 @@ impl Engine {
                     | "activated-conflict-strength"
                     | "activate-own-tension-race"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
+                    | "activated-service-restore"
+                    | "activate-purge-mark"
                     | "normal-heal-amount"
                     | "activated-mark-payment"
                     | "activated-service-entries"
@@ -1502,7 +1508,9 @@ impl Engine {
         }
         if flow == Some("ordered-discard-target") {
             let option = option_ids.first().map_or("", String::as_str);
-            if self.finish_borrow_discard(actor, pending, option)? {
+            if self.finish_borrow_discard(actor, pending, option)?
+                || self.finish_play_event_discard(actor, pending, option)?
+            {
                 return Ok(());
             }
             return self.finish_blue_narn_discard(actor, pending, option);
@@ -1587,6 +1595,12 @@ impl Engine {
         if flow == Some("conflict-character-penalty") {
             return self.finish_character_penalty(actor, pending, &option);
         }
+        if flow == Some("neutralization-restore") {
+            return self.finish_neutralization_restore(actor, pending, &option);
+        }
+        if flow == Some("event-state-targets") {
+            return self.finish_state_targets(actor, pending, option_ids);
+        }
         if flow == Some("search-outcome") {
             return self.finish_raid_outcome(actor, &option, pending);
         }
@@ -1617,14 +1631,28 @@ impl Engine {
         if flow == Some("retain-top-entry") {
             return self.finish_lethke_retention(pending, &option);
         }
+        if flow == Some("activated-service-entries") && self.activation_selects_ready(pending)? {
+            return self.finish_group_ready_selection(actor, option_ids, pending);
+        }
         if flow == Some("activated-service-entries") {
             return self.finish_resupply_recovery(actor, &option, pending);
+        }
+        if flow == Some("activated-mark-payment")
+            && self.activation_has_mark_cost(pending)?
+        {
+            return self.finish_activation_mark_cost(actor, option_ids, pending);
         }
         if flow == Some("activated-mark-payment") {
             return self.finish_servants_mark_payment(actor, &option, pending);
         }
         if flow == Some("activated-restoration") {
             return self.answer_watch_restoration(actor,pending,&option);
+        }
+        if flow == Some("activated-service-restore") {
+            return self.finish_service_restore(actor, &option, pending);
+        }
+        if flow == Some("activate-purge-mark") {
+            return self.finish_purge_mark_activation(actor, &option, pending);
         }
         if flow == Some("normal-heal-amount") {
             return self.finish_matheson_healing(actor, &option, pending);
@@ -1857,6 +1885,12 @@ impl Engine {
         }
         if flow == Some("replacement-discard-cost") {
             return self.finish_replacement_discard(actor, pending, option_ids);
+        }
+        if flow == Some("conversion-initiation-rotation") {
+            return self.finish_initiation_rotation(actor, pending, &option);
+        }
+        if flow == Some("build-pick") {
+            return self.build(actor, Some(&option));
         }
         if flow == Some("chrysalis-choice") {
             return self.finish_chrysalis_choice(actor, pending, &option);

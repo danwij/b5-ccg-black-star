@@ -56,6 +56,87 @@ fn partial_text<'v>(partial: &'v Map<String, Value>, key: &str) -> &'v str {
 }
 
 impl Engine {
+    /// ts: resolveDeclare's initiation-rotation cost; true when it prompted.
+    fn prompt_initiation_rotation(&mut self, actor: &str, id: &str, option: &str) -> EngineResult<bool> {
+        let Some(source) = self.state.instances.get(id) else {
+            return Ok(false);
+        };
+        let Some(name) = self
+            .behavior(source)?
+            .and_then(|b| b.conflict.as_ref()?.rotate_character_to_initiate.clone())
+            .filter(|name| !name.is_empty())
+        else {
+            return Ok(false);
+        };
+        if source.effect_counters.as_ref().and_then(|c| c.get("initiation-rotation-paid"))
+            == Some(&self.state.turn)
+        {
+            return Ok(false);
+        }
+        if source.zone != ZoneName::Hand
+            || (self.zone_seat(source) != actor && !self.unexpected_hand_permission(actor, source)?)
+            || !self.conversion_declaration_allowed(actor, source)?
+        {
+            return Err(EngineError::Rejected("That conflict cannot be initiated.".to_owned()));
+        }
+        let generation = source.entry_generation;
+        let key = source.secret_key.clone();
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for choice in self.conversion_initiators(actor, &name)? {
+            let card = self.instance(&choice)?;
+            entries.insert(choice.clone(), serde_json::json!(card.entry_generation));
+            options.push(serde_json::json!({"id":choice,"label":self.def(card)?.name}));
+        }
+        let pending = self.choice(serde_json::json!({
+            "chooserSeat":actor,"kind":"target","optional":false,"visibility":"chooser",
+            "prompt":"Rotate a Corporate character to initiate Record Returns.",
+            "publicPrompt":format!("{} is selecting an initiation cost.", self.name(actor)),
+            "options":options,"min":1,"max":1,
+        }), literal(serde_json::json!({
+            "flow":"conversion-initiation-rotation","sourceId":id,"generation":generation,
+            "sourceKey":key,"entries":entries,"option":option,
+        }))?)?;
+        self.prompt(pending);
+        Ok(true)
+    }
+
+    // ts: the conversion-initiation-rotation answer
+    pub(crate) fn finish_initiation_rotation(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That initiation payment changed.".to_owned());
+        let resume = |key: &str| pending.resume.get(key);
+        let id = resume("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        let target = self.state.instances.get(option).ok_or_else(changed)?;
+        let name = self
+            .behavior(source)?
+            .and_then(|b| b.conflict.as_ref()?.rotate_character_to_initiate.clone())
+            .ok_or_else(changed)?;
+        if source.zone != ZoneName::Hand
+            || Some(source.entry_generation) != resume("generation").and_then(Value::as_i64)
+            || Some(source.secret_key.as_str()) != resume("sourceKey").and_then(Value::as_str)
+            || !self.conversion_declaration_allowed(actor, source)?
+            || Some(target.entry_generation)
+                != resume("entries").and_then(|e| e.get(option)).and_then(Value::as_i64)
+            || !self.conversion_initiators(actor, &name)?.iter().any(|c| c == option)
+        {
+            return Err(changed());
+        }
+        let declared = resume("option").and_then(Value::as_str).ok_or_else(changed)?;
+        self.rotate_for_cost(option, actor)?;
+        let turn = self.state.turn;
+        self.instance_mut(id)?
+            .effect_counters
+            .get_or_insert_default()
+            .insert("initiation-rotation-paid".to_owned(), turn)?;
+        self.resolve_declare(actor, declared)
+    }
+
     // ts: verdictAbilities
     pub(super) fn verdict_abilities(
         &self, card: &crate::model::CardInstance,
@@ -489,16 +570,9 @@ impl Engine {
             return unsupported("resolveDeclare: a team player rotation");
         }
         if let Some(id) = option.strip_prefix("declare:")
-            && let Some(source) = self.state.instances.get(id)
-            && self.behavior(source)?.is_some_and(|b| {
-                b.conflict.as_ref().is_some_and(|c| {
-                    c.rotate_character_to_initiate
-                        .as_deref()
-                        .is_some_and(|t| !t.is_empty())
-                })
-            })
+            && self.prompt_initiation_rotation(actor, id, option)?
         {
-            return unsupported("resolveDeclare: an initiation rotation");
+            return Ok(());
         }
         if let Some(id) = option.strip_prefix("declare:")
             && let Some(card) = self.state.instances.get(id)

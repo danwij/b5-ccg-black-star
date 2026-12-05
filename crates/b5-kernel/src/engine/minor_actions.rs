@@ -1505,6 +1505,134 @@ impl Engine {
         self.settle_action_contingency(actor, &id, "return-self", None)
     }
 
+    // ts: Engine.agendaVictoryEntry
+    pub(crate) fn agenda_victory_entry(&mut self, id: &str) -> EngineResult<()> {
+        let source = self.instance(id)?;
+        if source.face_down || source.zone != ZoneName::Agenda || self.host_text_blanked(source)? {
+            return Ok(());
+        }
+        let controller = source.controller_seat.clone();
+        match self.continuity_kind(source)?.as_ref().and_then(js_name).as_deref() {
+            Some("people-first") => {
+                let ambassador = self
+                    .ambassador_card(faction(&self.state, &controller)?)
+                    .map(|card| card.id.clone());
+                if let Some(ambassador) = ambassador {
+                    let op = literal(serde_json::json!({"op":"grantTrait","trait":"Nightwatch"}))?;
+                    self.apply_ops(&controller, id, &[op], &[ambassador])?;
+                }
+            }
+            Some("feast") => {
+                let turn = self.state.turn;
+                let awarded: Vec<String> = self
+                    .state
+                    .factions
+                    .iter()
+                    .filter(|seat| {
+                        self.state
+                            .agenda_victory_losses
+                            .iter()
+                            .flatten()
+                            .filter(|loss| loss.turn == turn && loss.seat == seat.seat_id)
+                            .map(|loss| loss.military)
+                            .sum::<i64>()
+                            >= 10
+                    })
+                    .map(|seat| seat.seat_id.clone())
+                    .collect();
+                for seat in awarded {
+                    self.instance_mut(id)?
+                        .effect_counters
+                        .get_or_insert_default()
+                        .insert(format!("feast-awarded:{seat}"), turn)?;
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    // ts: Engine.build and Engine.buildNative
+    pub(crate) fn build(&mut self, actor: &str, builder: Option<&str>) -> EngineResult<()> {
+        let seat = faction(&self.state, actor)?;
+        if !self.can_build(seat)? {
+            return Err(EngineError::Rejected("Building is not legal.".to_owned()));
+        }
+        let sponsors: Vec<String> =
+            self.builders(seat)?.iter().map(|card| card.id.clone()).collect();
+        if builder.is_none() && sponsors.len() > 1 {
+            let mut options = Vec::new();
+            for id in &sponsors {
+                options.push(serde_json::json!({"id":id,"label":self.def(self.instance(id)?)?.name}));
+            }
+            let choice = self.choice(serde_json::json!({
+                "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                "prompt":"Choose a character to build influence.",
+                "publicPrompt":format!("{} is choosing a builder.", self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }), literal(serde_json::json!({"flow":"build-pick"}))?)?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        let sponsor = match builder {
+            Some(id) => sponsors.iter().find(|sponsor| *sponsor == id),
+            None => sponsors.first(),
+        }
+        .cloned()
+        .ok_or_else(|| EngineError::Rejected("Choose a ready Inner Circle character.".to_owned()))?;
+        let rating_before = faction(&self.state, actor)?.influence_rating;
+        let card = self.instance(&sponsor)?;
+        let generation = card.entry_generation;
+        let earns_bonus = !self.host_text_blanked(card)?
+            && self.behavior(card)?
+                .and_then(|b| b.character.as_ref()?.build_influence_bonus_at_most)
+                .is_some_and(|most| rating_before as f64 <= most.0);
+        if let Some(error) = self.pay_influence(actor, 3.0)? {
+            return Err(EngineError::Rejected(error));
+        }
+        if self.action_banned(self.instance(&sponsor)?, "build")? {
+            return Err(EngineError::Rejected("That canceled build cannot repeat.".to_owned()));
+        }
+        self.rotate_for_cost(&sponsor, actor)?;
+        self.begin_card_action(&sponsor, "build")?;
+        let index = self.state.factions.iter().position(|seat| seat.seat_id == actor)
+            .ok_or(EngineError::Invariant("build: the faction"))?;
+        let seat = super::helpers::at_mut(&mut self.state.factions, index, "factions")?;
+        seat.influence_rating += 1;
+        let rating = seat.influence_rating;
+        let operation = literal(serde_json::json!({
+            "id":format!("op-{}", self.state.next_serial),"kind":"buildInfluence","seatId":actor,
+            "amount":1,"reversible":false,"reversed":false,
+            "irreversibility":"Building influence is protected.",
+        }))?;
+        self.state.next_serial += 1;
+        self.state.operations.push(operation);
+        if earns_bonus {
+            self.gain_under_policies(actor, 1.0, None, None)?;
+        }
+        let summary = format!("{} builds influence to {rating}.", self.name(actor));
+        self.log("public", &summary, None)?;
+        let mut answered = false;
+        for card in self.state.instances.values() {
+            answered = answered
+                || (card.face_down
+                    && self.behavior(card)?.is_some_and(|b| {
+                        b.contingency.as_ref().is_some_and(|c| {
+                            c.damage_response.is_none()
+                                && c.trigger == crate::model::ContingencyTrigger::BuildInfluence
+                        })
+                    }));
+        }
+        if answered {
+            self.state.building_influence = Some(literal(serde_json::json!({
+                "actor":actor,"ratingBefore":rating_before,"builderId":sponsor,"generation":generation,
+            }))?);
+            return self.open_council_responses(crate::model::ContingencyTrigger::BuildInfluence);
+        }
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
     fn settle_action_contingency(
         &mut self, actor: &str, id: &str, kind: &str,
         damage: Option<(&str, &[crate::model::EffectOp])>,
@@ -1578,14 +1706,7 @@ impl Engine {
         }
         self.instance_mut(instance_id)?.face_down = false;
         self.agenda_round_enter(instance_id)?;
-        let card = self.instance(instance_id)?;
-        // `agendaVictoryEntry` acts only for these two.
-        let kind = self.continuity_kind(card)?.as_ref().and_then(js_name);
-        guard(
-            card.zone == ZoneName::Agenda
-                && matches!(kind.as_deref(), Some("people-first" | "feast")),
-            "agendaVictoryEntry",
-        )?;
+        self.agenda_victory_entry(instance_id)?;
         if let Some(ops) = agenda.on_reveal.as_ref() {
             self.apply_ops(actor, instance_id, ops, &[])?;
         }

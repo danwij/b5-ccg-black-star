@@ -26,7 +26,15 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 73] = [
+const SUPPORTED_KEYS: [&str; 81] = [
+    "readyCharacterSelection",
+    "supportStrengthAbility",
+    "requireInfluenceRewardRace",
+    "purgeFactionMarkCost",
+    "rotateTargetAndPurgeMark",
+    "optionalRestoreUpTo",
+    "requireReadyTarget",
+    "requireFactionEnhancement",
     "requireLeadingFleet",
     "requireFactionInfluenceReward",
     "fixedRewardSupport",
@@ -105,7 +113,8 @@ const SUPPORTED_KEYS: [&str; 73] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 55] = [
+const SUPPORTED_OPS: [&str; 56] = [
+    "adjustUnrest",
     "gainVorlonInfluence",
     "schedulePowerBonus",
     "forceApplyInfluence",
@@ -1111,6 +1120,12 @@ fields.keys().find(|&key| {
 }
 
 /// `ability.ops.some(op => op.op === name)`
+/// A `purgeFactionMarkCost` paid by the general prompt; two cards have their own payment path.
+pub(super) fn generic_mark_cost(ability: &ActivatedBehavior) -> Option<&crate::model::MarkAmount> {
+    ability.purge_faction_mark_cost.as_ref()
+        .filter(|_| !servants_mark_search(ability) && !master_lost_rotation(ability))
+}
+
 pub(super) fn has_op(ability: &ActivatedBehavior, name: &str) -> EngineResult<bool> {
     Ok(ability_value(ability)?
         .get("ops")
@@ -1172,12 +1187,13 @@ impl Engine {
         ability: Supported<'_>,
     ) -> EngineResult<f64> {
         guard(
-            matches!(
-                self.continuity_kind(source)?,
-                Some(ContinuityCardPolicy::Incarnate | ContinuityCardPolicy::Within)
-            ),
+            self.continuity_kind(source)? == Some(ContinuityCardPolicy::Within),
             "activatedInfluenceCost: a continuity card",
         )?;
+        // ts: Engine.activatedInfluenceCost, an incarnation costs its host's printed cost
+        if self.continuity_kind(source)? == Some(ContinuityCardPolicy::Incarnate) {
+            return Ok(self.incarnate_host_cost(source)?.unwrap_or(9_007_199_254_740_991.0));
+        }
         // ts: Engine.activatedInfluenceCost, the chosen or cheapest tension reduction
         if ability.ability.peace_tension == Some(true) {
             if let Some(chosen) = source.peace_tension_choice.as_ref() {
@@ -1268,6 +1284,108 @@ impl Engine {
     }
 
     // ts: Engine.unrestIncreasedSinceAction
+    // ts: Engine.removableMarks
+    pub(super) fn removable_marks(&self, target: &CardInstance) -> EngineResult<Vec<&'static str>> {
+        use crate::model::MarkName;
+        self.fate_awaits_guard()?;
+        let mut marks = Vec::new();
+        for (name, mark) in [
+            ("strife", MarkName::Strife), ("conspiracy", MarkName::Conspiracy), ("doom", MarkName::Doom),
+            ("destiny", MarkName::Destiny), ("shadow", MarkName::Shadow), ("vorlon", MarkName::Vorlon),
+        ] {
+            if self.simple_purgeable_total(target, mark)? >= 1.0 && !self.purge_mark_blocked(mark)? {
+                marks.push(name);
+            }
+        }
+        Ok(marks)
+    }
+
+    /// The controlled cards whose marks can pay an activation's `purgeFactionMarkCost`.
+    pub(super) fn mark_cost_holders(
+        &self,
+        actor: &str,
+        mark: MarkName,
+    ) -> EngineResult<Vec<(&CardInstance, i64)>> {
+        self.fate_awaits_guard()?;
+        let mut holders = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card)
+                || !matches!(self.def(card)?.primary_type, CardType::Character | CardType::Fleet | CardType::Location)
+            {
+                continue;
+            }
+            let count = super::helpers::safe_integer(self.simple_purgeable_total(card, mark)?, "purgeable marks")?;
+            if count > 0 {
+                holders.push((card, count));
+            }
+        }
+        Ok(holders)
+    }
+
+    // ts: Engine.groupReadyCandidates
+    pub(super) fn group_ready_candidates(&self, actor: &str, wanted: &str) -> EngineResult<Vec<String>> {
+        let spec: crate::model::ReadyActionSpec =
+            super::helpers::literal(serde_json::json!({"preserve": false, "own": true}))?;
+        let mut found = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            let definition = self.def(card)?;
+            if !self.in_play(card)
+                || definition.primary_type != CardType::Character
+                || !self.has_character_trait(Some(card), &definition, wanted)?
+                || !self.ready_target_legal(actor, &spec, card)?
+            {
+                continue;
+            }
+            let led = led_fleet_ids(&self.state, card);
+            let committed = self.state.conflicts.iter().any(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.commitments.iter().any(|entry| {
+                        (entry.instance_id == card.id
+                            && entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+                            || led.contains(&entry.instance_id.as_str()))
+                            && action_active(&self.state, entry.card_action_id.as_deref())
+                    })
+            });
+            if !committed {
+                found.push(card.id.clone());
+            }
+        }
+        Ok(found)
+    }
+
+    /// The printed cost of an incarnation's host, if it is in play with a defined one.
+    fn incarnate_host_cost(&self, source: &CardInstance) -> EngineResult<Option<f64>> {
+        let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(None);
+        };
+        let definition = self.def(host)?;
+        if !self.in_play(host) || definition.undefined_influence_cost == Some(true) {
+            return Ok(None);
+        }
+        Ok(definition.printed_cost.map(|cost| cost as f64))
+    }
+
+    // ts: Engine.activationTargetOptions and finishActivate, requireRecentUnrestIncrease
+    /// Not part of `activatedTargetLegal`, so it never hides an ability choice.
+    pub(super) fn unrest_requirement_met(
+        &self,
+        actor: &str,
+        ability: &ActivatedBehavior,
+        target_id: Option<&str>,
+    ) -> EngineResult<bool> {
+        if ability.require_recent_unrest_increase != Some(true) {
+            return Ok(true);
+        }
+        let Some(id) = target_id else {
+            return Ok(false);
+        };
+        self.unrest_increased_since_action(
+            actor,
+            &self.target_seat(&[id], actor),
+            ability.recent_unrest_this_turn == Some(true),
+        )
+    }
+
     pub(super) fn unrest_increased_since_action(
         &self,
         actor: &str,
@@ -1461,19 +1579,6 @@ impl Engine {
                 return Ok(false);
             }
         }
-        // ts: Engine.activationTargetOptions and finishActivate, requireRecentUnrestIncrease
-        if ability.require_recent_unrest_increase == Some(true) {
-            let Some(id) = target_id else {
-                return Ok(false);
-            };
-            if !self.unrest_increased_since_action(
-                actor,
-                &self.target_seat(&[id], actor),
-                ability.recent_unrest_this_turn == Some(true),
-            )? {
-                return Ok(false);
-            }
-        }
         // ts: Engine.activatedTargetLegal, conflictMustTargetController
         if ability.conflict_must_target_controller == Some(true) {
             let Some(conflict) = self.state.conflicts.iter().find(|c| Some(c.id.as_str()) == target_id) else {
@@ -1522,6 +1627,69 @@ impl Engine {
                 || has_op(ability, "repairLedFleet")? && self.fleet_repair_blocked(fleet)?
             {
                 return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, requireFactionEnhancement
+        if ability.require_faction_enhancement == Some(true) && source.enhanced_faction_seat.as_deref() != Some(actor) {
+            return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, requireReadyTarget
+        if ability.require_ready_target == Some(true) {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            if target.rotated
+                || target.neutralized
+                || !self.can_rotate_for_activation(target, actor)?
+                || self.payment_spendable(faction(&self.state, actor)?)? < self.host_rotate_influence_cost(target)?
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, rotateTargetAndPurgeMark
+        if ability.rotate_target_and_purge_mark == Some(true)
+            && let Some(target) = target
+            && (target.rotated
+                || target.neutralized
+                || target.neutralized_at_turn == Some(self.state.turn)
+                || self.removable_marks(target)?.is_empty())
+        {
+            return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, purgeFactionMarkCost
+        if let Some(cost) = generic_mark_cost(ability) {
+            let mut total = 0.0;
+            for (_, count) in self.mark_cost_holders(actor, cost.mark)? {
+                total += count as f64;
+            }
+            if self.purge_mark_blocked(cost.mark)? || total < cost.amount as f64 {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, requireInfluenceRewardRace and supportStrengthAbility
+        if ability.require_influence_reward_race.is_some() || ability.support_strength_ability.is_some() {
+            let Some(conflict) = self.state.conflicts.iter().find(|c| Some(c.id.as_str()) == target_id) else {
+                return Ok(false);
+            };
+            if let Some(race) = ability.require_influence_reward_race.as_ref() {
+                let wanted = serde_json::to_value(race).ok();
+                let mut rewarded = false;
+                for seat in active_factions(&self.state) {
+                    rewarded |= serde_json::to_value(&seat.race).ok() == wanted
+                        && super::stat_reads::conflict_can_reward_faction(&self.state, conflict, &seat.seat_id)?;
+                }
+                if !rewarded {
+                    return Ok(false);
+                }
+            }
+            if let Some(used) = ability.support_strength_ability {
+                let named = super::participation::ability_named(&conflict.r#type) == Some(used)
+                    || conflict.alternate_participation_abilities.contains(&used);
+                if !named
+                    || !self.ability_use_allowed(source, used, crate::model::SupportOrOppose::Support, conflict, used)?
+                {
+                    return Ok(false);
+                }
             }
         }
         // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
@@ -1734,10 +1902,21 @@ impl Engine {
         }
         let continuity = self.continuity_kind(source)?;
         guard(
-            continuity.is_some_and(|kind| kind != ContinuityCardPolicy::Legend)
-                && !master_lost_rotation(ability),
+            matches!(
+                continuity,
+                Some(
+                    ContinuityCardPolicy::Feast
+                        | ContinuityCardPolicy::Onslaught
+                        | ContinuityCardPolicy::SearchHome
+                        | ContinuityCardPolicy::Colony
+                )
+            ),
             "activatedTargetLegal: a continuity card",
         )?;
+        // ts: Engine.activatedTargetLegal, an incarnation needs a priced host in play
+        if continuity == Some(ContinuityCardPolicy::Incarnate) && self.incarnate_host_cost(source)?.is_none() {
+            return Ok(false);
+        }
         if continuity == Some(ContinuityCardPolicy::Legend) && !self.legend_has_sheridan()? {
             return Ok(false);
         }
@@ -2338,7 +2517,11 @@ impl Engine {
         }
         if let Some(kind) = ability.ordered_discard {
             return Ok(self.ordered_discard_source_legal(actor, source, ability)?
-                && self.ordered_discard_has_candidate(actor, kind)?);
+                && if kind == ActivatedBehaviorOrderedDiscard::PlayEvent {
+                    self.has_playable_discard_event(actor, &source.id)?
+                } else {
+                    self.ordered_discard_has_candidate(actor, kind)?
+                });
         }
         if flag(ability.require_crusade_pile) && !self.has_crusade_host(actor) {
             return Ok(false);
@@ -2897,7 +3080,6 @@ impl Engine {
     }
 
     // ts: Engine.orderedDiscardCandidates, whether there is one
-    /// A discard event to play needs `discardEventPreviewLegal`, which is not translated.
     fn ordered_discard_has_candidate(
         &self,
         actor: &str,
@@ -2967,12 +3149,11 @@ impl Engine {
                         continue;
                     }
                 }
+                // A caller with the source also previews the play.
                 ActivatedBehaviorOrderedDiscard::PlayEvent => {
-                    guard(
-                        definition.primary_type == CardType::Event,
-                        "discardEventPreviewLegal",
-                    )?;
-                    continue;
+                    if definition.primary_type != CardType::Event {
+                        continue;
+                    }
                 }
                 ActivatedBehaviorOrderedDiscard::TopToDeck
                 | ActivatedBehaviorOrderedDiscard::BottomToDeck => {}

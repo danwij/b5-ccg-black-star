@@ -10,7 +10,7 @@ use super::{
     helpers::{active_factions, controlled, faction},
 };
 use crate::model::{
-    AftermathBehavior, CardType, CommitmentRole, ConflictPolicyKind, ConflictState,
+    AftermathBehavior, CardInstance, CardType, CommitmentRole, ConflictPolicyKind, ConflictState,
     ConflictStateStatus, ContinuityCardPolicy, MarkName, OperationRecord, PhaseName,
     ResponseCardPolicy, TurnRuleKind, ZoneName,
 };
@@ -204,7 +204,7 @@ impl Engine {
         Ok(())
     }
 
-    fn aftermath_card(&self, id: &str) -> EngineResult<&crate::model::CardInstance> {
+    fn aftermath_card(&self, id: &str) -> EngineResult<&CardInstance> {
         self.state
             .instances
             .get(id)
@@ -413,11 +413,40 @@ impl Engine {
         seats
     }
 
+    // ts: Engine.combatSearchRanger
+    pub(crate) fn combat_search_ranger(
+        &self,
+        actor: &str,
+        conflict: &ConflictState,
+    ) -> EngineResult<Option<&CardInstance>> {
+        let ambassador = faction(&self.state, actor)?.ambassador_instance_id.as_deref();
+        for entry in self.resolution_participant_entries(conflict) {
+            if entry.role != CommitmentRole::Support || entry.seat_id != actor {
+                continue;
+            }
+            let Some(card) = self.state.instances.get(&entry.instance_id) else {
+                continue;
+            };
+            // `/Ranger One/i`
+            if self.in_play(card)
+                && card.controller_seat == actor
+                && ambassador != Some(card.id.as_str())
+                && self.effective_bold_traits(card)?.iter().any(|name| {
+                    format!(" {} ", name.to_lowercase().replace(|c: char| !c.is_ascii_alphanumeric(), " "))
+                        .contains(" ranger one ")
+                })
+            {
+                return Ok(Some(card));
+            }
+        }
+        Ok(None)
+    }
+
     // ts: Engine.aftermathLegalWithBudgetQuote
     fn aftermath_legal_with_budget_quote(
         &self,
         seat_id: &str,
-        card: Option<&crate::model::CardInstance>,
+        card: Option<&CardInstance>,
         conflict_id: &str,
     ) -> EngineResult<bool> {
         let seat = faction(&self.state, seat_id)?;
@@ -606,7 +635,11 @@ impl Engine {
         }
         if let Some(recovery) = &behavior.recovery {
             match spelled(recovery).as_deref() {
-                Some("enhancements") => return unsupported("crystalParticipant"),
+                Some("enhancements") => {
+                    if !self.crystal_participant(seat_id, conflict)? {
+                        return Ok(false);
+                    }
+                }
                 Some("loyal-character")
                     if conflict.initiator_seat != seat_id
                         || text_is(&conflict.target_faction_seat).is_some()
@@ -743,11 +776,12 @@ impl Engine {
         if truthy(behavior.require_babylon4_conflict) && !self.conflict_is_babylon4(conflict)? {
             return Ok(false);
         }
-        guard(
-            behavior.combat_search_policy.is_some()
-                && text_is(&conflict.card_instance_id).is_some(),
-            "combatSearchRanger",
-        )?;
+        if behavior.combat_search_policy == Some(crate::model::CombatSearchPolicy::Valen)
+            && (text_is(&conflict.card_instance_id).is_none()
+                || self.combat_search_ranger(seat_id, conflict)?.is_none())
+        {
+            return Ok(false);
+        }
         if truthy(behavior.require_shadow_war_and_no_elder_marks)
             && (!self.state.shadow_war
                 || self.faction_mark_total(seat, MarkName::Shadow)? > 0.0
@@ -788,6 +822,51 @@ impl Engine {
             }
         }
         Ok(wins)
+    }
+
+    // ts: Engine.responseToastSeats
+    pub(crate) fn response_toast_seats(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+        let mut seats = Vec::new();
+        for seat in active_factions(&self.state) {
+            let mut gained = false;
+            for op in &self.state.operations {
+                gained = gained
+                    || (super::monitored_contracts::wire(&op.kind)? == "gainInfluence"
+                        && op.conflict_id.as_deref() == Some(conflict.id.as_str())
+                        && op.seat_id == seat.seat_id
+                        && op.amount > 0
+                        && !op.reversed);
+            }
+            if gained {
+                seats.push(seat.seat_id.clone());
+            }
+        }
+        Ok(seats)
+    }
+
+    // ts: Engine.culturalConnectionRaces
+    pub(crate) fn cultural_connection_races(
+        &self,
+        actor: &str,
+        conflict: &ConflictState,
+    ) -> EngineResult<Vec<String>> {
+        let support = match &conflict.resolved_support_by_seat {
+            Some(support) => support.clone(),
+            None => self.support_providers(conflict)?,
+        };
+        let supported = |seat: &str| support.get(seat).is_some_and(|total| *total > 0);
+        let mut races = std::collections::BTreeSet::new();
+        if !supported(actor) {
+            return Ok(Vec::new());
+        }
+        let own = &faction(&self.state, actor)?.race;
+        let toasted = self.response_toast_seats(conflict)?;
+        for seat in active_factions(&self.state) {
+            if seat.seat_id != actor && seat.race != *own && supported(&seat.seat_id) && toasted.contains(&seat.seat_id) {
+                races.insert(seat.race.clone());
+            }
+        }
+        Ok(races.into_iter().collect())
     }
 
     /// The requirements `aftermathLegal` reads before it asks whether the card can be played.
@@ -837,10 +916,11 @@ impl Engine {
                 return Ok(false);
             }
         }
-        guard(
-            behavior.response_policy == Some(ResponseCardPolicy::Toast),
-            "responseToastSeats",
-        )?;
+        if behavior.response_policy == Some(ResponseCardPolicy::Toast)
+            && self.response_toast_seats(conflict)?.len() < 2
+        {
+            return Ok(false);
+        }
         let condition = behavior.condition_aftermath.as_ref().and_then(spelled);
         match condition.as_deref() {
             Some("quest") => {
@@ -897,10 +977,11 @@ impl Engine {
             }
             _ => {}
         }
-        guard(
-            truthy(behavior.cultural_connections),
-            "culturalConnectionRaces",
-        )?;
+        if truthy(behavior.cultural_connections)
+            && self.cultural_connection_races(seat_id, conflict)?.is_empty()
+        {
+            return Ok(false);
+        }
         if truthy(behavior.valens_war)
             && (conflict.initiator_seat != seat_id || self.babylon4_victories(seat_id)? < 6)
         {
@@ -1026,7 +1107,7 @@ impl Engine {
     fn aftermath_remaining_requirements(
         &self,
         seat_id: &str,
-        card: &crate::model::CardInstance,
+        card: &CardInstance,
         behavior: &AftermathBehavior,
         conflict: &ConflictState,
     ) -> EngineResult<bool> {
@@ -1157,7 +1238,6 @@ impl Engine {
         )?;
         // The targets of the card's own kind were found above, which also answers the later
         // repeats of `aftermathTargets`. Two cards ask for another kind.
-        guard(truthy(behavior.collar_gun), "collarGunTarget")?;
         if truthy(behavior.target_all_controlled_characters) {
             let target = behavior.target.as_ref().and_then(spelled);
             if self

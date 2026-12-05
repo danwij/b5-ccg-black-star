@@ -573,6 +573,39 @@ impl Engine {
     }
 
     /// One pass of the pump loop up to the pending-choice check. `Ok(true)` stops the pump.
+    // ts: Engine.continueGroupReadying
+    pub(super) fn continue_group_readying(&mut self) -> EngineResult<()> {
+        loop {
+            if self.state.pending.is_some() {
+                break;
+            }
+            let Some(queue) = self.state.group_ready_queue.as_mut() else {
+                return Ok(());
+            };
+            if queue.turn != self.state.turn || !self.state.instances.contains_key(&queue.source_id) {
+                self.state.group_ready_queue = None;
+                return Ok(());
+            }
+            if queue.entries.is_empty() {
+                break;
+            }
+            let entry = queue.entries.remove(0);
+            let (actor, source) = (queue.actor.clone(), queue.source_id.clone());
+            let spec: crate::model::ReadyActionSpec =
+                literal(serde_json::json!({"preserve": false, "own": true}))?;
+            if let Some(target) = self.state.instances.get(&entry.id)
+                && target.entry_generation == entry.generation
+                && self.ready_target_legal(&actor, &spec, target)?
+            {
+                self.begin_ready_action(&actor, &source, &entry.id, &spec)?;
+            }
+        }
+        if self.state.group_ready_queue.as_ref().is_some_and(|queue| queue.entries.is_empty()) {
+            self.state.group_ready_queue = None;
+        }
+        Ok(())
+    }
+
     fn pump_pass(&mut self) -> EngineResult<bool> {
         if self.prompt_overwhelmed()? || self.prompt_settlement_partner()? {
             return Ok(true);
@@ -635,7 +668,10 @@ impl Engine {
             return unsupported("reconcileDiplomaticRatings");
         }
         if self.state.group_ready_queue.is_some() && self.state.pending.is_none() {
-            return unsupported("continueGroupReadying");
+            self.continue_group_readying()?;
+            if self.state.pending.is_some() {
+                return Ok(true);
+            }
         }
         let continuing = self.state.damage_command_continuation.is_some()
             || self.state.discard_command_continuation.is_some();
@@ -767,17 +803,36 @@ impl Engine {
                 return unsupported("reconcileFleetAttackMarks");
             }
         }
+        // ts: Engine.reconcileMarkBoundCharacters, its first batch: Krantz discards his side's
+        // Zathras family.
         self.with_discard_batch(|engine| {
-            for source in engine.state.instances.values() {
-                if engine.in_play(source)
-                    && engine.behavior(source)?.is_some_and(|b| {
+            let ids: Vec<String> = engine.state.instances.keys().cloned().collect();
+            for id in ids {
+                let Some(source) = engine.state.instances.get(&id) else {
+                    continue;
+                };
+                if !engine.in_play(source)
+                    || !engine.behavior(source)?.is_some_and(|b| {
                         b.character
                             .as_ref()
-                            .is_some_and(|c| c.condition_character.is_some())
+                            .and_then(|c| c.condition_character.as_ref())
+                            .and_then(|kind| serde_json::to_value(kind).ok())
+                            .is_some_and(|kind| kind == "krantz")
                     })
-                    && !engine.host_text_blanked(source)?
+                    || engine.host_text_blanked(source)?
                 {
-                    return unsupported("reconcileMarkBoundCharacters");
+                    continue;
+                }
+                let mut family = Vec::new();
+                for target in controlled(&engine.state.instances, &source.controller_seat) {
+                    if engine.in_play(target)
+                        && super::event_costs::is_zathras_family_card(&*engine.def(target)?)?
+                    {
+                        family.push(target.id.clone());
+                    }
+                }
+                for target in family {
+                    engine.remove_instance(&target, ZoneName::Discard)?;
                 }
             }
             Ok(())

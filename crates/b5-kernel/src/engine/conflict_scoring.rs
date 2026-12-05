@@ -1560,7 +1560,7 @@ impl Engine {
     }
 
     // ts: Engine.recordAgendaConflictOutcomes
-    fn record_agenda_conflict_outcomes(&mut self, id: &str) -> EngineResult<()> {
+    pub(crate) fn record_agenda_conflict_outcomes(&mut self, id: &str) -> EngineResult<()> {
         for kind in [
             ResponseCardPolicy::Ivanova,
             ResponseCardPolicy::PowerSupreme,
@@ -1725,7 +1725,7 @@ impl Engine {
         Ok(())
     }
 
-    fn settle_council_conflict_penalties(&mut self, id: &str) -> EngineResult<()> {
+    pub(crate) fn settle_council_conflict_penalties(&mut self, id: &str) -> EngineResult<()> {
         let won = self.conflict(id)?.won == Some(true);
         let turn = self.state.turn;
         let mut due = Vec::new();
@@ -1995,15 +1995,31 @@ impl Engine {
         }
         let initiator = conflict.initiator_seat.clone();
         self.conflict_mut(id)?.unrest_outcome_applied = Some(true);
-        guard(
-            self.any_enhancement_on(&initiator, |_, behavior| {
-                behavior
-                    .enhancement
-                    .as_ref()
-                    .is_some_and(|e| e.unrest_on_target_conflict_outcome.is_some())
-            })?,
-            "applyOutcomeUnrest",
-        )
+        let Some(won) = self.conflict(id)?.won else {
+            return Ok(());
+        };
+        let sources: Vec<String> = self.state.instances.keys().cloned().collect();
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            let Some((win, loss)) = self.behavior(source)?.and_then(|behavior| {
+                let effect = behavior.enhancement.as_ref()?.unrest_on_target_conflict_outcome.as_ref()?;
+                Some((effect.win.0, effect.loss.0))
+            }) else {
+                continue;
+            };
+            if !self.in_play(source)
+                || self.host_text_blanked(source)?
+                || !self.faction_enhancement_targets(source)?.contains(&initiator)
+            {
+                continue;
+            }
+            let before = faction(&self.state, &initiator)?.unrest;
+            let change = if won { win } else { loss };
+            self.set_unrest(&initiator, before as f64 + change, &source_id, &initiator)?;
+            let delta = faction(&self.state, &initiator)?.unrest - before;
+            self.record_unrest_change(&initiator, delta)?;
+        }
+        Ok(())
     }
 
     // ts: Engine.continueResolvedConflict
