@@ -1238,7 +1238,6 @@ impl Engine {
         )?;
         // The targets of the card's own kind were found above, which also answers the later
         // repeats of `aftermathTargets`. Two cards ask for another kind.
-        guard(truthy(behavior.collar_gun), "collarGunTarget")?;
         if truthy(behavior.target_all_controlled_characters) {
             let target = behavior.target.as_ref().and_then(spelled);
             if self
