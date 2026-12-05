@@ -1413,6 +1413,7 @@ Bot policies themselves (`heuristic-agent.ts`, `learned-player.ts`) stay in Type
 1. Replace the reopen-per-command bridge with resident native handles. Load the catalog once per process, run one serialized queue per match, and run native work off the event loop through async tasks; measure event-loop delay. A panic poisons the match handle, which then recovers from the last durable checkpoint.
 2. Run the full Milestone E acceptance list from the migration plan: reconnect, persistence failure, stale and duplicate commands, saved games, historical replays routed by pinned backend, and bot fairness.
 3. Extend `freezeComputerRun` to capture the Cargo lockfile, toolchain, and addon binary before any match evaluation.
+4. **Abandoned matches (owner decision, 2026-12-05): pause plus unloading.** A match whose players leave waits indefinitely, as now; no forfeit and no computer takeover. When no human seat has been connected for some minutes, persist the match and close its resident handle; a returning player reopens it through the existing `resume` path. Reloads and reconnects keep the current token rebind. A grace timer with computer takeover may come later through the same decision API.
 
 **Exit gate:** the server, tutorial, finish-game, gateway, lobby and recording suites pass on `rust-resident`, and recovery is exercised.
 
