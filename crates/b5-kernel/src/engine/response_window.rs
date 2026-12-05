@@ -127,6 +127,44 @@ impl Engine {
             && to.iter().any(|race| race.as_deref().is_some_and(is_race) && !from.contains(race)))
     }
 
+    // ts: Engine.reactionProtectionEligible
+    pub(crate) fn reaction_protection_eligible(&self, card: &CardInstance) -> EngineResult<bool> {
+        if !card.face_down || !self.in_play(card) || self.host_text_blanked(card)? {
+            return Ok(false);
+        }
+        match self.contingency_host_live(card) {
+            Some(host) => self.reaction_protection_host(host, &card.controller_seat),
+            None => Ok(false),
+        }
+    }
+
+    // ts: Engine.reactionProtectionHost
+    fn reaction_protection_host(&self, host: &CardInstance, actor: &str) -> EngineResult<bool> {
+        let Some(context) = self.state.attack_context.as_ref() else {
+            return Ok(false);
+        };
+        let (Some(attacker), Some(target)) = (
+            self.state.instances.get(&context.attacker_id),
+            self.state.instances.get(&context.target_id),
+        ) else {
+            return Ok(false);
+        };
+        Ok(self.def(attacker)?.primary_type == CardType::Fleet
+            && self.def(target)?.primary_type == CardType::Fleet
+            && attacker.controller_seat != actor
+            && target.controller_seat != actor
+            && attacker.controller_seat != target.controller_seat
+            && self.in_play(host)
+            && host.controller_seat == actor
+            && self.def(host)?.primary_type == CardType::Fleet
+            && !host.rotated
+            && !host.neutralized
+            && !self.action_banned(host, "under-protection")?
+            && self.can_rotate_card_for_cost(host)?
+            && self.payment_spendable(faction(&self.state, actor)?)?
+                >= self.host_rotate_influence_cost(host)?)
+    }
+
     // ts: Engine.contingencyMatchesTrigger, for `preAttack`
     fn matches_pre_attack(
         &self,
@@ -155,7 +193,7 @@ impl Engine {
                 return unsupported("reactionNoReturnFleet");
             }
             Some(ContinuityCardPolicy::UnderProtection) => {
-                return unsupported("reactionProtectionEligible");
+                return self.reaction_protection_eligible(card);
             }
             _ => {}
         }

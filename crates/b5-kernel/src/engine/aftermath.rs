@@ -226,7 +226,7 @@ impl Engine {
     }
 
     // ts: Engine.fleetAftermathEntryLegal
-    fn fleet_aftermath_entry_legal(
+    pub(super) fn fleet_aftermath_entry_legal(
         &self,
         actor: &str,
         card: &str,
@@ -251,7 +251,6 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(card.definition_id != "owner:111", "fleetAftermathEntryLegal")?;
         let definition = self.def(card)?;
         if self.reader().effective_influence_rating(faction(&self.state, actor)?)?
             < spec.minimum_influence.0
@@ -1039,35 +1038,20 @@ impl Engine {
             && !self
                 .active_turn_rules(TurnRuleKind::IgnoreAftermathOutcome)
                 .is_empty();
-        let ignore_outcome = rules || {
-            // ts: Engine.damagedAftermathOverride
-            let expected = if behavior.use_selected_filter {
-                conflict.selected_filter.as_ref().map(|filter| filter.won)
-            } else {
-                behavior
-                    .outcomes_by_type
-                    .iter()
-                    .flatten()
-                    .find(|option| option.r#type == conflict.r#type)
-                    .and_then(|option| option.won)
-                    .or(behavior.needs_won)
-            };
-            if won && expected == Some(false) {
-                for source in self.state.instances.values() {
-                    guard(
-                        self.in_play(source)
-                            && !source.neutralized
-                            && self.behavior(source)?.is_some_and(|b| {
-                                b.enhancement
-                                    .as_ref()
-                                    .is_some_and(|e| truthy(e.lost_aftermath_at_max_unrest))
-                            }),
-                        "damagedAftermathOverride",
-                    )?;
-                }
-            }
-            false
-        };
+        let ignore_outcome = rules
+            || self.damaged_aftermath_override(conflict, behavior)?
+                && match behavior.target.as_ref().and_then(spelled).filter(|t| t != "none") {
+                    Some(target) => !self
+                        .aftermath_targets(
+                            seat_id,
+                            conflict,
+                            &target,
+                            behavior.require_bold_trait.as_deref(),
+                            Some(behavior),
+                        )?
+                        .is_empty(),
+                    None => faction(&self.state, seat_id)?.unrest == 5,
+                };
         if behavior.use_selected_filter {
             let Some(filter) = &conflict.selected_filter else {
                 return Ok(false);

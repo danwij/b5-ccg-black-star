@@ -1087,6 +1087,29 @@ impl Engine {
 
     // ts: Engine.participationTextAllows
     /// `joining_as_leader` also matters to Narn fleet leaders.
+    // ts: Engine.responseLorienParticipation
+    pub(crate) fn response_lorien_participation(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if self.host_text_blanked(card)?
+            || self.response_kind(Some(card))? != Some(ResponseCardPolicy::Lorien)
+        {
+            return Ok(true);
+        }
+        for entry in self.resolution_participant_entries(conflict) {
+            if let Some(participant) = self.state.instances.get(&entry.instance_id)
+                && self.in_play(participant)
+                && (self.mark_total(participant, MarkName::Shadow)? > 0.0
+                    || self.mark_total(participant, MarkName::Vorlon)? > 0.0)
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     pub(crate) fn participation_text_allows(
         &self,
         card: &CardInstance,
@@ -1094,10 +1117,9 @@ impl Engine {
         joining_as_leader: bool,
     ) -> EngineResult<bool> {
         self.participation_scope_guard(conflict)?;
-        guard(
-            self.response_kind(Some(card))? == Some(ResponseCardPolicy::Lorien),
-            "responseLorienParticipation",
-        )?;
+        if !self.response_lorien_participation(card, conflict)? {
+            return Ok(false);
+        }
         // TypeScript uses live physical attachments for Quarantine, including Agenda sources.
         let mut live_attachments = Vec::new();
         for source in self.reader().attached_cards(&card.id) {

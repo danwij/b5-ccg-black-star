@@ -11,6 +11,7 @@ use super::{
     helpers::{active_factions, controlled, faction, literal, safe_integer},
 };
 use crate::model::{
+    ConflictStateIsaOverridePayment, JsNumber,
     MarkName,
     ConflictStateInitiationOperations, ConflictStateInitiationOperationsMark, SeatIdAmount,
     CardInstance, ConflictBehaviorAutomaticOppositionFrom, ConflictBehaviorConference,
@@ -158,7 +159,27 @@ impl Engine {
             }
         }
         if restricted {
-            return unsupported("isaOverrideSource");
+            let source = self.isa_override_source(initiator)?;
+            let Some((source_id, generation)) = source.filter(|_| {
+                self.state.babylon5_influence >= 1
+                    && self.active_turn_rules(TurnRuleKind::ProtectBabylonLoss).is_empty()
+            }) else {
+                return Err(EngineError::Rejected(
+                    "The ISA prohibits that Military declaration.".to_owned(),
+                ));
+            };
+            self.state.babylon5_influence -= 1;
+            self.conflict_mut(conflict_id)?.isa_override_payment =
+                Some(ConflictStateIsaOverridePayment {
+                    source_id,
+                    generation: JsNumber(generation as f64),
+                    amount: JsNumber(1.0),
+                });
+            self.log(
+                "public",
+                "Babylon 5 loses 1 influence for an Alliance Superfleet Military declaration override.",
+                None,
+            )?;
         }
         self.conflict_mut(conflict_id)?.isa_declaration_checked = Some(true);
         Ok(())

@@ -1670,24 +1670,48 @@ impl Engine {
                 )?;
             }
         }
-        // The Babylon 4 copy bonus.
-        for source in self.state.instances.values() {
-            guard(
-                source.attached_to.as_deref() == Some(card.id.as_str())
-                    && self.in_play(source)
-                    && !self.host_text_blanked(source)?
-                    && self.behavior(source)?.is_some_and(|b| {
+        let mut participating = false;
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Canceled
+                && self.commits(conflict, card)
+                && self.conflict_is_babylon4(conflict)?
+            {
+                participating = true;
+                break;
+            }
+        }
+        if participating {
+            for source in self.state.instances.values() {
+                if source.attached_to.as_deref() != Some(card.id.as_str())
+                    || !self.in_play(source)
+                    || self.host_text_blanked(source)?
+                    || !self.behavior(source)?.is_some_and(|b| {
                         b.enhancement.as_ref().is_some_and(|e| {
                             e.host_resist_per_faction_copy_in_babylon4 == Some(true)
                         })
                     })
-                    && self
-                        .state
-                        .conflicts
-                        .iter()
-                        .any(|conflict| self.commits(conflict, card)),
-                "conflictIsBabylon4",
-            )?;
+                {
+                    continue;
+                }
+                let identity = &self.def(source)?.identity_key.clone();
+                let mut copies = 0.0;
+                for copy in self.state.instances.values() {
+                    if self.in_play(copy)
+                        && &self.def(copy)?.identity_key == identity
+                        && copy
+                            .attached_to
+                            .as_deref()
+                            .and_then(|id| self.state.instances.get(id))
+                            .is_some_and(|host| {
+                                self.in_play(host) && host.controller_seat == card.controller_seat
+                            })
+                    {
+                        copies += 1.0;
+                    }
+                }
+                result += copies;
+                emit(trace.as_deref_mut(), Some(source), copies, None, "resistance")?;
+            }
         }
         Ok(result)
     }
