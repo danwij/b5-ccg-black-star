@@ -2273,7 +2273,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "promotionPermission" => json(engine.promotion_permission(arguments.card(0)?)?),
         "promotionRestriction" => json(engine.promotion_restriction(arguments.card(0)?)?),
         "returnToPlayFromDiscard" if args.is_empty() => {
-            mutate(engine, Engine::return_zathras_from_discard)
+            mutate(engine, Engine::return_to_play_from_discard)
         }
         "highestPsiRaceTension" => {
             if args.len() != 1 { return Err(arguments.error(1, "expected one faction")); }
