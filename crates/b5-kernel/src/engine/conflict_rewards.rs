@@ -1776,6 +1776,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "raceDrink"
                             || kind == "resolutionDouble"
                             || kind == "grantChaos"
                             || kind == "pushedWar"
@@ -3310,6 +3311,7 @@ impl Engine {
             "pushedWar" => self.apply_pushed_war(actor, source_id, targets),
             "grantChaos" => self.apply_grant_chaos(source_id, op, targets),
             "resolutionDouble" => self.apply_resolution_double(targets),
+            "raceDrink" => self.apply_race_drink(actor, source_id, op, targets),
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),

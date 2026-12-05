@@ -41,6 +41,7 @@ fn text_is(value: &Option<String>) -> Option<&str> {
 }
 
 impl Engine {
+    // ts: Engine.combatSearchRanger, whether there is one
     // ts: Engine.continuityCultureEligible and conflictParticipationUnrestricted
     fn continuity_culture_eligible(&self, conflict: &ConflictState) -> EngineResult<bool> {
         let behavior = get_behavior(Some(&conflict.behavior_id))?;
