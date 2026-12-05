@@ -1187,12 +1187,13 @@ impl Engine {
         ability: Supported<'_>,
     ) -> EngineResult<f64> {
         guard(
-            matches!(
-                self.continuity_kind(source)?,
-                Some(ContinuityCardPolicy::Incarnate | ContinuityCardPolicy::Within)
-            ),
+            self.continuity_kind(source)? == Some(ContinuityCardPolicy::Within),
             "activatedInfluenceCost: a continuity card",
         )?;
+        // ts: Engine.activatedInfluenceCost, an incarnation costs its host's printed cost
+        if self.continuity_kind(source)? == Some(ContinuityCardPolicy::Incarnate) {
+            return Ok(self.incarnate_host_cost(source)?.unwrap_or(9_007_199_254_740_991.0));
+        }
         // ts: Engine.activatedInfluenceCost, the chosen or cheapest tension reduction
         if ability.ability.peace_tension == Some(true) {
             if let Some(chosen) = source.peace_tension_choice.as_ref() {
@@ -1350,6 +1351,18 @@ impl Engine {
             }
         }
         Ok(found)
+    }
+
+    /// The printed cost of an incarnation's host, if it is in play with a defined one.
+    fn incarnate_host_cost(&self, source: &CardInstance) -> EngineResult<Option<f64>> {
+        let Some(host) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(None);
+        };
+        let definition = self.def(host)?;
+        if !self.in_play(host) || definition.undefined_influence_cost == Some(true) {
+            return Ok(None);
+        }
+        Ok(definition.printed_cost.map(|cost| cost as f64))
     }
 
     // ts: Engine.activationTargetOptions and finishActivate, requireRecentUnrestIncrease
@@ -1889,10 +1902,21 @@ impl Engine {
         }
         let continuity = self.continuity_kind(source)?;
         guard(
-            continuity.is_some_and(|kind| kind != ContinuityCardPolicy::Legend)
-                && !master_lost_rotation(ability),
+            matches!(
+                continuity,
+                Some(
+                    ContinuityCardPolicy::Feast
+                        | ContinuityCardPolicy::Onslaught
+                        | ContinuityCardPolicy::SearchHome
+                        | ContinuityCardPolicy::Colony
+                )
+            ),
             "activatedTargetLegal: a continuity card",
         )?;
+        // ts: Engine.activatedTargetLegal, an incarnation needs a priced host in play
+        if continuity == Some(ContinuityCardPolicy::Incarnate) && self.incarnate_host_cost(source)?.is_none() {
+            return Ok(false);
+        }
         if continuity == Some(ContinuityCardPolicy::Legend) && !self.legend_has_sheridan()? {
             return Ok(false);
         }

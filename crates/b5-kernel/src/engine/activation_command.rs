@@ -1231,9 +1231,16 @@ fields
             return rejected("That ability is not available.");
         }
         guard(
-            self.continuity_kind(card)?
-                .is_some_and(|kind| kind != ContinuityCardPolicy::Legend)
-                && !super::activation_options::master_lost_rotation(activated),
+            matches!(
+                self.continuity_kind(card)?,
+                Some(
+                    ContinuityCardPolicy::Within
+                        | ContinuityCardPolicy::Feast
+                        | ContinuityCardPolicy::Onslaught
+                        | ContinuityCardPolicy::SearchHome
+                        | ContinuityCardPolicy::Colony
+                )
+            ),
             "finishActivate: a continuity card",
         )?;
         if activated.rotate && !self.can_rotate_for_activation(card, actor)? {
