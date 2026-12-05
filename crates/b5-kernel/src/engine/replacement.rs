@@ -368,14 +368,12 @@ impl Engine {
         if self.payment_spendable(payer)? < self.agenda_round_fee(&replacement.controller_seat)? {
             return Ok(false);
         }
-        guard(
-            self.behavior(replacement)?.is_some_and(|b| {
-                b.character
-                    .as_ref()
-                    .is_some_and(|c| yes(c.chrysalis_required))
-            }),
-            "canFreeReplace: Chrysalis",
-        )?;
+        if self
+            .behavior(replacement)?
+            .is_some_and(|b| b.character.as_ref().is_some_and(|c| yes(c.chrysalis_required)))
+        {
+            return Ok(false);
+        }
         if !self.replacement_discard_available(target, replacement)?
             || !self.replacement_terms_legal(target, replacement, true)?
         {
@@ -455,10 +453,9 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(
-            character.is_some_and(|c| yes(c.chrysalis_required)),
-            "canNamedReplace: a special replacement",
-        )?;
+        if character.is_some_and(|c| yes(c.chrysalis_required)) && !self.context.chrysalis_replacement.get() {
+            return Ok(false);
+        }
         if (!search_only && !self.replacement_discard_available(target, replacement)?)
             || !self.replacement_terms_legal(target, replacement, search_only)?
         {
@@ -565,6 +562,157 @@ impl Engine {
             return self.can_free_replace(host, incoming);
         }
         Ok(false)
+    }
+
+    /// ts: Engine.withChrysalis around canNamedReplace and replacementIdentityAllows
+    fn chrysalis_allows(&self, target: &CardInstance, replacement: &CardInstance) -> EngineResult<bool> {
+        let before = self.context.chrysalis_replacement.replace(true);
+        let allowed = self
+            .can_named_replace(target, replacement)
+            // ts: Engine.replacementIdentityAllows, without moving the target
+            .and_then(|named| {
+                let incoming = self.def(replacement)?;
+                Ok(named && self.identity_allows_without(&incoming, None, Some(&target.id))?)
+            });
+        self.context.chrysalis_replacement.set(before);
+        allowed
+    }
+
+    // ts: Engine.chrysalisPairs, as (old, replacement) ids
+    pub(crate) fn chrysalis_pairs(&self, actor: &str) -> EngineResult<Vec<(String, String)>> {
+        let mut triluminary = false;
+        for card in self.state.instances.values() {
+            triluminary = triluminary
+                || (self.in_play(card) && !card.face_down && self.def(card)?.name == "Triluminary");
+        }
+        let mut pairs = Vec::new();
+        if !triluminary {
+            return Ok(pairs);
+        }
+        for old in controlled(&self.state.instances, actor) {
+            if self.def(old)?.name != "Delenn"
+                || !self.search_cost_character_ready(actor, old)?
+                || !self.can_rotate_card_for_cost(old)?
+                || self.host_rotate_influence_cost(old)?
+                    > self.payment_spendable(faction(&self.state, actor)?)?
+            {
+                continue;
+            }
+            for card in self.hand(actor)? {
+                if self
+                    .behavior(card)?
+                    .is_some_and(|b| b.character.as_ref().is_some_and(|c| yes(c.chrysalis_required)))
+                    && self.chrysalis_allows(old, card)?
+                {
+                    pairs.push((old.id.clone(), card.id.clone()));
+                }
+            }
+        }
+        Ok(pairs)
+    }
+
+    fn chrysalis_choice(
+        &self,
+        source: &str,
+        old: &str,
+        replacement: &str,
+    ) -> EngineResult<crate::model::CardInstanceChrysalisChoice> {
+        literal(serde_json::json!({
+            "oldId":old,"oldGeneration":self.instance(old)?.entry_generation,
+            "replacementId":replacement,"replacementGeneration":self.instance(replacement)?.entry_generation,
+            "sourceGeneration":self.instance(source)?.entry_generation,
+        }))
+    }
+
+    // ts: Engine.prepareChrysalis; true when it prompted
+    pub(crate) fn prepare_chrysalis(&mut self, actor: &str, source: &str) -> EngineResult<bool> {
+        let pairs = self.chrysalis_pairs(actor)?;
+        let card = self.instance(source)?;
+        if let Some(chosen) = card.chrysalis_choice.as_deref() {
+            let current = chosen.source_generation == card.entry_generation
+                && pairs.iter().any(|(old, replacement)| {
+                    *old == chosen.old_id
+                        && *replacement == chosen.replacement_id
+                        && self.state.instances.get(old).is_some_and(|c| c.entry_generation == chosen.old_generation)
+                        && self.state.instances.get(replacement)
+                            .is_some_and(|c| c.entry_generation == chosen.replacement_generation)
+                });
+            return if current {
+                Ok(false)
+            } else {
+                rejected("That Chrysalis pair changed.")
+            };
+        }
+        if pairs.is_empty() {
+            return rejected("Chrysalis needs a ready Delenn, Delenn Transformed in your hand, and the Triluminary in play.");
+        }
+        let generation = card.entry_generation;
+        let mut options = Vec::new();
+        let mut choices = Vec::new();
+        for (index, (old, replacement)) in pairs.iter().enumerate() {
+            options.push(serde_json::json!({"id":format!("pair:{index}"),"label":format!(
+                "{} → {}", self.def(self.instance(old)?)?.name, self.def(self.instance(replacement)?)?.name)}));
+            choices.push(self.chrysalis_choice(source, old, replacement)?);
+        }
+        let choice = self.choice(serde_json::json!({
+            "questionSourceId":source,"chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
+            "prompt":"Choose Delenn and the copy of Delenn Transformed to enter.",
+            "publicPrompt":format!("{} is choosing a transformation.", self.name(actor)),
+            "options":options,"min":1,"max":1,
+        }), literal(serde_json::json!({
+            "flow":"chrysalis-choice","sourceId":source,"sourceGeneration":generation,
+            "turn":self.state.turn,"pairs":choices,
+        }))?)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.finishChrysalisChoice
+    pub(crate) fn finish_chrysalis_choice(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That transformation opportunity changed.".to_owned());
+        let resume = |key: &str| pending.resume.get(key);
+        let pair = option
+            .strip_prefix("pair:")
+            .and_then(|index| index.parse::<usize>().ok())
+            .and_then(|index| resume("pairs")?.get(index))
+            .cloned()
+            .ok_or_else(changed)?;
+        let source = resume("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let card = self.instance(source)?;
+        if self.zone_seat(card) != actor
+            || card.zone != ZoneName::Hand
+            || resume("sourceGeneration").and_then(Value::as_i64) != Some(card.entry_generation)
+            || resume("turn").and_then(Value::as_i64) != Some(self.state.turn)
+        {
+            return Err(changed());
+        }
+        self.instance_mut(source)?.chrysalis_choice = Some(Box::new(literal(pair)?));
+        self.finish_play(actor, source, None)
+    }
+
+    // ts: Engine.applyApplicableOps, chrysalis
+    pub(crate) fn apply_chrysalis(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let chosen = self
+            .instance(source)?
+            .chrysalis_choice
+            .clone()
+            .ok_or(EngineError::Invariant("Chrysalis: a chosen pair"))?;
+        let waiver = self.chrysalis_waiver(actor)?;
+        let before = self.context.chrysalis_replacement.replace(true);
+        let replaced = self.finish_replace(actor, &chosen.old_id, &chosen.replacement_id, false);
+        self.context.chrysalis_replacement.set(before);
+        replaced?;
+        if !waiver {
+            let op = literal(serde_json::json!({"op":"adjustUnrest","amount":2,"who":"actor"}))?;
+            self.apply_ops(actor, source, &[op], &[])?;
+        }
+        let op = literal(serde_json::json!({"op":"neutralizeTarget"}))?;
+        self.apply_ops(actor, source, &[op], std::slice::from_ref(&chosen.replacement_id))
     }
 
     pub(super) fn known_recovery_replacement(&self, actor: &str, host: &CardInstance) -> EngineResult<bool> {

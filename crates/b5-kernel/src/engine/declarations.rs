@@ -1284,6 +1284,7 @@ impl Engine {
                     | "corporate-promotion"
                     | "promotion-fleet-discount"
                     | "ongoing-choice"
+                    | "chrysalis-choice"
                     | "ongoing-counter"
                     | "response-card"
                     | "entry-policy-selection"
@@ -1837,6 +1838,9 @@ impl Engine {
         }
         if flow == Some("ongoing-counter") {
             return self.finish_ongoing_counter(actor, pending, &option);
+        }
+        if flow == Some("chrysalis-choice") {
+            return self.finish_chrysalis_choice(actor, pending, &option);
         }
         if flow == Some("ongoing-choice") {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("store") {

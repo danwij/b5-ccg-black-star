@@ -1011,7 +1011,9 @@ impl Engine {
             Some(_) => return Err(EngineError::Unsupported("prepareEntryEconomy")),
             None => {}
         }
-        guard(set(event.chrysalis), "prepareChrysalis")?;
+        if set(event.chrysalis) && self.prepare_chrysalis(actor, card_id)? {
+            return Ok(None);
+        }
         if event.casualty_treatment.is_some() && self.prepare_casualty(actor, card_id, target_id)? {
             return Ok(None);
         }
@@ -2800,6 +2802,17 @@ impl Engine {
         target_id: Option<&str>,
         choices: &PlayChoices,
     ) -> EngineResult<()> {
+        // A chosen Chrysalis pair pays by rotating its old character.
+        let transforming = self
+            .state
+            .instances
+            .get(instance_id)
+            .and_then(|card| card.chrysalis_choice.as_ref())
+            .map(|chosen| PlayChoices {
+                rotation_cost_id: Some(chosen.old_id.clone()),
+                ..PlayChoices::default()
+            });
+        let choices = transforming.as_ref().unwrap_or(choices);
         self.with_event_payment_source(actor, instance_id, target_id, |engine| {
             engine.participation_bans_guard(actor)?;
             match engine.finish_play_checks(actor, instance_id, target_id, choices)? {

@@ -3212,6 +3212,7 @@ impl Engine {
                     .ok_or(EngineError::Unsupported("repairPerBaseMilitary: no step"))?;
                 self.repair_per_base_military(actor, source_id, amount()?, per, targets)
             }
+            "chrysalis" => self.apply_chrysalis(actor, source_id),
             "conditionAction" => {
                 let kind = op.get("kind").and_then(Value::as_str)
                     .ok_or(EngineError::Invariant("conditionAction: a kind"))?;

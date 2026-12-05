@@ -236,10 +236,9 @@ impl Engine {
                 "You may only control one Flagship at a time."
             });
         }
-        guard(
-            character.is_some_and(|c| yes(c.chrysalis_required)),
-            "enterPlay: Chrysalis",
-        )?;
+        if character.is_some_and(|c| yes(c.chrysalis_required)) && !self.context.chrysalis_replacement.get() {
+            return rejected("Chrysalis is required to bring this character into play.");
+        }
         let replace = matches!(method, EntryMethod::Replace { .. });
         if !replace && character.is_some_and(|c| yes(c.replace_entry_only)) {
             return rejected("This character may enter only through replacement.");

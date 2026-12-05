@@ -1110,13 +1110,23 @@ impl Engine {
         definition: &CardDefinition,
         controller_seat: Option<&str>,
     ) -> EngineResult<bool> {
+        self.identity_allows_without(definition, controller_seat, None)
+    }
+
+    /// `identityAllows` as if the card `leaving` had already left play.
+    pub(crate) fn identity_allows_without(
+        &self,
+        definition: &CardDefinition,
+        controller_seat: Option<&str>,
+        leaving: Option<&str>,
+    ) -> EngineResult<bool> {
         let behavior = self.definition_behavior(definition)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let in_play: Vec<&CardInstance> = self
             .state
             .instances
             .values()
-            .filter(|c| self.in_play(c))
+            .filter(|c| self.in_play(c) && leaving != Some(c.id.as_str()))
             .collect();
         if let Some(cap) = behavior
             .as_ref()
@@ -2215,8 +2225,8 @@ impl Engine {
             Some(EventBehaviorEntryEconomy::Liberating) => return unsupported("liberatingAmount"),
             _ => {}
         }
-        if behavior.chrysalis.unwrap_or(false) {
-            return unsupported("chrysalisPairs");
+        if behavior.chrysalis.unwrap_or(false) && self.chrysalis_pairs(actor)?.is_empty() {
+            return Ok(false);
         }
         if behavior.assembly.is_some() {
             return unsupported("assemblyPlayable");
