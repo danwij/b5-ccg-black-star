@@ -7,7 +7,7 @@ use super::{
 };
 use crate::model::{
     CardInstance, CardType, ConflictStateStatus, EventBehavior, JsNumber, VariableInfluenceSpec, EnhancementBehaviorUnmarkedFleetServices, FactionState, MarkName,
-    PendingChoice, PhaseName, ZoneName, js,
+    MedicalServiceKind, PendingChoice, PhaseName, ZoneName, js,
 };
 use serde_json::{Value, json};
 
@@ -299,109 +299,342 @@ impl Engine {
         safe_integer(js::min(cap, fleet.normal_damage as f64), "medical repair capacity")
     }
 
-    pub(super) fn prepare_fleet_support_repairs(&mut self, actor: &str, source: &str) -> EngineResult<bool> {
-        let card = self.instance(source)?;
-        let plan = card.medical_selection.as_deref().cloned()
-            .unwrap_or(crate::model::CardInstanceMedicalSelection {
-                generation: card.entry_generation, target: None, donor: None, mode: None, tokens: None,
-            });
-        if plan.generation != card.entry_generation || plan.target.is_some() || plan.donor.is_some()
-            || plan.mode.is_some()
-        {
-            return Err(EngineError::Rejected("That medical source entry changed.".to_owned()));
-        }
-        if let Some(tokens) = plan.tokens.as_deref() {
-            if tokens.iter().map(|token| token.count.0).sum::<f64>() > 4.0 {
-                return Err(EngineError::Rejected("Those damage tokens changed.".to_owned()));
+    // ts: Engine.medicalCharacters
+    fn medical_characters(&self) -> EngineResult<Vec<&CardInstance>> {
+        let mut cards = Vec::new();
+        for card in self.state.instances.values() {
+            if self.in_play(card) && self.def(card)?.primary_type == CardType::Character {
+                cards.push(card);
             }
-            for token in tokens {
-                let fleet = self.instance(&token.id)?;
-                let capacity = self.fleet_support_repair_capacity(actor, fleet)?;
-                if token.generation.0 != fleet.entry_generation as f64 || token.count.0.fract() != 0.0
-                    || token.count.0 < 1.0 || token.count.0 > capacity as f64
-                {
-                    return Err(EngineError::Rejected("Those damage tokens changed.".to_owned()));
+        }
+        Ok(cards)
+    }
+
+    // ts: Engine.medicalHosts
+    fn medical_hosts(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        Ok(self
+            .medical_characters()?
+            .into_iter()
+            .filter(|card| {
+                card.controller_seat == actor
+                    && card.zone == ZoneName::InnerCircle
+                    && !card.rotated
+                    && !card.neutralized
+                    && !self.state.factions.iter().any(|seat| {
+                        seat.ambassador_instance_id.as_deref() == Some(card.id.as_str())
+                    })
+            })
+            .collect())
+    }
+
+    // ts: Engine.medicalPakmara, with Engine.medicalHealingAffordable
+    fn medical_pakmara(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<&CardInstance>> {
+        let behavior = self.behavior(source)?;
+        let ability = behavior.as_deref().and_then(|b| super::action_options::activated_of(b));
+        let reserve = match ability {
+            Some(ability) => {
+                ability.influence_cost.map_or(0.0, |cost| cost.0)
+                    + if ability.rotate { self.host_rotate_influence_cost(source)? } else { 0.0 }
+            }
+            None => 0.0,
+        };
+        let mut cards = Vec::new();
+        for card in self.medical_characters()? {
+            if card.cannot_heal_until_turn.flatten() == Some(self.state.turn)
+                || !self.is_species_member(card, "Pak'ma'ra")?
+            {
+                continue;
+            }
+            let points = (card.normal_damage as f64 - self.normal_damage_floor(card)?).max(0.0)
+                + card.severe_damage as f64;
+            let per_point = self.healing_influence_cost(card, 1.0)?;
+            if ability.is_some() && per_point > 0.0 {
+                let available = self.payment_spendable(faction(&self.state, &card.controller_seat)?)?
+                    - if actor == card.controller_seat { reserve } else { 0.0 };
+                if points > (available / per_point).floor().max(0.0) {
+                    continue;
+                }
+            }
+            cards.push(card);
+        }
+        Ok(cards)
+    }
+
+    /// `medicalDonors` without reconciling the ledger, for legality.
+    fn has_medical_donor(&self, actor: &str) -> EngineResult<bool> {
+        let pile = self.state.discard_order.as_ref().and_then(|order| order.get(actor));
+        'donor: for id in pile.into_iter().flatten() {
+            let Some(card) = self.state.instances.get(id) else {
+                continue;
+            };
+            if card.zone != ZoneName::Discard || card.discarded_from_play != Some(true) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Character {
+                continue;
+            }
+            for live in self.state.instances.values() {
+                if self.in_play(live) && self.def(live)?.identity_key == definition.identity_key {
+                    continue 'donor;
                 }
             }
             return Ok(true);
         }
+        Ok(false)
+    }
+
+    // ts: Engine.medicalTokens, as each holder with the tokens it can give
+    fn medical_tokens(
+        &self,
+        actor: &str,
+        kind: MedicalServiceKind,
+        target: Option<&str>,
+    ) -> EngineResult<Vec<(&CardInstance, i64)>> {
+        let mut holders = Vec::new();
+        for card in self.state.instances.values() {
+            let count = if kind == MedicalServiceKind::Repair {
+                self.fleet_support_repair_capacity(actor, card)?
+            } else if self.in_play(card)
+                && target != Some(card.id.as_str())
+                && card.severe_damage > 0
+                && !self.fleet_damage_removal_blocked(card)?
+            {
+                card.severe_damage
+            } else {
+                0
+            };
+            if count > 0 {
+                holders.push((card, count));
+            }
+        }
+        Ok(holders)
+    }
+
+    // ts: Engine.medicalServiceAvailable
+    pub(super) fn medical_service_available(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        kind: MedicalServiceKind,
+    ) -> EngineResult<bool> {
+        Ok(match kind {
+            MedicalServiceKind::Repair => true,
+            MedicalServiceKind::Artifact => !self.medical_hosts(actor)?.is_empty(),
+            MedicalServiceKind::Lazarenn => {
+                !self.medical_lazarenn(Some(actor), Some(source))?.is_empty()
+            }
+            MedicalServiceKind::Nhuk => {
+                self.has_medical_donor(actor)? && !self.medical_pakmara(actor, source)?.is_empty()
+            }
+        })
+    }
+
+    /// The ids the pending plan's recipient may be: Lazarenn's include the treatment.
+    fn medical_recipients(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        kind: MedicalServiceKind,
+    ) -> EngineResult<Vec<(String, String)>> {
+        if kind == MedicalServiceKind::Lazarenn {
+            return Ok(self
+                .medical_lazarenn(Some(actor), Some(source))?
+                .iter()
+                .filter_map(|option| {
+                    Some((option.get("id")?.as_str()?.to_owned(), option.get("label")?.as_str()?.to_owned()))
+                })
+                .collect());
+        }
+        let cards = if kind == MedicalServiceKind::Artifact {
+            self.medical_hosts(actor)?
+        } else {
+            self.medical_pakmara(actor, source)?
+        };
+        cards
+            .into_iter()
+            .map(|card| Ok((card.id.clone(), self.def(card)?.name.clone())))
+            .collect()
+    }
+
+    // ts: Engine.prepareMedicalService; true once the plan needs no further answer
+    pub(super) fn prepare_medical_service(
+        &mut self,
+        actor: &str,
+        source: &str,
+        kind: MedicalServiceKind,
+    ) -> EngineResult<bool> {
+        let card = self.instance(source)?;
+        let generation = card.entry_generation;
+        let plan = card.medical_selection.as_deref().cloned().unwrap_or(
+            crate::model::CardInstanceMedicalSelection {
+                generation, target: None, donor: None, mode: None, tokens: None,
+            },
+        );
+        if plan.generation != generation {
+            return Err(EngineError::Rejected("That medical source entry changed.".to_owned()));
+        }
+        let donors = if kind == MedicalServiceKind::Nhuk { self.medical_donors(actor)? } else { Vec::new() };
+        let card = self.instance(source)?;
         let mut options = Vec::new();
         let mut entries = serde_json::Map::new();
-        for fleet in self.state.instances.values() {
-            let capacity = self.fleet_support_repair_capacity(actor, fleet)?;
-            if capacity == 0 {
-                continue;
+        let stage;
+        let (mut minimum, mut maximum) = (1, 1);
+        if kind != MedicalServiceKind::Repair && plan.target.is_none() {
+            stage = "target";
+            for (id, label) in self.medical_recipients(actor, card, kind)? {
+                let instance = id.split_once('|').map_or(id.as_str(), |(instance, _)| instance);
+                entries.insert(instance.to_owned(), json!(self.instance(instance)?.entry_generation));
+                options.push(json!({"id":id,"label":label}));
             }
-            let name = self.def(fleet)?.name.clone();
-            entries.insert(fleet.id.clone(), json!(fleet.entry_generation));
-            options.extend((1..=capacity).map(|token| json!({
-                "id":format!("{}#{token}", fleet.id),
-                "label":format!("{name}: normal damage {token}"),
-            })));
+        } else {
+            if let Some(chosen) = &plan.target {
+                let wanted = match &plan.mode {
+                    Some(mode) => format!(
+                        "{}|{}",
+                        chosen.id,
+                        super::monitored_contracts::wire(mode)?
+                    ),
+                    None => chosen.id.clone(),
+                };
+                if self.instance(&chosen.id)?.entry_generation != chosen.generation
+                    || !self.medical_recipients(actor, card, kind)?.iter().any(|(id, _)| *id == wanted)
+                {
+                    return Err(EngineError::Rejected("That medical recipient changed.".to_owned()));
+                }
+            }
+            if kind == MedicalServiceKind::Nhuk && plan.donor.is_none() {
+                stage = "donor";
+                for donor in &donors {
+                    entries.insert(donor.id.clone(), json!(donor.entry_generation));
+                    options.push(json!({"id":donor.id,"label":self.def(donor)?.name}));
+                }
+            } else {
+                if let Some(chosen) = &plan.donor
+                    && !donors.iter().any(|donor| {
+                        donor.id == chosen.id && donor.entry_generation == chosen.generation
+                    })
+                    && kind == MedicalServiceKind::Nhuk
+                {
+                    return Err(EngineError::Rejected("That discarded character changed.".to_owned()));
+                }
+                if !matches!(kind, MedicalServiceKind::Repair | MedicalServiceKind::Artifact) {
+                    self.instance_mut(source)?.medical_selection = Some(Box::new(plan));
+                    return Ok(true);
+                }
+                let target = plan.target.as_ref().map(|target| target.id.as_str());
+                let holders = self.medical_tokens(actor, kind, target)?;
+                let limit = if kind == MedicalServiceKind::Repair {
+                    4
+                } else {
+                    holders.iter().map(|(_, count)| count).sum()
+                };
+                if let Some(tokens) = &plan.tokens {
+                    let changed = tokens.iter().map(|token| token.count.0).sum::<f64>() > limit as f64
+                        || tokens.iter().any(|token| {
+                            token.count.0.fract() != 0.0
+                                || token.count.0 < 1.0
+                                || !holders.iter().any(|(holder, count)| {
+                                    holder.id == token.id
+                                        && holder.entry_generation as f64 == token.generation.0
+                                        && *count as f64 >= token.count.0
+                                })
+                        });
+                    if changed {
+                        return Err(EngineError::Rejected("Those damage tokens changed.".to_owned()));
+                    }
+                    self.instance_mut(source)?.medical_selection = Some(Box::new(plan));
+                    return Ok(true);
+                }
+                stage = "tokens";
+                let damage = if kind == MedicalServiceKind::Repair { "normal" } else { "severe" };
+                for (holder, count) in holders {
+                    let name = self.def(holder)?.name.clone();
+                    entries.insert(holder.id.clone(), json!(holder.entry_generation));
+                    options.extend((1..=count).map(|token| json!({
+                        "id":format!("{}#{token}", holder.id),
+                        "label":format!("{name}: {damage} damage {token}"),
+                    })));
+                }
+                minimum = 0;
+                maximum = options.len().min(usize::try_from(limit).unwrap_or(0));
+            }
         }
-        let maximum = options.len().min(4);
+        let prompt = match stage {
+            "tokens" => "Choose the damage tokens to move or repair, or choose none.",
+            "donor" => "Remove a character discarded from play to pay for healing.",
+            _ => "Choose a medical recipient and treatment.",
+        };
         let choice = self.choice(json!({
-            "chooserSeat":actor,"kind":"list","optional":true,"visibility":"public",
-            "prompt":"Choose the damage tokens to move or repair, or choose none.",
+            "chooserSeat":actor,"kind":"list","optional":minimum == 0,"visibility":"public",
+            "prompt":prompt,
             "publicPrompt":format!("{} is choosing a medical service.", self.name(actor)),
-            "options":options,"min":0,"max":maximum,
+            "options":options,"min":minimum,"max":maximum,
         }),literal(json!({
-            "flow":"medical-service","sourceId":source,"generation":card.entry_generation,
-            "kind":"repair","stage":"tokens","plan":plan,"entries":entries,
+            "flow":"medical-service","sourceId":source,"generation":generation,
+            "kind":kind,"stage":stage,"plan":plan,"entries":entries,
         }))?)?;
         self.prompt(choice);
         Ok(false)
     }
 
-    pub(super) fn finish_fleet_support_repairs(
+    // ts: Engine.finishMedicalService
+    pub(super) fn finish_medical_service(
         &mut self, actor: &str, pending: &PendingChoice, choices: &[String],
     ) -> EngineResult<()> {
-        if pending.resume.get("kind").and_then(Value::as_str) != Some("repair")
-            || pending.resume.get("stage").and_then(Value::as_str) != Some("tokens")
-        {
-            return Err(EngineError::Unsupported("medical-service: another service or stage"));
-        }
-        let source = pending.resume.get("sourceId").and_then(Value::as_str)
-            .ok_or(EngineError::Invariant("medical-service: source"))?;
+        let changed = || EngineError::Rejected("That medical source changed.".to_owned());
+        let resume = |key: &str| pending.resume.get(key);
+        let source = resume("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
         let card = self.instance(source)?;
-        if pending.resume.get("generation").and_then(Value::as_i64) != Some(card.entry_generation) {
-            return Err(EngineError::Rejected("That medical source changed.".to_owned()));
+        if resume("generation").and_then(Value::as_i64) != Some(card.entry_generation) {
+            return Err(changed());
         }
         let behavior = self.behavior(card)?;
-        let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "enhancement.fleet-support-base")
-            .and_then(|behavior| super::action_options::activated_of(behavior)).filter(|ability| {
-                super::activation_options::fleet_support_base_repair(ability)
-            }).cloned()
-        else {
-            return Err(EngineError::Rejected("That medical source changed.".to_owned()));
+        let ability = behavior
+            .as_deref()
+            .and_then(|behavior| super::action_options::activated_of(behavior))
+            .filter(|ability| {
+                ability.medical_service.and_then(|kind| serde_json::to_value(kind).ok()).as_ref()
+                    == resume("kind")
+            })
+            .cloned()
+            .ok_or_else(changed)?;
+        let mut plan = resume("plan").cloned().ok_or(EngineError::Invariant("medical-service: plan"))?;
+        let entry = |id: &str| resume("entries").and_then(|entries| entries.get(id)).cloned();
+        let first = || choices.first().ok_or_else(changed);
+        let (key, value) = match resume("stage").and_then(Value::as_str) {
+            Some("target") => {
+                let (id, mode) = match first()?.split_once('|') {
+                    Some((id, mode)) => (id, Some(mode)),
+                    None => (first()?.as_str(), None),
+                };
+                if let (Some(mode), Some(fields)) = (mode, plan.as_object_mut()) {
+                    fields.insert("mode".to_owned(), json!(mode));
+                }
+                ("target", json!({"id":id,"generation":entry(id)}))
+            }
+            Some("donor") => ("donor", json!({"id":first()?,"generation":entry(first()?)})),
+            _ => {
+                let mut counts: Vec<(&str, i64)> = Vec::new();
+                for choice in choices {
+                    let id = choice.rsplit_once('#').map_or(choice.as_str(), |(id, _)| id);
+                    match counts.iter_mut().find(|(seen, _)| *seen == id) {
+                        Some((_, count)) => *count += 1,
+                        None => counts.push((id, 1)),
+                    }
+                }
+                ("tokens", counts.iter().map(|(id, count)| {
+                    json!({"id":id,"generation":entry(id),"count":count})
+                }).collect::<Value>())
+            }
         };
-        let mut plan: crate::model::CardInstanceMedicalSelection = serde_json::from_value(
-            pending.resume.get("plan").cloned().ok_or(EngineError::Invariant("medical-service: plan"))?,
-        ).map_err(|error| EngineError::Unrepresentable(format!("medical-service: plan: {error}")))?;
-        if choices.len() > 4 || plan.tokens.is_some() {
-            return Err(EngineError::Rejected("Those damage tokens changed.".to_owned()));
+        if let Some(fields) = plan.as_object_mut() {
+            fields.insert(key.to_owned(), value);
         }
-        let mut tokens: Vec<crate::model::CardInstanceMedicalSelectionTokens> = Vec::new();
-        for choice in choices {
-            let (id, _) = choice.rsplit_once('#')
-                .ok_or_else(|| EngineError::Rejected("Those damage tokens changed.".to_owned()))?;
-            let fleet = self.instance(id)?;
-            let generation = pending.resume.get("entries").and_then(|entries| entries.get(id))
-                .and_then(Value::as_i64);
-            if generation != Some(fleet.entry_generation)
-            {
-                return Err(EngineError::Rejected("Those damage tokens changed.".to_owned()));
-            }
-            if let Some(token) = tokens.iter_mut().find(|token| token.id == id) {
-                token.count.0 += 1.0;
-            } else {
-                tokens.push(crate::model::CardInstanceMedicalSelectionTokens {
-                    id:id.to_owned(), generation:JsNumber(fleet.entry_generation as f64), count:JsNumber(1.0),
-                });
-            }
-        }
-        plan.tokens = Some(tokens);
-        let previous = self.instance_mut(source)?.medical_selection.replace(Box::new(plan));
+        let previous = std::mem::replace(
+            &mut self.instance_mut(source)?.medical_selection,
+            Some(Box::new(literal(plan)?)),
+        );
         let result = self.finish_activate(actor, source, None, &ability, None);
         if result.is_err()
             && let Some(source) = self.state.instances.get_mut(source)
@@ -411,15 +644,73 @@ impl Engine {
         result
     }
 
-    pub(super) fn apply_fleet_support_repairs(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+    // ts: Engine.applyMedicalService
+    pub(super) fn apply_medical_service(
+        &mut self,
+        actor: &str,
+        source: &str,
+        kind: MedicalServiceKind,
+    ) -> EngineResult<()> {
         let plan = self.instance_mut(source)?.medical_selection.take()
-            .ok_or(EngineError::Invariant("Fleet Support Base: a repair selection"))?;
-        let tokens = plan.tokens.ok_or(EngineError::Invariant("Fleet Support Base: selected tokens"))?;
-        for token in tokens {
-            let op = literal(json!({
-                "op":"removeDamage","kind":"normal","amount":token.count,"repair":true,
-            }))?;
-            self.apply_ops(actor, source, &[op], &[token.id])?;
+            .ok_or(EngineError::Invariant("a medical selection"))?;
+        let tokens = plan.tokens.unwrap_or_default();
+        if kind == MedicalServiceKind::Repair {
+            for token in tokens {
+                let op = literal(json!({
+                    "op":"removeDamage","kind":"normal","amount":token.count,"repair":true,
+                }))?;
+                self.apply_ops(actor, source, &[op], &[token.id])?;
+            }
+            return Ok(());
+        }
+        let target = plan.target.ok_or(EngineError::Invariant("a medical recipient"))?;
+        let whole_damage = |kind: &str| literal(json!({
+            "op":"removeDamage","kind":kind,"amount":9_007_199_254_740_991_i64,
+        }));
+        match kind {
+            MedicalServiceKind::Artifact => {
+                self.set_direct_neutralization(actor, source, &target.id, true)?;
+                let card = self.instance(&target.id)?;
+                if !self.in_play(card) || card.entry_generation != target.generation {
+                    return Ok(());
+                }
+                for token in tokens {
+                    let op = literal(json!({
+                        "op":"removeDamage","kind":"severe","amount":token.count,"withoutHealing":true,
+                    }))?;
+                    self.apply_ops(actor, source, &[op], std::slice::from_ref(&token.id))?;
+                    let amount = safe_integer(token.count.0, "medical damage tokens")?;
+                    let turn = self.state.turn;
+                    let card = self.instance_mut(&target.id)?;
+                    card.severe_damage += amount;
+                    card.last_damage_turn = Some(turn);
+                    let seat = card.controller_seat.clone();
+                    self.record_benefit(json!({
+                        "kind":"damage","severeDamage":true,"seatId":seat,"amount":amount,
+                        "targetInstanceId":target.id,"targetEntryGeneration":target.generation,
+                    }))?;
+                }
+            }
+            MedicalServiceKind::Lazarenn => {
+                let mode = plan.mode.map(|mode| super::monitored_contracts::wire(&mode)).transpose()?;
+                let op = match mode.as_deref() {
+                    Some("normal") => whole_damage("normal")?,
+                    mode => literal(json!({"op":"removeDamage","kind":"severe","amount":match mode {
+                        Some("severe2") => 2,
+                        Some("severe0") => 0,
+                        _ => 1,
+                    }}))?,
+                };
+                self.apply_ops(actor, source, &[op], &[target.id])?;
+            }
+            _ => {
+                let donor = plan.donor.ok_or(EngineError::Invariant("a medical donor"))?;
+                self.remove_instance(&donor.id, ZoneName::Removed)?;
+                let ops = [whole_damage("normal")?, whole_damage("severe")?];
+                self.apply_ops(actor, source, &ops, std::slice::from_ref(&target.id))?;
+                self.set_direct_neutralization(actor, source, &target.id, false)?;
+                self.check_neutralization(&target.id)?;
+            }
         }
         Ok(())
     }

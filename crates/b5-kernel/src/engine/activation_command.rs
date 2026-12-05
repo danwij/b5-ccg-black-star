@@ -202,7 +202,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "temporaryMark"
                     && (super::activation_options::thug_mark_activation(ability)
                         || super::activation_options::silent_majority_activation(ability)))
-                && !(name == "medicalService" && super::activation_options::fleet_support_base_repair(ability))
+                && !(name == "medicalService" && super::activation_options::medical_activation(ability))
                 && !(name == "filteredDeckSearch" && super::activation_options::shadow_medallion_search(ability))
                 && !(name == "mercenaryBidBonus" && super::activation_options::lise_mercenary_bid(ability))
                 && !(name == "grantActionAttackResistance" && super::activation_options::black_omega_resistance(ability))
@@ -746,7 +746,8 @@ fields
                     || (matches!(key.as_str(), "beneficiaryOnly" | "conflictTargetsLocation" | "paidConflictStrength")
                         && super::activation_options::assault_troops_paid_strength(ability))
                     || (key == "beneficiaryOnly" && super::activation_options::shadow_medallion_search(ability))
-                    || (key == "medicalService" && super::activation_options::fleet_support_base_repair(ability))
+                    || (matches!(key.as_str(), "medicalService" | "otherPlayerInfluenceCost")
+                        && super::activation_options::medical_activation(ability))
                     || (matches!(key.as_str(), "healing" | "targetActorAmbassadorInjured")
                         && super::activation_options::stephen_healing(ability))
                     || (matches!(key.as_str(), "requireTargetControlled" | "requireTargetMultiple" | "rotateNamedCost")
@@ -1438,8 +1439,8 @@ fields
         if activated.peace_tension == Some(true) && self.prepare_peace_tension(actor, instance_id)? {
             return Ok(());
         }
-        if super::activation_options::fleet_support_base_repair(activated)
-            && !self.prepare_fleet_support_repairs(actor, instance_id)?
+        if let Some(kind) = activated.medical_service
+            && !self.prepare_medical_service(actor, instance_id, kind)?
         {
             return Ok(());
         }
@@ -1683,7 +1684,12 @@ fields
             self.begin_card_action(target, "media-restore")?;
         }
         let influence = activated.influence_cost.map_or(0.0, |cost| cost.0);
-        if js::truthy_number(influence) || super::activation_options::sector_90_ready(activated).is_some() {
+        let surcharge = super::activation_options::foreign_activation_surcharge(
+            actor,
+            self.instance(instance_id)?,
+            activated,
+        );
+        if js::truthy_number(influence) || surcharge != 0.0 || super::activation_options::sector_90_ready(activated).is_some() {
             let cost = if super::activation_options::sniper_activation(activated) {
                 let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
                 self.sniper_target_cost(actor, self.instance(target)?)?
@@ -1696,7 +1702,7 @@ fields
             } else {
                 0.0
             };
-            if let Some(error) = self.pay_activation_influence(actor, cost + ready_cost)? {
+            if let Some(error) = self.pay_activation_influence(actor, cost + surcharge + ready_cost)? {
                 return Err(EngineError::Rejected(error));
             }
         }
@@ -2208,8 +2214,8 @@ fields
             self.apply_ops(actor, instance_id, &[op], &targets)?;
         } else if super::activation_options::servants_mark_search(activated) {
             self.finish_servants_deck_search(actor, instance_id)?;
-        } else if super::activation_options::fleet_support_base_repair(activated) {
-            self.apply_fleet_support_repairs(actor, instance_id)?;
+        } else if let Some(kind) = activated.medical_service {
+            self.apply_medical_service(actor, instance_id, kind)?;
         } else if super::activation_options::shadow_medallion_search(activated) {
             self.open_shadow_medallion_search(actor, instance_id)?;
         } else if super::activation_options::nejokk_opposition(activated) {

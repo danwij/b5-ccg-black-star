@@ -426,13 +426,22 @@ pub(super) fn stephen_healing(ability: &ActivatedBehavior) -> bool {
         }
 }
 
-pub(super) fn fleet_support_base_repair(ability: &ActivatedBehavior) -> bool {
-    ability.rotate
-        && ability.target == ActivatedBehaviorTarget::NoneValue
-        && ability.validate_targets == Some(true)
-        && ability.medical_service == Some(crate::model::MedicalServiceKind::Repair)
-        && matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object122(op)]
-            if op.kind == crate::model::MedicalServiceKind::Repair)
+// ts: Engine.activatedInfluenceCost, `otherPlayerInfluenceCost`
+pub(super) fn foreign_activation_surcharge(
+    actor: &str,
+    source: &CardInstance,
+    ability: &ActivatedBehavior,
+) -> f64 {
+    if actor == source.controller_seat {
+        0.0
+    } else {
+        ability.other_player_influence_cost.map_or(0.0, |cost| cost.0)
+    }
+}
+
+pub(super) fn medical_activation(ability: &ActivatedBehavior) -> bool {
+    matches!(ability.ops.as_slice(), [crate::model::EffectOp::Object122(op)]
+        if ability.medical_service == Some(op.kind))
 }
 
 pub(super) fn shadow_medallion_search(ability: &ActivatedBehavior) -> bool {
@@ -977,7 +986,7 @@ fields.keys().find(|&key| {
                 || matches!(key.as_str(), "beneficiaryOnly" | "conflictTargetsLocation" | "paidConflictStrength")
                     && assault_troops_paid_strength(ability)
                 || key == "beneficiaryOnly" && shadow_medallion_search(ability)
-                || key == "medicalService" && fleet_support_base_repair(ability)
+                || matches!(key.as_str(), "medicalService" | "otherPlayerInfluenceCost") && medical_activation(ability)
                 || matches!(key.as_str(), "requireTargetControlled" | "requireTargetMultiple" | "rotateNamedCost")
                     && silent_majority_activation(ability)
                 || matches!(key.as_str(), "requireConflictTrait" | "babylonSupport")
@@ -1043,7 +1052,7 @@ fields.keys().find(|&key| {
                       || shal_mayan_ready(ability).is_some()))
                 && !(name == "temporaryMark"
                     && (thug_mark_activation(ability) || silent_majority_activation(ability)))
-                && !(name == "medicalService" && fleet_support_base_repair(ability))
+                && !(name == "medicalService" && medical_activation(ability))
                 && !(name == "filteredDeckSearch" && shadow_medallion_search(ability))
                 && !(name == "mercenaryBidBonus" && lise_mercenary_bid(ability))
                 && !(name == "grantActionAttackResistance" && black_omega_resistance(ability))
@@ -1349,6 +1358,13 @@ impl Engine {
         target_id: Option<&str>,
     ) -> EngineResult<bool> {
         let ability = activated.ability;
+        if let Some(kind) = ability.medical_service {
+            let price = ability.influence_cost.map_or(0.0, |cost| cost.0)
+                + foreign_activation_surcharge(actor, source, ability)
+                + if ability.rotate { self.host_rotate_influence_cost(source)? } else { 0.0 };
+            return Ok(self.payment_spendable(faction(&self.state, actor)?)? >= price
+                && self.medical_service_available(actor, source, kind)?);
+        }
         if ability.peace_tension == Some(true) {
             return Ok(!self.affordable_peace_tensions(actor)?.is_empty());
         }
@@ -1750,11 +1766,6 @@ impl Engine {
             {
                 return Ok(false);
             }
-        }
-        if fleet_support_base_repair(ability)
-            && !behavior.is_some_and(|behavior| behavior.id == "enhancement.fleet-support-base")
-        {
-            return Ok(false);
         }
         if lethke_retains_top(ability) {
             return Ok(behavior.is_some_and(|behavior| behavior.id == "character.lethke-zum-bartrado")

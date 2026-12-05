@@ -1595,7 +1595,7 @@ impl Engine {
             return self.finish_peace_tension(actor, pending, &option);
         }
         if flow == Some("medical-service") {
-            return self.finish_fleet_support_repairs(actor, pending, option_ids);
+            return self.finish_medical_service(actor, pending, option_ids);
         }
         if flow == Some("filtered-deck-search") {
             return self.finish_shadow_medallion_search(actor, &option, pending);
