@@ -132,6 +132,43 @@ impl Engine {
         self.state.instances.get(id)
     }
 
+    // ts: Engine.expendableCandidates, with replacementIdentityAllows without moving the target
+    pub(crate) fn expendable_candidates(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let seat = faction(&self.state, actor)?;
+        let mut candidates = Vec::new();
+        let Some(ambassador) = self.ambassador_card(seat) else {
+            return Ok(candidates);
+        };
+        if seat.drakh
+            || !self.in_play(ambassador)
+            || self.faction_mark_total(seat, MarkName::Vorlon)? > 0.0
+        {
+            return Ok(candidates);
+        }
+        let mut drakh_seat = seat.clone();
+        drakh_seat.drakh = true;
+        for id in self.deck(actor) {
+            let card = self.instance(&id)?;
+            if !self
+                .behavior(card)?
+                .and_then(|b| b.character.as_ref()?.drakh_ambassador)
+                .unwrap_or(false)
+            {
+                continue;
+            }
+            let mut held = card.clone();
+            held.zone = ZoneName::Hand;
+            let incoming = self.def(card)?;
+            if self.can_sponsor(&drakh_seat, &held, false, true)?
+                && self.can_become_ambassador(actor, card)?
+                && self.identity_allows_without(&incoming, None, Some(&ambassador.id))?
+            {
+                candidates.push(id);
+            }
+        }
+        Ok(candidates)
+    }
+
     // ts: Engine.eventSelectionCards
     pub(crate) fn event_selection_cards(
         &self,
@@ -1890,7 +1927,7 @@ impl Engine {
             Some("isa") => Ok(!self.state.isa.exists
                 && !faction(&self.state, actor)?.drakh
                 && !self.isa_membership_blocked(actor)?),
-            Some("expendable") => Err(EngineError::Unsupported("expendableCandidates")),
+            Some("expendable") => Ok(!self.expendable_candidates(actor)?.is_empty()),
             _ => Ok(true),
         }
     }
@@ -2139,11 +2176,10 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if event.is_some_and(|e| e.ops.iter().any(|op| op.op() == "joinIsa")) {
-            if self.isa_membership_blocked(actor)? {
-                return Ok(false);
-            }
-            return unsupported("isaMembershipBlocked");
+        if event.is_some_and(|e| e.ops.iter().any(|op| op.op() == "joinIsa"))
+            && self.isa_membership_blocked(actor)?
+        {
+            return Ok(false);
         }
         let Some(behavior) = event else {
             return Ok(false);

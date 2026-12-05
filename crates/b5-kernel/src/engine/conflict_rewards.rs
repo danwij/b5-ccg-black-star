@@ -3648,6 +3648,21 @@ impl Engine {
                 self.draw_for_effect(&seat, source_id, amount()?)?;
                 Ok(())
             }
+            "joinIsa" => {
+                if !self.state.isa.exists {
+                    return Err(EngineError::Rejected("The ISA does not exist.".to_owned()));
+                }
+                if self.isa_membership_blocked(actor)? {
+                    return Err(EngineError::Rejected(
+                        "Expelled prevents this faction from rejoining the ISA.".to_owned(),
+                    ));
+                }
+                if !self.state.isa.members.iter().any(|member| member == actor) {
+                    self.state.isa.members.push(actor.to_owned());
+                }
+                let name = self.name(actor);
+                self.log("public", &format!("{name} joins the ISA."), None)
+            }
             "grantAbilityConversion" => self.grant_ability_conversion(source_id, op, targets),
             "participationPolicy" => self.add_participation_policy(actor, source_id, op, targets),
             "addMarksPerOutcomeMargin" => {
