@@ -790,6 +790,26 @@ impl Engine {
         Ok(wins)
     }
 
+    // ts: Engine.responseToastSeats
+    pub(crate) fn response_toast_seats(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+        let mut seats = Vec::new();
+        for seat in active_factions(&self.state) {
+            let mut gained = false;
+            for op in &self.state.operations {
+                gained = gained
+                    || (super::monitored_contracts::wire(&op.kind)? == "gainInfluence"
+                        && op.conflict_id.as_deref() == Some(conflict.id.as_str())
+                        && op.seat_id == seat.seat_id
+                        && op.amount > 0
+                        && !op.reversed);
+            }
+            if gained {
+                seats.push(seat.seat_id.clone());
+            }
+        }
+        Ok(seats)
+    }
+
     /// The requirements `aftermathLegal` reads before it asks whether the card can be played.
     fn aftermath_conditions(
         &self,
@@ -837,10 +857,11 @@ impl Engine {
                 return Ok(false);
             }
         }
-        guard(
-            behavior.response_policy == Some(ResponseCardPolicy::Toast),
-            "responseToastSeats",
-        )?;
+        if behavior.response_policy == Some(ResponseCardPolicy::Toast)
+            && self.response_toast_seats(conflict)?.len() < 2
+        {
+            return Ok(false);
+        }
         let condition = behavior.condition_aftermath.as_ref().and_then(spelled);
         match condition.as_deref() {
             Some("quest") => {
