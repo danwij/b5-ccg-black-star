@@ -1054,12 +1054,12 @@ impl Engine {
             is_won && rule.racial_treaty.is_some() && target_faction.is_some(),
             "createRacialTreaty",
         )?;
-        guard(
-            is_won && rule.pair_target.is_some()
-                && self.conflict(id)?.behavior_id != "conflict.peacekeeping"
-                && self.conflict(id)?.pair_targets.is_some(),
-            "createNonAggression",
-        )?;
+        if is_won
+            && rule.pair_target.is_some()
+            && self.conflict(id)?.behavior_id != "conflict.peacekeeping"
+        {
+            self.create_non_aggression(id)?;
+        }
         if truthy(rule.exchange_outcome_influence)
             && let Some(target) = &target_faction
         {
@@ -6976,6 +6976,54 @@ impl Engine {
         }
         let summary = format!("{} is now the Psi Corps faction.", self.name(actor));
         self.log("public", &summary, None)
+    }
+
+    // ts: Engine.createNonAggression, with Engine.addRelation for a non-war relation
+    fn create_non_aggression(&mut self, conflict_id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(conflict_id)?;
+        let Some((first, second)) = conflict.pair_targets.clone() else {
+            return Ok(());
+        };
+        let source = conflict.card_instance_id.clone()
+            .ok_or(EngineError::Invariant("createNonAggression: a source card"))?;
+        let races = [
+            faction(&self.state, &first)?.race.clone(),
+            faction(&self.state, &second)?.race.clone(),
+        ];
+        if races[0] == races[1] || self.non_aggression_between_races(&races[0], &races[1]) {
+            return Ok(());
+        }
+        let treaty = json!({
+            "id":format!("treaty-{}", self.state.next_serial),"races":races,
+            "partners":[first, second],"sourceId":source,
+        });
+        self.state.next_serial += 1;
+        let seats = |race: &str| -> Vec<String> {
+            active_factions(&self.state)
+                .filter(|seat| seat.race == race)
+                .map(|seat| seat.seat_id.clone())
+                .collect()
+        };
+        let (lefts, rights) = (seats(&races[0]), seats(&races[1]));
+        for left in &lefts {
+            for right in &rights {
+                let mut civil: Vec<&String> = Vec::new();
+                for id in [left, right] {
+                    let race = &faction(&self.state, id)?.race;
+                    if self.state.civil_war_races.contains(race) && !civil.contains(&race) {
+                        civil.push(race);
+                    }
+                }
+                let relation = literal(json!({
+                    "id":format!("rel-{}", self.state.next_serial),"kind":"non-aggression",
+                    "parties":[left, right],"duringCivilWar":!civil.is_empty(),
+                    "civilWarRacesAtCreation":civil,"treaty":treaty,
+                }))?;
+                self.state.next_serial += 1;
+                self.state.relations.push(relation);
+            }
+        }
+        Ok(())
     }
 
     /// `lose_rating` with TypeScript's `origin`: `Some` names the conflict (or none) in place of
