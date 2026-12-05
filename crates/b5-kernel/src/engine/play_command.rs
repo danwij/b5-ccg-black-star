@@ -1953,7 +1953,34 @@ impl Engine {
             EventBehaviorStateTreatment::ShadowStrike => {
                 Ok(self.def(target)?.primary_type == CardType::Fleet)
             }
-            EventBehaviorStateTreatment::Burnt | EventBehaviorStateTreatment::Regroup | EventBehaviorStateTreatment::Scapegoats | EventBehaviorStateTreatment::VorlonRescue => Err(EngineError::Unsupported("stateTreatmentTargetLegal: another treatment kind")),
+            EventBehaviorStateTreatment::Burnt => {
+                Ok(self.def(target)?.primary_type == CardType::Character && target.controller_seat == _actor)
+            }
+            EventBehaviorStateTreatment::Regroup => {
+                Ok(self.def(target)?.primary_type == CardType::Character && target.neutralized)
+            }
+            EventBehaviorStateTreatment::Scapegoats => Ok(self.def(target)?.primary_type == CardType::Character
+                && target.neutralized
+                && target.controller_seat == _actor
+                && target.zone == ZoneName::InnerCircle),
+            EventBehaviorStateTreatment::VorlonRescue => {
+                if self.def(target)?.primary_type != CardType::Character
+                    || !target.neutralized
+                    || target.zone != ZoneName::InnerCircle
+                {
+                    return Ok(false);
+                }
+                let need = literal(json!({"mark":"vorlon","amount":2}))?;
+                Ok(self.mark_total(target, MarkName::Vorlon)? >= self.required_play_marks(&need, 0.0)?
+                    && self.state.conflicts.iter().any(|conflict| {
+                        conflict.status == ConflictStateStatus::Initiated
+                            && conflict.commitments.iter().any(|entry| {
+                                entry.instance_id == target.id
+                                    && entry.entry_generation.is_none_or(|g| g == target.entry_generation)
+                                    && action_active(&self.state, entry.card_action_id.as_deref())
+                            })
+                    }))
+            }
         }
     }
 
