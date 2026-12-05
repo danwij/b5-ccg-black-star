@@ -1,0 +1,1635 @@
+//! The turn planner's search (ts: turn-planning-sandbox.ts and planning-deadline.ts). Forks are
+//! in-memory clones of the Rust state; nothing is serialized for the caller per node.
+//!
+//! A branch that reaches an `unsupported` engine guard is pruned like any other failed branch and
+//! counted in [`Diagnostics::unsupported`].
+//!
+//! The deadline is checked on entry to and exit from each unit of work, as TypeScript's
+//! `withPlanningDeadline` does.
+// shortcut: TypeScript also samples the clock inside long reads; here one operation can overrun the
+// deadline by its own length before its result is discarded. Add checks if that is measurable.
+
+use super::{Engine, error::EngineError};
+use crate::agent::{
+    AgentError, AgentInput,
+    heuristic::{HeuristicAgent, Scored},
+};
+use crate::model::{
+    CommitmentRole, ConflictState, ConflictStateStatus, MatchState, PendingChoice, PhaseName,
+    js::{canonical_string, locale_compare},
+};
+use serde::Serialize;
+use serde_json::{Map, Value, json};
+use std::collections::{BTreeMap, HashSet};
+use std::time::Instant;
+
+/// What TypeScript's `fork` patches onto a simulated engine.
+#[derive(Debug, Clone)]
+pub(crate) struct Sandbox {
+    /// The planning seat. Other seats show no hand, and their menus offer only a pass.
+    pub viewer: String,
+    /// The planning seat's own menu is limited to passing and joining conflicts.
+    pub participation_only: bool,
+    /// The sponsors the viewer's cards entered through.
+    pub sponsorships: Vec<Sponsorship>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Sponsorship {
+    pub card_ref: String,
+    pub sponsor_ref: String,
+    pub influence_cost: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConflictRef {
+    pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_ref: Option<String>,
+    pub initiator: String,
+    pub r#type: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlanStep {
+    pub kind: String,
+    pub option_ids: Vec<String>,
+    pub conflicts: Vec<ConflictRef>,
+    pub expected_board: String,
+    pub expected_rules: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Supporter {
+    pub card_ref: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub conflict_source_ref: Option<String>,
+    pub strength: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TurnPlan {
+    pub turn: i64,
+    pub recipient: String,
+    pub manifest_hash: String,
+    pub created_version: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub declaration: Option<String>,
+    pub steps: Vec<PlanStep>,
+    pub supporters: Vec<Supporter>,
+    pub sponsorships: Vec<Sponsorship>,
+    pub score: f64,
+    pub winning: bool,
+    pub complete: bool,
+    pub certified_prefix: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub continuation_boundary: Option<String>,
+    pub expansions: u32,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Attempt {
+    pub declaration: Option<String>,
+    pub mode: &'static str,
+    pub status: &'static str,
+    pub expansions: u32,
+    pub score: Option<f64>,
+    pub error: Option<String>,
+    pub certified_prefix: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Diagnostics {
+    pub status: &'static str,
+    pub elapsed_ms: f64,
+    pub expansions: u32,
+    pub attempts: Vec<Attempt>,
+    /// Branch ends at an untranslated engine path, by guard name.
+    pub unsupported: BTreeMap<String, u32>,
+}
+
+/// One planning decision.
+pub struct PlanRequest<'a> {
+    pub input: &'a AgentInput,
+    /// `input.planningState`.
+    pub packet: Option<&'a Value>,
+    /// A fresh state of the packet's factions, as TypeScript's reconstruction builds it.
+    pub baseline: Option<&'a MatchState>,
+    pub max_steps: f64,
+    pub deadline_ms: f64,
+    /// Stop on the step budget only, as TypeScript's parity tests do by freezing
+    /// `performance.now`.
+    pub untimed: bool,
+}
+
+impl PlanRequest<'_> {
+    pub(crate) fn elapsed(&self, since: Instant) -> f64 {
+        if self.untimed { 0.0 } else { millis(since) }
+    }
+}
+
+/// Why a unit of work stopped.
+#[derive(Debug)]
+pub(crate) enum Stop {
+    Deadline,
+    Failed(String),
+}
+
+type Work<T> = Result<T, Stop>;
+
+fn failed<T>(message: &str) -> Work<T> {
+    Err(Stop::Failed(message.to_owned()))
+}
+
+fn millis(since: Instant) -> f64 {
+    since.elapsed().as_secs_f64() * 1000.0
+}
+
+fn text<'v>(value: &'v Value, key: &str) -> &'v str {
+    value.get(key).and_then(Value::as_str).unwrap_or_default()
+}
+
+fn list<'v>(value: &'v Value, key: &str) -> &'v [Value] {
+    value
+        .get(key)
+        .and_then(Value::as_array)
+        .map_or(&[], Vec::as_slice)
+}
+
+fn number(value: &Value, key: &str) -> f64 {
+    value.get(key).and_then(Value::as_f64).unwrap_or(0.0)
+}
+
+fn compare(a: &str, b: &str) -> std::cmp::Ordering {
+    locale_compare(a, b).unwrap_or_else(|| a.cmp(b))
+}
+
+fn pick(source: &Value, keys: &[&str], into: &mut Map<String, Value>) {
+    for key in keys {
+        if let Some(value) = source.get(*key) {
+            into.insert((*key).to_owned(), value.clone());
+        }
+    }
+}
+
+// ts: turnBoardKey
+pub(crate) fn board_key(view: &Value, mut generations: Vec<(String, f64)>) -> String {
+    let conflicts = list(view, "conflicts");
+    let key = |id: &str| -> String {
+        match conflicts.iter().find(|c| text(c, "id") == id) {
+            Some(c) => c.get("cardViewRef").and_then(Value::as_str).map_or_else(
+                || format!("{}/{}/{id}", text(c, "initiatorSeat"), text(c, "type")),
+                str::to_owned,
+            ),
+            None => id.to_owned(),
+        }
+    };
+    let mut cards: Vec<&Value> = list(view, "cards")
+        .iter()
+        .chain(list(view, "hand"))
+        .collect();
+    cards.sort_by(|a, b| compare(text(a, "viewRef"), text(b, "viewRef")));
+    let mut keyed: Vec<Value> = conflicts
+        .iter()
+        .map(|conflict| {
+            let mut copy = conflict.as_object().cloned().unwrap_or_default();
+            copy.insert("id".into(), json!(key(text(conflict, "id"))));
+            match conflict.get("targetConflictId").and_then(Value::as_str) {
+                Some(target) if !target.is_empty() => {
+                    copy.insert("targetConflictId".into(), json!(key(target)));
+                }
+                _ => {
+                    copy.remove("targetConflictId");
+                }
+            }
+            Value::Object(copy)
+        })
+        .collect();
+    keyed.sort_by(|a, b| compare(text(a, "id"), text(b, "id")));
+    generations.sort_by(|a, b| compare(&a.0, &b.0));
+    let mut out = Map::new();
+    pick(view, &["turn", "phase", "recipient"], &mut out);
+    if let Some(hash) = view.pointer("/manifest/manifestHash") {
+        out.insert("manifest".into(), hash.clone());
+    }
+    pick(
+        view,
+        &[
+            "factions",
+            "globals",
+            "tensions",
+            "states",
+            "deckCounts",
+            "opponentHandCounts",
+            "discardCounts",
+            "politicalEffects",
+            "diplomaticRules",
+        ],
+        &mut out,
+    );
+    out.insert("cards".into(), json!(cards));
+    out.insert("conflicts".into(), Value::Array(keyed));
+    out.insert("generations".into(), json!(generations));
+    canonical_string(&Value::Object(out))
+}
+
+// ts: packetGenerations
+pub(crate) fn packet_generations(packet: &Value) -> Vec<(String, f64)> {
+    list(packet, "cards")
+        .iter()
+        .map(|card| (text(card, "id").to_owned(), number(card, "entryGeneration")))
+        .collect()
+}
+
+// ts: turnRuleKey
+pub(crate) fn rule_key(packet: &Value) -> String {
+    const BOOKKEEPING: [&str; 17] = [
+        "matchId",
+        "version",
+        "status",
+        "phase",
+        "substep",
+        "initiative",
+        "sequence",
+        "readyRounds",
+        "activeSeat",
+        "passMarks",
+        "cursor",
+        "lastChanceSequence",
+        "actionOrdinal",
+        "actionChances",
+        "changeLog",
+        "resumeStack",
+        "revealedThisTrigger",
+    ];
+    let without = |value: &Value, keys: &[&str]| -> Value {
+        Value::Object(
+            value
+                .as_object()
+                .into_iter()
+                .flatten()
+                .filter(|(key, _)| !keys.contains(&key.as_str()))
+                .map(|(key, entry)| (key.clone(), entry.clone()))
+                .collect(),
+        )
+    };
+    let world = without(packet.get("world").unwrap_or(&Value::Null), &BOOKKEEPING);
+    let factions: Vec<Value> = list(packet, "factions")
+        .iter()
+        .map(|faction| without(faction, &["lastPassSequence", "lastSubstantiveSequence"]))
+        .collect();
+    canonical_string(&json!({"world": world, "factions": factions}))
+}
+
+/// A source that reads a hidden pile needs a new observation before continuing.
+fn unknown_effect(value: &Value) -> bool {
+    const KEYS: [&str; 11] = [
+        "draw", "search", "shuffle", "random", "deck", "crusade", "hand", "reveal", "inspect",
+        "vote", "bid",
+    ];
+    const OPS: [&str; 10] = [
+        "draw", "search", "shuffle", "random", "deck", "hand", "reveal", "inspect", "vote", "bid",
+    ];
+    let named = |text: &str, words: &[&str]| {
+        let lower = text.to_ascii_lowercase();
+        words.iter().any(|word| lower.contains(word))
+    };
+    let entry = |key: &str, v: &Value| {
+        named(key, &KEYS) && *v != Value::Bool(false) && v.as_f64() != Some(0.0)
+            || key == "op" && v.as_str().is_some_and(|op| named(op, &OPS))
+            || unknown_effect(v)
+    };
+    match value {
+        Value::Object(map) => map.iter().any(|(key, v)| entry(key, v)),
+        Value::Array(items) => items
+            .iter()
+            .enumerate()
+            .any(|(index, v)| entry(&index.to_string(), v)),
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => false,
+    }
+}
+
+struct Budget {
+    started: Instant,
+    expansions: u32,
+    limit: u32,
+    step_limit: u32,
+    deadline: f64,
+    branch_deadline: f64,
+    seeking_support: bool,
+    untimed: bool,
+}
+
+impl Budget {
+    fn elapsed(&self) -> f64 {
+        if self.untimed { 0.0 } else { millis(self.started) }
+    }
+
+    fn boundary(&self) -> f64 {
+        if self.seeking_support {
+            self.deadline
+        } else {
+            self.deadline.min(self.branch_deadline)
+        }
+    }
+
+    fn remaining(&self) -> bool {
+        self.expansions < self.limit.min(self.step_limit) && self.elapsed() < self.boundary()
+    }
+
+    fn exhausted(&self) -> &'static str {
+        if self.expansions >= self.limit {
+            "step-budget"
+        } else if self.elapsed() >= self.deadline {
+            "deadline"
+        } else {
+            "branch-budget"
+        }
+    }
+}
+
+/// One simulated engine with the reads of its current state.
+struct World {
+    engine: Engine,
+    view: Option<Value>,
+    ranking: Option<Vec<Scored>>,
+    board: Option<String>,
+    rules: Option<String>,
+}
+
+impl World {
+    fn new(engine: Engine) -> Self {
+        Self {
+            engine,
+            view: None,
+            ranking: None,
+            board: None,
+            rules: None,
+        }
+    }
+
+    fn invalidate(&mut self) {
+        self.view = None;
+        self.ranking = None;
+        self.board = None;
+        self.rules = None;
+    }
+
+    fn pending(&self) -> Option<&PendingChoice> {
+        self.engine.state.pending.as_ref()
+    }
+
+    fn offers(&self, id: &str) -> bool {
+        self.pending()
+            .is_some_and(|p| p.options.iter().any(|o| o.id == id))
+    }
+}
+
+/// One declaration schedule being explored.
+struct Branch {
+    world: World,
+    steps: Vec<PlanStep>,
+    declaration: Option<String>,
+    checkpoint: Option<TurnPlan>,
+    support_first: bool,
+}
+
+struct Search<'a> {
+    request: &'a PlanRequest<'a>,
+    policy: &'a HeuristicAgent,
+    view: &'a Value,
+    recipient: String,
+    initial_conflicts: HashSet<String>,
+    initial_version: i64,
+    bound_board: String,
+    bound_rules: String,
+    budget: Budget,
+    best: Option<TurnPlan>,
+    unsupported: BTreeMap<String, u32>,
+}
+
+impl Search<'_> {
+    fn check(&self) -> Work<()> {
+        if self.budget.elapsed() >= self.budget.boundary() {
+            return Err(Stop::Deadline);
+        }
+        Ok(())
+    }
+
+    fn engine<T>(&mut self, result: Result<T, EngineError>) -> Work<T> {
+        result.map_err(|error| {
+            if matches!(error, EngineError::Unsupported(_)) {
+                *self.unsupported.entry(error.to_string()).or_default() += 1;
+            }
+            Stop::Failed(error.to_string())
+        })
+    }
+
+    fn agent<T>(&mut self, result: Result<T, AgentError>) -> Work<T> {
+        match result {
+            Ok(value) => Ok(value),
+            Err(AgentError::Engine(error)) => self.engine(Err(error)),
+            Err(error) => Err(Stop::Failed(error.to_string())),
+        }
+    }
+
+    fn fork(&self, from: &Engine, participation_only: bool) -> Work<World> {
+        self.check()?;
+        let mut engine = Engine::new(from.state.clone(), from.content.clone());
+        engine.context.planning_actor = Some(self.recipient.clone());
+        engine.context.sandbox = Some(Sandbox {
+            viewer: self.recipient.clone(),
+            participation_only,
+            sponsorships: Vec::new(),
+        });
+        self.check()?;
+        Ok(World::new(engine))
+    }
+
+    fn project(&mut self, world: &mut World) -> Work<Value> {
+        if let Some(view) = &world.view {
+            return Ok(view.clone());
+        }
+        self.check()?;
+        let planning = world.engine.context.planning_actor.take();
+        let projected = world.engine.project_planning(&self.recipient);
+        world.engine.context.planning_actor = planning;
+        let mut projected = self.engine(projected)?;
+        self.check()?;
+        let fields = projected
+            .as_object_mut()
+            .ok_or_else(|| Stop::Failed("a projection is an object".to_owned()))?;
+        let mut legal = Vec::new();
+        if let Some(pending) = world.pending() {
+            let source = [
+                pending.resume.get("instanceId"),
+                pending.resume.get("sourceId"),
+                pending
+                    .resume
+                    .get("partial")
+                    .and_then(|p| p.get("cardInstanceId")),
+                pending
+                    .resume
+                    .get("conflictPartial")
+                    .and_then(|p| p.get("cardInstanceId")),
+            ]
+            .into_iter()
+            .flatten()
+            .find_map(Value::as_str);
+            let options = serde_json::to_value(&pending.options)
+                .map_err(|error| Stop::Failed(error.to_string()))?;
+            for option in options.as_array().into_iter().flatten() {
+                legal.push(json!({"id": option.get("id"), "label": option.get("label"), "explanation": option.get("label")}));
+            }
+            let mut decision = json!({
+                "decisionId": pending.decision_id, "chooserSeat": pending.chooser_seat,
+                "kind": pending.kind, "optional": pending.optional, "prompt": pending.prompt,
+                "min": pending.min, "max": pending.max, "options": options,
+            });
+            if let (Some(source), Some(decision)) = (source, decision.as_object_mut()) {
+                decision.insert("sourceRef".into(), json!(source));
+            }
+            fields.insert(
+                "pending".into(),
+                json!({
+                    "decisionId": pending.decision_id, "chooserSeat": pending.chooser_seat,
+                    "youAreChooser": pending.chooser_seat == self.recipient,
+                    "publicPrompt": pending.public_prompt, "decision": decision,
+                }),
+            );
+        }
+        fields.insert("legalActions".into(), Value::Array(legal));
+        // Draw piles are absent from the public reconstruction: keep the observed counts.
+        if let Some(counts) = self.view.get("deckCounts") {
+            fields.insert("deckCounts".into(), counts.clone());
+        }
+        let mut hands = self
+            .view
+            .get("opponentHandCounts")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+        let own = fields.get("hand").and_then(Value::as_array).map_or(0, Vec::len);
+        hands.insert(self.recipient.clone(), json!(own));
+        fields.insert("opponentHandCounts".into(), Value::Object(hands));
+        for key in ["ownDeckList", "deckKnowledge"] {
+            match self.view.get(key) {
+                Some(value) => fields.insert(key.into(), value.clone()),
+                None => fields.remove(key),
+            };
+        }
+        world.view = Some(projected.clone());
+        Ok(projected)
+    }
+
+    fn ranking(&mut self, world: &mut World) -> Work<Vec<Scored>> {
+        if let Some(ranking) = &world.ranking {
+            return Ok(ranking.clone());
+        }
+        let mut input = AgentInput::new(self.project(world)?);
+        input.remembered_events = self.request.input.remembered_events.clone();
+        self.check()?;
+        let ranked = self.policy.rank(&input);
+        let ranked = self.agent(ranked)?;
+        self.check()?;
+        world.ranking = Some(ranked.clone());
+        Ok(ranked)
+    }
+
+    fn board(&mut self, world: &mut World) -> Work<String> {
+        if let Some(board) = &world.board {
+            return Ok(board.clone());
+        }
+        let view = self.project(world)?;
+        let generations = world
+            .engine
+            .state
+            .instances
+            .values()
+            .map(|card| (card.id.clone(), card.entry_generation as f64))
+            .collect();
+        let board = board_key(&view, generations);
+        world.board = Some(board.clone());
+        Ok(board)
+    }
+
+    fn rules(&mut self, world: &mut World) -> Work<String> {
+        if let Some(rules) = &world.rules {
+            return Ok(rules.clone());
+        }
+        self.check()?;
+        let pending = world.engine.state.pending.take();
+        let planning = world.engine.context.planning_actor.take();
+        let captured = world.engine.capture_public_state(&self.recipient);
+        world.engine.state.pending = pending;
+        world.engine.context.planning_actor = planning;
+        let rules = rule_key(&self.engine(captured)?);
+        self.check()?;
+        world.rules = Some(rules.clone());
+        Ok(rules)
+    }
+
+    fn record(&mut self, branch: &mut Branch, ids: &[String]) -> Work<()> {
+        self.check()?;
+        let Some(pending) = branch.world.pending() else {
+            return failed("Planning budget or choice boundary.");
+        };
+        if pending.chooser_seat != self.recipient {
+            return Ok(());
+        }
+        let kind = pending.kind.clone();
+        // A branch's first own command starts at the exact authorized input.
+        let bound = branch.steps.is_empty()
+            && branch.world.engine.state.version == self.initial_version
+            && self.request.input.decision.get("kind").and_then(Value::as_str) == Some(&kind);
+        let before = if bound {
+            self.view.clone()
+        } else {
+            self.project(&mut branch.world)?
+        };
+        let expected_board = if bound {
+            self.bound_board.clone()
+        } else {
+            self.board(&mut branch.world)?
+        };
+        let expected_rules = if bound {
+            self.bound_rules.clone()
+        } else {
+            self.rules(&mut branch.world)?
+        };
+        branch.steps.push(PlanStep {
+            kind,
+            option_ids: ids.to_vec(),
+            conflicts: list(&before, "conflicts")
+                .iter()
+                .map(|c| ConflictRef {
+                    id: text(c, "id").to_owned(),
+                    source_ref: c.get("cardViewRef").and_then(Value::as_str).map(str::to_owned),
+                    initiator: text(c, "initiatorSeat").to_owned(),
+                    r#type: text(c, "type").to_owned(),
+                })
+                .collect(),
+            expected_board,
+            expected_rules,
+        });
+        self.check()
+    }
+
+    fn execute(&mut self, branch: &mut Branch, ids: &[String]) -> Work<()> {
+        if branch.world.pending().is_none() || !self.budget.remaining() {
+            return failed("Planning budget or choice boundary.");
+        }
+        self.record(branch, ids)?;
+        self.budget.expansions += 1;
+        branch.world.invalidate();
+        self.check()?;
+        let engine = &mut branch.world.engine;
+        let Some(pending) = engine.state.pending.as_ref() else {
+            return failed("Planning budget or choice boundary.");
+        };
+        let actor = pending.chooser_seat.clone();
+        let command = serde_json::from_value(json!({
+            "kind": "submitChoice",
+            "args": {"decisionId": pending.decision_id, "optionIds": ids},
+            "matchId": engine.state.match_id,
+            "expectedVersion": engine.state.version,
+            "commandId": format!("turn-plan-{}-{}", engine.state.version, self.budget.expansions),
+        }))
+        .map_err(|error| Stop::Failed(error.to_string()))?;
+        let result = engine.apply(&actor, &command);
+        let result = self.engine(result)?;
+        self.check()?;
+        if !result.ok {
+            return Err(Stop::Failed(
+                result
+                    .error
+                    .map_or_else(|| "Native plan rejected.".to_owned(), |e| e.message),
+            ));
+        }
+        // Random effects are outside a deterministic visible-resource plan.
+        if !branch.world.engine.state.random_log.is_empty() {
+            return failed("Unknown random transition.");
+        }
+        self.remember_support(branch)
+    }
+
+    fn action_menu(&mut self, world: &mut World) -> Work<()> {
+        if world.pending().is_some() {
+            return Ok(());
+        }
+        let state = &world.engine.state;
+        if state.phase != PhaseName::Action
+            || Some(state.turn) != self.view.get("turn").and_then(Value::as_i64)
+            || !state.resume_stack.is_empty()
+        {
+            return failed("Unsettled action boundary.");
+        }
+        world.invalidate();
+        self.seat_viewer(&mut world.engine)?;
+        self.check()?;
+        let prompted = world.engine.prompt_action(false);
+        self.engine(prompted)?;
+        self.check()
+    }
+
+    fn seat_viewer(&self, engine: &mut Engine) -> Work<()> {
+        let cursor = engine
+            .turn_order()
+            .iter()
+            .position(|seat| *seat == self.recipient);
+        engine.state.cursor = cursor.and_then(|at| i64::try_from(at).ok()).unwrap_or(-1);
+        engine.state.active_seat = Some(self.recipient.clone());
+        Ok(())
+    }
+
+    fn supported(&mut self, world: &World, id: &str) -> Work<bool> {
+        let action = id.split_once(':').map(|(head, _)| head);
+        if id == "pass" || id == "build" || matches!(action, Some("support" | "oppose")) {
+            return Ok(true);
+        }
+        if !matches!(
+            action,
+            Some("sponsor" | "heal" | "repair" | "promote" | "lead" | "assist" | "play" | "activate")
+        ) {
+            return Ok(false);
+        }
+        let reference = id.split(':').nth(1).unwrap_or_default();
+        let Some(card) = world.engine.state.instances.get(reference) else {
+            return Ok(true);
+        };
+        let behavior = world.engine.behavior(card);
+        let Some(behavior) = self.engine(behavior)? else {
+            return Ok(true);
+        };
+        let rule = serde_json::to_value(&*behavior).map_err(|error| Stop::Failed(error.to_string()))?;
+        Ok(!unknown_effect(&rule))
+    }
+
+    fn open_conflicts(&self, engine: &Engine) -> Vec<ConflictState> {
+        engine
+            .state
+            .conflicts
+            .iter()
+            .filter(|c| {
+                c.status == ConflictStateStatus::Initiated && c.initiator_seat == self.recipient
+            })
+            .cloned()
+            .collect()
+    }
+
+    fn sponsor_choice(&mut self, world: &mut World) -> Work<Option<String>> {
+        let view = self.project(world)?;
+        let Some(pending) = view.pointer("/pending/decision").filter(|d| !d.is_null()) else {
+            return Ok(None);
+        };
+        let mut quoted: Vec<(String, f64)> = Vec::new();
+        for option in list(pending, "options") {
+            let Some(influence) = option.get("influenceCost").and_then(Value::as_f64) else {
+                continue;
+            };
+            let id = text(option, "id");
+            let mut readiness: f64 = 0.0;
+            for conflict in self.open_conflicts(&world.engine) {
+                let strength = world.engine.public_conflict_strength(&conflict);
+                let Some(current) = self.engine(strength)? else {
+                    continue;
+                };
+                let roster = world.engine.participation_options(&self.recipient, &conflict);
+                let roster: Vec<Value> = self
+                    .engine(roster)?
+                    .into_iter()
+                    .map(|(option, _)| option)
+                    .filter(|o| text(o, "id").starts_with("support:"))
+                    .collect();
+                let mine = format!("support:{id}:{}", conflict.id);
+                let ours = roster
+                    .iter()
+                    .find(|o| text(o, "id") == mine)
+                    .map_or(0.0, |o| number(o, "participationStrength"));
+                let needed = number(&current, "requiredMargin") - number(&current, "support")
+                    + number(&current, "opposition");
+                let total: f64 = roster.iter().map(|o| number(o, "participationStrength")).sum();
+                if needed > 0.0 && ours > 0.0 {
+                    readiness = readiness.max(if total >= needed && total - ours < needed {
+                        200.0
+                    } else {
+                        12.0
+                    });
+                }
+            }
+            let faction = if id == "faction" { 0.0 } else { 0.1 };
+            quoted.push((id.to_owned(), influence * 4.0 + readiness + faction));
+        }
+        quoted.sort_by(|a, b| a.1.total_cmp(&b.1));
+        if let Some((id, _)) = quoted.into_iter().next() {
+            return Ok(Some(id));
+        }
+        // Promotion menus offer sponsors without a quote: use their legal ranking.
+        Ok(self
+            .ranking(world)?
+            .into_iter()
+            .find(|o| {
+                world.engine.state.instances.get(&o.id).is_some() && o.coverage != Some("unmodeled")
+            })
+            .map(|o| o.id))
+    }
+
+    fn settle(&mut self, branch: &mut Branch) -> Work<()> {
+        self.check()?;
+        for _ in 0..16 {
+            let Some(p) = branch.world.pending().cloned() else {
+                break;
+            };
+            let has = |id: &str| p.options.iter().any(|o| o.id == id);
+            let one = |id: &str| vec![id.to_owned()];
+            let flow = p.resume.get("flow").and_then(Value::as_str).unwrap_or_default();
+            if p.kind == "action" {
+                if p.chooser_seat == self.recipient {
+                    return self.check();
+                }
+                if !has("pass") {
+                    return failed("Unknown opponent action.");
+                }
+                self.execute(branch, &one("pass"))?;
+                continue;
+            }
+            if p.kind == "declare" {
+                if !has("decline") {
+                    return failed("Unknown declaration.");
+                }
+                self.execute(branch, &one("decline"))?;
+                continue;
+            }
+            if flow == "response" {
+                if !has("decline") {
+                    return failed("Unknown response.");
+                }
+                self.execute(branch, &one("decline"))?;
+                continue;
+            }
+            if p.chooser_seat != self.recipient {
+                if p.optional && has("decline") {
+                    self.execute(branch, &one("decline"))?;
+                    continue;
+                }
+                return Err(Stop::Failed(format!("Opponent choice boundary: {}, {flow}.", p.kind)));
+            }
+            if p.kind == "sponsor-pick" {
+                let Some(id) = self.sponsor_choice(&mut branch.world)? else {
+                    return failed("Unknown sponsorship route.");
+                };
+                self.execute(branch, &[id])?;
+                continue;
+            }
+            const ABILITIES: [&str; 5] = ["diplomacy", "intrigue", "leadership", "military", "psi"];
+            if flow == "drakh-declaration"
+                && p.min == 1
+                && p.max == 5
+                && p.options.iter().all(|o| ABILITIES.contains(&o.id.as_str()))
+            {
+                // Public ability permissions, not private-card selections.
+                let all: Vec<String> = p.options.iter().map(|o| o.id.clone()).collect();
+                self.execute(branch, &all)?;
+                continue;
+            }
+            // Only public targets and payments: no searches, reveals, draws or response trees.
+            let public_target = serde_json::to_value(p.visibility).ok() == Some(json!("public"))
+                && (p.kind == "war-target"
+                    || p.kind.strip_suffix("-conflict-target").is_some_and(|head| {
+                        matches!(
+                            head,
+                            "faction"
+                                | "fleet"
+                                | "location"
+                                | "character"
+                                | "agenda"
+                                | "discard-character"
+                                | "any-in-play"
+                                | "faction-pair"
+                        )
+                    }));
+            let listed = matches!(
+                p.kind.as_str(),
+                "target" | "list" | "sponsor-destination" | "participation-ability"
+            );
+            if !public_target && !listed || p.min != 1 || p.max != 1 {
+                return Err(Stop::Failed(format!(
+                    "Unsupported choice boundary: {}, {}..{}, {flow}.",
+                    p.kind, p.min, p.max
+                )));
+            }
+            let id = self
+                .ranking(&mut branch.world)?
+                .into_iter()
+                .find(|r| r.coverage != Some("unmodeled"))
+                .map(|r| r.id)
+                .or_else(|| {
+                    p.options
+                        .first()
+                        .filter(|_| public_target)
+                        .map(|o| o.id.clone())
+                });
+            let Some(id) = id else {
+                return failed("Unknown public choice.");
+            };
+            self.execute(branch, &[id])?;
+        }
+        if branch.world.pending().is_some_and(|p| p.kind != "action") {
+            return failed("Unsettled continuation.");
+        }
+        self.check()
+    }
+
+    fn reward_value(&mut self, engine: &Engine) -> Work<f64> {
+        let mut value = 0.0;
+        for conflict in self.open_conflicts(engine) {
+            let strength = engine.public_conflict_strength(&conflict);
+            let Some(strength) = self.engine(strength)? else {
+                continue;
+            };
+            if number(&strength, "support") - number(&strength, "opposition")
+                < number(&strength, "requiredMargin")
+            {
+                continue;
+            }
+            let rule = self.conflict_rule(&conflict.behavior_id)?;
+            // Utility estimates, not a second implementation of conflict effects.
+            let total = |op: &str| -> f64 {
+                list(&rule, "onWin")
+                    .iter()
+                    .filter(|entry| text(entry, "op") == op)
+                    .map(|entry| number(entry, "amount"))
+                    .sum()
+            };
+            let truthy = |key: &str| {
+                rule.get(key).is_some_and(|v| {
+                    !v.is_null() && *v != Value::Bool(false) && v.as_f64() != Some(0.0) && v.as_str() != Some("")
+                })
+            };
+            let treaty = truthy("racialTreaty") || truthy("racialFleetSkirmish");
+            value += 45.0
+                + total("gainInfluence") * 32.0
+                + total("powerBonus") * 40.0
+                + if treaty { 32.0 } else { 0.0 };
+        }
+        Ok(value)
+    }
+
+    fn conflict_rule(&mut self, behavior_id: &str) -> Work<Value> {
+        let behavior = super::content::get_behavior(Some(behavior_id));
+        let Some(behavior) = self.engine(behavior)? else {
+            return Ok(Value::Null);
+        };
+        serde_json::to_value(behavior.conflict.as_ref()).map_err(|error| Stop::Failed(error.to_string()))
+    }
+
+    /// Whether passing from here wins. `None` when an unknown transition leaves it open.
+    fn victory_forecast(&mut self, world: &World) -> Work<Option<bool>> {
+        if !self.budget.remaining() {
+            return Ok(None);
+        }
+        let mut future = self.fork(&world.engine, false)?.engine;
+        future.state.pending = None;
+        future.state.phase = PhaseName::Resolution;
+        let outcome = self.forecast_resolution(&mut future);
+        // A genuine unknown transition cannot certify a win.
+        Ok(outcome.ok().flatten())
+    }
+
+    fn forecast_resolution(&mut self, future: &mut Engine) -> Work<Option<bool>> {
+        let random = future.state.random_state;
+        let count = future.state.random_log.len();
+        let moved = |engine: &Engine| {
+            engine.state.pending.is_some()
+                || engine.state.random_state != random
+                || engine.state.random_log.len() != count
+        };
+        let ready = future.forecast_resolution_start();
+        let order = self.engine(ready)?;
+        for id in order {
+            if !self.budget.remaining() {
+                return Ok(None);
+            }
+            self.budget.expansions += 1;
+            future.state.resolving_conflict_id = Some(id.clone());
+            // Native optional and hidden resolution choices are not presumed accepted.
+            let offered = future.forecast_offers(&id);
+            if self.engine(offered)? {
+                return Ok(None);
+            }
+            let scored = future.score_conflict(&id);
+            self.engine(scored)?;
+            if moved(future) {
+                return Ok(None);
+            }
+            let resolved = future.forecast_resolved(&id);
+            self.engine(resolved)?;
+            if future.state.pending.is_some() {
+                return Ok(None);
+            }
+        }
+        let threshold = future.check_shadow_war_threshold();
+        self.engine(threshold)?;
+        if moved(future) {
+            return Ok(None);
+        }
+        let winners = future.current_victory_candidates();
+        let winners = self.engine(winners)?;
+        Ok(Some(winners.iter().any(|w| w.seat_id == self.recipient)))
+    }
+
+    fn assets(view: &Value, recipient: &str) -> f64 {
+        list(view, "cards")
+            .iter()
+            .filter(|c| {
+                text(c, "controllerSeat") == recipient
+                    && matches!(text(c, "zone"), "support" | "innerCircle" | "agenda")
+            })
+            .map(|card| {
+                // A body is future flexibility, not an earned conflict reward.
+                let primary = text(card, "primaryType");
+                if primary == "conflict" {
+                    return 0.0;
+                }
+                let abilities: f64 = card
+                    .get("abilities")
+                    .and_then(Value::as_object)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|(_, v)| v.as_f64())
+                    .sum();
+                let base = if matches!(primary, "character" | "fleet") { 25.0 } else { 20.0 };
+                base + abilities * 2.0
+                    + if text(card, "zone") == "innerCircle" { 20.0 } else { 0.0 }
+                    - number(card, "normalDamage") * 5.0
+                    - number(card, "severeDamage") * 7.0
+                    - if card.get("neutralized") == Some(&Value::Bool(true)) { 40.0 } else { 0.0 }
+            })
+            .sum()
+    }
+
+    fn score(&mut self, world: &mut World, declared: bool) -> Work<f64> {
+        let after = self.project(world)?;
+        let own = |view: &Value| {
+            list(view, "factions")
+                .iter()
+                .find(|f| text(f, "seatId") == self.recipient)
+                .cloned()
+                .unwrap_or(Value::Null)
+        };
+        let (now, before) = (own(&after), own(self.view));
+        let delta = |key: &str| number(&now, key) - number(&before, key);
+        let assets = Self::assets(&after, &self.recipient);
+        let held = Self::assets(self.view, &self.recipient);
+        let reward = self.reward_value(&world.engine)?;
+        Ok(delta("power") * 50.0
+            + delta("influenceRating") * 32.0
+            + delta("availableInfluence") * 3.0
+            + assets
+            - held
+            + reward
+            - if declared { 12.0 } else { 0.0 })
+    }
+
+    fn consider(&mut self, candidate: &TurnPlan) {
+        let better = self.best.as_ref().is_none_or(|best| {
+            candidate.winning && !best.winning
+                || candidate.winning == best.winning
+                    && (candidate.score > best.score
+                        || candidate.score == best.score && candidate.complete && !best.complete)
+        });
+        if better {
+            self.best = Some(candidate.clone());
+        }
+    }
+
+    fn make_plan(
+        &mut self,
+        branch: &mut Branch,
+        declared: bool,
+        complete: bool,
+        certified_prefix: bool,
+        continuation_boundary: Option<String>,
+        secured_win: bool,
+    ) -> Work<TurnPlan> {
+        self.check()?;
+        let mut value = self.score(&mut branch.world, declared)?;
+        if let Some(boundary) = &continuation_boundary {
+            let ranked = self.ranking(&mut branch.world)?;
+            let score = ranked.iter().find(|r| r.id == *boundary).map_or(0.0, |r| r.score);
+            value += score.max(0.0) * 0.25;
+        }
+        let winning = complete
+            && (secured_win || self.victory_forecast(&branch.world)? == Some(true));
+        let mut supporters = Vec::new();
+        let recipient = self.recipient.clone();
+        let engine = &branch.world.engine;
+        for conflict in engine
+            .state
+            .conflicts
+            .iter()
+            .filter(|c| c.initiator_seat == recipient)
+        {
+            for commitment in conflict.commitments.iter().filter(|p| {
+                p.role == CommitmentRole::Support && p.seat_id == recipient
+            }) {
+                let Some(card) = engine.state.instances.get(&commitment.instance_id) else {
+                    return failed("a supporter left the game");
+                };
+                let strength = engine.forecast_support_strength(card, conflict);
+                supporters.push(Supporter {
+                    card_ref: commitment.instance_id.clone(),
+                    conflict_source_ref: conflict.card_instance_id.clone(),
+                    strength: self.engine(strength)?,
+                });
+            }
+        }
+        let declaration = if declared {
+            branch
+                .steps
+                .iter()
+                .find(|s| s.kind == "declare")
+                .and_then(|s| s.option_ids.first().cloned())
+        } else {
+            (self.request.input.decision.get("kind") == Some(&json!("declare")))
+                .then(|| "decline".to_owned())
+        };
+        let sponsorships = engine
+            .context
+            .sandbox
+            .as_ref()
+            .map(|s| s.sponsorships.clone())
+            .unwrap_or_default();
+        self.check()?;
+        Ok(TurnPlan {
+            turn: self.view.get("turn").and_then(Value::as_i64).unwrap_or(0),
+            recipient: self.recipient.clone(),
+            manifest_hash: self
+                .view
+                .pointer("/manifest/manifestHash")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned(),
+            created_version: self.view.get("version").and_then(Value::as_i64).unwrap_or(0),
+            declaration,
+            steps: branch.steps.clone(),
+            supporters,
+            sponsorships,
+            score: value,
+            winning,
+            complete,
+            certified_prefix,
+            continuation_boundary,
+            expansions: self.budget.expansions,
+        })
+    }
+
+    fn secured_declaration(&mut self, engine: &Engine) -> Work<bool> {
+        self.check()?;
+        let created: Vec<ConflictState> = engine
+            .state
+            .conflicts
+            .iter()
+            .filter(|c| {
+                !self.initial_conflicts.contains(&c.id) && c.initiator_seat == self.recipient
+            })
+            .cloned()
+            .collect();
+        let mut secured = !created.is_empty();
+        for conflict in &created {
+            let strength = engine.public_conflict_strength(conflict);
+            secured = secured
+                && self.engine(strength)?.is_some_and(|s| {
+                    number(&s, "support") - number(&s, "opposition") >= number(&s, "requiredMargin")
+                });
+        }
+        self.check()?;
+        Ok(secured)
+    }
+
+    /// Run after every command: keep the first verified supported prefix.
+    fn remember_support(&mut self, branch: &mut Branch) -> Work<()> {
+        let declared = branch.declaration.as_deref().is_some_and(|d| d != "decline");
+        let state = &branch.world.engine.state;
+        if branch.checkpoint.is_some()
+            || !declared
+            || state.phase != PhaseName::Action
+            || state.pending.as_ref().is_some_and(|p| p.kind != "action")
+            || !state.resume_stack.is_empty()
+            || !self.secured_declaration(&branch.world.engine)?
+        {
+            return Ok(());
+        }
+        let mut checkpoint = self.make_plan(branch, true, false, true, None, false)?;
+        self.consider(&checkpoint);
+        branch.checkpoint = Some(checkpoint.clone());
+        if let Some(sandbox) = branch.world.engine.context.sandbox.as_mut() {
+            sandbox.participation_only = false;
+        }
+        branch.world.invalidate();
+        self.budget.seeking_support = false;
+        // The prefix is saved first: a winning forecast is optional and may not erase it.
+        if self.victory_forecast(&branch.world)? == Some(true) {
+            checkpoint.winning = true;
+            checkpoint.complete = true;
+            self.consider(&checkpoint);
+            branch.checkpoint = Some(checkpoint);
+        }
+        Ok(())
+    }
+
+    /// One schedule: `(complete, secured win, continuation boundary)`.
+    fn run_branch(
+        &mut self,
+        branch: &mut Branch,
+        complete: &mut bool,
+        secured_win: &mut bool,
+        boundary: &mut Option<String>,
+    ) -> Work<()> {
+        if let Some(declaration) = branch.declaration.clone() {
+            // This fork has the exact bound public state: reuse its authorized menu.
+            let decision = &self.request.input.decision;
+            branch.world.invalidate();
+            branch.world.engine.state.pending = None;
+            let mut resume = Map::new();
+            resume.insert("flow".into(), json!("declare"));
+            let mut partial = json!({"chooserSeat": self.recipient, "visibility": "chooser"});
+            if let Some(fields) = partial.as_object_mut() {
+                pick(decision, &["kind", "optional", "prompt", "options", "min", "max"], fields);
+                if let Some(prompt) = decision.get("prompt") {
+                    fields.insert("publicPrompt".into(), prompt.clone());
+                }
+            }
+            self.check()?;
+            let choice = branch.world.engine.choice(partial, resume);
+            let choice = self.engine(choice)?;
+            branch.world.engine.prompt(choice);
+            if !branch.world.offers(&declaration) {
+                return failed("Declaration is unavailable in the reconstructed menu.");
+            }
+            self.execute(branch, &[declaration])?;
+            self.settle(branch)?;
+        }
+        let mine = |world: &World, recipient: &str| {
+            world.engine.state.phase == PhaseName::Action
+                && world.pending().is_some_and(|p| p.chooser_seat == recipient)
+        };
+        for _ in 0..24 {
+            if !self.budget.remaining() {
+                break;
+            }
+            self.action_menu(&mut branch.world)?;
+            self.remember_support(branch)?;
+            if !mine(&branch.world, &self.recipient) {
+                break;
+            }
+            // Take a winning outcome before spending readiness on anything else.
+            if branch.world.offers("pass") && self.victory_forecast(&branch.world)? == Some(true) {
+                let before = (self.board(&mut branch.world)?, self.rules(&mut branch.world)?);
+                self.execute(branch, &["pass".to_owned()])?;
+                self.settle(branch)?;
+                *complete = branch.world.pending().is_none_or(|p| p.kind == "action");
+                *secured_win = *complete
+                    && self.board(&mut branch.world)? == before.0
+                    && self.rules(&mut branch.world)? == before.1;
+                break;
+            }
+            let offers: Vec<Scored> = self
+                .ranking(&mut branch.world)?
+                .into_iter()
+                .filter(|o| o.score > 0.0 && o.coverage != Some("unmodeled"))
+                .collect();
+            let mut ranked = Vec::new();
+            for offer in &offers {
+                if self.supported(&branch.world, &offer.id)? {
+                    ranked.push(offer);
+                }
+            }
+            let support_first = branch.support_first;
+            let weight = |id: &str| {
+                if support_first && id.starts_with("support:") {
+                    150.0
+                } else if !support_first && id.starts_with("sponsor:") {
+                    100.0
+                } else {
+                    0.0
+                }
+            };
+            ranked.sort_by(|a, b| (b.score + weight(&b.id)).total_cmp(&(a.score + weight(&a.id))));
+            // Take offered participation before an unrelated draw ends a support-first schedule.
+            let declared = branch.declaration.as_deref().is_some_and(|d| d != "decline");
+            let immediate = if support_first
+                && declared
+                && !self.secured_declaration(&branch.world.engine)?
+            {
+                ranked
+                    .iter()
+                    .find(|o| {
+                        o.id.starts_with("support:")
+                            && branch.world.engine.state.conflicts.iter().any(|c| {
+                                c.initiator_seat == self.recipient
+                                    && !self.initial_conflicts.contains(&c.id)
+                                    && o.id.ends_with(&format!(":{}", c.id))
+                            })
+                    })
+                    .map(|o| o.id.clone())
+            } else {
+                None
+            };
+            let mut unsupported = None;
+            if immediate.is_none() {
+                for offer in &offers {
+                    if !self.supported(&branch.world, &offer.id)? {
+                        unsupported = Some(offer);
+                        break;
+                    }
+                }
+            }
+            if let Some(offer) = unsupported
+                && offer.score > ranked.first().map_or(0.0, |o| o.score)
+            {
+                // A conditional endpoint: execute it live, observe, then replan.
+                *boundary = Some(offer.id.clone());
+                let id = offer.id.clone();
+                self.record(branch, &[id])?;
+                break;
+            }
+            let id = immediate
+                .or_else(|| ranked.first().map(|o| o.id.clone()))
+                .unwrap_or_else(|| "pass".to_owned());
+            if !branch.world.offers(&id) {
+                break;
+            }
+            let passed = id == "pass";
+            self.execute(branch, &[id])?;
+            if passed {
+                self.settle(branch)?;
+                *complete = branch.world.pending().is_none_or(|p| p.kind == "action");
+                break;
+            }
+            self.settle(branch)?;
+        }
+        Ok(())
+    }
+}
+
+impl Engine {
+    /// The forecast's resolution setup, and the conflicts in resolution order.
+    fn forecast_resolution_start(&mut self) -> Result<Vec<String>, EngineError> {
+        self.apply_intervention_policies()?;
+        self.refuse_in_play("reconcileResolutionPsiDeparture", |_, behavior| {
+            behavior
+                .character
+                .as_ref()
+                .is_some_and(|c| c.resolution_discard_at_resting_psi.is_some())
+        })?;
+        self.resolution_order()
+    }
+
+    /// `offerFleetResolutionSupport`, `promptResolutionCharacterOpposition`, `promptIncomeVeto`.
+    fn forecast_offers(&mut self, id: &str) -> Result<bool, EngineError> {
+        if self.offer_fleet_resolution_support(id)?
+            || self.prompt_resolution_character_opposition(id)?
+        {
+            return Ok(true);
+        }
+        self.income_veto_guard()?;
+        Ok(false)
+    }
+
+    fn forecast_resolved(&mut self, id: &str) -> Result<(), EngineError> {
+        self.conflict_mut(id)?.status = ConflictStateStatus::Resolved;
+        self.apply_scheduled_conflict_marks(id)?;
+        self.cleanup_conflict(id)
+    }
+
+    fn forecast_support_strength(
+        &self,
+        card: &crate::model::CardInstance,
+        conflict: &ConflictState,
+    ) -> Result<f64, EngineError> {
+        self.eligible_public_participation_strength(
+            card,
+            conflict,
+            super::helpers::literal(json!("support"))?,
+        )
+    }
+}
+
+/// No private hands or deck order enter this search. Effects and costs run in the native rules.
+// ts: planTurn
+pub fn plan_turn(
+    request: &PlanRequest<'_>,
+    policy: &HeuristicAgent,
+    failures: &mut Vec<String>,
+    initial_ranking: Option<&[Scored]>,
+    diagnostics: &mut Diagnostics,
+    deadline_at: Option<Instant>,
+) -> Option<TurnPlan> {
+    let started = Instant::now();
+    let mut stop = |status| {
+        diagnostics.status = status;
+        diagnostics.elapsed_ms = millis(started);
+        None
+    };
+    let view = &request.input.observation;
+    let decision = &request.input.decision;
+    let (Some(packet), Some(baseline)) = (request.packet, request.baseline) else {
+        return stop("missing-planning-state");
+    };
+    let kind = text(decision, "kind");
+    if !matches!(kind, "declare" | "action") {
+        return stop("unsupported-decision");
+    }
+    if request.max_steps < 1.0 || request.deadline_ms <= 0.0 {
+        return stop("no-budget");
+    }
+    // Unknown references can be mandatory rule dependencies.
+    if packet.pointer("/unknown/references") == Some(&Value::Bool(true)) {
+        return stop("unknown-references");
+    }
+    let limit = (0..=256_u32)
+        .rev()
+        .find(|steps| f64::from(*steps) <= request.max_steps)
+        .unwrap_or(0);
+    let until_return = deadline_at.map_or(f64::INFINITY, |at| {
+        at.saturating_duration_since(started).as_secs_f64() * 1000.0
+    });
+    let deadline = (request.deadline_ms * 0.65)
+        .min(750.0)
+        .min(until_return)
+        .max(0.0);
+    let recipient = text(view, "recipient").to_owned();
+    let expected = json!({
+        "recipient": recipient, "version": view.get("version"),
+        "decisionId": decision.get("decisionId"),
+        "manifestHash": view.pointer("/manifest/manifestHash"),
+    });
+    let rebuilt = Engine::new(baseline.clone(), policy.content())
+        .reconstruct_public_state(packet, &expected);
+    let Ok(rebuilt) = rebuilt else {
+        return stop(if request.elapsed(started) >= deadline { "deadline" } else { "reconstruction-failed" });
+    };
+    let mut initial = Engine::new(rebuilt, policy.content());
+    if initial.planning_start(view, &recipient).is_err() {
+        return stop("reconstruction-failed");
+    }
+    let mut search = Search {
+        request,
+        policy,
+        view,
+        recipient: recipient.clone(),
+        initial_conflicts: initial.state.conflicts.iter().map(|c| c.id.clone()).collect(),
+        initial_version: initial.state.version,
+        bound_board: board_key(view, packet_generations(packet)),
+        bound_rules: rule_key(packet),
+        budget: Budget {
+            started,
+            expansions: 0,
+            limit,
+            step_limit: limit,
+            deadline,
+            branch_deadline: deadline,
+            seeking_support: false,
+            untimed: request.untimed,
+        },
+        best: None,
+        unsupported: BTreeMap::new(),
+    };
+    if request.elapsed(started) >= deadline {
+        return stop("deadline");
+    }
+    diagnostics.status = "searching";
+
+    let initial_ranks = match initial_ranking {
+        Some(ranks) => ranks.to_vec(),
+        None => policy.rank(request.input).unwrap_or_default(),
+    };
+    let eligible = |o: &Scored| {
+        let factor = |key: &str| o.factors.as_ref().and_then(|f| f.get(key)).and_then(Value::as_f64);
+        o.id != "decline"
+            && (o.score > 0.0
+                || o.factors.as_ref().is_some_and(|f| f.get("declarationValue").is_some())
+                    && factor("earlyIncomeConservation").unwrap_or(0.0) >= 0.0)
+            && o.coverage != Some("unmodeled")
+            && o.id.starts_with("declare")
+    };
+    let mut seen = HashSet::new();
+    let mut shortlist = Vec::new();
+    for option in initial_ranks
+        .iter()
+        .filter(|o| o.id == "decline" || o.id.starts_with("declare"))
+    {
+        if !(eligible(option) || option.id == "decline") {
+            continue;
+        }
+        // Identical held copies do not need the same schedule simulated twice.
+        let card = option.id.strip_prefix("declare:").and_then(|id| {
+            list(packet, "cards").iter().find(|c| text(c, "id") == id)
+        });
+        let key = match card.and_then(Value::as_object) {
+            Some(card) => {
+                let mut card = card.clone();
+                card.remove("id");
+                canonical_string(&json!({"card": card, "score": option.score}))
+            }
+            None => option.id.clone(),
+        };
+        if seen.contains(&key) || shortlist.len() >= 4 && option.id != "decline" {
+            continue;
+        }
+        seen.insert(key);
+        if option.id != "decline" {
+            shortlist.push(option.id.clone());
+        }
+    }
+    let declarations: Vec<Option<String>> = if kind == "declare" {
+        shortlist
+            .into_iter()
+            .chain(["decline".to_owned()])
+            .map(Some)
+            .collect()
+    } else {
+        vec![None]
+    };
+
+    // Useful declarations first; the rest of the budget goes to alternate allocations.
+    for support_first in [true, false] {
+        for (index, declaration) in declarations.iter().enumerate() {
+            search.budget.step_limit = limit;
+            search.budget.branch_deadline = deadline;
+            search.budget.seeking_support = false;
+            if !search.budget.remaining() {
+                break;
+            }
+            let jobs = u32::try_from(declarations.len() - index).unwrap_or(u32::MAX);
+            let free = limit.saturating_sub(search.budget.expansions);
+            search.budget.step_limit = search.budget.expansions + free.checked_div(jobs).unwrap_or(0).max(1);
+            let elapsed = search.budget.elapsed();
+            let available = (deadline - elapsed).max(0.0);
+            // A first-pass candidate gets a useful minimum quantum.
+            let share = available / f64::from(jobs);
+            let floor = if support_first { (deadline * 0.4).min(220.0) } else { 0.0 };
+            search.budget.branch_deadline = elapsed + available.min(share.max(floor));
+            let declared = declaration.as_deref().is_some_and(|d| d != "decline");
+            search.budget.seeking_support = support_first && declared;
+            let expansions = search.budget.expansions;
+            let mode = if support_first { "support-first" } else { "development-first" };
+            let mut attempt = Attempt {
+                declaration: declaration.clone(),
+                mode,
+                status: "searching",
+                ..Attempt::default()
+            };
+            let world = match search.fork(&initial, support_first && declared) {
+                Ok(world) => world,
+                Err(error) => {
+                    attempt.status = search.budget.exhausted();
+                    attempt.error = Some(format!("{error:?}"));
+                    diagnostics.attempts.push(attempt);
+                    continue;
+                }
+            };
+            let mut branch = Branch {
+                world,
+                steps: Vec::new(),
+                declaration: declaration.clone(),
+                checkpoint: None,
+                support_first,
+            };
+            let (mut complete, mut secured_win, mut boundary) = (false, false, None);
+            let mut valid = true;
+            let mut ran =
+                search.run_branch(&mut branch, &mut complete, &mut secured_win, &mut boundary);
+            // Do not spend a conflict whose schedule never reaches its reward.
+            if ran.is_ok() && declared {
+                match search.secured_declaration(&branch.world.engine) {
+                    Ok(secured) => valid = secured,
+                    Err(error) => ran = Err(error),
+                }
+            }
+            if let Err(error) = ran {
+                let message = match error {
+                    Stop::Deadline => "Planning deadline reached.".to_owned(),
+                    Stop::Failed(message) => message,
+                };
+                failures.push(format!(
+                    "{}/{mode}: {message}",
+                    declaration.as_deref().unwrap_or("action")
+                ));
+                attempt.error = Some(message);
+                valid = false;
+            }
+            attempt.status = if !search.budget.remaining() {
+                search.budget.exhausted()
+            } else if !valid {
+                "unsupported-or-unreachable"
+            } else if !complete && boundary.is_none() {
+                "incomplete"
+            } else {
+                "evaluated"
+            };
+            let unfinished = !valid || !complete && boundary.is_none();
+            if unfinished && let Some(checkpoint) = &branch.checkpoint {
+                attempt.certified_prefix = true;
+                attempt.score = Some(checkpoint.score);
+            }
+            attempt.expansions = search.budget.expansions - expansions;
+            if !unfinished && search.budget.remaining() {
+                match search.make_plan(&mut branch, declared, complete, false, boundary, secured_win)
+                {
+                    Ok(candidate) => {
+                        attempt.score = Some(candidate.score);
+                        search.consider(&candidate);
+                    }
+                    Err(error) => {
+                        attempt.status = search.budget.exhausted();
+                        attempt.error = Some(format!("{error:?}"));
+                    }
+                }
+            }
+            diagnostics.attempts.push(attempt);
+        }
+    }
+    search.budget.step_limit = limit;
+    search.budget.branch_deadline = deadline;
+    search.budget.seeking_support = false;
+    diagnostics.expansions = search.budget.expansions;
+    diagnostics.elapsed_ms = millis(started);
+    diagnostics.status = if !search.budget.remaining() {
+        search.budget.exhausted()
+    } else if search.best.is_some() {
+        "evaluated"
+    } else {
+        "no-verified-plan"
+    };
+    diagnostics.unsupported = search.unsupported;
+    search.best.map(|mut best| {
+        best.expansions = search.budget.expansions;
+        best
+    })
+}
+
+impl Engine {
+    /// The observed turn position on a reconstructed state.
+    pub(super) fn planning_start(&mut self, view: &Value, recipient: &str) -> Result<(), EngineError> {
+        self.context.planning_actor = Some(recipient.to_owned());
+        let field = |key: &str| view.get(key).cloned().unwrap_or(Value::Null);
+        self.state.turn = view.get("turn").and_then(Value::as_i64).unwrap_or(self.state.turn);
+        self.state.phase = super::helpers::literal(field("phase"))?;
+        self.state.substep = field("substep").as_str().unwrap_or_default().to_owned();
+        self.state.initiative = super::helpers::literal(field("initiative"))?;
+        self.state.status = super::helpers::literal(json!("playing"))?;
+        let cursor = self.turn_order().iter().position(|seat| seat == recipient);
+        self.state.cursor = cursor.and_then(|at| i64::try_from(at).ok()).unwrap_or(-1);
+        self.state.active_seat = Some(recipient.to_owned());
+        Ok(())
+    }
+}

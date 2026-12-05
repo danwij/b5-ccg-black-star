@@ -334,6 +334,8 @@ impl Engine {
                     executing_command: context.executing_command,
                     command_checkpoint: context.command_checkpoint,
                     aid_quoted_fees: context.aid_quoted_fees,
+                    planning_actor: context.planning_actor,
+                    sandbox: context.sandbox,
                     ..super::CommandContext::default()
                 };
                 self.succeed(command)

@@ -15,10 +15,19 @@ export type MatchAuthority = ((engine: Engine, actor: string, command: MatchComm
   release: (engine: Engine) => void;
   isOpen: (engine: Engine) => boolean;
   injectPanic: (engine: Engine) => void;
+  /** The current computer player's decision for this seat, searched in Rust. */
+  decide: (engine: Engine, seat: string, budget: { maxSteps: number; deadlineMs: number; untimed?: boolean }) => Promise<RustDecision>;
   exportHealing: (state: MatchState, recipient: string) => PublicHealingExport | undefined;
   installLab: (state: MatchState, request: LabInstallRequest) => MatchState;
   /** The planning packet a computer seat reads. */
   capture: (state: MatchState, recipient: string) => PublicStateReconstruction;
+};
+
+export type RustDecision = {
+  command: Pick<MatchCommand, "kind" | "args" | "expectedVersion" | "matchId" | "commandId">;
+  path: string;
+  plan: unknown;
+  diagnostics: unknown;
 };
 
 type NativeReply<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -107,6 +116,7 @@ type NativeBridge = {
   matchApply(handle: number, actor: string, command: string): Promise<string>;
   matchApplySync(handle: number, actor: string, command: string): string;
   matchInjectPanic(handle: number): string;
+  matchDecide(handle: number, seat: string, request: string): Promise<string>;
 };
 type Answer =
   | { ok: true; result: CommandResult; state: MatchState; views: Record<string, SeatObservation> }
@@ -190,6 +200,22 @@ export function loadRustMatchAuthority(path: string): MatchAuthority {
       try {
         return admit(engine, command)
           ?? settle(engine, match, command, await native.matchApply(open(engine, match), actor, text));
+      } finally { match.pending -= 1; }
+    });
+    match.queue = run.catch(() => undefined);
+    return run;
+  };
+  authority.decide = (engine, seat, budget) => {
+    const match = resident(engine);
+    match.pending += 1;
+    const run = match.queue.then(async () => {
+      try {
+        const handle = open(engine, match);
+        const baseline = freshState(engine.state.matchId, engine.state.manifest, engine.state.factions as never, catalogMap());
+        const answer = JSON.parse(await native.matchDecide(handle, seat, JSON.stringify({ baseline, ...budget }))) as
+          ({ ok: true } & RustDecision) | { ok: false; error: string };
+        if (!answer.ok) throw new Error(answer.error);
+        return answer;
       } finally { match.pending -= 1; }
     });
     match.queue = run.catch(() => undefined);

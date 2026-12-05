@@ -120,6 +120,8 @@ mod public_healing;
 mod public_reconstruction;
 mod public_world;
 mod sampled_continuation;
+pub mod planner;
+pub mod planner_agent;
 pub mod probe;
 mod special_attack;
 mod pump;
@@ -223,6 +225,8 @@ pub(crate) struct CommandContext {
     pub(crate) agenda_round_immediate_quote: bool,
     /// ts: Engine.replacementPlanningActor: the seat whose what-if world this engine is.
     pub(crate) planning_actor: Option<String>,
+    /// The turn planner's simulation limits (TypeScript patches its forked engine instead).
+    pub(crate) sandbox: Option<planner::Sandbox>,
     /// ts: Engine.filteringPlanning: one scratch activation's deferred draw bundle.
     pub(crate) imperial_filtering_source: Option<String>,
     pub(crate) imperial_filtering_amounts: Option<(f64, f64)>,

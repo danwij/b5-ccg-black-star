@@ -298,7 +298,26 @@ impl Engine {
             .filter(|conflict| conflict.status == ConflictStateStatus::Canceled)
             .map(|conflict| conflict.id.clone())
             .collect();
-        // ts: conflictResolutionOrder (conflict-order.ts), without an ordering effect
+        let queue = self.resolution_order()?;
+        for id in canceled {
+            self.cleanup_conflict(&id)?;
+        }
+        self.state.resolution_queue = queue;
+        self.state.cursor = 0;
+        self.resolve_next_conflict()
+    }
+
+    // ts: conflictResolutionOrder (conflict-order.ts), without an ordering effect
+    pub(super) fn resolution_order(&self) -> EngineResult<Vec<String>> {
+        let turn = self.state.turn;
+        guard(
+            self.state
+                .conflict_order_effects
+                .iter()
+                .flatten()
+                .any(|effect| effect.turn == turn),
+            "conflictResolutionOrder: an ordering effect",
+        )?;
         let initiative = self.turn_order();
         let mut ordinary: Vec<&ConflictState> = self
             .state
@@ -323,16 +342,10 @@ impl Engine {
             }
         };
         ordinary.sort_by_key(|conflict| group(conflict));
-        let queue = ordinary
+        Ok(ordinary
             .into_iter()
             .map(|conflict| conflict.id.clone())
-            .collect();
-        for id in canceled {
-            self.cleanup_conflict(&id)?;
-        }
-        self.state.resolution_queue = queue;
-        self.state.cursor = 0;
-        self.resolve_next_conflict()
+            .collect())
     }
 
     // ts: Engine.resolveNextConflict
@@ -443,6 +456,18 @@ impl Engine {
             })?;
         }
         Ok(())
+    }
+
+    pub(super) fn income_veto_guard(&self) -> EngineResult<()> {
+        guard(
+            self.any_in_play(|_, behavior| {
+                behavior
+                    .aftermath
+                    .as_ref()
+                    .is_some_and(|a| truthy(a.conflict_income_veto))
+            })?,
+            "promptIncomeVeto",
+        )
     }
 
     // ts: Engine.offerFleetResolutionSupport
@@ -818,15 +843,7 @@ impl Engine {
             }),
             "postponeProlongedConflict",
         )?;
-        guard(
-            self.any_in_play(|_, behavior| {
-                behavior
-                    .aftermath
-                    .as_ref()
-                    .is_some_and(|a| truthy(a.conflict_income_veto))
-            })?,
-            "promptIncomeVeto",
-        )?;
+        self.income_veto_guard()?;
         if self.prompt_galen_boost(Some(id))? {
             return Ok(true);
         }

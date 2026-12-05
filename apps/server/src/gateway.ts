@@ -928,12 +928,20 @@ export class GameGateway {
         agent = seat.computerPolicy === "heuristic" ? this.computerPlayers.create(seat.computerPlayerId ?? BASELINE_PLAYER_ID, catalogMap().values(), seat.computerPlayerHash) : new LegalPassAgent();
         this.computerAgents.set(seat, agent);
       }
+      // The current planner searches in Rust when Rust holds the match; anything it cannot yet
+      // answer falls back to the TypeScript player below.
+      const native=this.matchAuthority&&agent.agentType==="turn-planning"&&this.computerPlayers.get(seat.computerPlayerId??BASELINE_PLAYER_ID).definition.policy===DEFAULT_PLAYER_ID
+        ?this.matchAuthority:undefined;
       const observationStarted=performance.now();
       const observed=agent.agentType==="turn-planning"?engine.observeWithPlanningState(seat.seatId):undefined;
       const observation=observed?.observation??engine.project(seat.seatId);
       const observationElapsedMs=performance.now()-observationStarted;
       const decisionStarted=performance.now();
-      const decision = await agent.decide(structuredClone({
+      const searched = await native?.decide(engine, seat.seatId, { maxSteps: 192, deadlineMs: 1000 }).catch(error => {
+        console.warn("Rust computer player fell back to TypeScript:", String(error));
+        return undefined;
+      });
+      const decision = searched ?? await agent.decide(structuredClone({
         observation,
         planningState: observed?.planningState,
         decision: observation.pending?.decision ?? null,

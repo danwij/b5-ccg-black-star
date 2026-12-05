@@ -348,6 +348,9 @@ impl Engine {
         // Collected first: these options test other characters' actions, which records their
         // offers before this seat's own replace them.
         let mercenary = self.context.mercenary_options;
+        if !mercenary && let Some(options) = self.sandbox_action_options(actor)? {
+            return Ok(options);
+        }
         let foreign = if mercenary || self.war_crimes_conflict(actor).is_some() {
             Vec::new()
         } else {
@@ -373,6 +376,35 @@ impl Engine {
             }
         }
         Ok(options)
+    }
+
+    /// The planner's participation-only menu: no draws, recruitment or foreign abilities.
+    /// A mandatory duty is a named stop, never an invented pass.
+    fn sandbox_action_options(&mut self, actor: &str) -> EngineResult<Option<Vec<Value>>> {
+        let Some(sandbox) = &self.context.sandbox else {
+            return Ok(None);
+        };
+        let foreign = sandbox.viewer != actor;
+        if !foreign && !sandbox.participation_only {
+            return Ok(None);
+        }
+        self.pass_duties_guard(actor)?;
+        let mut options = vec![serde_json::json!({"id": "pass", "label": "Pass"})];
+        if !foreign && !self.bogged_down(actor) {
+            for conflict in &self.state.conflicts {
+                if conflict.status == ConflictStateStatus::Initiated {
+                    let offered = self.participation_options(actor, conflict)?;
+                    options.extend(offered.into_iter().map(|(option, _)| option));
+                }
+            }
+        }
+        let mut allowed = Vec::new();
+        for option in options {
+            if !self.action_option_banned(option_id(&option))? {
+                allowed.push(option);
+            }
+        }
+        Ok(Some(allowed))
     }
 
     /// The end of `actionOptions`: replace this seat's performer records.

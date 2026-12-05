@@ -129,6 +129,15 @@ fn match_apply(mut cx: FunctionContext<'_>) -> JsResult<'_, JsPromise> {
         .promise(|mut cx, answer| Ok(cx.string(answer))))
 }
 
+/// `matchDecide`: a computer seat's decision, on the libuv thread pool.
+fn match_decide(mut cx: FunctionContext<'_>) -> JsResult<'_, JsPromise> {
+    let handle = handle_argument(&mut cx)?;
+    let (seat, request) = (string_argument(&mut cx, 1)?, string_argument(&mut cx, 2)?);
+    Ok(cx
+        .task(move || bridge::decide(handle, &seat, &request))
+        .promise(|mut cx, answer| Ok(cx.string(answer))))
+}
+
 /// Test only, and only when the process asks for it.
 fn match_inject_panic(mut cx: FunctionContext<'_>) -> JsResult<'_, JsString> {
     let handle = handle_argument(&mut cx)?;
@@ -148,6 +157,7 @@ fn register(mut cx: ModuleContext<'_>) -> NeonResult<()> {
     cx.export_function("matchClose", match_close)?;
     cx.export_function("matchApply", match_apply)?;
     cx.export_function("matchApplySync", match_apply_sync)?;
+    cx.export_function("matchDecide", match_decide)?;
     cx.export_function("matchInjectPanic", match_inject_panic)?;
     let abi = cx.number(2);
     cx.export_value("abi", abi)?;

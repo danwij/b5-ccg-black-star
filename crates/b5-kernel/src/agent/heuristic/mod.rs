@@ -119,6 +119,21 @@ impl HeuristicAgent {
         Value::Object(out)
     }
 
+    pub(crate) fn content(&self) -> Arc<Content> {
+        self.content.clone()
+    }
+
+    // ts: HeuristicAgent.choose, with the ranking already made
+    pub(crate) fn choose_with(&self, input: &AgentInput, ranked: &[Scored]) -> Result<Value, AgentError> {
+        if let Some(command) = monitored_controller_choice(&input.observation) {
+            return Ok(command);
+        }
+        if let Some(command) = monitored_negotiation_reply(&input.observation)? {
+            return Ok(command);
+        }
+        self.choose_ranked(input, ranked)
+    }
+
     // ts: HeuristicAgent.rank
     pub fn rank(&self, input: &AgentInput) -> Result<Vec<Scored>, AgentError> {
         let ctx = Ctx::new(self, input)?;
