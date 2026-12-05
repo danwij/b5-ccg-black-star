@@ -2371,10 +2371,13 @@ impl Engine {
             return unsupported("afterAttackChoices");
         }
         if behavior.require_war_or_shadow_military.unwrap_or(false) {
-            if self.state.conflicts.is_empty() {
+            let mut legal = false;
+            for conflict in &self.state.conflicts {
+                legal = legal || eyes_conflict_legal(conflict)?;
+            }
+            if !legal {
                 return Ok(false);
             }
-            return unsupported("eyesConflictLegal");
         }
         if let Some(kind) = behavior.combat_history
             && self.combat_event_attacks(actor, kind, None)?.is_empty()
@@ -2827,6 +2830,21 @@ impl Engine {
                     })
             }))
     }
+}
+
+// ts: Engine.eyesConflictLegal
+pub(crate) fn eyes_conflict_legal(conflict: &ConflictState) -> EngineResult<bool> {
+    if conflict.status != ConflictStateStatus::Initiated {
+        return Ok(false);
+    }
+    if conflict.war || conflict.r#type != "military" {
+        return Ok(conflict.war);
+    }
+    let behavior = super::content::get_behavior(Some(&conflict.behavior_id))?;
+    Ok(behavior
+        .as_ref()
+        .and_then(|behavior| behavior.conflict.as_ref()?.require_faction_marks.as_ref())
+        .is_some_and(|need| need.mark == MarkName::Shadow && need.amount > 0))
 }
 
 // ts: Engine.policyConflictLegal

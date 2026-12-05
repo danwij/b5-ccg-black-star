@@ -543,7 +543,9 @@ impl Engine {
             } else {
                 guard(event.participation_event.is_some(), "conflict options: a participation event")?;
             }
-            guard(set(event.require_war_or_shadow_military), "eyesConflictLegal")?;
+            if set(event.require_war_or_shadow_military) && !super::events::eyes_conflict_legal(conflict)? {
+                continue;
+            }
             if event.ops.iter().any(|op| {
                 matches!(op, EffectOp::Object84(policy)
                     if !super::events::policy_conflict_legal(actor, policy.kind, conflict))
@@ -1107,7 +1109,7 @@ impl Engine {
                 "addConflictModifier",
             )?;
         }
-        guard(set(event.require_war_or_shadow_military), "eyesConflictLegal")?;
+        guard(set(event.require_war_or_shadow_military), "finishPlay: a war or shadow conflict effect")?;
         guard(event.select_own_fleets_up_to.is_some(), "finishPlay: fleet selection")?;
         guard(set(event.after_attack_participation), "afterAttackChoices")?;
         if let Some(kind) = event.combat_history
