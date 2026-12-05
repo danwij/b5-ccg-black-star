@@ -767,17 +767,36 @@ impl Engine {
                 return unsupported("reconcileFleetAttackMarks");
             }
         }
+        // ts: Engine.reconcileMarkBoundCharacters, its first batch: Krantz discards his side's
+        // Zathras family.
         self.with_discard_batch(|engine| {
-            for source in engine.state.instances.values() {
-                if engine.in_play(source)
-                    && engine.behavior(source)?.is_some_and(|b| {
+            let ids: Vec<String> = engine.state.instances.keys().cloned().collect();
+            for id in ids {
+                let Some(source) = engine.state.instances.get(&id) else {
+                    continue;
+                };
+                if !engine.in_play(source)
+                    || !engine.behavior(source)?.is_some_and(|b| {
                         b.character
                             .as_ref()
-                            .is_some_and(|c| c.condition_character.is_some())
+                            .and_then(|c| c.condition_character.as_ref())
+                            .and_then(|kind| serde_json::to_value(kind).ok())
+                            .is_some_and(|kind| kind == "krantz")
                     })
-                    && !engine.host_text_blanked(source)?
+                    || engine.host_text_blanked(source)?
                 {
-                    return unsupported("reconcileMarkBoundCharacters");
+                    continue;
+                }
+                let mut family = Vec::new();
+                for target in controlled(&engine.state.instances, &source.controller_seat) {
+                    if engine.in_play(target)
+                        && super::event_costs::is_zathras_family_card(&*engine.def(target)?)?
+                    {
+                        family.push(target.id.clone());
+                    }
+                }
+                for target in family {
+                    engine.remove_instance(&target, ZoneName::Discard)?;
                 }
             }
             Ok(())
