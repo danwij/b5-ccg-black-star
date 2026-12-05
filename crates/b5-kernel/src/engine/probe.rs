@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "vipConflictLegal",
     "foreignEnhancementTarget",
     "sheridanHistorySatisfied",
     "bodyguardHalfPsi",
@@ -4947,6 +4948,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "foreignEnhancementTarget" if args.len() == 2 => {
             json(engine.foreign_enhancement_target(arguments.text(0)?, arguments.card(1)?)?)
+        }
+        "vipConflictLegal" if args.len() == 1 => {
+            let conflict: ConflictState = arguments.parsed(0)?;
+            json(engine.vip_conflict_legal(&conflict)?)
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))

@@ -1825,6 +1825,33 @@ impl Engine {
             && self.faction_mark_total(initiator, MarkName::Vorlon)? < 3.0)
     }
 
+    // ts: Engine.vipConflictLegal
+    pub(crate) fn vip_conflict_legal(&self, conflict: &ConflictState) -> EngineResult<bool> {
+        if conflict.status != ConflictStateStatus::Initiated
+            || conflict.multi_side
+            || !self.conflict_participation_unrestricted(conflict)?
+        {
+            return Ok(false);
+        }
+        let mut supporters = BTreeSet::new();
+        for entry in self.resolution_participant_entries(conflict) {
+            if entry.role != CommitmentRole::Support {
+                continue;
+            }
+            let Some(card) = self.state.instances.get(&entry.instance_id) else {
+                continue;
+            };
+            // ts: Engine.vipCharacter
+            let definition = self.def(card)?;
+            for name in ["Grey Council Member", "Senator", "General", "Lord", "Minister", "Kha'Ri", "Species Ambassador"] {
+                if self.has_character_trait(Some(card), &definition, name)? {
+                    supporters.insert(entry.instance_id.as_str());
+                }
+            }
+        }
+        Ok(supporters.len() >= 3)
+    }
+
     // ts: Engine.eventPlayLegalWithBudgetQuote
     /// Whether `actor` may play the event `card` now: its behavior gates in order, its identity,
     /// round and response gates, and whether some target makes it affordable.
@@ -2021,10 +2048,13 @@ impl Engine {
                 }
             }
             Some(EventBehaviorParticipationEvent::Vip) => {
-                if self.state.conflicts.is_empty() {
+                let mut legal = false;
+                for conflict in &self.state.conflicts {
+                    legal = legal || self.vip_conflict_legal(conflict)?;
+                }
+                if !legal {
                     return Ok(false);
                 }
-                return unsupported("vipConflictLegal");
             }
             Some(
                 EventBehaviorParticipationEvent::SacrificePlay

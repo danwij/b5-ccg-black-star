@@ -536,7 +536,13 @@ impl Engine {
             {
                 continue;
             }
-            guard(event.participation_event.is_some(), "vipConflictLegal")?;
+            if event.participation_event == Some(crate::model::EventBehaviorParticipationEvent::Vip) {
+                if !self.vip_conflict_legal(conflict)? {
+                    continue;
+                }
+            } else {
+                guard(event.participation_event.is_some(), "conflict options: a participation event")?;
+            }
             guard(set(event.require_war_or_shadow_military), "eyesConflictLegal")?;
             if event.ops.iter().any(|op| {
                 matches!(op, EffectOp::Object84(policy)
