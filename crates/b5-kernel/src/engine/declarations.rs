@@ -1259,6 +1259,7 @@ impl Engine {
                     | "consumed-choice"
                     | "condition-choice"
                     | "attachment-action"
+                    | "united-fleet"
                     | "participation-ability"
                     | "participation-side"
                     | "event-strength-choice"
@@ -1492,6 +1493,9 @@ impl Engine {
             None => actor,
         };
         self.target_consent_guard(actor, pending, option_ids)?;
+        if flow == Some("united-fleet") {
+            return self.finish_united_fleet(actor, pending, option_ids);
+        }
         if flow == Some("attachment-action") {
             return self.finish_quarantine_action(actor, pending, option_ids);
         }

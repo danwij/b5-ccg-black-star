@@ -1449,8 +1449,12 @@ impl Engine {
                 .as_ref()
                 .and_then(|b| b.fleet.as_ref())
                 .is_some_and(|f| f.united_fleet.is_some())
+                && self.united_fleet_ready(actor, card)?
             {
-                return unsupported("unitedFleetReady");
+                collected.options.push(json!({
+                    "id": format!("united-fleet:{}", card.id),
+                    "label": format!("Sponsor {} by discarding fleets. No influence. No character rotates.", definition.name),
+                }));
             }
             if self.context.native_character_selection.is_none()
                 && let Some(option) = self.event_action_option(actor, card)?

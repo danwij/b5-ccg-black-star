@@ -13,8 +13,10 @@ use super::{
     sponsor_costs::{Price, js_name},
 };
 use super::sponsor_events::SponsorReceipt;
+use super::sponsor_costs::babylon5_fleet;
+use std::collections::BTreeSet;
 use crate::model::{
-    AgendaBehaviorAgendaRoundPolicy, CardInstance, CardInstanceSponsorActionMode, CardType,
+    AbilityName, AgendaBehaviorAgendaRoundPolicy, CardInstance, PendingChoice, CardInstanceSponsorActionMode, CardType,
     ContinuityCardPolicy,
     MarkName, NativeCharacterActionKind, PremonitionReplaysResumeStackType,
     SponsorOrPromote, TurnRuleKind, ZoneName, js,
@@ -69,7 +71,7 @@ impl Engine {
     }
 
     pub(super) fn answer_observer_consent(
-        &mut self, actor: &str, kind: &str, option: &str, pending: &crate::model::PendingChoice,
+        &mut self, actor: &str, kind: &str, option: &str, pending: &PendingChoice,
     ) -> EngineResult<()> {
         let resume = &pending.resume;
         let source = resume.get("sourceId").and_then(Value::as_str)
@@ -1200,7 +1202,7 @@ impl Engine {
     }
 
     pub(super) fn finish_air_partner(
-        &mut self, actor: &str, choice: &crate::model::PendingChoice, selected: &str,
+        &mut self, actor: &str, choice: &PendingChoice, selected: &str,
     ) -> EngineResult<()> {
         let changed = || EngineError::Rejected("That sponsorship designation changed.".to_owned());
         let text = |key| choice.resume.get(key).and_then(Value::as_str).ok_or_else(changed);
@@ -1736,5 +1738,213 @@ impl Engine {
             self.record_unrest_change(actor, after - before)?;
         }
         Ok(())
+    }
+}
+
+impl Engine {
+    // ts: Engine.unitedFleetReady (with unitedFleetMarksClear and unitedFleetPossible)
+    pub(crate) fn united_fleet_ready(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+        if card.zone != ZoneName::Hand
+            || self.zone_seat(card) != actor
+            || self.ongoing_sponsorship_banned(actor, card)?
+            || self.united_fleet(card)?.is_none()
+        {
+            return Ok(false);
+        }
+        let seat = faction(&self.state, actor)?;
+        Ok(self.faction_mark_total(seat, MarkName::Shadow)? == 0.0
+            && self.faction_mark_total(seat, MarkName::Vorlon)? == 0.0
+            && self.identity_allows(&*self.def(card)?, Some(actor))?
+            && self.united_fleet_qualifies(&self.united_fleet_candidates(actor)?)?)
+    }
+
+    // ts: Engine.unitedReplacementIdentity
+    fn united_replacement_identity(
+        &self,
+        card: &CardInstance,
+    ) -> EngineResult<(Option<String>, Option<String>)> {
+        let definition = self.def(card)?;
+        let species = definition.species.first().cloned();
+        if definition.printed_race.as_deref() == Some("Neutral") {
+            return Ok((None, species));
+        }
+        if babylon5_fleet(&definition) {
+            return Ok((Some("Babylon 5".to_owned()), None));
+        }
+        if self.united_fleet(card)?.is_some()
+            || definition.name.to_ascii_lowercase().contains("united fleet")
+        {
+            return Ok((Some("United".to_owned()), None));
+        }
+        Ok((self.race(card)?, species))
+    }
+
+    // ts: Engine.unitedFleetCandidates
+    fn united_fleet_candidates(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut fleets = Vec::new();
+        for card in self.state.instances.values() {
+            if card.controller_seat == actor
+                && self.in_play(card)
+                && self.def(card)?.primary_type == CardType::Fleet
+            {
+                fleets.push(card);
+            }
+        }
+        Ok(fleets)
+    }
+
+    fn united_military(&self, fleet: &CardInstance) -> EngineResult<f64> {
+        let definition = self.def(fleet)?;
+        self.reader().current_ability(fleet, &definition, AbilityName::Military)
+    }
+
+    // ts: Engine.unitedFleetQualifies
+    fn united_fleet_qualifies(&self, fleets: &[&CardInstance]) -> EngineResult<bool> {
+        let mut military = 0.0;
+        let mut races = BTreeSet::new();
+        let mut species = BTreeSet::new();
+        for fleet in fleets {
+            military += self.united_military(fleet)?;
+            let (race, kind) = self.united_replacement_identity(fleet)?;
+            races.extend(race.filter(|r| !r.is_empty()));
+            species.extend(kind.filter(|s| !s.is_empty()));
+        }
+        Ok(fleets.len() >= 2 && military >= 15.0 && (races.len() >= 2 || species.len() >= 2))
+    }
+
+    // ts: Engine.beginUnitedFleet
+    pub(super) fn begin_united_fleet(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let Some(card) = self.state.instances.get(option) else {
+            return rejected("That United Fleet cannot be sponsored.");
+        };
+        if !self.united_fleet_ready(actor, card)? {
+            return rejected("That United Fleet cannot be sponsored.");
+        }
+        let mut options = Vec::new();
+        let mut generations = Map::new();
+        for fleet in self.united_fleet_candidates(actor)? {
+            let (race, species) = self.united_replacement_identity(fleet)?;
+            options.push(json!({ "id": fleet.id, "label": format!(
+                "{}: Military {} ({})",
+                self.def(fleet)?.name,
+                self.united_military(fleet)?,
+                species.or(race).as_deref().unwrap_or("no race"),
+            ) }));
+            generations.insert(fleet.id.clone(), json!(fleet.entry_generation));
+        }
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Discard fleets you control with at least 15 current Military and two different races or species.",
+            "publicPrompt": format!("{} is choosing fleets to discard.", self.name(actor)),
+            "min": 2,
+            "max": options.len(),
+            "options": options,
+        });
+        let resume = Map::from_iter([
+            ("flow".to_owned(), json!("united-fleet")),
+            ("instanceId".to_owned(), json!(card.id)),
+            ("sourceGeneration".to_owned(), json!(card.entry_generation)),
+            ("fleetGenerations".to_owned(), Value::Object(generations)),
+        ]);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishUnitedFleet
+    pub(super) fn finish_united_fleet(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        ids: &[String],
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let generation = resume.get("sourceGeneration").and_then(Value::as_i64);
+        let card = resume
+            .get("instanceId")
+            .and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id))
+            .filter(|card| Some(card.entry_generation) == generation);
+        let Some(card) = card else {
+            return rejected("That United Fleet changed.");
+        };
+        if !self.united_fleet_ready(actor, card)? {
+            return rejected("That United Fleet changed.");
+        }
+        if ids.iter().collect::<BTreeSet<_>>().len() != ids.len() {
+            return rejected("Choose each fleet once.");
+        }
+        let mut fleets = Vec::new();
+        for id in ids {
+            let expected = resume
+                .get("fleetGenerations")
+                .and_then(|entries| entries.get(id))
+                .and_then(Value::as_i64);
+            let Some(fleet) = self.state.instances.get(id) else {
+                return rejected("That fleet changed.");
+            };
+            if Some(fleet.entry_generation) != expected
+                || fleet.controller_seat != actor
+                || !self.in_play(fleet)
+                || self.def(fleet)?.primary_type != CardType::Fleet
+            {
+                return rejected("That fleet changed.");
+            }
+            fleets.push(fleet);
+        }
+        if !self.united_fleet_qualifies(&fleets)? {
+            return rejected("Those fleets need 15 current Military and two different races or species.");
+        }
+        let card_id = card.id.clone();
+        for id in ids {
+            self.release_fleet_leaders(id);
+        }
+        for id in ids {
+            self.remove_instance(id, ZoneName::Discard)?;
+        }
+        self.context.preserve_sponsor_discounts = true;
+        let entered = self.enter_play_sponsored(&card_id, ZoneName::Support, actor, actor, None);
+        self.context.preserve_sponsor_discounts = false;
+        entered?;
+        let card = self.instance(&card_id)?;
+        let name = self.def(card)?.name.clone();
+        let record = literal(json!({
+            "actor": actor,
+            "targetId": card.id,
+            "generation": card.entry_generation,
+            "definitionId": card.definition_id,
+            "sequence": self.state.sequence,
+            "paid": 0,
+        }))?;
+        self.state.ongoing_sponsorships.get_or_insert_default().push(record);
+        self.log("public", &format!("{} sponsors {name}.", self.name(actor)), None)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.releaseFleetLeaders
+    fn release_fleet_leaders(&mut self, fleet: &str) {
+        let mut stopped = Vec::new();
+        for leader in self.state.instances.values_mut() {
+            if leader.leader_of.as_deref() == Some(fleet) {
+                leader.leader_of = None;
+            }
+            if let Some(additional) = &mut leader.additional_leader_of {
+                additional.retain(|id| id != fleet);
+            }
+            stopped.push((leader.id.clone(), leader.entry_generation));
+        }
+        for action in self.state.source_actions.iter_mut().flatten() {
+            if action.leading_fleet_id.as_deref() == Some(fleet)
+                && stopped
+                    .iter()
+                    .any(|(id, generation)| *id == action.source_id && *generation == action.generation)
+            {
+                action.stopped = Some(true);
+            }
+        }
     }
 }
