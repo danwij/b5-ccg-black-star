@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 60] = [
+const SUPPORTED_KEYS: [&str; 61] = [
+    "requireElderAboveBabylon",
     "minimumTargetPsi",
     "targetOtherZathras",
     "peaceTension",
@@ -1384,6 +1385,13 @@ impl Engine {
             if self.reader().current_ability(target, &definition, AbilityName::Psi)? < minimum.0 {
                 return Ok(false);
             }
+        }
+        // ts: Engine.activatedTargetLegal, requireElderAboveBabylon
+        if ability.require_elder_above_babylon == Some(true)
+            && self.state.shadow_influence.max(self.state.vorlon_influence) as f64
+                <= self.effective_babylon_influence()?.0
+        {
+            return Ok(false);
         }
         // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
         if ability.ops.iter().any(|op| op.op() == "agendaRoundNeutralize") {
