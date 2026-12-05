@@ -1034,10 +1034,7 @@ impl Engine {
             let Some(kind) = self.attachment_action_kind(source)? else {
                 continue;
             };
-            guard(kind != EnhancementBehaviorAttachmentPolicy::Quarantine, "attachmentActionOptions")?;
-            if let Some((host, _)) = self.quarantine_action_terms(actor, source)?
-                && self.quarantine_has_destination(source, host)?
-            {
+            if self.attachment_action_legal(actor, source, kind)? {
                 options.push(json!({
                     "id": format!("attachment-action:{}:{}", source.id, source.entry_generation),
                     "label": format!("Use {}", self.def(source)?.name),
@@ -1045,6 +1042,45 @@ impl Engine {
             }
         }
         Ok(options)
+    }
+
+    // ts: Engine.attachmentActionLegal, past the shared source checks
+    pub(super) fn attachment_action_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        kind: EnhancementBehaviorAttachmentPolicy,
+    ) -> EngineResult<bool> {
+        let turn = Some(self.state.turn);
+        // The card that rotates to pay: the host for Knowledge, the source for Seasons.
+        let payer = match kind {
+            EnhancementBehaviorAttachmentPolicy::Quarantine => {
+                return Ok(match self.quarantine_action_terms(actor, source)? {
+                    Some((host, _)) => self.quarantine_has_destination(source, host)?,
+                    None => false,
+                });
+            }
+            EnhancementBehaviorAttachmentPolicy::Knowledge => {
+                let host = source
+                    .attached_to
+                    .as_deref()
+                    .and_then(|id| self.state.instances.get(id));
+                match host {
+                    Some(host) if self.in_play(host) && !self.action_banned(host, "knowledge")? => host,
+                    _ => return Ok(false),
+                }
+            }
+            EnhancementBehaviorAttachmentPolicy::Independence
+            | EnhancementBehaviorAttachmentPolicy::Seasons
+            | EnhancementBehaviorAttachmentPolicy::Preeminence => source,
+        };
+        Ok(payer.controller_seat == actor
+            && !payer.rotated
+            && !(kind == EnhancementBehaviorAttachmentPolicy::Knowledge && payer.neutralized)
+            && payer.neutralized_at_turn != turn
+            && self.can_rotate_card_for_cost(payer)?
+            && self.payment_spendable(faction(&self.state, actor)?)?
+                >= self.host_rotate_influence_cost(payer)?)
     }
 
     // ts: the shared source checks of Engine.attachmentActionLegal
