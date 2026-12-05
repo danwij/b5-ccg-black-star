@@ -139,4 +139,39 @@ impl Engine {
         }))
     }
 
+    // ts: the grantAbilityAction op of Engine.applyApplicableOps
+    pub(super) fn apply_grant_ability_action(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let fixed = op.get("fixedTarget").and_then(Value::as_bool) == Some(true);
+        let target = if fixed {
+            let card = targets
+                .first()
+                .and_then(|id| self.state.instances.get(id))
+                .filter(|card| self.in_play(card))
+                .ok_or_else(|| EngineError::Rejected("Choose an in-play target.".to_owned()))?;
+            Some(json!({"id": card.id, "generation": card.entry_generation}))
+        } else {
+            None
+        };
+        let id = format!("ability-grant-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let mut grant = json!({
+            "id": id, "questionSourceId": source_id, "seatId": actor, "turn": self.state.turn,
+            "spec": op.get("spec"),
+        });
+        if let (Some(fields), Some(target)) = (grant.as_object_mut(), target) {
+            fields.insert("target".to_owned(), target);
+        }
+        let grant = literal(grant)?;
+        self.state.granted_ability_actions.get_or_insert_default().push(grant);
+        self.record_benefit(json!({
+            "kind": "abilityActionGrant", "seatId": actor, "amount": 1, "ruleEffectId": id,
+        }))
+    }
+
 }
