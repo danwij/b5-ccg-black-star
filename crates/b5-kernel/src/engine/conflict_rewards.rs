@@ -13,6 +13,7 @@ use super::{
     participation::{ability_named, ability_text},
     post_dispatch::reconcile_restricted_influence,
 };
+use super::entry::EntryMethod;
 use crate::model::{
     AbilityName, ConflictBehaviorInspectionReward,
     Behavior, CardInstance, CardType, CharacterPenalties, ConflictBehavior, ConflictState,
@@ -1723,6 +1724,7 @@ impl Engine {
                             || kind == "reduceAllAbilities"
                             || kind == "boostNonZeroAbilities"
                             || kind == "shuffleDeck"
+                            || kind == "entryEconomy"
                             || kind == "damagePerTargetDoomAndLostAftermath"
                             || kind == "rotateTarget"
                             || kind == "continuousAbility"
@@ -1787,6 +1789,7 @@ impl Engine {
                             || kind == "neutralizeReversibly"
                             || kind == "agendaRoundNeutralize"
                             || kind == "rescueNeutralizedFleetLeader"
+                            || kind == "conditionAction"
                             || kind == "removeFromGame"
                             || (kind == "retrieveDiscardToHand"
                                 && recalled_to_service)
@@ -3227,6 +3230,13 @@ impl Engine {
                     .ok_or(EngineError::Unsupported("repairPerBaseMilitary: no step"))?;
                 self.repair_per_base_military(actor, source_id, amount()?, per, targets)
             }
+            "becomePsiCorps" => self.resolve_become_psi_corps(actor),
+            "chrysalis" => self.apply_chrysalis(actor, source_id),
+            "conditionAction" => {
+                let kind = op.get("kind").and_then(Value::as_str)
+                    .ok_or(EngineError::Invariant("conditionAction: a kind"))?;
+                self.apply_condition_action(actor, source_id, kind, targets)
+            }
             "fullyHealCharacter" => {
                 guard(!self.behavior(self.instance(source_id)?)?
                     .is_some_and(|behavior| behavior.id == "conflict.watch-your-back")
@@ -4282,6 +4292,11 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "assemblyEvent" => {
+                let kind = op.get("kind").and_then(Value::as_str).ok_or(EngineError::Invariant("an assembly kind is missing"))?;
+                self.apply_assembly(actor, source_id, kind)
+            }
+            "entryEconomy" => self.apply_entry_economy(actor, source_id, op, targets),
             "schedulePowerBonus" => {
                 let bonus = literal(json!({
                     "actor": actor, "turn": self.state.turn, "amount": safe_integer(amount()?, "a delayed power bonus")?,
@@ -6579,6 +6594,60 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.applyEntryEconomy, without the soul kind
+    fn apply_entry_economy(&mut self, actor: &str, source_id: &str, op: &Value, targets: &[String]) -> EngineResult<()> {
+        match op.get("kind").and_then(Value::as_str) {
+            Some("good") => self.apply_for_the_good(actor),
+            Some("business") => self.apply_business_entry(actor, source_id, false),
+            Some("visitor") => self.apply_business_entry(actor, source_id, true),
+            Some("liberating") => {
+                let seat = self.target_seat(&borrowed(targets), actor);
+                let amount = self.liberating_amount(&seat)?;
+                if amount <= 0 {
+                    return Err(EngineError::Rejected("That influence source changed.".to_owned()));
+                }
+                let loss = literal(json!({"op": "loseInfluence", "who": "target", "amount": amount}))?;
+                self.apply_ops(actor, source_id, &[loss], &[format!("seat:{seat}")])?;
+                self.gain_from_source(source_id, actor, amount as f64)
+            }
+            _ => Err(EngineError::Unsupported("entryEconomy: soul")),
+        }
+    }
+
+    // ts: Engine.liberatingAmount
+    pub(super) fn liberating_amount(&self, seat_id: &str) -> EngineResult<i64> {
+        let mut source: Option<&str> = None;
+        let mut total = 0;
+        for operation in &self.state.operations {
+            let row = serde_json::to_value(operation)
+                .map_err(|error| EngineError::Unrepresentable(format!("a gain record: {error}")))?;
+            let amount = row.get("amount").and_then(Value::as_i64).unwrap_or(0);
+            if row.get("kind").and_then(Value::as_str) != Some("gainInfluence")
+                || row.get("seatId").and_then(Value::as_str) != Some(seat_id)
+                || row.get("effectTurn").and_then(Value::as_i64) != Some(self.state.turn)
+                || amount <= 0
+                || row.get("reversed").and_then(Value::as_bool) == Some(true)
+            {
+                continue;
+            }
+            let Some(card) = row.get("sourceInstanceId").and_then(Value::as_str)
+                .and_then(|id| self.state.instances.get(id))
+            else {
+                continue;
+            };
+            let kind = self.reader().effective_catalog_definition(card)?.map(|definition| definition.primary_type);
+            if !matches!(kind, Some(CardType::Event | CardType::Agenda)) {
+                continue;
+            }
+            if source.is_some_and(|id| id != card.id) {
+                return Ok(0);
+            }
+            source = Some(card.id.as_str());
+            total += amount;
+        }
+        Ok(total)
+    }
+
     // ts: Engine.grantActionEffect
     /// `false` when the source has no card action to bind the grant to.
     fn grant_action_effect(
@@ -6656,6 +6725,177 @@ impl Engine {
     /// The rating lost, for a loss attributed to the rewarding conflict.
     pub(crate) fn lose_rating(&mut self, seat: &str, amount: f64, floor: f64) -> EngineResult<i64> {
         self.lose_rating_from(seat, amount, floor, None)
+    }
+
+    // ts: Engine.applyConditionAction, without the Isabelle searches and Kemmer
+    fn apply_condition_action(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        kind: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let first = targets.first().ok_or(EngineError::Invariant("a condition action target"));
+        match kind {
+            "supremacy-tension" => {
+                let borrowed: Vec<&str> = targets.iter().map(String::as_str).collect();
+                let other = self.target_seat(&borrowed, actor);
+                let own = self.political_race(faction(&self.state, actor)?);
+                let other = self.political_race(faction(&self.state, &other)?);
+                let key = super::sponsor_costs::tension_key(&own, &other);
+                let before = self.state.tensions.get(&key).copied().unwrap_or(2);
+                self.set_tension(&key, (before + 1) as f64, Some(actor))?;
+                let after = self.state.tensions.get(&key).copied().unwrap_or(2);
+                self.record_tension_change(&key, (after - before) as f64)
+            }
+            "supremacy-unrest" => {
+                let op = literal(json!({"op":"adjustUnrest","amount":1}))?;
+                self.apply_ops(actor, source_id, &[op], targets)
+            }
+            "trace" => {
+                let action = self.context.current_source_action_id.clone()
+                    .ok_or(EngineError::Invariant("trace: a source action"))?;
+                let generation = self.instance(source_id)?.entry_generation;
+                let entry = literal(json!({
+                    "sourceId":source_id,"sourceGeneration":generation,"targetId":source_id,
+                    "generation":generation,"turn":self.state.turn,"kind":"trace","actionId":action,
+                }))?;
+                self.state.ability_admissions.get_or_insert_default().push(entry);
+                Ok(())
+            }
+            "psychopath-pay" => {
+                let target = self.instance(first?)?;
+                let seat = target.controller_seat.clone();
+                let printed = self.def(target)?.printed_cost.unwrap_or(0) as f64;
+                let amount = js::min(self.payment_spendable(faction(&self.state, &seat)?)?, printed);
+                match self.pay_influence(&seat, amount)? {
+                    Some(error) => Err(EngineError::Rejected(error)),
+                    None => Ok(()),
+                }
+            }
+            "krantz-return" => {
+                let target = first?;
+                let owner = self.instance(target)?.owner_seat.clone();
+                self.return_ranked_character(&owner, target, source_id)
+            }
+            _ => Err(EngineError::Unsupported("applyConditionAction: another kind")),
+        }
+    }
+
+    // ts: Engine.ensureOutsideCard
+    fn ensure_outside_card(&mut self, owner: &str, definition_id: &str) -> EngineResult<String> {
+        let existing = self.state.instances.values().find(|card| {
+            card.owner_seat == owner
+                && card.zone == ZoneName::Outside
+                && card.definition_id == definition_id
+                && card.stored_on_instance_id.as_deref().is_none_or(str::is_empty)
+        });
+        match existing {
+            Some(card) => Ok(card.id.clone()),
+            None => self.make_instance(owner, definition_id, ZoneName::Outside),
+        }
+    }
+
+    /// One replacement of `resolveBecomePsiCorps`: the outgoing card's marks and attachments move
+    /// to an outside card, which enters in its place.
+    fn psi_corps_replacement(
+        &mut self,
+        actor: &str,
+        outgoing: &str,
+        definition_id: &str,
+        zone: ZoneName,
+    ) -> EngineResult<String> {
+        let marks = self.instance(outgoing)?.marks.clone();
+        let attachments: Vec<String> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| card.attached_to.as_deref() == Some(outgoing))
+            .map(|card| card.id.clone())
+            .collect();
+        self.move_zone(outgoing, ZoneName::Removed)?;
+        self.instance_mut(outgoing)?.attached_to = None;
+        if zone == ZoneName::InnerCircle {
+            let card = self.instance_mut(outgoing)?;
+            card.leader_of = None;
+            card.additional_leader_of = None;
+        }
+        let incoming = self.ensure_outside_card(actor, definition_id)?;
+        self.enter_play_by(&incoming, zone, actor, actor, EntryMethod::Replace { explicit: false })?;
+        self.instance_mut(&incoming)?.marks = marks;
+        let generation = self.instance(&incoming)?.entry_generation;
+        for attached in attachments {
+            let card = self.instance_mut(&attached)?;
+            card.attached_to = Some(incoming.clone());
+            if let Some(provided) = card.provided_host_marks_state.as_mut().filter(|state| state.active) {
+                provided.host_id.clone_from(&incoming);
+                provided.host_generation = generation;
+            }
+            self.move_zone(&attached, ZoneName::Support)?;
+        }
+        Ok(incoming)
+    }
+
+    // ts: Engine.resolveBecomePsiCorps
+    fn resolve_become_psi_corps(&mut self, actor: &str) -> EngineResult<()> {
+        if self.state.factions.iter().any(|seat| !seat.eliminated && seat.psi_corps) {
+            return Err(EngineError::Rejected("A Psi Corps faction is already in the game.".to_owned()));
+        }
+        let bester = self
+            .content
+            .definitions()
+            .find(|definition| definition.name.eq_ignore_ascii_case("Alfred Bester"))
+            .map(|definition| definition.id.clone())
+            .ok_or_else(|| EngineError::Rejected("Alfred Bester is not in the catalog.".to_owned()))?;
+        let assistant_definition = self
+            .content
+            .definitions()
+            .find(|definition| {
+                definition.bold_traits.iter().any(|name| {
+                    name.to_lowercase().contains("psi corps ambassador's assistant")
+                })
+            })
+            .map(|definition| (definition.id.clone(), definition.name.clone()));
+        let ambassador = self
+            .ambassador_card(faction(&self.state, actor)?)
+            .map(|card| card.id.clone())
+            .ok_or_else(|| EngineError::Rejected("You have no ambassador to replace.".to_owned()))?;
+        let bester = self.psi_corps_replacement(actor, &ambassador, &bester, ZoneName::InnerCircle)?;
+        self.assign_ambassador(actor, &bester)?;
+        let summary = format!("{} replaces their ambassador with Alfred Bester.", self.name(actor));
+        self.log("public", &summary, None)?;
+
+        let mut assistant = None;
+        for card in controlled(&self.state.instances, actor) {
+            // `/ambassador'?s assistant/i`
+            if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && card.id != bester
+                && self.effective_bold_traits(card)?.iter().any(|name| {
+                    name.to_lowercase().replace('\'', "").contains("ambassadors assistant")
+                })
+            {
+                assistant = Some((card.id.clone(), self.def(card)?.name.clone()));
+                break;
+            }
+        }
+        if let (Some((old, old_name)), Some((definition, name))) = (assistant, assistant_definition) {
+            self.psi_corps_replacement(actor, &old, &definition, ZoneName::Support)?;
+            let summary = format!("{} replaces {old_name} with {name}.", self.name(actor));
+            self.log("public", &summary, None)?;
+        }
+        let index = self
+            .state
+            .factions
+            .iter()
+            .position(|seat| seat.seat_id == actor)
+            .ok_or(EngineError::Invariant("becomePsiCorps: the faction"))?;
+        let seat = super::helpers::at_mut(&mut self.state.factions, index, "factions")?;
+        seat.psi_corps = true;
+        if !seat.designations.iter().any(|name| name == "psi-corps") {
+            seat.designations.push("psi-corps".to_owned());
+        }
+        let summary = format!("{} is now the Psi Corps faction.", self.name(actor));
+        self.log("public", &summary, None)
     }
 
     /// `lose_rating` with TypeScript's `origin`: `Some` names the conflict (or none) in place of

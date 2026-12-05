@@ -556,10 +556,12 @@ impl Engine {
                 }
             }
         }
-        guard(
-            truthy(behavior.require_both_elder_mark_plays),
-            "playedMarkThisTurn",
-        )?;
+        if truthy(behavior.require_both_elder_mark_plays)
+            && !(self.played_mark_this_turn(MarkName::Shadow, None)?
+                && self.played_mark_this_turn(MarkName::Vorlon, None)?)
+        {
+            return Ok(false);
+        }
         if let Some(required) = text_is(&behavior.require_event_during_conflict) {
             let mut found = false;
             for play in &self.state.event_plays {
@@ -773,6 +775,21 @@ impl Engine {
         self.aftermath_remaining_requirements(seat_id, card, behavior, conflict)
     }
 
+    // ts: Engine.babylon4Victories
+    pub(crate) fn babylon4_victories(&self, actor: &str) -> EngineResult<usize> {
+        let mut wins = 0;
+        for conflict in &self.state.conflicts {
+            if conflict.status == ConflictStateStatus::Resolved
+                && conflict.initiator_seat == actor
+                && conflict.won == Some(true)
+                && self.conflict_is_babylon4(conflict)?
+            {
+                wins += 1;
+            }
+        }
+        Ok(wins)
+    }
+
     /// The requirements `aftermathLegal` reads before it asks whether the card can be played.
     fn aftermath_conditions(
         &self,
@@ -884,7 +901,11 @@ impl Engine {
             truthy(behavior.cultural_connections),
             "culturalConnectionRaces",
         )?;
-        guard(truthy(behavior.valens_war), "babylon4Victories")?;
+        if truthy(behavior.valens_war)
+            && (conflict.initiator_seat != seat_id || self.babylon4_victories(seat_id)? < 6)
+        {
+            return Ok(false);
+        }
         if truthy(behavior.friendless_forgotten) {
             let entries = self.resolution_participant_entries(conflict);
             if !active_factions(&self.state)

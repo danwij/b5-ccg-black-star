@@ -1284,9 +1284,12 @@ impl Engine {
                     | "corporate-promotion"
                     | "promotion-fleet-discount"
                     | "ongoing-choice"
+                    | "chrysalis-choice"
+                    | "replacement-discard-cost"
                     | "ongoing-counter"
                     | "response-card"
                     | "entry-policy-selection"
+                    | "assembly-choice"
                     | "entry-economy-choice"
                     | "entry-economy-cost"
                     | "first-free-type"
@@ -1616,7 +1619,7 @@ impl Engine {
             return self.finish_peace_tension(actor, pending, &option);
         }
         if flow == Some("medical-service") {
-            return self.finish_fleet_support_repairs(actor, pending, option_ids);
+            return self.finish_medical_service(actor, pending, option_ids);
         }
         if flow == Some("filtered-deck-search") {
             return self.finish_shadow_medallion_search(actor, &option, pending);
@@ -1844,6 +1847,9 @@ impl Engine {
         if flow == Some("buy") {
             return self.finish_buy(actor, &option);
         }
+        if flow == Some("assembly-choice") {
+            return self.finish_assembly(actor, option_ids, pending);
+        }
         if matches!(flow, Some("entry-economy-choice" | "entry-economy-cost")) {
             return self.finish_business_entry_choice(actor, pending, option_ids);
         }
@@ -1858,6 +1864,12 @@ impl Engine {
         }
         if flow == Some("ongoing-counter") {
             return self.finish_ongoing_counter(actor, pending, &option);
+        }
+        if flow == Some("replacement-discard-cost") {
+            return self.finish_replacement_discard(actor, pending, option_ids);
+        }
+        if flow == Some("chrysalis-choice") {
+            return self.finish_chrysalis_choice(actor, pending, &option);
         }
         if flow == Some("ongoing-choice") {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("store") {

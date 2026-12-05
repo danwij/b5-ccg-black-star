@@ -967,7 +967,8 @@ impl Engine {
                 return self.predest_half_cost(&choice.target_id);
             }
             if event.entry_economy == Some(EventBehaviorEntryEconomy::Liberating) && target_given {
-                return Err(EngineError::Unsupported("liberatingAmount"));
+                let seat = self.target_seat(&[target_id.unwrap_or_default()], actor);
+                return Ok(5.0 * self.liberating_amount(&seat)? as f64);
             }
             if event.target_printed_military_payment.unwrap_or(false) && target_given {
                 let id = target_id.unwrap_or("");

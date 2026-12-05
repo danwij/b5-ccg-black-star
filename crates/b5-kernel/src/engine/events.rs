@@ -1110,13 +1110,23 @@ impl Engine {
         definition: &CardDefinition,
         controller_seat: Option<&str>,
     ) -> EngineResult<bool> {
+        self.identity_allows_without(definition, controller_seat, None)
+    }
+
+    /// `identityAllows` as if the card `leaving` had already left play.
+    pub(crate) fn identity_allows_without(
+        &self,
+        definition: &CardDefinition,
+        controller_seat: Option<&str>,
+        leaving: Option<&str>,
+    ) -> EngineResult<bool> {
         let behavior = self.definition_behavior(definition)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let in_play: Vec<&CardInstance> = self
             .state
             .instances
             .values()
-            .filter(|c| self.in_play(c))
+            .filter(|c| self.in_play(c) && leaving != Some(c.id.as_str()))
             .collect();
         if let Some(cap) = behavior
             .as_ref()
@@ -1876,6 +1886,92 @@ impl Engine {
         }
     }
 
+    // ts: Engine.conditionActionLegal
+    pub(crate) fn condition_action_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        kind: &str,
+        target: Option<&CardInstance>,
+        id: Option<&str>,
+    ) -> EngineResult<bool> {
+        let own = faction(&self.state, actor)?;
+        let character = |card: &CardInstance| -> EngineResult<bool> {
+            Ok(self.def(card)?.primary_type == CardType::Character)
+        };
+        Ok(match kind {
+            "trace" => match target {
+                Some(target) => {
+                    target.controller_seat == actor
+                        && target.zone == ZoneName::Support
+                        && self.def(target)?.primary_type == CardType::Fleet
+                        && !target.rotated
+                        && !target.neutralized
+                        && target.neutralized_at_turn != Some(self.state.turn)
+                }
+                None => false,
+            },
+            "psychopath-damage" | "psychopath-pay" => match target {
+                Some(target) => {
+                    self.in_play(target)
+                        && character(target)?
+                        && target.neutralized_at_turn == Some(self.state.turn)
+                        && (kind != "psychopath-pay" || {
+                            let definition = self.def(target)?;
+                            definition.printed_cost.is_some()
+                                && definition.undefined_influence_cost != Some(true)
+                        })
+                }
+                None => false,
+            },
+            "isabelle-draw" => {
+                let mut allies = 0;
+                for card in controlled(&self.state.instances, actor) {
+                    if self.in_play(card)
+                        && character(card)?
+                        && !self.loyal_to(card, Some(&own.race))?
+                        && !self.loyal_to(card, Some("Neutral"))?
+                        && self.def(card)?.printed_cost.unwrap_or(0) >= 5
+                    {
+                        allies += 1;
+                    }
+                }
+                allies >= 2
+            }
+            "supremacy-tension" | "supremacy-unrest" => match id.filter(|id| !id.is_empty()) {
+                Some(id) => {
+                    let seat = self.target_seat(&[id], actor);
+                    active_factions(&self.state).any(|other| {
+                        other.seat_id == seat
+                            && other.race == own.race
+                            && (kind != "supremacy-tension" || other.seat_id != actor)
+                    })
+                }
+                None => false,
+            },
+            "isabelle-deck" | "isabelle-crusade" => true,
+            "quest" => match target {
+                Some(target) => {
+                    self.in_play(target)
+                        && !target.neutralized
+                        && character(target)?
+                        && target.controller_seat == actor
+                        && !self.is_techno_mage(target)?
+                }
+                None => false,
+            },
+            "krantz-return" | "krantz-damage" => match target {
+                Some(target) => self.in_play(target) && self.is_current_zathras_character(target)?,
+                None => false,
+            },
+            "kemmer" => return Err(EngineError::Unsupported("conditionActionLegal: Kemmer")),
+            _ => {
+                let _ = source;
+                true
+            }
+        })
+    }
+
     // ts: Engine.transformerSearchUsed
     pub(crate) fn transformer_search_used(&self, source: &CardInstance) -> bool {
         self.state.source_actions.iter().flatten().any(|action| {
@@ -2119,21 +2215,35 @@ impl Engine {
             }
         }
         match behavior.entry_economy {
-            Some(EventBehaviorEntryEconomy::Business) if card.definition_id == "owner:658" => {
-                if self.business_targets(actor, card)?.is_empty() {
+            Some(kind @ (EventBehaviorEntryEconomy::Business | EventBehaviorEntryEconomy::Visitor)) => {
+                if self.business_targets(actor, card, kind == EventBehaviorEntryEconomy::Visitor)?.is_empty() {
                     return Ok(false);
                 }
             }
-            Some(EventBehaviorEntryEconomy::Business | EventBehaviorEntryEconomy::Visitor | EventBehaviorEntryEconomy::Soul) =>
+            Some(EventBehaviorEntryEconomy::Soul) =>
                 return unsupported("entryEconomyTargets"),
-            Some(EventBehaviorEntryEconomy::Liberating) => return unsupported("liberatingAmount"),
+            Some(EventBehaviorEntryEconomy::Liberating) => {
+                let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+                let mut any = false;
+                for seat in active_factions(&self.state) {
+                    any |= self.liberating_amount(&seat.seat_id)? > 0
+                        && self.event_influence_cost(actor, card, Some(&format!("seat:{}", seat.seat_id)))? <= spendable;
+                }
+                if !any {
+                    return Ok(false);
+                }
+            }
             _ => {}
         }
-        if behavior.chrysalis.unwrap_or(false) {
-            return unsupported("chrysalisPairs");
+        if behavior.chrysalis.unwrap_or(false) && self.chrysalis_pairs(actor)?.is_empty() {
+            return Ok(false);
         }
-        if behavior.assembly.is_some() {
-            return unsupported("assemblyPlayable");
+        if let Some(kind) = behavior.assembly {
+            let kind = serde_json::to_value(kind)
+                .map_err(|_| EngineError::Invariant("an assembly kind"))?;
+            if !self.assembly_playable(actor, kind.as_str().unwrap_or_default())? {
+                return Ok(false);
+            }
         }
         match behavior.participation_event {
             Some(EventBehaviorParticipationEvent::AboveItAll) => {
