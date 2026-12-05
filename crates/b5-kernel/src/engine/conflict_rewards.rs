@@ -4232,6 +4232,7 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "reduceConflictCharacterContribution" => self.reduce_character_contribution(source_id, amount()?, targets),
             "rotateTarget" => self.rotate_target_op(actor, targets),
             "shuffleDeck" => {
                 let seat = if who == Some("target") {
@@ -6208,6 +6209,26 @@ impl Engine {
             return Err(EngineError::Rejected("That card cannot rotate for this action.".to_owned()));
         }
         self.rotate_location_for_effect(&id, actor)
+    }
+
+    // ts: Engine.applyOps, the reduceConflictCharacterContribution op
+    fn reduce_character_contribution(&mut self, source_id: &str, amount: f64, targets: &[String]) -> EngineResult<()> {
+        let card_action_id = self.ongoing_action_id(source_id)?;
+        let serial = self.state.next_serial;
+        let turn = self.state.turn;
+        let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| {
+            targets.first() == Some(&conflict.id) && conflict.status == ConflictStateStatus::Initiated
+        }) else {
+            return Err(EngineError::Rejected("Choose an initiated conflict.".to_owned()));
+        };
+        let reduction = literal(json!({
+            "id": format!("character-reduction-{serial}"), "amount": amount, "turn": turn,
+        }))?;
+        let mut reduction: crate::model::ConflictStateCharacterContributionReductions = reduction;
+        reduction.card_action_id = card_action_id;
+        conflict.character_contribution_reductions.get_or_insert_default().push(reduction);
+        self.state.next_serial += 1;
+        Ok(())
     }
 
     // ts: Engine.grantActionEffect
