@@ -285,4 +285,30 @@ impl Engine {
         }))
     }
 
+    // ts: the unexpectedActivity op of Engine.applyApplicableOps
+    pub(super) fn apply_unexpected_activity(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let named: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let target = self.target_seat(&named, actor);
+        if target == actor {
+            return Err(EngineError::Rejected(
+                "Unexpected Activity targets another player.".to_owned(),
+            ));
+        }
+        let id = format!("unexpected-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let grant = literal(json!({
+            "id": id, "actor": actor, "target": target, "sourceId": source_id,
+            "turn": self.state.turn + 1,
+        }))?;
+        self.state.unexpected_activities.get_or_insert_default().push(grant);
+        self.record_benefit(json!({
+            "kind": "unexpectedActivity", "ruleEffectId": id, "seatId": actor, "amount": 1,
+        }))
+    }
+
 }

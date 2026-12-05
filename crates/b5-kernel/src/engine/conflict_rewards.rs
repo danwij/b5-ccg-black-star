@@ -1798,6 +1798,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "unexpectedActivity"
                             || kind == "takeSupportingControl"
                             || kind == "retrieveDiscardToHand"
                             || kind == "drawCards"
@@ -3288,6 +3289,7 @@ impl Engine {
             "grantAbilityAction" => self.apply_grant_ability_action(actor, source_id, op, targets),
             "racialEvent" => self.apply_racial_event(actor, source_id, op, targets),
             "grantAttackDamageResist" => self.apply_attack_damage_resist(op, targets),
+            "unexpectedActivity" => self.apply_unexpected_activity(actor, source_id, targets),
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),
