@@ -271,7 +271,7 @@ impl Engine {
 
     // ts: character (final-payments.ts)
     /// The paying character of the context while it keeps its entry generation.
-    fn payment_character(
+    pub(super) fn payment_character(
         &self,
         context: Option<&CharacterPaymentContext>,
     ) -> Option<&CardInstance> {
@@ -282,9 +282,27 @@ impl Engine {
             .filter(|card| card.entry_generation == context.generation)
     }
 
+    // ts: chips (final-payments.ts)
+    pub(super) fn payment_chips(&self, context: Option<&CharacterPaymentContext>) -> EngineResult<Vec<String>> {
+        let mut found = Vec::new();
+        let Some(host) = self.payment_character(context) else {
+            return Ok(found);
+        };
+        for card in self.state.instances.values() {
+            if card.attached_to.as_deref() == Some(host.id.as_str())
+                && self.payment_hook_kind(card)? == Some(BehaviorFinalPaymentKind::Chip)
+                && self.payment_hook_live(card)?
+                && self.effect_source_applies(card, host, None, &[])?
+            {
+                found.push(card.id.clone());
+            }
+        }
+        Ok(found)
+    }
+
     // ts: corporation (final-payments.ts)
     /// During actions, the actor's first live corporation payment source, in instance order.
-    fn payment_corporation(
+    pub(super) fn payment_corporation(
         &self,
         actor: &str,
         context: Option<&CharacterPaymentContext>,
@@ -300,12 +318,10 @@ impl Engine {
             {
                 continue;
             }
-            if host.is_some() {
-                // `hooks.applies(c, host)`: the character payment context is set only while a
-                // character action pays, which the port does not run yet.
-                return Err(EngineError::Unsupported(
-                    "paymentCapacity: corporation applies",
-                ));
+            if let Some(host) = host
+                && !self.effect_source_applies(card, host, None, &[])?
+            {
+                continue;
             }
             return Ok(Some(card));
         }
@@ -343,21 +359,7 @@ impl Engine {
                 .find(|row| row.key == context.key);
             match row {
                 Some(row) => total += row.remaining as f64,
-                // `chips` reads `hooks.applies`, which is not translated; without a chip
-                // attached to the paying character there is nothing for it to judge.
-                None => {
-                    if let Some(host) = self.payment_character(Some(context)) {
-                        for card in self.state.instances.values() {
-                            if card.attached_to.as_deref() == Some(host.id.as_str())
-                                && self.payment_hook_kind(card)?
-                                    == Some(BehaviorFinalPaymentKind::Chip)
-                                && self.payment_hook_live(card)?
-                            {
-                                return Err(EngineError::Unsupported("paymentCapacity: chips"));
-                            }
-                        }
-                    }
-                }
+                None => total += 2.0 * self.payment_chips(Some(context))?.len() as f64,
             }
         }
         let acting = hooks

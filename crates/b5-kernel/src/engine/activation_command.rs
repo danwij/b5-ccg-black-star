@@ -5,6 +5,7 @@
 //! is translated: [`COMMAND_KEYS`] and [`COMMAND_OPS`]. Anything else is refused before the first
 //! write that would depend on it.
 
+use crate::model::PhaseName;
 use super::error::guard_named;
 use super::{
     Engine, NativeOffer,
@@ -248,6 +249,9 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
     }
     Ok(())
 }
+
+/// ts: a payWithPolicy plan: payer, amount, settled debt, and the reimbursing source and generation.
+type PlannedPayment = (String, i64, Option<String>, Option<(String, i64)>);
 
 impl Engine {
     // ts: Engine.canCycleHand
@@ -3191,7 +3195,7 @@ fields
         };
         let hooks = self.final_payment_hooks();
         let context = self.context.character_payment_context.clone();
-        let seat = faction(&self.state, actor)?;
+        faction(&self.state, actor)?;
         if hooks
             .current_actor
             .as_deref()
@@ -3208,103 +3212,238 @@ fields
         if amount == 0.0 {
             return Ok(None);
         }
-        // With a credit row or an attached chip the capacity is refused by name; with a
-        // corporation it exceeds the seat's own spendable influence.
-        let capacity = self.payment_capacity(seat, &hooks, context.as_ref(), development)?;
-        let own = super::payments::spendable(seat)
-            + if development { super::payments::restricted_restored(seat) } else { 0.0 };
-        let row = context.as_ref().is_some_and(|context| {
-            self.state
-                .character_payments
-                .iter()
-                .flatten()
-                .any(|row| row.key == context.key)
-        });
-        guard(row, "payInfluence: a character credit row")?;
-        for card in controlled(&self.state.instances, actor) {
-            guard(
-                self.payment_hook_kind(card)?
-                    == Some(crate::model::BehaviorFinalPaymentKind::Corporation)
-                    && self.payment_hook_live(card)?,
-                "payInfluence: a corporation",
-            )?;
-        }
-        guard(capacity < own, "payInfluence: a reduced capacity")?;
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .corporate_debts
-                .iter()
-                .flatten()
-                .any(|debt| debt.lender == actor && !debt.settled && debt.turn < turn),
-            "payInfluence: a corporate debt",
-        )?;
-        if js::max(0.0, own) < amount {
-            return Ok(Some(
-                "Not enough influence after the willing payments.".to_owned(),
-            ));
-        }
         let sequence = self.state.sequence;
         let event_source = self.context.event_payment_source.clone();
-        let entry = self.activation_payer(actor)?;
-        let before_applied = entry.applied_influence;
-        let before_temporary = entry.temporary_influence;
-        let grants = if development {
-            entry.restricted_restorations.clone()
+        let current = hooks.current_actor.as_deref() == Some(actor);
+        // Receipt numbering of this application, which keys its rule choices.
+        let application = self.state.payment_receipts.as_ref().map_or(0, Vec::len);
+        let mut remaining = crate::model::JsNumber(amount)
+            .to_safe_integer()
+            .ok_or_else(|| EngineError::Unrepresentable(format!("a payment {amount}")))?;
+        let mut discount = 0;
+        if let Some(context) = context.as_ref().filter(|context| context.actor == actor)
+            && self.payment_character(Some(context)).is_some()
+        {
+            let mut at = self.state.character_payments.iter().flatten().position(|row| row.key == context.key);
+            let chips = self.payment_chips(Some(context))?;
+            if at.is_none() && !chips.is_empty() {
+                let rows = self.state.character_payments.get_or_insert_default();
+                at = Some(rows.len());
+                rows.push(crate::model::CharacterPayments {
+                    key: context.key.clone(), actor: actor.to_owned(), card_id: context.card_id.clone(),
+                    generation: context.generation, remaining: 0,
+                });
+                for source in chips {
+                    let parts = vec![serde_json::json!(context.key), serde_json::json!(application), serde_json::json!(remaining)];
+                    let options = vec![
+                        serde_json::json!({"id":"keep","label":"Keep Credit Chip"}),
+                        serde_json::json!({"id":"discard","label":"Discard Credit Chip: reduce this character action's cost by 2"}),
+                    ];
+                    if self.continuity_rule_decision(actor, &source, "credit-chip", parts, options, false)?.as_deref() == Some("discard") {
+                        self.remove_instance(&source, ZoneName::Discard)?;
+                        if let Some(row) = self.state.character_payments.iter_mut().flatten().find(|row| row.key == context.key) {
+                            row.remaining += 2;
+                        }
+                    }
+                }
+            }
+            // shortcut: no surcharge floor (paymentCardEntry is unported); card entry never pays through a chip here.
+            if let Some(row) = at.and_then(|at| self.state.character_payments.as_mut()?.get_mut(at)) {
+                discount = remaining.min(row.remaining);
+                row.remaining -= discount;
+                remaining -= discount;
+            }
+        }
+        // (payer, amount, settled debt, reimbursement source)
+        let mut plans: Vec<PlannedPayment> = Vec::new();
+        if self.state.phase == PhaseName::Action && current {
+            for debt in self.state.corporate_debts.clone().unwrap_or_default() {
+                if debt.lender != actor || debt.settled || debt.turn >= self.state.turn || debt.amount > remaining {
+                    continue;
+                }
+                let payer = self.state.factions.iter().any(|f| f.seat_id == debt.borrower && !f.eliminated);
+                if !payer || !self.state.instances.contains_key(&debt.source_id)
+                    || self.payment_available(&debt.borrower, development, &plans)? < debt.amount
+                {
+                    continue;
+                }
+                let parts = vec![serde_json::json!(debt.id), serde_json::json!(application), serde_json::json!(remaining)];
+                let options = vec![
+                    serde_json::json!({"id":"later","label":"Keep the future reimbursement requirement"}),
+                    serde_json::json!({"id":"require","label":format!("Require the agreed {} influence for this action", debt.amount)}),
+                ];
+                if self.continuity_rule_decision(actor, &debt.source_id, "corporation-require", parts, options, false)?.as_deref() != Some("require") {
+                    continue;
+                }
+                remaining -= debt.amount;
+                plans.push((debt.borrower, debt.amount, Some(debt.id), None));
+            }
+        }
+        let corporation = if current {
+            self.payment_corporation(actor, context.as_ref())?
+                .map(|card| (card.id.clone(), card.entry_generation))
         } else {
             None
         };
-        if let Some(error) = apply(entry, amount)? {
-            return Ok(Some(error));
+        if let Some((source, source_generation)) = corporation.as_ref() {
+            let mut considered: Vec<String> = Vec::new();
+            for n in 0..self.state.factions.len() {
+                if remaining <= 0 {
+                    break;
+                }
+                let own = self.payment_available(actor, development, &plans)?;
+                let mut options = Vec::new();
+                if own >= remaining {
+                    options.push(serde_json::json!({"id":"self","label":format!("Apply the remaining {remaining} influence yourself")}));
+                }
+                let mut others = Vec::new();
+                for f in &self.state.factions {
+                    if f.seat_id == actor || f.eliminated || considered.contains(&f.seat_id) {
+                        continue;
+                    }
+                    let free = self.payment_available(&f.seat_id, development, &plans)?;
+                    if free <= 0 {
+                        continue;
+                    }
+                    others.push(f.seat_id.clone());
+                    for quantity in 1..=remaining.min(free) {
+                        let id = serde_json::to_string(&(&f.seat_id, quantity))
+                            .map_err(|error| EngineError::Unrepresentable(format!("a payment option: {error}")))?;
+                        options.push(serde_json::json!({"id":id,"label":format!("Ask {} to apply {quantity} influence", f.display_name)}));
+                    }
+                }
+                if options.is_empty() {
+                    return Err(EngineError::Unsupported("offerCorporationRefusal"));
+                }
+                let parts = vec![serde_json::json!(application), serde_json::json!(n), serde_json::json!(remaining), serde_json::json!(considered)];
+                let chosen = self.continuity_rule_decision(actor, source, "corporation-request", parts, options, false)?;
+                let Some(chosen) = chosen.filter(|chosen| chosen != "self") else {
+                    break;
+                };
+                let (payer, quantity): (String, i64) = serde_json::from_str(&chosen)
+                    .map_err(|error| EngineError::Unrepresentable(format!("a payment option: {error}")))?;
+                if !others.contains(&payer) || quantity < 1
+                    || quantity > remaining.min(self.payment_available(&payer, development, &plans)?)
+                {
+                    return Ok(Some("That foreign payment changed.".to_owned()));
+                }
+                considered.push(payer.clone());
+                let parts = vec![serde_json::json!(application), serde_json::json!(n), serde_json::json!(actor), serde_json::json!(quantity)];
+                let options = vec![
+                    serde_json::json!({"id":"decline","label":"Decline to apply influence"}),
+                    serde_json::json!({"id":"gift","label":format!("Apply {quantity} influence without reimbursement")}),
+                    serde_json::json!({"id":"require","label":format!("Apply {quantity} influence, requiring exact future reimbursement")}),
+                ];
+                let answer = self.continuity_rule_decision(&payer, source, "corporation-willing", parts, options, false)?;
+                let required = answer.as_deref() == Some("require");
+                if !required && answer.as_deref() != Some("gift") {
+                    continue;
+                }
+                if required {
+                    let parts = vec![serde_json::json!(application), serde_json::json!(n), serde_json::json!(payer), serde_json::json!(quantity)];
+                    let options = vec![
+                        serde_json::json!({"id":"decline","label":"Decline that reimbursement requirement"}),
+                        serde_json::json!({"id":"accept","label":format!("Accept the future {quantity} influence requirement")}),
+                    ];
+                    if self.continuity_rule_decision(actor, source, "corporation-permission", parts, options, false)?.as_deref() != Some("accept") {
+                        continue;
+                    }
+                }
+                plans.push((payer, quantity, None, required.then(|| (source.clone(), *source_generation))));
+                remaining -= quantity;
+            }
         }
-        let paid = crate::model::JsNumber(amount)
-            .to_safe_integer()
-            .ok_or_else(|| EngineError::Unrepresentable(format!("a payment {amount}")))?;
-        let mut restricted = Vec::new();
-        let mut restricted_paid = 0;
-        for grant in grants.into_iter().flatten() {
-            let remaining = entry
-                .restricted_restorations
-                .iter()
-                .flatten()
-                .find(|current| current.id == grant.id)
-                .map_or(0, |current| current.remaining);
-            let spent = grant.remaining - remaining;
-            if spent > 0 {
-                restricted_paid += spent;
-                restricted.push(crate::model::IdAmount {
-                    id: grant.id,
-                    amount: crate::model::JsNumber(spent as f64),
+        if self.payment_available(actor, development, &plans)? < remaining {
+            if corporation.is_some() {
+                return Err(EngineError::Unsupported("offerCorporationRefusal"));
+            }
+            return Ok(Some("Not enough influence after the willing payments.".to_owned()));
+        }
+        if remaining > 0 {
+            plans.push((actor.to_owned(), remaining, None, None));
+        }
+        for (payer, paid, debt, loan) in plans {
+            let entry = self.activation_payer(&payer)?;
+            let before_applied = entry.applied_influence;
+            let before_temporary = entry.temporary_influence;
+            let grants = entry.restricted_restorations.clone();
+            if let Some(error) = apply(entry, paid as f64)? {
+                return Ok(Some(error));
+            }
+            let mut restricted = Vec::new();
+            let mut restricted_paid = 0;
+            for grant in grants.into_iter().flatten() {
+                let left = entry
+                    .restricted_restorations
+                    .iter()
+                    .flatten()
+                    .find(|current| current.id == grant.id)
+                    .map_or(0, |current| current.remaining);
+                let spent = grant.remaining - left;
+                if spent > 0 {
+                    restricted_paid += spent;
+                    restricted.push(crate::model::IdAmount {
+                        id: grant.id,
+                        amount: crate::model::JsNumber(spent as f64),
+                    });
+                }
+            }
+            let ordinary = entry.applied_influence - before_applied - restricted_paid;
+            let temporary = before_temporary - entry.temporary_influence;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let id = format!("payment-{serial}");
+            let receipt = PaymentReceipts {
+                id: id.clone(),
+                actor: actor.to_owned(),
+                payer: payer.clone(),
+                amount: paid,
+                ordinary,
+                temporary,
+                restricted,
+                turn: self.state.turn,
+                sequence,
+                character_id: context.as_ref().map(|context| context.card_id.clone()),
+                character_generation: context.as_ref().map(|context| context.generation),
+                action_key: context.as_ref().map(|context| context.key.clone()),
+                event_source_id: event_source.as_ref().map(|source| source.id.clone()),
+                event_source_generation: event_source.as_ref().map(|source| source.generation),
+                discount: (discount != 0).then_some(discount),
+                refunded: false,
+            };
+            self.state.payment_receipts.get_or_insert_with(Vec::new).push(receipt);
+            if let Some(debt) = debt
+                && let Some(row) = self.state.corporate_debts.iter_mut().flatten().find(|row| row.id == debt)
+            {
+                row.settled = true;
+                row.payment_id = Some(id);
+            }
+            if let Some((source_id, source_generation)) = loan {
+                let serial = self.state.next_serial;
+                self.state.next_serial += 1;
+                self.state.corporate_debts.get_or_insert_default().push(crate::model::CorporateDebts {
+                    id: format!("corporation-debt-{serial}"), borrower: actor.to_owned(), lender: payer,
+                    amount: paid, turn: self.state.turn, source_id, source_generation, settled: false,
+                    payment_id: None,
                 });
             }
         }
-        let ordinary = entry.applied_influence - before_applied - restricted_paid;
-        let temporary = before_temporary - entry.temporary_influence;
-        let serial = self.state.next_serial;
-        self.state.next_serial += 1;
-        let receipt = PaymentReceipts {
-            id: format!("payment-{serial}"),
-            actor: actor.to_owned(),
-            payer: actor.to_owned(),
-            amount: paid,
-            ordinary,
-            temporary,
-            restricted,
-            turn,
-            sequence,
-            character_id: context.as_ref().map(|context| context.card_id.clone()),
-            character_generation: context.as_ref().map(|context| context.generation),
-            action_key: context.map(|context| context.key),
-            event_source_id: event_source.as_ref().map(|source| source.id.clone()),
-            event_source_generation: event_source.map(|source| source.generation),
-            discount: None,
-            refunded: false,
-        };
-        self.state
-            .payment_receipts
-            .get_or_insert_with(Vec::new)
-            .push(receipt);
         Ok(None)
+    }
+
+    /// A payer's raw spendable influence less what this application already plans to take.
+    fn payment_available(
+        &self,
+        seat: &str,
+        development: bool,
+        plans: &[PlannedPayment],
+    ) -> EngineResult<i64> {
+        let entry = faction(&self.state, seat)?;
+        let raw = super::payments::spendable(entry)
+            + if development { super::payments::restricted_restored(entry) } else { 0.0 };
+        let planned: i64 = plans.iter().filter(|plan| plan.0 == seat).map(|plan| plan.1).sum();
+        let raw = crate::model::JsNumber(raw).to_safe_integer().ok_or_else(|| EngineError::Unrepresentable(format!("spendable influence {raw}")))?;
+        Ok((raw - planned).max(0))
     }
 
     fn activation_payer(
