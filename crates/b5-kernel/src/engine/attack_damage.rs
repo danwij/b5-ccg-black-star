@@ -931,17 +931,26 @@ impl Engine {
                 .count();
             remaining = 0f64.max(remaining - tech as f64);
         }
-        // `cosmicDatabaseResistance`: only a converted enhancement grants it.
-        guard(
-            definition.primary_type == CardType::Character
-                && self.active_isa_members().contains(&card.controller_seat)
-                && self
-                    .state
-                    .instances
-                    .values()
-                    .any(|source| source.converted_card_type.is_some() && self.in_play(source)),
-            "cosmicDatabaseResistance",
-        )?;
+        // ts: Engine.cosmicDatabaseResistance
+        let members = self.active_isa_members();
+        if definition.primary_type == CardType::Character && members.contains(&card.controller_seat) {
+            let mut databases = 0_usize;
+            for source in self.state.instances.values() {
+                if self.in_play(source)
+                    && source.converted_card_type
+                        == Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|behavior| {
+                        behavior.enhancement.as_ref().and_then(|e| e.cosmic_policy)
+                            == Some(crate::model::EnhancementBehaviorCosmicPolicy::Database)
+                    })
+                {
+                    databases += 1;
+                }
+            }
+            let pairs = members.len().checked_div(2).unwrap_or(0);
+            remaining = 0f64.max(remaining - (databases * pairs) as f64);
+        }
         // `weaknessResistance` and `activeWeaknessAids`
         guard(
             definition.primary_type == CardType::Fleet
