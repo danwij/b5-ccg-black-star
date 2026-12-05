@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 72] = [
+const SUPPORTED_KEYS: [&str; 73] = [
+    "requireLeadingFleet",
     "requireFactionInfluenceReward",
     "fixedRewardSupport",
     "printedPayment",
@@ -1472,6 +1473,27 @@ impl Engine {
         if let Some(payment) = ability.printed_payment.as_ref() {
             let definition = self.def(source)?;
             if self.reader().effective_printed_ability(source, &definition, payment.ability)? < payment.amount as f64 {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, requireLeadingFleet
+        if ability.require_leading_fleet == Some(true) {
+            let led = led_fleet_ids(&self.state, source);
+            if ability.target == ActivatedBehaviorTarget::Fleet
+                && !target.is_some_and(|card| led.contains(&card.id.as_str()))
+            {
+                return Ok(false);
+            }
+            let chosen = target_id.filter(|id| led.contains(id)).or_else(|| led.first().copied());
+            let Some(fleet) = chosen.and_then(|id| self.state.instances.get(id)) else {
+                return Ok(false);
+            };
+            if !self.in_play(fleet)
+                || fleet.neutralized
+                || fleet.controller_seat != actor
+                || self.def(fleet)?.primary_type != CardType::Fleet
+                || has_op(ability, "repairLedFleet")? && self.fleet_repair_blocked(fleet)?
+            {
                 return Ok(false);
             }
         }
