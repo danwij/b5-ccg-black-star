@@ -137,3 +137,69 @@ Python checks: `./.b5-training-venv/Scripts/python.exe tools/import/src/test_fit
 Run focused TypeScript checks with `npx vitest run packages/rules-fixtures/src/learned-player.test.ts tools/import/src/train-computer-player.test.ts apps/server/src/computer-players.test.ts apps/client/src/practice-setup-screen.test.ts`. The explicit Python checks are `./.b5-training-venv/Scripts/python.exe tools/import/src/test_fit_computer_player.py`; these fit both models on synthetic data and check export parity, corrupted-data rejection and completion gates. The Python checks require the isolated environment; ordinary game tests do not.
 
 The initial real-game smoke artifacts are under `.b5-experiments/computer-training/smoke-v1`, `smoke-models-v1`, `smoke-evaluation-xgboost-v1` and `smoke-evaluation-tree-v1`. Six collection matches and eight evaluation/control matches completed with zero rejected commands and all 14 CPU profiles finalized. Both model exports passed Python-to-TypeScript prediction checks and installation in the separate `smoke-installed` registry. The tiny smoke evaluation showed no paired outcome gain; it does not establish strength. These local artifacts retain their own earlier frozen source, independently of subsequent harness hardening. Smoke candidates were not installed into normal practice or promoted.
+
+## Plan after the Rust port
+
+Written 2026-12-05. Resume training here once the Rust port is complete.
+
+### Evidence so far
+
+The pipeline is sound: hundreds of profiled matches with zero rejected commands or failures, and paired held-out evaluation. No learned candidate has yet shown a measurable gain over `heuristic-0.65.0`:
+
+| Candidate | Pairs | Paired gain | Approx. 95% interval |
+|---|---|---|---|
+| XGBoost round 3 (`four-hour-2026-11-07-v3`) | 64 | +0.03 | −0.11 … +0.17 |
+| Previous XGBoost, evaluated in round 3 | 64 | +0.06 | −0.06 … +0.19 |
+| Paired-continuation ranker (`paired-continuations/pilot-v1`) | 48 | +0.02 | −0.08 … +0.13 |
+
+Likely causes:
+
+1. **Weak labels.** Each decision is labelled with the final game outcome, so about 30 decisions share one noisy result.
+2. **Little data.** Round 3 had 5,622 rows; TypeScript duels take about 20 s per match.
+3. **No stronger teacher.** The model learns from the baseline plus 20% exploration, so at best it re-ranks the same heuristic.
+4. **Multiplayer does not finish.** 6–8 player matches hit the 15-minute timeout (8 players: 5 of 5 timed out in `multiplayer-five-hour-20261119-083642-timeout-15m-v2`).
+
+More games alone do not fix 1 and 3. The plan adds a teacher stronger than the baseline (decision-time search) and distils it into the fast model.
+
+### Phase 0: measure the Rust engine
+
+- Games per hour for duels and 4/6/8-player tables, pinned to performance cores, profiling on.
+- Confirm the Rust baseline plays the same games as the TypeScript baseline on existing seeds.
+- These measurements size every later phase; set no budgets before they exist.
+
+### Phase 1: search as teacher
+
+- At each decision, sample several hidden worlds with the existing seat-authorized sampler (see *Paired continuation experiment*), play out each legal action with the baseline policy, and choose the best average. Information-set search can follow if needed.
+- Extend the sampler beyond turns 1–4 and the boundaries it currently rejects.
+- **Gate:** the search player beats the baseline in duels with the interval wholly above 0. If search cannot beat the heuristic, stop and fix the heuristic or the rollouts; training would have nothing better to learn from.
+
+### Phase 2: distil search into the fast model
+
+- Record the search's action preferences at every decision and train the existing XGBoost `rank:pairwise` model on them: one label per decision instead of one per game.
+- Reuse the existing fitting, parity checks, installation and saved-game fingerprints.
+- **Gate:** the distilled model beats the baseline within the normal decision-time budget.
+
+### Phase 3: iterate (expert iteration)
+
+- Use the new champion as the rollout policy and search prior, then search and distil again.
+- Stop when a round gains less than the evaluation can detect.
+- Evaluate against a pool of past champions plus `relaxed-0.65.0`, not only the baseline, so gains are not tuned to one opponent.
+
+### Phase 4: multiplayer
+
+- Start only after duels improve and Rust makes 6–8 player games finish within the timeout.
+- Value each seat's own outcome rather than a two-sided score; start at 4 players.
+
+### Difficulty
+
+Derive levels from search budget (number of sampled worlds and playouts), never from extra information.
+
+### Evaluation rules for every phase
+
+- **Sample size:** about 500–600 pairs per candidate to resolve a gain to roughly ±0.05 (current intervals are about ±0.12 at 64 pairs).
+- **Promotion:** on fresh final-test seeds, the interval's lower bound is above 0 against both the baseline and the previous champion, with zero rejected commands or deadlocks and p95 decision latency within budget.
+- Profiling, frozen runtimes, fresh result directories and sequential timing comparisons as required by `AGENTS.md` and this document.
+
+### Deliberately deferred
+
+Neural networks and self-play RL from scratch. Revisit only if search keeps winning while distillation plateaus, which would show the hand-built features are the limit.
