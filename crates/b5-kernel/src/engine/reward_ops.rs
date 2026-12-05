@@ -698,7 +698,7 @@ impl Engine {
     }
 
     // ts: Engine.applyFleetSevereToLeaders
-    pub(super) fn apply_fleet_severe_to_leaders(
+    pub(crate) fn apply_fleet_severe_to_leaders(
         &mut self,
         source_id: &str,
         id: &str,
