@@ -296,9 +296,19 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
   poisons only its match, which reopens from the last accepted (saved) state.
   `B5_IDLE_UNLOAD_MINUTES` (default off) persists and unloads matches with no human connected.
   Tests: `rust-resident-bridge.test.ts`.
-- **Event-loop delay** (4 matches, 200 `setPreference` commands, probe build, P-cores, other Rust
-  builds running, 2 runs): mean 14.9 and 17.2 ms before, 6.0 and 5.8 after; p99 25-28 before,
-  16-18 after. Not measured on gameplay commands or a release build.
+- **Latency** (200 `setPreference` commands, probe build, P-cores, 9 other Rust processes running,
+  2 runs; `.b5-experiments/rust-resident-bridge-latency-20261205` with CPU profiles). Loop delay
+  mean: 1 match 6.0-6.5 to 1.8 ms, 4 matches 15.7-17.9 to 2.1-2.2 ms; p99 12.5 to 5.4 and 28 to
+  7-8 ms. Per-command median: 1 match 12 to 16-19 ms (**slower**), 4 matches 19-22 to 20 ms.
+  4-match total 1.6-1.8 s to 1.1 s. Not measured on gameplay commands or a release build.
+- **Lab, tutorial and practice** now run on `rust-resident`. `installLab` is ported: 3,497
+  single-placement installs match, 183 stop at guards (`rust-lab-parity.test.ts`; it exposed two
+  `entry.rs` bugs, fixed). Guards still block play: `restoreRaceStatPlans` stops the tutorial's
+  first card play and 16 of the failed practice openings; 35 deck pairs open, the rest stop at
+  `restoreRaceStatPlans`, `civicTargetOptions`, `expendableCandidates`,
+  `resolveActionNative: build` and the opportunity previews.
+- **Authority command IDs:** it refuses an ID without a hyphen (`concede` in `finish-game.test.ts`).
+- **Fails at base:** `probe.rs` `every_listed_method_is_dispatched` (`METHODS` unsorted).
 - **Still on the main thread:** match setup, recording crash recovery, and parsing the returned
   state, which Rust sends after every command to feed the TypeScript mirror used for saves.
 - **Rust is the authority:** in-place edits of `engine.state` are not read back (one gateway test,
