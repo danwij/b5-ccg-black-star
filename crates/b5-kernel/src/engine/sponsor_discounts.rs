@@ -922,9 +922,9 @@ impl Engine {
                 .iter()
                 .map(|effect| {
                     if effect.actor_seat.as_deref() == Some(seat.seat_id.as_str()) {
-                        1.0
-                    } else {
                         2.0
+                    } else {
+                        1.0
                     }
                 })
                 .sum()

@@ -82,6 +82,7 @@ mod minor_actions;
 pub(crate) mod monitored_contracts;
 mod monitored_deals;
 mod ongoing_cards;
+mod reward_rules;
 mod open_search;
 mod opportunity;
 mod outside_attack;
