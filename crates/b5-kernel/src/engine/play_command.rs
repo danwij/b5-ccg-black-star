@@ -420,14 +420,12 @@ impl Engine {
         if set(event.find_focus) && !self.find_focus_legal(actor)? {
             return rejected("Find Focus requires no agenda and a ready ambassador.");
         }
-        guard(
-            event
-                .state_treatment
-                .map(wire)
-                .transpose()?
-                .is_some_and(|treatment| treatment == "scapegoats"),
-            "beginPlay: scapegoats",
-        )?;
+        if event.state_treatment == Some(EventBehaviorStateTreatment::Scapegoats)
+            && self.prepare_scapegoats(actor, instance_id)?
+        {
+            return Ok(());
+        }
+        let card = self.must_control_hand(actor, instance_id)?;
         if !self.event_play_legal(actor, card)? {
             return rejected("That event's requirements are not met.");
         }
@@ -1143,7 +1141,7 @@ impl Engine {
             return Ok(None);
         }
         let card = self.instance(card_id)?;
-        guard(set(event.ambassador_attack_rebuke), "rebukeAttacks")?;
+        guard(set(event.ambassador_attack_rebuke), "finishPlay: the rebuked attack")?;
         let influence = self.event_influence_cost(actor, card, target_id)?;
         let reversal = is_reversal(event);
         if reversal
@@ -1290,10 +1288,15 @@ impl Engine {
         if event.target == EventBehaviorTarget::Character && !listed(self, "character")? {
             return rejected("Choose an in-play character.");
         }
-        guard(
-            set(event.require_supporting_location_conflict),
-            "supportsLocationConflict",
-        )?;
+        if set(event.require_supporting_location_conflict) {
+            let chosen = target_id.and_then(|id| self.state.instances.get(id));
+            if !match chosen {
+                Some(target) => self.supports_location_conflict(target)?,
+                None => false,
+            } {
+                return rejected("Choose a legal target.");
+            }
+        }
         if matches!(
             target_kind.as_str(),
             "character" | "controlled-character" | "character-or-fleet" | "fleet" | "enhancement"
@@ -1948,22 +1951,32 @@ impl Engine {
             || event.ops.iter().any(|op| op.op() == "raceDrink"))
     }
 
-    // ts: Engine.stateTreatmentTargetLegal, the Shadow Strike branch
+    // ts: Engine.stateTreatmentTargetLegal
     pub(crate) fn state_treatment_target_legal(
         &self,
-        _actor: &str,
+        actor: &str,
         kind: EventBehaviorStateTreatment,
         target: &CardInstance,
     ) -> EngineResult<bool> {
         if !self.in_play(target) {
             return Ok(false);
         }
-        match kind {
-            EventBehaviorStateTreatment::ShadowStrike => {
-                Ok(self.def(target)?.primary_type == CardType::Fleet)
-            }
-            EventBehaviorStateTreatment::Burnt | EventBehaviorStateTreatment::Regroup | EventBehaviorStateTreatment::Scapegoats | EventBehaviorStateTreatment::VorlonRescue => Err(EngineError::Unsupported("stateTreatmentTargetLegal: another treatment kind")),
+        let card_type = self.def(target)?.primary_type;
+        if kind == EventBehaviorStateTreatment::ShadowStrike {
+            return Ok(card_type == CardType::Fleet);
         }
+        if card_type != CardType::Character {
+            return Ok(false);
+        }
+        let own = target.controller_seat == actor;
+        Ok(match kind {
+            EventBehaviorStateTreatment::Burnt => own,
+            _ if !target.neutralized => false,
+            EventBehaviorStateTreatment::Scapegoats => own && target.zone == ZoneName::InnerCircle,
+            EventBehaviorStateTreatment::VorlonRescue => self.vorlon_rescue_target(&target.id)?,
+            EventBehaviorStateTreatment::Regroup => true,
+            EventBehaviorStateTreatment::ShadowStrike => false,
+        })
     }
 
     // ts: Engine.variableTargetLegal
@@ -2070,7 +2083,25 @@ impl Engine {
             }),
             "eventAdditionalTargetLegal: a mark purge",
         )?;
-        guard(event.remaining_tactics.is_some(), "worldGoneMadRaces")?;
+        // ts: Engine.worldGoneMadRaces, as "is there one"
+        if event.remaining_tactics == Some(crate::model::IsaOrWorldOrExpendable::World) {
+            if !self.in_play(target)
+                || self.def(target)?.primary_type != CardType::Character
+                || faction(&self.state, &target.controller_seat)?.ambassador_instance_id.as_deref()
+                    == Some(target.id.as_str())
+            {
+                return Ok(false);
+            }
+            let mut mad = false;
+            for other in active_factions(&self.state) {
+                mad = mad
+                    || (other.seat_id != target.controller_seat
+                        && self.tension_toward_seat(&target.controller_seat, &other.seat_id)? == 5.0);
+            }
+            if !mad {
+                return Ok(false);
+            }
+        }
         if set(event.unexpected_activity) && own {
             return Ok(false);
         }
@@ -2214,7 +2245,9 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(set(event.ambassador_attack_rebuke), "rebukeAttacks")?;
+        if set(event.ambassador_attack_rebuke) && self.rebuke_attacks(actor, Some(&target.id))?.is_empty() {
+            return Ok(false);
+        }
         guard(set(event.move_attached_enhancement), "enhancementMoveHosts")?;
         if let Some(mark) = event.target_faction_mark
             && self.faction_mark_total(faction(&self.state, seat)?, mark)? < 1.0
@@ -4250,7 +4283,7 @@ impl Engine {
             conflict_ids: Some(conflict_ids),
             hand_reduction_seat,
             irrevocable_while_target_drakh_seat: drakh_seat,
-            origin: None,
+            origin: self.discard_event_origin(card_id)?,
             source_entry_generation: None,
             source_instance_id: Some(card_id.to_owned()),
             id: format!("event-play-{serial}"),
@@ -4282,7 +4315,29 @@ impl Engine {
             }
         }
         self.state.event_plays.push(play);
+        if self.state.discard_event_play.as_ref().is_some_and(|play| play.event_id == card_id) {
+            self.state.discard_event_play = None;
+        }
         Ok(())
+    }
+
+    /// Where an event played from a discard pile came from.
+    fn discard_event_origin(
+        &self,
+        card_id: &str,
+    ) -> EngineResult<Option<crate::model::EventPlayRecordOrigin>> {
+        let Some(play) = self
+            .state
+            .discard_event_play
+            .as_ref()
+            .filter(|play| play.event_id == card_id)
+        else {
+            return Ok(None);
+        };
+        Ok(Some(literal(serde_json::json!({
+            "zone": "discard", "ownerSeat": self.instance(card_id)?.owner_seat,
+            "permissionSourceId": play.source_id,
+        }))?))
     }
 
     /// The links and card fields `finishPlay` settles after the event play record.
@@ -4341,15 +4396,17 @@ impl Engine {
                                 })
                             });
                         !linked_spirit
-                    })
-                || state.pending.as_ref().is_some_and(|pending| {
-                    matches!(
-                        pending.resume.get("flow").and_then(Value::as_str),
-                        Some("neutralization-restore")
-                    )
-                }),
+                    }),
             "finishPlay: a rule the event left",
         )?;
+        // ts: the restoration choice of Engine.finishPlay
+        let record = self.state.event_plays.last().map(|play| play.id.clone());
+        if let (Some(pending), Some(record)) = (self.state.pending.as_mut(), record)
+            && pending.resume.get("flow").and_then(Value::as_str) == Some("neutralization-restore")
+            && pending.resume.get("sourceId").and_then(Value::as_str) == Some(card_id)
+        {
+            pending.resume.insert("eventPlayId".to_owned(), Value::String(record))?;
+        }
         // ts: the ongoing duties of Engine.finishPlay
         let play = self.state.event_plays.last().map(|play| play.id.clone());
         if let Some(retrieval) = self.state.pending_discard_retrieval.as_mut()

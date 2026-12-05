@@ -1697,7 +1697,7 @@ impl Engine {
 
     // ts: Engine.beginReadyHealing
     /// A source of Ready healing that chooses an amount is not translated.
-    fn begin_ready_healing(&mut self) -> EngineResult<()> {
+    pub(crate) fn begin_ready_healing(&mut self) -> EngineResult<()> {
         let rounds = self.state.ready_rounds;
         for source in self.state.instances.values() {
             if self.reaction_card_ready_skip(source)

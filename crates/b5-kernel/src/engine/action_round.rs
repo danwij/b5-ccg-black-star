@@ -64,7 +64,7 @@ impl Engine {
     }
 
     // ts: Engine.promptActionStartPayments
-    fn prompt_action_start_payments(&mut self) -> EngineResult<()> {
+    pub(crate) fn prompt_action_start_payments(&mut self) -> EngineResult<()> {
         // promptCallingShots, then the unrest-upkeep and host action-start payments.
         if self.any_in_play_behavior(|behavior| {
             behavior

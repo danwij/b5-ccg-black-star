@@ -369,7 +369,14 @@ impl Engine {
         }
         let host = self.state.instances.get(id);
         if let Some(effect) = effect {
-            guard(truthy(effect.collar_gun), "collarGunTarget")?;
+            if truthy(effect.collar_gun)
+                && !match host {
+                    Some(card) => self.collar_gun_target(actor, card, conflict)?,
+                    None => false,
+                }
+            {
+                return Ok(false);
+            }
             if effect.condition_aftermath.as_ref().map(text).transpose()?.as_deref()
                 == Some("universal")
                 && host.and_then(|card| self.universal_conflict_ability(card, conflict)).is_none()
@@ -876,6 +883,72 @@ impl Engine {
         Ok(found)
     }
 
+    // ts: Engine.lineOfDutyTargets
+    pub(crate) fn line_of_duty_targets(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+        let participants: Vec<&str> = self
+            .resolution_participant_entries(conflict)
+            .iter()
+            .map(|entry| entry.seat_id.as_str())
+            .collect();
+        let mut targets = Vec::new();
+        for card in self.state.instances.values() {
+            let definition = self.def(card)?;
+            if card.zone != ZoneName::Support
+                || definition.primary_type != CardType::Character
+                || definition.identity_class == crate::model::IdentityClass::Multiple
+                || !participants.contains(&card.controller_seat.as_str())
+                || self.state.factions.iter().any(|seat| {
+                    seat.ambassador_instance_id.as_deref() == Some(card.id.as_str())
+                })
+            {
+                continue;
+            }
+            let fallen = self.state.attack_history.iter().flatten().any(|attack| {
+                attack.completed
+                    && attack.conflict_id.as_deref() == Some(conflict.id.as_str())
+                    && attack.turn == self.state.turn
+                    && (attack.neutralized_targets.iter().flatten().any(|victim| {
+                        victim.id == card.id
+                            && victim.generation == card.entry_generation
+                            && victim.r#type == "character"
+                    }) || (attack.neutralized == Some(true)
+                        && attack.target_id == card.id
+                        && attack.target_generation == card.entry_generation))
+            });
+            if fallen {
+                targets.push(card.id.clone());
+            }
+        }
+        Ok(targets)
+    }
+
+    // ts: Engine.collarGunTarget
+    pub(crate) fn collar_gun_target(
+        &self,
+        actor: &str,
+        target: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if !self.in_play(target)
+            || !target.neutralized
+            || self.def(target)?.primary_type != CardType::Character
+            || self.state.factions.iter().any(|seat| {
+                seat.ambassador_instance_id.as_deref() == Some(target.id.as_str())
+            })
+        {
+            return Ok(false);
+        }
+        Ok(self.state.attack_history.iter().flatten().any(|attack| {
+            attack.conflict_id.as_deref() == Some(conflict.id.as_str())
+                && attack.completed
+                && attack.attacker_seat.as_deref() == Some(actor)
+                && attack.collar_gun_qualifier == Some(true)
+                && attack.neutralized_targets.iter().flatten().any(|victim| {
+                    victim.id == target.id && victim.generation == target.entry_generation
+                })
+        }))
+    }
+
     // ts: Engine.unprotectedAftermathTargets
     fn unprotected_aftermath_targets(
         &self,
@@ -886,7 +959,15 @@ impl Engine {
         effect: Option<&AftermathBehavior>,
     ) -> EngineResult<Vec<String>> {
         if let Some(effect) = effect {
-            guard(truthy(effect.collar_gun), "collarGunTarget")?;
+            if truthy(effect.collar_gun) {
+                let mut targets = Vec::new();
+                for card in self.state.instances.values() {
+                    if self.collar_gun_target(actor, card, conflict)? {
+                        targets.push(card.id.clone());
+                    }
+                }
+                return Ok(targets);
+            }
             if effect
                 .casualty_settlement
                 .as_ref()
@@ -908,7 +989,9 @@ impl Engine {
                 }),
                 "aftermathTargets: a recovery service",
             )?;
-            guard(truthy(effect.line_of_duty), "lineOfDutyTargets")?;
+            if truthy(effect.line_of_duty) {
+                return self.line_of_duty_targets(conflict);
+            }
         }
         if target == "initiator-agenda" {
             return self.initiator_agenda_targets(conflict, effect);

@@ -491,33 +491,336 @@ impl Engine {
         self.continue_resolved_conflict(&conflict)
     }
 
-    // ts: Engine.applyStateTreatment, the Shadow Strike kind
-    pub(super) fn apply_state_treatment(
+    // ts: Engine.applyDoomedExpedition
+    pub(super) fn apply_doomed_expedition(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let named: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let target_seat = self.target_seat(&named, actor);
+        let observer = faction(&self.state, actor)?;
+        let since = observer
+            .last_substantive_sequence
+            .max(observer.last_pass_sequence.unwrap_or(-1));
+        let searches: Vec<_> = self
+            .state
+            .doomed_searches
+            .iter()
+            .flatten()
+            .filter(|row| {
+                row.actor == target_seat && row.turn == self.state.turn && row.sequence > since
+            })
+            .cloned()
+            .collect();
+        if searches.is_empty() {
+            return Err(EngineError::Rejected(
+                "That player has not searched their deck into hand as an action since your last action."
+                    .to_owned(),
+            ));
+        }
+        self.with_discard_batch(|engine| {
+            let mut discarded: Vec<&str> = Vec::new();
+            for found in searches.iter().flat_map(|row| &row.cards) {
+                let Some(card) = engine.state.instances.get(&found.id) else {
+                    continue;
+                };
+                if discarded.contains(&found.id.as_str())
+                    || card.zone != ZoneName::Hand
+                    || engine.zone_seat(card) != target_seat
+                    || card.entry_generation != found.generation
+                    || card.secret_key != found.key
+                {
+                    continue;
+                }
+                discarded.push(&found.id);
+                engine.move_zone(&found.id, ZoneName::Discard)?;
+                let card = engine.instance_mut(&found.id)?;
+                card.face_down = false;
+                card.controller_seat = card.owner_seat.clone();
+                let generation = card.entry_generation;
+                engine.record_benefit(json!({
+                    "kind": "handDiscard", "seatId": target_seat, "sourceInstanceId": source_id,
+                    "targetInstanceId": found.id, "targetEntryGeneration": generation, "amount": 1,
+                }))?;
+                let summary = format!(
+                    "{} discards {}.",
+                    engine.name(&target_seat),
+                    engine.def(engine.instance(&found.id)?)?.name
+                );
+                engine.log("public", &summary, None)?;
+            }
+            Ok(())
+        })?;
+        for row in &searches {
+            let id = format!("doomed-return-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let pending = literal(json!({
+                "id": id, "sourceId": row.source_id, "generation": row.source_generation,
+                "eventId": source_id, "actor": actor, "turn": self.state.turn,
+            }))?;
+            self.state.doomed_returns.get_or_insert_default().push(pending);
+            self.record_benefit(json!({
+                "kind": "doomedReturn", "ruleEffectId": id, "seatId": target_seat, "amount": 1,
+            }))?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.settleDoomedReturns
+    pub(super) fn settle_doomed_returns(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let count = self.state.doomed_returns.as_ref().map_or(0, Vec::len);
+        for index in 0..count {
+            let Some(row) = self.state.doomed_returns.as_mut().and_then(|rows| rows.get_mut(index))
+            else {
+                continue;
+            };
+            if row.done == Some(true) || row.canceled == Some(true) || row.turn.0 != turn as f64 {
+                continue;
+            }
+            row.done = Some(true);
+            let (source, generation, event) =
+                (row.source_id.clone(), row.generation.0, row.event_id.clone());
+            let Some(card) = self.state.instances.get(&source) else {
+                continue;
+            };
+            let ambassador = self
+                .state
+                .factions
+                .iter()
+                .any(|seat| seat.ambassador_instance_id.as_deref() == Some(source.as_str()));
+            if !self.in_play(card) || card.entry_generation as f64 != generation || ambassador {
+                continue;
+            }
+            let owner = card.owner_seat.clone();
+            if self.state.instances.get(event.as_str()).is_none() {
+                continue;
+            }
+            let play = self
+                .state
+                .event_plays
+                .iter()
+                .rev()
+                .find(|play| {
+                    play.source_instance_id.as_deref() == Some(event.as_str())
+                        && play.turn == Some(turn)
+                        && !play.reversed
+                })
+                .map(|play| play.id.clone());
+            let start = self.state.operations.len();
+            let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let returned = self.return_ranked_character(&owner, &source, &event);
+            self.context.recording_event_effects = previous;
+            let added: Vec<String> = self
+                .state
+                .operations
+                .iter()
+                .skip(start)
+                .filter(|op| op.causal_rule_id.is_none())
+                .map(|op| op.id.clone())
+                .collect();
+            if let Some(record) = self
+                .state
+                .event_plays
+                .iter_mut()
+                .find(|record| Some(&record.id) == play.as_ref())
+            {
+                record.operation_ids.extend(added);
+            }
+            returned?;
+        }
+        Ok(())
+    }
+
+    // ts: the selectiveConflictBenefit op of Engine.applyApplicableOps
+    pub(super) fn apply_selective_conflict_benefit(
         &mut self,
         actor: &str,
         source_id: &str,
         op: &Value,
+    ) -> EngineResult<()> {
+        let context = self.context.conflict_reward_context_id.as_deref();
+        let Some(conflict) = self.state.conflicts.iter().find(|c| Some(c.id.as_str()) == context)
+        else {
+            return Ok(());
+        };
+        let Some(target) = self.live_conflict_card_target(conflict) else {
+            return Ok(());
+        };
+        let margin = (conflict.support - conflict.opposition).max(0);
+        let target = target.id.clone();
+        let targets = [target.clone()];
+        match op.get("kind").and_then(Value::as_str) {
+            Some("corrupt") => {
+                for _ in 0..=margin.checked_div(10).unwrap_or(0) {
+                    let card = self.instance(&target)?;
+                    if self.mark_total(card, MarkName::Destiny)? == 0.0 {
+                        let doom: EffectOp =
+                            literal(json!({"op": "addMark", "mark": "doom", "amount": 1}))?;
+                        self.apply_ops(actor, source_id, &[doom], &targets)?;
+                    } else if !self.purge_mark_blocked(MarkName::Destiny)? {
+                        // Fate Awaits would raise the required amount.
+                        self.fate_awaits_guard()?;
+                        if self.simple_purgeable_total(self.instance(&target)?, MarkName::Destiny)?
+                            >= 1.0
+                        {
+                            let purge: EffectOp = literal(json!({
+                                "op": "purgeMark", "mark": "destiny", "amount": 1,
+                            }))?;
+                            self.apply_ops(actor, source_id, &[purge], &targets)?;
+                        }
+                    }
+                }
+                Ok(())
+            }
+            Some("blind")
+                if self.def(self.instance(&target)?)?.primary_type != CardType::Group =>
+            {
+                let neutralize: EffectOp = literal(json!({"op": "neutralizeReversibly"}))?;
+                self.apply_ops(actor, source_id, &[neutralize], &targets)
+            }
+            Some("blind") => self.remove_instance(&target, ZoneName::Discard),
+            _ => {
+                self.remove_instance(&target, ZoneName::Discard)?;
+                let gain: EffectOp = literal(json!({"op": "gainInfluence", "amount": 1}))?;
+                self.apply_ops(actor, source_id, &[gain], &[])?;
+                self.move_zone(source_id, ZoneName::Discard)?;
+                let owner = self.instance(source_id)?.owner_seat.clone();
+                let mut pile = self.checked_discard_pile(&owner, &[])?;
+                pile.retain(|id| id != source_id);
+                pile.push(source_id.to_owned());
+                self.state.discard_order.get_or_insert_default().insert(owner, pile)?;
+                self.instance_mut(source_id)?.face_down = false;
+                Ok(())
+            }
+        }
+    }
+
+    // ts: the blankText op of Engine.applyApplicableOps
+    pub(super) fn apply_blank_text(&mut self, targets: &[String]) -> EngineResult<()> {
+        let Some(card) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(());
+        };
+        let protected = self.behavior(card)?.is_some_and(|behavior| {
+            behavior.character.as_ref().is_some_and(|c| c.cannot_be_blanked == Some(true))
+                || behavior.enhancement.as_ref().is_some_and(|e| e.cannot_be_blanked == Some(true))
+        });
+        let id = card.id.clone();
+        if protected {
+            let summary = format!("{} cannot be blanked.", self.def(card)?.name);
+            return self.log("public", &summary, None);
+        }
+        self.instance_mut(&id)?.suppressed = true;
+        self.reconcile_attached_mark_purges()
+    }
+
+    // ts: the removeNamedFromPlay op of Engine.applyApplicableOps
+    pub(super) fn apply_remove_named(&mut self, op: &Value) -> EngineResult<()> {
+        let names: Vec<String> = op
+            .get("names")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::to_lowercase)
+            .collect();
+        let ban = op.get("banFromReentry").and_then(Value::as_bool) == Some(true);
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let card = self.instance(&id)?;
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if !names.contains(&definition.name.to_lowercase()) {
+                continue;
+            }
+            let (name, identity) = (definition.name.clone(), definition.identity_key.clone());
+            drop(definition);
+            self.remove_instance(&id, ZoneName::Removed)?;
+            if ban && !self.state.banned_identity_keys.contains(&identity) {
+                self.state.banned_identity_keys.push(identity);
+            }
+            self.log("public", &format!("{name} is removed from the game."), None)?;
+        }
+        Ok(())
+    }
+
+    // ts: the protectionExchange op of Engine.applyApplicableOps
+    /// The Unstuck in Time kind is not translated.
+    pub(super) fn apply_protection_exchange(
+        &mut self,
+        source_id: &str,
+        op: &Value,
         targets: &[String],
     ) -> EngineResult<()> {
-        let kind = op.get("kind").and_then(Value::as_str).unwrap_or("unnamed");
-        if kind != "shadow-strike" {
-            return Err(EngineError::unsupported_named("applyStateTreatment", kind));
+        let unprotected = match targets.first().and_then(|id| self.state.instances.get(id)) {
+            Some(card) => self.in_play(card) && !self.effect_untargetable(card)?,
+            None => false,
+        };
+        if !unprotected {
+            return Err(EngineError::Rejected(
+                "Choose a current unprotected participant.".to_owned(),
+            ));
         }
-        for id in targets {
-            let changed =
-                || EngineError::Rejected("That treatment target changed.".to_owned());
-            let target = self.state.instances.get(id).ok_or_else(changed)?;
-            if !self.in_play(target) || self.def(target)?.primary_type != CardType::Fleet {
-                return Err(changed());
-            }
-            let military = self.reader().current_ability(
-                target,
-                &*self.def(target)?,
-                crate::model::AbilityName::Military,
-            )?;
-            if military <= self.play_shadow_influence(self.instance(source_id)?)? {
-                self.set_direct_neutralization(actor, source_id, id, true)?;
-            }
+        if op.get("kind").and_then(Value::as_str) != Some("abandoned") {
+            return Err(EngineError::Unsupported("applyUnstuckInTime"));
+        }
+        let source = self.instance(source_id)?;
+        let entry = crate::model::IdGeneration {
+            id: source.id.clone(),
+            generation: source.entry_generation,
+        };
+        let abandoned = self.state.abandoned_sources.get_or_insert_default();
+        if !abandoned.contains(&entry) {
+            abandoned.push(entry);
+        }
+        Ok(())
+    }
+
+    // ts: the pushedWar op of Engine.applyApplicableOps
+    pub(super) fn apply_pushed_war(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let named: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let pair = (actor.to_owned(), self.target_seat(&named, actor));
+        let choice = literal(json!({"pair": pair}))?;
+        let prior = self.instance_mut(source_id)?.political_event_choice.replace(Box::new(choice));
+        let op: EffectOp = literal(json!({"op": "politicalEvent", "kind": "popular-war"}))?;
+        let applied = self.apply_ops(actor, source_id, &[op], &[]);
+        self.instance_mut(source_id)?.political_event_choice = prior;
+        applied
+    }
+
+    // ts: the grantChaos op of Engine.applyApplicableOps
+    pub(super) fn apply_grant_chaos(
+        &mut self,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let id = targets.first().map_or(source_id, String::as_str);
+        if self.state.instances.get(id).is_none() || !self.effect_application_allows(id)? {
+            return Ok(());
+        }
+        let amount = op
+            .get("amount")
+            .and_then(Value::as_i64)
+            .ok_or(EngineError::Unsupported("grantChaos: a fractional amount"))?;
+        self.instance_mut(id)?.chaos += amount;
+        Ok(())
+    }
+
+    // ts: the resolutionDouble op of Engine.applyApplicableOps
+    pub(super) fn apply_resolution_double(&mut self, targets: &[String]) -> EngineResult<()> {
+        if let Some(id) = targets.first().filter(|id| self.state.instances.get(id.as_str()).is_some())
+        {
+            self.instance_mut(id)?.resolution_double = true;
         }
         Ok(())
     }

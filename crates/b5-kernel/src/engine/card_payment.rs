@@ -31,13 +31,11 @@ impl Engine {
         actor: &str,
         instance_id: &str,
     ) -> EngineResult<&CardInstance> {
-        guard(
-            self.state
-                .discard_event_play
-                .as_ref()
-                .is_some_and(|permission| permission.event_id == instance_id),
-            "discardEventPermissionLegal",
-        )?;
+        if let Some(card) = self.state.instances.get(instance_id)
+            && self.discard_event_permission_legal(actor, card)?
+        {
+            return Ok(card);
+        }
         guard(
             self.state
                 .unexpected_declaration

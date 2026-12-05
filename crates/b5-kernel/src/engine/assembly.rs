@@ -72,7 +72,7 @@ impl Engine {
     }
 
     // ts: Engine.assemblyReturnLegal
-    fn assembly_return_legal(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn assembly_return_legal(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
         let definition = self.def(card)?;
         if card.owner_seat != actor
             || card.zone != ZoneName::Discard
