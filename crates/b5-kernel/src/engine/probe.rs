@@ -4627,10 +4627,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "playDefinitionAllowed" => {
             let seat: Option<String> = arguments.optional_parsed(1)?;
-            json(
-                engine
-                    .play_definition_allowed(&*engine.def(arguments.card(0)?)?, seat.as_deref())?,
-            )
+            let definition = if args.first().is_some_and(Value::is_object) {
+                Cow::Owned(arguments.parsed::<CardDefinition>(0)?)
+            } else {
+                engine.def(arguments.card(0)?)?
+            };
+            json(engine.play_definition_allowed(&definition, seat.as_deref())?)
         }
         "responseStealCount" => json(JsNumber(engine.response_steal_count(arguments.text(0)?)?)),
         "responseEventLegal" => {
