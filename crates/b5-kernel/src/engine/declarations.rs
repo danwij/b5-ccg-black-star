@@ -1286,6 +1286,7 @@ impl Engine {
                     | "ongoing-choice"
                     | "chrysalis-choice"
                     | "build-pick"
+                    | "conversion-initiation-rotation"
                     | "replacement-discard-cost"
                     | "ongoing-counter"
                     | "response-card"
@@ -1884,6 +1885,9 @@ impl Engine {
         }
         if flow == Some("replacement-discard-cost") {
             return self.finish_replacement_discard(actor, pending, option_ids);
+        }
+        if flow == Some("conversion-initiation-rotation") {
+            return self.finish_initiation_rotation(actor, pending, &option);
         }
         if flow == Some("build-pick") {
             return self.build(actor, Some(&option));

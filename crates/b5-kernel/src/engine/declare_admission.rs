@@ -1916,7 +1916,7 @@ impl Engine {
     }
 
     // ts: Engine.unexpectedHandPermission
-    fn unexpected_hand_permission(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn unexpected_hand_permission(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
         let Some(permission) = self.state.unexpected_declaration.as_ref() else {
             return Ok(false);
         };
