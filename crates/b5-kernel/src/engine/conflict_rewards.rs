@@ -1768,6 +1768,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "supplyWithoutParticipation"
                             || kind == "scheduleEconomy"
                             || kind == "reduceAllFromSelectedPsi"
                         }))
@@ -3243,6 +3244,9 @@ impl Engine {
                 self.open_search(actor, count, source_id)
             }
             "scheduleEconomy" => self.apply_schedule_economy(actor, source_id, op, targets),
+            "supplyWithoutParticipation" => {
+                self.apply_supply_without_participation(actor, source_id, targets)
+            }
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),

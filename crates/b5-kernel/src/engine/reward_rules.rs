@@ -6,6 +6,7 @@ use super::{Engine, error::EngineResult, helpers::literal};
 use super::error::EngineError;
 use super::helpers::active_factions;
 use crate::model::{EffectOp, MarkName};
+use crate::model::CardType;
 
 impl Engine {
     // ts: the marks kind of the scheduleEconomy op
@@ -98,6 +99,43 @@ impl Engine {
         self.faction_mut(recipient)?.scheduled_influence.get_or_insert_default().push(grant);
         self.record_benefit(json!({
             "kind": "scheduledInfluence", "seatId": recipient, "amount": 4, "ruleEffectId": id,
+        }))
+    }
+
+    // ts: the supplyWithoutParticipation op of Engine.applyApplicableOps
+    pub(super) fn apply_supply_without_participation(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let changed =
+            || EngineError::Rejected("That participation effect target changed.".to_owned());
+        let target = targets
+            .first()
+            .and_then(|id| self.state.instances.get(id))
+            .ok_or_else(changed)?;
+        if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {
+            return Err(changed());
+        }
+        let (target, generation) = (target.id.clone(), target.entry_generation);
+        let source_generation = self.instance(source_id)?.entry_generation;
+        let id = format!("participation-control-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let mut effect = json!({
+            "id": id, "sourceId": source_id, "sourceGeneration": source_generation,
+            "kind": "supply-only", "turn": self.state.turn, "sourceSeat": actor,
+            "targetId": target, "generation": generation,
+        });
+        if let (Some(fields), Some(action)) =
+            (effect.as_object_mut(), self.ongoing_action_id(source_id)?)
+        {
+            fields.insert("actionId".to_owned(), json!(action));
+        }
+        let effect = literal(effect)?;
+        self.state.participation_effects.get_or_insert_default().push(effect);
+        self.record_benefit(json!({
+            "kind": "participationEffect", "seatId": actor, "amount": 1, "ruleEffectId": id,
         }))
     }
 
