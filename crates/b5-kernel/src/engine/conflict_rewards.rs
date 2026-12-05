@@ -3323,6 +3323,7 @@ impl Engine {
                 self.grant_participant_half_damage(actor, source_id, targets)
             }
             "cancelConflict" => self.cancel_effect_conflict(targets),
+            "cancelWarOrCardConflict" => self.begin_elder_cancel(actor, source_id),
             "controlConflict" if op.get("mode").and_then(Value::as_str) == Some("cancel") => {
                 self.apply_conflict_control_cancel(actor, source_id, targets)
             }
@@ -6806,7 +6807,7 @@ impl Engine {
         self.lose_rating_from(seat, amount, floor, None)
     }
 
-    // ts: Engine.applyConditionAction, without the Isabelle searches and Kemmer
+    // ts: Engine.applyConditionAction, without Kemmer
     fn apply_condition_action(
         &mut self,
         actor: &str,
@@ -6816,6 +6817,19 @@ impl Engine {
     ) -> EngineResult<()> {
         let first = targets.first().ok_or(EngineError::Invariant("a condition action target"));
         match kind {
+            "isabelle-deck" | "isabelle-crusade" => {
+                let mut request = json!({"actor": actor, "sourceId": source_id, "filter": "isabelle"});
+                let trace = if kind == "isabelle-deck" { self.doomed_search_source(actor, source_id)? } else { None };
+                if let Some(fields) = request.as_object_mut() {
+                    if let Some(trace) = trace {
+                        fields.insert("doomedTrace".to_owned(), trace);
+                    }
+                    fields.insert("fromCrusade".to_owned(), json!(kind == "isabelle-crusade"));
+                }
+                let request = literal(request)?;
+                self.state.character_searches.get_or_insert_default().push(request);
+                Ok(())
+            }
             "supremacy-tension" => {
                 let borrowed: Vec<&str> = targets.iter().map(String::as_str).collect();
                 let other = self.target_seat(&borrowed, actor);

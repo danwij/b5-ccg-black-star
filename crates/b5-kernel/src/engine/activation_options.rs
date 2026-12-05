@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 81] = [
+const SUPPORTED_KEYS: [&str; 82] = [
+    "cancelWarOrCardConflict",
     "readyCharacterSelection",
     "supportStrengthAbility",
     "requireInfluenceRewardRace",
@@ -113,7 +114,7 @@ const SUPPORTED_KEYS: [&str; 81] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 56] = [
+const SUPPORTED_OPS: [&str; 57] = [
     "adjustUnrest",
     "gainVorlonInfluence",
     "schedulePowerBonus",
@@ -159,6 +160,7 @@ const SUPPORTED_OPS: [&str; 56] = [
     "retrieveTopNamedDiscard",
     "adjustTensionBetweenFactions",
     "cancelConflict",
+    "cancelWarOrCardConflict",
     "continuityCard",
     "discardEnhancementReversibly",
     "gainBabylonInfluence",
@@ -208,11 +210,11 @@ fn ability_value(ability: &ActivatedBehavior) -> EngineResult<Value> {
         .map_err(|error| EngineError::Unrepresentable(format!("an activated ability: {error}")))
 }
 
-/// The condition-card activations whose cost and effect are translated; searches and Kemmer's
-/// location prompt are not.
+/// The condition-card activations whose cost and effect are translated; Kemmer's
+/// location prompt is not.
 pub(super) fn condition_activation(ability: &ActivatedBehavior) -> bool {
     super::sponsor_costs::js_name(&ability.condition_action).is_some_and(|kind| {
-        !matches!(kind.as_str(), "quest" | "isabelle-deck" | "isabelle-crusade" | "kemmer")
+        !matches!(kind.as_str(), "quest" | "kemmer")
     })
 }
 
@@ -1887,6 +1889,9 @@ impl Engine {
             && (source.enhanced_faction_seat.as_deref() != Some(actor)
                 || !self.behavior(source)?.is_some_and(|behavior| behavior.id == "conflict.looking-ahead"))
         {
+            return Ok(false);
+        }
+        if ability.cancel_war_or_card_conflict == Some(true) && self.elder_cancel_conflicts().is_empty() {
             return Ok(false);
         }
         if condition_activation(ability) {

@@ -1373,6 +1373,10 @@ impl Engine {
                     | "conflict-influence-choice"
                     | "conflict-declaration-tension"
                     | "resolution-reaction-choice"
+                    | "character-search-offer"
+                    | "character-search-select"
+                    | "elder-cancel-target"
+                    | "elder-cancel-pay"
                     | "resolution-reaction-tension"
                     | "council-location"
             )
@@ -1385,6 +1389,12 @@ impl Engine {
                     other.unwrap_or("none"),
                 ),
             });
+        }
+        if matches!(flow, Some("character-search-offer" | "character-search-select")) {
+            return self.finish_character_search(actor, pending, option_ids);
+        }
+        if matches!(flow, Some("elder-cancel-target" | "elder-cancel-pay")) {
+            return self.finish_elder_cancel(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("conflict-declaration-tension") {
             return self.finish_verdict_tension(actor, option_ids.first().map_or("", String::as_str), pending);

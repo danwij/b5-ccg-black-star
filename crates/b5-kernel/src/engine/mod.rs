@@ -62,6 +62,7 @@ pub mod error;
 mod event_costs;
 mod events;
 mod chaos_reigns;
+mod character_search;
 mod council_outcomes;
 mod deck_order_inspection;
 mod blind_discard;

@@ -33,7 +33,8 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 72] = [
+const COMMAND_KEYS: [&str; 73] = [
+    "cancelWarOrCardConflict",
     "readyCharacterSelection",
     "supportStrengthAbility",
     "requireInfluenceRewardRace",
@@ -109,7 +110,7 @@ const COMMAND_KEYS: [&str; 72] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 54] = [
+const COMMAND_OPS: [&str; 55] = [
     "adjustUnrest",
     "gainVorlonInfluence",
     "schedulePowerBonus",
@@ -153,6 +154,7 @@ const COMMAND_OPS: [&str; 54] = [
     "participationPolicy",
     "repairPerBaseMilitary",
     "cancelConflict",
+    "cancelWarOrCardConflict",
     "discardEnhancementReversibly",
     "gainBabylonInfluence",
     "grantAbilityConversion",
