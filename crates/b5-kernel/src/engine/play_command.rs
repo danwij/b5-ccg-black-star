@@ -1966,6 +1966,28 @@ impl Engine {
         })
     }
 
+    // ts: Engine.foreignEnhancementTarget
+    pub(crate) fn foreign_enhancement_target(
+        &self,
+        actor: &str,
+        target: &CardInstance,
+    ) -> EngineResult<bool> {
+        if !self.in_play(target)
+            || !self.is_effective_enhancement(target)?
+            || self.reader().card_irrevocable(target)?
+        {
+            return Ok(false);
+        }
+        if let Some(host) = target.attached_to.as_deref().filter(|id| !id.is_empty()) {
+            return Ok(self
+                .state
+                .instances
+                .get(host)
+                .is_some_and(|host| self.in_play(host) && host.controller_seat != actor));
+        }
+        Ok(self.faction_enhancement_targets(target)?.iter().any(|seat| seat != actor))
+    }
+
     // ts: Engine.eventAdditionalTargetLegal
     /// Clauses that need an untranslated helper are refused for any event that has them.
     pub(crate) fn event_additional_target_legal(
@@ -2027,7 +2049,9 @@ impl Engine {
             event.require_tension_toward_target.is_some(),
             "eventTensionTargetLegal",
         )?;
-        guard(set(event.target_foreign_enhancement), "foreignEnhancementTarget")?;
+        if set(event.target_foreign_enhancement) && !self.foreign_enhancement_target(actor, target)? {
+            return Ok(false);
+        }
         guard(set(event.sortie), "sortieConflicts")?;
         if set(event.require_ready_own_fleet)
             && (!own || target.rotated || target.neutralized || kind != CardType::Fleet)

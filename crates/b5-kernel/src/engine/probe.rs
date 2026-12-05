@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "foreignEnhancementTarget",
     "sheridanHistorySatisfied",
     "bodyguardHalfPsi",
     "deathKoshMarks",
@@ -4943,6 +4944,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "sheridanHistorySatisfied" if args.is_empty() => {
             json(engine.sheridan_history_satisfied()?)
+        }
+        "foreignEnhancementTarget" if args.len() == 2 => {
+            json(engine.foreign_enhancement_target(arguments.text(0)?, arguments.card(1)?)?)
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
