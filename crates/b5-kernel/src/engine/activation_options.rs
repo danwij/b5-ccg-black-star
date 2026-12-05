@@ -1638,6 +1638,14 @@ impl Engine {
             let Some(target) = target else {
                 return Ok(false);
             };
+            // A card of another seat is never legal for these; asking whether it could rotate
+            // would reach the untranslated foreign-fleet clause of canRotateCard.
+            if target.controller_seat != actor
+                && (ability.target == ActivatedBehaviorTarget::ControlledCharacter
+                    || ability.require_target_controlled == Some(true))
+            {
+                return Ok(false);
+            }
             if target.rotated
                 || target.neutralized
                 || !self.can_rotate_for_activation(target, actor)?
