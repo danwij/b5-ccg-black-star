@@ -1505,6 +1505,53 @@ impl Engine {
         self.settle_action_contingency(actor, &id, "return-self", None)
     }
 
+    // ts: Engine.agendaVictoryEntry
+    pub(crate) fn agenda_victory_entry(&mut self, id: &str) -> EngineResult<()> {
+        let source = self.instance(id)?;
+        if source.face_down || source.zone != ZoneName::Agenda || self.host_text_blanked(source)? {
+            return Ok(());
+        }
+        let controller = source.controller_seat.clone();
+        match self.continuity_kind(source)?.as_ref().and_then(js_name).as_deref() {
+            Some("people-first") => {
+                let ambassador = self
+                    .ambassador_card(faction(&self.state, &controller)?)
+                    .map(|card| card.id.clone());
+                if let Some(ambassador) = ambassador {
+                    let op = literal(serde_json::json!({"op":"grantTrait","trait":"Nightwatch"}))?;
+                    self.apply_ops(&controller, id, &[op], &[ambassador])?;
+                }
+            }
+            Some("feast") => {
+                let turn = self.state.turn;
+                let awarded: Vec<String> = self
+                    .state
+                    .factions
+                    .iter()
+                    .filter(|seat| {
+                        self.state
+                            .agenda_victory_losses
+                            .iter()
+                            .flatten()
+                            .filter(|loss| loss.turn == turn && loss.seat == seat.seat_id)
+                            .map(|loss| loss.military)
+                            .sum::<i64>()
+                            >= 10
+                    })
+                    .map(|seat| seat.seat_id.clone())
+                    .collect();
+                for seat in awarded {
+                    self.instance_mut(id)?
+                        .effect_counters
+                        .get_or_insert_default()
+                        .insert(format!("feast-awarded:{seat}"), turn)?;
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
     fn settle_action_contingency(
         &mut self, actor: &str, id: &str, kind: &str,
         damage: Option<(&str, &[crate::model::EffectOp])>,
@@ -1578,14 +1625,7 @@ impl Engine {
         }
         self.instance_mut(instance_id)?.face_down = false;
         self.agenda_round_enter(instance_id)?;
-        let card = self.instance(instance_id)?;
-        // `agendaVictoryEntry` acts only for these two.
-        let kind = self.continuity_kind(card)?.as_ref().and_then(js_name);
-        guard(
-            card.zone == ZoneName::Agenda
-                && matches!(kind.as_deref(), Some("people-first" | "feast")),
-            "agendaVictoryEntry",
-        )?;
+        self.agenda_victory_entry(instance_id)?;
         if let Some(ops) = agenda.on_reveal.as_ref() {
             self.apply_ops(actor, instance_id, ops, &[])?;
         }
