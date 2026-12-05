@@ -5038,7 +5038,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 }
                 _ => None,
             };
-            json(engine.ongoing_taunts_record(arguments.text(0)?, target))
+            match engine.ongoing_taunts_record(arguments.text(0)?, target) {
+                Some(record) => json(record),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
         }
         "collarGunTarget" if args.len() == 3 => {
             let conflict: ConflictState = arguments.parsed(2)?;
