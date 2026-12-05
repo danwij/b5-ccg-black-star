@@ -634,4 +634,68 @@ impl Engine {
         Ok(())
     }
 
+    // ts: the selectiveConflictBenefit op of Engine.applyApplicableOps
+    pub(super) fn apply_selective_conflict_benefit(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+    ) -> EngineResult<()> {
+        let context = self.context.conflict_reward_context_id.as_deref();
+        let Some(conflict) = self.state.conflicts.iter().find(|c| Some(c.id.as_str()) == context)
+        else {
+            return Ok(());
+        };
+        let Some(target) = self.live_conflict_card_target(conflict) else {
+            return Ok(());
+        };
+        let margin = (conflict.support - conflict.opposition).max(0);
+        let target = target.id.clone();
+        let targets = [target.clone()];
+        match op.get("kind").and_then(Value::as_str) {
+            Some("corrupt") => {
+                for _ in 0..=margin.checked_div(10).unwrap_or(0) {
+                    let card = self.instance(&target)?;
+                    if self.mark_total(card, MarkName::Destiny)? == 0.0 {
+                        let doom: EffectOp =
+                            literal(json!({"op": "addMark", "mark": "doom", "amount": 1}))?;
+                        self.apply_ops(actor, source_id, &[doom], &targets)?;
+                    } else if !self.purge_mark_blocked(MarkName::Destiny)? {
+                        // Fate Awaits would raise the required amount.
+                        self.fate_awaits_guard()?;
+                        if self.simple_purgeable_total(self.instance(&target)?, MarkName::Destiny)?
+                            >= 1.0
+                        {
+                            let purge: EffectOp = literal(json!({
+                                "op": "purgeMark", "mark": "destiny", "amount": 1,
+                            }))?;
+                            self.apply_ops(actor, source_id, &[purge], &targets)?;
+                        }
+                    }
+                }
+                Ok(())
+            }
+            Some("blind")
+                if self.def(self.instance(&target)?)?.primary_type != CardType::Group =>
+            {
+                let neutralize: EffectOp = literal(json!({"op": "neutralizeReversibly"}))?;
+                self.apply_ops(actor, source_id, &[neutralize], &targets)
+            }
+            Some("blind") => self.remove_instance(&target, ZoneName::Discard),
+            _ => {
+                self.remove_instance(&target, ZoneName::Discard)?;
+                let gain: EffectOp = literal(json!({"op": "gainInfluence", "amount": 1}))?;
+                self.apply_ops(actor, source_id, &[gain], &[])?;
+                self.move_zone(source_id, ZoneName::Discard)?;
+                let owner = self.instance(source_id)?.owner_seat.clone();
+                let mut pile = self.checked_discard_pile(&owner, &[])?;
+                pile.retain(|id| id != source_id);
+                pile.push(source_id.to_owned());
+                self.state.discard_order.get_or_insert_default().insert(owner, pile)?;
+                self.instance_mut(source_id)?.face_down = false;
+                Ok(())
+            }
+        }
+    }
+
 }

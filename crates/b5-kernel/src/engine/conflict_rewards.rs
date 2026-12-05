@@ -1798,6 +1798,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "selectiveConflictBenefit"
                             || kind == "doomedExpedition"
                             || kind == "eventStateTreatment"
                             || kind == "discardControlledCharacterOnFailure"
@@ -3307,6 +3308,9 @@ impl Engine {
                 self.apply_state_treatment(actor, source_id, op, targets)
             }
             "doomedExpedition" => self.apply_doomed_expedition(actor, source_id, targets),
+            "selectiveConflictBenefit" => {
+                self.apply_selective_conflict_benefit(actor, source_id, op)
+            }
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),
