@@ -2360,7 +2360,19 @@ impl Engine {
                 }
             }
         }
-        guard(event.ops.iter().any(|op| op.op() == "raceDrink"), "raceDrink")?;
+        // A drink that would damage your own character cannot target it.
+        for op in event.ops.iter().filter(|op| op.op() == "raceDrink") {
+            let op = serde_json::to_value(op)
+                .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+            for key in ["damageRace", "additionalDamageRace"] {
+                if let Some(race) = op.get(key).and_then(Value::as_str)
+                    && own
+                    && self.loyal_to(target, Some(race))?
+                {
+                    return Ok(false);
+                }
+            }
+        }
         if let Some(spec) = event.variable_influence.as_ref()
             && !self.variable_target_legal(actor, spec, target)?
         {
