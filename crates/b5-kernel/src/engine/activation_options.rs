@@ -1119,6 +1119,12 @@ fields.keys().find(|&key| {
 }
 
 /// `ability.ops.some(op => op.op === name)`
+/// A `purgeFactionMarkCost` paid by the general prompt; two cards have their own payment path.
+pub(super) fn generic_mark_cost(ability: &ActivatedBehavior) -> Option<&crate::model::MarkAmount> {
+    ability.purge_faction_mark_cost.as_ref()
+        .filter(|_| !servants_mark_search(ability) && !master_lost_rotation(ability))
+}
+
 pub(super) fn has_op(ability: &ActivatedBehavior, name: &str) -> EngineResult<bool> {
     Ok(ability_value(ability)?
         .get("ops")
@@ -1606,7 +1612,7 @@ impl Engine {
             return Ok(false);
         }
         // ts: Engine.activatedTargetLegal, purgeFactionMarkCost
-        if let Some(cost) = ability.purge_faction_mark_cost.as_ref() {
+        if let Some(cost) = generic_mark_cost(ability) {
             let mut total = 0.0;
             for (_, count) in self.mark_cost_holders(actor, cost.mark)? {
                 total += count as f64;

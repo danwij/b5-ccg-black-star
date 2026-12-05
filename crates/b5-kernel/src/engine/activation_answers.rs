@@ -834,7 +834,7 @@ impl Engine {
             super::action_options::activation_choices(behavior).into_iter().find(|ability| {
                 ability.choice_id.as_deref().unwrap_or("")
                     == pending.resume.get("choiceId").and_then(Value::as_str).unwrap_or("")
-                    && ability.purge_faction_mark_cost.is_some()
+                    && super::activation_options::generic_mark_cost(ability).is_some()
             })
         }).cloned() else {
             return rejected("That ability changed.");
@@ -863,7 +863,7 @@ impl Engine {
         Ok(self.behavior(self.instance(source)?)?.is_some_and(|behavior| {
             super::action_options::activation_choices(&behavior)
                 .into_iter()
-                .any(|ability| ability.purge_faction_mark_cost.is_some())
+                .any(|ability| super::activation_options::generic_mark_cost(ability).is_some())
         }))
     }
 

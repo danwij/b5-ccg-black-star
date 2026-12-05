@@ -1712,7 +1712,7 @@ fields
         }
         // ts: Engine.finishActivate, the payment of purgeFactionMarkCost
         let mut mark_payment: Vec<String> = Vec::new();
-        if let Some(cost) = activated.purge_faction_mark_cost.as_ref() {
+        if let Some(cost) = super::activation_options::generic_mark_cost(activated) {
             let holders = self.mark_cost_holders(actor, cost.mark)?;
             let available: i64 = holders.iter().map(|(_, count)| count).sum();
             if self.purge_mark_blocked(cost.mark)? || (available as f64) < cost.amount as f64 {
@@ -1757,7 +1757,7 @@ fields
                 return rejected("That mark payment changed.");
             }
         }
-        if let Some(cost) = activated.purge_faction_mark_cost.as_ref() {
+        if let Some(cost) = super::activation_options::generic_mark_cost(activated) {
             for holder in &mark_payment {
                 let op = super::helpers::literal(json!({
                     "op": "purgeMark", "mark": cost.mark, "amount": 1, "exactQuantity": true,
