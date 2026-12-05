@@ -2601,8 +2601,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        if behavior.call_for_help.unwrap_or(false) {
-            return unsupported("uniqueFewestInnerCircleSeat");
+        if behavior.call_for_help.unwrap_or(false) && self.unique_fewest_inner_circle_seat()?.is_none() {
+            return Ok(false);
         }
         if behavior.hidden_pressures.unwrap_or(false) {
             if self.targets_for(actor, "character")?.is_empty() {

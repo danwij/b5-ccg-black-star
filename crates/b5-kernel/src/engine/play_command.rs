@@ -674,7 +674,11 @@ impl Engine {
             {
                 continue;
             }
-            guard(set(event.call_for_help), "uniqueFewestInnerCircleSeat")?;
+            if set(event.call_for_help)
+                && self.unique_fewest_inner_circle_seat()? != Some(seat_id.as_str())
+            {
+                continue;
+            }
             guard(event.condition_event.is_some(), "nightwatchMajority")?;
             if (!allow_self && seat_id == actor) || (other_race_only && seat.race == race) {
                 continue;
@@ -1308,7 +1312,7 @@ impl Engine {
             return rejected("Choose an active player.");
         }
         if event.target == EventBehaviorTarget::Faction {
-            guard(set(event.call_for_help), "uniqueFewestInnerCircleSeat")?;
+            guard(set(event.call_for_help), "finishPlay: a call for help")?;
             let named = target_id.ok_or(EngineError::Unsupported("finishPlay: no faction"))?;
             if let Some(minimum) = event.min_target_unrest {
                 let seat = self.target_seat(&[named], actor);
