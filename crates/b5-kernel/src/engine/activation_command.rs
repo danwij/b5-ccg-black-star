@@ -83,7 +83,8 @@ const COMMAND_KEYS: [&str; 46] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 37] = [
+const COMMAND_OPS: [&str; 38] = [
+    "suppressTextUntilEot",
     "turnRule",
     "shuffleDeck",
     "conflictStrength",
