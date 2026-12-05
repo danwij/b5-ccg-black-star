@@ -94,8 +94,7 @@ impl Engine {
                 "label": format!("Discard {}", self.def(card)?.name),
             }));
         }
-        let at_war = self.at_war(&seat_id);
-        guard(at_war, "surrenderOptions")?;
+        options.extend(self.surrender_options(&seat_id));
         guard(
             self.state
                 .relations
@@ -109,7 +108,11 @@ impl Engine {
             "kind": "discard",
             "optional": true,
             "visibility": "chooser",
-            "prompt": "Discard cards from hand, then choose Done discarding to continue to the draw step.",
+            "prompt": if self.at_war(&seat_id) {
+                "Discard cards from hand, then choose Done discarding to continue to the draw step. You may also surrender unconditionally."
+            } else {
+                "Discard cards from hand, then choose Done discarding to continue to the draw step."
+            },
             "publicPrompt": format!("{} is choosing discards.", self.name(&seat_id)),
             "options": options,
             "min": 1,
@@ -120,6 +123,16 @@ impl Engine {
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
         Ok(())
+    }
+
+    // ts: Engine.surrenderOptions
+    fn surrender_options(&self, seat_id: &str) -> Vec<Value> {
+        let enemies = self.war_enemy_seats(seat_id);
+        self.turn_order()
+            .into_iter()
+            .filter(|other| other != seat_id && enemies.contains(&other.as_str()))
+            .map(|other| json!({"id": format!("surrender:{other}"), "label": format!("Surrender to {}", self.name(&other))}))
+            .collect()
     }
 
     /// `promptDiscard` after the last seat: a rotation offer or upkeep payment, then the victory
