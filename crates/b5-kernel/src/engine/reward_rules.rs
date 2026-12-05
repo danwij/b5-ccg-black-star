@@ -257,4 +257,32 @@ impl Engine {
         Ok(())
     }
 
+    // ts: the grantAttackDamageResist op of Engine.applyApplicableOps
+    pub(super) fn apply_attack_damage_resist(
+        &mut self,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let id = targets
+            .first()
+            .filter(|id| self.state.instances.get(id.as_str()).is_some())
+            .ok_or_else(|| EngineError::Rejected("Choose a target.".to_owned()))?;
+        if op.get("until").and_then(Value::as_str) != Some("endOfTurn") {
+            return Ok(());
+        }
+        let amount = op
+            .get("amount")
+            .and_then(Value::as_i64)
+            .ok_or(EngineError::Unsupported("applyOps: a resistance amount"))?;
+        let turn = self.state.turn;
+        let card = self.instance_mut(id)?;
+        let total = card.attack_damage_resist_until_eot.unwrap_or(0) + amount;
+        card.attack_damage_resist_until_eot = Some(total);
+        let (seat, generation) = (card.controller_seat.clone(), card.entry_generation);
+        self.record_benefit(json!({
+            "kind": "attackResistance", "amount": amount, "seatId": seat, "targetInstanceId": id,
+            "targetEntryGeneration": generation, "effectTurn": turn,
+        }))
+    }
+
 }
