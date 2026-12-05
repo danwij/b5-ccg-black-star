@@ -518,7 +518,7 @@ impl Engine {
     }
 
     // ts: Engine.sameRoleProtection
-    fn same_role_protection(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn same_role_protection(&self, card: &CardInstance) -> EngineResult<bool> {
         if self.def(card)?.primary_type != CardType::Character {
             return Ok(false);
         }
