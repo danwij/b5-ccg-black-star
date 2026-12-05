@@ -1571,6 +1571,25 @@ impl Engine {
 
     // ts: Engine.build and Engine.buildNative
     pub(crate) fn build(&mut self, actor: &str, builder: Option<&str>) -> EngineResult<()> {
+        let performer = builder
+            .and_then(|id| self.state.instances.get(id))
+            .map(|card| super::NativeOffer {
+                actor: actor.to_owned(),
+                id: card.id.clone(),
+                generation: card.entry_generation,
+                kind: NativeCharacterActionKind::Build,
+                conflict_id: None,
+                payment_key: None,
+            });
+        match performer {
+            Some(performer) => self.with_native_character_actor(performer, None, |engine| {
+                engine.build_native(actor, builder)
+            }),
+            None => self.build_native(actor, builder),
+        }
+    }
+
+    fn build_native(&mut self, actor: &str, builder: Option<&str>) -> EngineResult<()> {
         let seat = faction(&self.state, actor)?;
         if !self.can_build(seat)? {
             return Err(EngineError::Rejected("Building is not legal.".to_owned()));
