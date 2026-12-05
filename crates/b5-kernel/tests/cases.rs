@@ -2413,6 +2413,11 @@ impl Run<'_> {
                     Stop::Unsupported("factionConflictTargetLegal: no target-faction gate".to_owned())
                 });
             }
+            if (method == "aidEntryFee" && index == 1)
+                || (method == "playDefinitionAllowed" && index == 0 && arg.get("$card").is_some())
+            {
+                return self.definition_argument(arg);
+            }
             if method == "psiCorpsCard" && index == 0 && let Some(id) = arg.get("$card") {
                 return self.substitute(id);
             }

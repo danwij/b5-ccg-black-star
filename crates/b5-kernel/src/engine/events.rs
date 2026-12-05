@@ -14,6 +14,8 @@ use super::{
     participation::ability_named,
     post_dispatch::names_g_quan,
 };
+use super::sponsor_costs::tension_key;
+use std::collections::BTreeSet;
 use crate::model::{
     AgendaBehaviorAgendaRoundPolicy, CardDefinition, CardInstance, CardType,
     CharacterBehaviorLeadersWorldCharacter, CharacterBehaviorRoundCharacter,
@@ -874,6 +876,53 @@ impl Engine {
             }
         }
         Ok(sources)
+    }
+
+    // ts: Engine.workingRaceCount
+    /// -1 when any outgoing tension has risen above its start; else how many have fallen.
+    pub(crate) fn working_race_count(&self, actor: &str) -> EngineResult<i64> {
+        let seat = faction(&self.state, actor)?;
+        let from = self.political_race(seat);
+        // ts: initialTension (model.ts)
+        let initial = |a: &str, b: &str| match (a.min(b), a.max(b)) {
+            ("Centauri", "Human") => 1,
+            ("Human", "Minbari") => 3,
+            ("Centauri", "Narn") => 4,
+            _ => 2,
+        };
+        let starting = |key: &str, to: &str| {
+            self.state
+                .starting_tensions
+                .as_ref()
+                .and_then(|tensions| tensions.get(key))
+                .copied()
+                .unwrap_or_else(|| initial(&seat.original_race, to))
+        };
+        let raised = self.state.tensions.iter().any(|(key, value)| {
+            key.split_once("->").is_some_and(|(a, z)| {
+                a == from && z != from && *value > starting(&tension_key(&seat.race, z), z)
+            })
+        });
+        if raised {
+            return Ok(-1);
+        }
+        let races: BTreeSet<&str> = active_factions(&self.state)
+            .map(|other| other.race.as_str())
+            .filter(|race| *race != seat.race)
+            .collect();
+        let mut lowered = 0;
+        for race in races {
+            let current = self
+                .state
+                .tensions
+                .get(&tension_key(&from, race))
+                .copied()
+                .unwrap_or_else(|| initial(&seat.race, race));
+            if current < starting(&tension_key(&seat.race, race), race) {
+                lowered += 1;
+            }
+        }
+        Ok(lowered)
     }
 
     // ts: Engine.playDefinitionAllowed
@@ -1894,10 +1943,18 @@ impl Engine {
             return unsupported("tacticalEventPlans");
         }
         if let Some(policy) = behavior.entry_policy_event {
-            if policy != crate::model::EntryPolicyEventKind::Chart || card.definition_id != "owner:229" {
-                return unsupported("entryPolicyEventLegal");
-            }
-            if self.charting_agendas(actor)?.is_empty() {
+            // ts: Engine.entryPolicyEventLegal
+            let legal = match policy {
+                crate::model::EntryPolicyEventKind::Circle => true,
+                crate::model::EntryPolicyEventKind::Working => self.working_race_count(actor)? >= 0,
+                crate::model::EntryPolicyEventKind::Chart => {
+                    if card.definition_id != "owner:229" {
+                        return unsupported("entryPolicyEventLegal: another chart event");
+                    }
+                    !self.charting_agendas(actor)?.is_empty()
+                }
+            };
+            if !legal {
                 return Ok(false);
             }
         }
@@ -2034,11 +2091,11 @@ impl Engine {
             if matches!(
                 policy.kind,
                 ParticipationPolicyKind::LeadershipRisk | ParticipationPolicyKind::RacialFleetBonus
-            ) {
-                if self.state.conflicts.is_empty() {
-                    return Ok(false);
-                }
-                return unsupported("policyConflictLegal");
+            ) && !self.state.conflicts.iter().any(|conflict| {
+                    policy_conflict_legal(actor, policy.kind, conflict)
+                })
+            {
+                return Ok(false);
             }
             if policy.kind == ParticipationPolicyKind::Highest
                 && !self
@@ -2740,4 +2797,18 @@ impl Engine {
                     })
             }))
     }
+}
+
+// ts: Engine.policyConflictLegal
+pub(crate) fn policy_conflict_legal(
+    actor: &str,
+    kind: ParticipationPolicyKind,
+    conflict: &ConflictState,
+) -> bool {
+    !matches!(
+        kind,
+        ParticipationPolicyKind::LeadershipRisk | ParticipationPolicyKind::RacialFleetBonus
+    ) || (conflict.status == ConflictStateStatus::Initiated
+        && conflict.r#type == "military"
+        && (kind != ParticipationPolicyKind::LeadershipRisk || conflict.initiator_seat == actor))
 }

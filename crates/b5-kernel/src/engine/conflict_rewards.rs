@@ -2010,7 +2010,6 @@ impl Engine {
             .get("kind")
             .and_then(Value::as_str)
             .ok_or(EngineError::Unsupported("turnRule: no kind"))?;
-        guard(kind == "next-card-saving", "turnRule: zathrasPlayCount")?;
         let card_action = if matches!(kind, "ignore-player-power" | "meddling-fleet-tax") {
             None
         } else {
@@ -2020,6 +2019,7 @@ impl Engine {
             kind,
             "final-action"
                 | "temporary-aid"
+                | "next-card-saving"
                 | "ignore-player-power"
                 | "fleet-severe-to-leader"
                 | "relaxation"
@@ -2078,6 +2078,10 @@ impl Engine {
             if let Some(value) = value {
                 rule.insert(name.to_owned(), Value::from(value));
             }
+        }
+        if kind == "next-card-saving" {
+            // The play that created the saving is not recorded yet.
+            rule.insert("observedPlays".to_owned(), json!(self.zathras_play_count(actor) + 1));
         }
         rule.insert("startTurn".to_owned(), Value::from(turn));
         rule.insert("endTurn".to_owned(), Value::from(end_turn));
@@ -5509,13 +5513,6 @@ impl Engine {
                 "addMark: Shadowwatch",
             )?;
         }
-        guard(
-            matches!(mark, MarkName::Shadow | MarkName::Vorlon)
-                && !self
-                    .active_turn_rules(TurnRuleKind::TemporaryAid)
-                    .is_empty(),
-            "addMark: Temporary Aid",
-        )?;
         let mut gained = safe_integer(amount, "addMark")?;
         let host = self
             .state
@@ -5560,6 +5557,20 @@ impl Engine {
         // ts: Engine.agendaRoundMarkGain
         if mark == MarkName::Doom && gained > 0 {
             self.agenda_round_seeds_occurrence(&controller)?;
+        }
+        // ts: Engine.aidMarkGained
+        if gained > 0 && matches!(mark, MarkName::Shadow | MarkName::Vorlon) {
+            let rules: Vec<String> = self
+                .active_turn_rules(TurnRuleKind::TemporaryAid)
+                .into_iter()
+                .filter(|rule| rule.actor_seat.as_deref() == Some(controller.as_str()))
+                .map(|rule| rule.id.clone())
+                .collect();
+            for rule in self.state.turn_rules.iter_mut().flatten() {
+                if rules.contains(&rule.id) {
+                    rule.aid_disabled = Some(true);
+                }
+            }
         }
         Ok(())
     }

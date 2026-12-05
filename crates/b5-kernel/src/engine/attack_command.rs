@@ -1580,13 +1580,12 @@ impl Engine {
 
     /// The initial stage: interruptions, then the damage dealt before the exchange.
     fn attack_prelude(&mut self, attack: &Attack, ability: AbilityName) -> EngineResult<()> {
+        if self.prompt_galen_boost(None)? {
+            return Ok(());
+        }
         let attacker = self.attack_card(&attack.attacker)?;
         let target = self.attack_card(&attack.target)?;
-        // `promptGalenBoost`, `promptMageAttackReaction` and `promptAttackInterruption`
-        guard(
-            self.ongoing_kind(target)? == Some(OngoingCardPolicy::Galen),
-            "promptGalenBoost",
-        )?;
+        // `promptMageAttackReaction` and `promptAttackInterruption`
         guard(
             self.is_techno_mage(target)?
                 && self.any_live(|b| {

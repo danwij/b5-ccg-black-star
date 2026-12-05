@@ -249,6 +249,11 @@ pub const METHODS: &[&str] = &[
     "entryPromotionActions",
     "eventActionLegal",
     "eventAdditionalTargetLegal",
+    "abilityTradeCharacters",
+    "aidEntryFee",
+    "bodyguardHalfPsi",
+    "deathKoshMarks",
+    "peaceTensionCost",
     "eventEffectTextCost",
     "eventGlobalCostSurcharge",
     "eventHostProtected",
@@ -591,6 +596,8 @@ pub const METHODS: &[&str] = &[
     "warInitiationPayment",
     "warTargetCosts",
     "warTruceBlocks",
+    "nextCardSaving",
+    "zathrasNextCardCost",
     "zathrasPlayCount",
 ];
 
@@ -3985,6 +3992,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "extraCardConflictAvailable" => {
             json(engine.extra_card_conflict_available(arguments.text(0)?)?)
         }
+        "abilityTradeCharacters" if args.len() == 2 => {
+            let event: crate::model::EventBehavior = arguments.parsed(1)?;
+            let mut characters = Vec::new();
+            for (id, qualifies) in engine.ability_trade_characters(arguments.text(0)?, &event)? {
+                let card = engine.state.instances.get(&id);
+                characters.push(serde_json::json!({"card": card, "qualifies": qualifies}));
+            }
+            json(characters)
+        }
         "eventEffectTextCost" => {
             if !(1..=3).contains(&args.len()) {
                 return Err(arguments.error(args.len(), "expected a source, optional target and optional actor"));
@@ -4610,11 +4626,13 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.probe_draw_round(discard))
         }
         "playDefinitionAllowed" => {
-            let seat: Option<String> = arguments.parsed(1)?;
-            json(
-                engine
-                    .play_definition_allowed(&*engine.def(arguments.card(0)?)?, seat.as_deref())?,
-            )
+            let seat: Option<String> = arguments.optional_parsed(1)?;
+            let definition = if args.first().is_some_and(Value::is_object) {
+                Cow::Owned(arguments.parsed::<CardDefinition>(0)?)
+            } else {
+                engine.def(arguments.card(0)?)?
+            };
+            json(engine.play_definition_allowed(&definition, seat.as_deref())?)
         }
         "responseStealCount" => json(JsNumber(engine.response_steal_count(arguments.text(0)?)?)),
         "responseEventLegal" => {
@@ -4896,6 +4914,34 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 }
             }
             json(plans)
+        }
+        "zathrasNextCardCost" if (1..=2).contains(&args.len()) => {
+            let definition: Option<CardDefinition> = arguments.optional_parsed(1)?;
+            json(JsNumber(
+                engine.zathras_next_card_cost(arguments.text(0)?, definition.as_ref()),
+            ))
+        }
+        "aidEntryFee" if (2..=3).contains(&args.len()) => {
+            let definition: CardDefinition = arguments.parsed(1)?;
+            let target = arguments.optional_text(2)?;
+            json(JsNumber(engine.aid_entry_fee(arguments.text(0)?, &definition, target)?))
+        }
+        "deathKoshMarks" if args.len() == 1 => {
+            json(engine.death_kosh_marks(arguments.text(0)?)?)
+        }
+        "peaceTensionCost" if args.len() == 1 => {
+            json(JsNumber(engine.peace_tension_cost(arguments.text(0)?)?))
+        }
+        "bodyguardHalfPsi" if args.len() == 3 => {
+            let conflict: ConflictState = arguments.parsed(1)?;
+            json(engine.bodyguard_half_psi(
+                arguments.card(0)?,
+                &conflict,
+                arguments.text(2)? == "oppose",
+            )?)
+        }
+        "nextCardSaving" if args.len() == 1 => {
+            json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
         }
         "zathrasPlayCount" if args.len() == 1 => {
             json(engine.zathras_play_count(arguments.text(0)?))

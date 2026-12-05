@@ -2,12 +2,8 @@
 //! mark, and whether a seat meets a play mark requirement. The surcharges and fees themselves are
 //! in `event_costs.rs`.
 
-use super::{
-    Engine,
-    error::{EngineError, EngineResult},
-    helpers::faction,
-};
-use crate::model::{CardDefinition, MarkAmount, MarkName};
+use super::{Engine, error::EngineResult, helpers::faction};
+use crate::model::{CardDefinition, CardType, MarkAmount, MarkName};
 
 impl Engine {
     // ts: Engine.definitionPlayedMark
@@ -85,9 +81,19 @@ impl Engine {
         if actual >= required {
             return Ok(true);
         }
-        if matches!(need.mark, MarkName::Shadow | MarkName::Vorlon) && self.aid_active(actor)? {
-            return Err(EngineError::Unsupported("aidCharacterMarks"));
+        Ok(matches!(need.mark, MarkName::Shadow | MarkName::Vorlon)
+            && self.aid_active(actor)?
+            && required <= self.aid_character_marks(need.mark)?)
+    }
+
+    // ts: Engine.aidCharacterMarks
+    pub(crate) fn aid_character_marks(&self, mark: MarkName) -> EngineResult<f64> {
+        let mut total = 0.0;
+        for card in self.state.instances.values() {
+            if self.in_play(card) && self.def(card)?.primary_type == CardType::Character {
+                total += self.mark_total(card, mark)?;
+            }
         }
-        Ok(false)
+        Ok(total)
     }
 }

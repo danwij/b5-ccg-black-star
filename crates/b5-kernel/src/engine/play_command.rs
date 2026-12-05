@@ -538,13 +538,12 @@ impl Engine {
             }
             guard(event.participation_event.is_some(), "vipConflictLegal")?;
             guard(set(event.require_war_or_shadow_military), "eyesConflictLegal")?;
-            guard(
-                event
-                    .ops
-                    .iter()
-                    .any(|op| matches!(op, EffectOp::Object84(_))),
-                "policyConflictLegal",
-            )?;
+            if event.ops.iter().any(|op| {
+                matches!(op, EffectOp::Object84(policy)
+                    if !super::events::policy_conflict_legal(actor, policy.kind, conflict))
+            }) {
+                continue;
+            }
             if let Some(control @ (crate::model::EventBehaviorConflictControl::AgendaNoGain
                 | crate::model::EventBehaviorConflictControl::GeneratedCancel
                 | crate::model::EventBehaviorConflictControl::DiscardOwnEmpty
@@ -1336,7 +1335,7 @@ impl Engine {
         )?;
         guard(
             set(event.require_conflict_target_character),
-            "targetConflicts",
+            "finishPlay: the event-target-conflict prompt",
         )?;
         guard(set(event.sortie), "sortieConflicts")?;
         let variable = choices.variable_amount;
@@ -1934,6 +1933,39 @@ impl Engine {
         }
     }
 
+    // ts: Engine.variableTargetLegal
+    fn variable_target_legal(
+        &self,
+        actor: &str,
+        spec: &VariableInfluenceSpec,
+        target: &CardInstance,
+    ) -> EngineResult<bool> {
+        if !self.in_play(target) {
+            return Ok(false);
+        }
+        let character = || -> EngineResult<bool> {
+            Ok(self.def(target)?.primary_type == CardType::Character)
+        };
+        Ok(match spec {
+            VariableInfluenceSpec::DiscardHand(_) => active_factions(&self.state)
+                .any(|seat| seat.ambassador_instance_id.as_deref() == Some(target.id.as_str())),
+            VariableInfluenceSpec::Repair(_) => {
+                self.def(target)?.primary_type == CardType::Fleet
+                    && target.controller_seat == actor
+                    && !target.neutralized
+                    && !self.fleet_repair_blocked(target)?
+            }
+            VariableInfluenceSpec::HealNormal(_) => {
+                character()?
+                    && !target.neutralized
+                    && target.cannot_heal_until_turn != Some(Some(self.state.turn))
+            }
+            VariableInfluenceSpec::RemoveSevere(_) | VariableInfluenceSpec::Ability(_) => {
+                character()?
+            }
+        })
+    }
+
     // ts: Engine.eventAdditionalTargetLegal
     /// Clauses that need an untranslated helper are refused for any event that has them.
     pub(crate) fn event_additional_target_legal(
@@ -2129,7 +2161,18 @@ impl Engine {
             return Ok(false);
         }
         guard(event.rotation_target_comparison.is_some(), "eventRotationCandidates")?;
-        guard(set(event.require_conflict_target_character), "targetConflicts")?;
+        // ts: Engine.targetConflicts
+        if set(event.require_conflict_target_character)
+            && !self.state.conflicts.iter().any(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.target_card_id.as_deref() == Some(target.id.as_str())
+                    && conflict
+                        .target_card_generation
+                        .is_none_or(|generation| generation == target.entry_generation)
+            })
+        {
+            return Ok(false);
+        }
         if set(event.target_own_loyal_character)
             && (!own || !character || !self.loyal_to(target, Some(&faction(&self.state, actor)?.race))?)
         {
@@ -2224,29 +2267,10 @@ impl Engine {
             }
         }
         guard(event.ops.iter().any(|op| op.op() == "raceDrink"), "raceDrink")?;
-        match event.variable_influence.as_ref() {
-            Some(VariableInfluenceSpec::Repair(_)) => {
-                if !self.in_play(target)
-                    || kind != CardType::Fleet
-                    || !own
-                    || target.neutralized
-                    || self.fleet_repair_blocked(target)?
-                {
-                    return Ok(false);
-                }
-            }
-            Some(VariableInfluenceSpec::DiscardHand(spec))
-                if spec.card_type == crate::model::VariableInfluenceSpecDiscardHandCardType::Aftermath
-                    && spec.per_point.0 == 4.0 =>
-            {
-                if !self.in_play(target) || !active_factions(&self.state).any(|seat|
-                    seat.ambassador_instance_id.as_deref() == Some(target.id.as_str()))
-                {
-                    return Ok(false);
-                }
-            }
-            Some(_) => return Err(EngineError::Unsupported("variableTargetLegal")),
-            None => {}
+        if let Some(spec) = event.variable_influence.as_ref()
+            && !self.variable_target_legal(actor, spec, target)?
+        {
+            return Ok(false);
         }
         if set(event.require_target_ambassador) && !ambassador {
             return Ok(false);
@@ -2738,7 +2762,8 @@ impl Engine {
             .and_then(|b| b.event.as_ref())
             .ok_or(EngineError::Invariant("a played event without a behavior"))?;
         let marks_required = self.play_marks_required(card, event)?;
-        guard(event.ability_trade.is_some(), "abilityTradeCharacters")?;
+        // Qualification is fixed before any cost is paid.
+        let trade = self.ability_trade_characters(actor, event)?;
         let repair = match event.variable_influence.as_ref() {
             Some(VariableInfluenceSpec::Repair(spec))
                 if full.as_ref().is_some_and(|behavior| behavior.id == "event.emergency-repairs")
@@ -3039,6 +3064,7 @@ impl Engine {
             },
             (strength.as_ref(), choices),
             repair,
+            &trade,
         );
         self.context.recording_event_effects = false;
         effects?;
@@ -3452,6 +3478,7 @@ impl Engine {
         payment: EffectPayment,
         (strength, choices): (Option<&StrengthChoice>, &PlayChoices),
         repair: Option<EffectOp>,
+        trade: &[(String, bool)],
     ) -> EngineResult<()> {
         if event.conflict_modifier == Some(crate::model::ConflictModifierKind::Demons)
             && let Some(id) = choices.rotation_cost_id.as_deref().filter(|id| !id.is_empty())
@@ -3514,6 +3541,23 @@ impl Engine {
                 "applicationPayments": refunds,
                 "effectTurn": self.state.turn,
             }))?;
+        }
+        if let Some(spec) = &event.ability_trade {
+            let ability = wire(spec.ability)?;
+            for (recipient, qualifies) in trade {
+                if *qualifies {
+                    let boost = json!({"op":"continuousAbility","ability":ability,"amount":1,
+                        "until":"endOfTurn","requiresExistingPsi":ability == "psi"});
+                    self.apply_ops(actor, card_id, &[literal(boost)?], std::slice::from_ref(recipient))?;
+                }
+                for penalty in &spec.penalties {
+                    let op = json!({"op":"continuousAbility","ability":penalty,"amount":-1,"until":"endOfTurn"});
+                    self.apply_ops(actor, card_id, &[literal(op)?], std::slice::from_ref(recipient))?;
+                }
+            }
+            for (recipient, _) in trade {
+                self.check_neutralization(recipient)?;
+            }
         }
         // ts: Engine.payPurgeCost, of one mark from the chosen source
         if let (Some(mark), Some(source)) = (event.purge_mark_cost, choices.mark_source_id.as_ref())

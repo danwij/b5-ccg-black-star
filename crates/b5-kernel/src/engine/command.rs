@@ -415,7 +415,7 @@ impl Engine {
             }))
             || (command.kind == "submitChoice" && self.state.pending.as_ref().is_some_and(|pending| {
                 pending.flow() == Some("ongoing-choice")
-                    && pending.resume.get("kind").and_then(Value::as_str) == Some("mothership-cost")
+                    && matches!(pending.resume.get("kind").and_then(Value::as_str), Some("mothership-cost" | "galen-boost"))
             }))
             || (command.kind == "submitChoice" && self.state.pending.as_ref().is_some_and(|pending| {
                 pending.flow() == Some("ongoing-choice")

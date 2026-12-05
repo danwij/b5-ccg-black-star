@@ -2081,3 +2081,43 @@ impl Engine {
         Ok(best)
     }
 }
+
+impl Engine {
+    // ts: Engine.bodyguardHalfPsi
+    pub(crate) fn bodyguard_half_psi(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        oppose: bool,
+    ) -> EngineResult<bool> {
+        if !oppose
+            || !self.active_host_enhancements(card)?.iter().any(|effect| {
+                effect.half_psi_opposition_for_character_target.as_deref()
+                    == Some(conflict.r#type.as_str())
+            })
+        {
+            return Ok(false);
+        }
+        let Some(target) = conflict
+            .target_card_id
+            .as_deref()
+            .and_then(|id| self.state.instances.get(id))
+        else {
+            return Ok(false);
+        };
+        if !self.in_play(target)
+            || target.controller_seat != card.controller_seat
+            || self.def(target)?.primary_type != CardType::Character
+            || conflict
+                .target_card_generation
+                .is_some_and(|generation| generation != target.entry_generation)
+        {
+            return Ok(false);
+        }
+        let definition = self.def(card)?;
+        Ok(self
+            .reader()
+            .current_ability(card, definition.as_ref(), AbilityName::Psi)?
+            > 0.0)
+    }
+}

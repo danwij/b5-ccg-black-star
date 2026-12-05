@@ -827,11 +827,8 @@ impl Engine {
             })?,
             "promptIncomeVeto",
         )?;
-        for card in self.state.instances.values() {
-            guard(
-                self.in_play(card) && self.ongoing_kind(card)? == Some(OngoingCardPolicy::Galen),
-                "promptGalenBoost",
-            )?;
+        if self.prompt_galen_boost(Some(id))? {
+            return Ok(true);
         }
         guard(
             self.printed_conflict_is(id, |c| {
