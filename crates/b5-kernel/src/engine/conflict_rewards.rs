@@ -1801,6 +1801,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "blankText"
                             || kind == "transferInfluence"
                             || kind == "lowerRecentUnrest"
                             || kind == "selectiveConflictBenefit"
@@ -3323,6 +3324,7 @@ impl Engine {
             "selectiveConflictBenefit" => {
                 self.apply_selective_conflict_benefit(actor, source_id, op)
             }
+            "blankText" => self.apply_blank_text(targets),
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),

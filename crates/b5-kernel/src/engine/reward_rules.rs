@@ -698,4 +698,22 @@ impl Engine {
         }
     }
 
+    // ts: the blankText op of Engine.applyApplicableOps
+    pub(super) fn apply_blank_text(&mut self, targets: &[String]) -> EngineResult<()> {
+        let Some(card) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(());
+        };
+        let protected = self.behavior(card)?.is_some_and(|behavior| {
+            behavior.character.as_ref().is_some_and(|c| c.cannot_be_blanked == Some(true))
+                || behavior.enhancement.as_ref().is_some_and(|e| e.cannot_be_blanked == Some(true))
+        });
+        let id = card.id.clone();
+        if protected {
+            let summary = format!("{} cannot be blanked.", self.def(card)?.name);
+            return self.log("public", &summary, None);
+        }
+        self.instance_mut(&id)?.suppressed = true;
+        self.reconcile_attached_mark_purges()
+    }
+
 }
