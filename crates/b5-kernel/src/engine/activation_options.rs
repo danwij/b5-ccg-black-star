@@ -4028,6 +4028,18 @@ impl Engine {
         let mut option =
             json!({ "id": format!("activate:{}", card.id), "label": format!("Use ability on {name}.") });
         if !self.context.offers_only
+            && self.context.planning_actor.is_none()
+            && self.public_development_quote_safe()
+            && self.character_opportunity_eligible(actor, card)?
+            && self.no_war_tension(card)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert(
+                "characterOpportunity".to_owned(),
+                json!({"kind": "no-war-tension", "sourceRef": card.id}),
+            );
+        }
+        if !self.context.offers_only
             && matches!(behavior.id.as_str(),
                 "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original")
             && let Some(ability) = activated_of(behavior)
@@ -4264,7 +4276,8 @@ impl Engine {
         Ok(())
     }
 
-    /// `characterOpportunityPreviews` has an entry only for these three characters.
+    /// `characterOpportunityPreviews` has an entry only for these three characters, and only
+    /// Sinclair's "no war tension" answer is translated.
     fn character_opportunity_guard(
         &self,
         actor: &str,
@@ -4277,24 +4290,58 @@ impl Engine {
             return Ok(());
         }
         for card in cards {
-            if card.controller_seat != actor
-                || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+            if self.character_opportunity_eligible(actor, card)?
+                && !self.no_war_tension(card)?
+            {
+                return Err(EngineError::Unsupported("characterOpportunityPreview"));
+            }
+        }
+        Ok(())
+    }
+
+    fn character_opportunity_eligible(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+        if card.controller_seat != actor
+            || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+        {
+            return Ok(false);
+        }
+        let Some(behavior) = self.behavior(card)? else {
+            return Ok(false);
+        };
+        if !matches!(
+            behavior.id.as_str(),
+            "character.narn-agitator" | "character.khamak" | "character.jeffrey-sinclair"
+        ) {
+            return Ok(false);
+        }
+        match activated_of(&behavior) {
+            Some(ability) => self.shared_activation_available(actor, card, ability),
+            None => Ok(false),
+        }
+    }
+
+    // ts: Engine.knownJeffreyWarTensions, as "is there none" for Sinclair
+    fn no_war_tension(&self, card: &CardInstance) -> EngineResult<bool> {
+        if !self.behavior(card)?.is_some_and(|b| b.id == "character.jeffrey-sinclair") {
+            return Ok(false);
+        }
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated
+                || conflict.face_down
+                || !conflict.war
             {
                 continue;
             }
-            guard(
-                self.behavior(card)?.is_some_and(|b| {
-                    matches!(
-                        b.id.as_str(),
-                        "character.narn-agitator"
-                            | "character.khamak"
-                            | "character.jeffrey-sinclair"
-                    ) && activated_of(&b).is_some()
-                }),
-                "characterOpportunityPreviews",
-            )?;
+            let Some(target) = conflict.target_faction_seat.as_deref().filter(|id| !id.is_empty()) else {
+                continue;
+            };
+            if faction(&self.state, target)?.race == "Minbari"
+                && faction(&self.state, &conflict.initiator_seat)?.race == "Human"
+            {
+                return Ok(false);
+            }
         }
-        Ok(())
+        Ok(true)
     }
 
     fn activation_option(
