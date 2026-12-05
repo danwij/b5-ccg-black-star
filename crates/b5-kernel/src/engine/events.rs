@@ -2180,7 +2180,14 @@ impl Engine {
             Some(crate::model::RecoveryEventKind::Position) | None => {}
         }
         if behavior.combat_search_policy == Some(CombatSearchPolicy::FirstOne) {
-            return unsupported("combatSearchFirstOneReady");
+            // ts: Engine.combatSearchFirstOneReady
+            let seat = faction(&self.state, actor)?;
+            if !self.state.shadow_war
+                || self.faction_mark_total(seat, MarkName::Shadow)? != 0.0
+                || self.faction_mark_total(seat, MarkName::Vorlon)? != 0.0
+            {
+                return Ok(false);
+            }
         }
         if behavior.tactical_event.is_some() {
             return unsupported("tacticalEventPlans");
