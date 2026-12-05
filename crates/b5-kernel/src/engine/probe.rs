@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "rememberCharacterControllers",
     "promptActionStartPayments",
     "collarGunTarget",
     "ongoingTauntsRecord",
@@ -5049,6 +5050,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.collar_gun_target(arguments.text(0)?, arguments.card(1)?, &conflict)?)
         }
         "promptActionStartPayments" if args.is_empty() => mutate(engine, Engine::prompt_action_start_payments),
+        "rememberCharacterControllers" if args.is_empty() => mutate(engine, Engine::remember_character_controllers),
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
         }
