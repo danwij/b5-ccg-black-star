@@ -78,7 +78,7 @@ pub(crate) fn is_zathras_character(definition: &CardDefinition) -> EngineResult<
         && ZATHRAS_NAMES.contains(&canonical_name(&definition.name)?.as_str()))
 }
 
-fn is_zathras_family_card(definition: &CardDefinition) -> EngineResult<bool> {
+pub(crate) fn is_zathras_family_card(definition: &CardDefinition) -> EngineResult<bool> {
     Ok(is_zathras_character(definition)?
         || (definition.primary_type == CardType::Group
             && canonical_name(&definition.name)? == "the family zathras"))

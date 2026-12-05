@@ -4232,6 +4232,7 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "recoverZathras" => self.recover_zathras(actor),
             "damagePerTargetDoomAndLostAftermath" => self.damage_per_doom_and_lost(actor, source_id, targets),
             "grantChaosPerRaceInfluence" => self.grant_chaos_per_race(source_id, op),
             "reduceConflictCharacterContribution" => self.reduce_character_contribution(source_id, amount()?, targets),
@@ -6279,6 +6280,26 @@ impl Engine {
         }
         let amount = self.mark_total(target, MarkName::Doom)? + lost;
         self.recorded_effect_damage(actor, source_id, targets, &id, amount)
+    }
+
+    // ts: Engine.applyOps, the recoverZathras op
+    fn recover_zathras(&mut self, actor: &str) -> EngineResult<()> {
+        let mut ids = Vec::new();
+        for card in self.state.instances.values() {
+            if card.owner_seat == actor
+                && card.zone == ZoneName::Discard
+                && super::event_costs::is_zathras_family_card(&*self.def(card)?)?
+            {
+                ids.push(card.id.clone());
+            }
+        }
+        for id in ids {
+            self.move_zone(&id, ZoneName::Hand)?;
+            let card = self.instance_mut(&id)?;
+            card.controller_seat = card.owner_seat.clone();
+            card.face_down = true;
+        }
+        Ok(())
     }
 
     // ts: Engine.grantActionEffect
