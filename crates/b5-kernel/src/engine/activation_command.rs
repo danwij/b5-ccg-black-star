@@ -97,7 +97,8 @@ const COMMAND_KEYS: [&str; 60] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 51] = [
+const COMMAND_OPS: [&str; 52] = [
+    "schedulePowerBonus",
     "forceApplyInfluence",
     "filteredDeckSearch",
     "reduceAllAbilities",

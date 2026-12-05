@@ -4234,6 +4234,14 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "schedulePowerBonus" => {
+                let bonus = literal(json!({
+                    "actor": actor, "turn": self.state.turn, "amount": safe_integer(amount()?, "a delayed power bonus")?,
+                    "sourceId": source_id,
+                }))?;
+                self.state.delayed_power_bonuses.get_or_insert_default().push(bonus);
+                Ok(())
+            }
             "boostNonZeroAbilities" => self.boost_nonzero_abilities(actor, source_id, op, targets),
             "globalShadowPlayDiscount" => self.add_global_shadow_discount(source_id),
             "lowerRecentUnrest" => self.lower_recent_unrest(actor, source_id, targets),
