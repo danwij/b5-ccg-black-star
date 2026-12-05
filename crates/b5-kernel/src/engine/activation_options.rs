@@ -2517,7 +2517,11 @@ impl Engine {
         }
         if let Some(kind) = ability.ordered_discard {
             return Ok(self.ordered_discard_source_legal(actor, source, ability)?
-                && self.ordered_discard_has_candidate(actor, kind)?);
+                && if kind == ActivatedBehaviorOrderedDiscard::PlayEvent {
+                    self.has_playable_discard_event(actor, &source.id)?
+                } else {
+                    self.ordered_discard_has_candidate(actor, kind)?
+                });
         }
         if flag(ability.require_crusade_pile) && !self.has_crusade_host(actor) {
             return Ok(false);
@@ -3076,7 +3080,6 @@ impl Engine {
     }
 
     // ts: Engine.orderedDiscardCandidates, whether there is one
-    /// A discard event to play needs `discardEventPreviewLegal`, which is not translated.
     fn ordered_discard_has_candidate(
         &self,
         actor: &str,
@@ -3146,12 +3149,11 @@ impl Engine {
                         continue;
                     }
                 }
+                // A caller with the source also previews the play.
                 ActivatedBehaviorOrderedDiscard::PlayEvent => {
-                    guard(
-                        definition.primary_type == CardType::Event,
-                        "discardEventPreviewLegal",
-                    )?;
-                    continue;
+                    if definition.primary_type != CardType::Event {
+                        continue;
+                    }
                 }
                 ActivatedBehaviorOrderedDiscard::TopToDeck
                 | ActivatedBehaviorOrderedDiscard::BottomToDeck => {}

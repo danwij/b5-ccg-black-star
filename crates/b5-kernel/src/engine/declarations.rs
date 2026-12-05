@@ -1309,6 +1309,8 @@ impl Engine {
                     | "motive-payment"
                     | "search"
                     | "search-outcome"
+                    | "neutralization-restore"
+                    | "event-state-targets"
                     | "time-jump-target"
                     | "sponsor-pick"
                     | "sponsor-destination"
@@ -1504,7 +1506,9 @@ impl Engine {
         }
         if flow == Some("ordered-discard-target") {
             let option = option_ids.first().map_or("", String::as_str);
-            if self.finish_borrow_discard(actor, pending, option)? {
+            if self.finish_borrow_discard(actor, pending, option)?
+                || self.finish_play_event_discard(actor, pending, option)?
+            {
                 return Ok(());
             }
             return self.finish_blue_narn_discard(actor, pending, option);
@@ -1588,6 +1592,12 @@ impl Engine {
         }
         if flow == Some("conflict-character-penalty") {
             return self.finish_character_penalty(actor, pending, &option);
+        }
+        if flow == Some("neutralization-restore") {
+            return self.finish_neutralization_restore(actor, pending, &option);
+        }
+        if flow == Some("event-state-targets") {
+            return self.finish_state_targets(actor, pending, option_ids);
         }
         if flow == Some("search-outcome") {
             return self.finish_raid_outcome(actor, &option, pending);

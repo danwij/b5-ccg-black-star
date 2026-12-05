@@ -356,30 +356,6 @@ impl Engine {
         Ok(false)
     }
 
-    /// Some in-play, unblanked card whose behavior satisfies `test` targets `seat_id` with its
-    /// faction enhancement.
-    pub(crate) fn any_enhancement_on(
-        &self,
-        seat_id: &str,
-        test: impl Fn(&CardInstance, &Behavior) -> bool,
-    ) -> EngineResult<bool> {
-        for card in self.state.instances.values() {
-            if self.in_play(card)
-                && self
-                    .behavior(card)?
-                    .is_some_and(|behavior| test(card, &behavior))
-                && !self.host_text_blanked(card)?
-                && self
-                    .faction_enhancement_targets(card)?
-                    .iter()
-                    .any(|seat| seat == seat_id)
-            {
-                return Ok(true);
-            }
-        }
-        Ok(false)
-    }
-
     // ts: Engine.applyConflictCardRewards
     pub(crate) fn apply_conflict_card_rewards(&mut self, id: &str) -> EngineResult<()> {
         self.recurring_rewards(id)?;
@@ -1049,14 +1025,16 @@ impl Engine {
                 "elderGain",
             )?;
         }
-        guard(
-            is_won
-                && rule
-                    .discard_conflict_target_if_won_by
-                    .is_some_and(|by| margin >= by.0)
-                && target_card.is_some(),
-            "applyConflictCardRewards: discarding the target",
-        )?;
+        if is_won
+            && rule
+                .discard_conflict_target_if_won_by
+                .is_some_and(|by| margin >= by.0)
+            && let Some(target) = target_card.as_deref()
+            && let Some(card) = self.state.instances.get(target)
+            && matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+        {
+            self.remove_instance(target, ZoneName::Discard)?;
+        }
         if is_won && let Some(per) = positive(rule.reduce_unrest_per_win_margin) {
             let steps = (margin / per).floor();
             if steps > 0.0 {
@@ -1801,6 +1779,16 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "resolutionDouble"
+                            || kind == "grantChaos"
+                            || kind == "pushedWar"
+                            || kind == "protectionExchange"
+                            || kind == "removeNamedFromPlay"
+                            || kind == "blankText"
+                            || kind == "transferInfluence"
+                            || kind == "lowerRecentUnrest"
+                            || kind == "selectiveConflictBenefit"
+                            || kind == "doomedExpedition"
                             || kind == "eventStateTreatment"
                             || kind == "discardControlledCharacterOnFailure"
                             || kind == "conflictInfluenceChoice"
@@ -1913,7 +1901,7 @@ impl Engine {
                 && value.as_object().is_some_and(|fields| fields.len() == 1)
             {
                 let target = targets.first().map(String::as_str).unwrap_or("");
-                self.withdraw_controlled_character(actor, target)?;
+                self.withdraw_character(actor, target, false)?;
                 continue;
             }
             if op.op() == "scheduleMarginInfluence" {
@@ -3148,10 +3136,15 @@ impl Engine {
         self.record_tension_change(&key, after - before)
     }
 
-    fn withdraw_controlled_character(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+    pub(super) fn withdraw_character(
+        &mut self,
+        actor: &str,
+        id: &str,
+        any_controller: bool,
+    ) -> EngineResult<()> {
         let card = self.state.instances.get(id)
             .ok_or_else(|| EngineError::Rejected("Choose an eligible card in play.".to_owned()))?;
-        if card.controller_seat != actor || !self.in_play(card)
+        if !any_controller && card.controller_seat != actor || !self.in_play(card)
             || self.def(card)?.primary_type != CardType::Character
         {
             return Err(EngineError::Rejected("Choose an eligible card in play.".to_owned()));
@@ -3310,6 +3303,16 @@ impl Engine {
             "eventStateTreatment" => {
                 self.apply_state_treatment(actor, source_id, op, targets)
             }
+            "doomedExpedition" => self.apply_doomed_expedition(actor, source_id, targets),
+            "selectiveConflictBenefit" => {
+                self.apply_selective_conflict_benefit(actor, source_id, op)
+            }
+            "blankText" => self.apply_blank_text(targets),
+            "removeNamedFromPlay" => self.apply_remove_named(op),
+            "protectionExchange" => self.apply_protection_exchange(source_id, op, targets),
+            "pushedWar" => self.apply_pushed_war(actor, source_id, targets),
+            "grantChaos" => self.apply_grant_chaos(source_id, op, targets),
+            "resolutionDouble" => self.apply_resolution_double(targets),
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),
@@ -3476,19 +3479,19 @@ impl Engine {
                 }
                 Ok(())
             }
-            "discardOtherPlayersCardsWithTrait"
-                if op.get("trait").and_then(Value::as_str) == Some("Media")
-                    && self.behavior(self.instance(source_id)?)?
-                        .is_some_and(|behavior| behavior.id == "conflict.suppress-the-media") =>
-            {
+            "discardOtherPlayersCardsWithTrait" => {
+                let wanted = op.get("trait").and_then(Value::as_str).ok_or(EngineError::Unsupported("discardOtherPlayersCardsWithTrait: no trait"))?.to_lowercase();
+                let suppress = self
+                    .behavior(self.instance(source_id)?)?
+                    .is_some_and(|behavior| behavior.id == "conflict.suppress-the-media");
                 self.with_discard_batch(|engine| {
                     for id in engine.instance_ids() {
                         let card = engine.instance(&id)?;
                         if card.controller_seat == actor
                             || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda)
-                            || engine.active_agenda(faction(&engine.state, &card.controller_seat)?)?
+                            || suppress && engine.active_agenda(faction(&engine.state, &card.controller_seat)?)?
                                 .is_some_and(|agenda| agenda.immune_suppress_media == Some(true))
-                            || !engine.def(card)?.bold_traits.join(" ").to_lowercase().contains("media")
+                            || !engine.def(card)?.bold_traits.join(" ").to_lowercase().contains(&wanted)
                         {
                             continue;
                         }
@@ -4262,9 +4265,6 @@ impl Engine {
                 }
             }
             "retrieveDiscardToHand" => {
-                let source = self.instance(source_id)?;
-                guard(!self.behavior(source)?.is_some_and(|behavior| behavior.id == "event.recalled-to-service"),
-                    "retrieveDiscardToHand: another source")?;
                 let picked = targets.first().and_then(|id| self.state.instances.get(id))
                     .filter(|card| card.zone == ZoneName::Discard && card.owner_seat == actor)
                     .ok_or_else(|| EngineError::Rejected("Choose a card in your discard pile.".to_owned()))?;
@@ -5443,7 +5443,6 @@ impl Engine {
     }
 
     // ts: the participationPolicy op of Engine.applyApplicableOps
-    /// Only the "highest" policy of one conflict is translated.
     fn add_participation_policy(
         &mut self,
         actor: &str,
@@ -5452,26 +5451,61 @@ impl Engine {
         targets: &[String],
     ) -> EngineResult<()> {
         let one_conflict = op.get("oneConflict").and_then(Value::as_bool);
-        guard(
-            op.get("kind").and_then(Value::as_str) != Some("highest")
-                || one_conflict != Some(true)
-                || op.get("requireInitiated").is_some(),
-            "applyOps: a participation policy",
-        )?;
+        let kind = op
+            .get("kind")
+            .and_then(Value::as_str)
+            .ok_or(EngineError::Unsupported("applyOps: a participation policy without a kind"))?;
+        let named: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let affected = self.target_seat(&named, actor);
+        let require_initiated = op.get("requireInitiated").and_then(Value::as_bool) == Some(true);
+        let turn = self.state.turn;
+        let initiated: Vec<String> = self
+            .state
+            .conflicts
+            .iter()
+            .filter(|c| {
+                c.initiator_seat == affected
+                    && (c.initiated_turn == Some(turn)
+                        || c.initiated_turn.is_none()
+                            && c.declared_turn.is_none_or(|declared| declared == turn)
+                            && matches!(
+                                c.status,
+                                ConflictStateStatus::Initiated | ConflictStateStatus::Resolved
+                            ))
+            })
+            .map(|c| c.id.clone())
+            .collect();
+        if require_initiated && initiated.is_empty() {
+            return Ok(());
+        }
         let action_id = self.ongoing_action_id(source_id)?;
         let id = format!("participation-policy-{}", self.state.next_serial);
         self.state.next_serial += 1;
         let mut fields = serde_json::Map::new();
         fields.insert("id".to_owned(), json!(id));
-        fields.insert("kind".to_owned(), json!("highest"));
-        fields.insert("actorSeat".to_owned(), json!(actor));
+        fields.insert("kind".to_owned(), json!(kind));
+        let actor_seat = if kind == "own-conflicts" { affected.as_str() } else { actor };
+        fields.insert("actorSeat".to_owned(), json!(actor_seat));
+        let conflict_id = match kind {
+            "leadership-risk" | "racial-fleet-bonus" => targets.first(),
+            "highest" if one_conflict != Some(true) => targets.get(1),
+            _ => None,
+        };
+        if let Some(conflict_id) = conflict_id {
+            fields.insert("conflictId".to_owned(), json!(conflict_id));
+        }
+        if require_initiated {
+            fields.insert("allowedInitiatedConflictIds".to_owned(), json!(initiated));
+        }
         fields.insert("turn".to_owned(), json!(self.state.turn));
         fields.insert("sourceId".to_owned(), json!(source_id));
         if let Some(target) = targets.first().and_then(|id| self.state.instances.get(id)) {
             fields.insert("targetId".to_owned(), json!(target.id));
             fields.insert("generation".to_owned(), json!(target.entry_generation));
         }
-        fields.insert("oneConflict".to_owned(), json!(true));
+        if let Some(one_conflict) = one_conflict {
+            fields.insert("oneConflict".to_owned(), json!(one_conflict));
+        }
         if let Some(action_id) = action_id {
             fields.insert("cardActionId".to_owned(), json!(action_id));
         }
