@@ -183,7 +183,7 @@ pub(super) fn decide(handle: u32, seat: &str, request: &str) -> String {
             Err(error) => return failed(&error),
         };
         let project_ms = ms();
-        let packet = match engine.capture_public_state(seat) {
+        let packet = match engine.capture_public_state_from(seat, &observation) {
             Ok(packet) => packet,
             Err(error) => return failed(&error),
         };

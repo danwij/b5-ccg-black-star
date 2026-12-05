@@ -337,7 +337,7 @@ impl Engine {
         let Some(behavior) = get_behavior(reference.map(String::as_str))? else {
             return Ok(false);
         };
-        Ok(to_value(&*behavior)?.pointer("/agenda/hidden") == Some(&Value::Bool(true)))
+        Ok(behavior.agenda.as_ref().is_some_and(|agenda| agenda.hidden))
     }
 
     // ts: capturePublicState / capturePublicStateFromView
