@@ -85,6 +85,7 @@ mod ongoing_cards;
 mod reward_rules;
 mod borrow_discard;
 mod open_search;
+mod state_treatment;
 mod opportunity;
 mod outside_attack;
 mod participation;

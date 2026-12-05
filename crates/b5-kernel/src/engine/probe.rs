@@ -552,6 +552,7 @@ pub const METHODS: &[&str] = &[
     "sponsorshipRaceFactionCount",
     "sponsorshipSponsors",
     "standardVictoryBlocked",
+    "stateTreatmentTargetLegal",
     "stats.activeFreeTrade",
     "stats.agendaPowerAllowed",
     "stats.baseAbility",
@@ -2318,6 +2319,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "calculateInitiative" => mutate(engine, Engine::calculate_initiative),
         "completeVerdictReveal" => mutate(engine, Engine::complete_verdict_reveal),
         // Runs on a copy, as TypeScript's does: it refreshes engine fields outside the state.
+        "stateTreatmentTargetLegal" => {
+            let kind = super::helpers::literal(serde_json::json!(arguments.text(1)?))?;
+            json(engine.state_treatment_target_legal(arguments.text(0)?, kind, arguments.card(2)?)?)
+        }
         "mercenaryOptions" => {
             let seat = arguments.text(0)?;
             mutate(engine, |copy| copy.mercenary_options(seat))

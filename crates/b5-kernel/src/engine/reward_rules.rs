@@ -491,35 +491,4 @@ impl Engine {
         self.continue_resolved_conflict(&conflict)
     }
 
-    // ts: Engine.applyStateTreatment, the Shadow Strike kind
-    pub(super) fn apply_state_treatment(
-        &mut self,
-        actor: &str,
-        source_id: &str,
-        op: &Value,
-        targets: &[String],
-    ) -> EngineResult<()> {
-        let kind = op.get("kind").and_then(Value::as_str).unwrap_or("unnamed");
-        if kind != "shadow-strike" {
-            return Err(EngineError::unsupported_named("applyStateTreatment", kind));
-        }
-        for id in targets {
-            let changed =
-                || EngineError::Rejected("That treatment target changed.".to_owned());
-            let target = self.state.instances.get(id).ok_or_else(changed)?;
-            if !self.in_play(target) || self.def(target)?.primary_type != CardType::Fleet {
-                return Err(changed());
-            }
-            let military = self.reader().current_ability(
-                target,
-                &*self.def(target)?,
-                crate::model::AbilityName::Military,
-            )?;
-            if military <= self.play_shadow_influence(self.instance(source_id)?)? {
-                self.set_direct_neutralization(actor, source_id, id, true)?;
-            }
-        }
-        Ok(())
-    }
-
 }

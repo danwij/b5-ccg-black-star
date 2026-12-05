@@ -420,14 +420,12 @@ impl Engine {
         if set(event.find_focus) && !self.find_focus_legal(actor)? {
             return rejected("Find Focus requires no agenda and a ready ambassador.");
         }
-        guard(
-            event
-                .state_treatment
-                .map(wire)
-                .transpose()?
-                .is_some_and(|treatment| treatment == "scapegoats"),
-            "beginPlay: scapegoats",
-        )?;
+        if event.state_treatment == Some(EventBehaviorStateTreatment::Scapegoats)
+            && self.prepare_scapegoats(actor, instance_id)?
+        {
+            return Ok(());
+        }
+        let card = self.must_control_hand(actor, instance_id)?;
         if !self.event_play_legal(actor, card)? {
             return rejected("That event's requirements are not met.");
         }
@@ -1937,22 +1935,32 @@ impl Engine {
             || event.ops.iter().any(|op| op.op() == "raceDrink"))
     }
 
-    // ts: Engine.stateTreatmentTargetLegal, the Shadow Strike branch
+    // ts: Engine.stateTreatmentTargetLegal
     pub(crate) fn state_treatment_target_legal(
         &self,
-        _actor: &str,
+        actor: &str,
         kind: EventBehaviorStateTreatment,
         target: &CardInstance,
     ) -> EngineResult<bool> {
         if !self.in_play(target) {
             return Ok(false);
         }
-        match kind {
-            EventBehaviorStateTreatment::ShadowStrike => {
-                Ok(self.def(target)?.primary_type == CardType::Fleet)
-            }
-            EventBehaviorStateTreatment::Burnt | EventBehaviorStateTreatment::Regroup | EventBehaviorStateTreatment::Scapegoats | EventBehaviorStateTreatment::VorlonRescue => Err(EngineError::Unsupported("stateTreatmentTargetLegal: another treatment kind")),
+        let card_type = self.def(target)?.primary_type;
+        if kind == EventBehaviorStateTreatment::ShadowStrike {
+            return Ok(card_type == CardType::Fleet);
         }
+        if card_type != CardType::Character {
+            return Ok(false);
+        }
+        let own = target.controller_seat == actor;
+        Ok(match kind {
+            EventBehaviorStateTreatment::Burnt => own,
+            _ if !target.neutralized => false,
+            EventBehaviorStateTreatment::Scapegoats => own && target.zone == ZoneName::InnerCircle,
+            EventBehaviorStateTreatment::VorlonRescue => self.vorlon_rescue_target(&target.id)?,
+            EventBehaviorStateTreatment::Regroup => true,
+            EventBehaviorStateTreatment::ShadowStrike => false,
+        })
     }
 
     // ts: Engine.variableTargetLegal
@@ -4261,11 +4269,19 @@ impl Engine {
                 || state.pending.as_ref().is_some_and(|pending| {
                     matches!(
                         pending.resume.get("flow").and_then(Value::as_str),
-                        Some("assembly-choice" | "neutralization-restore")
+                        Some("assembly-choice")
                     )
                 }),
             "finishPlay: a rule the event left",
         )?;
+        // ts: the restoration choice of Engine.finishPlay
+        let record = self.state.event_plays.last().map(|play| play.id.clone());
+        if let (Some(pending), Some(record)) = (self.state.pending.as_mut(), record)
+            && pending.resume.get("flow").and_then(Value::as_str) == Some("neutralization-restore")
+            && pending.resume.get("sourceId").and_then(Value::as_str) == Some(card_id)
+        {
+            pending.resume.insert("eventPlayId".to_owned(), Value::String(record))?;
+        }
         // ts: the ongoing duties of Engine.finishPlay
         let play = self.state.event_plays.last().map(|play| play.id.clone());
         for rule in self.state.ongoing_duties.iter_mut().flatten() {

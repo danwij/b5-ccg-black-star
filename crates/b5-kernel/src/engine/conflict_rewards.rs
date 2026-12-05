@@ -1910,7 +1910,7 @@ impl Engine {
                 && value.as_object().is_some_and(|fields| fields.len() == 1)
             {
                 let target = targets.first().map(String::as_str).unwrap_or("");
-                self.withdraw_controlled_character(actor, target)?;
+                self.withdraw_character(actor, target, false)?;
                 continue;
             }
             if op.op() == "scheduleMarginInfluence" {
@@ -3145,10 +3145,15 @@ impl Engine {
         self.record_tension_change(&key, after - before)
     }
 
-    fn withdraw_controlled_character(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+    pub(super) fn withdraw_character(
+        &mut self,
+        actor: &str,
+        id: &str,
+        any_controller: bool,
+    ) -> EngineResult<()> {
         let card = self.state.instances.get(id)
             .ok_or_else(|| EngineError::Rejected("Choose an eligible card in play.".to_owned()))?;
-        if card.controller_seat != actor || !self.in_play(card)
+        if !any_controller && card.controller_seat != actor || !self.in_play(card)
             || self.def(card)?.primary_type != CardType::Character
         {
             return Err(EngineError::Rejected("Choose an eligible card in play.".to_owned()));
