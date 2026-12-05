@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "recordAgendaConflictOutcomes",
     "beginReadyHealing",
     "rememberCharacterControllers",
     "promptActionStartPayments",
@@ -5053,6 +5054,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "promptActionStartPayments" if args.is_empty() => mutate(engine, Engine::prompt_action_start_payments),
         "rememberCharacterControllers" if args.is_empty() => mutate(engine, Engine::remember_character_controllers),
         "beginReadyHealing" if args.is_empty() => mutate(engine, Engine::begin_ready_healing),
+        "recordAgendaConflictOutcomes" if args.len() == 1 => {
+            let id = args.first().and_then(|conflict| conflict.get("id")).and_then(Value::as_str)
+                .ok_or_else(|| arguments.error(0, "expected a conflict"))?;
+            mutate(engine, |copy| copy.record_agenda_conflict_outcomes(id))
+        }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
         }

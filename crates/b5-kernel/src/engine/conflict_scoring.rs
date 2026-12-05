@@ -1560,7 +1560,7 @@ impl Engine {
     }
 
     // ts: Engine.recordAgendaConflictOutcomes
-    fn record_agenda_conflict_outcomes(&mut self, id: &str) -> EngineResult<()> {
+    pub(crate) fn record_agenda_conflict_outcomes(&mut self, id: &str) -> EngineResult<()> {
         for kind in [
             ResponseCardPolicy::Ivanova,
             ResponseCardPolicy::PowerSupreme,
