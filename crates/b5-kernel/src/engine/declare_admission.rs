@@ -1437,7 +1437,7 @@ impl Engine {
                 EffectOpObject70Kind::League => {
                     !active_factions(&self.state).any(|f| f.race == "Non-Aligned")
                 }
-                EffectOpObject70Kind::Plague => return unsupported("plagueSpecies"),
+                EffectOpObject70Kind::Plague => !self.plague_species()?.is_empty(),
             };
             if !admitted {
                 return Ok(false);
