@@ -33,7 +33,9 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 61] = [
+const COMMAND_KEYS: [&str; 63] = [
+    "requireFactionInfluenceReward",
+    "fixedRewardSupport",
     "printedPayment",
     "requireConvertedType",
     "discardWhenCounterEmpty",
@@ -2230,6 +2232,20 @@ fields
             self.record_benefit(json!({"kind":"participationEffect","seatId":actor,"amount":1,"ruleEffectId":id}))?;
         } else if !activated.ops.is_empty() || self.def(source)?.primary_type == CardType::Group {
             self.apply_ops(actor, instance_id, &activated.ops, &targets)?;
+        }
+        if let Some(amount) = activated.fixed_reward_support
+            && let Some(target) = target_id
+        {
+            let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == target)
+                .ok_or(EngineError::Invariant("a supported conflict is missing"))?;
+            if conflict.multi_side {
+                return Err(EngineError::Unsupported("fixedRewardSupport: a multi-side conflict"));
+            }
+            let amount = super::helpers::safe_integer(amount.0, "reward support")?;
+            let op = super::helpers::literal(json!({
+                "op": "conflictStrength", "role": "support", "sideSeat": conflict.initiator_seat, "amount": amount,
+            }))?;
+            self.apply_ops(actor, instance_id, &[op], &[target.to_owned()])?;
         }
         if let Some(counter) = activated.discard_when_counter_empty.as_deref()
             && self.instance(instance_id)?.effect_counters.as_ref()
