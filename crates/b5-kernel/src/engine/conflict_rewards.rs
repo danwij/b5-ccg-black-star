@@ -1801,6 +1801,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "transferInfluence"
                             || kind == "lowerRecentUnrest"
                             || kind == "selectiveConflictBenefit"
                             || kind == "doomedExpedition"
