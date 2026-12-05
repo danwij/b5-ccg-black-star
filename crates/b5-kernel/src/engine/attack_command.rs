@@ -2599,7 +2599,10 @@ impl Engine {
             return Ok(());
         }
         let was_neutralized = card.neutralized;
-        self.check_neutralization(&proposal.recipient_id)?;
+        self.check_neutralization_from(
+            &proposal.recipient_id,
+            proposal.source_id.as_deref().filter(|_| amount > 0.0),
+        )?;
         let card = self.attack_card(&proposal.recipient_id)?;
         if was_neutralized || !card.neutralized || proposal.attack != Some(true) {
             return Ok(());
@@ -2774,6 +2777,16 @@ impl Engine {
     // ts: Engine.checkNeutralization
     /// Only positive normal damage can neutralize; a card without it is left alone.
     pub(crate) fn check_neutralization(&mut self, id: &str) -> EngineResult<()> {
+        self.check_neutralization_from(id, None)
+    }
+
+    /// `checkNeutralization(card, sourceId)`: a named damage source passes a fleet's excess to
+    /// its leaders. Without one, a board where that rule could apply is still refused.
+    pub(crate) fn check_neutralization_from(
+        &mut self,
+        id: &str,
+        damage_source: Option<&str>,
+    ) -> EngineResult<()> {
         let card = self.instance(id)?;
         guard(card.medical_treatment.is_some(), "settleMedicalTreatment")?;
         if card.normal_damage < 1
@@ -2812,15 +2825,20 @@ impl Engine {
         self.attack_card_mut(id)?.neutralized_at_turn = Some(turn);
         if card_type == CardType::Fleet {
             self.neutralize_fleet_leaders(id)?;
-            // `applyFleetSevereToLeaders`
-            guard(
-                excess > 0
-                    && !leaders_for_fleet(&self.state, id).is_empty()
-                    && !self
-                        .active_turn_rules(TurnRuleKind::FleetSevereToLeader)
-                        .is_empty(),
-                "applyFleetSevereToLeaders",
-            )?;
+            if let Some(source) = damage_source {
+                if excess > 0 {
+                    self.apply_fleet_severe_to_leaders(source, id, f64::from(i32::try_from(excess).unwrap_or(i32::MAX)))?;
+                }
+            } else {
+                guard(
+                    excess > 0
+                        && !leaders_for_fleet(&self.state, id).is_empty()
+                        && !self
+                            .active_turn_rules(TurnRuleKind::FleetSevereToLeader)
+                            .is_empty(),
+                    "applyFleetSevereToLeaders",
+                )?;
+            }
         }
         if card_type == CardType::Location {
             for conflict in &mut self.state.conflicts {

@@ -555,7 +555,7 @@ impl Engine {
             "targetEntryGeneration": card.entry_generation,
         });
         self.record_benefit(record)?;
-        self.check_neutralization(id)
+        self.check_neutralization_from(id, Some(source_id))
     }
 
     // ts: the damageParticipantFleets op, with Engine.participantFleets
