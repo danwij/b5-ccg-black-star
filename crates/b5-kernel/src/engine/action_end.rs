@@ -48,6 +48,7 @@ impl Engine {
 
     // ts: Engine.endAction
     pub(crate) fn end_action(&mut self) -> EngineResult<()> {
+        self.settle_ongoing_duties()?;
         self.round_end_healing_guards()?;
         self.collective_organelle_heal()?;
         let (winner, tie) = self.highest_bid()?;
@@ -83,17 +84,8 @@ impl Engine {
         })
     }
 
-    /// `settleOngoingDuties`, `collectiveHeal` and `promptNGrath`.
+    /// `collectiveHeal` and `promptNGrath`.
     fn round_end_healing_guards(&self) -> EngineResult<()> {
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .ongoing_duties
-                .iter()
-                .flatten()
-                .any(|rule| rule.turn == turn && rule.done != Some(true)),
-            "settleOngoingDuties",
-        )?;
         for seat in &self.state.factions {
             let mut others = super::helpers::controlled(&self.state.instances, &seat.seat_id)
                 .filter(|card| {

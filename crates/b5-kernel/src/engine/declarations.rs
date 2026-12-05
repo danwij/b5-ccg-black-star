@@ -1284,6 +1284,7 @@ impl Engine {
                     | "corporate-promotion"
                     | "promotion-fleet-discount"
                     | "ongoing-choice"
+                    | "ongoing-counter"
                     | "response-card"
                     | "entry-policy-selection"
                     | "entry-economy-choice"
@@ -1829,6 +1830,9 @@ impl Engine {
                 return unsupported("resolveOptionNative: response card");
             }
             return self.finish_lorien_promotion(actor, pending, &option);
+        }
+        if flow == Some("ongoing-counter") {
+            return self.finish_ongoing_counter(actor, pending, &option);
         }
         if flow == Some("ongoing-choice") {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("store") {

@@ -789,7 +789,7 @@ impl Engine {
     }
 
     // ts: Engine.ongoingTauntsRecord
-    fn ongoing_taunts_record(
+    pub(super) fn ongoing_taunts_record(
         &self,
         actor: &str,
         target: Option<&CardInstance>,

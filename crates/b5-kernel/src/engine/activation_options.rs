@@ -630,7 +630,8 @@ pub(super) fn galen_storage_activation(ability: &ActivatedBehavior) -> bool {
 pub(super) fn ported_ongoing(op: &Value) -> bool {
     matches!(
         op.get("kind").and_then(Value::as_str),
-        Some("ceo" | "regent" | "gear" | "worth" | "master-all" | "portrait" | "kosh" | "jump-gate" | "lochley")
+        Some("ceo" | "regent" | "gear" | "worth" | "master-all" | "portrait" | "kosh" | "jump-gate" | "lochley"
+            | "bureaucratic" | "taunts")
     )
 }
 
