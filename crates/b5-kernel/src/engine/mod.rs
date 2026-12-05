@@ -250,6 +250,10 @@ pub(crate) struct CommandContext {
     /// ts: Engine.eventCostApplicationOnly: an event cost quoted without its global surcharges.
     /// Set for the duration of one quote (`eventApplicationCost`), so a cell under `&self`.
     pub(crate) event_cost_application_only: Cell<bool>,
+    /// ts: Engine.chrysalisReplacement: Chrysalis is bringing its replacement in.
+    pub(crate) chrysalis_replacement: Cell<bool>,
+    /// ts: finishReplace's `costDiscards`, while an answered replacement resumes.
+    pub(crate) replacement_cost_discards: Option<Vec<(String, i64)>>,
     /// ts: Engine.loyaltySponsorTarget: the card a loyalty sponsorship is replacing.
     pub(crate) loyalty_sponsor_target: Option<IdGeneration>,
     /// ts: Engine.entryPromotionHeartIdentity: the identity a Heart promotion is entering.
