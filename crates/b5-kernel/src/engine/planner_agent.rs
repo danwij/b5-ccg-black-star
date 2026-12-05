@@ -231,7 +231,9 @@ impl TurnPlanningAgent {
             return Ok(Self::answer(view, "gain", "conflict-reward"));
         }
         before(return_deadline)?;
+        let ranking = Instant::now();
         let ranked = self.fallback.rank(input)?;
+        let ranking_ms = ranking.elapsed().as_secs_f64() * 1000.0;
         before(return_deadline)?;
         self.priority_checks += 1;
         let version = view.get("version").and_then(Value::as_i64).unwrap_or(0);
@@ -448,6 +450,9 @@ impl TurnPlanningAgent {
                     &mut diagnostics,
                     search_deadline,
                 );
+                // The priority ranking above is the search's first ranking.
+                diagnostics.phases.rankings += 1;
+                diagnostics.phases.ranking_ms += ranking_ms;
                 self.diagnostics = Some(diagnostics);
             }
             ids = self.resolve(input);

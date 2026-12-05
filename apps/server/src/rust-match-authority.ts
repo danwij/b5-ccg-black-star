@@ -121,7 +121,7 @@ type NativeBridge = {
 type Answer =
   | { ok: true; result: CommandResult; state: MatchState; views: Record<string, SeatObservation> }
   | { ok: false; error: string; unsupported?: boolean; poisoned?: boolean };
-type Resident = { handle?: number; state?: MatchState; views: Record<string, SeatObservation>; queue: Promise<unknown>; pending: number };
+type Resident = { handle?: number; state?: MatchState; baseline?: string; views: Record<string, SeatObservation>; queue: Promise<unknown>; pending: number };
 
 export function loadRustMatchAuthority(path: string): MatchAuthority {
   if (!isAbsolute(path)) throw new Error("B5_RUST_KERNEL_ADDON must be an absolute path to the compiled .node file.");
@@ -142,7 +142,7 @@ export function loadRustMatchAuthority(path: string): MatchAuthority {
   };
   const close = (match: Resident) => {
     if (match.handle !== undefined) native.matchClose(match.handle);
-    match.handle = match.state = undefined;
+    match.handle = match.state = match.baseline = undefined;
     match.views = {};
   };
   // Rust is the authority and the engine's state a mirror of it. Anything else that replaces that
@@ -211,8 +211,10 @@ export function loadRustMatchAuthority(path: string): MatchAuthority {
     const run = match.queue.then(async () => {
       try {
         const handle = open(engine, match);
-        const baseline = freshState(engine.state.matchId, engine.state.manifest, engine.state.factions as never, catalogMap());
-        const answer = JSON.parse(await native.matchDecide(handle, seat, JSON.stringify({ baseline, ...budget }))) as
+        // The planner's reconstruction starts from a fresh state, which only the open match decides.
+        match.baseline ??= JSON.stringify(freshState(engine.state.matchId, engine.state.manifest, engine.state.factions as never, catalogMap()));
+        const request = `{"baseline":${match.baseline},${JSON.stringify(budget).slice(1)}`;
+        const answer = JSON.parse(await native.matchDecide(handle, seat, request)) as
           ({ ok: true } & RustDecision) | { ok: false; error: string };
         if (!answer.ok) throw new Error(answer.error);
         return answer;

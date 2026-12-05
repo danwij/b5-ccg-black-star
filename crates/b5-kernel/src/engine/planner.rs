@@ -104,9 +104,25 @@ pub struct Attempt {
     pub certified_prefix: bool,
 }
 
+/// Where a planned decision's time goes. Ranking counts the policy only, not the projection it
+/// reads; apply is the engine command alone.
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Phases {
+    /// The reconstructed state and its first engine.
+    pub reconstruct_ms: f64,
+    pub forks: u32,
+    pub fork_ms: f64,
+    pub applies: u32,
+    pub apply_ms: f64,
+    pub rankings: u32,
+    pub ranking_ms: f64,
+}
+
 #[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Diagnostics {
+    pub phases: Phases,
     pub status: &'static str,
     pub elapsed_ms: f64,
     pub expansions: u32,
@@ -421,6 +437,7 @@ struct Search<'a> {
     budget: Budget,
     best: Option<TurnPlan>,
     unsupported: BTreeMap<String, u32>,
+    phases: Phases,
 }
 
 impl Search<'_> {
@@ -448,8 +465,9 @@ impl Search<'_> {
         }
     }
 
-    fn fork(&self, from: &Engine, participation_only: bool) -> Work<World> {
+    fn fork(&mut self, from: &Engine, participation_only: bool) -> Work<World> {
         self.check()?;
+        let started = Instant::now();
         let mut engine = Engine::new(from.state.clone(), from.content.clone());
         engine.context.planning_actor = Some(self.recipient.clone());
         engine.context.sandbox = Some(Sandbox {
@@ -457,6 +475,8 @@ impl Search<'_> {
             participation_only,
             sponsorships: Vec::new(),
         });
+        self.phases.forks += 1;
+        self.phases.fork_ms += millis(started);
         self.check()?;
         Ok(World::new(engine))
     }
@@ -544,7 +564,10 @@ impl Search<'_> {
         let mut input = AgentInput::new(self.project(world)?);
         input.remembered_events = self.request.input.remembered_events.clone();
         self.check()?;
+        let started = Instant::now();
         let ranked = self.policy.rank(&input);
+        self.phases.rankings += 1;
+        self.phases.ranking_ms += millis(started);
         let ranked = self.agent(ranked)?;
         self.check()?;
         world.ranking = Some(ranked.clone());
@@ -655,7 +678,10 @@ impl Search<'_> {
             "commandId": format!("turn-plan-{}-{}", engine.state.version, self.budget.expansions),
         }))
         .map_err(|error| Stop::Failed(error.to_string()))?;
+        let started = Instant::now();
         let result = engine.apply(&actor, &command);
+        self.phases.applies += 1;
+        self.phases.apply_ms += millis(started);
         known_piles(engine)?;
         let result = self.engine(result)?;
         self.check()?;
@@ -1427,6 +1453,7 @@ pub fn plan_turn(
         "decisionId": decision.get("decisionId"),
         "manifestHash": view.pointer("/manifest/manifestHash"),
     });
+    let reconstructing = Instant::now();
     let rebuilt = Engine::new(baseline.clone(), policy.content())
         .reconstruct_public_state(packet, &expected);
     let Ok(rebuilt) = rebuilt else {
@@ -1436,6 +1463,7 @@ pub fn plan_turn(
     if initial.planning_start(view, &recipient).is_err() {
         return stop("reconstruction-failed");
     }
+    let reconstruct_ms = millis(reconstructing);
     let mut search = Search {
         request,
         policy,
@@ -1457,6 +1485,10 @@ pub fn plan_turn(
         },
         best: None,
         unsupported: BTreeMap::new(),
+        phases: Phases {
+            reconstruct_ms,
+            ..Phases::default()
+        },
     };
     if request.elapsed(started) >= deadline {
         return stop("deadline");
@@ -1626,6 +1658,7 @@ pub fn plan_turn(
         "no-verified-plan"
     };
     diagnostics.unsupported = search.unsupported;
+    diagnostics.phases = search.phases;
     search.best.map(|mut best| {
         best.expansions = search.budget.expansions;
         best
