@@ -398,7 +398,9 @@ impl Engine {
         if !self.round_event_legal(actor, card)? {
             return rejected("That event has no current legal timing opportunity.");
         }
-        guard(event.remaining_tactics.is_some(), "remainingTacticsEventAllowed")?;
+        if event.remaining_tactics.is_some() && !self.remaining_tactics_event_allowed(actor, card)? {
+            return rejected("This event has no legal current use.");
+        }
         guard(event.entry_promotion_event.is_some(), "entryPromotionPrepareEvent")?;
         if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::Schism) {
             if card.event_treatment_targets.is_none() {

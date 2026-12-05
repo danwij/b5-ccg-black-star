@@ -1852,6 +1852,27 @@ impl Engine {
         Ok(supporters.len() >= 3)
     }
 
+    // ts: Engine.remainingTacticsEventAllowed
+    pub(crate) fn remaining_tactics_event_allowed(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<bool> {
+        let kind = self
+            .behavior(source)?
+            .and_then(|b| b.event.as_ref()?.remaining_tactics)
+            .map(serde_json::to_value)
+            .transpose()
+            .map_err(|_| EngineError::Invariant("a remaining-tactics kind"))?;
+        match kind.as_ref().and_then(Value::as_str) {
+            Some("isa") => Ok(!self.state.isa.exists
+                && !faction(&self.state, actor)?.drakh
+                && !self.isa_membership_blocked(actor)?),
+            Some("expendable") => Err(EngineError::Unsupported("expendableCandidates")),
+            _ => Ok(true),
+        }
+    }
+
     // ts: Engine.eventPlayLegalWithBudgetQuote
     /// Whether `actor` may play the event `card` now: its behavior gates in order, its identity,
     /// round and response gates, and whether some target makes it affordable.
@@ -1882,8 +1903,10 @@ impl Engine {
         }) {
             return unsupported("requiredPurgeAmount");
         }
-        if event.is_some_and(|e| e.remaining_tactics.is_some()) {
-            return unsupported("remainingTacticsEventAllowed");
+        if event.is_some_and(|e| e.remaining_tactics.is_some())
+            && !self.remaining_tactics_event_allowed(actor, card)?
+        {
+            return Ok(false);
         }
         if event.is_some_and(|e| e.entry_promotion_event.is_some()) {
             return unsupported("entryPromotionEventCandidates");
