@@ -978,9 +978,7 @@ impl Engine {
             OperationKind::TurnRule => {
                 guard(
                     self.state.condition_rules.is_some()
-                        || self.state.world_gone_mad.is_some()
-                        || self.state.ongoing_duties.is_some()
-                        || self.state.ongoing_sponsor_bans.is_some(),
+                        || self.state.world_gone_mad.is_some(),
                     "reverseBenefit: a lasting rule",
                 )?;
                 let rule = op.rule_effect_id.as_deref();
@@ -993,6 +991,12 @@ impl Engine {
                     .filter(|effect| Some(effect.id.as_str()) != rule)
                     .collect();
                 self.state.turn_rules = Some(kept);
+                if let Some(duties) = self.state.ongoing_duties.as_mut() {
+                    duties.retain(|duty| Some(duty.id.as_str()) != rule);
+                }
+                if let Some(bans) = self.state.ongoing_sponsor_bans.as_mut() {
+                    bans.retain(|ban| Some(ban.id.as_str()) != rule);
+                }
             }
             OperationKind::RestrictedRestoration => {
                 let seat = self.faction_mut(&op.seat_id)?;

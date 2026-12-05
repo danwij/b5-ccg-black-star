@@ -5,14 +5,18 @@ use serde_json::{Value, json};
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction, literal},
+    helpers::{active_factions, controlled, faction, literal, safe_integer},
     random::random_shuffle,
 };
 use crate::model::{
-    AbilityName, CardInstance, CardType, ConflictStateStatus, EffectOp, EnhancementOrContingencyOrAftermath, MarkName,
-    OngoingCardPolicy,
+    AbilityName, CardInstance, CardPlayWindowKind, CardType, ConflictStateStatus, EffectOp, EnhancementOrContingencyOrAftermath, MarkName,
+    OngoingCardPolicy, OngoingDuties, PremonitionReplaysResumeStackType,
     PendingChoice, PhaseName, ZoneName, js::contains_word_ignore_ascii_case,
 };
+
+fn unrecoverable() -> EngineError {
+    EngineError::Rejected("Choose a recoverable Squadron Enhancement.".to_owned())
+}
 
 impl Engine {
     // ts: Engine.applyOngoingCard
@@ -21,11 +25,12 @@ impl Engine {
         actor: &str,
         source_id: &str,
         op: &Value,
+        targets: &[String],
     ) -> EngineResult<()> {
         let turn = self.state.turn;
         match op.get("kind").and_then(Value::as_str) {
             Some("ceo") => {
-                let doomed_trace = self.doomed_search_source(source_id)?;
+                let doomed_trace = self.doomed_search_source(actor, source_id)?;
                 let mut request = json!({"actor": actor, "sourceId": source_id, "filter": "ceo"});
                 if let (Some(fields), Some(trace)) = (request.as_object_mut(), doomed_trace) {
                     fields.insert("doomedTrace".to_owned(), trace);
@@ -70,6 +75,8 @@ impl Engine {
             Some("lochley") => self.prompt_lochley(actor, source_id),
             Some("jump-gate") => self.prompt_jump_repair(actor, source_id),
             Some("kosh") => self.prompt_kosh(actor, source_id),
+            Some("bureaucratic") => self.apply_bureaucratic(actor, source_id, targets),
+            Some("taunts") => self.apply_taunts(actor, source_id, targets),
             Some("portrait") => self.apply_portrait_of_the_past(actor),
             other => Err(EngineError::unsupported_named(
                 "applyOps: another reward op: ongoingCard",
@@ -497,8 +504,8 @@ impl Engine {
             return Err(EngineError::Rejected("That Lochley action changed.".to_owned()));
         }
         if mode == "recover" {
-            // Recovery opens a discard-retrieve response window.
-            return Err(EngineError::Unsupported("finishOngoingChoice: a Squadron recovery"));
+            let card = card.id.clone();
+            return self.recover_squadron(actor, &source_id, &card);
         }
         if mode != "discard"
             || card.zone != ZoneName::Hand
@@ -627,28 +634,355 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.applyOngoingCard, the bureaucratic kind
+    fn apply_bureaucratic(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let payer = targets
+            .first()
+            .and_then(|id| self.state.instances.get(id))
+            .ok_or_else(|| {
+                EngineError::Rejected("The rotated character is missing.".to_owned())
+            })?;
+        let level = self.reader().current_ability(payer, &*self.def(payer)?, AbilityName::Diplomacy)?;
+        let (payer_id, generation) = (payer.id.clone(), payer.entry_generation);
+        let id = format!("bureaucratic-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let duty = literal(json!({
+            "id": id, "sourceId": source_id, "actor": actor, "payerId": payer_id,
+            "payerGeneration": generation, "race": faction(&self.state, actor)?.race,
+            "level": safe_integer(level, "a duty level")?, "turn": self.state.turn, "countered": [],
+        }))?;
+        self.state.ongoing_duties.get_or_insert_default().push(duty);
+        self.record_benefit(json!({
+            "kind": "turnRule", "ruleEffectId": id, "seatId": actor, "amount": 1,
+        }))
+    }
+
+    // ts: Engine.ongoingDutyPayers with Engine.ongoingDutyLevel
+    fn ongoing_duty_payers(
+        &self,
+        actor: &str,
+        rule: &OngoingDuties,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        let diplomacy = |card: &CardInstance| -> EngineResult<f64> {
+            self.reader().current_ability(card, &*self.def(card)?, AbilityName::Diplomacy)
+        };
+        let level = match rule.payer_id.as_ref().and_then(|id| self.state.instances.get(id)) {
+            Some(payer)
+                if self.in_play(payer) && Some(payer.entry_generation) == rule.payer_generation =>
+            {
+                diplomacy(payer)?
+            }
+            _ => rule.level as f64,
+        };
+        let mut result = Vec::new();
+        for card in self.character_action_sources(actor, None)? {
+            if self.in_play(card)
+                && self.def(card)?.primary_type == CardType::Character
+                && self.loyal_to(card, Some(&rule.race))?
+                && self.ongoing_ready(actor, card, "bureaucratic-counter")?
+                && diplomacy(card)? > level
+            {
+                result.push(card);
+            }
+        }
+        Ok(result)
+    }
+
+    fn counterable_duties(&self, actor: &str) -> EngineResult<Vec<&OngoingDuties>> {
+        let mut result = Vec::new();
+        for rule in self.state.ongoing_duties.iter().flatten() {
+            if rule.turn == self.state.turn
+                && rule.actor != actor
+                && faction(&self.state, actor)?.race == rule.race
+                && !rule.countered.iter().any(|seat| seat == actor)
+                && !self.ongoing_duty_payers(actor, rule)?.is_empty()
+            {
+                result.push(rule);
+            }
+        }
+        Ok(result)
+    }
+
+    // ts: Engine.ongoingCounterActions
+    pub(super) fn ongoing_counter_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        Ok(self
+            .counterable_duties(actor)?
+            .iter()
+            .map(|rule| {
+                json!({
+                    "id": format!("bureaucratic-counter:{}", rule.id),
+                    "label": "Rotate a stronger loyal diplomat to prevent Bureaucratic Infighting",
+                })
+            })
+            .collect())
+    }
+
+    // ts: Engine.beginOngoingCounter
+    pub(super) fn begin_ongoing_counter(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let rule = self
+            .counterable_duties(actor)?
+            .into_iter()
+            .find(|rule| format!("bureaucratic-counter:{}", rule.id) == option)
+            .ok_or_else(|| {
+                EngineError::Rejected("That unrest prevention opportunity changed.".to_owned())
+            })?;
+        let rule_id = rule.id.clone();
+        let mut options = Vec::new();
+        let mut entries = serde_json::Map::new();
+        for card in self.ongoing_duty_payers(actor, rule)? {
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        let Value::Object(resume) =
+            json!({"flow": "ongoing-counter", "ruleId": rule_id, "entries": entries})
+        else {
+            return Err(EngineError::Invariant("a counter resume is not an object"));
+        };
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Rotate a loyal character with greater Diplomacy.",
+                "publicPrompt": format!("{} is preventing Bureaucratic Infighting.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            resume,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishOngoingCounter
+    pub(super) fn finish_ongoing_counter(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        selected: &str,
+    ) -> EngineResult<()> {
+        let changed =
+            || EngineError::Rejected("That unrest prevention payment changed.".to_owned());
+        let rule_id = pending.resume.get("ruleId").and_then(Value::as_str);
+        let rule = self
+            .state
+            .ongoing_duties
+            .iter()
+            .flatten()
+            .find(|rule| Some(rule.id.as_str()) == rule_id && rule.turn == self.state.turn)
+            .ok_or_else(changed)?;
+        let generation = pending
+            .resume
+            .get("entries")
+            .and_then(|entries| entries.get(selected))
+            .and_then(Value::as_i64);
+        let paid = self
+            .ongoing_duty_payers(actor, rule)?
+            .iter()
+            .any(|card| card.id == selected && Some(card.entry_generation) == generation);
+        if !paid || rule.countered.iter().any(|seat| seat == actor) {
+            return Err(changed());
+        }
+        let rule_id = rule.id.clone();
+        self.begin_card_action(selected, "bureaucratic-counter")?;
+        self.rotate_for_cost(selected, actor)?;
+        for rule in self.state.ongoing_duties.iter_mut().flatten() {
+            if rule.id == rule_id {
+                rule.countered.push(actor.to_owned());
+            }
+        }
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.settleOngoingDuties
+    pub(super) fn settle_ongoing_duties(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let count = self.state.ongoing_duties.as_ref().map_or(0, Vec::len);
+        for index in 0..count {
+            let Some(rule) = self.state.ongoing_duties.as_mut().and_then(|list| list.get_mut(index))
+            else {
+                continue;
+            };
+            if rule.turn != turn || rule.done == Some(true) {
+                continue;
+            }
+            rule.done = Some(true);
+            let rule = rule.clone();
+            if self.state.instances.get(&rule.source_id).is_none() {
+                continue;
+            }
+            let targets: Vec<String> = active_factions(&self.state)
+                .filter(|seat| {
+                    seat.seat_id != rule.actor
+                        && seat.race == rule.race
+                        && !rule.countered.contains(&seat.seat_id)
+                })
+                .map(|seat| format!("seat:{}", seat.seat_id))
+                .collect();
+            let previous = self.context.recording_event_effects;
+            let start = self.state.operations.len();
+            self.context.recording_event_effects = true;
+            let applied = targets.into_iter().try_for_each(|target| {
+                let op: EffectOp = literal(json!({"op": "adjustUnrest", "amount": 1}))?;
+                self.apply_ops(&rule.actor, &rule.source_id, &[op], &[target])
+            });
+            self.context.recording_event_effects = previous;
+            applied?;
+            let added: Vec<String> =
+                self.state.operations.iter().skip(start).map(|op| op.id.clone()).collect();
+            let play = self
+                .state
+                .event_plays
+                .iter()
+                .position(|play| Some(&play.id) == rule.play_id.as_ref())
+                .or_else(|| {
+                    self.state.event_plays.iter().rposition(|play| {
+                        play.source_instance_id.as_deref() == Some(rule.source_id.as_str())
+                    })
+                });
+            if let Some(play) = play.and_then(|index| self.state.event_plays.get_mut(index)) {
+                play.operation_ids.extend(added);
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyOngoingCard, the taunts kind
+    fn apply_taunts(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let target = targets.first().and_then(|id| self.state.instances.get(id));
+        let record = self.ongoing_taunts_record(actor, target);
+        let (Some(target), Some(record)) = (target, record) else {
+            return Err(EngineError::Rejected(
+                "Choose a card sponsored since your last action.".to_owned(),
+            ));
+        };
+        let definition = record.definition_id.clone();
+        let (target, owner) = (target.id.clone(), target.owner_seat.clone());
+        self.return_ranked_character(actor, &target, source_id)?;
+        let id = format!("taunts-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let ban = literal(json!({
+            "id": id, "actor": owner, "definitionId": definition, "turn": self.state.turn,
+        }))?;
+        self.state.ongoing_sponsor_bans.get_or_insert_default().push(ban);
+        self.record_benefit(json!({
+            "kind": "turnRule", "ruleEffectId": id, "seatId": actor, "amount": 1,
+        }))
+    }
+
+    // ts: Engine.returnRankedCharacter
+    /// The card goes back to its owner's hand as a new instance under its old id.
+    fn return_ranked_character(
+        &mut self,
+        actor: &str,
+        target_id: &str,
+        source_id: &str,
+    ) -> EngineResult<()> {
+        let before = self.instance(target_id)?.clone();
+        let mut ids = vec![target_id.to_owned()];
+        let mut children = Vec::new();
+        for child in self.attached_descendants(target_id)? {
+            children.push(self.instance(&child)?.clone());
+            ids.push(child);
+        }
+        let links: Vec<_> = self
+            .state
+            .grant_links
+            .iter()
+            .filter(|link| ids.contains(&link.source_instance_id))
+            .cloned()
+            .collect();
+        for id in &ids {
+            self.release_mark_grants(id)?;
+        }
+        for child in self.attached_descendants(target_id)? {
+            self.move_zone(&child, ZoneName::Discard)?;
+        }
+        let fresh_id = self.make_instance(&before.owner_seat, &before.definition_id, ZoneName::Hand)?;
+        let mut fresh = self
+            .state
+            .instances
+            .remove(&fresh_id)
+            .ok_or(EngineError::Invariant("returnRankedCharacter: the fresh card"))?;
+        let generation = before.entry_generation + 1;
+        self.move_zone(target_id, ZoneName::Hand)?;
+        fresh.id = target_id.to_owned();
+        fresh.entry_generation = generation;
+        let hand_key = fresh.secret_key.clone();
+        *self.instance_mut(target_id)? = fresh;
+        self.record_benefit(json!({
+            "kind": "cardReturn", "sourceInstanceId": source_id, "seatId": actor, "amount": 1,
+            "targetInstanceId": target_id, "targetEntryGeneration": before.entry_generation,
+            "cardReturn": {
+                "before": before, "afterGeneration": generation, "afterZone": "hand",
+                "handKey": hand_key, "children": children, "links": links,
+            },
+        }))
+    }
+
+    // ts: Engine.finishOngoingChoice, the squadron recover mode
+    fn recover_squadron(&mut self, actor: &str, source_id: &str, card_id: &str) -> EngineResult<()> {
+        let card = self.instance(card_id)?;
+        let cost = self.def(card)?.printed_cost;
+        let Some(cost) = cost.filter(|_| {
+            card.zone == ZoneName::Discard && self.zone_seat(card) == actor
+        }) else {
+            return Err(unrecoverable());
+        };
+        if !self.is_hand_squadron(card)?
+            || !self.ongoing_ready(actor, self.instance(source_id)?, "activate:lochley-recover")?
+        {
+            return Err(unrecoverable());
+        }
+        if let Some(error) = self.pay_influence(actor, cost as f64)? {
+            return Err(EngineError::Rejected(error));
+        }
+        self.begin_card_action(source_id, "activate:lochley-recover")?;
+        self.rotate_for_cost(source_id, actor)?;
+        let op: EffectOp = literal(json!({"op": "retrieveDiscardToHand"}))?;
+        self.apply_ops(actor, source_id, &[op], &[card_id.to_owned()])?;
+        self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)?;
+        self.open_discard_retrieve_responses()
+    }
+
     // ts: Engine.doomedSearchSource
-    pub(super) fn doomed_search_source(&self, source_id: &str) -> EngineResult<Option<Value>> {
+    pub(super) fn doomed_search_source(&self, actor: &str, source_id: &str) -> EngineResult<Option<Value>> {
         let Some(source) = self.state.instances.get(source_id) else {
             return Ok(None);
         };
         if self.state.phase != PhaseName::Action {
             return Ok(None);
         }
-        let trace = json!({"sourceId": source.id, "sourceGeneration": source.entry_generation});
         let action = self.state.source_actions.iter().flatten().any(|action| {
             Some(&action.id) == self.context.current_source_action_id.as_ref()
                 && action.source_id == source.id
                 && action.generation == source.entry_generation
         });
-        if action {
-            return Ok(Some(trace));
-        }
-        // An event's own play paths (committed, bypassing negation, in its window) are not traced.
-        if self.def(source)?.primary_type == CardType::Event {
-            return Err(EngineError::Unsupported("doomedSearchSource: an event"));
-        }
-        Ok(None)
+        let committed = self.context.committed_search_event.as_ref().is_some_and(|event| {
+            event.0 == actor && event.1 == source.id && event.2 == source.entry_generation
+        });
+        let attacking = self.state.attack_context.is_some();
+        let committing = !attacking
+            && self.context.negation_bypass.as_ref().is_some_and(|entry| {
+                entry.id == source.id && entry.generation == source.entry_generation
+            })
+            && self.behavior(source)?.is_some_and(|behavior| behavior.event.is_some());
+        let window = !attacking
+            && self.state.card_play_window.as_ref().is_some_and(|play| {
+                play.kind == CardPlayWindowKind::Event
+                    && play.actor == actor
+                    && play.source_id == source.id
+            });
+        Ok((action || committed || committing || window)
+            .then(|| json!({"sourceId": source.id, "sourceGeneration": source.entry_generation})))
     }
 
     // ts: the reduceAllFromSelectedPsi op of Engine.applyApplicableOps

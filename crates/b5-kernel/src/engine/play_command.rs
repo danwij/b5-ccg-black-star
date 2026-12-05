@@ -2004,10 +2004,11 @@ impl Engine {
             return Ok(false);
         }
         guard(event.round_event.is_some(), "roundSneakTarget")?;
-        guard(
-            event.ongoing_policy == Some(OngoingCardPolicy::Taunts),
-            "ongoingTauntsRecord",
-        )?;
+        if event.ongoing_policy == Some(OngoingCardPolicy::Taunts)
+            && self.ongoing_taunts_record(actor, Some(target)).is_none()
+        {
+            return Ok(false);
+        }
         guard(event.condition_event.is_some(), "eventAdditionalTargetLegal: a condition")?;
         guard(event.faction_event.is_some(), "eventAdditionalTargetLegal: a faction event")?;
         guard(event.entry_economy.is_some(), "liberatingAmount")?;
@@ -3050,6 +3051,15 @@ impl Engine {
         let op_start = self.state.operations.len();
         self.context.recording_event_effects =
             event.purge_mark_cost.is_some() || set(event.record_effects);
+        let committed = (self.state.phase == crate::model::PhaseName::Action
+            && self.state.attack_context.is_none())
+        .then(|| {
+            let generation = self.instance(card_id)?.entry_generation;
+            Ok::<_, EngineError>((actor.to_owned(), card_id.to_owned(), generation))
+        })
+        .transpose()?;
+        let prior_search_event =
+            std::mem::replace(&mut self.context.committed_search_event, committed);
         let effects = self.play_effects(
             actor,
             card_id,
@@ -3067,6 +3077,7 @@ impl Engine {
             &trade,
         );
         self.context.recording_event_effects = false;
+        self.context.committed_search_event = prior_search_event;
         effects?;
         self.move_zone(
             card_id,
@@ -4131,11 +4142,6 @@ impl Engine {
                 .flatten()
                 .any(|rule| rule.source_id == card_id)
                 || state
-                    .ongoing_duties
-                    .iter()
-                    .flatten()
-                    .any(|rule| rule.source_id == card_id)
-                || state
                     .condition_rules
                     .iter()
                     .flatten()
@@ -4191,6 +4197,13 @@ impl Engine {
                 }),
             "finishPlay: a rule the event left",
         )?;
+        // ts: the ongoing duties of Engine.finishPlay
+        let play = self.state.event_plays.last().map(|play| play.id.clone());
+        for rule in self.state.ongoing_duties.iter_mut().flatten() {
+            if rule.source_id == card_id && rule.play_id.is_none() {
+                rule.play_id.clone_from(&play);
+            }
+        }
         let card = self.instance_mut(card_id)?;
         card.political_event_choice = None;
         card.directed_event_plan = None;

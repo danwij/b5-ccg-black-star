@@ -1284,6 +1284,7 @@ impl Engine {
                     | "corporate-promotion"
                     | "promotion-fleet-discount"
                     | "ongoing-choice"
+                    | "ongoing-counter"
                     | "response-card"
                     | "entry-policy-selection"
                     | "entry-economy-choice"
@@ -1303,6 +1304,7 @@ impl Engine {
                     | "war-target"
                     | "faction-pair-conflict-target"
                     | "motive-payment"
+                    | "search"
                     | "search-outcome"
                     | "time-jump-target"
                     | "sponsor-pick"
@@ -1568,6 +1570,9 @@ impl Engine {
             return self.finish_blackmail_verdict(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
+        if flow == Some("search") {
+            return self.finish_open_search(actor, pending, &option);
+        }
         if flow == Some("search-outcome") {
             return self.finish_raid_outcome(actor, &option, pending);
         }
@@ -1829,6 +1834,9 @@ impl Engine {
                 return unsupported("resolveOptionNative: response card");
             }
             return self.finish_lorien_promotion(actor, pending, &option);
+        }
+        if flow == Some("ongoing-counter") {
+            return self.finish_ongoing_counter(actor, pending, &option);
         }
         if flow == Some("ongoing-choice") {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("store") {

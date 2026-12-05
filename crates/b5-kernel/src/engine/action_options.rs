@@ -545,6 +545,7 @@ impl Engine {
         if self.state.phase == PhaseName::Action && self.state.substep != "mercenary" {
             collected.options.extend(self.inspection_declaration_options(actor)?);
         }
+        collected.options.extend(self.ongoing_counter_actions(actor)?);
         self.board_action_guards(actor)?;
         collected.options.extend(self.attachment_action_options(actor)?);
         self.zone_actions(actor, &mut collected)?;
@@ -941,15 +942,6 @@ impl Engine {
     /// The families from `ongoingCounterActions` to `canReturnHostEnhancement`.
     fn board_action_guards(&self, actor: &str) -> EngineResult<()> {
         let turn = self.state.turn;
-        // ongoingCounterActions
-        guard(
-            self.state
-                .ongoing_duties
-                .iter()
-                .flatten()
-                .any(|duty| duty.turn == turn && duty.actor != actor),
-            "ongoingCounterActions",
-        )?;
         // martialLawActions, shadowwatchActions and the reactionActions continuity sources
         guard(
             self.any_continuity_source(&[

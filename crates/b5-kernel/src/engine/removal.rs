@@ -409,7 +409,7 @@ impl Engine {
     }
 
     /// Take back the ambassador marks the leaving card granted.
-    fn release_mark_grants(&mut self, id: &str) -> EngineResult<()> {
+    pub(super) fn release_mark_grants(&mut self, id: &str) -> EngineResult<()> {
         let links: Vec<(String, MarkName, f64)> = self
             .state
             .grant_links

@@ -1,0 +1,288 @@
+//! Reward ops that record a lasting rule or choice.
+
+use serde_json::{Value, json};
+
+use super::{Engine, error::EngineResult, helpers::literal};
+use super::error::EngineError;
+use super::helpers::active_factions;
+use crate::model::{EffectOp, MarkName};
+use crate::model::CardType;
+use super::helpers::{controlled, faction};
+
+
+impl Engine {
+    // ts: the marks kind of the scheduleEconomy op
+    fn schedule_mark_economy(&mut self, source_id: &str) -> EngineResult<()> {
+        let seats: Vec<String> =
+            active_factions(&self.state).map(|seat| seat.seat_id.clone()).collect();
+        for recipient in seats {
+            let id = format!("marks-allowance-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let grant = literal(json!({
+                "id": id, "turn": self.state.turn + 1, "amount": 0,
+                "markAtActivation": "destiny", "countsForInitiative": false,
+            }))?;
+            self.faction_mut(&recipient)?.scheduled_influence.get_or_insert_default().push(grant);
+            self.record_benefit(json!({
+                "kind": "scheduledInfluence", "seatId": recipient, "amount": 0,
+                "ruleEffectId": id,
+            }))?;
+            let payment: EffectOp = literal(json!({
+                "op": "scheduleReadyPayment", "amount": 1, "timing": "endReady",
+            }))?;
+            let target = format!("seat:{recipient}");
+            self.apply_ops(&recipient, source_id, &[payment], &[target])?;
+            self.state
+                .ready_payments
+                .as_mut()
+                .and_then(|payments| payments.last_mut())
+                .ok_or(EngineError::Invariant("a marked ready payment"))?
+                .per_mark = Some(literal(json!("doom"))?);
+        }
+        Ok(())
+    }
+
+    // ts: the scheduleEconomy op of Engine.applyApplicableOps
+    pub(super) fn apply_schedule_economy(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let kind = op.get("kind").and_then(Value::as_str);
+        let rule_kind = match kind {
+            Some("locations") => Some("location-sponsorship"),
+            Some("second-conflict") => Some("extra-card-conflict"),
+            Some("catchup-draw") => Some("catchup-draw"),
+            _ => None,
+        };
+        if let Some(rule_kind) = rule_kind {
+            let id = format!("economy-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let named: Vec<&str> = targets.iter().map(String::as_str).collect();
+            let turn = self.state.turn + 1;
+            let rule = literal(json!({
+                "id": id, "kind": rule_kind, "sourceId": source_id, "actorSeat": actor,
+                "targetSeat": self.target_seat(&named, actor), "startTurn": turn, "endTurn": turn,
+                "passedSeats": [],
+            }))?;
+            self.state.turn_rules.get_or_insert_default().push(rule);
+            self.record_benefit(json!({
+                "kind": "turnRule", "seatId": actor, "amount": 1, "ruleEffectId": id,
+            }))?;
+        }
+        if kind == Some("marks") {
+            return self.schedule_mark_economy(source_id);
+        }
+        if kind != Some("strife-sponsors") {
+            return match rule_kind {
+                Some(_) => Ok(()),
+                None => Err(EngineError::Unsupported("applyOps: scheduleEconomy: another kind")),
+            };
+        }
+        let mut ranked = Vec::new();
+        for seat in active_factions(&self.state) {
+            ranked.push((seat.seat_id.clone(), self.faction_mark_total(seat, MarkName::Strife)?));
+        }
+        ranked.sort_by(|a, b| b.1.total_cmp(&a.1));
+        let Some((recipient, marks)) = ranked.first() else {
+            return Ok(());
+        };
+        if ranked.get(1).is_some_and(|next| next.1 >= *marks) {
+            return Ok(());
+        }
+        let id = format!("sponsor-allowance-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let grant = literal(json!({
+            "id": id, "turn": self.state.turn + 1, "amount": 4, "purpose": "character-sponsor",
+            "countsForInitiative": false,
+        }))?;
+        self.faction_mut(recipient)?.scheduled_influence.get_or_insert_default().push(grant);
+        self.record_benefit(json!({
+            "kind": "scheduledInfluence", "seatId": recipient, "amount": 4, "ruleEffectId": id,
+        }))
+    }
+
+    // ts: the supplyWithoutParticipation op of Engine.applyApplicableOps
+    pub(super) fn apply_supply_without_participation(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let changed =
+            || EngineError::Rejected("That participation effect target changed.".to_owned());
+        let target = targets
+            .first()
+            .and_then(|id| self.state.instances.get(id))
+            .ok_or_else(changed)?;
+        if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {
+            return Err(changed());
+        }
+        let (target, generation) = (target.id.clone(), target.entry_generation);
+        let source_generation = self.instance(source_id)?.entry_generation;
+        let id = format!("participation-control-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let mut effect = json!({
+            "id": id, "sourceId": source_id, "sourceGeneration": source_generation,
+            "kind": "supply-only", "turn": self.state.turn, "sourceSeat": actor,
+            "targetId": target, "generation": generation,
+        });
+        if let (Some(fields), Some(action)) =
+            (effect.as_object_mut(), self.ongoing_action_id(source_id)?)
+        {
+            fields.insert("actionId".to_owned(), json!(action));
+        }
+        let effect = literal(effect)?;
+        self.state.participation_effects.get_or_insert_default().push(effect);
+        self.record_benefit(json!({
+            "kind": "participationEffect", "seatId": actor, "amount": 1, "ruleEffectId": id,
+        }))
+    }
+
+    // ts: the grantAbilityAction op of Engine.applyApplicableOps
+    pub(super) fn apply_grant_ability_action(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let fixed = op.get("fixedTarget").and_then(Value::as_bool) == Some(true);
+        let target = if fixed {
+            let card = targets
+                .first()
+                .and_then(|id| self.state.instances.get(id))
+                .filter(|card| self.in_play(card))
+                .ok_or_else(|| EngineError::Rejected("Choose an in-play target.".to_owned()))?;
+            Some(json!({"id": card.id, "generation": card.entry_generation}))
+        } else {
+            None
+        };
+        let id = format!("ability-grant-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let mut grant = json!({
+            "id": id, "questionSourceId": source_id, "seatId": actor, "turn": self.state.turn,
+            "spec": op.get("spec"),
+        });
+        if let (Some(fields), Some(target)) = (grant.as_object_mut(), target) {
+            fields.insert("target".to_owned(), target);
+        }
+        let grant = literal(grant)?;
+        self.state.granted_ability_actions.get_or_insert_default().push(grant);
+        self.record_benefit(json!({
+            "kind": "abilityActionGrant", "seatId": actor, "amount": 1, "ruleEffectId": id,
+        }))
+    }
+
+    // ts: the racialEvent op of Engine.applyApplicableOps
+    pub(super) fn apply_racial_event(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let choice = self.instance(source_id)?.racial_event_choice.clone();
+        let choice = serde_json::to_value(choice)
+            .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+        match op.get("kind").and_then(Value::as_str) {
+            Some("power-play") => {
+                let before = faction(&self.state, actor)?.unrest;
+                let amount = choice.get("unrest").cloned().unwrap_or_else(|| json!(0));
+                let raise: EffectOp =
+                    literal(json!({"op": "adjustUnrest", "amount": amount, "who": "actor"}))?;
+                self.apply_ops(actor, source_id, &[raise], &[])?;
+                let gained = faction(&self.state, actor)?.unrest - before;
+                if gained > 0 {
+                    let mark: EffectOp =
+                        literal(json!({"op": "addMark", "mark": "shadow", "amount": gained}))?;
+                    let target: Vec<String> = targets.iter().take(1).cloned().collect();
+                    self.apply_ops(actor, source_id, &[mark], &target)?;
+                }
+            }
+            Some("reputation") => {
+                let ambassador = self
+                    .ambassador_card(faction(&self.state, actor)?)
+                    .ok_or_else(|| EngineError::Rejected("No current ambassador.".to_owned()))?;
+                let mut amount = choice
+                    .get("fleets")
+                    .and_then(Value::as_array)
+                    .map_or(0.0, |fleets| fleets.len() as f64);
+                for mark in [MarkName::Destiny, MarkName::Shadow, MarkName::Vorlon] {
+                    amount += self.mark_total(ambassador, mark)?;
+                }
+                if amount > 0.0 {
+                    let target = ambassador.id.clone();
+                    let boost: EffectOp = literal(json!({
+                        "op": "continuousAbility", "ability": "diplomacy", "amount": amount,
+                        "until": "endOfTurn",
+                    }))?;
+                    self.apply_ops(actor, source_id, &[boost], &[target])?;
+                }
+            }
+            _ => {
+                let mut narns = Vec::new();
+                for card in controlled(&self.state.instances, actor) {
+                    if self.in_play(card)
+                        && self.def(card)?.primary_type == CardType::Character
+                        && self.loyal_to(card, Some("Narn"))?
+                    {
+                        narns.push(card.id.clone());
+                    }
+                }
+                for target in narns {
+                    let resist: EffectOp = literal(json!({
+                        "op": "grantAttackDamageResist", "amount": 3, "until": "endOfTurn",
+                    }))?;
+                    self.apply_ops(actor, source_id, &[resist], &[target])?;
+                }
+                if self.faction_mark_total(faction(&self.state, actor)?, MarkName::Destiny)? >= 5.0 {
+                    let id = format!("event-return-{}", self.state.next_serial);
+                    self.state.next_serial += 1;
+                    let item = literal(json!({
+                        "id": id, "actor": actor, "sourceId": source_id,
+                        "generation": self.instance(source_id)?.entry_generation,
+                        "turn": self.state.turn, "resolved": false,
+                    }))?;
+                    self.state.end_turn_event_returns.get_or_insert_default().push(item);
+                    self.record_benefit(json!({
+                        "kind": "eventRecovery", "ruleEffectId": id, "seatId": actor, "amount": 1,
+                    }))?;
+                }
+            }
+        }
+        self.instance_mut(source_id)?.racial_event_choice = None;
+        Ok(())
+    }
+
+    // ts: the grantAttackDamageResist op of Engine.applyApplicableOps
+    pub(super) fn apply_attack_damage_resist(
+        &mut self,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let id = targets
+            .first()
+            .filter(|id| self.state.instances.get(id.as_str()).is_some())
+            .ok_or_else(|| EngineError::Rejected("Choose a target.".to_owned()))?;
+        if op.get("until").and_then(Value::as_str) != Some("endOfTurn") {
+            return Ok(());
+        }
+        let amount = op
+            .get("amount")
+            .and_then(Value::as_i64)
+            .ok_or(EngineError::Unsupported("applyOps: a resistance amount"))?;
+        let turn = self.state.turn;
+        let card = self.instance_mut(id)?;
+        let total = card.attack_damage_resist_until_eot.unwrap_or(0) + amount;
+        card.attack_damage_resist_until_eot = Some(total);
+        let (seat, generation) = (card.controller_seat.clone(), card.entry_generation);
+        self.record_benefit(json!({
+            "kind": "attackResistance", "amount": amount, "seatId": seat, "targetInstanceId": id,
+            "targetEntryGeneration": generation, "effectTurn": turn,
+        }))
+    }
+
+}

@@ -1798,6 +1798,11 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "grantAttackDamageResist"
+                            || kind == "racialEvent"
+                            || kind == "grantAbilityAction"
+                            || kind == "supplyWithoutParticipation"
+                            || kind == "scheduleEconomy"
                             || kind == "reduceAllFromSelectedPsi"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
@@ -3263,7 +3268,22 @@ impl Engine {
                 self.apply_reduce_all_from_selected_psi(actor, source_id, targets)
             }
             "gestalt" => self.apply_gestalt(actor, source_id, targets),
-            "ongoingCard" => self.apply_ongoing_card(actor, source_id, op),
+            "searchDeck" => {
+                let count = op
+                    .get("count")
+                    .and_then(Value::as_u64)
+                    .and_then(|count| usize::try_from(count).ok())
+                    .ok_or(EngineError::Unsupported("applyOps: a search count"))?;
+                self.open_search(actor, count, source_id)
+            }
+            "scheduleEconomy" => self.apply_schedule_economy(actor, source_id, op, targets),
+            "supplyWithoutParticipation" => {
+                self.apply_supply_without_participation(actor, source_id, targets)
+            }
+            "grantAbilityAction" => self.apply_grant_ability_action(actor, source_id, op, targets),
+            "racialEvent" => self.apply_racial_event(actor, source_id, op, targets),
+            "grantAttackDamageResist" => self.apply_attack_damage_resist(op, targets),
+            "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),
             "reverseLastUnrestChange" => {
@@ -6475,7 +6495,7 @@ impl Engine {
                 }))
             .then(|| json!({"sourceId": source_id, "sourceGeneration": generation}))
         } else {
-            self.doomed_search_source(source_id)?
+            self.doomed_search_source(actor, source_id)?
         };
         let mut matches = Vec::new();
         for id in self.deck(actor) {
