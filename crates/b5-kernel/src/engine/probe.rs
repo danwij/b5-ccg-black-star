@@ -5061,12 +5061,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "rememberCharacterControllers" if args.is_empty() => mutate(engine, Engine::remember_character_controllers),
         "beginReadyHealing" if args.is_empty() => mutate(engine, Engine::begin_ready_healing),
         "recordAgendaConflictOutcomes" if args.len() == 1 => {
-            let id = args.first().and_then(|conflict| conflict.get("id")).and_then(Value::as_str)
+            let id = args.first().and_then(|conflict| conflict.get("id").unwrap_or(conflict).as_str())
                 .ok_or_else(|| arguments.error(0, "expected a conflict"))?;
             mutate(engine, |copy| copy.record_agenda_conflict_outcomes(id))
         }
         "settleCouncilConflictPenalties" if args.len() == 1 => {
-            let id = args.first().and_then(|conflict| conflict.get("id")).and_then(Value::as_str)
+            let id = args.first().and_then(|conflict| conflict.get("id").unwrap_or(conflict).as_str())
                 .ok_or_else(|| arguments.error(0, "expected a conflict"))?;
             mutate(engine, |copy| copy.settle_council_conflict_penalties(id))
         }
