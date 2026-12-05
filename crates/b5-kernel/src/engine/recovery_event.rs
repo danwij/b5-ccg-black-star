@@ -306,42 +306,47 @@ impl Engine {
         Ok(())
     }
 
-    pub(super) fn continue_not_dead_yet_ready(&mut self) -> EngineResult<()> {
+    // ts: Engine.continueEventReadies
+    pub(super) fn continue_event_readies(&mut self) -> EngineResult<()> {
         if self.state.pending.is_some() {
             return Ok(());
         }
-        let Some(queue) = self.state.event_ready_queue.clone() else { return Ok(()); };
-        let Some(source) = self.state.instances.get(&queue.source_id) else {
-            return Err(EngineError::Unsupported("continueEventReadies: a missing source"));
-        };
-        if !self.behavior(source)?.is_some_and(|b| b.id == "event.not-dead-yet")
-            || queue.preserve != Some(false) || queue.entries.len() > 1
-        {
-            return Err(EngineError::Unsupported("continueEventReadies"));
-        }
-        self.state.event_ready_queue = None;
-        if queue.source_generation.0 != source.entry_generation as f64 || queue.turn.0 != self.state.turn as f64 {
+        let Some(queue) = self.state.event_ready_queue.as_ref() else { return Ok(()); };
+        let (source_id, actor) = (queue.source_id.clone(), queue.actor.clone());
+        let current = self.state.instances.get(&source_id).is_some_and(|source| {
+            queue.source_generation.0 == source.entry_generation as f64
+        }) && queue.turn.0 == self.state.turn as f64;
+        if !current {
+            self.state.event_ready_queue = None;
             return Ok(());
         }
-        let spec = literal(json!({"preserve":false, "own":true}))?;
-        let Some(entry) = queue.entries.first() else { return Ok(()); };
-        let Some(target) = self.state.instances.get(&entry.id) else { return Ok(()); };
-        if target.entry_generation != entry.generation || !self.ready_target_legal(&queue.actor, &spec, target)? {
-            return Ok(());
+        let spec: crate::model::ReadyActionSpec =
+            literal(json!({"preserve": queue.preserve.unwrap_or(true), "own": true}))?;
+        while self.state.pending.is_none() {
+            let Some(queue) = self.state.event_ready_queue.as_mut() else { break; };
+            if queue.entries.is_empty() {
+                break;
+            }
+            let entry = queue.entries.remove(0);
+            let Some(target) = self.state.instances.get(&entry.id) else { continue; };
+            if target.entry_generation != entry.generation
+                || !self.ready_target_legal(&actor, &spec, target)?
+            {
+                continue;
+            }
+            if self.hunted_ready_cost(target)? > 0.0 {
+                return Err(EngineError::Unsupported("continueEventReadies: a paid ready"));
+            }
+            let play = self.state.event_plays.iter().rev().find(|play| {
+                play.source_instance_id.as_deref() == Some(source_id.as_str())
+                    && !play.reversed && play.turn == Some(self.state.turn)
+            }).map(|play| play.id.clone());
+            self.assembly_receipt(play.as_deref(), |engine| {
+                engine.begin_ready_action(&actor, &source_id, &entry.id, &spec)
+            })?;
         }
-        if self.hunted_ready_cost(target)? > 0.0 {
-            return Err(EngineError::Unsupported("Not Dead Yet: a paid ready"));
-        }
-        let start = self.state.operations.len();
-        self.begin_ready_action(&queue.actor, &queue.source_id, &entry.id, &spec)?;
-        let ids = self.state.operations.iter().skip(start)
-            .filter(|op| op.causal_rule_id.as_ref().is_none_or(String::is_empty))
-            .map(|op| op.id.clone()).collect::<Vec<_>>();
-        if let Some(play) = self.state.event_plays.iter_mut().rev().find(|play| {
-            play.source_instance_id.as_deref() == Some(queue.source_id.as_str())
-                && !play.reversed && play.turn == Some(self.state.turn)
-        }) {
-            play.operation_ids.extend(ids);
+        if self.state.pending.is_none() {
+            self.state.event_ready_queue = None;
         }
         Ok(())
     }

@@ -849,7 +849,7 @@ impl Engine {
             "promptQueuedHolo",
         )?;
         if self.state.event_ready_queue.is_some() {
-            self.continue_not_dead_yet_ready()?;
+            self.continue_event_readies()?;
         }
         if self.state.pending.is_some() || !self.state.response_queue.is_empty() {
             return Ok(());

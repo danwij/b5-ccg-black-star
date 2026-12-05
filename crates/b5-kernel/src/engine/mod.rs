@@ -61,6 +61,7 @@ mod entry;
 pub mod error;
 mod event_costs;
 mod events;
+mod faction_event;
 mod chaos_reigns;
 mod council_outcomes;
 mod deck_order_inspection;

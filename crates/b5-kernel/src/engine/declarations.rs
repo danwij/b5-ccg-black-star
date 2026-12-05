@@ -1290,6 +1290,8 @@ impl Engine {
                     | "response-card"
                     | "entry-policy-selection"
                     | "assembly-choice"
+                    | "faction-event-selection"
+                    | "resigned-turns"
                     | "entry-economy-choice"
                     | "entry-economy-cost"
                     | "first-free-type"
@@ -1863,6 +1865,9 @@ impl Engine {
         }
         if flow == Some("buy") {
             return self.finish_buy(actor, &option);
+        }
+        if matches!(flow, Some("faction-event-selection" | "resigned-turns")) {
+            return self.finish_faction_event_choice(actor, pending, option_ids);
         }
         if flow == Some("assembly-choice") {
             return self.finish_assembly(actor, option_ids, pending);

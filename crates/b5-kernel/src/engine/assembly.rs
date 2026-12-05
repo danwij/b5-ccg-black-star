@@ -357,7 +357,7 @@ impl Engine {
     }
 
     /// Engine.assemblyReceipt: the effects join the event play's reversible records.
-    fn assembly_receipt(
+    pub(super) fn assembly_receipt(
         &mut self,
         play_id: Option<&str>,
         apply: impl FnOnce(&mut Self) -> EngineResult<()>,

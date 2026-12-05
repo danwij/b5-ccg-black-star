@@ -979,7 +979,11 @@ impl Engine {
             Some(_) => return Err(EngineError::Unsupported("prepareEntryPolicyEvent")),
             None => {}
         }
-        guard(event.faction_event.is_some(), "prepareFactionEvent")?;
+        if let Some(kind) = event.faction_event
+            && self.prepare_faction_event(actor, card_id, kind, target_id)?
+        {
+            return Ok(None);
+        }
         if let Some(tactic) = event.participant_tactic {
             guard(tactic != crate::model::ParticipantTacticKind::Cost, "prepareParticipantTactic")?;
             if self.prepare_at_any_cost(actor, card_id)? {
@@ -2117,7 +2121,14 @@ impl Engine {
             return Ok(false);
         }
         guard(event.condition_event.is_some(), "eventAdditionalTargetLegal: a condition")?;
-        guard(event.faction_event.is_some(), "eventAdditionalTargetLegal: a faction event")?;
+        if event.faction_event == Some(crate::model::FactionEventKind::Resigned)
+            && (own
+                || !self.state.factions.iter().any(|seat| {
+                    seat.ambassador_instance_id.as_deref() == Some(target.id.as_str())
+                }))
+        {
+            return Ok(false);
+        }
         if event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Liberating)
             && self.liberating_amount(&target.controller_seat)? <= 0
         {
@@ -2159,7 +2170,13 @@ impl Engine {
             "healingPointBudget",
         )?;
         guard(set(event.medical_assistance), "eventAdditionalTargetLegal: medical aid")?;
-        guard(event.effect_text_cost.is_some(), "eventAdditionalTargetLegal: an effect cost")?;
+        {
+            use crate::model::EventBehaviorEffectTextCost as Cost;
+            guard(
+                !matches!(event.effect_text_cost, None | Some(Cost::Delegate | Cost::Resigned | Cost::Destiny)),
+                "eventAdditionalTargetLegal: an effect cost",
+            )?;
+        }
         if let Some(treatment) = event.casualty_treatment
             && !self.casualty_target_legal(actor, treatment, target)?
         {
@@ -3214,9 +3231,11 @@ impl Engine {
         self.context.recording_event_effects = false;
         self.context.committed_search_event = prior_search_event;
         effects?;
+        let destiny_enhancement = event.faction_event == Some(crate::model::FactionEventKind::Destiny)
+            && event.destiny_mode.is_some_and(|mode| mode.0 == 10.0);
         self.move_zone(
             card_id,
-            if stays {
+            if stays || destiny_enhancement {
                 ZoneName::Support
             } else {
                 ZoneName::Discard
@@ -3247,7 +3266,7 @@ impl Engine {
             marks_required,
         };
         if !reversal {
-            let entry = stays
+            let entry = (stays || destiny_enhancement)
                 .then(|| self.instance(card_id).map(|card| card.entry_generation))
                 .transpose()?;
             self.record_event_play(actor, card_id, event, &targets, paid, op_start)?;
@@ -3673,7 +3692,11 @@ impl Engine {
         trade: &[(String, bool)],
     ) -> EngineResult<()> {
         if (event.conflict_modifier == Some(crate::model::ConflictModifierKind::Demons)
-            || event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Soul))
+            || event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Soul)
+            || matches!(
+                event.faction_event,
+                Some(crate::model::FactionEventKind::Delegate | crate::model::FactionEventKind::Resigned)
+            ))
             && let Some(id) = choices.rotation_cost_id.as_deref().filter(|id| !id.is_empty())
         {
             let payer = self.instance(id)?;

@@ -1681,6 +1681,7 @@ impl Engine {
                                 || kind == "scheduleDrawObligation"
                                 || kind == "discardEnhancementReversibly"
                                 || kind == "promoteReversibly"
+                                || kind == "factionEvent"
                             || kind == "grantCombatRestriction"
                             || kind == "grantCannotBeAttacked"
                             || (kind == "mercenaryBidBonus"
@@ -2001,6 +2002,7 @@ impl Engine {
                         | "scheduleDrawObligation"
                         | "discardEnhancementReversibly"
                         | "promoteReversibly"
+                        | "factionEvent"
                         | "conflictStrength"
                         | "conflictModifier"
                         | "conflictPolicy"
@@ -2364,7 +2366,7 @@ impl Engine {
             && self.behavior(self.instance(source)?)?.is_some_and(|behavior| {
                 matches!(behavior.id.as_str(), "character.movekk" | "fleet.drakh-raiders")
             });
-        guard(primary != CardType::Character && !fleet_effect, "rotateTargetIfReady: not a character")?;
+        guard(primary == CardType::Fleet && !fleet_effect, "rotateTargetIfReady: a fleet")?;
         let can_rotate = if fleet_effect {
             self.can_effect_rotate_fleet(actor, card)?
         } else {
@@ -4428,6 +4430,10 @@ impl Engine {
                 Ok(())
             }
             "promoteReversibly" => self.promote_reversibly(actor, targets),
+            "factionEvent" => {
+                let kind = literal(op.get("kind").cloned().unwrap_or(Value::Null))?;
+                self.apply_faction_event(actor, source_id, kind, targets)
+            }
             "gainInfluenceOtherFactionsOfTargetRace" => {
                 let target = self.target_seat(&borrowed(targets), actor);
                 let race = &faction(&self.state, &target)?.race;
