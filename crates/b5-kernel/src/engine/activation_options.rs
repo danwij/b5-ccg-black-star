@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 58] = [
+const SUPPORTED_KEYS: [&str; 59] = [
+    "targetOtherZathras",
     "peaceTension",
     "choiceId",
     "label",
@@ -1355,6 +1356,23 @@ impl Engine {
             })
         {
             return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, targetOtherZathras
+        if ability.target_other_zathras == Some(true) {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            if target.id == source.id
+                || !self.is_current_zathras_character(target)?
+                || !self.in_play(target)
+                || target.rotated
+                || target.neutralized
+                || !self.can_rotate_for_activation(target, actor)?
+                || self.payment_spendable(faction(&self.state, actor)?)?
+                    < self.host_rotate_influence_cost(source)? + self.host_rotate_influence_cost(target)?
+            {
+                return Ok(false);
+            }
         }
         // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
         if ability.ops.iter().any(|op| op.op() == "agendaRoundNeutralize") {

@@ -99,7 +99,7 @@ impl Engine {
     }
 
     // ts: Engine.isCurrentZathrasCharacter
-    fn is_current_zathras_character(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn is_current_zathras_character(&self, card: &CardInstance) -> EngineResult<bool> {
         let definition = self.def(card)?;
         // A converted type is an enhancement, contingency or aftermath, never a character.
         let current = card.converted_card_type.is_none()
