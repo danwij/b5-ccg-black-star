@@ -787,6 +787,124 @@ impl Engine {
     }
 
     // ts: the normal-heal-amount branch of Engine.resolveOptionNative
+    pub(super) fn finish_service_restore(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source_id = js_string(pending.resume.get("sourceId"))?;
+        let behavior = self.behavior(self.instance(&source_id)?)?;
+        let Some(ability) = behavior.as_deref().and_then(|behavior| {
+            super::action_options::activation_choices(behavior).into_iter().find(|ability| {
+                ability.choice_id.as_deref().unwrap_or("")
+                    == pending.resume.get("choiceId").and_then(Value::as_str).unwrap_or("")
+                    && ability.optional_restore_up_to.is_some()
+            })
+        }).cloned() else {
+            return rejected("That ability changed.");
+        };
+        let amount = option.parse::<i64>()
+            .map_err(|_| EngineError::Rejected("That restoration quantity changed.".to_owned()))?;
+        let target = pending.resume.get("targetId").and_then(Value::as_str).map(str::to_owned);
+        self.finish_activate(actor, &source_id, target.as_deref(), &ability, Some(amount as f64))
+    }
+
+    pub(super) fn finish_purge_mark_activation(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source_id = js_string(pending.resume.get("instanceId"))?;
+        let behavior = self.behavior(self.instance(&source_id)?)?;
+        let Some(ability) = behavior.as_deref().and_then(|behavior| {
+            super::action_options::activation_choices(behavior).into_iter().find(|ability| {
+                ability.choice_id.as_deref().unwrap_or("")
+                    == pending.resume.get("choiceId").and_then(Value::as_str).unwrap_or("")
+                    && ability.rotate_target_and_purge_mark == Some(true)
+            })
+        }).cloned() else {
+            return rejected("That ability changed.");
+        };
+        let target = js_string(pending.resume.get("targetId"))?;
+        self.finish_activate_with(actor, &source_id, Some(&target), &ability, None, None, Some(option))
+    }
+
+    pub(super) fn finish_activation_mark_cost(
+        &mut self, actor: &str, options: &[String], pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source_id = js_string(pending.resume.get("sourceId"))?;
+        let behavior = self.behavior(self.instance(&source_id)?)?;
+        let Some(ability) = behavior.as_deref().and_then(|behavior| {
+            super::action_options::activation_choices(behavior).into_iter().find(|ability| {
+                ability.choice_id.as_deref().unwrap_or("")
+                    == pending.resume.get("choiceId").and_then(Value::as_str).unwrap_or("")
+                    && super::activation_options::generic_mark_cost(ability).is_some()
+            })
+        }).cloned() else {
+            return rejected("That ability changed.");
+        };
+        if !self.entry_is(&source_id, pending.resume.get("generation"))
+            || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+        {
+            return rejected("That mark payment target changed.");
+        }
+        let target = pending.resume.get("targetId").and_then(Value::as_str).map(str::to_owned);
+        let mut holders = Vec::new();
+        for option in options {
+            if pending.resume.get("entries").and_then(|entries| entries.get(option)).is_none() {
+                return rejected("Choose offered marks.");
+            }
+            holders.push(option.split('|').next().unwrap_or_default().to_owned());
+        }
+        self.finish_activate_with(actor, &source_id, target.as_deref(), &ability, None, None, Some(&holders.join(",")))
+    }
+
+    /// Whether a mark payment is for a `purgeFactionMarkCost`, not a card's own search cost.
+    pub(super) fn activation_has_mark_cost(&self, pending: &PendingChoice) -> EngineResult<bool> {
+        let Some(source) = pending.resume.get("sourceId").and_then(Value::as_str) else {
+            return Ok(false);
+        };
+        Ok(self.behavior(self.instance(source)?)?.is_some_and(|behavior| {
+            super::action_options::activation_choices(&behavior)
+                .into_iter()
+                .any(|ability| super::activation_options::generic_mark_cost(ability).is_some())
+        }))
+    }
+
+    pub(super) fn activation_selects_ready(&self, pending: &PendingChoice) -> EngineResult<bool> {
+        let Some(source) = pending.resume.get("sourceId").and_then(Value::as_str) else {
+            return Ok(false);
+        };
+        Ok(self.behavior(self.instance(source)?)?.is_some_and(|behavior| {
+            super::action_options::activation_choices(&behavior).into_iter().any(|ability| {
+                ability.ready_character_selection.is_some()
+                    && ability.choice_id.as_deref().unwrap_or("")
+                        == pending.resume.get("choiceId").and_then(Value::as_str).unwrap_or("")
+            })
+        }))
+    }
+
+    pub(super) fn finish_group_ready_selection(
+        &mut self, actor: &str, options: &[String], pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source_id = js_string(pending.resume.get("sourceId"))?;
+        if !self.entry_is(&source_id, pending.resume.get("generation"))
+            || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+        {
+            return rejected("Those service recipients are no longer legal.");
+        }
+        for option in options {
+            let offered = pending.resume.get("entries").and_then(|entries| entries.get(option));
+            if offered.is_none() || !self.entry_is(option, offered) {
+                return rejected("Those service recipients are no longer legal.");
+            }
+        }
+        let behavior = self.behavior(self.instance(&source_id)?)?;
+        let Some(ability) = behavior.as_deref().and_then(|behavior| {
+            super::action_options::activation_choices(behavior).into_iter()
+                .find(|ability| ability.ready_character_selection.is_some())
+        }).cloned() else {
+            return rejected("That ability changed.");
+        };
+        self.finish_activate_with(actor, &source_id, None, &ability, None, None, Some(&options.join(",")))
+    }
+
     pub(super) fn finish_matheson_healing(
         &mut self, actor: &str, option: &str, pending: &PendingChoice,
     ) -> EngineResult<()> {

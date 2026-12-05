@@ -573,6 +573,39 @@ impl Engine {
     }
 
     /// One pass of the pump loop up to the pending-choice check. `Ok(true)` stops the pump.
+    // ts: Engine.continueGroupReadying
+    pub(super) fn continue_group_readying(&mut self) -> EngineResult<()> {
+        loop {
+            if self.state.pending.is_some() {
+                break;
+            }
+            let Some(queue) = self.state.group_ready_queue.as_mut() else {
+                return Ok(());
+            };
+            if queue.turn != self.state.turn || !self.state.instances.contains_key(&queue.source_id) {
+                self.state.group_ready_queue = None;
+                return Ok(());
+            }
+            if queue.entries.is_empty() {
+                break;
+            }
+            let entry = queue.entries.remove(0);
+            let (actor, source) = (queue.actor.clone(), queue.source_id.clone());
+            let spec: crate::model::ReadyActionSpec =
+                literal(serde_json::json!({"preserve": false, "own": true}))?;
+            if let Some(target) = self.state.instances.get(&entry.id)
+                && target.entry_generation == entry.generation
+                && self.ready_target_legal(&actor, &spec, target)?
+            {
+                self.begin_ready_action(&actor, &source, &entry.id, &spec)?;
+            }
+        }
+        if self.state.group_ready_queue.as_ref().is_some_and(|queue| queue.entries.is_empty()) {
+            self.state.group_ready_queue = None;
+        }
+        Ok(())
+    }
+
     fn pump_pass(&mut self) -> EngineResult<bool> {
         if self.prompt_overwhelmed()? || self.prompt_settlement_partner()? {
             return Ok(true);
@@ -635,7 +668,10 @@ impl Engine {
             return unsupported("reconcileDiplomaticRatings");
         }
         if self.state.group_ready_queue.is_some() && self.state.pending.is_none() {
-            return unsupported("continueGroupReadying");
+            self.continue_group_readying()?;
+            if self.state.pending.is_some() {
+                return Ok(true);
+            }
         }
         let continuing = self.state.damage_command_continuation.is_some()
             || self.state.discard_command_continuation.is_some();

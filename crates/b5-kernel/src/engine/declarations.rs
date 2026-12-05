@@ -1340,6 +1340,8 @@ impl Engine {
                     | "activated-conflict-strength"
                     | "activate-own-tension-race"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
+                    | "activated-service-restore"
+                    | "activate-purge-mark"
                     | "normal-heal-amount"
                     | "activated-mark-payment"
                     | "activated-service-entries"
@@ -1617,14 +1619,28 @@ impl Engine {
         if flow == Some("retain-top-entry") {
             return self.finish_lethke_retention(pending, &option);
         }
+        if flow == Some("activated-service-entries") && self.activation_selects_ready(pending)? {
+            return self.finish_group_ready_selection(actor, option_ids, pending);
+        }
         if flow == Some("activated-service-entries") {
             return self.finish_resupply_recovery(actor, &option, pending);
+        }
+        if flow == Some("activated-mark-payment")
+            && self.activation_has_mark_cost(pending)?
+        {
+            return self.finish_activation_mark_cost(actor, option_ids, pending);
         }
         if flow == Some("activated-mark-payment") {
             return self.finish_servants_mark_payment(actor, &option, pending);
         }
         if flow == Some("activated-restoration") {
             return self.answer_watch_restoration(actor,pending,&option);
+        }
+        if flow == Some("activated-service-restore") {
+            return self.finish_service_restore(actor, &option, pending);
+        }
+        if flow == Some("activate-purge-mark") {
+            return self.finish_purge_mark_activation(actor, &option, pending);
         }
         if flow == Some("normal-heal-amount") {
             return self.finish_matheson_healing(actor, &option, pending);

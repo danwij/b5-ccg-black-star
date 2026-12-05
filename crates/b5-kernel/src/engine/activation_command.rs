@@ -33,7 +33,15 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 64] = [
+const COMMAND_KEYS: [&str; 72] = [
+    "readyCharacterSelection",
+    "supportStrengthAbility",
+    "requireInfluenceRewardRace",
+    "purgeFactionMarkCost",
+    "rotateTargetAndPurgeMark",
+    "optionalRestoreUpTo",
+    "requireReadyTarget",
+    "requireFactionEnhancement",
     "requireLeadingFleet",
     "requireFactionInfluenceReward",
     "fixedRewardSupport",
@@ -101,7 +109,8 @@ const COMMAND_KEYS: [&str; 64] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 53] = [
+const COMMAND_OPS: [&str; 54] = [
+    "adjustUnrest",
     "gainVorlonInfluence",
     "schedulePowerBonus",
     "forceApplyInfluence",
@@ -1222,9 +1231,16 @@ fields
             return rejected("That ability is not available.");
         }
         guard(
-            self.continuity_kind(card)?
-                .is_some_and(|kind| kind != ContinuityCardPolicy::Legend)
-                && !super::activation_options::master_lost_rotation(activated),
+            matches!(
+                self.continuity_kind(card)?,
+                Some(
+                    ContinuityCardPolicy::Within
+                        | ContinuityCardPolicy::Feast
+                        | ContinuityCardPolicy::Onslaught
+                        | ContinuityCardPolicy::SearchHome
+                        | ContinuityCardPolicy::Colony
+                )
+            ),
             "finishActivate: a continuity card",
         )?;
         if activated.rotate && !self.can_rotate_for_activation(card, actor)? {
@@ -1256,6 +1272,9 @@ fields
                 return rejected("That card cannot use its ability.");
             }
             let target = target_id.and_then(|id| self.state.instances.get(id));
+            if !self.unrest_requirement_met(actor, supported.ability, target_id)? {
+                return rejected("That unrest did not increase since your last action.");
+            }
             if !self.activation_target_legal(actor, card, supported, target, target_id)? {
                 return rejected("Choose a legal target.");
             }
@@ -1628,6 +1647,179 @@ fields
         } else {
             None
         };
+        // ts: Engine.finishActivate, optionalRestoreUpTo with Engine.serviceRestoreMaximum
+        if let Some(up_to) = activated.optional_restore_up_to {
+            let own = faction(&self.state, actor)?;
+            let mut applied = own.applied_influence;
+            let own_target = target_id.is_some_and(|id| {
+                id == format!("seat:{actor}")
+                    || self.state.instances.get(id).is_some_and(|card| card.controller_seat == actor)
+            });
+            if own_target {
+                for op in &activated.ops {
+                    let value = serde_json::to_value(op)
+                        .map_err(|_| EngineError::Invariant("a restoring ability's op"))?;
+                    if value.get("op").and_then(Value::as_str) == Some("forceApplyInfluence")
+                        && value.get("basis").and_then(Value::as_str) == Some("fixed")
+                    {
+                        let amount = value.get("amount").and_then(Value::as_f64).unwrap_or(0.0);
+                        let paid = self.payment_spendable(own)?.min(amount);
+                        let mut trial = self.clone();
+                        if let Some(error) = trial.pay_influence(actor, paid)? {
+                            return rejected(&error);
+                        }
+                        applied = faction(&trial.state, actor)?.applied_influence;
+                        break;
+                    }
+                }
+            }
+            let maximum = up_to.0.min(applied as f64);
+            let Some(amount) = variable_amount else {
+                let options: Vec<Value> = (0..=super::helpers::safe_integer(maximum, "a restoration maximum")?)
+                    .map(|n| json!({"id": n.to_string(), "label": format!("Restore {n} spent influence")}))
+                    .collect();
+                let generation = self.instance(instance_id)?.entry_generation;
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": format!("Choose how much spent influence to restore (0-{maximum})."),
+                    "publicPrompt": format!("{} is choosing restored influence.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }), super::helpers::literal(json!({
+                    "flow": "activated-service-restore", "sourceId": instance_id, "generation": generation,
+                    "targetId": target_id, "choiceId": activated.choice_id.clone().unwrap_or_default(),
+                    "turn": self.state.turn,
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            if amount.fract() != 0.0 || amount < 0.0 || amount > maximum {
+                return rejected("That restoration quantity changed.");
+            }
+        }
+        // ts: Engine.finishActivate, the mark of rotateTargetAndPurgeMark
+        if activated.rotate_target_and_purge_mark == Some(true) {
+            let target = self.instance(target_id.ok_or_else(|| EngineError::Rejected("Choose a character.".to_owned()))?)?;
+            let marks = self.removable_marks(target)?;
+            let Some(chosen) = named_payer else {
+                let options: Vec<Value> = marks.iter().map(|mark| json!({"id": mark, "label": mark})).collect();
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": "Choose one mark to remove.",
+                    "publicPrompt": format!("{} is choosing a mark to remove.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }), super::helpers::literal(json!({
+                    "flow": "activate-purge-mark", "instanceId": instance_id, "targetId": target_id,
+                    "choiceId": activated.choice_id.clone().unwrap_or_default(),
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            if !marks.contains(&chosen) {
+                return rejected("That mark cannot be removed.");
+            }
+        }
+        // ts: Engine.finishActivate, the payment of purgeFactionMarkCost
+        let mut mark_payment: Vec<String> = Vec::new();
+        if let Some(cost) = super::activation_options::generic_mark_cost(activated) {
+            let holders = self.mark_cost_holders(actor, cost.mark)?;
+            let available: i64 = holders.iter().map(|(_, count)| count).sum();
+            if self.purge_mark_blocked(cost.mark)? || (available as f64) < cost.amount as f64 {
+                return rejected("Not enough removable marks for this action.");
+            }
+            let name = serde_json::to_value(cost.mark)
+                .ok().and_then(|value| value.as_str().map(str::to_owned))
+                .ok_or(EngineError::Invariant("a mark name"))?;
+            let Some(selected) = named_payer else {
+                let mut options = Vec::new();
+                let mut entries = Map::new();
+                for (holder, count) in holders {
+                    let title = self.def(holder)?.name.clone();
+                    for index in 0..count {
+                        let id = format!("{}|{index}", holder.id);
+                        options.push(json!({"id": id, "label": format!("{title}: {name} mark {}", index + 1)}));
+                        entries.insert(id, json!(holder.entry_generation));
+                    }
+                }
+                let generation = self.instance(instance_id)?.entry_generation;
+                let target_generation = target_id.and_then(|id| self.state.instances.get(id)).map(|card| card.entry_generation);
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": format!("Choose {} {name} marks to purge.", cost.amount),
+                    "publicPrompt": format!("{} is choosing mark payment.", self.name(actor)),
+                    "options": options, "min": cost.amount, "max": cost.amount,
+                }), super::helpers::literal(json!({
+                    "flow": "activated-mark-payment", "choiceId": activated.choice_id, "sourceId": instance_id,
+                    "generation": generation, "targetId": target_id, "targetGeneration": target_generation,
+                    "turn": self.state.turn, "entries": entries,
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            mark_payment = selected.split(',').map(str::to_owned).collect();
+            if mark_payment.len() as f64 != cost.amount as f64
+                || mark_payment.iter().any(|id| !holders.iter().any(|(holder, _)| holder.id == *id))
+                || holders.iter().any(|(holder, count)| {
+                    i64::try_from(mark_payment.iter().filter(|id| **id == holder.id).count()).map_or(true, |held| held > *count)
+                })
+            {
+                return rejected("That mark payment changed.");
+            }
+        }
+        if let Some(cost) = super::activation_options::generic_mark_cost(activated) {
+            for holder in &mark_payment {
+                let op = super::helpers::literal(json!({
+                    "op": "purgeMark", "mark": cost.mark, "amount": 1, "exactQuantity": true,
+                }))?;
+                self.apply_ops(actor, instance_id, &[op], std::slice::from_ref(holder))?;
+            }
+        }
+        // ts: Engine.finishActivate, the recipients of readyCharacterSelection
+        if let Some(selection) = activated.ready_character_selection.as_ref() {
+            let candidates = self.group_ready_candidates(actor, &selection.r#trait)?;
+            let each = selection.cost_each.0;
+            let source = self.instance(instance_id)?;
+            let base = activated.influence_cost.map_or(0.0, |cost| cost.0)
+                + if activated.rotate { self.host_rotate_influence_cost(source)? } else { 0.0 };
+            let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+            let affordable = ((spendable - base).max(0.0) / each).floor();
+            let maximum = (candidates.len() as f64).min(affordable);
+            let Some(selected) = named_payer else {
+                let mut options = Vec::new();
+                let mut entries = Map::new();
+                for id in &candidates {
+                    let card = self.instance(id)?;
+                    options.push(json!({"id": id, "label": self.def(card)?.name}));
+                    entries.insert(id.clone(), json!(card.entry_generation));
+                }
+                let generation = source.entry_generation;
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": true, "visibility": "public",
+                    "prompt": "Choose Corporate characters to ready; apply 3 influence for each.",
+                    "publicPrompt": format!("{} is choosing service recipients.", self.name(actor)),
+                    "options": options, "min": 0,
+                    "max": super::helpers::safe_integer(maximum, "ready recipients")?,
+                }), super::helpers::literal(json!({
+                    "flow": "activated-service-entries", "sourceId": instance_id, "generation": generation,
+                    "choiceId": activated.choice_id.clone().unwrap_or_default(), "turn": self.state.turn,
+                    "entries": entries,
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            let ready_recipients: Vec<String> = selected.split(',').filter(|id| !id.is_empty()).map(str::to_owned).collect();
+            let mut distinct = ready_recipients.clone();
+            distinct.sort();
+            distinct.dedup();
+            if distinct.len() != ready_recipients.len()
+                || ready_recipients.len() as f64 > maximum
+                || ready_recipients.iter().any(|id| !candidates.contains(id))
+            {
+                return rejected("Those service recipients are no longer legal.");
+            }
+            if let Some(error) = self.pay_activation_influence(actor, each * ready_recipients.len() as f64)? {
+                return rejected(&error);
+            }
+        }
         // ts: Engine.finishActivate, printedPayment
         if let Some(payment) = activated.printed_payment.as_ref() {
             let card = self.instance(instance_id)?;
@@ -1748,7 +1940,12 @@ fields
                 self.transfer_rating(actor,&owner,1.0,None)?;
             }
         }
-        if let Some(payer) = named_payer {
+        // The same argument carries the picks of three other prompts, which pay nothing by rotating.
+        if let Some(payer) = named_payer
+            && activated.rotate_target_and_purge_mark != Some(true)
+            && activated.ready_character_selection.is_none()
+            && super::activation_options::generic_mark_cost(activated).is_none()
+        {
             if super::activation_options::master_lost_rotation(activated) {
                 let op = super::helpers::literal(json!({
                     "op":"purgeMark","mark":"conspiracy","amount":1,"exactQuantity":true,
@@ -1791,6 +1988,25 @@ fields
             strength,
             tension_destination,
         ).and_then(|()| {
+            if activated.rotate_target_and_purge_mark == Some(true)
+                && let (Some(mark), Some(target)) = (named_payer, target_id)
+            {
+                self.rotate_location_for_effect(target, actor)?;
+                let op = super::helpers::literal(json!({"op": "purgeMark", "mark": mark, "amount": 1}))?;
+                self.apply_ops(actor, instance_id, &[op], &[target.to_owned()])?;
+            }
+            if activated.ready_character_selection.is_some() {
+                let source = self.instance(instance_id)?.entry_generation;
+                let mut entries = Vec::new();
+                for id in named_payer.unwrap_or_default().split(',').filter(|id| !id.is_empty()) {
+                    entries.push(json!({"id": id, "generation": self.instance(id)?.entry_generation}));
+                }
+                self.state.group_ready_queue = Some(super::helpers::literal(json!({
+                    "actor": actor, "sourceId": instance_id, "sourceGeneration": source,
+                    "turn": self.state.turn, "entries": entries,
+                }))?);
+                self.continue_group_readying()?;
+            }
             if let Some((id, generation, severe, amount)) = stephen_target
                 && self.state.instances.get(&id).is_some_and(|target| {
                     target.entry_generation == generation && self.in_play(target)
@@ -2001,7 +2217,9 @@ fields
         let mut options = Vec::new();
         for seat_id in self.turn_order() {
             let seat_ref = format!("seat:{seat_id}");
-            if !self.activation_target_legal(actor, source, activated, None, Some(&seat_ref))? {
+            if !self.unrest_requirement_met(actor, activated.ability, Some(&seat_ref))?
+                || !self.activation_target_legal(actor, source, activated, None, Some(&seat_ref))?
+            {
                 continue;
             }
             let seat = faction(&self.state, &seat_id)?;
@@ -2253,6 +2471,11 @@ fields
             self.apply_ops(actor, instance_id, &activated.ops, &targets)?;
         }
         // A Rising Power's support is applied by its own branch above, with the multi-side rule.
+        if activated.optional_restore_up_to.is_some() {
+            let amount = super::helpers::safe_integer(variable_amount.unwrap_or(0.0), "a restoration quantity")?;
+            let op = super::helpers::literal(json!({"op": "restoreAppliedInfluence", "amount": amount}))?;
+            self.apply_ops(actor, instance_id, &[op], &[])?;
+        }
         if let Some(amount) = activated.fixed_reward_support
             && let Some(target) = target_id
             && !super::activation_options::rising_power_support(activated)
