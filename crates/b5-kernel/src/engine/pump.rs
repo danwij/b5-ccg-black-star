@@ -269,10 +269,7 @@ impl Engine {
         }
         self.reconcile_continuity_cards()?;
         self.reconcile_service_attachments()?;
-        // ts: Engine.reconcileTimingEnhancements / timingEnhancements
-        if self.timing_enhancement_acts()? {
-            return unsupported("reconcileTimingEnhancements");
-        }
+        self.reconcile_timing_enhancements()?;
         // ts: Engine.promptMissingTimingDesignation (no timing enhancement: false)
         if self.prompt_settlement_partner()? {
             return Ok(true);
@@ -495,34 +492,70 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.timingEnhancements
-    /// Whether a face-up enhancement in play can be asked for a designation or be removed by its
-    /// timing rule: Calling the Shots, propaganda, underground resistance, "corporations go on"
-    /// and a personal crusade.
-    fn timing_enhancement_acts(&self) -> EngineResult<bool> {
+    // ts: Engine.reconcileTimingEnhancements with Engine.timingEnhancements
+    /// A propaganda war and a returned crusade are not translated; Calling the Shots needs the
+    /// designation prompt that follows this reconcile.
+    fn reconcile_timing_enhancements(&mut self) -> EngineResult<()> {
+        let mut sources = Vec::new();
         for source in self.state.instances.values() {
-            if !self.in_play(source) || source.face_down || source.neutralized {
-                continue;
-            }
-            let acts = self
-                .behavior(source)?
-                .and_then(|behavior| {
-                    behavior.enhancement.as_ref().map(|e| {
-                        e.calling_shots == Some(true)
-                            && !js::truthy_str(source.enhanced_faction_seat.as_deref())
-                            && source.isa_enhancement_relay.is_none()
-                            || e.propaganda == Some(true)
-                            || e.underground_resistance == Some(true)
-                            || e.corporations_go_on == Some(true)
-                            || e.personal_crusade == Some(true)
-                    })
-                })
-                .unwrap_or(false);
-            if acts && !self.host_text_blanked(source)? {
-                return Ok(true);
+            if self.in_play(source)
+                && !source.face_down
+                && !source.neutralized
+                && self.behavior(source)?.is_some_and(|rule| rule.enhancement.is_some())
+                && !self.host_text_blanked(source)?
+            {
+                sources.push(source.id.clone());
             }
         }
-        Ok(false)
+        for id in sources {
+            let source = self.instance(&id)?;
+            let behavior = self.behavior(source)?;
+            let Some(effect) = behavior.as_deref().and_then(|rule| rule.enhancement.as_ref()) else {
+                continue;
+            };
+            if effect.calling_shots == Some(true)
+                && !js::truthy_str(source.enhanced_faction_seat.as_deref())
+                && source.isa_enhancement_relay.is_none()
+            {
+                return unsupported("reconcileTimingEnhancements: Calling the Shots");
+            }
+            if effect.underground_resistance == Some(true)
+                && let Some(host) = source.attached_to.as_deref().and_then(|host| self.state.instances.get(host))
+            {
+                let race = faction(&self.state, &host.controller_seat)?.race.clone();
+                if self.loyal_to(host, Some(&race))? {
+                    self.remove_instance(&id, ZoneName::Discard)?;
+                    continue;
+                }
+            }
+            if effect.propaganda == Some(true) {
+                return unsupported("reconcileTimingEnhancements: propaganda");
+            }
+            if effect.corporations_go_on == Some(true) {
+                let seat = self.faction_enhancement_targets(self.instance(&id)?)?.into_iter().next();
+                if let Some(seat) = seat {
+                    let mut covered = false;
+                    for card in self.state.instances.values() {
+                        covered |= card.controller_seat == seat
+                            && card.zone == ZoneName::Agenda
+                            && self.def(card)?.name == "Defense in Depth";
+                    }
+                    if covered {
+                        self.remove_instance(&id, ZoneName::Discard)?;
+                    }
+                }
+            }
+            if effect.personal_crusade == Some(true)
+                && let Some(host) = self.state.instances.get(&id)
+                    .and_then(|source| source.attached_to.as_deref())
+                    .and_then(|host| self.state.instances.get(host))
+                && host.neutralized
+                && self.in_play(host)
+            {
+                return unsupported("reconcileTimingEnhancements: a returned crusade");
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.promptSettlementPartner
