@@ -1440,7 +1440,32 @@ impl Engine {
         if self.bogged_down(actor) {
             return rejected("You can only pass for the rest of this turn (Bogged Down).");
         }
-        self.lead(actor, character, fleet)
+        self.lead(actor, character, fleet, None)
+    }
+
+    // ts: Engine.lead's "ongoing-lead" answer
+    pub(crate) fn finish_ongoing_lead(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let part = |key: &str| pending.resume.get(key).and_then(Value::as_str);
+        let same = |id: Option<&str>, key: &str| {
+            id.and_then(|id| self.state.instances.get(id))
+                .filter(|card| {
+                    pending.resume.get(key).and_then(Value::as_i64) == Some(card.entry_generation)
+                })
+                .map(|card| card.id.clone())
+        };
+        let (Some(character), Some(fleet), "leadership" | "psi" | "diplomacy") = (
+            same(part("characterId"), "characterGeneration"),
+            same(part("fleetId"), "fleetGeneration"),
+            option,
+        ) else {
+            return rejected("That fleet leadership choice changed.");
+        };
+        self.lead(actor, &character, &fleet, Some(option))
     }
 
     // ts: Engine.lead and Engine.finishLead, for a plain Leadership lead of the actor's own fleet
@@ -1449,6 +1474,7 @@ impl Engine {
         actor: &str,
         character_id: &str,
         fleet_id: &str,
+        mut lead_ability: Option<&str>,
     ) -> EngineResult<()> {
         self.leadership_legal(actor, character_id, fleet_id)?;
         let character = self
@@ -1461,6 +1487,51 @@ impl Engine {
             .instances
             .get(fleet_id)
             .ok_or(EngineError::Invariant("lead: the fleet"))?;
+        if self.mobilization_syria(fleet)? {
+            let definition = self.def(character)?;
+            let mut available = Vec::new();
+            for (id, ability) in [
+                ("leadership", AbilityName::Leadership),
+                ("psi", AbilityName::Psi),
+            ] {
+                if self.reader().current_ability(character, &definition, ability)? > 0.0 {
+                    available.push(id);
+                }
+            }
+            if lead_ability.is_none() && available.len() > 1 {
+                let partial = json!({
+                    "chooserSeat": actor,
+                    "kind": "list",
+                    "optional": false,
+                    "visibility": "public",
+                    "prompt": "Lead Syria Planum using Psi or Leadership?",
+                    "publicPrompt": format!("{} chooses a leadership ability.", self.name(actor)),
+                    "options": available
+                        .iter()
+                        .map(|id| json!({"id": id, "label": id}))
+                        .collect::<Vec<_>>(),
+                    "min": 1,
+                    "max": 1,
+                });
+                let resume = Map::from_iter([
+                    ("flow".to_owned(), json!("ongoing-lead")),
+                    ("characterId".to_owned(), json!(character_id)),
+                    ("fleetId".to_owned(), json!(fleet_id)),
+                    ("characterGeneration".to_owned(), json!(character.entry_generation)),
+                    ("fleetGeneration".to_owned(), json!(fleet.entry_generation)),
+                    ("alyt".to_owned(), json!(false)),
+                ]);
+                let choice = self.choice(partial, resume)?;
+                self.prompt(choice);
+                return Ok(());
+            }
+            lead_ability = lead_ability.or_else(|| available.first().copied());
+            if !lead_ability.is_some_and(|id| available.contains(&id)) {
+                return rejected("Choose positive Psi or Leadership.");
+            }
+        } else if lead_ability == Some("psi") {
+            return rejected("Only Syria Planum may use this Psi leadership permission.");
+        }
         guard(
             self.ongoing_diplomacy_leader(character, fleet)?,
             "lead: a diplomacy leader",
@@ -1505,6 +1576,11 @@ impl Engine {
                 "leadingFleetId": fleet_id,
                 "leadingFleetGeneration": fleet_generation,
             });
+            if let Some(ability) = lead_ability
+                && let Some(fields) = record.as_object_mut()
+            {
+                fields.insert("leadAbility".to_owned(), json!(ability));
+            }
             if let Some(sequence) = character.rotation_sequence.filter(|_| character.rotated)
                 && let Some(fields) = record.as_object_mut()
             {
@@ -1524,7 +1600,7 @@ impl Engine {
         for index in 0..self.state.conflicts.len() {
             let conflict = at(&self.state.conflicts, index, "finishLead: a conflict")?;
             if committed_to(conflict, fleet_id) {
-                self.add_leader(actor, character_id, fleet_id, index)?;
+                self.add_leader(actor, character_id, fleet_id, index, lead_ability)?;
             }
         }
         self.note_chance(actor, true)?;
@@ -1579,7 +1655,7 @@ impl Engine {
                 .commitments
                 .push(commitment);
         }
-        self.lead(actor, character_id, fleet_id)
+        self.lead(actor, character_id, fleet_id, None)
     }
 
     // ts: Engine.assertLeadershipLegal, for a fleet of the actor's own
@@ -1613,10 +1689,10 @@ impl Engine {
             return rejected("Leadership needs your character and fleet.");
         }
         let fleet_type = self.def(fleet)?.primary_type == CardType::Fleet;
-        guard(!fleet_type, "mobilizationSyria")?;
         if !self.in_play(character)
             || self.def(character)?.primary_type != CardType::Character
             || !self.in_play(fleet)
+            || !(fleet_type || self.mobilization_syria(fleet)?)
             || fleet.neutralized
             || !self.fleet_leader_admission_allowed(character, fleet)?
         {
@@ -1731,6 +1807,7 @@ impl Engine {
         character_id: &str,
         fleet_id: &str,
         index: usize,
+        lead_ability: Option<&str>,
     ) -> EngineResult<()> {
         let generation = self
             .state
@@ -1745,7 +1822,7 @@ impl Engine {
             "role": "leader",
             "leadingFleetId": fleet_id,
             "entryGeneration": generation,
-            "sourceAbility": "leadership",
+            "sourceAbility": lead_ability.unwrap_or("leadership"),
             "asAbility": "leadership",
         }))
         .map_err(|error| EngineError::Unrepresentable(format!("a leader commitment: {error}")))?;

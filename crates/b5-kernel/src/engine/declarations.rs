@@ -1901,6 +1901,9 @@ impl Engine {
             }
             return self.finish_galen_mark(actor, pending, &option);
         }
+        if flow == Some("ongoing-lead") {
+            return self.finish_ongoing_lead(actor, pending, &option);
+        }
         if flow == Some("promotion-fleet-discount") {
             return self.finish_promotion_fleet(actor,pending,&option);
         }

@@ -118,7 +118,7 @@ impl Engine {
     }
 
     // ts: Engine.mobilizationSyria
-    fn mobilization_syria(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn mobilization_syria(&self, card: &CardInstance) -> EngineResult<bool> {
         Ok(
             self.continuity_kind(card)? == Some(ContinuityCardPolicy::Syria)
                 && self.in_play(card)

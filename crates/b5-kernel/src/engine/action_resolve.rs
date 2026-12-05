@@ -111,7 +111,7 @@ impl Engine {
                 let mut parts = pair.split(':');
                 let character = parts.next().unwrap_or_default();
                 let fleet = parts.next().unwrap_or_default();
-                return self.lead(actor, character, fleet);
+                return self.lead(actor, character, fleet, None);
             }
             return self.participate(actor, option);
         }
