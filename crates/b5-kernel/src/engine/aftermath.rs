@@ -606,7 +606,11 @@ impl Engine {
         }
         if let Some(recovery) = &behavior.recovery {
             match spelled(recovery).as_deref() {
-                Some("enhancements") => return unsupported("crystalParticipant"),
+                Some("enhancements") => {
+                    if !self.crystal_participant(seat_id, conflict)? {
+                        return Ok(false);
+                    }
+                }
                 Some("loyal-character")
                     if conflict.initiator_seat != seat_id
                         || text_is(&conflict.target_faction_seat).is_some()
