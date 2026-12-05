@@ -264,7 +264,7 @@ impl<'a> Reader<'a> {
                 0.0,
                 None,
             )?;
-            return Ok(rating);
+            return self.continuity_victory_power(rating, entry);
         }
 
         let mut penalty = 0.0;
@@ -561,10 +561,34 @@ impl<'a> Reader<'a> {
             }
         }
 
-        // `composePower`; "Heavy Fleet" caps apply only inside `withContinuityVictory`.
+        // `composePower`
         let banked =
             entry.power_bonus as f64 - excluded + enhancement_power + character_power + tyranny;
-        Ok(rating + banked + agenda_power - penalty)
+        self.continuity_victory_power(rating + banked + agenda_power - penalty, entry)
+    }
+
+    // ts: continuityVictoryPower (stats.ts)
+    fn continuity_victory_power(&self, value: f64, entry: &FactionState) -> EngineResult<f64> {
+        if !self.heavy_victory {
+            return Ok(value);
+        }
+        let capped = self
+            .continuity_cards(ContinuityCardPolicy::Heavy)?
+            .iter()
+            .any(|card| {
+                counter(card, "heavyActive") == 1
+                    && !card.continuity_heavy_exempt.iter().flatten().any(|exempt| {
+                        exempt.generation == card.entry_generation
+                            && exempt.seat == entry.seat_id
+                            && exempt.operation_id.as_ref().is_none_or(|id| {
+                                id.is_empty()
+                                    || self.state.operations.iter().any(|operation| {
+                                        operation.id == *id && !operation.reversed
+                                    })
+                            })
+                    })
+            });
+        Ok(if capped { js::min(value, 19.0) } else { value })
     }
 
     /// The agenda loop of `powerOf`.
@@ -1233,12 +1257,15 @@ impl Engine {
 
     // ts: Engine.currentVictoryCandidates
     pub(crate) fn current_victory_candidates(&self) -> EngineResult<Vec<OngoingVictoryCheckpoint>> {
-        if self
-            .continuity_sources(ContinuityCardPolicy::Heavy, false)?
-            .iter()
-            .any(|card| counter(card, "heavyActive") == 1)
+        if !self.context.continuity_victory
+            && self
+                .continuity_sources(ContinuityCardPolicy::Heavy, false)?
+                .iter()
+                .any(|card| counter(card, "heavyActive") == 1)
         {
-            return unsupported("withContinuityVictory");
+            let mut capped = self.clone();
+            capped.context.continuity_victory = true;
+            return capped.current_victory_candidates();
         }
         let state = &self.state;
         let active: Vec<&FactionState> = active_factions(state).collect();

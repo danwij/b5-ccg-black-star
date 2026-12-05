@@ -55,6 +55,8 @@ pub(crate) struct Reader<'a> {
     pub content: &'a Content,
     pub(crate) recipient: Option<&'a CardInstance>,
     guards: Rc<Guards>,
+    /// ts: continuityVictoryStates, which is keyed by the engine's own state.
+    pub(crate) heavy_victory: bool,
 }
 
 pub(crate) type TextActive<'r, 'a> = &'r dyn Fn(&'a CardInstance) -> EngineResult<bool>;
@@ -155,6 +157,7 @@ impl Engine {
             content: &self.content,
             recipient: None,
             guards: Rc::default(),
+            heavy_victory: false,
         }
     }
 
@@ -164,6 +167,7 @@ impl Engine {
             content: &self.content,
             recipient: None,
             guards: Rc::default(),
+            heavy_victory: self.context.continuity_victory,
         }
     }
 
@@ -667,6 +671,7 @@ impl<'a> Reader<'a> {
             content,
             recipient: None,
             guards: Rc::default(),
+            heavy_victory: false,
         }
     }
 
