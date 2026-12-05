@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 61] = [
+const SUPPORTED_KEYS: [&str; 62] = [
+    "forbidAmbassadorTarget",
     "requireElderAboveBabylon",
     "minimumTargetPsi",
     "targetOtherZathras",
@@ -1390,6 +1391,13 @@ impl Engine {
         if ability.require_elder_above_babylon == Some(true)
             && self.state.shadow_influence.max(self.state.vorlon_influence) as f64
                 <= self.effective_babylon_influence()?.0
+        {
+            return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, forbidAmbassadorTarget
+        if ability.forbid_ambassador_target == Some(true)
+            && let Some(target) = target
+            && self.state.factions.iter().any(|seat| seat.ambassador_instance_id.as_deref() == Some(target.id.as_str()))
         {
             return Ok(false);
         }
