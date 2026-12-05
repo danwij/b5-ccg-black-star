@@ -251,6 +251,9 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "bodyguardHalfPsi",
+    "deathKoshMarks",
+    "peaceTensionCost",
     "eventEffectTextCost",
     "eventGlobalCostSurcharge",
     "eventHostProtected",
@@ -4920,6 +4923,20 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let definition: CardDefinition = arguments.parsed(1)?;
             let target = arguments.optional_text(2)?;
             json(JsNumber(engine.aid_entry_fee(arguments.text(0)?, &definition, target)?))
+        }
+        "deathKoshMarks" if args.len() == 1 => {
+            json(engine.death_kosh_marks(arguments.text(0)?)?)
+        }
+        "peaceTensionCost" if args.len() == 1 => {
+            json(JsNumber(engine.peace_tension_cost(arguments.text(0)?)?))
+        }
+        "bodyguardHalfPsi" if args.len() == 3 => {
+            let conflict: ConflictState = arguments.parsed(1)?;
+            json(engine.bodyguard_half_psi(
+                arguments.card(0)?,
+                &conflict,
+                arguments.text(2)? == "oppose",
+            )?)
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))

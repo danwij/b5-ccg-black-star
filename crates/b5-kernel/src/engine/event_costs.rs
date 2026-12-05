@@ -1070,7 +1070,19 @@ impl Engine {
                         ));
                 }
                 Some(EventBehaviorEffectTextCost::ReadyNeutralCharacters) => {
-                    return Err(EngineError::Unsupported("race"));
+                    let mut ready = 0.0;
+                    for card in self.state.instances.values() {
+                        if self.in_play(card)
+                            && self.def(card)?.primary_type == CardType::Character
+                            && (self.race(card)?.is_none_or(|race| race.is_empty())
+                                || self.loyal_to(card, Some("Neutral"))?)
+                            && !card.rotated
+                            && !card.neutralized
+                        {
+                            ready += 1.0;
+                        }
+                    }
+                    return Ok(ready);
                 }
                 Some(EventBehaviorEffectTextCost::NightwatchCorps) => {
                     return Err(EngineError::Unsupported("nightwatchOrCorps"));

@@ -757,10 +757,15 @@ impl Engine {
             return Ok(false);
         }
         let death = effect.is_some_and(|e| e.death_of_kosh == Some(true));
-        if death {
-            return unsupported("conflictAssetLegal: Death of Kosh");
+        if death && !self.death_kosh_target(card)? {
+            return Ok(false);
         }
-        if self.crusade_protected(card)? || self.effect_untargetable(card)? || !self.in_play(card) {
+        // Death of Kosh may target Ambassador Kosh through its untargetability.
+        if self.crusade_protected(card)?
+            || (self.effect_untargetable(card)?
+                && !(death && self.def(card)?.name == "Ambassador Kosh"))
+            || !self.in_play(card)
+        {
             return Ok(false);
         }
         if effect.is_some_and(|e| e.conflict_type == "military")
@@ -874,6 +879,34 @@ impl Engine {
         Ok(targets)
     }
 
+    // ts: Engine.deathKoshTarget
+    fn death_kosh_target(&self, card: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        Ok(matches!(definition.name.as_str(), "Kosh Naranek" | "Ambassador Kosh")
+            || (definition.primary_type == CardType::Character
+                && self.loyal_to(card, Some("Vorlon"))?))
+    }
+
+    // ts: Engine.deathKoshMarks
+    pub(crate) fn death_kosh_marks(&self, actor: &str) -> EngineResult<bool> {
+        let Some(ambassador) = self.ambassador_card(faction(&self.state, actor)?) else {
+            return Ok(false);
+        };
+        for mark in [
+            MarkName::Shadow,
+            MarkName::Vorlon,
+            MarkName::Destiny,
+            MarkName::Doom,
+            MarkName::Conspiracy,
+            MarkName::Strife,
+        ] {
+            if self.mark_total(ambassador, mark)? >= 5.0 {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.reviewedConflictTargetLegal
     /// Death of Kosh, mind-wipe, agenda compensation, legitimacy targets and required-mark
     /// gates are not translated.
@@ -977,8 +1010,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        if spec.death_of_kosh == Some(true) {
-            return unsupported("deathKoshTarget");
+        if spec.death_of_kosh == Some(true) && !self.death_kosh_target(target)? {
+            return Ok(false);
         }
         let kind = self.def(target)?.primary_type;
         if spec.conflict_type == "military"
@@ -1623,8 +1656,8 @@ impl Engine {
         if !self.conversion_declaration_allowed(seat_id, card)? {
             return Ok(false);
         }
-        if spec.death_of_kosh == Some(true) {
-            return unsupported("deathKoshMarks");
+        if spec.death_of_kosh == Some(true) && !self.death_kosh_marks(seat_id)? {
+            return Ok(false);
         }
         if let Some(need) = spec.require_faction_marks.as_ref()
             && !self.entry_mark_requirement_met(seat_id, need, None)?
