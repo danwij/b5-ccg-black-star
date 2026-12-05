@@ -947,10 +947,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        if spec.late_conflict_kind
-            == Some(crate::model::ConflictBehaviorLateConflictKind::Legitimacy)
-        {
-            return unsupported("lateConflictTarget");
+        if !self.late_conflict_target(spec, target_id)? {
+            return Ok(false);
         }
         let is_seat = active_factions(&self.state).any(|seat| seat.seat_id == target_id);
         let mark_seat = if is_seat {
