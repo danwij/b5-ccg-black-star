@@ -1536,10 +1536,9 @@ impl Engine {
         }
         if spec.conflict_policy
             == Some(crate::model::ConflictBehaviorConflictPolicy::OpenAggression)
+            && !self.open_aggression_allowed(actor)?
         {
-            if !self.open_aggression_allowed(actor)? {
-                return Ok(false);
-            }
+            return Ok(false);
         }
         if spec
             .rotate_character_to_initiate
