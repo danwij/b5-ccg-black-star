@@ -356,30 +356,6 @@ impl Engine {
         Ok(false)
     }
 
-    /// Some in-play, unblanked card whose behavior satisfies `test` targets `seat_id` with its
-    /// faction enhancement.
-    pub(crate) fn any_enhancement_on(
-        &self,
-        seat_id: &str,
-        test: impl Fn(&CardInstance, &Behavior) -> bool,
-    ) -> EngineResult<bool> {
-        for card in self.state.instances.values() {
-            if self.in_play(card)
-                && self
-                    .behavior(card)?
-                    .is_some_and(|behavior| test(card, &behavior))
-                && !self.host_text_blanked(card)?
-                && self
-                    .faction_enhancement_targets(card)?
-                    .iter()
-                    .any(|seat| seat == seat_id)
-            {
-                return Ok(true);
-            }
-        }
-        Ok(false)
-    }
-
     // ts: Engine.applyConflictCardRewards
     pub(crate) fn apply_conflict_card_rewards(&mut self, id: &str) -> EngineResult<()> {
         self.recurring_rewards(id)?;
