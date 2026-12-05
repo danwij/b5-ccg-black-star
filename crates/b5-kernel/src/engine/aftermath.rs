@@ -41,6 +41,26 @@ fn text_is(value: &Option<String>) -> Option<&str> {
 }
 
 impl Engine {
+    // ts: Engine.combatSearchRanger, whether there is one
+    fn has_combat_search_ranger(&self, actor: &str, conflict: &ConflictState) -> EngineResult<bool> {
+        let ambassador = faction(&self.state, actor)?.ambassador_instance_id.as_deref();
+        for entry in self.resolution_participant_entries(conflict) {
+            if entry.role == CommitmentRole::Support
+                && entry.seat_id == actor
+                && let Some(card) = self.state.instances.get(&entry.instance_id)
+                && self.in_play(card)
+                && card.controller_seat == actor
+                && ambassador != Some(card.id.as_str())
+                && self.effective_bold_traits(card)?.iter().any(|name| {
+                    crate::model::js::contains_word_ignore_ascii_case(name, "Ranger One")
+                })
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.continuityCultureEligible and conflictParticipationUnrestricted
     fn continuity_culture_eligible(&self, conflict: &ConflictState) -> EngineResult<bool> {
         let behavior = get_behavior(Some(&conflict.behavior_id))?;
@@ -743,11 +763,12 @@ impl Engine {
         if truthy(behavior.require_babylon4_conflict) && !self.conflict_is_babylon4(conflict)? {
             return Ok(false);
         }
-        guard(
-            behavior.combat_search_policy.is_some()
-                && text_is(&conflict.card_instance_id).is_some(),
-            "combatSearchRanger",
-        )?;
+        if behavior.combat_search_policy == Some(crate::model::CombatSearchPolicy::Valen)
+            && (text_is(&conflict.card_instance_id).is_none()
+                || !self.has_combat_search_ranger(seat_id, conflict)?)
+        {
+            return Ok(false);
+        }
         if truthy(behavior.require_shadow_war_and_no_elder_marks)
             && (!self.state.shadow_war
                 || self.faction_mark_total(seat, MarkName::Shadow)? > 0.0
