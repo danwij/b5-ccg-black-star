@@ -267,6 +267,27 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
   branches; only the merge worktree merges, runs the checks and pushes.
 - Items 2 (guard names) and 3 (method extractor) below are not done yet; `op-drafts.mjs` exists.
 
+**Stage F (2026-12-05, branch `claude/stage-f-resident-17770e`)**
+
+- **Ported and wired into `rust-resident`:** placement preview; public-state capture and
+  reconstruction; the monitored public snapshot. Contextual marks, monitored contracts and the
+  monitored controller were already in Rust. `apply` now runs the translated engine.
+- **Checks:** `rust-placement-parity.test.ts`: 1,768 printings match, 0 divergences, the rest hit
+  guards. `tools/kernel-parity/surface-parity.config.ts` over the reconstruction tests: 83 calls
+  match; 4 differences come from tests that plant private or stale data (`final-rule-visibility`
+  compares nothing, since its planted catalog field is refused).
+- **Regression from the switch:** 3 of 9 `rust-match-authority` tests now stop at guards the
+  board-gated path covered: `resolveActionNative: build`, `isaMembershipBlocked`,
+  `continueReadySustain: a different leadership source`.
+- **Left:** `public-action-sandbox.ts`, `public-world-state.ts`, `sampled-continuation.ts` (about
+  590 lines, 68 kB; their callers are TypeScript bots and offline tools).
+- **Measured, not ported:** `installLab` with its helpers (139 lines) is the only engine code.
+  `tutorial.ts` (332) and `practice-decks.ts` (131) only call `apply` and `project`, so they need
+  the gateway to stop refusing them and to select the authority on their engines.
+- **Setup stays in TypeScript:** the preview and reconstruction take a fresh state built there.
+- **Authority is stricter than TypeScript:** it refuses a mismatched `matchId`, which one gateway
+  test (`repeated command id`) sends.
+
 ## 7b. Next steps, in order (2026-12-04)
 
 State: the Codex lanes' latest full run (`.b5-experiments/rust-port-lanes/cycle-05-batch-05-full-compile-retry2-20261204/full`)
