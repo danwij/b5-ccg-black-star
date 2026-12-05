@@ -1724,6 +1724,7 @@ impl Engine {
                             || kind == "reduceAllAbilities"
                             || kind == "boostNonZeroAbilities"
                             || kind == "shuffleDeck"
+                            || kind == "entryEconomy"
                             || kind == "damagePerTargetDoomAndLostAftermath"
                             || kind == "rotateTarget"
                             || kind == "continuousAbility"
@@ -1800,6 +1801,15 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "eventStateTreatment"
+                            || kind == "discardControlledCharacterOnFailure"
+                            || kind == "conflictInfluenceChoice"
+                            || kind == "unexpectedActivity"
+                            || kind == "takeSupportingControl"
+                            || kind == "retrieveDiscardToHand"
+                            || kind == "drawCards"
+                            || kind == "discardControlledCharacterOnFailure"
+                            || kind == "grantChaos"
                             || kind == "grantAttackDamageResist"
                             || kind == "racialEvent"
                             || kind == "grantAbilityAction"
@@ -3292,6 +3302,14 @@ impl Engine {
             "grantAbilityAction" => self.apply_grant_ability_action(actor, source_id, op, targets),
             "racialEvent" => self.apply_racial_event(actor, source_id, op, targets),
             "grantAttackDamageResist" => self.apply_attack_damage_resist(op, targets),
+            "unexpectedActivity" => self.apply_unexpected_activity(actor, source_id, targets),
+            "conflictInfluenceChoice" => self.prompt_conflict_influence_choice(actor, source_id),
+            "discardControlledCharacterOnFailure" => {
+                self.prompt_character_penalty(actor, source_id, op)
+            }
+            "eventStateTreatment" => {
+                self.apply_state_treatment(actor, source_id, op, targets)
+            }
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),
@@ -4263,6 +4281,11 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "assemblyEvent" => {
+                let kind = op.get("kind").and_then(Value::as_str).ok_or(EngineError::Invariant("an assembly kind is missing"))?;
+                self.apply_assembly(actor, source_id, kind)
+            }
+            "entryEconomy" => self.apply_entry_economy(actor, source_id, op, targets),
             "schedulePowerBonus" => {
                 let bonus = literal(json!({
                     "actor": actor, "turn": self.state.turn, "amount": safe_integer(amount()?, "a delayed power bonus")?,
@@ -6558,6 +6581,60 @@ impl Engine {
         }), literal(resume)?)?;
         self.prompt(choice);
         Ok(())
+    }
+
+    // ts: Engine.applyEntryEconomy, without the soul kind
+    fn apply_entry_economy(&mut self, actor: &str, source_id: &str, op: &Value, targets: &[String]) -> EngineResult<()> {
+        match op.get("kind").and_then(Value::as_str) {
+            Some("good") => self.apply_for_the_good(actor),
+            Some("business") => self.apply_business_entry(actor, source_id, false),
+            Some("visitor") => self.apply_business_entry(actor, source_id, true),
+            Some("liberating") => {
+                let seat = self.target_seat(&borrowed(targets), actor);
+                let amount = self.liberating_amount(&seat)?;
+                if amount <= 0 {
+                    return Err(EngineError::Rejected("That influence source changed.".to_owned()));
+                }
+                let loss = literal(json!({"op": "loseInfluence", "who": "target", "amount": amount}))?;
+                self.apply_ops(actor, source_id, &[loss], &[format!("seat:{seat}")])?;
+                self.gain_from_source(source_id, actor, amount as f64)
+            }
+            _ => Err(EngineError::Unsupported("entryEconomy: soul")),
+        }
+    }
+
+    // ts: Engine.liberatingAmount
+    pub(super) fn liberating_amount(&self, seat_id: &str) -> EngineResult<i64> {
+        let mut source: Option<&str> = None;
+        let mut total = 0;
+        for operation in &self.state.operations {
+            let row = serde_json::to_value(operation)
+                .map_err(|error| EngineError::Unrepresentable(format!("a gain record: {error}")))?;
+            let amount = row.get("amount").and_then(Value::as_i64).unwrap_or(0);
+            if row.get("kind").and_then(Value::as_str) != Some("gainInfluence")
+                || row.get("seatId").and_then(Value::as_str) != Some(seat_id)
+                || row.get("effectTurn").and_then(Value::as_i64) != Some(self.state.turn)
+                || amount <= 0
+                || row.get("reversed").and_then(Value::as_bool) == Some(true)
+            {
+                continue;
+            }
+            let Some(card) = row.get("sourceInstanceId").and_then(Value::as_str)
+                .and_then(|id| self.state.instances.get(id))
+            else {
+                continue;
+            };
+            let kind = self.reader().effective_catalog_definition(card)?.map(|definition| definition.primary_type);
+            if !matches!(kind, Some(CardType::Event | CardType::Agenda)) {
+                continue;
+            }
+            if source.is_some_and(|id| id != card.id) {
+                return Ok(0);
+            }
+            source = Some(card.id.as_str());
+            total += amount;
+        }
+        Ok(total)
     }
 
     // ts: Engine.grantActionEffect

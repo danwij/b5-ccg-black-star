@@ -9,6 +9,8 @@ use crate::model::{EffectOp, MarkName};
 use crate::model::CardType;
 use super::helpers::{controlled, faction};
 
+use crate::model::{PendingChoice, PhaseName};
+use crate::model::{CardInstance, ZoneName};
 
 impl Engine {
     // ts: the marks kind of the scheduleEconomy op
@@ -283,6 +285,241 @@ impl Engine {
             "kind": "attackResistance", "amount": amount, "seatId": seat, "targetInstanceId": id,
             "targetEntryGeneration": generation, "effectTurn": turn,
         }))
+    }
+
+    // ts: the unexpectedActivity op of Engine.applyApplicableOps
+    pub(super) fn apply_unexpected_activity(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let named: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let target = self.target_seat(&named, actor);
+        if target == actor {
+            return Err(EngineError::Rejected(
+                "Unexpected Activity targets another player.".to_owned(),
+            ));
+        }
+        let id = format!("unexpected-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let grant = literal(json!({
+            "id": id, "actor": actor, "target": target, "sourceId": source_id,
+            "turn": self.state.turn + 1,
+        }))?;
+        self.state.unexpected_activities.get_or_insert_default().push(grant);
+        self.record_benefit(json!({
+            "kind": "unexpectedActivity", "ruleEffectId": id, "seatId": actor, "amount": 1,
+        }))
+    }
+
+    // ts: the conflictInfluenceChoice op of Engine.applyApplicableOps
+    pub(super) fn prompt_conflict_influence_choice(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+    ) -> EngineResult<()> {
+        let id = self.context.conflict_reward_context_id.as_deref();
+        let conflict = self
+            .state
+            .conflicts
+            .iter()
+            .find(|conflict| Some(conflict.id.as_str()) == id)
+            .ok_or_else(|| {
+                EngineError::Rejected("A conflict reward is required.".to_owned())
+            })?;
+        let mut resume = serde_json::Map::new();
+        resume.insert("flow".to_owned(), json!("conflict-influence-choice"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("conflictId".to_owned(), json!(conflict.id));
+        if let Some(seat) = &conflict.target_faction_seat {
+            resume.insert("targetSeat".to_owned(), json!(seat));
+        }
+        resume.insert("actor".to_owned(), json!(actor));
+        resume.insert("turn".to_owned(), json!(self.state.turn));
+        let choice = self.choice(
+            json!({
+                "questionSourceId": source_id, "chooserSeat": actor, "kind": "list",
+                "optional": true, "visibility": "public",
+                "prompt": "Choose the conflict's influence benefit, or decline.",
+                "publicPrompt": format!("{} is choosing a conflict benefit.", self.name(actor)),
+                "options": [
+                    {"id": "gain", "label": "Gain 1 influence"},
+                    {"id": "lose", "label": "Target loses 1 influence"},
+                    {"id": "decline", "label": "Decline influence benefit"},
+                ],
+                "min": 1, "max": 1,
+            }),
+            resume,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the conflict-influence-choice flow of Engine.resolveOptionNative
+    pub(super) fn finish_conflict_influence_choice(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        selected: &str,
+    ) -> EngineResult<()> {
+        let rejected = |message: &str| EngineError::Rejected(message.to_owned());
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str);
+        let source = text("sourceId").filter(|id| self.state.instances.get(*id).is_some());
+        let conflict = text("conflictId")
+            .filter(|id| self.state.conflicts.iter().any(|conflict| conflict.id == *id));
+        let (Some(source), Some(conflict)) = (source, conflict) else {
+            return Err(rejected("That reward choice expired."));
+        };
+        if pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || text("actor") != Some(actor)
+        {
+            return Err(rejected("That reward choice expired."));
+        }
+        let op = match selected {
+            "gain" => Some("gainInfluence"),
+            "lose" => Some("loseInfluence"),
+            "decline" => None,
+            _ => return Err(rejected("Choose an offered conflict benefit.")),
+        };
+        let conflict = conflict.to_owned();
+        if let Some(op) = op {
+            let op: EffectOp = literal(json!({"op": op, "amount": 1}))?;
+            let target = format!("seat:{}", text("targetSeat").unwrap_or("undefined"));
+            let source = source.to_owned();
+            let previous = self.context.conflict_reward_context_id.replace(conflict.clone());
+            let applied = self.apply_ops(actor, &source, &[op], &[target]);
+            self.context.conflict_reward_context_id = previous;
+            applied?;
+        }
+        if self.state.phase == PhaseName::Resolution
+            && self.state.resolving_conflict_id.as_deref() == Some(conflict.as_str())
+        {
+            self.continue_resolved_conflict(&conflict)?;
+        }
+        Ok(())
+    }
+
+    // ts: the discardControlledCharacterOnFailure op of Engine.applyApplicableOps
+    pub(super) fn prompt_character_penalty(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+    ) -> EngineResult<()> {
+        let margin = op.get("margin").and_then(Value::as_f64).unwrap_or(f64::NAN);
+        let id = self.context.conflict_reward_context_id.as_deref();
+        let Some(conflict) = self.state.conflicts.iter().find(|c| Some(c.id.as_str()) == id) else {
+            return Ok(());
+        };
+        let deficit = (conflict.opposition
+            - conflict.support) as f64;
+        if conflict.won != Some(false) || deficit < margin {
+            return Ok(());
+        }
+        let conflict_id = conflict.id.clone();
+        let mut options = Vec::new();
+        let mut entries = serde_json::Map::new();
+        for card in self.penalty_characters(actor)? {
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        if options.is_empty() {
+            return Ok(());
+        }
+        let Value::Object(resume) = json!({
+            "flow": "conflict-character-penalty", "conflictId": conflict_id, "entries": entries,
+        }) else {
+            return Err(EngineError::Invariant("a penalty resume is not an object"));
+        };
+        let choice = self.choice(
+            json!({
+                "questionSourceId": source_id, "chooserSeat": actor, "kind": "target",
+                "optional": false, "visibility": "public",
+                "prompt": "Choose a supporting or non-ambassador Inner Circle character to discard.",
+                "publicPrompt": format!("{} is choosing the conflict penalty.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            resume,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    fn penalty_characters(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let ambassador = faction(&self.state, actor)?.ambassador_instance_id.as_deref();
+        let mut result = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && Some(card.id.as_str()) != ambassador
+                && self.def(card)?.primary_type == CardType::Character
+            {
+                result.push(card);
+            }
+        }
+        Ok(result)
+    }
+
+    // ts: the conflict-character-penalty flow of Engine.resolveOptionNative
+    pub(super) fn finish_character_penalty(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        selected: &str,
+    ) -> EngineResult<()> {
+        let conflict = pending
+            .resume
+            .get("conflictId")
+            .and_then(Value::as_str)
+            .filter(|id| self.state.conflicts.iter().any(|conflict| conflict.id == *id));
+        let generation = pending
+            .resume
+            .get("entries")
+            .and_then(|entries| entries.get(selected))
+            .and_then(Value::as_i64);
+        let legal = self
+            .penalty_characters(actor)?
+            .iter()
+            .any(|card| card.id == selected && Some(card.entry_generation) == generation);
+        let (Some(conflict), true) = (conflict, legal) else {
+            return Err(EngineError::Rejected(
+                "That penalty target changed.".to_owned(),
+            ));
+        };
+        let conflict = conflict.to_owned();
+        self.remove_instance(selected, ZoneName::Discard)?;
+        self.continue_resolved_conflict(&conflict)
+    }
+
+    // ts: Engine.applyStateTreatment, the Shadow Strike kind
+    pub(super) fn apply_state_treatment(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let kind = op.get("kind").and_then(Value::as_str).unwrap_or("unnamed");
+        if kind != "shadow-strike" {
+            return Err(EngineError::unsupported_named("applyStateTreatment", kind));
+        }
+        for id in targets {
+            let changed =
+                || EngineError::Rejected("That treatment target changed.".to_owned());
+            let target = self.state.instances.get(id).ok_or_else(changed)?;
+            if !self.in_play(target) || self.def(target)?.primary_type != CardType::Fleet {
+                return Err(changed());
+            }
+            let military = self.reader().current_ability(
+                target,
+                &*self.def(target)?,
+                crate::model::AbilityName::Military,
+            )?;
+            if military <= self.play_shadow_influence(self.instance(source_id)?)? {
+                self.set_direct_neutralization(actor, source_id, id, true)?;
+            }
+        }
+        Ok(())
     }
 
 }

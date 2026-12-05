@@ -763,7 +763,7 @@ impl Engine {
     }
 
     // ts: Engine.alienPromotionBlocked, with Engine.controlConverted("alien")
-    fn alien_promotion_blocked(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn alien_promotion_blocked(&self, card: &CardInstance) -> EngineResult<bool> {
         if self.def(card)?.primary_type != CardType::Character {
             return Ok(false);
         }

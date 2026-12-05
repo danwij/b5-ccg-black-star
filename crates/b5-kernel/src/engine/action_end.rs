@@ -219,12 +219,7 @@ impl Engine {
             }),
             "bindFavorObligations",
         )?;
-        guard(
-            !self
-                .active_turn_rules(TurnRuleKind::LiquidationResolution)
-                .is_empty(),
-            "settleLiquidationGains",
-        )?;
+        self.settle_liquidation_gains()?;
         self.apply_intervention_policies()?;
         self.refuse_in_play("reconcileResolutionPsiDeparture", |_, behavior| {
             behavior

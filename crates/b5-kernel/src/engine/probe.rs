@@ -373,6 +373,7 @@ pub const METHODS: &[&str] = &[
     "markRequiredPlayDiscount",
     "markTotal",
     "medicalDonors",
+    "mercenaryOptions",
     "medicalLazarenn",
     "medicalPakmara",
     "mobilizationPresident",
@@ -2323,6 +2324,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "calculateInitiative" => mutate(engine, Engine::calculate_initiative),
         "completeVerdictReveal" => mutate(engine, Engine::complete_verdict_reveal),
         // Runs on a copy, as TypeScript's does: it refreshes engine fields outside the state.
+        "mercenaryOptions" => {
+            let seat = arguments.text(0)?;
+            mutate(engine, |copy| copy.mercenary_options(seat))
+        }
         "actionOptions" => {
             let seat = arguments.text(0)?;
             mutate(engine, |copy| copy.action_options(seat))
