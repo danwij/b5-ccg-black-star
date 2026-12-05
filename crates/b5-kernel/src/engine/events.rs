@@ -2119,21 +2119,35 @@ impl Engine {
             }
         }
         match behavior.entry_economy {
-            Some(EventBehaviorEntryEconomy::Business) if card.definition_id == "owner:658" => {
-                if self.business_targets(actor, card)?.is_empty() {
+            Some(kind @ (EventBehaviorEntryEconomy::Business | EventBehaviorEntryEconomy::Visitor)) => {
+                if self.business_targets(actor, card, kind == EventBehaviorEntryEconomy::Visitor)?.is_empty() {
                     return Ok(false);
                 }
             }
-            Some(EventBehaviorEntryEconomy::Business | EventBehaviorEntryEconomy::Visitor | EventBehaviorEntryEconomy::Soul) =>
+            Some(EventBehaviorEntryEconomy::Soul) =>
                 return unsupported("entryEconomyTargets"),
-            Some(EventBehaviorEntryEconomy::Liberating) => return unsupported("liberatingAmount"),
+            Some(EventBehaviorEntryEconomy::Liberating) => {
+                let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+                let mut any = false;
+                for seat in active_factions(&self.state) {
+                    any |= self.liberating_amount(&seat.seat_id)? > 0
+                        && self.event_influence_cost(actor, card, Some(&format!("seat:{}", seat.seat_id)))? <= spendable;
+                }
+                if !any {
+                    return Ok(false);
+                }
+            }
             _ => {}
         }
         if behavior.chrysalis.unwrap_or(false) {
             return unsupported("chrysalisPairs");
         }
-        if behavior.assembly.is_some() {
-            return unsupported("assemblyPlayable");
+        if let Some(kind) = behavior.assembly {
+            let kind = serde_json::to_value(kind)
+                .map_err(|_| EngineError::Invariant("an assembly kind"))?;
+            if !self.assembly_playable(actor, kind.as_str().unwrap_or_default())? {
+                return Ok(false);
+            }
         }
         match behavior.participation_event {
             Some(EventBehaviorParticipationEvent::AboveItAll) => {

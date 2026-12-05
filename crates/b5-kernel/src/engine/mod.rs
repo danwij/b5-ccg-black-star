@@ -90,6 +90,7 @@ mod participation;
 mod participation_command;
 mod participation_mechanisms;
 mod payments;
+mod assembly;
 mod peace_tension;
 mod play_answers;
 mod play_command;
