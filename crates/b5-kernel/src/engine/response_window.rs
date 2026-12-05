@@ -2057,7 +2057,7 @@ impl Engine {
         // ts: the assemblyReturn arm of the discardRetrieve follow-up
         if picked && retrieval.assembly_return.is_some() {
             let seat = retrieval.seat_id.clone();
-            self.enter_play_by(&id, ZoneName::Support, &seat, &seat, super::entry::EntryMethod::ReturnToPlay)?;
+            self.enter_play_by(&id, ZoneName::Support, &seat, &seat, super::entry::EntryMethod::ReturnReplacementOnly)?;
             let serial = self.state.next_serial;
             self.state.next_serial += 1;
             let card = self.instance_mut(&id)?;

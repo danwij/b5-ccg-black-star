@@ -41,6 +41,8 @@ pub(crate) enum EntryMethod<'a> {
     Replace { explicit: bool },
     PutIntoPlay,
     ReturnToPlay,
+    /// A return that TypeScript's `dayOfDead` flag lets past replacement-only and mark rules.
+    ReturnReplacementOnly,
 }
 
 impl EntryMethod<'_> {
@@ -240,7 +242,7 @@ impl Engine {
             character.is_some_and(|c| yes(c.chrysalis_required)),
             "enterPlay: Chrysalis",
         )?;
-        let replace = matches!(method, EntryMethod::Replace { .. });
+        let replace = matches!(method, EntryMethod::Replace { .. } | EntryMethod::ReturnReplacementOnly);
         if !replace && character.is_some_and(|c| yes(c.replace_entry_only)) {
             return rejected("This character may enter only through replacement.");
         }
@@ -604,7 +606,7 @@ impl Engine {
             EntryMethod::Sponsor { .. } => CardInstanceLastEntryMethod::Sponsor,
             EntryMethod::Replace { .. } => CardInstanceLastEntryMethod::Replace,
             EntryMethod::PutIntoPlay => CardInstanceLastEntryMethod::PutIntoPlay,
-            EntryMethod::ReturnToPlay => CardInstanceLastEntryMethod::ReturnToPlay,
+            EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => CardInstanceLastEntryMethod::ReturnToPlay,
         });
         Ok(())
     }
@@ -623,7 +625,7 @@ impl Engine {
         let sponsored = method.sponsored();
         let sponsor_id = match method {
             EntryMethod::Sponsor { sponsor_id } => sponsor_id,
-            EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::ReturnToPlay => None,
+            EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay | EntryMethod::ReturnToPlay | EntryMethod::ReturnReplacementOnly => None,
         };
         let primary = definition.primary_type;
         let character = b.and_then(|b| b.character.as_ref());
@@ -1138,10 +1140,14 @@ impl Engine {
         if self.host_text_blanked(card)? {
             return Ok(());
         }
-        guard(
-            yes(character.promote_on_entry) && card.zone == ZoneName::Support,
-            "completeCharacterEntry: a promotion",
-        )?;
+        if yes(character.promote_on_entry)
+            && card.zone == ZoneName::Support
+            && !self.alien_promotion_blocked(card)?
+            && character.cannot_promote != Some(true)
+            && !self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotPromote)?
+        {
+            self.move_zone(id, ZoneName::InnerCircle)?;
+        }
         if yes(character.entry_destiny_transfer) {
             let transfer = literal(json!({
                 "actor": actor,
