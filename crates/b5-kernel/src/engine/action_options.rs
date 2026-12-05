@@ -573,7 +573,7 @@ impl Engine {
         self.character_retrieval_options(actor, &mut collected)?;
         self.host_boost_options(actor, &mut collected)?;
         self.host_tool_options(actor, &mut collected)?;
-        self.character_recovery_plans_guard(actor)?;
+        self.character_recovery_plans_guard(actor, &mut collected)?;
         let recovery_start = collected.options.len();
         for source in self.character_action_sources(actor, None)? {
             if self.natchok_var_source(source)? && self.natchok_var_ready(actor, source)? {
@@ -1346,30 +1346,25 @@ impl Engine {
     }
 
     /// The character and enhancement plans from restored race stats to discard recovery actions.
-    fn character_recovery_plans_guard(&self, actor: &str) -> EngineResult<()> {
-        // restoreRaceStatPlans and the disaffected or fixed price plans
+    // shortcut: restoreRaceStatPlans stays guarded until its plans are translated.
+    fn character_recovery_plans_guard(
+        &self,
+        actor: &str,
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
+        // restoreRaceStatPlans
         for source in self.character_action_sources(actor, None)? {
             guard(
                 self.behaves(source, |b| {
-                    b.character.as_ref().is_some_and(|c| {
-                        c.restore_race_turn_stats.is_some()
-                            || (source.zone == ZoneName::InnerCircle
-                                && c.disaffected_sponsor_race.is_some())
-                    })
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.restore_race_turn_stats.is_some())
                 })?,
                 "restoreRaceStatPlans",
             )?;
         }
-        for card in controlled(&self.state.instances, actor) {
-            guard(
-                card.zone == ZoneName::Support
-                    && self.behaves(card, |b| {
-                        b.character
-                            .as_ref()
-                            .is_some_and(|c| c.fixed_promotion_with_psi_cop_ambassador.is_some())
-                    })?,
-                "alternatePricingPlans",
-            )?;
+        for plan in self.alternate_pricing_plans(actor)? {
+            collected.options.push(json!({"id": plan.id, "label": plan.label}));
         }
         // fleetRecoveryPlans, hostBoostPlans, hostToolPlans, abilityActionPlans
         let host_plan = std::cell::OnceCell::new();

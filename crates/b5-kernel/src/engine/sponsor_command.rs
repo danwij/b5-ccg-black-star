@@ -45,6 +45,10 @@ fn text<'v>(resume: &'v Map<String, Value>, key: &str) -> EngineResult<&'v str> 
         .ok_or(EngineError::Unsupported("sponsorship: a resume field"))
 }
 
+pub(super) fn cancel_alternate_option() -> Value {
+    json!({"id":"cancel-alternate","label":"Cancel alternate pricing; keep this action"})
+}
+
 impl Engine {
     // ts: Engine.continuityPrompt for the two Observers entry decisions.
     fn prompt_observer_consent(
@@ -195,8 +199,8 @@ impl Engine {
         let card = self.must_control_hand(actor, instance_id)?;
         guard(talia && card.definition_id != "owner:1448", "beginSponsor: Talia")?;
         guard(
-            card.sponsor_action_mode.is_some() || card.alternate_price.is_some(),
-            "beginSponsor: a sponsorship action event or alternate price",
+            card.sponsor_action_mode.is_some(),
+            "beginSponsor: a sponsorship action event",
         )?;
         if destination.is_none() && (destination_mark.is_some() || talia) {
             let mut destinations = Vec::new();
@@ -303,6 +307,9 @@ impl Engine {
                 fields.insert("handFiltering".to_owned(), json!(matches));
             }
         }
+        if card.alternate_price.is_some() {
+            options.insert(0, cancel_alternate_option());
+        }
         let partial = json!({
             "chooserSeat": actor,
             "kind": "sponsor-pick",
@@ -382,6 +389,17 @@ impl Engine {
             return self.finish_vorlon_order(actor, resume, option);
         }
         let instance_id = text(resume, "instanceId")?.to_owned();
+        if option == "cancel-alternate" {
+            if let Some(card) = self.state.instances.get_mut(&instance_id) {
+                card.alternate_price = None;
+            }
+            let order = self.turn_order();
+            let at = order.iter().position(|seat| seat == actor);
+            self.state.cursor =
+                at.and_then(|at| i64::try_from(at).ok())
+                    .ok_or(EngineError::Invariant("cancel-alternate: the actor's turn"))?;
+            return self.prompt_action(false);
+        }
         if flow == Some("sponsor-destination") {
             return self.begin_sponsor(actor, &instance_id, Some(option));
         }
@@ -411,7 +429,6 @@ impl Engine {
             self.propaganda_race_guard(&instance_id)?;
             return self.open_character_sponsored_responses();
         }
-        guard(option == "cancel-alternate", "sponsor-pick: cancel alternate")?;
         let generations = resume.get("sponsorGenerations").and_then(Value::as_object);
         let changed_source = generation
             .is_some_and(|at| source.is_none_or(|source| source.entry_generation != at));
@@ -897,9 +914,8 @@ impl Engine {
             || card.sponsorship_faction_destination.is_some()),
             "finishSponsor: a prepared entry on a recovered agenda")?;
         guard(
-            mode == Some(CardInstanceSponsorActionMode::LeadersBurn)
-                || card.alternate_price.is_some(),
-            "finishSponsor: Let the Galaxy Burn or an alternate price",
+            mode == Some(CardInstanceSponsorActionMode::LeadersBurn),
+            "finishSponsor: Let the Galaxy Burn",
         )?;
         let seductive = mode == Some(CardInstanceSponsorActionMode::Seductive);
         let affirm = mode == Some(CardInstanceSponsorActionMode::AffirmAlliance);
@@ -1123,7 +1139,8 @@ impl Engine {
             .instances
             .get(sponsor_id)
             .map(|sponsor| sponsor.id.clone());
-        self.context.preserve_sponsor_discounts = seductive;
+        self.context.preserve_sponsor_discounts = seductive
+            || self.instance(instance_id)?.alternate_price.is_some();
         let entered = self.enter_play_sponsored(
             instance_id,
             zone,
@@ -1540,7 +1557,8 @@ impl Engine {
             )?;
         }
         let seat = faction(&self.state, actor)?;
-        let banked = seat.sponsor_discount as f64;
+        let alternate = card.alternate_price.is_some();
+        let banked = if alternate { 0.0 } else { seat.sponsor_discount as f64 };
         let allowance = self.character_sponsor_allowance(seat, definition);
         let text = self.sponsor_text_application(definition)?;
         let mut restricted = js::min(allowance, js::max(0.0, cost - banked - text));
@@ -1565,7 +1583,7 @@ impl Engine {
             }
         }
         for grant in seat.assistant_discounts.iter_mut().flatten() {
-            if grant.turn == turn && grant.ambassador_id == sponsor_id {
+            if !alternate && grant.turn == turn && grant.ambassador_id == sponsor_id {
                 grant.consumed = Some(true);
             }
         }

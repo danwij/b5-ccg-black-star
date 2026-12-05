@@ -11,6 +11,7 @@ use super::helpers::{controlled, faction};
 
 use crate::model::{PendingChoice, PhaseName};
 use crate::model::{CardInstance, ZoneName};
+use crate::model::AbilityName;
 
 impl Engine {
     // ts: the marks kind of the scheduleEconomy op
@@ -821,6 +822,90 @@ impl Engine {
         if let Some(id) = targets.first().filter(|id| self.state.instances.get(id.as_str()).is_some())
         {
             self.instance_mut(id)?.resolution_double = true;
+        }
+        Ok(())
+    }
+
+    // ts: the raceDrink op of Engine.applyApplicableOps, with boostCharacterAbilities
+    pub(super) fn apply_race_drink(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let id = targets
+            .first()
+            .filter(|id| self.state.instances.get(id.as_str()).is_some())
+            .ok_or_else(|| EngineError::Rejected("Choose a target.".to_owned()))?;
+        let own = std::slice::from_ref(id);
+        let text = |key: &str| op.get(key).and_then(Value::as_str);
+        let flag = |key: &str| op.get(key).and_then(Value::as_bool) == Some(true);
+        if self.loyal_to(self.instance(id)?, text("boostRace"))? {
+            let mut abilities = vec![
+                (AbilityName::Diplomacy, "diplomacy"),
+                (AbilityName::Intrigue, "intrigue"),
+            ];
+            if flag("nonzeroOnly") {
+                abilities.extend([
+                    (AbilityName::Psi, "psi"),
+                    (AbilityName::Military, "military"),
+                    (AbilityName::Leadership, "leadership"),
+                ]);
+            } else {
+                abilities.extend([
+                    (AbilityName::Leadership, "leadership"),
+                    (AbilityName::Psi, "psi"),
+                ]);
+                if self.def(self.instance(id)?)?.printed_abilities.military.is_some() {
+                    abilities.push((AbilityName::Military, "military"));
+                }
+            }
+            for (ability, name) in abilities {
+                if flag("nonzeroOnly") {
+                    let card = self.instance(id)?;
+                    let value =
+                        self.reader().pre_damage_ability(card, &*self.def(card)?, ability, &[])?;
+                    if value <= 0.0 {
+                        continue;
+                    }
+                }
+                let boost: EffectOp = literal(json!({
+                    "op": "continuousAbility", "ability": name, "amount": 1, "until": "endOfTurn",
+                    "requiresExistingPsi": name == "psi",
+                }))?;
+                self.apply_ops(actor, source_id, &[boost], own)?;
+            }
+        }
+        let damaged = self.loyal_to(self.instance(id)?, text("damageRace"))?
+            || match text("additionalDamageRace") {
+                Some(race) => self.loyal_to(self.instance(id)?, Some(race))?,
+                None => false,
+            };
+        let mut effects = Vec::new();
+        if damaged {
+            effects.push(json!({"op": "dealDamage", "amount": 1, "attack": false}));
+        }
+        for effect in effects.drain(..) {
+            self.apply_ops(actor, source_id, &[literal(effect)?], own)?;
+        }
+        if self.loyal_to(self.instance(id)?, Some("Human"))? {
+            let effect = if flag("humanRotate") {
+                json!({"op": "rotateTarget"})
+            } else {
+                json!({"op": "grantAttackDamageResist", "amount": 1, "until": "endOfTurn"})
+            };
+            self.apply_ops(actor, source_id, &[literal(effect)?], own)?;
+        }
+        if self.loyal_to(self.instance(id)?, Some("Minbari"))? {
+            let effect = json!({"op": "temporaryMark", "mark": "strife", "amount": 1});
+            self.apply_ops(actor, source_id, &[literal(effect)?], own)?;
+        }
+        if self.loyal_to(self.instance(id)?, Some("Non-Aligned"))?
+            && !self.is_species_member(self.instance(id)?, "Pak'ma'ra")?
+        {
+            let effect = json!({"op": "forceApplyInfluence", "basis": "fixed", "amount": 1});
+            self.apply_ops(actor, source_id, &[literal(effect)?], own)?;
         }
         Ok(())
     }
