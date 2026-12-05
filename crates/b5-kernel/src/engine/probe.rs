@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "conditionActionLegal",
     "actionChanceOrdinal",
     "multilateralCandidates",
     "nightwatchMajority",
@@ -4984,6 +4985,21 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "actionChanceOrdinal" if args.len() == 1 => {
             json(engine.action_chance_ordinal(arguments.text(0)?))
+        }
+        "conditionActionLegal" if (3..=5).contains(&args.len()) => {
+            let target = match args.get(3) {
+                Some(value) if !value.is_null() && value.get("$undefined").is_none() => {
+                    Some(arguments.card(3)?)
+                }
+                _ => None,
+            };
+            json(engine.condition_action_legal(
+                arguments.text(0)?,
+                arguments.card(1)?,
+                arguments.text(2)?,
+                target,
+                arguments.optional_text(4)?,
+            )?)
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))

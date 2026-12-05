@@ -199,6 +199,14 @@ fn ability_value(ability: &ActivatedBehavior) -> EngineResult<Value> {
         .map_err(|error| EngineError::Unrepresentable(format!("an activated ability: {error}")))
 }
 
+/// The condition-card activations whose cost and effect are translated; searches and Kemmer's
+/// location prompt are not.
+pub(super) fn condition_activation(ability: &ActivatedBehavior) -> bool {
+    super::sponsor_costs::js_name(&ability.condition_action).is_some_and(|kind| {
+        !matches!(kind.as_str(), "quest" | "isabelle-deck" | "isabelle-crusade" | "kemmer")
+    })
+}
+
 pub(super) fn quest_activation(ability: &ActivatedBehavior) -> bool {
     super::sponsor_costs::js_name(&ability.condition_action).as_deref() == Some("quest")
 }
@@ -940,6 +948,8 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
 fields.keys().find(|&key| {
             !(SUPPORTED_KEYS.contains(&key.as_str())
                 || key == "conditionAction" && quest_activation(ability)
+                || matches!(key.as_str(), "conditionAction" | "requireSourceTrait" | "requireTargetControlled"
+                    | "requireReadyTarget" | "rotateTargetCost") && condition_activation(ability)
                 || matches!(key.as_str(), "requireTargetEventInfluenceGain" | "oncePerTargetPerTurn")
                     && kullenbrak_event_gain(ability)
                 || key == "variableInfluence" && hobbs_variable_healing(ability)
@@ -1046,7 +1056,7 @@ fields.keys().find(|&key| {
             && op.get("who").and_then(Value::as_str) == Some("actor")
             && op.get("amount").and_then(Value::as_f64) == Some(2.0);
         guard_named(
-((!SUPPORTED_OPS.contains(&name) && !fleet_effect_rotate && !wisdom && !galen_storage && !psi_bottom && !ranger_reveal && !centauri_inspection && !abbut_inspection(ability) && !lennan_repair(ability) && !looking_ahead_inspection(ability) && !quest_activation_op(ability, op)
+((!SUPPORTED_OPS.contains(&name) && !fleet_effect_rotate && !wisdom && !galen_storage && !psi_bottom && !ranger_reveal && !centauri_inspection && !abbut_inspection(ability) && !lennan_repair(ability) && !looking_ahead_inspection(ability) && !quest_activation_op(ability, op) && !(name == "conditionAction" && condition_activation(ability))
                 && !(name == "readyAction" && (sector_90_ready(ability).is_some()
                       || repeating_lasers_ready(ability).is_some() || katai_ready(ability).is_some()
                       || shal_mayan_ready(ability).is_some()))
@@ -1702,6 +1712,17 @@ impl Engine {
                 || !self.behavior(source)?.is_some_and(|behavior| behavior.id == "conflict.looking-ahead"))
         {
             return Ok(false);
+        }
+        if condition_activation(ability) {
+            if let Some(name) = ability.require_source_trait.as_deref()
+                && !self.has_character_trait(Some(source), &*self.def(source)?, name)?
+            {
+                return Ok(false);
+            }
+            let kind = super::sponsor_costs::js_name(&ability.condition_action).unwrap_or_default();
+            if !self.condition_action_legal(actor, source, &kind, target, target_id)? {
+                return Ok(false);
+            }
         }
         if quest_activation(ability) {
             let Some(card) = target else { return Ok(false) };

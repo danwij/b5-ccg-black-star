@@ -199,6 +199,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !super::activation_options::looking_ahead_inspection(ability)
                 && !super::activation_options::galen_storage_activation(ability)
                 && !super::activation_options::quest_activation_op(ability, op)
+                && !(name == "conditionAction" && super::activation_options::condition_activation(ability))
                 && !(name == "temporaryMark"
                     && (super::activation_options::thug_mark_activation(ability)
                         || super::activation_options::silent_majority_activation(ability)))
@@ -691,6 +692,9 @@ fields
                 .keys()
                 .find(|&key| !(COMMAND_KEYS.contains(&key.as_str())
                     || (key == "conditionAction" && super::activation_options::quest_activation(ability))
+                    || (matches!(key.as_str(), "conditionAction" | "requireSourceTrait" | "requireTargetControlled"
+                        | "requireReadyTarget" | "rotateTargetCost")
+                        && super::activation_options::condition_activation(ability))
                     || (matches!(key.as_str(), "requireTargetEventInfluenceGain" | "oncePerTargetPerTurn")
                         && super::activation_options::kullenbrak_event_gain(ability))
                     || (key == "variableInfluence" && super::activation_options::hobbs_variable_healing(ability))
@@ -1678,7 +1682,11 @@ fields
         } else {
             variable_amount
         };
-        if super::activation_options::ranger_training(activated) {
+        // Trace rotates its target as a cost, like Ranger training.
+        if super::activation_options::ranger_training(activated)
+            || (super::activation_options::condition_activation(activated)
+                && activated.rotate_target_cost == Some(true))
+        {
             let target = target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?;
             self.rotate_for_cost(target, actor)?;
             self.begin_card_action(target, "media-restore")?;

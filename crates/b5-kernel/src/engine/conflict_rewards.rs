@@ -1787,6 +1787,7 @@ impl Engine {
                             || kind == "neutralizeReversibly"
                             || kind == "agendaRoundNeutralize"
                             || kind == "rescueNeutralizedFleetLeader"
+                            || kind == "conditionAction"
                             || kind == "removeFromGame"
                             || (kind == "retrieveDiscardToHand"
                                 && recalled_to_service)
@@ -3210,6 +3211,11 @@ impl Engine {
                     .and_then(Value::as_f64)
                     .ok_or(EngineError::Unsupported("repairPerBaseMilitary: no step"))?;
                 self.repair_per_base_military(actor, source_id, amount()?, per, targets)
+            }
+            "conditionAction" => {
+                let kind = op.get("kind").and_then(Value::as_str)
+                    .ok_or(EngineError::Invariant("conditionAction: a kind"))?;
+                self.apply_condition_action(actor, source_id, kind, targets)
             }
             "fullyHealCharacter" => {
                 guard(!self.behavior(self.instance(source_id)?)?
@@ -6628,6 +6634,61 @@ impl Engine {
     /// The rating lost, for a loss attributed to the rewarding conflict.
     pub(crate) fn lose_rating(&mut self, seat: &str, amount: f64, floor: f64) -> EngineResult<i64> {
         self.lose_rating_from(seat, amount, floor, None)
+    }
+
+    // ts: Engine.applyConditionAction, without the Isabelle searches and Kemmer
+    fn apply_condition_action(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        kind: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let first = targets.first().ok_or(EngineError::Invariant("a condition action target"));
+        match kind {
+            "supremacy-tension" => {
+                let borrowed: Vec<&str> = targets.iter().map(String::as_str).collect();
+                let other = self.target_seat(&borrowed, actor);
+                let own = self.political_race(faction(&self.state, actor)?);
+                let other = self.political_race(faction(&self.state, &other)?);
+                let key = super::sponsor_costs::tension_key(&own, &other);
+                let before = self.state.tensions.get(&key).copied().unwrap_or(2);
+                self.set_tension(&key, (before + 1) as f64, Some(actor))?;
+                let after = self.state.tensions.get(&key).copied().unwrap_or(2);
+                self.record_tension_change(&key, (after - before) as f64)
+            }
+            "supremacy-unrest" => {
+                let op = literal(json!({"op":"adjustUnrest","amount":1}))?;
+                self.apply_ops(actor, source_id, &[op], targets)
+            }
+            "trace" => {
+                let action = self.context.current_source_action_id.clone()
+                    .ok_or(EngineError::Invariant("trace: a source action"))?;
+                let generation = self.instance(source_id)?.entry_generation;
+                let entry = literal(json!({
+                    "sourceId":source_id,"sourceGeneration":generation,"targetId":source_id,
+                    "generation":generation,"turn":self.state.turn,"kind":"trace","actionId":action,
+                }))?;
+                self.state.ability_admissions.get_or_insert_default().push(entry);
+                Ok(())
+            }
+            "psychopath-pay" => {
+                let target = self.instance(first?)?;
+                let seat = target.controller_seat.clone();
+                let printed = self.def(target)?.printed_cost.unwrap_or(0) as f64;
+                let amount = js::min(self.payment_spendable(faction(&self.state, &seat)?)?, printed);
+                match self.pay_influence(&seat, amount)? {
+                    Some(error) => Err(EngineError::Rejected(error)),
+                    None => Ok(()),
+                }
+            }
+            "krantz-return" => {
+                let target = first?;
+                let owner = self.instance(target)?.owner_seat.clone();
+                self.return_ranked_character(&owner, target, source_id)
+            }
+            _ => Err(EngineError::Unsupported("applyConditionAction: another kind")),
+        }
     }
 
     /// `lose_rating` with TypeScript's `origin`: `Some` names the conflict (or none) in place of

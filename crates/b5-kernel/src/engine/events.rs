@@ -1876,6 +1876,92 @@ impl Engine {
         }
     }
 
+    // ts: Engine.conditionActionLegal
+    pub(crate) fn condition_action_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        kind: &str,
+        target: Option<&CardInstance>,
+        id: Option<&str>,
+    ) -> EngineResult<bool> {
+        let own = faction(&self.state, actor)?;
+        let character = |card: &CardInstance| -> EngineResult<bool> {
+            Ok(self.def(card)?.primary_type == CardType::Character)
+        };
+        Ok(match kind {
+            "trace" => match target {
+                Some(target) => {
+                    target.controller_seat == actor
+                        && target.zone == ZoneName::Support
+                        && self.def(target)?.primary_type == CardType::Fleet
+                        && !target.rotated
+                        && !target.neutralized
+                        && target.neutralized_at_turn != Some(self.state.turn)
+                }
+                None => false,
+            },
+            "psychopath-damage" | "psychopath-pay" => match target {
+                Some(target) => {
+                    self.in_play(target)
+                        && character(target)?
+                        && target.neutralized_at_turn == Some(self.state.turn)
+                        && (kind != "psychopath-pay" || {
+                            let definition = self.def(target)?;
+                            definition.printed_cost.is_some()
+                                && definition.undefined_influence_cost != Some(true)
+                        })
+                }
+                None => false,
+            },
+            "isabelle-draw" => {
+                let mut allies = 0;
+                for card in controlled(&self.state.instances, actor) {
+                    if self.in_play(card)
+                        && character(card)?
+                        && !self.loyal_to(card, Some(&own.race))?
+                        && !self.loyal_to(card, Some("Neutral"))?
+                        && self.def(card)?.printed_cost.unwrap_or(0) >= 5
+                    {
+                        allies += 1;
+                    }
+                }
+                allies >= 2
+            }
+            "supremacy-tension" | "supremacy-unrest" => match id.filter(|id| !id.is_empty()) {
+                Some(id) => {
+                    let seat = self.target_seat(&[id], actor);
+                    active_factions(&self.state).any(|other| {
+                        other.seat_id == seat
+                            && other.race == own.race
+                            && (kind != "supremacy-tension" || other.seat_id != actor)
+                    })
+                }
+                None => false,
+            },
+            "isabelle-deck" | "isabelle-crusade" => true,
+            "quest" => match target {
+                Some(target) => {
+                    self.in_play(target)
+                        && !target.neutralized
+                        && character(target)?
+                        && target.controller_seat == actor
+                        && !self.is_techno_mage(target)?
+                }
+                None => false,
+            },
+            "krantz-return" | "krantz-damage" => match target {
+                Some(target) => self.in_play(target) && self.is_current_zathras_character(target)?,
+                None => false,
+            },
+            "kemmer" => return Err(EngineError::Unsupported("conditionActionLegal: Kemmer")),
+            _ => {
+                let _ = source;
+                true
+            }
+        })
+    }
+
     // ts: Engine.transformerSearchUsed
     pub(crate) fn transformer_search_used(&self, source: &CardInstance) -> bool {
         self.state.source_actions.iter().flatten().any(|action| {
