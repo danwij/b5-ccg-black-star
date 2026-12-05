@@ -1798,6 +1798,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "grantChaos"
                             || kind == "grantAttackDamageResist"
                             || kind == "racialEvent"
                             || kind == "grantAbilityAction"
