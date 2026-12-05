@@ -304,9 +304,9 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
 - **Lab, tutorial and practice** now run on `rust-resident`. `installLab` is ported: 3,497
   single-placement installs match, 183 stop at guards (`rust-lab-parity.test.ts`; it exposed two
   `entry.rs` bugs, fixed). Guards still block play: `restoreRaceStatPlans` stops the tutorial's
-  first card play and 16 of the failed practice openings; 35 deck pairs open, the rest stop at
-  `restoreRaceStatPlans`, `civicTargetOptions`, `expendableCandidates`,
-  `resolveActionNative: build` and the opportunity previews.
+  first card play. Of 94 practice deck pairings 35 open; the other 59 stop at
+  `resolveActionNative: build` (21), `civicTargetOptions` (17), `restoreRaceStatPlans` (10),
+  `expendableCandidates` (7), `assetOpportunityPreviews` (3) and `eventOpportunityPreview` (1).
 - **Authority command IDs:** it refuses an ID without a hyphen (`concede` in `finish-game.test.ts`).
 - **Fails at base:** `probe.rs` `every_listed_method_is_dispatched` (`METHODS` unsorted).
 - **Still on the main thread:** match setup, recording crash recovery, and parsing the returned
