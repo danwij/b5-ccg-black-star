@@ -592,6 +592,8 @@ pub const METHODS: &[&str] = &[
     "warInitiationPayment",
     "warTargetCosts",
     "warTruceBlocks",
+    "nextCardSaving",
+    "zathrasNextCardCost",
     "zathrasPlayCount",
 ];
 
@@ -4906,6 +4908,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 }
             }
             json(plans)
+        }
+        "zathrasNextCardCost" if (1..=2).contains(&args.len()) => {
+            let definition: Option<CardDefinition> = arguments.optional_parsed(1)?;
+            json(JsNumber(
+                engine.zathras_next_card_cost(arguments.text(0)?, definition.as_ref()),
+            ))
+        }
+        "nextCardSaving" if args.len() == 1 => {
+            json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
         }
         "zathrasPlayCount" if args.len() == 1 => {
             json(engine.zathras_play_count(arguments.text(0)?))

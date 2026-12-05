@@ -2004,7 +2004,6 @@ impl Engine {
             .get("kind")
             .and_then(Value::as_str)
             .ok_or(EngineError::Unsupported("turnRule: no kind"))?;
-        guard(kind == "next-card-saving", "turnRule: zathrasPlayCount")?;
         let card_action = if matches!(kind, "ignore-player-power" | "meddling-fleet-tax") {
             None
         } else {
@@ -2014,6 +2013,7 @@ impl Engine {
             kind,
             "final-action"
                 | "temporary-aid"
+                | "next-card-saving"
                 | "ignore-player-power"
                 | "fleet-severe-to-leader"
                 | "relaxation"
@@ -2072,6 +2072,10 @@ impl Engine {
             if let Some(value) = value {
                 rule.insert(name.to_owned(), Value::from(value));
             }
+        }
+        if kind == "next-card-saving" {
+            // The play that created the saving is not recorded yet.
+            rule.insert("observedPlays".to_owned(), json!(self.zathras_play_count(actor) + 1));
         }
         rule.insert("startTurn".to_owned(), Value::from(turn));
         rule.insert("endTurn".to_owned(), Value::from(end_turn));
