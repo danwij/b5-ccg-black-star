@@ -1785,7 +1785,8 @@ impl Engine {
             if let Some(offers) = self.state.draw_rotation_offers.as_mut() {
                 offers.retain(|offer| offer.turn == turn);
                 if !offers.is_empty() {
-                    return unsupported("promptDrawRotationOffer");
+                    self.prompt_draw_rotation()?;
+                    return Ok(true);
                 }
             }
         }

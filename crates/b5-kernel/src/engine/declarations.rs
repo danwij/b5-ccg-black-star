@@ -1342,6 +1342,7 @@ impl Engine {
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
                     | "activated-service-restore"
                     | "activate-purge-mark"
+                    | "draw-rotation-cycle"
                     | "normal-heal-amount"
                     | "activated-mark-payment"
                     | "activated-service-entries"
@@ -1867,6 +1868,9 @@ impl Engine {
                 return unsupported("resolveOptionNative: response card");
             }
             return self.finish_lorien_promotion(actor, pending, &option);
+        }
+        if flow == Some("draw-rotation-cycle") {
+            return self.finish_draw_rotation(actor, &option, pending);
         }
         if flow == Some("ongoing-counter") {
             return self.finish_ongoing_counter(actor, pending, &option);

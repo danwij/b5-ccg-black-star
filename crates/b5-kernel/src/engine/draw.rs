@@ -352,6 +352,116 @@ impl Engine {
         Ok(options)
     }
 
+    // ts: Engine.markRotated, the draw-cycle offers of a rotated Inner Circle character
+    pub(super) fn queue_draw_rotation_offers(&mut self, id: &str, character: bool, rotation: i64) -> EngineResult<()> {
+        let host = self.instance(id)?;
+        if self.state.phase != PhaseName::Draw || host.neutralized || host.zone != ZoneName::InnerCircle || !character {
+            return Ok(());
+        }
+        let (actor, host_generation) = (host.controller_seat.clone(), host.entry_generation);
+        let mut sources = Vec::new();
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && !source.neutralized
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|rule| {
+                    rule.enhancement.as_ref().is_some_and(|e| e.draw_rotation_cycle == Some(true))
+                })
+                && self.faction_enhancement_targets(source)?.contains(&actor)
+            {
+                sources.push((source.id.clone(), source.entry_generation));
+            }
+        }
+        for (source_id, source_generation) in sources {
+            let offer = literal(json!({
+                "id": format!("draw-rotation-{}", self.state.next_serial),
+                "sourceId": source_id, "sourceGeneration": source_generation, "hostId": id,
+                "hostGeneration": host_generation, "rotation": rotation, "actor": actor, "turn": self.state.turn,
+            }))?;
+            self.state.next_serial += 1;
+            self.state.draw_rotation_offers.get_or_insert_default().push(offer);
+        }
+        Ok(())
+    }
+
+    // ts: Engine.promptDrawRotationOffer, for the first queued offer
+    pub(super) fn prompt_draw_rotation(&mut self) -> EngineResult<()> {
+        let Some(offer) = self.state.draw_rotation_offers.as_ref().and_then(|offers| offers.first()).cloned() else {
+            return Ok(());
+        };
+        let mut options = vec![json!({"id": "decline", "label": "Decline"})];
+        let mut entries = Vec::new();
+        let can_draw = !self.deck(&offer.actor).is_empty();
+        for card in self.hand(&offer.actor)? {
+            entries.push(json!({"id": card.id, "generation": card.entry_generation, "key": card.secret_key}));
+            if can_draw {
+                options.push(json!({"id": card.id, "label": format!("Discard {} and draw one", self.def(card)?.name)}));
+            }
+        }
+        self.state.draw_rotation_resume = Some(crate::model::Pending { pending: self.state.pending.clone() });
+        let choice = self.choice(json!({
+            "questionSourceId": offer.source_id, "chooserSeat": offer.actor, "kind": "list", "optional": true,
+            "visibility": "chooser", "prompt": "Discard one card and draw one for Efficiency, or decline.",
+            "publicPrompt": format!("{} may discard and draw for Efficiency.", self.name(&offer.actor)),
+            "options": options, "min": 1, "max": 1,
+        }), literal(json!({"flow": "draw-rotation-cycle", "offerId": offer.id, "entries": entries}))?)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the draw-rotation-cycle answer of Engine.resolveOptionNative
+    pub(super) fn finish_draw_rotation(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let offered = pending.resume.get("offerId").and_then(Value::as_str);
+        let Some(offer) = self.state.draw_rotation_offers.as_ref().and_then(|offers| offers.first())
+            .filter(|offer| {
+                Some(offer.id.as_str()) == offered && offer.actor == actor && offer.turn == self.state.turn
+                    && self.state.phase == PhaseName::Draw
+            }).cloned()
+        else {
+            return Err(EngineError::Rejected("That Draw rotation opportunity changed.".to_owned()));
+        };
+        if option != "decline" {
+            let entry = pending.resume.get("entries").and_then(Value::as_array).and_then(|entries| {
+                entries.iter().find(|entry| entry.get("id").and_then(Value::as_str) == Some(option))
+            });
+            let legal = entry.is_some_and(|entry| {
+                self.state.instances.get(option).is_some_and(|card| {
+                    card.zone == ZoneName::Hand
+                        && card.controller_seat == actor
+                        && entry.get("generation").and_then(Value::as_i64) == Some(card.entry_generation)
+                        && entry.get("key").and_then(Value::as_str) == Some(card.secret_key.as_str())
+                })
+            });
+            if !legal || self.deck(actor).is_empty() {
+                return Err(EngineError::Rejected("That discard or draw pile changed.".to_owned()));
+            }
+            self.with_discard_batch(|engine| {
+                engine.move_zone(option, ZoneName::Discard)?;
+                engine.instance_mut(option)?.face_down = false;
+                let deck = engine.deck(actor);
+                let context = DrawKind { kind: DrawRecordKind::CardEffect, influence_paid: None };
+                if engine.draw_one(actor, &deck, context)?
+                    && let Some(record) = engine.state.draw_history.as_mut().and_then(|history| history.last_mut())
+                {
+                    record.source_id = Some(offer.source_id.clone());
+                    record.source_generation = Some(offer.source_generation);
+                }
+                Ok(())
+            })?;
+        }
+        if let Some(offers) = self.state.draw_rotation_offers.as_mut()
+            && !offers.is_empty()
+        {
+            offers.remove(0);
+        }
+        let saved = self.state.draw_rotation_resume.take().and_then(|saved| saved.pending);
+        self.state.pending = None;
+        match saved {
+            Some(saved) if saved.flow() == Some("buy") => self.offer_buy(&saved.chooser_seat),
+            _ => self.prompt_discard(),
+        }
+    }
+
     // ts: Engine.resolveDrawService
     /// `false` when the option is not a Draw service.
     fn resolve_draw_service(&mut self, actor: &str, option: &str, discarding: bool) -> EngineResult<bool> {
@@ -362,11 +472,9 @@ impl Engine {
             return Err(EngineError::Rejected("That Draw service changed.".to_owned()));
         }
         let source_id = option.split(':').nth(1).unwrap_or_default().to_owned();
-        // Rotating the host queues a discard-and-draw offer, which is not translated.
         if option.starts_with("draw-cycle:") {
-            return unsupported("resolveDrawService: draw-cycle");
-        }
-        {
+            self.rotate_location_for_effect(&source_id, actor)?;
+        } else {
             let source = self.instance(&source_id)?;
             let generation = source.entry_generation;
             let behavior = self.behavior(source)?;
