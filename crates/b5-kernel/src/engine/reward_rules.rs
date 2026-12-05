@@ -780,4 +780,21 @@ impl Engine {
         Ok(())
     }
 
+    // ts: the pushedWar op of Engine.applyApplicableOps
+    pub(super) fn apply_pushed_war(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let named: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let pair = (actor.to_owned(), self.target_seat(&named, actor));
+        let choice = literal(json!({"pair": pair}))?;
+        let prior = self.instance_mut(source_id)?.political_event_choice.replace(Box::new(choice));
+        let op: EffectOp = literal(json!({"op": "politicalEvent", "kind": "popular-war"}))?;
+        let applied = self.apply_ops(actor, source_id, &[op], &[]);
+        self.instance_mut(source_id)?.political_event_choice = prior;
+        applied
+    }
+
 }
