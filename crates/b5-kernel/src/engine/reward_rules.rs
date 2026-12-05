@@ -10,6 +10,7 @@ use crate::model::CardType;
 use super::helpers::{controlled, faction};
 
 use crate::model::{PendingChoice, PhaseName};
+use crate::model::{CardInstance, ZoneName};
 
 impl Engine {
     // ts: the marks kind of the scheduleEconomy op
@@ -397,6 +398,97 @@ impl Engine {
             self.continue_resolved_conflict(&conflict)?;
         }
         Ok(())
+    }
+
+    // ts: the discardControlledCharacterOnFailure op of Engine.applyApplicableOps
+    pub(super) fn prompt_character_penalty(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+    ) -> EngineResult<()> {
+        let margin = op.get("margin").and_then(Value::as_f64).unwrap_or(f64::NAN);
+        let id = self.context.conflict_reward_context_id.as_deref();
+        let Some(conflict) = self.state.conflicts.iter().find(|c| Some(c.id.as_str()) == id) else {
+            return Ok(());
+        };
+        let deficit = (conflict.opposition
+            - conflict.support) as f64;
+        if conflict.won != Some(false) || deficit < margin {
+            return Ok(());
+        }
+        let conflict_id = conflict.id.clone();
+        let mut options = Vec::new();
+        let mut entries = serde_json::Map::new();
+        for card in self.penalty_characters(actor)? {
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        if options.is_empty() {
+            return Ok(());
+        }
+        let Value::Object(resume) = json!({
+            "flow": "conflict-character-penalty", "conflictId": conflict_id, "entries": entries,
+        }) else {
+            return Err(EngineError::Invariant("a penalty resume is not an object"));
+        };
+        let choice = self.choice(
+            json!({
+                "questionSourceId": source_id, "chooserSeat": actor, "kind": "target",
+                "optional": false, "visibility": "public",
+                "prompt": "Choose a supporting or non-ambassador Inner Circle character to discard.",
+                "publicPrompt": format!("{} is choosing the conflict penalty.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            resume,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    fn penalty_characters(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let ambassador = faction(&self.state, actor)?.ambassador_instance_id.as_deref();
+        let mut result = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && Some(card.id.as_str()) != ambassador
+                && self.def(card)?.primary_type == CardType::Character
+            {
+                result.push(card);
+            }
+        }
+        Ok(result)
+    }
+
+    // ts: the conflict-character-penalty flow of Engine.resolveOptionNative
+    pub(super) fn finish_character_penalty(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        selected: &str,
+    ) -> EngineResult<()> {
+        let conflict = pending
+            .resume
+            .get("conflictId")
+            .and_then(Value::as_str)
+            .filter(|id| self.state.conflicts.iter().any(|conflict| conflict.id == *id));
+        let generation = pending
+            .resume
+            .get("entries")
+            .and_then(|entries| entries.get(selected))
+            .and_then(Value::as_i64);
+        let legal = self
+            .penalty_characters(actor)?
+            .iter()
+            .any(|card| card.id == selected && Some(card.entry_generation) == generation);
+        let (Some(conflict), true) = (conflict, legal) else {
+            return Err(EngineError::Rejected(
+                "That penalty target changed.".to_owned(),
+            ));
+        };
+        let conflict = conflict.to_owned();
+        self.remove_instance(selected, ZoneName::Discard)?;
+        self.continue_resolved_conflict(&conflict)
     }
 
 }

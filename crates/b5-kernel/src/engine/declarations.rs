@@ -1359,6 +1359,7 @@ impl Engine {
                     | "final-premonition-replay"
                     | "conflict-verdict"
                     | "conflict-benefit"
+                    | "conflict-character-penalty"
                     | "conflict-influence-choice"
                     | "conflict-declaration-tension"
                     | "resolution-reaction-choice"
@@ -1576,6 +1577,9 @@ impl Engine {
         }
         if flow == Some("conflict-influence-choice") {
             return self.finish_conflict_influence_choice(actor, pending, &option);
+        }
+        if flow == Some("conflict-character-penalty") {
+            return self.finish_character_penalty(actor, pending, &option);
         }
         if flow == Some("search-outcome") {
             return self.finish_raid_outcome(actor, &option, pending);
