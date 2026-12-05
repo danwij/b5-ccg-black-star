@@ -1252,6 +1252,27 @@ impl Engine {
     }
 
     // ts: Engine.unrestIncreasedSinceAction
+    // ts: Engine.activationTargetOptions and finishActivate, requireRecentUnrestIncrease
+    /// Not part of `activatedTargetLegal`, so it never hides an ability choice.
+    pub(super) fn unrest_requirement_met(
+        &self,
+        actor: &str,
+        ability: &ActivatedBehavior,
+        target_id: Option<&str>,
+    ) -> EngineResult<bool> {
+        if ability.require_recent_unrest_increase != Some(true) {
+            return Ok(true);
+        }
+        let Some(id) = target_id else {
+            return Ok(false);
+        };
+        self.unrest_increased_since_action(
+            actor,
+            &self.target_seat(&[id], actor),
+            ability.recent_unrest_this_turn == Some(true),
+        )
+    }
+
     pub(super) fn unrest_increased_since_action(
         &self,
         actor: &str,
@@ -1435,19 +1456,6 @@ impl Engine {
             if !active_factions(&self.state)
                 .any(|seat| Some(seat.seat_id.as_str()) == seat_id && seat.last_pass_sequence.unwrap_or(-1) > since)
             {
-                return Ok(false);
-            }
-        }
-        // ts: Engine.activationTargetOptions and finishActivate, requireRecentUnrestIncrease
-        if ability.require_recent_unrest_increase == Some(true) {
-            let Some(id) = target_id else {
-                return Ok(false);
-            };
-            if !self.unrest_increased_since_action(
-                actor,
-                &self.target_seat(&[id], actor),
-                ability.recent_unrest_this_turn == Some(true),
-            )? {
                 return Ok(false);
             }
         }

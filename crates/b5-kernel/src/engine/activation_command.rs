@@ -1251,6 +1251,9 @@ fields
                 return rejected("That card cannot use its ability.");
             }
             let target = target_id.and_then(|id| self.state.instances.get(id));
+            if !self.unrest_requirement_met(actor, supported.ability, target_id)? {
+                return rejected("That unrest did not increase since your last action.");
+            }
             if !self.activation_target_legal(actor, card, supported, target, target_id)? {
                 return rejected("Choose a legal target.");
             }
@@ -1987,7 +1990,9 @@ fields
         let mut options = Vec::new();
         for seat_id in self.turn_order() {
             let seat_ref = format!("seat:{seat_id}");
-            if !self.activation_target_legal(actor, source, activated, None, Some(&seat_ref))? {
+            if !self.unrest_requirement_met(actor, activated.ability, Some(&seat_ref))?
+                || !self.activation_target_legal(actor, source, activated, None, Some(&seat_ref))?
+            {
                 continue;
             }
             let seat = faction(&self.state, &seat_id)?;
