@@ -74,7 +74,7 @@ impl<'a> Ctx<'a> {
         let definition = if target.at("definitionId").truthy() {
             self.agent.definition(target.at("definitionId").s())
         } else {
-            Value::Null
+            super::null()
         };
         let asset = js::min(
             20.0,

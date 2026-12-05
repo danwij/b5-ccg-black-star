@@ -66,11 +66,19 @@ impl Scored {
     }
 }
 
+/// The shared missing behavior or definition.
+pub(crate) fn null() -> Arc<Value> {
+    static NULL: std::sync::LazyLock<Arc<Value>> = std::sync::LazyLock::new(|| Arc::new(Value::Null));
+    NULL.clone()
+}
+
 /// ts: HeuristicAgent. Holds only public card definitions, never match state.
 pub struct HeuristicAgent {
     content: Arc<Content>,
     /// The serialized behavior of each definition read so far (`getBehavior` as JSON).
-    behaviors: RefCell<HashMap<String, Value>>,
+    behaviors: RefCell<HashMap<String, Arc<Value>>>,
+    /// The public fields of each card definition read so far.
+    definitions: RefCell<HashMap<String, Arc<Value>>>,
     fallback: RefCell<LegalPassAgent>,
 }
 
@@ -78,45 +86,50 @@ impl HeuristicAgent {
     /// shortcut: only the default "balanced" profile (no weights); add `ComputerProfile` when a
     /// caller passes one.
     pub fn new(content: Arc<Content>) -> Self {
-        Self { content, behaviors: RefCell::new(HashMap::new()), fallback: RefCell::new(LegalPassAgent) }
+        Self { content, behaviors: RefCell::new(HashMap::new()), definitions: RefCell::new(HashMap::new()), fallback: RefCell::new(LegalPassAgent) }
     }
 
     /// The behavior a behavior reference names, as JSON (null when none).
-    pub(crate) fn behavior_by_ref(&self, reference: &str) -> Value {
+    pub(crate) fn behavior_by_ref(&self, reference: &str) -> Arc<Value> {
         if let Some(found) = self.behaviors.borrow().get(reference) {
             return found.clone();
         }
         let value = match get_behavior(Some(reference)) {
-            Ok(Some(behavior)) => serde_json::to_value(&*behavior).unwrap_or(Value::Null),
-            Ok(None) | Err(_) => Value::Null,
+            Ok(Some(behavior)) => serde_json::to_value(&*behavior).map(Arc::new).unwrap_or_else(|_| null()),
+            Ok(None) | Err(_) => null(),
         };
         self.behaviors.borrow_mut().insert(reference.to_owned(), value.clone());
         value
     }
 
     /// ts: HeuristicAgent.behavior: the card's published behavior (null when none or hidden).
-    pub(crate) fn behavior(&self, card: &Value) -> Value {
+    pub(crate) fn behavior(&self, card: &Value) -> Arc<Value> {
         let id = card.at("definitionId").s();
         if id.is_empty() {
-            return Value::Null;
+            return null();
         }
-        match self.content.definition(id).and_then(|definition| definition.behavior_refs_by_ruleset.get(RULESET).cloned()) {
-            Some(reference) => self.behavior_by_ref(&reference),
-            None => Value::Null,
+        match self.content.definition(id).and_then(|definition| definition.behavior_refs_by_ruleset.get(RULESET)) {
+            Some(reference) => self.behavior_by_ref(reference),
+            None => null(),
         }
     }
 
     /// ts: `this.definitions.get(id)`: the public fields the policy keeps, as JSON (null when unknown).
-    pub(crate) fn definition(&self, id: &str) -> Value {
-        let Some(definition) = self.content.definition(id) else { return Value::Null };
-        let Ok(full) = serde_json::to_value(definition) else { return Value::Null };
+    pub(crate) fn definition(&self, id: &str) -> Arc<Value> {
+        if let Some(found) = self.definitions.borrow().get(id) {
+            return found.clone();
+        }
+        let Some(definition) = self.content.definition(id) else { return null() };
+        let Ok(full) = serde_json::to_value(definition) else { return null() };
         let mut out = Map::new();
         for key in ["behaviorRefsByRuleset", "printedAbilities", "printedCost", "printedRace", "primaryType", "boldTraits", "printedMarks"] {
             if let Some(value) = full.get(key) {
                 out.insert(key.to_owned(), value.clone());
             }
         }
-        Value::Object(out)
+        let value = Arc::new(Value::Object(out));
+        self.definitions.borrow_mut().insert(id.to_owned(), value.clone());
+        value
     }
 
     pub(crate) fn content(&self) -> Arc<Content> {
@@ -221,7 +234,7 @@ pub(crate) struct Opt<'a> {
     pub r#ref: &'a str,
     pub conflict_id: &'a str,
     pub card: Option<&'a Value>,
-    pub behavior: Value,
+    pub behavior: Arc<Value>,
 }
 
 impl<'a> Opt<'a> {
@@ -351,14 +364,14 @@ impl<'a> Ctx<'a> {
                 let id = entry.at("definitionId").s();
                 let definition = agent.definition(id);
                 let reference = definition.at("behaviorRefsByRuleset").at(rules).s();
-                let effect = if reference.is_empty() { Value::Null } else { agent.behavior_by_ref(reference) };
+                let effect = if reference.is_empty() { null() } else { agent.behavior_by_ref(reference) };
                 let mut out = json!({"definitionId": entry.at("definitionId"), "count": entry.at("count")});
                 if let Some(fields) = out.as_object_mut() {
                     if definition.has() {
-                        fields.insert("definition".into(), definition);
+                        fields.insert("definition".into(), (*definition).clone());
                     }
                     if effect.has() {
-                        fields.insert("effect".into(), effect);
+                        fields.insert("effect".into(), (*effect).clone());
                     }
                 }
                 out
@@ -435,8 +448,8 @@ impl<'a> Ctx<'a> {
     }
 
     /// `this.behavior(card)` for a card that may be undefined.
-    pub fn bh(&self, card: Option<&Value>) -> Value {
-        card.map_or(Value::Null, |card| self.agent.behavior(card))
+    pub fn bh(&self, card: Option<&Value>) -> Arc<Value> {
+        card.map_or_else(null, |card| self.agent.behavior(card))
     }
 
     // ts: rank's `bottomPlan`

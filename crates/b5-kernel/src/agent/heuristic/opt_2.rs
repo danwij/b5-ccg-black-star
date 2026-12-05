@@ -207,8 +207,8 @@ impl<'a> Ctx<'a> {
                     ));
                 }
             };
-            let old_definition = if old.at("definitionId").truthy() { self.agent.definition(old.at("definitionId").s()) } else { Value::Null };
-            let next = if incoming.at("definitionId").truthy() { self.agent.definition(incoming.at("definitionId").s()) } else { Value::Null };
+            let old_definition = if old.at("definitionId").truthy() { self.agent.definition(old.at("definitionId").s()) } else { super::null() };
+            let next = if incoming.at("definitionId").truthy() { self.agent.definition(incoming.at("definitionId").s()) } else { super::null() };
             let incoming_behavior = self.agent.behavior(incoming);
             let rule = incoming_behavior.at("character");
             let printed = |d: &Value| if d.truthy() { sum_values(d.at("printedAbilities")) } else { 0.0 };
