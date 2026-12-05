@@ -1560,7 +1560,7 @@ impl Engine {
     }
 
     // ts: Engine.recordAgendaConflictOutcomes
-    fn record_agenda_conflict_outcomes(&mut self, id: &str) -> EngineResult<()> {
+    pub(crate) fn record_agenda_conflict_outcomes(&mut self, id: &str) -> EngineResult<()> {
         for kind in [
             ResponseCardPolicy::Ivanova,
             ResponseCardPolicy::PowerSupreme,
@@ -1725,7 +1725,7 @@ impl Engine {
         Ok(())
     }
 
-    fn settle_council_conflict_penalties(&mut self, id: &str) -> EngineResult<()> {
+    pub(crate) fn settle_council_conflict_penalties(&mut self, id: &str) -> EngineResult<()> {
         let won = self.conflict(id)?.won == Some(true);
         let turn = self.state.turn;
         let mut due = Vec::new();

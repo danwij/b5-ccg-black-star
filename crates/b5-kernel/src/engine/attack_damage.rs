@@ -518,7 +518,7 @@ impl Engine {
     }
 
     // ts: Engine.sameRoleProtection
-    fn same_role_protection(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn same_role_protection(&self, card: &CardInstance) -> EngineResult<bool> {
         if self.def(card)?.primary_type != CardType::Character {
             return Ok(false);
         }
@@ -582,6 +582,26 @@ impl Engine {
             None,
             None,
         )
+    }
+
+    // ts: Engine.cosmicDatabaseResistance
+    pub(crate) fn cosmic_database_resistance(&self) -> EngineResult<f64> {
+        let mut databases = 0_usize;
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && source.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement.as_ref().and_then(|e| e.cosmic_policy.as_ref())
+                        .and_then(|policy| serde_json::to_value(policy).ok())
+                        .is_some_and(|policy| policy == "database")
+                })
+            {
+                databases += 1;
+            }
+        }
+        // `floor(members / 2)`
+        Ok((databases * (self.active_isa_members().len() >> 1)) as f64)
     }
 
     // ts: Engine.resist, with its trace. `conflict_id` is an explicit conflictId; `None` takes
@@ -931,17 +951,11 @@ impl Engine {
                 .count();
             remaining = 0f64.max(remaining - tech as f64);
         }
-        // `cosmicDatabaseResistance`: only a converted enhancement grants it.
-        guard(
-            definition.primary_type == CardType::Character
-                && self.active_isa_members().contains(&card.controller_seat)
-                && self
-                    .state
-                    .instances
-                    .values()
-                    .any(|source| source.converted_card_type.is_some() && self.in_play(source)),
-            "cosmicDatabaseResistance",
-        )?;
+        if definition.primary_type == CardType::Character
+            && self.active_isa_members().contains(&card.controller_seat)
+        {
+            remaining = 0f64.max(remaining - self.cosmic_database_resistance()?);
+        }
         // `weaknessResistance` and `activeWeaknessAids`
         guard(
             definition.primary_type == CardType::Fleet

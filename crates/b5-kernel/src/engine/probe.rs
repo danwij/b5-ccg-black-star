@@ -251,6 +251,19 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "sameRoleProtection",
+    "factionEnhancementTargets",
+    "assemblyReturnLegal",
+    "declarationSourceAvailable",
+    "matchesDeckSearch",
+    "settleCouncilConflictPenalties",
+    "recordAgendaConflictOutcomes",
+    "beginReadyHealing",
+    "rememberCharacterControllers",
+    "promptActionStartPayments",
+    "collarGunTarget",
+    "ongoingTauntsRecord",
+    "openAggressionAllowed",
     "stateTreatmentTargetLegal",
     "characterSponsorAllowance",
     "babylon4Victories",
@@ -5025,6 +5038,43 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let kind: crate::model::EventBehaviorStateTreatment = arguments.parsed(1)?;
             json(engine.state_treatment_target_legal(arguments.text(0)?, kind, arguments.card(2)?)?)
         }
+        "openAggressionAllowed" if args.len() == 1 => {
+            json(engine.open_aggression_allowed(arguments.text(0)?)?)
+        }
+        "ongoingTauntsRecord" if (1..=2).contains(&args.len()) => {
+            let target = match args.get(1) {
+                Some(value) if !value.is_null() && value.get("$undefined").is_none() => {
+                    Some(arguments.card(1)?)
+                }
+                _ => None,
+            };
+            match engine.ongoing_taunts_record(arguments.text(0)?, target) {
+                Some(record) => json(record),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
+        }
+        "collarGunTarget" if args.len() == 3 => {
+            let conflict: ConflictState = arguments.parsed(2)?;
+            json(engine.collar_gun_target(arguments.text(0)?, arguments.card(1)?, &conflict)?)
+        }
+        "promptActionStartPayments" if args.is_empty() => mutate(engine, Engine::prompt_action_start_payments),
+        "rememberCharacterControllers" if args.is_empty() => mutate(engine, Engine::remember_character_controllers),
+        "beginReadyHealing" if args.is_empty() => mutate(engine, Engine::begin_ready_healing),
+        "recordAgendaConflictOutcomes" if args.len() == 1 => {
+            let id = args.first().and_then(|conflict| conflict.get("id").unwrap_or(conflict).as_str())
+                .ok_or_else(|| arguments.error(0, "expected a conflict"))?;
+            mutate(engine, |copy| copy.record_agenda_conflict_outcomes(id))
+        }
+        "settleCouncilConflictPenalties" if args.len() == 1 => {
+            let id = args.first().and_then(|conflict| conflict.get("id").unwrap_or(conflict).as_str())
+                .ok_or_else(|| arguments.error(0, "expected a conflict"))?;
+            mutate(engine, |copy| copy.settle_council_conflict_penalties(id))
+        }
+        "matchesDeckSearch" if args.len() == 2 => json(engine.matches_deck_search(arguments.card(0)?, arguments.text(1)?)?),
+        "declarationSourceAvailable" if args.len() == 2 => json(engine.declaration_source_available(arguments.text(0)?, arguments.text(1)?)?),
+        "assemblyReturnLegal" if args.len() == 2 => json(engine.assembly_return_legal(arguments.text(0)?, arguments.card(1)?)?),
+        "factionEnhancementTargets" if args.len() == 1 => json(engine.faction_enhancement_targets(arguments.card(0)?)?),
+        "sameRoleProtection" if args.len() == 1 => json(engine.same_role_protection(arguments.card(0)?)?),
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
         }

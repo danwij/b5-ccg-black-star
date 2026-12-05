@@ -6499,7 +6499,7 @@ impl Engine {
     }
 
     // ts: Engine.matchesDeckSearch
-    pub(super) fn matches_deck_search(&self, card: &CardInstance, filter: &str) -> EngineResult<bool> {
+    pub(crate) fn matches_deck_search(&self, card: &CardInstance, filter: &str) -> EngineResult<bool> {
         if filter == "shadow-requirement" {
             return Ok(card.definition_id == "owner:1732"
                 || self.definition_played_mark(self.content.definition(&card.definition_id), MarkName::Shadow)?);

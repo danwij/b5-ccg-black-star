@@ -2041,6 +2041,29 @@ impl Engine {
         Ok(found)
     }
 
+    // ts: Engine.rebukeAttacks, as attacker ids
+    pub(crate) fn rebuke_attacks(&self, actor: &str, target: Option<&str>) -> EngineResult<Vec<String>> {
+        let seat = faction(&self.state, actor)?;
+        let since = seat.last_substantive_sequence.max(seat.last_pass_sequence.unwrap_or(-1));
+        Ok(self
+            .state
+            .attack_history
+            .iter()
+            .flatten()
+            .filter(|attack| {
+                attack.completed
+                    && attack.target_ambassador
+                    && attack.target_seat == actor
+                    && attack.sequence > since
+                    && target.is_none_or(|id| attack.attacker_id == id)
+                    && self.state.instances.get(&attack.attacker_id).is_some_and(|card| {
+                        self.in_play(card) && card.entry_generation == attack.attacker_generation
+                    })
+            })
+            .map(|attack| attack.attacker_id.clone())
+            .collect())
+    }
+
     // ts: Engine.eventPlayLegalWithBudgetQuote
     /// Whether `actor` may play the event `card` now: its behavior gates in order, its identity,
     /// round and response gates, and whether some target makes it affordable.
@@ -2157,7 +2180,14 @@ impl Engine {
             Some(crate::model::RecoveryEventKind::Position) | None => {}
         }
         if behavior.combat_search_policy == Some(CombatSearchPolicy::FirstOne) {
-            return unsupported("combatSearchFirstOneReady");
+            // ts: Engine.combatSearchFirstOneReady
+            let seat = faction(&self.state, actor)?;
+            if !self.state.shadow_war
+                || self.faction_mark_total(seat, MarkName::Shadow)? != 0.0
+                || self.faction_mark_total(seat, MarkName::Vorlon)? != 0.0
+            {
+                return Ok(false);
+            }
         }
         if behavior.tactical_event.is_some() {
             return unsupported("tacticalEventPlans");
@@ -2594,8 +2624,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        if behavior.ambassador_attack_rebuke.unwrap_or(false) {
-            return unsupported("rebukeAttacks");
+        if behavior.ambassador_attack_rebuke.unwrap_or(false) && self.rebuke_attacks(actor, None)?.is_empty() {
+            return Ok(false);
         }
         if behavior.move_attached_enhancement.unwrap_or(false) {
             let targets = self.targets_for(actor, "enhancement")?;
@@ -3034,17 +3064,21 @@ impl Engine {
         {
             return Ok(false);
         }
-        if event.min_target_doom_marks.is_some() {
-            return Err(EngineError::Unsupported("markTotal"));
+        if let Some(minimum) = event.min_target_doom_marks
+            && self.mark_total(target, MarkName::Doom)? < minimum.0
+        {
+            return Ok(false);
         }
-        if event.require_leading_fleet.unwrap_or(false) {
-            return Err(EngineError::Unsupported("ledFleetIds"));
+        if event.require_leading_fleet.unwrap_or(false)
+            && super::stat_reads::led_fleet_ids(&self.state, target).is_empty()
+        {
+            return Ok(false);
         }
         Ok(true)
     }
 
     // ts: Engine.supportsLocationConflict
-    fn supports_location_conflict(&self, target: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn supports_location_conflict(&self, target: &CardInstance) -> EngineResult<bool> {
         Ok(self.def(target)?.primary_type == CardType::Fleet
             && matches!(target.zone, ZoneName::Support | ZoneName::InnerCircle)
             && self.state.conflicts.iter().any(|conflict| {

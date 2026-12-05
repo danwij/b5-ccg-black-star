@@ -1141,7 +1141,7 @@ impl Engine {
             return Ok(None);
         }
         let card = self.instance(card_id)?;
-        guard(set(event.ambassador_attack_rebuke), "rebukeAttacks")?;
+        guard(set(event.ambassador_attack_rebuke), "finishPlay: the rebuked attack")?;
         let influence = self.event_influence_cost(actor, card, target_id)?;
         let reversal = is_reversal(event);
         if reversal
@@ -1288,10 +1288,15 @@ impl Engine {
         if event.target == EventBehaviorTarget::Character && !listed(self, "character")? {
             return rejected("Choose an in-play character.");
         }
-        guard(
-            set(event.require_supporting_location_conflict),
-            "supportsLocationConflict",
-        )?;
+        if set(event.require_supporting_location_conflict) {
+            let chosen = target_id.and_then(|id| self.state.instances.get(id));
+            if !match chosen {
+                Some(target) => self.supports_location_conflict(target)?,
+                None => false,
+            } {
+                return rejected("Choose a legal target.");
+            }
+        }
         if matches!(
             target_kind.as_str(),
             "character" | "controlled-character" | "character-or-fleet" | "fleet" | "enhancement"
@@ -2078,7 +2083,25 @@ impl Engine {
             }),
             "eventAdditionalTargetLegal: a mark purge",
         )?;
-        guard(event.remaining_tactics.is_some(), "worldGoneMadRaces")?;
+        // ts: Engine.worldGoneMadRaces, as "is there one"
+        if event.remaining_tactics == Some(crate::model::IsaOrWorldOrExpendable::World) {
+            if !self.in_play(target)
+                || self.def(target)?.primary_type != CardType::Character
+                || faction(&self.state, &target.controller_seat)?.ambassador_instance_id.as_deref()
+                    == Some(target.id.as_str())
+            {
+                return Ok(false);
+            }
+            let mut mad = false;
+            for other in active_factions(&self.state) {
+                mad = mad
+                    || (other.seat_id != target.controller_seat
+                        && self.tension_toward_seat(&target.controller_seat, &other.seat_id)? == 5.0);
+            }
+            if !mad {
+                return Ok(false);
+            }
+        }
         if set(event.unexpected_activity) && own {
             return Ok(false);
         }
@@ -2222,7 +2245,9 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(set(event.ambassador_attack_rebuke), "rebukeAttacks")?;
+        if set(event.ambassador_attack_rebuke) && self.rebuke_attacks(actor, Some(&target.id))?.is_empty() {
+            return Ok(false);
+        }
         guard(set(event.move_attached_enhancement), "enhancementMoveHosts")?;
         if let Some(mark) = event.target_faction_mark
             && self.faction_mark_total(faction(&self.state, seat)?, mark)? < 1.0
