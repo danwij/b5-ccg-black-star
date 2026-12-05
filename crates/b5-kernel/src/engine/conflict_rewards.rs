@@ -1054,10 +1054,7 @@ impl Engine {
             is_won && rule.racial_treaty.is_some() && target_faction.is_some(),
             "createRacialTreaty",
         )?;
-        if is_won
-            && rule.pair_target.is_some()
-            && self.conflict(id)?.behavior_id != "conflict.peacekeeping"
-        {
+        if is_won && rule.pair_target == Some(crate::model::ConflictBehaviorPairTarget::NonAggression) {
             self.create_non_aggression(id)?;
         }
         if truthy(rule.exchange_outcome_influence)
