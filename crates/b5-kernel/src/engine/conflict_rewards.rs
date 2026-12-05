@@ -4265,9 +4265,6 @@ impl Engine {
                 }
             }
             "retrieveDiscardToHand" => {
-                let source = self.instance(source_id)?;
-                guard(!self.behavior(source)?.is_some_and(|behavior| behavior.id == "event.recalled-to-service"),
-                    "retrieveDiscardToHand: another source")?;
                 let picked = targets.first().and_then(|id| self.state.instances.get(id))
                     .filter(|card| card.zone == ZoneName::Discard && card.owner_seat == actor)
                     .ok_or_else(|| EngineError::Rejected("Choose a card in your discard pile.".to_owned()))?;
