@@ -607,12 +607,23 @@ impl Engine {
                 "That chosen Shadow of a Shadow source changed.".to_owned(),
             ));
         }
-        let source = match (selection, sources.as_slice()) {
-            (Some(selection), _) => sources.iter().find(|source| source.id == selection.id),
-            (None, [_]) => sources.first(),
-            (None, _) => return unsupported("copyEntryShadowPay: continuityRuleDecision"),
+        let mut chosen = match (selection, sources.as_slice()) {
+            (Some(selection), _) => Some(selection.id.clone()),
+            (None, [only]) => Some(only.id.clone()),
+            (None, _) => None,
         };
-        let Some(source) = source else {
+        if chosen.is_none() {
+            let mut options = Vec::new();
+            for source in &sources {
+                let label = format!("Remove 10 Chaos from {}", self.def(source)?.name);
+                options.push(serde_json::json!({"id":source.id,"label":label}));
+            }
+            let parts = vec![serde_json::json!(card.entry_generation), serde_json::json!(self.state.turn)];
+            chosen = self.continuity_rule_decision(actor, card_id, "shadow-entry-source", parts, options, false)?;
+        }
+        let card = self.instance(card_id)?;
+        let sources = self.copy_entry_shadow_sources(actor, card)?;
+        let Some(source) = sources.iter().find(|source| Some(&source.id) == chosen.as_ref()) else {
             return Err(EngineError::Rejected(
                 "That Shadow of a Shadow payment changed.".to_owned(),
             ));

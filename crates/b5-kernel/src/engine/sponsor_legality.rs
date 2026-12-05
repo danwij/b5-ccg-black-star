@@ -720,6 +720,42 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: Engine.initializePremonition
+    pub(super) fn initialize_premonition(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let mut events = Vec::new();
+        let mut options = Vec::new();
+        for card in self.hand(actor)? {
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Event && self.behavior(card)?.is_some_and(|b| b.event.is_some()) {
+                events.push(card.id.clone());
+                options.push(serde_json::json!({"id":card.id,"label":definition.name}));
+            }
+        }
+        if events.is_empty() {
+            return Err(EngineError::Rejected("Premonition must store one event when sponsored.".to_owned()));
+        }
+        let source_generation = self.instance(source_id)?.entry_generation;
+        let parts = vec![serde_json::json!(source_generation)];
+        let Some(selected) = self.continuity_rule_decision(actor, source_id, "premonition-store", parts, options, true)? else {
+            return Ok(());
+        };
+        if !events.contains(&selected) {
+            return Err(EngineError::Rejected("That event left your hand.".to_owned()));
+        }
+        self.move_zone(&selected, ZoneName::Support)?;
+        let event = self.instance_mut(&selected)?;
+        event.face_down = true;
+        event.attached_to = Some(source_id.to_owned());
+        event.converted_card_type = Some(super::helpers::literal(serde_json::json!("contingency"))?);
+        event.converted_subtypes = Some(super::helpers::literal(serde_json::json!([]))?);
+        let generation = event.entry_generation;
+        let stored = super::helpers::literal(serde_json::json!({
+            "generation":generation,"sourceId":source_id,"sourceGeneration":self.instance(source_id)?.entry_generation,
+        }))?;
+        self.instance_mut(&selected)?.premonition_stored = Some(stored);
+        Ok(())
+    }
+
     // ts: Engine.premonitionEvents, as the emptiness test canSponsor uses
     fn has_premonition_events(&self, actor: &str) -> EngineResult<bool> {
         for card in self.hand(actor)? {
