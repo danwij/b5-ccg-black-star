@@ -68,3 +68,24 @@ it.skipIf(!addon)("poisons only the match that panics and reloads it from its la
   expect(authority!.isOpen(engine)).toBe(false);
   await broken.prefer(false);
 });
+
+// The first card play is still behind an engine guard (restoreRaceStatPlans), so this stops before it.
+it.skipIf(!addon)("opens the tutorial on rust-resident, reads the introduction and resumes it", async () => {
+  const { authority } = configureServerKernel("rust-resident", addon);
+  const store = new MemoryMatchStore();
+  let gateway = new GameGateway(store, undefined, undefined, undefined, authority);
+  const { token } = gateway.openSession("Learner");
+  const created = await gateway.handle(token, { type: "createTutorial", displayName: "Learner" });
+  expect(created.direct.filter(message => message.type === "error")).toEqual([]);
+  let engine = gateway.engineForSeat(token)!;
+  const matchId = engine.state.matchId;
+  while (engine.state.tutorial!.stage === "intro") {
+    const read = await gateway.handle(token, { type: "advanceTutorial", matchId, revision: engine.state.tutorial!.revision });
+    expect(read.direct.filter(message => message.type === "error")).toEqual([]);
+  }
+  const saved = engine.snapshot();
+  gateway = new GameGateway(store, undefined, undefined, undefined, authority);
+  expect(await gateway.resume(matchId)).toBe(true);
+  engine = gateway.engineForSeat(token)!;
+  expect(engine.state.tutorial).toEqual(saved.tutorial);
+});

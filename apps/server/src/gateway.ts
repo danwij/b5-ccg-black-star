@@ -201,13 +201,14 @@ export class GameGateway {
     if (!session) {
       return { direct: [{ type: "error", code: "auth", message: "Authenticate before using the table." }], projections: [] };
     }
-    if (this.matchAuthority && (message.type === "createTutorial" || message.type === "advanceTutorial"
-        || message.type === "createPractice")) {
+    if (this.matchAuthority && message.type === "createPractice") {
       return { direct: [{ type: "error", code: "match", message: "This table type requires the TypeScript match engine." }], projections: [] };
     }
     if (message.type === "createTutorial") {
       try {
         const prepared = createTutorialEngine(message.displayName || session.displayName);
+        // The arranged opening is set up in TypeScript; play goes to the authority.
+        this.selectMatchAuthority(prepared.engine);
         const seats: SeatRecord[] = prepared.setups.map((setup, index) => ({ ...setup,
           token: index === 0 ? session.token : `tutorial-${randomUUID()}`, controller: index === 0 ? "human" : "computer",
           acknowledged: true, deck: prepared.decks[index]!.deck }));
@@ -1063,7 +1064,6 @@ export class GameGateway {
       voiceMuted: new Map(),
     };
     const manifest = saved.snapshot.manifest;
-    if (this.matchAuthority && saved.snapshot.tutorial) return false;
     const setups: FactionSetup[] = seats.map((seat) => ({
       seatId: seat.seatId,
       race: seat.race,
