@@ -83,7 +83,8 @@ const COMMAND_KEYS: [&str; 46] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 34] = [
+const COMMAND_OPS: [&str; 35] = [
+    "conflictStrength",
     "peaceTension",
     "grantAttackOutgoingBonus",
     "rotateTargetIfReady",
