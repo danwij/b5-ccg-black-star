@@ -2037,7 +2037,6 @@ impl Engine {
             None
         };
         if retrieval.reaction_action.is_some()
-            || retrieval.soul_return.is_some()
             || retrieval.after_targeted_conflict.is_some()
             || retrieval.after_roam_conflict_id.is_some()
         {
@@ -2064,7 +2063,38 @@ impl Engine {
             card.attached_to = None;
             card.secret_key = format!("hand-{id}-{serial}");
         }
-        if picked && retrieval.assembly_return.is_none() {
+        // ts: the soulReturn arm of the discardRetrieve follow-up
+        if picked && let Some(soul) = retrieval.soul_return.as_ref() {
+            let actor = retrieval.seat_id.clone();
+            let play_id = soul.play_id.clone();
+            let live = self.state.event_plays.iter()
+                .any(|play| Some(&play.id) == play_id.as_ref() && !play.reversed);
+            if self.state.instances.contains_key(&soul.source_id) && live
+                && self.borrow_soul_legal(&actor, self.instance(&id)?)?
+            {
+                let start = self.state.operations.len();
+                let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
+                let result = self.borrow_soul_character(&actor, &id).and_then(|()| {
+                    let generation = self.instance(&id)?.entry_generation;
+                    self.record_benefit(serde_json::json!({
+                        "kind": "eventEntry", "entryOrigin": "discard", "seatId": actor, "amount": 1,
+                        "targetInstanceId": id, "targetEntryGeneration": generation,
+                        "sourceInstanceId": soul.source_id,
+                    }))
+                });
+                self.context.recording_event_effects = previous;
+                result?;
+                if let Some(play) = self.state.event_plays.iter_mut().find(|play| Some(&play.id) == play_id.as_ref()) {
+                    play.operation_ids.extend(self.state.operations.iter().skip(start).map(|op| op.id.clone()));
+                }
+            }
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self.instance_mut(&id)?;
+            card.attached_to = None;
+            card.secret_key = format!("hand-{id}-{serial}");
+        }
+        if picked && retrieval.assembly_return.is_none() && retrieval.soul_return.is_none() {
             self.move_zone(&id, ZoneName::Hand)?;
             let serial = self.state.next_serial;
             self.state.next_serial += 1;

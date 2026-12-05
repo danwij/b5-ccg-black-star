@@ -6557,7 +6557,7 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.applyEntryEconomy, without the soul kind
+    // ts: Engine.applyEntryEconomy
     fn apply_entry_economy(&mut self, actor: &str, source_id: &str, op: &Value, targets: &[String]) -> EngineResult<()> {
         match op.get("kind").and_then(Value::as_str) {
             Some("good") => self.apply_for_the_good(actor),
@@ -6573,7 +6573,64 @@ impl Engine {
                 self.apply_ops(actor, source_id, &[loss], &[format!("seat:{seat}")])?;
                 self.gain_from_source(source_id, actor, amount as f64)
             }
-            _ => Err(EngineError::Unsupported("entryEconomy: soul")),
+            Some("soul") => {
+                let target_id = self.instance(source_id)?.entry_event_choice.as_ref()
+                    .ok_or(EngineError::Invariant("a soul target"))?.target_id.clone();
+                let target = self.instance(&target_id)?;
+                let retrieval = literal(json!({
+                    "cardId": target_id, "seatId": actor, "generation": target.entry_generation,
+                    "ownerSeat": target.owner_seat, "soulReturn": {"sourceId": source_id},
+                }))?;
+                self.state.pending_discard_retrieval = Some(retrieval);
+                Ok(())
+            }
+            _ => Err(EngineError::Unsupported("entryEconomy: another kind")),
+        }
+    }
+
+    // ts: Engine.borrowSoulCharacter
+    pub(super) fn borrow_soul_character(&mut self, actor: &str, target_id: &str) -> EngineResult<()> {
+        let target = self.instance(target_id)?;
+        let (owner, definition, generation) =
+            (target.owner_seat.clone(), target.definition_id.clone(), target.entry_generation);
+        let fresh_id = self.make_instance(&owner, &definition, ZoneName::Hand)?;
+        let mut fresh = self.state.instances.remove(&fresh_id)
+            .ok_or(EngineError::Invariant("borrowSoulCharacter: the fresh card"))?;
+        self.move_zone(target_id, ZoneName::Hand)?;
+        fresh.id = target_id.to_owned();
+        fresh.entry_generation = generation;
+        *self.instance_mut(target_id)? = fresh;
+        self.enter_play_by(target_id, ZoneName::Support, actor, actor, super::entry::EntryMethod::ReturnReplacementOnly)?;
+        let borrowed = literal(json!({
+            "instanceId": target_id, "generation": self.instance(target_id)?.entry_generation,
+            "turn": self.state.turn, "ownerSeat": owner,
+        }))?;
+        self.state.borrowed_discard_characters.get_or_insert_default().push(borrowed);
+        Ok(())
+    }
+
+    // ts: Engine.borrowSoulLegal
+    /// Tries the borrow on a copy of the engine.
+    pub(super) fn borrow_soul_legal(&self, actor: &str, target: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(target)?;
+        let replacement_only = self.behavior(target)?.is_some_and(|rule| {
+            rule.character.as_ref().is_some_and(|c| c.must_replace_named.as_ref().is_some_and(|names| !names.is_empty()))
+        });
+        if target.zone != ZoneName::Discard
+            || target.owner_seat == actor
+            || definition.primary_type != CardType::Character
+            || replacement_only
+            || !self.identity_allows(&definition, Some(actor))?
+            || self.state.instances.values().any(|other| {
+                self.in_play(other) && self.def(other).is_ok_and(|found| found.identity_key == definition.identity_key)
+            })
+        {
+            return Ok(false);
+        }
+        match self.clone().borrow_soul_character(actor, &target.id) {
+            Ok(()) => Ok(true),
+            Err(EngineError::Rejected(_)) => Ok(false),
+            Err(error) => Err(error),
         }
     }
 

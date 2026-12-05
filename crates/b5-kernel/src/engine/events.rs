@@ -2124,8 +2124,11 @@ impl Engine {
                     return Ok(false);
                 }
             }
-            Some(EventBehaviorEntryEconomy::Soul) =>
-                return unsupported("entryEconomyTargets"),
+            Some(EventBehaviorEntryEconomy::Soul) => {
+                if self.soul_targets(actor)?.is_empty() {
+                    return Ok(false);
+                }
+            }
             Some(EventBehaviorEntryEconomy::Liberating) => {
                 let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
                 let mut any = false;

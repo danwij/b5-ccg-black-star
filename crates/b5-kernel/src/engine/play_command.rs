@@ -1012,13 +1012,12 @@ impl Engine {
             }
         }
         match event.entry_economy {
-            Some(kind @ (crate::model::EventBehaviorEntryEconomy::Business | crate::model::EventBehaviorEntryEconomy::Visitor)) => {
+            Some(kind @ (crate::model::EventBehaviorEntryEconomy::Business | crate::model::EventBehaviorEntryEconomy::Visitor | crate::model::EventBehaviorEntryEconomy::Soul)) => {
                 if self.prepare_business_entry(actor, card_id, kind == crate::model::EventBehaviorEntryEconomy::Visitor)? {
                     return Ok(None);
                 }
             }
             Some(crate::model::EventBehaviorEntryEconomy::Good | crate::model::EventBehaviorEntryEconomy::Liberating) => {}
-            Some(_) => return Err(EngineError::Unsupported("prepareEntryEconomy")),
             None => {}
         }
         guard(set(event.chrysalis), "prepareChrysalis")?;
@@ -3221,7 +3220,9 @@ impl Engine {
         }
         guard(event.required_draw_cards.is_some(), "continueDrawAwards")?;
         if self.state.pending_discard_retrieval.is_some()
-            && self.behavior(self.instance(card_id)?)?.is_some_and(|behavior| behavior.id == "event.recalled-to-service" || behavior.event.as_ref().is_some_and(|event| event.assembly.is_some()))
+            && self.behavior(self.instance(card_id)?)?.is_some_and(|behavior| behavior.id == "event.recalled-to-service" || behavior.event.as_ref().is_some_and(|event| {
+                    event.assembly.is_some() || event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Soul)
+                }))
         {
             return self.open_discard_retrieve_responses();
         }
@@ -3269,6 +3270,17 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.entryEconomyTargets, the soul kind
+    pub(super) fn soul_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut candidates = Vec::new();
+        for card in self.state.instances.values() {
+            if self.borrow_soul_legal(actor, card)? {
+                candidates.push(card);
+            }
+        }
+        Ok(candidates)
+    }
+
     // ts: Engine.entryEconomyTargets, the business and visitor kinds
     pub(crate) fn business_targets(
         &self, actor: &str, source: &CardInstance, visitor: bool,
@@ -3311,7 +3323,10 @@ impl Engine {
 
     fn prepare_business_entry(&mut self, actor: &str, id: &str, visitor: bool) -> EngineResult<bool> {
         let source = self.instance(id)?;
-        let candidates = self.business_targets(actor, source, visitor)?;
+        let soul = self.behavior(source)?.is_some_and(|rule| {
+            rule.event.as_ref().and_then(|event| event.entry_economy) == Some(crate::model::EventBehaviorEntryEconomy::Soul)
+        });
+        let candidates = if soul { self.soul_targets(actor)? } else { self.business_targets(actor, source, visitor)? };
         let (cards, count, flow, prompt, public_prompt) = if let Some(choice) = &source.entry_event_choice {
             if choice.source_generation != source.entry_generation {
                 return rejected("That entry target changed.");
@@ -3319,8 +3334,8 @@ impl Engine {
             let Some(target) = candidates.into_iter().find(|card| {
                 card.id == choice.target_id && card.entry_generation == choice.target_generation
             }) else { return rejected("That entry target changed."); };
-            if visitor || choice.costs.is_some() {
-                if !visitor {
+            if visitor || soul || choice.costs.is_some() {
+                if !visitor && !soul {
                     self.business_discard_ids(actor, id)?;
                 }
                 return Ok(false);
@@ -3350,7 +3365,7 @@ impl Engine {
         }
         let partial = json!({
             "questionSourceId":id,"chooserSeat":actor,"kind":"list","optional":false,
-            "visibility":"chooser","prompt":prompt,"publicPrompt":public_prompt,
+            "visibility":if soul { "public" } else { "chooser" },"prompt":prompt,"publicPrompt":public_prompt,
             "options":options,"min":count,"max":count,
         });
         let resume = Map::from_iter([
@@ -3370,7 +3385,7 @@ impl Engine {
             .ok_or(EngineError::Invariant("Business: choice source"))?;
         let source = self.must_control_hand(actor, id)?;
         let entry_kind = self.behavior(source)?.and_then(|rule| rule.event.as_ref().and_then(|event| event.entry_economy));
-        if !matches!(entry_kind, Some(crate::model::EventBehaviorEntryEconomy::Business | crate::model::EventBehaviorEntryEconomy::Visitor))
+        if !matches!(entry_kind, Some(crate::model::EventBehaviorEntryEconomy::Business | crate::model::EventBehaviorEntryEconomy::Visitor | crate::model::EventBehaviorEntryEconomy::Soul))
             || Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
             || Some(self.state.turn) != pending.resume.get("turn").and_then(Value::as_i64)
         {
@@ -3380,7 +3395,11 @@ impl Engine {
         let entries = pending.resume.get("entries");
         let mut selected = Vec::new();
         for option in options {
-            let card = self.must_control_hand(actor, option)?;
+            let card = if entry_kind == Some(crate::model::EventBehaviorEntryEconomy::Soul) {
+                self.instance(option)?
+            } else {
+                self.must_control_hand(actor, option)?
+            };
             if Some(card.entry_generation) != entries.and_then(|entries| entries.get(option)).and_then(Value::as_i64) {
                 return rejected("That entry selection changed.");
             }
@@ -3600,7 +3619,8 @@ impl Engine {
         repair: Option<EffectOp>,
         trade: &[(String, bool)],
     ) -> EngineResult<()> {
-        if event.conflict_modifier == Some(crate::model::ConflictModifierKind::Demons)
+        if (event.conflict_modifier == Some(crate::model::ConflictModifierKind::Demons)
+            || event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Soul))
             && let Some(id) = choices.rotation_cost_id.as_deref().filter(|id| !id.is_empty())
         {
             let payer = self.instance(id)?;
@@ -4312,6 +4332,11 @@ impl Engine {
         )?;
         // ts: the ongoing duties of Engine.finishPlay
         let play = self.state.event_plays.last().map(|play| play.id.clone());
+        if let Some(retrieval) = self.state.pending_discard_retrieval.as_mut()
+            && let Some(soul) = retrieval.soul_return.as_mut()
+        {
+            soul.play_id.clone_from(&play);
+        }
         // ts: Engine.finishPlay, binding an open assembly choice to its play
         let generation = self.instance(card_id)?.entry_generation;
         if let Some(pending) = self.state.pending.as_mut()
