@@ -96,7 +96,9 @@ const COMMAND_KEYS: [&str; 59] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 47] = [
+const COMMAND_OPS: [&str; 49] = [
+    "reduceAllAbilities",
+    "boostNonZeroAbilities",
     "globalShadowPlayDiscount",
     "lowerRecentUnrest",
     "powerBonus",

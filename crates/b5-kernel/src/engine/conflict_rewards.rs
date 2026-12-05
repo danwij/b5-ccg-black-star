@@ -1692,6 +1692,8 @@ impl Engine {
                             || kind == "removeNormalDamage"
                             || kind == "suppressTextUntilEot"
                             || kind == "turnRule"
+                            || kind == "reduceAllAbilities"
+                            || kind == "boostNonZeroAbilities"
                             || kind == "shuffleDeck"
                             || kind == "damagePerTargetDoomAndLostAftermath"
                             || kind == "rotateTarget"
@@ -4247,6 +4249,7 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "boostNonZeroAbilities" => self.boost_nonzero_abilities(actor, source_id, op, targets),
             "globalShadowPlayDiscount" => self.add_global_shadow_discount(source_id),
             "lowerRecentUnrest" => self.lower_recent_unrest(actor, source_id, targets),
             "grantTraitAttackResistance" => self.grant_trait_resistance(source_id, op),
@@ -6378,6 +6381,41 @@ impl Engine {
         }))?;
         entry.card_action_id = self.context.current_source_action_id.clone();
         self.state.global_shadow_discounts.get_or_insert_default().push(entry);
+        Ok(())
+    }
+
+    // ts: Engine.applyOps, the boostNonZeroAbilities op
+    fn boost_nonzero_abilities(&mut self, actor: &str, source_id: &str, op: &Value, targets: &[String]) -> EngineResult<()> {
+        let to_ambassador = op.get("toActorAmbassador").and_then(Value::as_bool) == Some(true);
+        let target = if to_ambassador {
+            self.ambassador_card(faction(&self.state, actor)?).map(|card| card.id.clone())
+        } else {
+            targets.first().filter(|id| self.state.instances.contains_key(*id)).cloned()
+        };
+        let Some(target_id) = target else {
+            return Err(EngineError::Rejected("Choose a character.".to_owned()));
+        };
+        let amount = op.get("amount").and_then(Value::as_i64).ok_or(EngineError::Invariant("a boost amount is missing"))?;
+        if amount > 0 && self.host_blocks_ability_increases(self.instance(&target_id)?)? {
+            return Ok(());
+        }
+        for ability in super::participation::ABILITIES {
+            let card = self.instance(&target_id)?;
+            let definition = self.def(card)?;
+            if self.reader().current_ability(card, &definition, ability)? <= 0.0 {
+                continue;
+            }
+            let action = self.ongoing_action_id(source_id)?;
+            let mut effect = json!({
+                "ability": ability, "amount": amount, "until": op.get("until"),
+                "sourceId": source_id, "createsPsi": ability == AbilityName::Psi,
+            });
+            if let (Some(action), Some(fields)) = (action, effect.as_object_mut()) {
+                fields.insert("cardActionId".to_owned(), Value::String(action));
+            }
+            let effect = literal(effect)?;
+            self.instance_mut(&target_id)?.continuous.push(effect);
+        }
         Ok(())
     }
 
