@@ -840,23 +840,29 @@ impl Engine {
                 )?;
             }
         }
-        // `agendaTeepResistance`
-        guard(
-            opponent.is_some()
-                && self
-                    .active_agenda(faction(&self.state, &card.controller_seat)?)?
-                    .is_some_and(|agenda| {
-                        agenda.teep_resistance_per_inner_circle_teep == Some(true)
-                    }),
-            "agendaTeepResistance",
-        )?;
+        // ts: Engine.agendaTeepResistance
+        let mut teeps = 0;
+        if let Some(opponent) = opponent
+            && self.is_teep(card)?
+            && self.is_teep(opponent)?
+            && self
+                .active_agenda(faction(&self.state, &card.controller_seat)?)?
+                .is_some_and(|agenda| agenda.teep_resistance_per_inner_circle_teep == Some(true))
+        {
+            for held in controlled(&self.state.instances, &card.controller_seat) {
+                if held.zone == ZoneName::InnerCircle && self.is_teep(held)? {
+                    teeps += 1;
+                }
+            }
+        }
         emit(
             trace.as_deref_mut(),
             None,
-            0.0,
+            f64::from(teeps),
             Some("Agenda resistance against another teep"),
             "resistance",
         )?;
+        remaining = 0f64.max(remaining - f64::from(teeps));
         let mut permanent = 0.0;
         for source in reader.attached_cards(&card.id) {
             if source.attached_to.as_deref() == Some(card.id.as_str())
