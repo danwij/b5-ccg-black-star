@@ -255,8 +255,8 @@ impl Engine {
             return rejected("That promotion is not legal.");
         }
         guard(
-            card.alternate_price.is_some() || card.sponsor_action_mode.is_some(),
-            "beginPromote: a sponsorship action event or alternate price",
+            card.sponsor_action_mode.is_some(),
+            "beginPromote: a sponsorship action event",
         )?;
         let hooks = self.final_payment_hooks();
         let mut sponsors = Vec::new();
@@ -267,6 +267,20 @@ impl Engine {
             if spendable >= js::max(0.0, cost - savings) {
                 sponsors.push((source, cost));
             }
+        }
+        if let Some(crate::model::CardInstanceAlternatePrice::Disaffected(price)) =
+            &card.alternate_price
+        {
+            let source = price.source_id.clone();
+            if !self.disaffected_price_valid(seat, card)?
+                || !self
+                    .legal_sponsors(seat, Some("promote"))?
+                    .iter()
+                    .any(|entry| entry.id == source)
+            {
+                return rejected("The Disaffected sponsor is not ready to promote.");
+            }
+            return self.finish_promote(actor, instance_id, &source);
         }
         if self
             .active_agenda(seat)?
@@ -287,6 +301,9 @@ impl Engine {
                 "label": format!("{}: {cost} influence", self.def(source)?.name),
             }));
             generations.insert(source.id.clone(), json!(source.entry_generation));
+        }
+        if card.alternate_price.is_some() {
+            options.insert(0, super::sponsor_command::cancel_alternate_option());
         }
         let generation = card.entry_generation;
         let partial = json!({
@@ -427,9 +444,8 @@ impl Engine {
         let sponsor = self.state.instances.get(sponsor_id);
         let mode = card.sponsor_action_mode;
         guard(
-            mode == Some(CardInstanceSponsorActionMode::LeadersBurn)
-                || card.alternate_price.is_some(),
-            "finishPromote: Let the Galaxy Burn or an alternate price",
+            mode == Some(CardInstanceSponsorActionMode::LeadersBurn),
+            "finishPromote: Let the Galaxy Burn",
         )?;
         let seductive = mode == Some(CardInstanceSponsorActionMode::Seductive);
         let affirm = mode == Some(CardInstanceSponsorActionMode::AffirmAlliance);
@@ -532,11 +548,12 @@ impl Engine {
             return rejected(error);
         }
         // ts: Engine.consumeNextSponsorDiscount
+        let keep_discount = seductive || self.instance(instance_id)?.alternate_price.is_some();
         let turn = self.state.turn;
         let index = self.seat_index(actor)?;
         let seat = super::helpers::at_mut(&mut self.state.factions, index, "factions")?;
         for grant in seat.sponsor_action_grants.iter_mut().flatten() {
-            if !seductive
+            if !keep_discount
                 && grant.consumed != Some(true)
                 && js_name(&grant.kind).as_deref() == Some("next-discount")
                 && grant.turn == turn

@@ -257,6 +257,29 @@ impl Engine {
             };
             return self.begin_character_retrieval(actor, &source, None);
         }
+        if ["normal-race-sponsor:", "normal-race-promote:", "fixed-promote:"]
+            .iter()
+            .any(|prefix| option.starts_with(prefix))
+        {
+            self.action_answer_preamble(actor, option)?;
+            let Some(plan) = self
+                .alternate_pricing_plans(actor)?
+                .into_iter()
+                .find(|plan| plan.id == option)
+            else {
+                return Err(EngineError::Rejected(
+                    "That alternate price is unavailable.".to_owned(),
+                ));
+            };
+            let sponsor = matches!(plan.policy, crate::model::CardInstanceAlternatePrice::Disaffected(_))
+                && !option.starts_with("normal-race-promote:");
+            self.instance_mut(&plan.card)?.alternate_price = Some(plan.policy);
+            return if sponsor {
+                self.begin_sponsor(actor, &plan.card, None)
+            } else {
+                self.begin_promote(actor, &plan.card)
+            };
+        }
         if option.starts_with("duplicate-drakh-search:") {
             guard(self.state.substep == "mercenary", "duplicateDrakhSearchLegal")?;
             self.action_answer_preamble(actor, option)?;
