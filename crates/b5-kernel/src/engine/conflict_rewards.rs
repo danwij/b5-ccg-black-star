@@ -4232,6 +4232,14 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "shuffleDeck" => {
+                let seat = if who == Some("target") {
+                    self.target_seat(&borrowed(targets), actor)
+                } else {
+                    actor.to_owned()
+                };
+                self.shuffle_owned_deck(&seat, "zathras-shuffle")
+            }
             "zathrasEffect" => self.add_zathras_effect(actor, source_id, op, targets),
             "peaceTension" => self.apply_peace_tension(source_id),
             "grantAttackOutgoingBonus" => self.grant_outgoing_bonus(source_id, op, targets),
