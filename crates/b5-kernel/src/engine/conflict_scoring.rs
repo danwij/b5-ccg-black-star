@@ -1725,7 +1725,7 @@ impl Engine {
         Ok(())
     }
 
-    fn settle_council_conflict_penalties(&mut self, id: &str) -> EngineResult<()> {
+    pub(crate) fn settle_council_conflict_penalties(&mut self, id: &str) -> EngineResult<()> {
         let won = self.conflict(id)?.won == Some(true);
         let turn = self.state.turn;
         let mut due = Vec::new();
