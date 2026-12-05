@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 73] = [
+const SUPPORTED_KEYS: [&str; 74] = [
+    "requireFactionEnhancement",
     "requireLeadingFleet",
     "requireFactionInfluenceReward",
     "fixedRewardSupport",
@@ -1498,6 +1499,10 @@ impl Engine {
             {
                 return Ok(false);
             }
+        }
+        // ts: Engine.activatedTargetLegal, requireFactionEnhancement
+        if ability.require_faction_enhancement == Some(true) && source.enhanced_faction_seat.as_deref() != Some(actor) {
+            return Ok(false);
         }
         // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
         if ability.ops.iter().any(|op| op.op() == "agendaRoundNeutralize") {
