@@ -227,6 +227,9 @@ pub(crate) struct CommandContext {
     pub(crate) planning_actor: Option<String>,
     /// The turn planner's simulation limits (TypeScript patches its forked engine instead).
     pub(crate) sandbox: Option<planner::Sandbox>,
+    /// A planning command read a draw pile: TypeScript's `deck` throws there. `deck` cannot
+    /// fail here, so the planner checks this after each command.
+    pub(crate) crossed_deck: Cell<bool>,
     /// ts: Engine.filteringPlanning: one scratch activation's deferred draw bundle.
     pub(crate) imperial_filtering_source: Option<String>,
     pub(crate) imperial_filtering_amounts: Option<(f64, f64)>,

@@ -288,6 +288,14 @@ pub(crate) fn rule_key(packet: &Value) -> String {
     canonical_string(&json!({"world": world, "factions": factions}))
 }
 
+/// The planning guard of `deck`.
+fn known_piles(engine: &Engine) -> Work<()> {
+    if engine.context.crossed_deck.get() {
+        return failed("Replacement planning cannot cross an unknown deck boundary.");
+    }
+    Ok(())
+}
+
 /// A source that reads a hidden pile needs a new observation before continuing.
 fn unknown_effect(value: &Value) -> bool {
     const KEYS: [&str; 11] = [
@@ -567,7 +575,11 @@ impl Search<'_> {
         self.check()?;
         let pending = world.engine.state.pending.take();
         let planning = world.engine.context.planning_actor.take();
-        let captured = world.engine.capture_public_state(&self.recipient);
+        // The planning view: the full one stops on anytime actions the packet never reads.
+        let captured = world
+            .engine
+            .project_planning(&self.recipient)
+            .and_then(|view| world.engine.capture_public_state_from(&self.recipient, &view));
         world.engine.state.pending = pending;
         world.engine.context.planning_actor = planning;
         let rules = rule_key(&self.engine(captured)?);
@@ -644,6 +656,7 @@ impl Search<'_> {
         }))
         .map_err(|error| Stop::Failed(error.to_string()))?;
         let result = engine.apply(&actor, &command);
+        known_piles(engine)?;
         let result = self.engine(result)?;
         self.check()?;
         if !result.ok {
@@ -675,6 +688,7 @@ impl Search<'_> {
         self.seat_viewer(&mut world.engine)?;
         self.check()?;
         let prompted = world.engine.prompt_action(false);
+        known_piles(&world.engine)?;
         self.engine(prompted)?;
         self.check()
     }
@@ -980,6 +994,7 @@ impl Search<'_> {
         if moved(future) {
             return Ok(None);
         }
+        known_piles(future)?;
         let winners = future.current_victory_candidates();
         let winners = self.engine(winners)?;
         Ok(Some(winners.iter().any(|w| w.seat_id == self.recipient)))

@@ -342,16 +342,20 @@ impl Engine {
 
     // ts: capturePublicState / capturePublicStateFromView
     pub fn capture_public_state(&self, recipient: &str) -> EngineResult<Value> {
-        let view = self.project(recipient)?;
+        self.capture_public_state_from(recipient, &self.project(recipient)?)
+    }
+
+    /// The packet from a view already projected; only its visible cards are read.
+    pub(crate) fn capture_public_state_from(&self, recipient: &str, view: &Value) -> EngineResult<Value> {
         let state = &self.state;
         if !state.factions.iter().any(|seat| seat.seat_id == recipient) {
             return reject("Unknown reconstruction recipient.");
         }
         let ruleset = &state.manifest.ruleset_id;
         let hidden = |card: &Value| card.get("hidden") == Some(&Value::Bool(true));
-        let visible: HashSet<String> = items(&view, "/cards")
+        let visible: HashSet<String> = items(view, "/cards")
             .iter()
-            .chain(items(&view, "/hand"))
+            .chain(items(view, "/hand"))
             .filter(|card| !hidden(card) && !text(card, "definitionId").is_empty())
             .map(|card| text(card, "viewRef").to_owned())
             .collect();
@@ -457,7 +461,7 @@ impl Engine {
                 stored.insert(card.id.clone(), json!(count));
             }
         }
-        let concealed_cards = items(&view, "/cards").iter().filter(|card| hidden(card)).count();
+        let concealed_cards = items(view, "/cards").iter().filter(|card| hidden(card)).count();
         let field = |key: &str| view.get(key).cloned().unwrap_or(Value::Null);
         let mut packet = json!({
             "schema": "b5.public-state.v1",

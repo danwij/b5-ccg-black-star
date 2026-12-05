@@ -336,6 +336,7 @@ impl Engine {
                     aid_quoted_fees: context.aid_quoted_fees,
                     planning_actor: context.planning_actor,
                     sandbox: context.sandbox,
+                    crossed_deck: context.crossed_deck,
                     ..super::CommandContext::default()
                 };
                 self.succeed(command)
