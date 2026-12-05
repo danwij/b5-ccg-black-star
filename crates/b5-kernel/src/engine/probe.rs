@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "characterSponsorAllowance",
     "babylon4Victories",
     "playedMarkThisTurn",
     "conditionActionLegal",
@@ -5009,6 +5010,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "babylon4Victories" if args.len() == 1 => {
             json(engine.babylon4_victories(arguments.text(0)?)?)
+        }
+        "characterSponsorAllowance" if args.len() == 2 => {
+            let definition: CardDefinition = arguments.parsed(1)?;
+            json(JsNumber(engine.character_sponsor_allowance(&*arguments.seat_value(0)?, &definition)))
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
