@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "declarationSourceAvailable",
     "matchesDeckSearch",
     "settleCouncilConflictPenalties",
     "recordAgendaConflictOutcomes",
@@ -5067,6 +5068,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.settle_council_conflict_penalties(id))
         }
         "matchesDeckSearch" if args.len() == 2 => json(engine.matches_deck_search(arguments.card(0)?, arguments.text(1)?)?),
+        "declarationSourceAvailable" if args.len() == 2 => json(engine.declaration_source_available(arguments.text(0)?, arguments.text(1)?)?),
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
         }
