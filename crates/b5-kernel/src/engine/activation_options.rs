@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 76] = [
+const SUPPORTED_KEYS: [&str; 77] = [
+    "rotateTargetAndPurgeMark",
     "optionalRestoreUpTo",
     "requireReadyTarget",
     "requireFactionEnhancement",
@@ -1253,6 +1254,22 @@ impl Engine {
     }
 
     // ts: Engine.unrestIncreasedSinceAction
+    // ts: Engine.removableMarks
+    pub(super) fn removable_marks(&self, target: &CardInstance) -> EngineResult<Vec<&'static str>> {
+        use crate::model::MarkName;
+        self.fate_awaits_guard()?;
+        let mut marks = Vec::new();
+        for (name, mark) in [
+            ("strife", MarkName::Strife), ("conspiracy", MarkName::Conspiracy), ("doom", MarkName::Doom),
+            ("destiny", MarkName::Destiny), ("shadow", MarkName::Shadow), ("vorlon", MarkName::Vorlon),
+        ] {
+            if self.simple_purgeable_total(target, mark)? >= 1.0 && !self.purge_mark_blocked(mark)? {
+                marks.push(name);
+            }
+        }
+        Ok(marks)
+    }
+
     // ts: Engine.activationTargetOptions and finishActivate, requireRecentUnrestIncrease
     /// Not part of `activatedTargetLegal`, so it never hides an ability choice.
     pub(super) fn unrest_requirement_met(
@@ -1526,6 +1543,16 @@ impl Engine {
             {
                 return Ok(false);
             }
+        }
+        // ts: Engine.activatedTargetLegal, rotateTargetAndPurgeMark
+        if ability.rotate_target_and_purge_mark == Some(true)
+            && let Some(target) = target
+            && (target.rotated
+                || target.neutralized
+                || target.neutralized_at_turn == Some(self.state.turn)
+                || self.removable_marks(target)?.is_empty())
+        {
+            return Ok(false);
         }
         // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
         if ability.ops.iter().any(|op| op.op() == "agendaRoundNeutralize") {

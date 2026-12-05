@@ -1339,6 +1339,7 @@ impl Engine {
                     | "activate-own-tension-race"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
                     | "activated-service-restore"
+                    | "activate-purge-mark"
                     | "normal-heal-amount"
                     | "activated-mark-payment"
                     | "activated-service-entries"
@@ -1616,6 +1617,9 @@ impl Engine {
         }
         if flow == Some("activated-service-restore") {
             return self.finish_service_restore(actor, &option, pending);
+        }
+        if flow == Some("activate-purge-mark") {
+            return self.finish_purge_mark_activation(actor, &option, pending);
         }
         if flow == Some("normal-heal-amount") {
             return self.finish_matheson_healing(actor, &option, pending);

@@ -807,6 +807,24 @@ impl Engine {
         self.finish_activate(actor, &source_id, target.as_deref(), &ability, Some(amount as f64))
     }
 
+    pub(super) fn finish_purge_mark_activation(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source_id = js_string(pending.resume.get("instanceId"))?;
+        let behavior = self.behavior(self.instance(&source_id)?)?;
+        let Some(ability) = behavior.as_deref().and_then(|behavior| {
+            super::action_options::activation_choices(behavior).into_iter().find(|ability| {
+                ability.choice_id.as_deref().unwrap_or("")
+                    == pending.resume.get("choiceId").and_then(Value::as_str).unwrap_or("")
+                    && ability.rotate_target_and_purge_mark == Some(true)
+            })
+        }).cloned() else {
+            return rejected("That ability changed.");
+        };
+        let target = js_string(pending.resume.get("targetId"))?;
+        self.finish_activate_with(actor, &source_id, Some(&target), &ability, None, None, Some(option))
+    }
+
     pub(super) fn finish_matheson_healing(
         &mut self, actor: &str, option: &str, pending: &PendingChoice,
     ) -> EngineResult<()> {

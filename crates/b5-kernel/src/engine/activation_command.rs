@@ -33,7 +33,8 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 67] = [
+const COMMAND_KEYS: [&str; 68] = [
+    "rotateTargetAndPurgeMark",
     "optionalRestoreUpTo",
     "requireReadyTarget",
     "requireFactionEnhancement",
@@ -1676,6 +1677,28 @@ fields
                 return rejected("That restoration quantity changed.");
             }
         }
+        // ts: Engine.finishActivate, the mark of rotateTargetAndPurgeMark
+        if activated.rotate_target_and_purge_mark == Some(true) {
+            let target = self.instance(target_id.ok_or_else(|| EngineError::Rejected("Choose a character.".to_owned()))?)?;
+            let marks = self.removable_marks(target)?;
+            let Some(chosen) = named_payer else {
+                let options: Vec<Value> = marks.iter().map(|mark| json!({"id": mark, "label": mark})).collect();
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": "Choose one mark to remove.",
+                    "publicPrompt": format!("{} is choosing a mark to remove.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }), super::helpers::literal(json!({
+                    "flow": "activate-purge-mark", "instanceId": instance_id, "targetId": target_id,
+                    "choiceId": activated.choice_id.clone().unwrap_or_default(),
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            if !marks.contains(&chosen) {
+                return rejected("That mark cannot be removed.");
+            }
+        }
         // ts: Engine.finishActivate, printedPayment
         if let Some(payment) = activated.printed_payment.as_ref() {
             let card = self.instance(instance_id)?;
@@ -1830,6 +1853,13 @@ fields
             strength,
             tension_destination,
         ).and_then(|()| {
+            if activated.rotate_target_and_purge_mark == Some(true)
+                && let (Some(mark), Some(target)) = (named_payer, target_id)
+            {
+                self.rotate_location_for_effect(target, actor)?;
+                let op = super::helpers::literal(json!({"op": "purgeMark", "mark": mark, "amount": 1}))?;
+                self.apply_ops(actor, instance_id, &[op], &[target.to_owned()])?;
+            }
             if let Some((id, generation, severe, amount)) = stephen_target
                 && self.state.instances.get(&id).is_some_and(|target| {
                     target.entry_generation == generation && self.in_play(target)
