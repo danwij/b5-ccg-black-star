@@ -402,16 +402,6 @@ impl Engine {
                 .get_or_insert_with(Vec::new)
                 .push(record);
         }
-        if let Some(duty_id) = text(partial, "feintDutyId")
-            && self
-                .state
-                .feint_duties
-                .iter()
-                .flatten()
-                .any(|d| d.id == duty_id)
-        {
-            return unsupported("addConflict: a feint duty");
-        }
         let mut conflict: ConflictState = literal(Value::Object(conflict))?;
         if let Some(parent) = sibling_parent {
             conflict.target_card_id.clone_from(&parent.target_card_id);
@@ -420,6 +410,15 @@ impl Engine {
             conflict.target_location_generation = parent.target_location_generation;
             conflict.target_faction_seat.clone_from(&parent.target_faction_seat);
             conflict.target_race.clone_from(&parent.target_race);
+        }
+        if let Some(duty) = self.state.feint_duties.iter_mut().flatten().find(|duty| {
+            text(partial, "feintDutyId") == Some(duty.id.as_str())
+                && duty.canceled != Some(true)
+                && !crate::model::js::truthy_str(duty.conflict_id.as_deref())
+                && duty.actor == conflict.initiator_seat
+                && conflict.card_instance_id.as_deref() == Some(duty.card_id.as_str())
+        }) {
+            duty.conflict_id = Some(conflict.id.clone());
         }
         self.state.conflicts.push(conflict);
         // ts: `if (conflict.status === "initiated")`: siblings and the initiated (generated) conflicts

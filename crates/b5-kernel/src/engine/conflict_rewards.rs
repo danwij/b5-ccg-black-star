@@ -1791,6 +1791,9 @@ impl Engine {
                             || kind == "discardControlledCharacterOnFailure"
                             || kind == "conflictInfluenceChoice"
                             || kind == "unexpectedActivity"
+                            || kind == "feint"
+                            || kind == "returnToPlayFromDiscard"
+                            || kind == "remainingTactics"
                             || kind == "takeSupportingControl"
                             || kind == "retrieveDiscardToHand"
                             || kind == "drawCards"
@@ -3294,6 +3297,9 @@ impl Engine {
             "racialEvent" => self.apply_racial_event(actor, source_id, op, targets),
             "grantAttackDamageResist" => self.apply_attack_damage_resist(op, targets),
             "unexpectedActivity" => self.apply_unexpected_activity(actor, source_id, targets),
+            "feint" => self.apply_feint(actor, source_id),
+            "returnToPlayFromDiscard" => self.return_to_play_from_discard(),
+            "remainingTactics" => self.apply_remaining_tactics(actor, source_id, op),
             "conflictInfluenceChoice" => self.prompt_conflict_influence_choice(actor, source_id),
             "discardControlledCharacterOnFailure" => {
                 self.prompt_character_penalty(actor, source_id, op)

@@ -3219,9 +3219,11 @@ impl Engine {
         self.context.recording_event_effects = false;
         self.context.committed_search_event = prior_search_event;
         effects?;
+        let founded_isa = event.remaining_tactics == Some(crate::model::IsaOrWorldOrExpendable::Isa)
+            && self.instance(card_id)?.converted_card_type.is_some();
         self.move_zone(
             card_id,
-            if stays {
+            if stays || founded_isa {
                 ZoneName::Support
             } else {
                 ZoneName::Discard

@@ -902,6 +902,10 @@ impl Engine {
             self.search_reaction_rock_sources_empty(&seat_id)?;
         }
         // `hiddenAgentDeclarationAllowed` holds without hidden agents, which were refused above.
+        let offered: Vec<String> = options
+            .iter()
+            .filter_map(|option| option.get("id").and_then(Value::as_str).map(str::to_owned))
+            .collect();
         let mut available = Vec::new();
         for option in options {
             let id = option.get("id").and_then(Value::as_str).unwrap_or("");
@@ -910,8 +914,12 @@ impl Engine {
             }
         }
         // A feint duty whose card is offered leaves only that card.
-        if self.feint_duty_exists(&seat_id) {
-            return unsupported("promptConflict: a feint duty");
+        // The requirement is read from the options before the filters above.
+        if let Some(duty) = self.feint_duty(&seat_id) {
+            let required = format!("declare:{}", duty.card_id);
+            if offered.contains(&required) {
+                available.retain(|option| option.get("id").and_then(Value::as_str) == Some(&required));
+            }
         }
         let partial = json!({
             "chooserSeat": seat_id,
@@ -1002,9 +1010,8 @@ impl Engine {
     }
 
     // ts: Engine.feintDuty
-    /// Only whether a live duty exists; with one, the decline check is not translated yet.
-    pub(crate) fn feint_duty_exists(&self, actor: &str) -> bool {
-        self.state.feint_duties.iter().flatten().any(|duty| {
+    pub(crate) fn feint_duty(&self, actor: &str) -> Option<&crate::model::FeintDuties> {
+        self.state.feint_duties.iter().flatten().find(|duty| {
             let card = self.state.instances.get(&duty.card_id);
             duty.actor == actor
                 && duty.canceled != Some(true)
@@ -1015,6 +1022,26 @@ impl Engine {
                         && card.entry_generation == duty.generation
                 })
         })
+    }
+
+    // ts: Engine.feintSheridans
+    /// Always empty here; the immediate declaration a Sheridan could make is not translated.
+    pub(crate) fn feint_sheridans_guard(&self, actor: &str) -> EngineResult<()> {
+        if self.state.phase != PhaseName::Action || self.state.substep == "mercenary"
+            || self.feint_duty(actor).is_none()
+        {
+            return Ok(());
+        }
+        for card in super::helpers::controlled(&self.state.instances, actor) {
+            if self.in_play(card)
+                && self.behavior(card)?.is_some_and(|b| {
+                    b.character.as_ref().is_some_and(|c| c.initiate_hand_conflict_extra == Some(true))
+                })
+            {
+                return unsupported("feintSheridans");
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.offerUnexpectedActivity
@@ -1299,6 +1326,7 @@ impl Engine {
                     | "damage-protection"
                     | "discard-command-order"
                     | "guarded-discard"
+                    | "continuity-rule-choice"
                     | "ordered-discard-ready"
                     | "ordered-discard-target"
                     | "faction-conflict-target"
@@ -1522,6 +1550,10 @@ impl Engine {
         if flow == Some("guarded-discard") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.finish_guarded_discard(actor, pending, option);
+        }
+        if flow == Some("continuity-rule-choice") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_continuity_rule_choice(actor, pending, option);
         }
         if flow == Some("discard-command-order") {
             let option = option_ids.first().map_or("", String::as_str);

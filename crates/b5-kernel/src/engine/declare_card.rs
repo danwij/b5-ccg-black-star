@@ -627,8 +627,15 @@ impl Engine {
                 return unsupported(path);
             }
         }
-        if self.feint_duty_exists(actor) {
-            return unsupported("resolveDeclare: a feint duty");
+        if let Some(card_id) = self.feint_duty(actor).map(|duty| duty.card_id.clone())
+            && self.state.phase == PhaseName::Conflict
+            && (option == "decline" || option.starts_with("declare:"))
+            && option.strip_prefix("declare:") != Some(card_id.as_str())
+        {
+            let open = self.open_conflict_declarations();
+            if self.card_conflict_offer_legal(actor, self.instance(&card_id)?, false, open)? {
+                return rejected("Feint requires the revealed conflict at the next legal opportunity.");
+            }
         }
         if option == "decline" && self.offer_unexpected_activity(actor)? {
             return Ok(());
