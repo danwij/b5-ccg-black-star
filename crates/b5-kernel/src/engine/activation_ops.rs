@@ -131,9 +131,8 @@ impl Engine {
         &mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice,
     ) -> EngineResult<()> {
         let source = pending.question_source_id.as_deref().and_then(|id| self.state.instances.get(id));
-        if pending.resume.get("filter").and_then(Value::as_str) != Some("shadow-requirement")
-            || pending.resume.get("reveal").is_some()
-            || source.is_none_or(|source| source.definition_id != "owner:1331")
+        if pending.resume.get("reveal").and_then(Value::as_bool) == Some(true)
+            || source.is_none()
         {
             return unsupported("filtered-deck-search: a different source or filter");
         }
@@ -141,7 +140,7 @@ impl Engine {
         if !pending.resume.get("ids").and_then(Value::as_array).is_some_and(|ids| {
             ids.iter().any(|id| id.as_str() == Some(option))
         }) || !self.deck(actor).iter().any(|id| id == option)
-            || !self.shadow_medallion_match(card)?
+            || !self.matches_deck_search(card, pending.resume.get("filter").and_then(Value::as_str).unwrap_or_default())?
         {
             return rejected("That card is not a legal search selection.");
         }

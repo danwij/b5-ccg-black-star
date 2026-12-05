@@ -26,7 +26,22 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 58] = [
+const SUPPORTED_KEYS: [&str; 73] = [
+    "requireLeadingFleet",
+    "requireFactionInfluenceReward",
+    "fixedRewardSupport",
+    "printedPayment",
+    "requireConvertedType",
+    "discardWhenCounterEmpty",
+    "counterPayment",
+    "conflictMustTargetController",
+    "recentUnrestThisTurn",
+    "requireRecentUnrestIncrease",
+    "targetPassedSinceLastAction",
+    "forbidAmbassadorTarget",
+    "requireElderAboveBabylon",
+    "minimumTargetPsi",
+    "targetOtherZathras",
     "peaceTension",
     "choiceId",
     "label",
@@ -90,7 +105,15 @@ const SUPPORTED_KEYS: [&str; 58] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 47] = [
+const SUPPORTED_OPS: [&str; 55] = [
+    "gainVorlonInfluence",
+    "schedulePowerBonus",
+    "forceApplyInfluence",
+    "filteredDeckSearch",
+    "reduceAllAbilities",
+    "boostNonZeroAbilities",
+    "globalShadowPlayDiscount",
+    "lowerRecentUnrest",
     "powerBonus",
     "grantTraitAttackResistance",
     "recoverZathras",
@@ -1129,9 +1152,10 @@ impl Engine {
         ability: Supported<'_>,
     ) -> EngineResult<f64> {
         guard(
-            self.continuity_kind(source)?
-                .is_some_and(|kind| kind != ContinuityCardPolicy::Legend)
-                && !master_lost_rotation(ability.ability),
+            matches!(
+                self.continuity_kind(source)?,
+                Some(ContinuityCardPolicy::Incarnate | ContinuityCardPolicy::Within)
+            ),
             "activatedInfluenceCost: a continuity card",
         )?;
         // ts: Engine.activatedInfluenceCost, the chosen or cheapest tension reduction
@@ -1224,7 +1248,7 @@ impl Engine {
     }
 
     // ts: Engine.unrestIncreasedSinceAction
-    fn unrest_increased_since_action(
+    pub(super) fn unrest_increased_since_action(
         &self,
         actor: &str,
         seat_id: &str,
@@ -1355,6 +1379,123 @@ impl Engine {
             })
         {
             return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, targetOtherZathras
+        if ability.target_other_zathras == Some(true) {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            if target.id == source.id
+                || !self.is_current_zathras_character(target)?
+                || !self.in_play(target)
+                || target.rotated
+                || target.neutralized
+                || !self.can_rotate_for_activation(target, actor)?
+                || self.payment_spendable(faction(&self.state, actor)?)?
+                    < self.host_rotate_influence_cost(source)? + self.host_rotate_influence_cost(target)?
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, minimumTargetPsi
+        if let Some(minimum) = ability.minimum_target_psi {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            let definition = self.def(target)?;
+            if self.reader().current_ability(target, &definition, AbilityName::Psi)? < minimum.0 {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, requireElderAboveBabylon
+        if ability.require_elder_above_babylon == Some(true)
+            && self.state.shadow_influence.max(self.state.vorlon_influence) as f64
+                <= self.effective_babylon_influence()?.0
+        {
+            return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, forbidAmbassadorTarget
+        if ability.forbid_ambassador_target == Some(true)
+            && let Some(target) = target
+            && self.state.factions.iter().any(|seat| seat.ambassador_instance_id.as_deref() == Some(target.id.as_str()))
+        {
+            return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, targetPassedSinceLastAction
+        if ability.target_passed_since_last_action == Some(true) {
+            let seat_id = target
+                .map(|card| card.controller_seat.as_str())
+                .or_else(|| target_id.map(|id| id.strip_prefix("seat:").unwrap_or(id)));
+            let own = faction(&self.state, actor)?;
+            let since = own.last_substantive_sequence.max(own.last_pass_sequence.unwrap_or(-1));
+            if !active_factions(&self.state)
+                .any(|seat| Some(seat.seat_id.as_str()) == seat_id && seat.last_pass_sequence.unwrap_or(-1) > since)
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activationTargetOptions and finishActivate, requireRecentUnrestIncrease
+        if ability.require_recent_unrest_increase == Some(true) {
+            let Some(id) = target_id else {
+                return Ok(false);
+            };
+            if !self.unrest_increased_since_action(
+                actor,
+                &self.target_seat(&[id], actor),
+                ability.recent_unrest_this_turn == Some(true),
+            )? {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, conflictMustTargetController
+        if ability.conflict_must_target_controller == Some(true) {
+            let Some(conflict) = self.state.conflicts.iter().find(|c| Some(c.id.as_str()) == target_id) else {
+                return Ok(false);
+            };
+            if !self.conflict_targets_controller(conflict, &source.controller_seat)? {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, counterPayment
+        if let Some(cost) = ability.counter_payment.as_ref()
+            && (source.effect_counters.as_ref().and_then(|counters| counters.get(cost.counter.as_str()))
+                .copied().unwrap_or(0) as f64) < cost.amount.0
+        {
+            return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, requireConvertedType
+        if let Some(wanted) = ability.require_converted_type
+            && serde_json::to_value(source.converted_card_type).ok() != serde_json::to_value(Some(wanted)).ok()
+        {
+            return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, printedPayment
+        if let Some(payment) = ability.printed_payment.as_ref() {
+            let definition = self.def(source)?;
+            if self.reader().effective_printed_ability(source, &definition, payment.ability)? < payment.amount as f64 {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, requireLeadingFleet
+        if ability.require_leading_fleet == Some(true) {
+            let led = led_fleet_ids(&self.state, source);
+            if ability.target == ActivatedBehaviorTarget::Fleet
+                && !target.is_some_and(|card| led.contains(&card.id.as_str()))
+            {
+                return Ok(false);
+            }
+            let chosen = target_id.filter(|id| led.contains(id)).or_else(|| led.first().copied());
+            let Some(fleet) = chosen.and_then(|id| self.state.instances.get(id)) else {
+                return Ok(false);
+            };
+            if !self.in_play(fleet)
+                || fleet.neutralized
+                || fleet.controller_seat != actor
+                || self.def(fleet)?.primary_type != CardType::Fleet
+                || has_op(ability, "repairLedFleet")? && self.fleet_repair_blocked(fleet)?
+            {
+                return Ok(false);
+            }
         }
         // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
         if ability.ops.iter().any(|op| op.op() == "agendaRoundNeutralize") {
@@ -4037,7 +4178,10 @@ impl Engine {
             .is_some_and(|f| f.activated.is_some());
         let mut validate = fleet_ability;
         if let Some(check) = check {
-            validate = validate || flag(check.validate_targets) || has_op(check, "rotateTarget")?;
+            validate = validate
+                || flag(check.validate_targets)
+                || flag(check.require_recent_unrest_increase)
+                || has_op(check, "rotateTarget")?;
         }
         if validate {
             let ability = check.ok_or(EngineError::Invariant("activatedOf: a fleet ability"))?;

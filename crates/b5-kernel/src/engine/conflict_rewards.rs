@@ -115,6 +115,34 @@ fn reward_op_unsupported(op: &str) -> EngineError {
     })
 }
 
+/// The "requires N <mark> Marks" patterns of Engine.matchesDeckSearch.
+fn requires_marks(text: &str, mark: &str, sentence_start: bool) -> bool {
+    const NUMBERS: [&str; 10] = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+    let lower = text.to_ascii_lowercase();
+    lower.split(['.', '!', '?']).any(|sentence| {
+        let words: Vec<&str> = sentence.split_whitespace().collect();
+        (0..words.len()).any(|at| {
+            if sentence_start && at > 0 {
+                return false;
+            }
+            let after = match words.get(at..).unwrap_or_default() {
+                ["require" | "requires", tail @ ..] => tail,
+                ["must", "have", tail @ ..] if !sentence_start => tail,
+                _ => return false,
+            };
+            let counted = after.first().is_some_and(|word| {
+                NUMBERS.contains(word) || *word == "a" && !sentence_start || word.chars().all(|c| c.is_ascii_digit())
+            });
+            if sentence_start && !counted {
+                return false;
+            }
+            let after = if counted { after.get(1..).unwrap_or_default() } else { after };
+            matches!(after, [first, second, ..]
+                if *first == mark && matches!(second.trim_end_matches(|c: char| !c.is_ascii_alphabetic()), "mark" | "marks"))
+        })
+    })
+}
+
 impl Engine {
     fn is_oblivion(&self, source: &CardInstance) -> EngineResult<bool> {
         Ok(self.behavior(source)?.is_some_and(|behavior| {
@@ -1692,6 +1720,8 @@ impl Engine {
                             || kind == "removeNormalDamage"
                             || kind == "suppressTextUntilEot"
                             || kind == "turnRule"
+                            || kind == "reduceAllAbilities"
+                            || kind == "boostNonZeroAbilities"
                             || kind == "shuffleDeck"
                             || kind == "damagePerTargetDoomAndLostAftermath"
                             || kind == "rotateTarget"
@@ -3988,51 +4018,7 @@ impl Engine {
                 }
                 Ok(())
             }
-            "filteredDeckSearch" => {
-                let source = self.instance(source_id)?;
-                if !targets.is_empty()
-                    || op.get("filter").and_then(Value::as_str) != Some("wife-text")
-                    || op.get("selection").and_then(Value::as_str) != Some("first")
-                    || op.get("count").and_then(Value::as_i64) != Some(1)
-                    || op.get("reveal").and_then(Value::as_bool) == Some(true)
-                    || !self.behavior(source)?.is_some_and(|behavior| behavior.id == "event.pestilence-famine-death")
-                {
-                    return Err(EngineError::Unsupported("filteredDeckSearch: another source or filter"));
-                }
-                let source_generation = source.entry_generation;
-                let trace = self.state.phase == PhaseName::Action && self.state.attack_context.is_none()
-                    && self.context.executing_command.is_some()
-                    && self.context.event_payment_source.as_ref().is_some_and(|payment| {
-                        payment.id == source_id && payment.generation == source_generation
-                    });
-                let mut selected = Vec::new();
-                for id in self.deck(actor) {
-                    let card = self.instance(&id)?;
-                    let definition = self.def(card)?;
-                    let text = definition.effective_text_by_ruleset.get(&self.state.manifest.ruleset_id)
-                        .unwrap_or(&definition.printed_text);
-                    let text = std::iter::once(text).chain(definition.bold_traits.iter())
-                        .map(String::as_str).collect::<Vec<_>>().join(" ").to_ascii_lowercase();
-                    if text.contains("wife of londo") {
-                        if card.owner_seat != actor {
-                            return Err(EngineError::Unsupported("filteredDeckSearch: non-owned deck custody"));
-                        }
-                        selected.push(IdGeneration { id, generation: card.entry_generation });
-                        break;
-                    }
-                }
-                self.finish_recovery_deck_search(actor, &selected)?;
-                if trace && let Some(entry) = selected.first() {
-                    let card = self.instance(&entry.id)?;
-                    let record = literal(json!({
-                        "sourceId": source_id, "sourceGeneration": source_generation,
-                        "actor": actor, "turn": self.state.turn, "sequence": self.state.sequence,
-                        "cards": [{ "id": card.id, "generation": card.entry_generation, "key": card.secret_key }],
-                    }))?;
-                    self.state.doomed_searches.get_or_insert_default().push(record);
-                }
-                Ok(())
-            }
+            "filteredDeckSearch" => self.open_filtered_search(actor, source_id, op, targets),
             "forceApplyInfluence" => {
                 let recipient = self.target_seat(&borrowed(targets), actor);
                 let event_payment = self.context.event_payment_source.take();
@@ -4040,6 +4026,7 @@ impl Engine {
                 let result = (|| {
                     let seat = faction(&self.state, &recipient)?;
                     let requested = match op.get("basis").and_then(Value::as_str) {
+                        Some("fixed") => op.get("amount").and_then(Value::as_f64).ok_or(EngineError::Invariant("a forced amount is missing"))?,
                         Some("twiceUnrest") => 2.0 * seat.unrest as f64,
                         Some("handThirds") => (self.hand(&recipient)?.iter().filter(|card| card.id != source_id).count() as f64 / 3.0).floor(),
                         _ => return Err(EngineError::Unsupported("forceApplyInfluence: another basis")),
@@ -4247,6 +4234,17 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "schedulePowerBonus" => {
+                let bonus = literal(json!({
+                    "actor": actor, "turn": self.state.turn, "amount": safe_integer(amount()?, "a delayed power bonus")?,
+                    "sourceId": source_id,
+                }))?;
+                self.state.delayed_power_bonuses.get_or_insert_default().push(bonus);
+                Ok(())
+            }
+            "boostNonZeroAbilities" => self.boost_nonzero_abilities(actor, source_id, op, targets),
+            "globalShadowPlayDiscount" => self.add_global_shadow_discount(source_id),
+            "lowerRecentUnrest" => self.lower_recent_unrest(actor, source_id, targets),
             "grantTraitAttackResistance" => self.grant_trait_resistance(source_id, op),
             "recoverZathras" => self.recover_zathras(actor),
             "damagePerTargetDoomAndLostAftermath" => self.damage_per_doom_and_lost(actor, source_id, targets),
@@ -6351,6 +6349,185 @@ impl Engine {
                 return Err(EngineError::Rejected("Trait resistance requires an accepted source action.".to_owned()));
             }
         }
+        Ok(())
+    }
+
+    // ts: Engine.applyOps, the lowerRecentUnrest op
+    fn lower_recent_unrest(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let seat_id = self.target_seat(&borrowed(targets), actor);
+        if !self.unrest_increased_since_action(actor, &seat_id, true)? {
+            return Err(EngineError::Rejected("No eligible unrest increase.".to_owned()));
+        }
+        let before = faction(&self.state, &seat_id)?.unrest;
+        self.set_unrest(&seat_id, before as f64 - 1.0, source_id, actor)?;
+        let delta = faction(&self.state, &seat_id)?.unrest - before;
+        self.record_unrest_change(&seat_id, delta)
+    }
+
+    // ts: Engine.applyOps, the globalShadowPlayDiscount op
+    fn add_global_shadow_discount(&mut self, source_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let amount = safe_integer(self.mark_total(source, MarkName::Shadow)?, "a Shadow discount")?;
+        let mut entry: crate::model::GlobalShadowDiscounts = literal(json!({
+            "amount": amount, "turn": self.state.turn, "sourceId": source_id,
+            "generation": source.entry_generation,
+        }))?;
+        entry.card_action_id = self.context.current_source_action_id.clone();
+        self.state.global_shadow_discounts.get_or_insert_default().push(entry);
+        Ok(())
+    }
+
+    // ts: Engine.applyOps, the boostNonZeroAbilities op
+    fn boost_nonzero_abilities(&mut self, actor: &str, source_id: &str, op: &Value, targets: &[String]) -> EngineResult<()> {
+        let to_ambassador = op.get("toActorAmbassador").and_then(Value::as_bool) == Some(true);
+        let target = if to_ambassador {
+            self.ambassador_card(faction(&self.state, actor)?).map(|card| card.id.clone())
+        } else {
+            targets.first().filter(|id| self.state.instances.contains_key(*id)).cloned()
+        };
+        let Some(target_id) = target else {
+            return Err(EngineError::Rejected("Choose a character.".to_owned()));
+        };
+        let amount = op.get("amount").and_then(Value::as_i64).ok_or(EngineError::Invariant("a boost amount is missing"))?;
+        if amount > 0 && self.host_blocks_ability_increases(self.instance(&target_id)?)? {
+            return Ok(());
+        }
+        for ability in super::participation::ABILITIES {
+            let card = self.instance(&target_id)?;
+            let definition = self.def(card)?;
+            if self.reader().current_ability(card, &definition, ability)? <= 0.0 {
+                continue;
+            }
+            let action = self.ongoing_action_id(source_id)?;
+            let mut effect = json!({
+                "ability": ability, "amount": amount, "until": op.get("until"),
+                "sourceId": source_id, "createsPsi": ability == AbilityName::Psi,
+            });
+            if let (Some(action), Some(fields)) = (action, effect.as_object_mut()) {
+                fields.insert("cardActionId".to_owned(), Value::String(action));
+            }
+            let effect = literal(effect)?;
+            self.instance_mut(&target_id)?.continuous.push(effect);
+        }
+        Ok(())
+    }
+
+    // ts: Engine.matchesDeckSearch
+    pub(super) fn matches_deck_search(&self, card: &CardInstance, filter: &str) -> EngineResult<bool> {
+        if filter == "shadow-requirement" {
+            return Ok(card.definition_id == "owner:1732"
+                || self.definition_played_mark(self.content.definition(&card.definition_id), MarkName::Shadow)?);
+        }
+        let definition = self.def(card)?;
+        let text = definition.effective_text_by_ruleset.get(&self.state.manifest.ruleset_id);
+        let traits = definition.bold_traits.join(" ").to_ascii_lowercase();
+        let has_word = |haystack: &str, word: &str| {
+            haystack.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').any(|part| part == word)
+        };
+        let primary = |wanted: CardType| definition.primary_type == wanted;
+        let enhances = |kind: &str| {
+            primary(CardType::Enhancement) && definition.subtypes.iter().any(|name| name.to_lowercase().contains(kind))
+        };
+        Ok(match filter {
+            "wife-text" => {
+                let text = text.unwrap_or(&definition.printed_text).to_ascii_lowercase();
+                format!("{text} {traits}").contains("wife of londo")
+            }
+            "ranger-text" => {
+                matches!(card.definition_id.as_str(), "owner:36" | "owner:146" | "owner:489" | "owner:911" | "owner:1201")
+                    || has_word(&traits, "ranger")
+                    || self.behavior(card)?.is_some_and(|rule| {
+                        rule.character.as_ref().and_then(|c| c.inherent_traits.as_ref()).is_some_and(|names| {
+                            names.iter().any(|name| has_word(&name.to_ascii_lowercase(), "ranger"))
+                        })
+                    })
+            }
+            "fleet-enhancement" => enhances("fleet"),
+            "character-enhancement" => enhances("character"),
+            "location" => primary(CardType::Location),
+            "contingency" => primary(CardType::Contingency),
+            "character" => primary(CardType::Character),
+            "vorlon-requirement-or-picture" => {
+                let marks = serde_json::to_value(&definition.printed_marks)
+                    .is_ok_and(|marks| marks.get("vorlon").and_then(Value::as_f64).is_some_and(|n| n > 0.0));
+                marks || requires_marks(text.unwrap_or(&definition.printed_text), "vorlon", false)
+            }
+            "conspiracy-requirement" => requires_marks(text.map_or("", String::as_str), "conspiracy", true),
+            "brakiri-ambassador" => primary(CardType::Character) && traits.contains("brakiri ambassador"),
+            "brakiri-card" => (primary(CardType::Character) || primary(CardType::Fleet)) && has_word(&traits, "brakiri"),
+            _ => return Err(EngineError::Unsupported("filteredDeckSearch: another filter")),
+        })
+    }
+
+    // ts: Engine.openFilteredSearch
+    fn open_filtered_search(&mut self, actor: &str, source_id: &str, op: &Value, targets: &[String]) -> EngineResult<()> {
+        let filter = op.get("filter").and_then(Value::as_str).ok_or(EngineError::Invariant("a search filter is missing"))?;
+        if !targets.is_empty() || op.get("reveal").and_then(Value::as_bool) == Some(true) {
+            return Err(EngineError::Unsupported("filteredDeckSearch: targets or a reveal"));
+        }
+        let source = self.instance(source_id)?;
+        let generation = source.entry_generation;
+        let trace = if self.def(source)?.primary_type == CardType::Event {
+            (self.state.phase == PhaseName::Action && self.state.attack_context.is_none()
+                && self.context.executing_command.is_some()
+                && self.context.event_payment_source.as_ref().is_some_and(|payment| {
+                    payment.id == source_id && payment.generation == generation
+                }))
+            .then(|| json!({"sourceId": source_id, "sourceGeneration": generation}))
+        } else {
+            self.doomed_search_source(source_id)?
+        };
+        let mut matches = Vec::new();
+        for id in self.deck(actor) {
+            let card = self.instance(&id)?;
+            if self.matches_deck_search(card, filter)? {
+                if card.owner_seat != actor {
+                    return Err(EngineError::Unsupported("filteredDeckSearch: non-owned deck custody"));
+                }
+                matches.push((id.clone(), card.entry_generation, self.def(card)?.name.clone()));
+            }
+        }
+        if op.get("selection").and_then(Value::as_str) == Some("first") || matches.is_empty() {
+            let count = op.get("count").and_then(Value::as_u64).and_then(|n| usize::try_from(n).ok())
+                .ok_or(EngineError::Invariant("a search count is missing"))?;
+            let selected: Vec<IdGeneration> = matches.iter().take(count)
+                .map(|(id, generation, _)| IdGeneration { id: id.clone(), generation: *generation })
+                .collect();
+            self.finish_recovery_deck_search(actor, &selected)?;
+            if let Some(Value::Object(mut row)) = trace && !selected.is_empty() {
+                let mut cards = Vec::new();
+                for entry in &selected {
+                    let card = self.instance(&entry.id)?;
+                    cards.push(json!({"id": card.id, "generation": card.entry_generation, "key": card.secret_key}));
+                }
+                row.insert("actor".to_owned(), json!(actor));
+                row.insert("turn".to_owned(), json!(self.state.turn));
+                row.insert("sequence".to_owned(), json!(self.state.sequence));
+                row.insert("cards".to_owned(), Value::Array(cards));
+                self.state.doomed_searches.get_or_insert_default().push(literal(Value::Object(row))?);
+            }
+            return Ok(());
+        }
+        let ids: Vec<&str> = matches.iter().map(|(id, ..)| id.as_str()).collect();
+        let options: Vec<Value> = matches.iter().map(|(id, _, name)| json!({"id": id, "label": name})).collect();
+        let generations: serde_json::Map<String, Value> =
+            matches.iter().map(|(id, generation, _)| (id.clone(), json!(generation))).collect();
+        let mut resume = json!({"flow": "filtered-deck-search", "filter": filter, "generations": generations, "ids": ids});
+        if let Some(fields) = resume.as_object_mut() {
+            if let Some(trace) = trace {
+                fields.insert("trace".to_owned(), trace);
+            }
+            if let Some(reveal) = op.get("reveal") {
+                fields.insert("reveal".to_owned(), reveal.clone());
+            }
+        }
+        let choice = self.choice(json!({
+            "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": false,
+            "visibility": "chooser", "prompt": "Choose a matching card from your deck.",
+            "publicPrompt": format!("{} is searching their deck.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), literal(resume)?)?;
+        self.prompt(choice);
         Ok(())
     }
 

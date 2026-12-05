@@ -628,7 +628,7 @@ impl Engine {
     }
 
     // ts: Engine.doomedSearchSource
-    fn doomed_search_source(&self, source_id: &str) -> EngineResult<Option<Value>> {
+    pub(super) fn doomed_search_source(&self, source_id: &str) -> EngineResult<Option<Value>> {
         let Some(source) = self.state.instances.get(source_id) else {
             return Ok(None);
         };

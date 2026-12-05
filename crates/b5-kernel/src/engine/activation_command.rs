@@ -33,7 +33,22 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 49] = [
+const COMMAND_KEYS: [&str; 64] = [
+    "requireLeadingFleet",
+    "requireFactionInfluenceReward",
+    "fixedRewardSupport",
+    "printedPayment",
+    "requireConvertedType",
+    "discardWhenCounterEmpty",
+    "counterPayment",
+    "conflictMustTargetController",
+    "recentUnrestThisTurn",
+    "requireRecentUnrestIncrease",
+    "targetPassedSinceLastAction",
+    "forbidAmbassadorTarget",
+    "requireElderAboveBabylon",
+    "minimumTargetPsi",
+    "targetOtherZathras",
     "opsTargetSelf",
     "allowSelfFactionTarget",
     "requireForeignConflictTargetingActor",
@@ -86,7 +101,15 @@ const COMMAND_KEYS: [&str; 49] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 45] = [
+const COMMAND_OPS: [&str; 53] = [
+    "gainVorlonInfluence",
+    "schedulePowerBonus",
+    "forceApplyInfluence",
+    "filteredDeckSearch",
+    "reduceAllAbilities",
+    "boostNonZeroAbilities",
+    "globalShadowPlayDiscount",
+    "lowerRecentUnrest",
     "powerBonus",
     "grantTraitAttackResistance",
     "recoverZathras",
@@ -1073,7 +1096,8 @@ fields
                     || (super::activation_options::ranger_reveal_activation(ability) && behavior.id == "group.ranger-operations")
                     || (super::activation_options::centauri_hand_top_activation(ability) && behavior.id == "character.centauri-telepath")
                     || super::activation_options::zathras_effect(ability, None)
-                    || ability.allow_self_faction_target == Some(true) =>
+                    || ability.allow_self_faction_target == Some(true)
+                    || ability.ops.iter().any(|op| op.op() == "forceApplyInfluence") =>
             {
                 options = self.inspection_activation_faction_options(actor, source, activated)?;
             }
@@ -1596,23 +1620,34 @@ fields
         } else {
             None
         };
-        if super::activation_options::nobody_psi_win_cost(activated) {
-            let counters = self.instance_mut(instance_id)?.effect_counters.as_mut()
-                .ok_or_else(|| EngineError::Rejected("Not enough agenda counters.".to_owned()))?;
-            let held = counters.get("psi-win").copied().unwrap_or(0);
-            if held < 3 {
-                return rejected("Not enough agenda counters.");
+        // ts: Engine.finishActivate, printedPayment
+        if let Some(payment) = activated.printed_payment.as_ref() {
+            let card = self.instance(instance_id)?;
+            let definition = self.def(card)?;
+            if self.reader().effective_printed_ability(card, &definition, payment.ability)? < payment.amount as f64 {
+                return rejected("Printed ability payment is insufficient.");
             }
-            counters.insert("psi-win".to_owned(), held - 3)?;
+            let amount = payment.amount;
+            let deltas = &mut self.instance_mut(instance_id)?.printed_delta;
+            let slot = match payment.ability {
+                AbilityName::Diplomacy => &mut deltas.diplomacy,
+                AbilityName::Intrigue => &mut deltas.intrigue,
+                AbilityName::Military => &mut deltas.military,
+                AbilityName::Psi => &mut deltas.psi,
+                AbilityName::Leadership => &mut deltas.leadership,
+            };
+            *slot = Some(slot.unwrap_or(0) - amount);
         }
-        if super::activation_options::gerontocracy_spending(activated) {
+        // ts: Engine.finishActivate, counterPayment
+        if let Some(cost) = activated.counter_payment.as_ref() {
+            let amount = super::helpers::safe_integer(cost.amount.0, "a counter payment")?;
             let counters = self.instance_mut(instance_id)?.effect_counters.as_mut()
                 .ok_or_else(|| EngineError::Rejected("Not enough agenda counters.".to_owned()))?;
-            let held = counters.get("wisdom").copied().unwrap_or(0);
-            if held < 5 {
+            let held = counters.get(cost.counter.as_str()).copied().unwrap_or(0);
+            if held < amount {
                 return rejected("Not enough agenda counters.");
             }
-            counters.insert("wisdom".to_owned(), held - 5)?;
+            counters.insert(cost.counter.clone(), held - amount)?;
         }
         if let Some(cost) = activated.current_ability_cost.as_ref() {
             if !super::activation_options::abbut_conversion(activated)
@@ -2199,6 +2234,26 @@ fields
             self.record_benefit(json!({"kind":"participationEffect","seatId":actor,"amount":1,"ruleEffectId":id}))?;
         } else if !activated.ops.is_empty() || self.def(source)?.primary_type == CardType::Group {
             self.apply_ops(actor, instance_id, &activated.ops, &targets)?;
+        }
+        if let Some(amount) = activated.fixed_reward_support
+            && let Some(target) = target_id
+        {
+            let conflict = self.state.conflicts.iter().find(|conflict| conflict.id == target)
+                .ok_or(EngineError::Invariant("a supported conflict is missing"))?;
+            if conflict.multi_side {
+                return Err(EngineError::Unsupported("fixedRewardSupport: a multi-side conflict"));
+            }
+            let amount = super::helpers::safe_integer(amount.0, "reward support")?;
+            let op = super::helpers::literal(json!({
+                "op": "conflictStrength", "role": "support", "sideSeat": conflict.initiator_seat, "amount": amount,
+            }))?;
+            self.apply_ops(actor, instance_id, &[op], &[target.to_owned()])?;
+        }
+        if let Some(counter) = activated.discard_when_counter_empty.as_deref()
+            && self.instance(instance_id)?.effect_counters.as_ref()
+                .and_then(|counters| counters.get(counter)).copied().unwrap_or(0) == 0
+        {
+            self.remove_instance(instance_id, ZoneName::Discard)?;
         }
         if let Some(entry) = kullenbrak_use {
             self.instance_mut(instance_id)?.activation_target_uses.get_or_insert_default().push(entry);
