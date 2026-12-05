@@ -268,6 +268,8 @@ pub(crate) struct CommandContext {
     pub(crate) continuity_discard_heavy: bool,
     /// ts: Engine.committedSearchEvent: the actor, source and entry of an event played in a round.
     pub(crate) committed_search_event: Option<(String, String, i64)>,
+    /// ts: the `mercenary` argument of Engine.actionOptions.
+    pub(crate) mercenary_options: bool,
     /// ts: Engine.recordingEventEffects: an event's effects are being recorded.
     pub(crate) recording_event_effects: bool,
     /// ts: `preserveSponsorDiscounts`, set while a seductive character enters.
