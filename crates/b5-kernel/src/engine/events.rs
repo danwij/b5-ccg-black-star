@@ -3061,8 +3061,10 @@ impl Engine {
         {
             return Ok(false);
         }
-        if event.min_target_doom_marks.is_some() {
-            return Err(EngineError::Unsupported("markTotal"));
+        if let Some(minimum) = event.min_target_doom_marks
+            && self.mark_total(target, MarkName::Doom)? < minimum.0
+        {
+            return Ok(false);
         }
         if event.require_leading_fleet.unwrap_or(false) {
             return Err(EngineError::Unsupported("ledFleetIds"));
