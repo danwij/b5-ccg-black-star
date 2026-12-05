@@ -2119,12 +2119,12 @@ impl Engine {
             }
         }
         match behavior.entry_economy {
-            Some(EventBehaviorEntryEconomy::Business) if card.definition_id == "owner:658" => {
-                if self.business_targets(actor, card)?.is_empty() {
+            Some(kind @ (EventBehaviorEntryEconomy::Business | EventBehaviorEntryEconomy::Visitor)) => {
+                if self.business_targets(actor, card, kind == EventBehaviorEntryEconomy::Visitor)?.is_empty() {
                     return Ok(false);
                 }
             }
-            Some(EventBehaviorEntryEconomy::Business | EventBehaviorEntryEconomy::Visitor | EventBehaviorEntryEconomy::Soul) =>
+            Some(EventBehaviorEntryEconomy::Soul) =>
                 return unsupported("entryEconomyTargets"),
             Some(EventBehaviorEntryEconomy::Liberating) => {
                 let spendable = self.payment_spendable(faction(&self.state, actor)?)?;

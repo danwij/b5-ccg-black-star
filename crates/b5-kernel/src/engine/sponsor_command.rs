@@ -854,8 +854,8 @@ impl Engine {
         Ok(())
     }
 
-    pub(crate) fn sponsor_business_character(&mut self, actor: &str, id: &str) -> EngineResult<()> {
-        self.finish_sponsor_quoted(actor, id, "faction", actor, false, Some(ZoneName::InnerCircle))
+    pub(crate) fn sponsor_business_character(&mut self, actor: &str, id: &str, zone: ZoneName) -> EngineResult<()> {
+        self.finish_sponsor_quoted(actor, id, "faction", actor, false, Some(zone))
     }
 
     // ts: Engine.finishSponsorWithBudgetQuote

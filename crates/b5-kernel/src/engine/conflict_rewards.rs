@@ -6552,11 +6552,12 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.applyEntryEconomy, without the visitor and soul kinds
+    // ts: Engine.applyEntryEconomy, without the soul kind
     fn apply_entry_economy(&mut self, actor: &str, source_id: &str, op: &Value, targets: &[String]) -> EngineResult<()> {
         match op.get("kind").and_then(Value::as_str) {
             Some("good") => self.apply_for_the_good(actor),
-            Some("business") => self.apply_business_entry(actor, source_id),
+            Some("business") => self.apply_business_entry(actor, source_id, false),
+            Some("visitor") => self.apply_business_entry(actor, source_id, true),
             Some("liberating") => {
                 let seat = self.target_seat(&borrowed(targets), actor);
                 let amount = self.liberating_amount(&seat)?;
@@ -6567,7 +6568,7 @@ impl Engine {
                 self.apply_ops(actor, source_id, &[loss], &[format!("seat:{seat}")])?;
                 self.gain_from_source(source_id, actor, amount as f64)
             }
-            _ => Err(EngineError::Unsupported("entryEconomy: visitor or soul")),
+            _ => Err(EngineError::Unsupported("entryEconomy: soul")),
         }
     }
 
