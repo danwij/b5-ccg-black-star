@@ -9,7 +9,7 @@ use super::{
     random::random_shuffle,
 };
 use crate::model::{
-    AbilityName, CardInstance, CardType, ConflictStateStatus, EffectOp, EnhancementOrContingencyOrAftermath, MarkName,
+    AbilityName, CardInstance, CardPlayWindowKind, CardType, ConflictStateStatus, EffectOp, EnhancementOrContingencyOrAftermath, MarkName,
     OngoingCardPolicy, OngoingDuties, PremonitionReplaysResumeStackType,
     PendingChoice, PhaseName, ZoneName, js::contains_word_ignore_ascii_case,
 };
@@ -30,7 +30,7 @@ impl Engine {
         let turn = self.state.turn;
         match op.get("kind").and_then(Value::as_str) {
             Some("ceo") => {
-                let doomed_trace = self.doomed_search_source(source_id)?;
+                let doomed_trace = self.doomed_search_source(actor, source_id)?;
                 let mut request = json!({"actor": actor, "sourceId": source_id, "filter": "ceo"});
                 if let (Some(fields), Some(trace)) = (request.as_object_mut(), doomed_trace) {
                     fields.insert("doomedTrace".to_owned(), trace);
@@ -954,27 +954,35 @@ impl Engine {
     }
 
     // ts: Engine.doomedSearchSource
-    fn doomed_search_source(&self, source_id: &str) -> EngineResult<Option<Value>> {
+    pub(super) fn doomed_search_source(&self, actor: &str, source_id: &str) -> EngineResult<Option<Value>> {
         let Some(source) = self.state.instances.get(source_id) else {
             return Ok(None);
         };
         if self.state.phase != PhaseName::Action {
             return Ok(None);
         }
-        let trace = json!({"sourceId": source.id, "sourceGeneration": source.entry_generation});
         let action = self.state.source_actions.iter().flatten().any(|action| {
             Some(&action.id) == self.context.current_source_action_id.as_ref()
                 && action.source_id == source.id
                 && action.generation == source.entry_generation
         });
-        if action {
-            return Ok(Some(trace));
-        }
-        // An event's own play paths (committed, bypassing negation, in its window) are not traced.
-        if self.def(source)?.primary_type == CardType::Event {
-            return Err(EngineError::Unsupported("doomedSearchSource: an event"));
-        }
-        Ok(None)
+        let committed = self.context.committed_search_event.as_ref().is_some_and(|event| {
+            event.0 == actor && event.1 == source.id && event.2 == source.entry_generation
+        });
+        let attacking = self.state.attack_context.is_some();
+        let committing = !attacking
+            && self.context.negation_bypass.as_ref().is_some_and(|entry| {
+                entry.id == source.id && entry.generation == source.entry_generation
+            })
+            && self.behavior(source)?.is_some_and(|behavior| behavior.event.is_some());
+        let window = !attacking
+            && self.state.card_play_window.as_ref().is_some_and(|play| {
+                play.kind == CardPlayWindowKind::Event
+                    && play.actor == actor
+                    && play.source_id == source.id
+            });
+        Ok((action || committed || committing || window)
+            .then(|| json!({"sourceId": source.id, "sourceGeneration": source.entry_generation})))
     }
 
     // ts: the reduceAllFromSelectedPsi op of Engine.applyApplicableOps

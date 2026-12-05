@@ -82,6 +82,7 @@ mod minor_actions;
 pub(crate) mod monitored_contracts;
 mod monitored_deals;
 mod ongoing_cards;
+mod open_search;
 mod opportunity;
 mod outside_attack;
 mod participation;
@@ -264,6 +265,8 @@ pub(crate) struct CommandContext {
     pub(crate) current_source_action_id: Option<String>,
     /// ts: Engine.continuityDiscardHeavy: a heavy card's own discard is allowed.
     pub(crate) continuity_discard_heavy: bool,
+    /// ts: Engine.committedSearchEvent: the actor, source and entry of an event played in a round.
+    pub(crate) committed_search_event: Option<(String, String, i64)>,
     /// ts: Engine.recordingEventEffects: an event's effects are being recorded.
     pub(crate) recording_event_effects: bool,
     /// ts: `preserveSponsorDiscounts`, set while a seductive character enters.

@@ -424,7 +424,7 @@ impl Engine {
     }
 
     // ts: Engine.recordDoomedSearch, for one card
-    fn record_doomed_search(
+    pub(super) fn record_doomed_search(
         &mut self,
         actor: &str,
         id: &str,

@@ -3051,6 +3051,15 @@ impl Engine {
         let op_start = self.state.operations.len();
         self.context.recording_event_effects =
             event.purge_mark_cost.is_some() || set(event.record_effects);
+        let committed = (self.state.phase == crate::model::PhaseName::Action
+            && self.state.attack_context.is_none())
+        .then(|| {
+            let generation = self.instance(card_id)?.entry_generation;
+            Ok::<_, EngineError>((actor.to_owned(), card_id.to_owned(), generation))
+        })
+        .transpose()?;
+        let prior_search_event =
+            std::mem::replace(&mut self.context.committed_search_event, committed);
         let effects = self.play_effects(
             actor,
             card_id,
@@ -3068,6 +3077,7 @@ impl Engine {
             &trade,
         );
         self.context.recording_event_effects = false;
+        self.context.committed_search_event = prior_search_event;
         effects?;
         self.move_zone(
             card_id,

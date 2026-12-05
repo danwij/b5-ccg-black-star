@@ -3233,6 +3233,14 @@ impl Engine {
                 self.apply_reduce_all_from_selected_psi(actor, source_id, targets)
             }
             "gestalt" => self.apply_gestalt(actor, source_id, targets),
+            "searchDeck" => {
+                let count = op
+                    .get("count")
+                    .and_then(Value::as_u64)
+                    .and_then(|count| usize::try_from(count).ok())
+                    .ok_or(EngineError::Unsupported("applyOps: a search count"))?;
+                self.open_search(actor, count, source_id)
+            }
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),

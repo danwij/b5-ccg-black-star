@@ -1304,6 +1304,7 @@ impl Engine {
                     | "war-target"
                     | "faction-pair-conflict-target"
                     | "motive-payment"
+                    | "search"
                     | "search-outcome"
                     | "time-jump-target"
                     | "sponsor-pick"
@@ -1569,6 +1570,9 @@ impl Engine {
             return self.finish_blackmail_verdict(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
+        if flow == Some("search") {
+            return self.finish_open_search(actor, pending, &option);
+        }
         if flow == Some("search-outcome") {
             return self.finish_raid_outcome(actor, &option, pending);
         }
