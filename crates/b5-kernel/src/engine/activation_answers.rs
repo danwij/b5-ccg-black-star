@@ -867,6 +867,44 @@ impl Engine {
         }))
     }
 
+    pub(super) fn activation_selects_ready(&self, pending: &PendingChoice) -> EngineResult<bool> {
+        let Some(source) = pending.resume.get("sourceId").and_then(Value::as_str) else {
+            return Ok(false);
+        };
+        Ok(self.behavior(self.instance(source)?)?.is_some_and(|behavior| {
+            super::action_options::activation_choices(&behavior).into_iter().any(|ability| {
+                ability.ready_character_selection.is_some()
+                    && ability.choice_id.as_deref().unwrap_or("")
+                        == pending.resume.get("choiceId").and_then(Value::as_str).unwrap_or("")
+            })
+        }))
+    }
+
+    pub(super) fn finish_group_ready_selection(
+        &mut self, actor: &str, options: &[String], pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source_id = js_string(pending.resume.get("sourceId"))?;
+        if !self.entry_is(&source_id, pending.resume.get("generation"))
+            || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+        {
+            return rejected("Those service recipients are no longer legal.");
+        }
+        for option in options {
+            let offered = pending.resume.get("entries").and_then(|entries| entries.get(option));
+            if offered.is_none() || !self.entry_is(option, offered) {
+                return rejected("Those service recipients are no longer legal.");
+            }
+        }
+        let behavior = self.behavior(self.instance(&source_id)?)?;
+        let Some(ability) = behavior.as_deref().and_then(|behavior| {
+            super::action_options::activation_choices(behavior).into_iter()
+                .find(|ability| ability.ready_character_selection.is_some())
+        }).cloned() else {
+            return rejected("That ability changed.");
+        };
+        self.finish_activate_with(actor, &source_id, None, &ability, None, None, Some(&options.join(",")))
+    }
+
     pub(super) fn finish_matheson_healing(
         &mut self, actor: &str, option: &str, pending: &PendingChoice,
     ) -> EngineResult<()> {

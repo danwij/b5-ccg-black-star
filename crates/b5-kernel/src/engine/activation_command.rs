@@ -33,7 +33,8 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 71] = [
+const COMMAND_KEYS: [&str; 72] = [
+    "readyCharacterSelection",
     "supportStrengthAbility",
     "requireInfluenceRewardRace",
     "purgeFactionMarkCost",
@@ -1765,6 +1766,53 @@ fields
                 self.apply_ops(actor, instance_id, &[op], std::slice::from_ref(holder))?;
             }
         }
+        // ts: Engine.finishActivate, the recipients of readyCharacterSelection
+        if let Some(selection) = activated.ready_character_selection.as_ref() {
+            let candidates = self.group_ready_candidates(actor, &selection.r#trait)?;
+            let each = selection.cost_each.0;
+            let source = self.instance(instance_id)?;
+            let base = activated.influence_cost.map_or(0.0, |cost| cost.0)
+                + if activated.rotate { self.host_rotate_influence_cost(source)? } else { 0.0 };
+            let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+            let affordable = ((spendable - base).max(0.0) / each).floor();
+            let maximum = (candidates.len() as f64).min(affordable);
+            let Some(selected) = named_payer else {
+                let mut options = Vec::new();
+                let mut entries = Map::new();
+                for id in &candidates {
+                    let card = self.instance(id)?;
+                    options.push(json!({"id": id, "label": self.def(card)?.name}));
+                    entries.insert(id.clone(), json!(card.entry_generation));
+                }
+                let generation = source.entry_generation;
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": true, "visibility": "public",
+                    "prompt": "Choose Corporate characters to ready; apply 3 influence for each.",
+                    "publicPrompt": format!("{} is choosing service recipients.", self.name(actor)),
+                    "options": options, "min": 0,
+                    "max": super::helpers::safe_integer(maximum, "ready recipients")?,
+                }), super::helpers::literal(json!({
+                    "flow": "activated-service-entries", "sourceId": instance_id, "generation": generation,
+                    "choiceId": activated.choice_id.clone().unwrap_or_default(), "turn": self.state.turn,
+                    "entries": entries,
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            let ready_recipients: Vec<String> = selected.split(',').filter(|id| !id.is_empty()).map(str::to_owned).collect();
+            let mut distinct = ready_recipients.clone();
+            distinct.sort();
+            distinct.dedup();
+            if distinct.len() != ready_recipients.len()
+                || ready_recipients.len() as f64 > maximum
+                || ready_recipients.iter().any(|id| !candidates.contains(id))
+            {
+                return rejected("Those service recipients are no longer legal.");
+            }
+            if let Some(error) = self.pay_activation_influence(actor, each * ready_recipients.len() as f64)? {
+                return rejected(&error);
+            }
+        }
         // ts: Engine.finishActivate, printedPayment
         if let Some(payment) = activated.printed_payment.as_ref() {
             let card = self.instance(instance_id)?;
@@ -1934,6 +1982,18 @@ fields
                 self.rotate_location_for_effect(target, actor)?;
                 let op = super::helpers::literal(json!({"op": "purgeMark", "mark": mark, "amount": 1}))?;
                 self.apply_ops(actor, instance_id, &[op], &[target.to_owned()])?;
+            }
+            if activated.ready_character_selection.is_some() {
+                let source = self.instance(instance_id)?.entry_generation;
+                let mut entries = Vec::new();
+                for id in named_payer.unwrap_or_default().split(',').filter(|id| !id.is_empty()) {
+                    entries.push(json!({"id": id, "generation": self.instance(id)?.entry_generation}));
+                }
+                self.state.group_ready_queue = Some(super::helpers::literal(json!({
+                    "actor": actor, "sourceId": instance_id, "sourceGeneration": source,
+                    "turn": self.state.turn, "entries": entries,
+                }))?);
+                self.continue_group_readying()?;
             }
             if let Some((id, generation, severe, amount)) = stephen_target
                 && self.state.instances.get(&id).is_some_and(|target| {

@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 80] = [
+const SUPPORTED_KEYS: [&str; 81] = [
+    "readyCharacterSelection",
     "supportStrengthAbility",
     "requireInfluenceRewardRace",
     "purgeFactionMarkCost",
@@ -1318,6 +1319,37 @@ impl Engine {
             }
         }
         Ok(holders)
+    }
+
+    // ts: Engine.groupReadyCandidates
+    pub(super) fn group_ready_candidates(&self, actor: &str, wanted: &str) -> EngineResult<Vec<String>> {
+        let spec: crate::model::ReadyActionSpec =
+            super::helpers::literal(serde_json::json!({"preserve": false, "own": true}))?;
+        let mut found = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            let definition = self.def(card)?;
+            if !self.in_play(card)
+                || definition.primary_type != CardType::Character
+                || !self.has_character_trait(Some(card), &definition, wanted)?
+                || !self.ready_target_legal(actor, &spec, card)?
+            {
+                continue;
+            }
+            let led = led_fleet_ids(&self.state, card);
+            let committed = self.state.conflicts.iter().any(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.commitments.iter().any(|entry| {
+                        (entry.instance_id == card.id
+                            && entry.entry_generation.is_none_or(|generation| generation == card.entry_generation)
+                            || led.contains(&entry.instance_id.as_str()))
+                            && action_active(&self.state, entry.card_action_id.as_deref())
+                    })
+            });
+            if !committed {
+                found.push(card.id.clone());
+            }
+        }
+        Ok(found)
     }
 
     // ts: Engine.activationTargetOptions and finishActivate, requireRecentUnrestIncrease

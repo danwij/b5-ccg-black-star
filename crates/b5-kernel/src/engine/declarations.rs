@@ -1619,6 +1619,9 @@ impl Engine {
         if flow == Some("retain-top-entry") {
             return self.finish_lethke_retention(pending, &option);
         }
+        if flow == Some("activated-service-entries") && self.activation_selects_ready(pending)? {
+            return self.finish_group_ready_selection(actor, option_ids, pending);
+        }
         if flow == Some("activated-service-entries") {
             return self.finish_resupply_recovery(actor, &option, pending);
         }
