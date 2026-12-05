@@ -1025,14 +1025,16 @@ impl Engine {
                 "elderGain",
             )?;
         }
-        guard(
-            is_won
-                && rule
-                    .discard_conflict_target_if_won_by
-                    .is_some_and(|by| margin >= by.0)
-                && target_card.is_some(),
-            "applyConflictCardRewards: discarding the target",
-        )?;
+        if is_won
+            && rule
+                .discard_conflict_target_if_won_by
+                .is_some_and(|by| margin >= by.0)
+            && let Some(target) = target_card.as_deref()
+            && let Some(card) = self.state.instances.get(target)
+            && matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+        {
+            self.remove_instance(target, ZoneName::Discard)?;
+        }
         if is_won && let Some(per) = positive(rule.reduce_unrest_per_win_margin) {
             let steps = (margin / per).floor();
             if steps > 0.0 {
