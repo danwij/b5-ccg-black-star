@@ -101,21 +101,27 @@ pub(super) fn apply(handle: u32, actor: &str, command: &str) -> String {
         engine.offers = offers.clone();
         match engine.apply(actor, &command) {
             Ok(result) => {
+                // One serialized state serves the reply and every view.
+                let (result, next) = match (serde_json::to_value(&result), serde_json::to_value(&engine.state)) {
+                    (Ok(result), Ok(next)) => (result, next),
+                    (Err(error), _) | (_, Err(error)) => {
+                        return json!({"ok": false, "error": error.to_string()});
+                    }
+                };
                 // A view the port cannot build yet is left out; the caller projects it itself.
                 let views: Map<String, Value> = engine
                     .state
                     .factions
                     .iter()
-                    .filter_map(|seat| Some((seat.seat_id.clone(), engine.project(&seat.seat_id).ok()?)))
+                    .filter_map(|seat| Some((seat.seat_id.clone(), engine.project_with(&seat.seat_id, &next).ok()?)))
                     .collect();
-                let answer = match (serde_json::to_value(&result), serde_json::to_value(&engine.state)) {
-                    (Ok(result), Ok(next)) => {
-                        json!({"ok": true, "result": result, "state": next, "views": views})
-                    }
-                    (Err(error), _) | (_, Err(error)) => {
-                        return json!({"ok": false, "error": error.to_string()});
-                    }
-                };
+                // Moved in by hand: `json!` would copy each value again.
+                let answer = Value::Object(Map::from_iter([
+                    ("ok".to_owned(), Value::Bool(true)),
+                    ("result".to_owned(), result),
+                    ("state".to_owned(), next),
+                    ("views".to_owned(), Value::Object(views)),
+                ]));
                 *state = engine.state;
                 *offers = engine.offers;
                 answer
