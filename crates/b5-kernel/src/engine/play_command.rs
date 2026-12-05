@@ -3592,7 +3592,7 @@ impl Engine {
         let records_application = is_reversal(event)
             || event.ongoing_policy == Some(OngoingCardPolicy::Taunts)
             || event.participant_tactic.is_some()
-            || event.entry_economy.is_some()
+            || event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Liberating)
             || set(event.target_printed_military_payment)
             || event.political_intervention.is_some()
             || event.selection.is_some()
