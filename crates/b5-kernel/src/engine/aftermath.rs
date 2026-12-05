@@ -663,7 +663,11 @@ impl Engine {
                 _ => {}
             }
         }
-        guard(behavior.attack_mark.is_some(), "attackMarkChoices")?;
+        if let Some(spec) = behavior.attack_mark
+            && self.attack_mark_choices(seat_id, &conflict.id, spec)?.is_empty()
+        {
+            return Ok(false);
+        }
         if truthy(behavior.hidden_agent)
             && (conflict.initiator_seat != seat_id
                 || self.hidden_agent_participants(seat_id, conflict).is_empty())

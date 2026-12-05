@@ -208,6 +208,7 @@ impl Engine {
         card.rotated = true;
         card.rotation_sequence = Some(sequence);
         let generation = card.entry_generation;
+        self.queue_draw_rotation_offers(id, character, sequence)?;
         if character {
             let rotation = literal(json!({
                 "id": id,

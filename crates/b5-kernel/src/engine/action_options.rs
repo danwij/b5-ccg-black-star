@@ -573,6 +573,7 @@ impl Engine {
         self.character_retrieval_options(actor, &mut collected)?;
         self.host_boost_options(actor, &mut collected)?;
         self.host_tool_options(actor, &mut collected)?;
+        self.ability_action_options(actor, &mut collected)?;
         self.character_recovery_plans_guard(actor, &mut collected)?;
         let recovery_start = collected.options.len();
         for source in self.character_action_sources(actor, None)? {
@@ -1419,7 +1420,7 @@ impl Engine {
         for plan in self.alternate_pricing_plans(actor)? {
             collected.options.push(json!({"id": plan.id, "label": plan.label}));
         }
-        // fleetRecoveryPlans, hostBoostPlans, hostToolPlans, abilityActionPlans
+        // fleetRecoveryPlans, hostBoostPlans, hostToolPlans
         let host_plan = std::cell::OnceCell::new();
         self.any_live_behavior(|card, behavior| {
             let hit = behavior
@@ -1432,7 +1433,6 @@ impl Engine {
                                 || e.host_tool.is_some_and(|kind| {
                                     !super::host_tools::native_host_tool(kind)
                                 })
-                                || e.host_ability_action.is_some()
                         }) || behavior
                             .aftermath
                             .as_ref()
@@ -1444,14 +1444,6 @@ impl Engine {
             hit
         })?;
         guard_named(host_plan.get().map(String::as_str), "host plans")?;
-        guard(
-            self.state
-                .granted_ability_actions
-                .iter()
-                .flatten()
-                .any(|grant| grant.seat_id == actor && grant.turn == self.state.turn),
-            "abilityActionPlans",
-        )?;
         // recoveryActionLegal
         guard(
             self.any_behavior(|card, behavior| {

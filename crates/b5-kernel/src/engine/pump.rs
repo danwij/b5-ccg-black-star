@@ -269,10 +269,7 @@ impl Engine {
         }
         self.reconcile_continuity_cards()?;
         self.reconcile_service_attachments()?;
-        // ts: Engine.reconcileTimingEnhancements / timingEnhancements
-        if self.timing_enhancement_acts()? {
-            return unsupported("reconcileTimingEnhancements");
-        }
+        self.reconcile_timing_enhancements()?;
         // ts: Engine.promptMissingTimingDesignation (no timing enhancement: false)
         if self.prompt_settlement_partner()? {
             return Ok(true);
@@ -495,34 +492,121 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.timingEnhancements
-    /// Whether a face-up enhancement in play can be asked for a designation or be removed by its
-    /// timing rule: Calling the Shots, propaganda, underground resistance, "corporations go on"
-    /// and a personal crusade.
-    fn timing_enhancement_acts(&self) -> EngineResult<bool> {
+    // ts: Engine.reconcileTimingEnhancements with Engine.timingEnhancements
+    /// A propaganda war is not translated; Calling the Shots needs the designation prompt that
+    /// follows this reconcile.
+    pub(super) fn reconcile_timing_enhancements(&mut self) -> EngineResult<()> {
+        let mut sources = Vec::new();
         for source in self.state.instances.values() {
-            if !self.in_play(source) || source.face_down || source.neutralized {
-                continue;
-            }
-            let acts = self
-                .behavior(source)?
-                .and_then(|behavior| {
-                    behavior.enhancement.as_ref().map(|e| {
-                        e.calling_shots == Some(true)
-                            && !js::truthy_str(source.enhanced_faction_seat.as_deref())
-                            && source.isa_enhancement_relay.is_none()
-                            || e.propaganda == Some(true)
-                            || e.underground_resistance == Some(true)
-                            || e.corporations_go_on == Some(true)
-                            || e.personal_crusade == Some(true)
-                    })
-                })
-                .unwrap_or(false);
-            if acts && !self.host_text_blanked(source)? {
-                return Ok(true);
+            if self.in_play(source)
+                && !source.face_down
+                && !source.neutralized
+                && self.behavior(source)?.is_some_and(|rule| rule.enhancement.is_some())
+                && !self.host_text_blanked(source)?
+            {
+                sources.push(source.id.clone());
             }
         }
-        Ok(false)
+        for id in sources {
+            let source = self.instance(&id)?;
+            let behavior = self.behavior(source)?;
+            let Some(effect) = behavior.as_deref().and_then(|rule| rule.enhancement.as_ref()) else {
+                continue;
+            };
+            if effect.calling_shots == Some(true)
+                && !js::truthy_str(source.enhanced_faction_seat.as_deref())
+                && source.isa_enhancement_relay.is_none()
+            {
+                return unsupported("reconcileTimingEnhancements: Calling the Shots");
+            }
+            if effect.underground_resistance == Some(true)
+                && let Some(host) = source.attached_to.as_deref().and_then(|host| self.state.instances.get(host))
+            {
+                let race = faction(&self.state, &host.controller_seat)?.race.clone();
+                if self.loyal_to(host, Some(&race))? {
+                    self.remove_instance(&id, ZoneName::Discard)?;
+                    continue;
+                }
+            }
+            if effect.propaganda == Some(true) {
+                return unsupported("reconcileTimingEnhancements: propaganda");
+            }
+            if effect.corporations_go_on == Some(true) {
+                let seat = self.faction_enhancement_targets(self.instance(&id)?)?.into_iter().next();
+                if let Some(seat) = seat {
+                    let mut covered = false;
+                    for card in self.state.instances.values() {
+                        covered |= card.controller_seat == seat
+                            && card.zone == ZoneName::Agenda
+                            && self.def(card)?.name == "Defense in Depth";
+                    }
+                    if covered {
+                        self.remove_instance(&id, ZoneName::Discard)?;
+                    }
+                }
+            }
+            if effect.personal_crusade == Some(true)
+                && let Some(host) = self.state.instances.get(&id)
+                    .and_then(|source| source.attached_to.as_deref())
+                    .and_then(|host| self.state.instances.get(host))
+            {
+                let host = host.id.clone();
+                self.return_personal_crusade(&host)?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.returnPersonalCrusade
+    pub(crate) fn return_personal_crusade(&mut self, host_id: &str) -> EngineResult<bool> {
+        let host = self.instance(host_id)?;
+        if !host.neutralized || !self.in_play(host) {
+            return Ok(false);
+        }
+        let mut sources = Vec::new();
+        for source in self.state.instances.values() {
+            if source.attached_to.as_deref() == Some(host_id)
+                && self.in_play(source)
+                && !source.face_down
+                && !source.neutralized
+                && self.behavior(source)?.is_some_and(|rule| {
+                    rule.enhancement.as_ref().is_some_and(|e| e.personal_crusade == Some(true))
+                })
+                && !self.host_text_blanked(source)?
+            {
+                sources.push(source.id.clone());
+            }
+        }
+        if sources.is_empty() {
+            return Ok(false);
+        }
+        for source in sources {
+            self.return_timing_card_to_hand(&source)?;
+        }
+        self.return_timing_card_to_hand(host_id)?;
+        Ok(true)
+    }
+
+    // ts: Engine.returnTimingCardToHand
+    fn return_timing_card_to_hand(&mut self, id: &str) -> EngineResult<()> {
+        for attachment in self.attached_descendants(id)? {
+            self.remove_instance(&attachment, ZoneName::Discard)?;
+        }
+        let card = self.instance(id)?;
+        let (owner, definition, generation) =
+            (card.owner_seat.clone(), card.definition_id.clone(), card.entry_generation + 1);
+        let fresh_id = self.make_instance(&owner, &definition, ZoneName::Hand)?;
+        let mut fresh = self
+            .state
+            .instances
+            .remove(&fresh_id)
+            .ok_or(EngineError::Invariant("returnTimingCardToHand: the fresh card"))?;
+        self.move_zone(id, ZoneName::Hand)?;
+        fresh.id = id.to_owned();
+        fresh.entry_generation = generation;
+        fresh.face_down = true;
+        *self.instance_mut(id)? = fresh;
+        Ok(())
     }
 
     // ts: Engine.promptSettlementPartner
@@ -792,17 +876,7 @@ impl Engine {
     /// `reconcileFleetAttackMarks`, `reconcileMarkBoundCharacters`, `reconcileSpecialistDemotions`
     /// and `observeMarkedCardPlays`.
     fn pump_board_reconciles(&mut self) -> EngineResult<()> {
-        for source in self.state.instances.values() {
-            let behavior = self.behavior(source)?;
-            let attack_mark = behavior.as_ref().is_some_and(|b| {
-                b.aftermath
-                    .as_ref()
-                    .is_some_and(|a| a.attack_mark.is_some())
-            });
-            if attack_mark && self.in_play(source) && source.aftermath_control.is_some() {
-                return unsupported("reconcileFleetAttackMarks");
-            }
-        }
+        self.reconcile_fleet_attack_marks()?;
         // ts: Engine.reconcileMarkBoundCharacters, its first batch: Krantz discards his side's
         // Zathras family.
         self.with_discard_batch(|engine| {
@@ -1771,7 +1845,8 @@ impl Engine {
             if let Some(offers) = self.state.draw_rotation_offers.as_mut() {
                 offers.retain(|offer| offer.turn == turn);
                 if !offers.is_empty() {
-                    return unsupported("promptDrawRotationOffer");
+                    self.prompt_draw_rotation()?;
+                    return Ok(true);
                 }
             }
         }

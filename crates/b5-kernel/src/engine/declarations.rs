@@ -1293,6 +1293,10 @@ impl Engine {
                     | "response-card"
                     | "entry-policy-selection"
                     | "assembly-choice"
+                    | "aftermath-attack-mark"
+                    | "ability-permission-target"
+                    | "faction-event-selection"
+                    | "resigned-turns"
                     | "entry-economy-choice"
                     | "entry-economy-cost"
                     | "first-free-type"
@@ -1347,6 +1351,7 @@ impl Engine {
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
                     | "activated-service-restore"
                     | "activate-purge-mark"
+                    | "draw-rotation-cycle"
                     | "normal-heal-amount"
                     | "activated-mark-payment"
                     | "activated-service-entries"
@@ -1782,6 +1787,9 @@ impl Engine {
             }
             _ => {}
         }
+        if flow == Some("aftermath-attack-mark") {
+            return self.finish_aftermath_attack_mark(actor, &option, pending);
+        }
         if flow == Some("aftermath-target") {
             return self.finish_aftermath_target(actor, &option, pending);
         }
@@ -1869,6 +1877,9 @@ impl Engine {
         if flow == Some("buy") {
             return self.finish_buy(actor, &option);
         }
+        if matches!(flow, Some("faction-event-selection" | "resigned-turns")) {
+            return self.finish_faction_event_choice(actor, pending, option_ids);
+        }
         if flow == Some("assembly-choice") {
             return self.finish_assembly(actor, option_ids, pending);
         }
@@ -1878,11 +1889,17 @@ impl Engine {
         if flow == Some("entry-policy-selection") {
             return self.finish_charting_agenda(actor, pending, &option);
         }
+        if flow == Some("ability-permission-target") {
+            return self.finish_ability_action_choice(actor, pending, &option);
+        }
         if flow == Some("response-card") {
             if pending.resume.get("kind").and_then(Value::as_str) != Some("lorien-promotion") {
                 return unsupported("resolveOptionNative: response card");
             }
             return self.finish_lorien_promotion(actor, pending, &option);
+        }
+        if flow == Some("draw-rotation-cycle") {
+            return self.finish_draw_rotation(actor, &option, pending);
         }
         if flow == Some("ongoing-counter") {
             return self.finish_ongoing_counter(actor, pending, &option);

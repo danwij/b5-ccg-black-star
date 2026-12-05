@@ -387,6 +387,10 @@ pub const METHODS: &[&str] = &[
     "markTotal",
     "medicalDonors",
     "mercenaryOptions",
+    "abilityActionPlans",
+    "abilityActionTargets",
+    "reconcileFleetAttackMarks",
+    "reconcileTimingEnhancements",
     "medicalLazarenn",
     "medicalPakmara",
     "mobilizationPresident",
@@ -980,6 +984,19 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 target.as_ref(),
                 source.as_ref().map(|card| card.as_ref()),
             )?))
+        }
+        "abilityActionPlans" if args.len() == 1 => {
+            json(engine.probe_ability_action_plans(arguments.text(0)?)?)
+        }
+        "abilityActionTargets" if args.len() == 1 => {
+            let plan: Value = arguments.parsed(0)?;
+            json(engine.probe_ability_action_targets(&plan)?)
+        }
+        "reconcileFleetAttackMarks" if args.is_empty() => {
+            mutate(engine, |copy| copy.reconcile_fleet_attack_marks())
+        }
+        "reconcileTimingEnhancements" if args.is_empty() => {
+            mutate(engine, |copy| copy.reconcile_timing_enhancements())
         }
         "canCycleHand" => {
             if args.len() != 2 {

@@ -247,11 +247,13 @@ impl Engine {
                 "entry-mark:{}:{}:{host_id}:{}", source.id, source.generation, grant.recipient_generation,
             )
         });
+        let attack_mark = grant.attacking.is_some()
+            && (grant.id.starts_with("attack-mark-") || grant.id.starts_with("fleet-attack:"));
         if grant.mark != crate::model::MarkName::Strife
-            || grant.attacking.is_some() || grant.thomas.is_some()
-            || grant.shared_controller.is_some() || grant.until_turn.is_some()
+            || (!attack_mark && (grant.attacking.is_some() || grant.shared_controller.is_some()))
+            || grant.thomas.is_some() || grant.until_turn.is_some()
             || grant.max_printed_military.is_some() || grant.origin_id.is_some()
-            || !entry_mark && (grant.source.is_some() || !grant.participating_in.as_deref().is_some_and(|id| {
+            || !attack_mark && !entry_mark && (grant.source.is_some() || !grant.participating_in.as_deref().is_some_and(|id| {
                 self.state.conflicts.iter().find(|conflict| conflict.id == id)
                     .is_some_and(|conflict| conflict.participation_mark_grants.iter().flatten().any(|source| {
                         source.id == grant.id && source.mark == grant.mark && source.amount == grant.amount

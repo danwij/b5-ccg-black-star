@@ -6,6 +6,7 @@
 //! methods are checked against TypeScript by the shadow harness's query probes (see [`probe`]).
 
 mod abilities;
+mod ability_actions;
 mod action_end;
 mod action_options;
 mod action_previews;
@@ -24,6 +25,7 @@ mod anytime;
 mod assist;
 mod attachment_legality;
 mod attack;
+mod attack_marks;
 mod attack_command;
 mod at_any_cost;
 mod attack_damage;
@@ -61,6 +63,7 @@ mod entry;
 pub mod error;
 mod event_costs;
 mod events;
+mod faction_event;
 mod chaos_reigns;
 mod council_outcomes;
 mod deck_order_inspection;
