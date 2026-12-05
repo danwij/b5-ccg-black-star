@@ -1294,6 +1294,19 @@ impl Engine {
         Ok(true)
     }
 
+    // ts: Engine.lateConflictRaces, for a raid, as "is there one"
+    fn raid_races_available(&self, actor: &str) -> EngineResult<bool> {
+        for seat in active_factions(&self.state) {
+            if self.corporate_race_protection(&self.political_race(seat))? {
+                continue;
+            }
+            if self.tension_toward_seat(actor, &seat.seat_id)? >= 3.0 {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.lateConflictAdmission
     pub(crate) fn late_conflict_admission(
         &self,
@@ -1340,7 +1353,12 @@ impl Engine {
             Some(crate::model::ConflictBehaviorLateConflictKind::Legitimacy)
             | Some(crate::model::ConflictBehaviorLateConflictKind::Sleeper)
             | Some(crate::model::ConflictBehaviorLateConflictKind::Tyranny) => Ok(true),
-            Some(_) => unsupported("lateConflictAdmission"),
+            Some(crate::model::ConflictBehaviorLateConflictKind::Raid) => self.raid_races_available(actor),
+            Some(crate::model::ConflictBehaviorLateConflictKind::Machine) => {
+                let behavior = self.behavior(card)?.map(|b| b.id.clone())
+                    .ok_or(EngineError::Invariant("a machine conflict behavior"))?;
+                self.response_military_allowed(actor, "military", &behavior, None, None, true)
+            }
         }
     }
 
