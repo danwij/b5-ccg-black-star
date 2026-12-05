@@ -50,6 +50,22 @@ impl EntryMethod<'_> {
 }
 
 impl Engine {
+    // ts: Engine.sheridanHistorySatisfied
+    pub(crate) fn sheridan_history_satisfied(&self) -> EngineResult<bool> {
+        if self.state.sheridan_succeeded_sinclair == Some(true) {
+            return Ok(true);
+        }
+        for seat in &self.state.factions {
+            if seat.race == "Human"
+                && let Some(ambassador) = self.ambassador_card(seat)
+                && matches!(self.def(ambassador)?.name.as_str(), "John Sheridan" | "Captain Sheridan")
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.enterPlay, its checks
     fn entry_checks(
         &self,
@@ -161,11 +177,12 @@ impl Engine {
         if !self.ranger_one_available(&definition)? {
             return rejected("Only one Ranger One may be in play.");
         }
-        guard(
-            character.is_some_and(|c| yes(c.entilzha_entry_gate))
-                && !(card.definition_id == "owner:456" && matches!(method, EntryMethod::Replace { explicit: true })),
-            "sheridanHistorySatisfied",
-        )?;
+        if character.is_some_and(|c| yes(c.entilzha_entry_gate))
+            && !(card.definition_id == "owner:456" && matches!(method, EntryMethod::Replace { explicit: true }))
+            && !self.sheridan_history_satisfied()?
+        {
+            return rejected("Entil'zha requires John Sheridan to have replaced Jeffrey Sinclair.");
+        }
         if location.is_some_and(|l| yes(l.multiple_homeworld))
             && !self.homeworld_entry_legal(controller)?
         {
