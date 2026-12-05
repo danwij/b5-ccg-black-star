@@ -2088,7 +2088,25 @@ impl Engine {
             }),
             "eventAdditionalTargetLegal: a mark purge",
         )?;
-        guard(event.remaining_tactics.is_some(), "worldGoneMadRaces")?;
+        // ts: Engine.worldGoneMadRaces, as "is there one"
+        if event.remaining_tactics == Some(crate::model::IsaOrWorldOrExpendable::World) {
+            if !self.in_play(target)
+                || self.def(target)?.primary_type != CardType::Character
+                || faction(&self.state, &target.controller_seat)?.ambassador_instance_id.as_deref()
+                    == Some(target.id.as_str())
+            {
+                return Ok(false);
+            }
+            let mut mad = false;
+            for other in active_factions(&self.state) {
+                mad = mad
+                    || (other.seat_id != target.controller_seat
+                        && self.tension_toward_seat(&target.controller_seat, &other.seat_id)? == 5.0);
+            }
+            if !mad {
+                return Ok(false);
+            }
+        }
         if set(event.unexpected_activity) && own {
             return Ok(false);
         }
