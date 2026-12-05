@@ -1921,6 +1921,30 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: Engine.feintConflicts
+    pub(crate) fn feint_conflicts(&self, actor: &str) -> EngineResult<Vec<&ConflictState>> {
+        let mut found = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated
+                || conflict.initiator_seat != actor
+                || self.event_host_protected(actor, Some(&conflict.id), Some("conflict"), None)?
+            {
+                continue;
+            }
+            let irrevocable = match conflict.card_instance_id.as_deref() {
+                Some(id) => match self.state.instances.get(id) {
+                    Some(card) => self.reader().card_irrevocable(card)?,
+                    None => false,
+                },
+                None => false,
+            };
+            if !irrevocable {
+                found.push(conflict);
+            }
+        }
+        Ok(found)
+    }
+
     // ts: Engine.eventPlayLegalWithBudgetQuote
     /// Whether `actor` may play the event `card` now: its behavior gates in order, its identity,
     /// round and response gates, and whether some target makes it affordable.
@@ -2507,7 +2531,23 @@ impl Engine {
             }
         }
         if behavior.feint.unwrap_or(false) {
-            return unsupported("feintConflicts");
+            let feints = self.feint_conflicts(actor)?;
+            if feints.is_empty() {
+                return Ok(false);
+            }
+            let mut holds_conflict = false;
+            for card in self.hand(actor)? {
+                holds_conflict = holds_conflict
+                    || (self.def(card)?.primary_type == CardType::Conflict
+                        && self.behavior(card)?.is_some_and(|b| b.conflict.is_some()));
+            }
+            if !holds_conflict
+                && !feints.iter().any(|conflict| {
+                    conflict.card_instance_id.as_deref().is_some_and(|id| !id.is_empty())
+                })
+            {
+                return Ok(false);
+            }
         }
         if behavior.not_alone.unwrap_or(false) {
             return unsupported("notAloneAttackers");
