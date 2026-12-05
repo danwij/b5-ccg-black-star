@@ -1398,6 +1398,24 @@ impl Engine {
         Ok(military >= 15.0)
     }
 
+    // ts: Engine.conversionInitiators
+    pub(crate) fn conversion_initiators(&self, actor: &str, name: &str) -> EngineResult<Vec<String>> {
+        let mut found = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.def(card)?.primary_type == CardType::Character
+                && self.in_play(card)
+                && !card.rotated
+                && !card.neutralized
+                && card.neutralized_at_turn != Some(self.state.turn)
+                && self.can_rotate_card_for_cost(card)?
+                && self.has_character_trait(Some(card), &*self.def(card)?, name)?
+            {
+                found.push(card.id.clone());
+            }
+        }
+        Ok(found)
+    }
+
     // ts: Engine.conversionDeclarationAllowed
     /// Motive payments, civic targets, plague species, open aggression, recurring and time jump
     /// admissions are not translated.
@@ -1540,12 +1558,12 @@ impl Engine {
         {
             return Ok(false);
         }
-        if spec
-            .rotate_character_to_initiate
-            .as_deref()
-            .is_some_and(|t| !t.is_empty())
+        if let Some(name) = spec.rotate_character_to_initiate.as_deref().filter(|t| !t.is_empty())
+            && card.effect_counters.as_ref().and_then(|c| c.get("initiation-rotation-paid"))
+                != Some(&self.state.turn)
+            && self.conversion_initiators(actor, name)?.is_empty()
         {
-            return unsupported("conversionInitiators");
+            return Ok(false);
         }
         if let Some(kind) = spec.recurring_kind.filter(|kind| {
             matches!(
