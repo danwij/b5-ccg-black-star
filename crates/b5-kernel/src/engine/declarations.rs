@@ -1834,6 +1834,9 @@ impl Engine {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("store") {
                 return self.finish_galen_store(actor, pending, &option);
             }
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("galen-boost") {
+                return self.finish_galen_boost(actor, pending, &option);
+            }
             if pending.resume.get("kind").and_then(Value::as_str) == Some("mothership-cost") {
                 return self.finish_mothership_payment(actor, pending, &option);
             }

@@ -273,6 +273,160 @@ impl Engine {
         self.after_action(actor,true)
     }
 
+    // ts: Engine.galenStored
+    fn galen_stored(&self, source: &CardInstance) -> Vec<String> {
+        source
+            .stored_instance_ids
+            .iter()
+            .filter(|id| {
+                self.state.instances.get(id.as_str()).is_some_and(|card| {
+                    card.zone == ZoneName::Outside
+                        && card.stored_on_instance_id.as_deref() == Some(source.id.as_str())
+                })
+            })
+            .cloned()
+            .collect()
+    }
+
+    // ts: Engine.promptGalenBoost
+    /// With a conflict, any seat's Galen may boost before scoring; without, the attacked one.
+    pub(super) fn prompt_galen_boost(&mut self, conflict_id: Option<&str>) -> EngineResult<bool> {
+        let (candidates, history): (Vec<String>, Option<String>) = match conflict_id {
+            Some(id) => (
+                self.turn_order()
+                    .iter()
+                    .flat_map(|seat| super::helpers::controlled(&self.state.instances, seat))
+                    .map(|card| card.id.clone())
+                    .collect(),
+                Some(id.to_owned()),
+            ),
+            None => match &self.state.attack_context {
+                Some(context) => (
+                    vec![context.target_id.clone()],
+                    context.history_id.clone(),
+                ),
+                None => (Vec::new(), None),
+            },
+        };
+        let history = history.unwrap_or_default();
+        for id in candidates {
+            let Some(source) = self.state.instances.get(&id) else {
+                continue;
+            };
+            if self.ongoing_kind(source)? != Some(crate::model::OngoingCardPolicy::Galen)
+                || !self.in_play(source)
+                || source.neutralized
+                || self.host_text_blanked(source)?
+            {
+                continue;
+            }
+            let stored = self.galen_stored(source).len();
+            if stored == 0 {
+                continue;
+            }
+            let key = format!("{id}:{}:{history}", source.entry_generation);
+            if self.state.ongoing_galen_offers.iter().flatten().any(|offer| *offer == key) {
+                continue;
+            }
+            let definition = self.def(source)?;
+            let mut options = vec![json!({"id":"decline","label":"Keep stored cards"})];
+            for (ability, label) in [
+                (AbilityName::Diplomacy, "diplomacy"),
+                (AbilityName::Intrigue, "intrigue"),
+                (AbilityName::Leadership, "leadership"),
+                (AbilityName::Psi, "psi"),
+                (AbilityName::Military, "military"),
+            ] {
+                if (ability == AbilityName::Military
+                    && definition.printed_abilities.military.is_none())
+                    || (ability == AbilityName::Psi
+                        && self.reader().pre_damage_ability(source, &definition, ability, &[])? <= 0.0)
+                {
+                    continue;
+                }
+                options.push(json!({"id":label,"label":format!(
+                    "Discard all {stored} cards for +{} {label}", 2 * stored)}));
+            }
+            let name = definition.name.clone();
+            let controller = source.controller_seat.clone();
+            let mut resume = json!({
+                "flow":"ongoing-choice","kind":"galen-boost","sourceId":id,
+                "generation":source.entry_generation,"turn":self.state.turn,
+                "actionId":self.context.current_source_action_id,"attack":conflict_id.is_none(),
+            });
+            if let (Some(conflict), Some(fields)) = (conflict_id, resume.as_object_mut()) {
+                fields.insert("conflictId".to_owned(), json!(conflict));
+            }
+            self.state.ongoing_galen_offers.get_or_insert_default().push(key);
+            let pending = self.choice(json!({
+                "questionSourceId":id,"chooserSeat":controller,"kind":"list","optional":false,
+                "visibility":"public","prompt":format!("{name}: choose galen-boost."),
+                "publicPrompt":format!("{} is resolving {name}.",self.name(&controller)),
+                "options":options,"min":1,"max":1,
+            }),super::helpers::literal(resume)?)?;
+            self.prompt(pending);
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.finishOngoingChoice, galen-boost
+    pub(super) fn finish_galen_boost(
+        &mut self, actor: &str, pending: &PendingChoice, selected: &str,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That ongoing-card source changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
+            || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || !self.in_play(source)
+            || self.host_text_blanked(source)?
+        {
+            return Err(changed());
+        }
+        if selected != "decline" {
+            let allowed = matches!(selected, "diplomacy" | "intrigue" | "leadership" | "psi" | "military")
+                && (selected != "psi"
+                    || self.reader().pre_damage_ability(source, &*self.def(source)?, AbilityName::Psi, &[])? > 0.0);
+            if !allowed {
+                return rejected("Choose an allowed ability.");
+            }
+            let cards = self.galen_stored(source);
+            let amount = 2 * cards.len();
+            for card in cards {
+                self.move_zone(&card, ZoneName::Discard)?;
+                let card = self.instance_mut(&card)?;
+                card.face_down = false;
+                card.stored_on_instance_id = None;
+            }
+            self.instance_mut(id)?.stored_instance_ids.clear();
+            let op = super::helpers::literal(json!({"op":"continuousAbility","ability":selected,
+                "amount":amount,"until":"endOfTurn","requiresExistingPsi":selected == "psi"}))?;
+            self.apply_ops(actor, id, &[op], &[id.to_owned()])?;
+        }
+        if pending.resume.get("attack").and_then(Value::as_bool) != Some(true) {
+            return self.resolve_next_conflict();
+        }
+        // ts: Engine.continuePreAttack
+        let context = self
+            .state
+            .attack_context
+            .as_ref()
+            .ok_or(EngineError::Invariant("a pre-attack answer without an attack"))?;
+        if context.force_half_on_target == Some(true) {
+            return Err(EngineError::Unsupported("continuePreAttack: forced half"));
+        }
+        let attacker = context
+            .actor
+            .clone()
+            .ok_or(EngineError::Invariant("an attack context without an actor"))?;
+        let option = context
+            .attack_option
+            .clone()
+            .ok_or(EngineError::Invariant("an attack context without an option"))?;
+        self.resume_attack_damage(&attacker, &option)
+    }
+
     pub(super) fn prompt_galen_store(&mut self, actor: &str, id: &str) -> EngineResult<()> {
         let source = self.instance(id)?;
         let name = self.def(source)?.name.clone();
