@@ -1352,15 +1352,18 @@ impl Engine {
         actor: &str,
         collected: &mut Collected,
     ) -> EngineResult<()> {
-        // restoreRaceStatPlans
-        for source in self.character_action_sources(actor, None)? {
-            guard(
-                self.behaves(source, |b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.restore_race_turn_stats.is_some())
-                })?,
-                "restoreRaceStatPlans",
+        for plan in self.restore_race_stat_plans(actor)? {
+            let source = self
+                .state
+                .instances
+                .get(&plan.source)
+                .ok_or(EngineError::Invariant("restoreRaceStatPlans: the source"))?;
+            self.character_action_offer(
+                collected,
+                source,
+                json!({"id": plan.id, "label": plan.label}),
+                NativeCharacterActionKind::Effect,
+                None,
             )?;
         }
         for plan in self.alternate_pricing_plans(actor)? {
