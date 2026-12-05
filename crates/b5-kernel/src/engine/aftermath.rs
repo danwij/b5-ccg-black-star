@@ -810,6 +810,31 @@ impl Engine {
         Ok(seats)
     }
 
+    // ts: Engine.culturalConnectionRaces
+    pub(crate) fn cultural_connection_races(
+        &self,
+        actor: &str,
+        conflict: &ConflictState,
+    ) -> EngineResult<Vec<String>> {
+        let support = match &conflict.resolved_support_by_seat {
+            Some(support) => support.clone(),
+            None => self.support_providers(conflict)?,
+        };
+        let supported = |seat: &str| support.get(seat).is_some_and(|total| *total > 0);
+        let mut races = std::collections::BTreeSet::new();
+        if !supported(actor) {
+            return Ok(Vec::new());
+        }
+        let own = &faction(&self.state, actor)?.race;
+        let toasted = self.response_toast_seats(conflict)?;
+        for seat in active_factions(&self.state) {
+            if seat.seat_id != actor && seat.race != *own && supported(&seat.seat_id) && toasted.contains(&seat.seat_id) {
+                races.insert(seat.race.clone());
+            }
+        }
+        Ok(races.into_iter().collect())
+    }
+
     /// The requirements `aftermathLegal` reads before it asks whether the card can be played.
     fn aftermath_conditions(
         &self,
@@ -918,10 +943,11 @@ impl Engine {
             }
             _ => {}
         }
-        guard(
-            truthy(behavior.cultural_connections),
-            "culturalConnectionRaces",
-        )?;
+        if truthy(behavior.cultural_connections)
+            && self.cultural_connection_races(seat_id, conflict)?.is_empty()
+        {
+            return Ok(false);
+        }
         if truthy(behavior.valens_war)
             && (conflict.initiator_seat != seat_id || self.babylon4_victories(seat_id)? < 6)
         {
