@@ -126,6 +126,35 @@ enum Stateless {
         packet: Value,
         expected: Value,
     },
+    /// `baseline` is a fresh state for the match's factions.
+    ExportPublicHealing {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        baseline: Box<crate::model::MatchState>,
+        recipient: String,
+    },
+    /// `snapshot` is a fresh state for the packet's factions.
+    SimulatePublicHealing {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        packet: Value,
+        option: String,
+        expected: Value,
+        second: Option<String>,
+    },
+    ContinuationBoundaryProblem {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        baseline: Box<crate::model::MatchState>,
+        recipient: String,
+    },
+    /// `snapshot` is a fresh state for the position's factions.
+    SampleContinuation {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        position: Value,
+        seed: u32,
+    },
 }
 
 /// One probe call's answer, with its cost for the harness's per-method totals.
@@ -261,6 +290,24 @@ impl Sessions {
             Stateless::ReconstructPublicState { catalog, snapshot, packet, expected } => serde_json::to_string(
                 &engine(catalog, snapshot)?.reconstruct_public_state(&packet, &expected)?,
             )?,
+            Stateless::ExportPublicHealing { catalog, snapshot, baseline, recipient } => {
+                match engine(catalog, snapshot)?.export_public_healing(&recipient, &baseline)? {
+                    Ok(packet) => json!({"packet": packet}).to_string(),
+                    Err(issue) => json!({"issue": issue}).to_string(),
+                }
+            }
+            Stateless::SimulatePublicHealing { catalog, snapshot, packet, option, expected, second } => {
+                engine(catalog, snapshot)?
+                    .simulate_public_healing(&packet, &option, &expected, second.as_deref())?
+                    .to_string()
+            }
+            Stateless::ContinuationBoundaryProblem { catalog, snapshot, baseline, recipient } => json!(
+                engine(catalog, snapshot)?.continuation_boundary_problem(&recipient, &baseline)?
+            )
+            .to_string(),
+            Stateless::SampleContinuation { catalog, snapshot, position, seed } => {
+                serde_json::to_string(&engine(catalog, snapshot)?.sample_continuation(&position, seed)?)?
+            }
         })
     }
 
@@ -470,7 +517,10 @@ pub(super) fn resident_response(input: &str) -> String {
         Some("structural-apply") => serde_json::from_str::<StructuralRequest>(input)
             .map_err(Box::<dyn Error>::from)
             .and_then(|request| SESSIONS.with_borrow(|sessions| sessions.structural_apply(request))),
-        Some("preview-placement" | "capture-public-state" | "reconstruct-public-state") => {
+        Some(
+            "preview-placement" | "capture-public-state" | "reconstruct-public-state" | "export-public-healing"
+            | "simulate-public-healing" | "continuation-boundary-problem" | "sample-continuation",
+        ) => {
             serde_json::from_str::<Stateless>(input)
                 .map_err(Box::<dyn Error>::from)
                 .and_then(|request| SESSIONS.with_borrow(|sessions| sessions.stateless(request)))

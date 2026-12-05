@@ -11,7 +11,7 @@ use std::sync::OnceLock;
 
 const SHAPES: &str = include_str!("../../../../packages/engine-kernel/src/public-state-shapes.json");
 /// `MONITORED_POLICY_VERSION`.
-const POLICY_VERSION: &str = "owner-2026-11-18-v1";
+pub(super) const POLICY_VERSION: &str = "owner-2026-11-18-v1";
 const MAX_SAFE_INTEGER: i64 = (1 << 53) - 1;
 
 fn reject<T>(message: impl Into<String>) -> EngineResult<T> {
@@ -282,7 +282,7 @@ fn coherent(contract: &Value) -> bool {
 }
 
 // ts: validateMonitoredPublicSnapshot
-fn validate_monitored_snapshot(value: &Value) -> EngineResult<()> {
+pub(super) fn validate_monitored_snapshot(value: &Value) -> EngineResult<()> {
     let invalid = || EngineError::Rejected("Invalid public monitored snapshot schema or policy.".to_owned());
     let object = value.as_object().ok_or_else(invalid)?;
     if object.get("policyVersion").is_none_or(|version| version != POLICY_VERSION)
@@ -424,18 +424,7 @@ impl Engine {
         let used: Vec<&String> = state.used_unique.iter().filter(|id| identities.contains(id.as_str())).collect();
         let entered: Vec<&String> =
             state.ever_entered_names.iter().filter(|name| names.contains(name.as_str())).collect();
-        let mut monitored = None;
-        if let Some(deals) = state.monitored_deals.as_ref().filter(|deals| !deals.contracts.is_empty()) {
-            let mut snapshot = json!({"policyVersion": POLICY_VERSION, "contracts": to_value(&deals.contracts)?});
-            let sequences = self.monitored_public_commitment_sequences()?;
-            if !sequences.is_empty()
-                && let Some(fields) = snapshot.as_object_mut()
-            {
-                fields.insert("commitmentSequences".into(), to_value(&sequences)?);
-            }
-            validate_monitored_snapshot(&snapshot)?;
-            monitored = Some(snapshot);
-        }
+        let monitored = self.public_monitored_snapshot()?;
         let mut aftermath = Map::new();
         let effect = shapes()?.pointer("/roots/EffectOp").ok_or(EngineError::Invariant("no EffectOp shape"))?;
         for play in &state.aftermath_plays {
@@ -618,7 +607,7 @@ impl Engine {
     }
 
     // ts: Engine.primeMonitoredPublicState, with the recipient's public commitment timing
-    fn prime_monitored_public_state_with(&mut self, sequences: &[Value]) -> EngineResult<()> {
+    pub(super) fn prime_monitored_public_state_with(&mut self, sequences: &[Value]) -> EngineResult<()> {
         if self.state.monitored_deals.is_none() {
             return Ok(());
         }

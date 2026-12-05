@@ -3,8 +3,8 @@ import { createRequire } from "node:module";
 import { isDeepStrictEqual } from "node:util";
 import { isAbsolute } from "node:path";
 import { catalogMap } from "@b5/card-catalog";
-import { Engine, type MatchState } from "@b5/engine-kernel";
-import type { CardDefinition, CardPlacementPreview, CommandResult, MatchCommand, PublicStateReconstruction, SeatObservation } from "@b5/rules-api";
+import { Engine, type ContinuationPosition, type MatchState } from "@b5/engine-kernel";
+import type { CardDefinition, CardPlacementPreview, CommandResult, MatchCommand, PublicHealingExport, PublicStateReconstruction, SeatObservation } from "@b5/rules-api";
 import type { NativePlacement } from "./visual-placement";
 
 export type MatchAuthority = ((engine: Engine, actor: string, command: MatchCommand) => CommandResult) & {
@@ -15,6 +15,7 @@ export type MatchAuthority = ((engine: Engine, actor: string, command: MatchComm
   release: (engine: Engine) => void;
   isOpen: (engine: Engine) => boolean;
   injectPanic: (engine: Engine) => void;
+  exportHealing: (state: MatchState, recipient: string) => PublicHealingExport | undefined;
   /** The planning packet a computer seat reads. */
   capture: (state: MatchState, recipient: string) => PublicStateReconstruction;
 };
@@ -49,6 +50,32 @@ function loadStateless(path: string, definitions: ReadonlyMap<string, CardDefini
 export function loadRustPlacement(path: string): NativePlacement {
   const run = loadStateless(path, catalogMap());
   return (state, input) => run<CardPlacementPreview>("preview-placement", state, { input });
+}
+
+/** A fresh state for these factions: match setup stays in TypeScript. */
+function freshState(id: string, manifest: MatchState["manifest"], factions: ReadonlyArray<Record<string, unknown>>,
+  definitions: ReadonlyMap<string, CardDefinition>): MatchState {
+  return new Engine(id, manifest, factions.map(f => ({
+    seatId: f.seatId as string, factionId: f.factionId as string, race: f.race as string,
+    displayName: f.displayName as string, designations: [...f.designations as string[]],
+  })), 1, { catalog: new Map(definitions) }).state;
+}
+
+export function loadRustSandbox(path: string, definitions: ReadonlyMap<string, CardDefinition> = catalogMap()) {
+  const run = loadStateless(path, definitions);
+  const baseline = (state: MatchState) => freshState(state.matchId, state.manifest, state.factions as never, definitions);
+  return {
+    exportHealing: (state: MatchState, recipient: string) => run<{ packet?: PublicHealingExport; issue?: string }>(
+      "export-public-healing", state, { baseline: baseline(state), recipient }),
+    simulate: (packet: PublicHealingExport, option: string, expected: PublicHealingExport["binding"], second?: string) =>
+      run<unknown>("simulate-public-healing", freshState("public-simulation", packet.manifest, packet.factions as never, definitions),
+        { packet, option, expected, second }),
+    boundaryProblem: (state: MatchState, recipient: string) => run<string | null>(
+      "continuation-boundary-problem", state, { baseline: baseline(state), recipient }),
+    sample: (position: ContinuationPosition, seed: number) => run<MatchState>("sample-continuation",
+      freshState("public-state-analysis", position.publicState.manifest, position.publicState.factions as never, definitions),
+      { position, seed }),
+  };
 }
 
 export function loadRustReconstruction(path: string, definitions: ReadonlyMap<string, CardDefinition> = catalogMap()) {
@@ -177,5 +204,7 @@ export function loadRustMatchAuthority(path: string): MatchAuthority {
     throw new Error("The injected panic did not poison the match.");
   };
   authority.capture = loadRustReconstruction(path).capture;
+  const sandbox = loadRustSandbox(path);
+  authority.exportHealing = (state, recipient) => sandbox.exportHealing(state, recipient).packet;
   return authority;
 }

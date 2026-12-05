@@ -112,6 +112,7 @@ export class GameGateway {
       const view = includeDeckKnowledge === false ? undefined : execute.view(engine, recipient);
       return view ? structuredClone(view) : project(recipient, includeDeckKnowledge);
     };
+    engine.exportPlanningState = recipient => execute.exportHealing(engine.state, recipient);
     engine.observeWithPlanningState = recipient =>
       ({ observation: engine.project(recipient), planningState: execute.capture(engine.state, recipient) });
   }

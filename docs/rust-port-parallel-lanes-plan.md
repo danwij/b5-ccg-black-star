@@ -279,8 +279,12 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
 - **Regression from the switch:** 3 of 9 `rust-match-authority` tests now stop at guards the
   board-gated path covered: `resolveActionNative: build`, `isaMembershipBlocked`,
   `continueReadySustain: a different leadership source`.
-- **Left:** `public-action-sandbox.ts`, `public-world-state.ts`, `sampled-continuation.ts` (about
-  590 lines, 68 kB; their callers are TypeScript bots and offline tools).
+- **Also ported:** `public-action-sandbox.ts`, `public-world-state.ts`, `sampled-continuation.ts`
+  (`loadRustSandbox`; `rust-resident` routes `exportPlanningState` to it. The healing simulator and
+  sampler are called by TypeScript bots and offline tools, which do not call Rust yet).
+  `surface-parity.config.ts` over 7 test files: 268 calls match; 3 stop at
+  engine guards; 14 differences are tests planting malformed or private fields that the typed model
+  refuses outright. `phase4-shared-healing-five` compared nothing.
 - **Measured, not ported:** `installLab` with its helpers (139 lines) is the only engine code.
   `tutorial.ts` (332) and `practice-decks.ts` (131) only call `apply` and `project`, so they need
   the gateway to stop refusing them and to select the authority on their engines.
