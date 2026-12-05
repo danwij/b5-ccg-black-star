@@ -1691,6 +1691,10 @@ impl Engine {
                             || kind == "removeDamage"
                             || kind == "removeNormalDamage"
                             || kind == "suppressTextUntilEot"
+                            || kind == "turnRule"
+                            || kind == "shuffleDeck"
+                            || kind == "damagePerTargetDoomAndLostAftermath"
+                            || kind == "rotateTarget"
                             || kind == "continuousAbility"
                             || (kind == "snapshotAbilityPenalty"
                                 && value.get("family").and_then(Value::as_str) == Some("shelah"))
@@ -4232,6 +4236,20 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "grantTraitAttackResistance" => self.grant_trait_resistance(source_id, op),
+            "recoverZathras" => self.recover_zathras(actor),
+            "damagePerTargetDoomAndLostAftermath" => self.damage_per_doom_and_lost(actor, source_id, targets),
+            "grantChaosPerRaceInfluence" => self.grant_chaos_per_race(source_id, op),
+            "reduceConflictCharacterContribution" => self.reduce_character_contribution(source_id, amount()?, targets),
+            "rotateTarget" => self.rotate_target_op(actor, targets),
+            "shuffleDeck" => {
+                let seat = if who == Some("target") {
+                    self.target_seat(&borrowed(targets), actor)
+                } else {
+                    actor.to_owned()
+                };
+                self.shuffle_owned_deck(&seat, "zathras-shuffle")
+            }
             "zathrasEffect" => self.add_zathras_effect(actor, source_id, op, targets),
             "peaceTension" => self.apply_peace_tension(source_id),
             "grantAttackOutgoingBonus" => self.grant_outgoing_bonus(source_id, op, targets),
@@ -6174,6 +6192,147 @@ impl Engine {
             })
             .ok_or_else(|| EngineError::Rejected("Choose an active conflict.".to_owned()))?;
         conflict.attacked_reductions.get_or_insert_default().push(reduction);
+        Ok(())
+    }
+
+    // ts: Engine.applyOps, the rotateTarget op
+    fn rotate_target_op(&mut self, actor: &str, targets: &[String]) -> EngineResult<()> {
+        let Some(card) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+            return Err(EngineError::Rejected("Choose a character to rotate.".to_owned()));
+        };
+        if self.def(card)?.primary_type != CardType::Character {
+            return Err(EngineError::Rejected("Target must be a character.".to_owned()));
+        }
+        if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
+            return Err(EngineError::Rejected("Target must be in play.".to_owned()));
+        }
+        if card.rotated || card.neutralized {
+            return Err(EngineError::Rejected("That character cannot be rotated.".to_owned()));
+        }
+        let id = card.id.clone();
+        if !self.effect_application_allows(&id)? {
+            return Ok(());
+        }
+        if !self.can_rotate_for_activation(self.instance(&id)?, actor)? {
+            return Err(EngineError::Rejected("That card cannot rotate for this action.".to_owned()));
+        }
+        self.rotate_location_for_effect(&id, actor)
+    }
+
+    // ts: Engine.applyOps, the reduceConflictCharacterContribution op
+    fn reduce_character_contribution(&mut self, source_id: &str, amount: f64, targets: &[String]) -> EngineResult<()> {
+        let card_action_id = self.ongoing_action_id(source_id)?;
+        let serial = self.state.next_serial;
+        let turn = self.state.turn;
+        let Some(conflict) = self.state.conflicts.iter_mut().find(|conflict| {
+            targets.first() == Some(&conflict.id) && conflict.status == ConflictStateStatus::Initiated
+        }) else {
+            return Err(EngineError::Rejected("Choose an initiated conflict.".to_owned()));
+        };
+        let reduction = literal(json!({
+            "id": format!("character-reduction-{serial}"), "amount": amount, "turn": turn,
+        }))?;
+        let mut reduction: crate::model::ConflictStateCharacterContributionReductions = reduction;
+        reduction.card_action_id = card_action_id;
+        conflict.character_contribution_reductions.get_or_insert_default().push(reduction);
+        self.state.next_serial += 1;
+        Ok(())
+    }
+
+    // ts: Engine.applyOps, the grantChaosPerRaceInfluence op
+    fn grant_chaos_per_race(&mut self, source_id: &str, op: &Value) -> EngineResult<()> {
+        let race = op.get("race").and_then(Value::as_str);
+        let per = op.get("per").and_then(Value::as_f64).ok_or(EngineError::Invariant("a Chaos divisor is missing"))?;
+        let mut members = 0.0;
+        let mut total = 0.0;
+        for seat in active_factions(&self.state) {
+            if serde_json::to_value(&seat.race).is_ok_and(|value| value.as_str() == race) {
+                members += 1.0;
+                total += self.reader().effective_influence_rating(seat)?;
+            }
+        }
+        let amount = if members > 0.0 { safe_integer((total / (members * per)).floor(), "race Chaos")? } else { 0 };
+        if amount <= 0 || !self.effect_application_allows(source_id)? {
+            return Ok(());
+        }
+        let card = self.instance(source_id)?;
+        let receipt = json!({
+            "kind": "chaos", "seatId": card.controller_seat, "amount": amount,
+            "targetInstanceId": source_id, "targetEntryGeneration": card.entry_generation,
+        });
+        self.instance_mut(source_id)?.chaos += amount;
+        self.record_benefit(receipt)
+    }
+
+    // ts: Engine.applyOps, the damagePerTargetDoomAndLostAftermath op
+    fn damage_per_doom_and_lost(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let Some(target) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+            return Err(EngineError::Rejected("Choose a character.".to_owned()));
+        };
+        let id = target.id.clone();
+        let mut lost = 0.0;
+        for card in self.state.instances.values() {
+            if card.attached_to.as_deref() != Some(id.as_str()) || !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            let subtypes = card.converted_subtypes.as_deref().unwrap_or(&definition.subtypes);
+            if definition.primary_type == CardType::Aftermath
+                && subtypes.iter().any(|subtype| subtype.to_lowercase().contains("lost"))
+            {
+                lost += 1.0;
+            }
+        }
+        let amount = self.mark_total(target, MarkName::Doom)? + lost;
+        self.recorded_effect_damage(actor, source_id, targets, &id, amount)
+    }
+
+    // ts: Engine.applyOps, the recoverZathras op
+    fn recover_zathras(&mut self, actor: &str) -> EngineResult<()> {
+        let mut ids = Vec::new();
+        for card in self.state.instances.values() {
+            if card.owner_seat == actor
+                && card.zone == ZoneName::Discard
+                && super::event_costs::is_zathras_family_card(&*self.def(card)?)?
+            {
+                ids.push(card.id.clone());
+            }
+        }
+        for id in ids {
+            self.move_zone(&id, ZoneName::Hand)?;
+            let card = self.instance_mut(&id)?;
+            card.controller_seat = card.owner_seat.clone();
+            card.face_down = true;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyOps, the grantTraitAttackResistance op
+    fn grant_trait_resistance(&mut self, source_id: &str, op: &Value) -> EngineResult<()> {
+        let amount = op.get("amount").and_then(Value::as_i64).ok_or(EngineError::Invariant("a resistance amount is missing"))?;
+        let selectors = op.get("selectors").and_then(Value::as_array).ok_or(EngineError::Invariant("resistance selectors are missing"))?;
+        let mut ids = Vec::new();
+        for card in self.state.instances.values() {
+            let definition = self.def(card)?;
+            if !self.in_play(card) || definition.primary_type != CardType::Character {
+                continue;
+            }
+            for selector in selectors {
+                let race = selector.get("race").and_then(Value::as_str);
+                let wanted = selector.get("trait").and_then(Value::as_str).unwrap_or_default();
+                if (race.is_none() || self.loyal_to(card, race)?)
+                    && self.has_character_trait(Some(card), &definition, wanted)?
+                {
+                    ids.push(card.id.clone());
+                    break;
+                }
+            }
+        }
+        for id in ids {
+            if !self.grant_action_effect(source_id, &id, crate::model::ActionGrantKind::Resistance, amount)? {
+                return Err(EngineError::Rejected("Trait resistance requires an accepted source action.".to_owned()));
+            }
+        }
         Ok(())
     }
 

@@ -90,7 +90,17 @@ const SUPPORTED_KEYS: [&str; 58] = [
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
 /// `repairPerBaseMilitary`, `removeNormalDamage`, `retrieveTopNamedDiscard`, `responseCard`
 /// and a repairing `removeDamage`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 37] = [
+const SUPPORTED_OPS: [&str; 47] = [
+    "powerBonus",
+    "grantTraitAttackResistance",
+    "recoverZathras",
+    "grantChaosPerRaceInfluence",
+    "reduceConflictCharacterContribution",
+    "rotateTarget",
+    "suppressTextUntilEot",
+    "turnRule",
+    "shuffleDeck",
+    "conflictStrength",
     "peaceTension",
     "grantAttackOutgoingBonus",
     "rotateTargetIfReady",
@@ -1326,6 +1336,17 @@ impl Engine {
                 return Ok(false);
             }
         }
+        // ts: Engine.activatedTargetLegal, opposing a conflict against a favor
+        if ability.target == ActivatedBehaviorTarget::Conflict
+            && ability.ops.iter().any(|op| {
+                serde_json::to_value(op).is_ok_and(|op| op.get("op").and_then(Value::as_str) == Some("conflictStrength") && op.get("role").and_then(Value::as_str) == Some("oppose"))
+            })
+            && self.state.favor_obligations.iter().flatten().any(|duty| {
+                duty.recipient == actor && duty.conflict_id.as_deref() == target_id
+            })
+        {
+            return Ok(false);
+        }
         // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
         if ability.ops.iter().any(|op| op.op() == "agendaRoundNeutralize") {
             let Some(target) = target else {
@@ -2282,6 +2303,11 @@ impl Engine {
             return Ok(false);
         }
         if flag(ability.exclude_self) && target.id == source.id {
+            return Ok(false);
+        }
+        if has_op(ability, "rotateTarget")?
+            && (target.rotated || target.neutralized || ability.rotate && target.id == source.id)
+        {
             return Ok(false);
         }
         if let Some(wanted) = ability.require_target_trait.as_deref() {

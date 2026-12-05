@@ -531,7 +531,7 @@ impl Engine {
     }
 
     // ts: Engine.damage, not of an attack, with its record
-    fn recorded_effect_damage(
+    pub(super) fn recorded_effect_damage(
         &mut self,
         actor: &str,
         source_id: &str,

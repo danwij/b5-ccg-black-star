@@ -33,7 +33,10 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 46] = [
+const COMMAND_KEYS: [&str; 49] = [
+    "opsTargetSelf",
+    "allowSelfFactionTarget",
+    "requireForeignConflictTargetingActor",
     "peaceTension",
     "targetNonIrrevocableEnhancement",
     "targetOtherPlayerConflict",
@@ -83,7 +86,18 @@ const COMMAND_KEYS: [&str; 46] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 34] = [
+const COMMAND_OPS: [&str; 45] = [
+    "powerBonus",
+    "grantTraitAttackResistance",
+    "recoverZathras",
+    "damagePerTargetDoomAndLostAftermath",
+    "grantChaosPerRaceInfluence",
+    "reduceConflictCharacterContribution",
+    "rotateTarget",
+    "suppressTextUntilEot",
+    "turnRule",
+    "shuffleDeck",
+    "conflictStrength",
     "peaceTension",
     "grantAttackOutgoingBonus",
     "rotateTargetIfReady",
@@ -1057,7 +1071,8 @@ fields
                     || (super::activation_options::abbut_inspection(ability) && behavior.id == "character.abbut")
                     || (super::activation_options::ranger_reveal_activation(ability) && behavior.id == "group.ranger-operations")
                     || (super::activation_options::centauri_hand_top_activation(ability) && behavior.id == "character.centauri-telepath")
-                    || super::activation_options::zathras_effect(ability, None) =>
+                    || super::activation_options::zathras_effect(ability, None)
+                    || ability.allow_self_faction_target == Some(true) =>
             {
                 options = self.inspection_activation_faction_options(actor, source, activated)?;
             }
@@ -2104,7 +2119,7 @@ fields
         }
         let targets: Vec<String> = if super::activation_options::resupply_recovery(activated) {
             Vec::new()
-        } else if super::activation_options::abbut_conversion(activated) {
+        } else if super::activation_options::abbut_conversion(activated) || flag(activated.ops_target_self) {
             vec![instance_id.to_owned()]
         } else if super::activation_options::deep_agent_draw_ban(activated)
             || super::activation_options::kullenbrak_event_gain(activated)
