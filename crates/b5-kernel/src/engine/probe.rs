@@ -4622,7 +4622,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             mutate(engine, |copy| copy.probe_draw_round(discard))
         }
         "playDefinitionAllowed" => {
-            let seat: Option<String> = arguments.parsed(1)?;
+            let seat: Option<String> = arguments.optional_parsed(1)?;
             json(
                 engine
                     .play_definition_allowed(&*engine.def(arguments.card(0)?)?, seat.as_deref())?,
