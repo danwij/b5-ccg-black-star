@@ -1354,6 +1354,27 @@ impl Engine {
         })
     }
 
+    // ts: Engine.openAggressionAllowed
+    pub(crate) fn open_aggression_allowed(&self, actor: &str) -> EngineResult<bool> {
+        let own = self.political_race(faction(&self.state, actor)?);
+        for seat in active_factions(&self.state) {
+            if self.political_race(seat) != own && self.tension_toward_seat(actor, &seat.seat_id)? < 3.0 {
+                return Ok(false);
+            }
+        }
+        let mut military = 0.0;
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Fleet {
+                military += self.reader().effective_printed_ability(card, &definition, AbilityName::Military)?;
+            }
+        }
+        Ok(military >= 15.0)
+    }
+
     // ts: Engine.conversionDeclarationAllowed
     /// Motive payments, civic targets, plague species, open aggression, recurring and time jump
     /// admissions are not translated.
@@ -1493,7 +1514,9 @@ impl Engine {
         if spec.conflict_policy
             == Some(crate::model::ConflictBehaviorConflictPolicy::OpenAggression)
         {
-            return unsupported("openAggressionAllowed");
+            if !self.open_aggression_allowed(actor)? {
+                return Ok(false);
+            }
         }
         if spec
             .rotate_character_to_initiate

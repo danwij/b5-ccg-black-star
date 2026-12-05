@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "openAggressionAllowed",
     "stateTreatmentTargetLegal",
     "characterSponsorAllowance",
     "babylon4Victories",
@@ -5019,6 +5020,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "stateTreatmentTargetLegal" if args.len() == 3 => {
             let kind: crate::model::EventBehaviorStateTreatment = arguments.parsed(1)?;
             json(engine.state_treatment_target_legal(arguments.text(0)?, kind, arguments.card(2)?)?)
+        }
+        "openAggressionAllowed" if args.len() == 1 => {
+            json(engine.open_aggression_allowed(arguments.text(0)?)?)
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
