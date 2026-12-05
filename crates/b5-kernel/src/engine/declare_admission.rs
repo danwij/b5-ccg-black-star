@@ -12,6 +12,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction},
 };
+use super::helpers::literal;
 use crate::model::{
     AbilityName, AgendaBehaviorAgendaRoundPolicy, CardInstance, CardType, ConflictBehavior,
     ConflictBehaviorConditionConflict, ConflictBehaviorConference, ConflictBehaviorConflictControl,
@@ -1612,6 +1613,19 @@ impl Engine {
         self.card_conflict_offer_legal_with_budget_quote(seat_id, card, extra, open)
     }
 
+    // ts: Engine.multilateralCandidates
+    pub(crate) fn multilateral_candidates(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let gate: ConflictBehaviorTargetFaction = literal(serde_json::json!({"otherFaction":true}))?;
+        let kind = DeclaredKind { conflict_type: "diplomacy", behavior_id: "conflict.let-them-fight" };
+        let mut seats = Vec::new();
+        for seat in active_factions(&self.state) {
+            if seat.seat_id != actor && self.faction_conflict_target_legal(actor, seat, &gate, &kind)? {
+                seats.push(seat.seat_id.clone());
+            }
+        }
+        Ok(seats)
+    }
+
     // ts: Engine.cardConflictOfferLegalWithBudgetQuote
     fn card_conflict_offer_legal_with_budget_quote(
         &self,
@@ -1706,7 +1720,22 @@ impl Engine {
         if spec.multilateral_outcome
             == Some(crate::model::ConflictBehaviorMultilateralOutcome::Fight)
         {
-            return unsupported("multilateralCandidates");
+            // ts: Engine.multilateralTargetSetLegal, over pairs of candidates
+            let seats = self.multilateral_candidates(seat_id)?;
+            let reader = self.reader();
+            let mut paired = false;
+            for (index, first) in seats.iter().enumerate() {
+                let first = faction(&self.state, first)?;
+                for second in seats.iter().skip(index + 1) {
+                    let second = faction(&self.state, second)?;
+                    paired = paired
+                        || (reader.faction_tension(first, second) >= 4.0
+                            && reader.faction_tension(second, first) >= 4.0);
+                }
+            }
+            if !paired {
+                return Ok(false);
+            }
         }
         if spec.pair_target.is_some() && self.faction_pair_choices(seat_id, spec)?.is_empty() {
             return Ok(false);

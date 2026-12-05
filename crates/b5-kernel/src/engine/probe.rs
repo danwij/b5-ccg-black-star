@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "multilateralCandidates",
     "nightwatchMajority",
     "findFocusLegal",
     "effectUntargetable",
@@ -4976,6 +4977,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "nightwatchMajority" if args.len() == 1 => {
             json(engine.nightwatch_majority(arguments.text(0)?)?)
+        }
+        "multilateralCandidates" if args.len() == 1 => {
+            json(engine.multilateral_candidates(arguments.text(0)?)?)
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
