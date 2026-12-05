@@ -5446,7 +5446,6 @@ impl Engine {
     }
 
     // ts: the participationPolicy op of Engine.applyApplicableOps
-    /// Only the "highest" policy of one conflict is translated.
     fn add_participation_policy(
         &mut self,
         actor: &str,
@@ -5455,26 +5454,61 @@ impl Engine {
         targets: &[String],
     ) -> EngineResult<()> {
         let one_conflict = op.get("oneConflict").and_then(Value::as_bool);
-        guard(
-            op.get("kind").and_then(Value::as_str) != Some("highest")
-                || one_conflict != Some(true)
-                || op.get("requireInitiated").is_some(),
-            "applyOps: a participation policy",
-        )?;
+        let kind = op
+            .get("kind")
+            .and_then(Value::as_str)
+            .ok_or(EngineError::Unsupported("applyOps: a participation policy without a kind"))?;
+        let named: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let affected = self.target_seat(&named, actor);
+        let require_initiated = op.get("requireInitiated").and_then(Value::as_bool) == Some(true);
+        let turn = self.state.turn;
+        let initiated: Vec<String> = self
+            .state
+            .conflicts
+            .iter()
+            .filter(|c| {
+                c.initiator_seat == affected
+                    && (c.initiated_turn == Some(turn)
+                        || c.initiated_turn.is_none()
+                            && c.declared_turn.is_none_or(|declared| declared == turn)
+                            && matches!(
+                                c.status,
+                                ConflictStateStatus::Initiated | ConflictStateStatus::Resolved
+                            ))
+            })
+            .map(|c| c.id.clone())
+            .collect();
+        if require_initiated && initiated.is_empty() {
+            return Ok(());
+        }
         let action_id = self.ongoing_action_id(source_id)?;
         let id = format!("participation-policy-{}", self.state.next_serial);
         self.state.next_serial += 1;
         let mut fields = serde_json::Map::new();
         fields.insert("id".to_owned(), json!(id));
-        fields.insert("kind".to_owned(), json!("highest"));
-        fields.insert("actorSeat".to_owned(), json!(actor));
+        fields.insert("kind".to_owned(), json!(kind));
+        let actor_seat = if kind == "own-conflicts" { affected.as_str() } else { actor };
+        fields.insert("actorSeat".to_owned(), json!(actor_seat));
+        let conflict_id = match kind {
+            "leadership-risk" | "racial-fleet-bonus" => targets.first(),
+            "highest" if one_conflict != Some(true) => targets.get(1),
+            _ => None,
+        };
+        if let Some(conflict_id) = conflict_id {
+            fields.insert("conflictId".to_owned(), json!(conflict_id));
+        }
+        if require_initiated {
+            fields.insert("allowedInitiatedConflictIds".to_owned(), json!(initiated));
+        }
         fields.insert("turn".to_owned(), json!(self.state.turn));
         fields.insert("sourceId".to_owned(), json!(source_id));
         if let Some(target) = targets.first().and_then(|id| self.state.instances.get(id)) {
             fields.insert("targetId".to_owned(), json!(target.id));
             fields.insert("generation".to_owned(), json!(target.entry_generation));
         }
-        fields.insert("oneConflict".to_owned(), json!(true));
+        if let Some(one_conflict) = one_conflict {
+            fields.insert("oneConflict".to_owned(), json!(one_conflict));
+        }
         if let Some(action_id) = action_id {
             fields.insert("cardActionId".to_owned(), json!(action_id));
         }
