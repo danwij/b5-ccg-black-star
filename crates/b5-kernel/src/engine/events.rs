@@ -3066,8 +3066,10 @@ impl Engine {
         {
             return Ok(false);
         }
-        if event.require_leading_fleet.unwrap_or(false) {
-            return Err(EngineError::Unsupported("ledFleetIds"));
+        if event.require_leading_fleet.unwrap_or(false)
+            && super::stat_reads::led_fleet_ids(&self.state, target).is_empty()
+        {
+            return Ok(false);
         }
         Ok(true)
     }
