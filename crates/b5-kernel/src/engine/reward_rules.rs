@@ -716,4 +716,36 @@ impl Engine {
         self.reconcile_attached_mark_purges()
     }
 
+    // ts: the removeNamedFromPlay op of Engine.applyApplicableOps
+    pub(super) fn apply_remove_named(&mut self, op: &Value) -> EngineResult<()> {
+        let names: Vec<String> = op
+            .get("names")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::to_lowercase)
+            .collect();
+        let ban = op.get("banFromReentry").and_then(Value::as_bool) == Some(true);
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let card = self.instance(&id)?;
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if !names.contains(&definition.name.to_lowercase()) {
+                continue;
+            }
+            let (name, identity) = (definition.name.clone(), definition.identity_key.clone());
+            drop(definition);
+            self.remove_instance(&id, ZoneName::Removed)?;
+            if ban && !self.state.banned_identity_keys.contains(&identity) {
+                self.state.banned_identity_keys.push(identity);
+            }
+            self.log("public", &format!("{name} is removed from the game."), None)?;
+        }
+        Ok(())
+    }
+
 }
