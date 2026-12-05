@@ -1567,6 +1567,15 @@ impl Engine {
                 "walkaboutRestriction",
             )?;
         }
+        // R2: a character that readies only during the Ready round.
+        if self.state.phase != PhaseName::Ready
+            && !self.host_text_blanked(host)?
+            && self.behavior(host)?.is_some_and(|rule| {
+                rule.character.as_ref().is_some_and(|c| c.ready_only_during_ready == Some(true))
+            })
+        {
+            return Ok(true);
+        }
         Ok(attached_cannot || reject_led_fleet_rule && self.led_fleet_would_neutralize_on_ready(host)?)
     }
 
