@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { isAbsolute } from "node:path";
 import { catalogMap } from "@b5/card-catalog";
-import { getBehavior } from "@b5/card-behaviors";
 import { Engine, type MatchState } from "@b5/engine-kernel";
 import type { CardDefinition, CardPlacementPreview, CommandResult, MatchCommand, PublicStateReconstruction } from "@b5/rules-api";
 import type { NativePlacement } from "./visual-placement";
@@ -12,7 +11,7 @@ export type MatchAuthority = ((engine: Engine, actor: string, command: MatchComm
   capture?: (state: MatchState, recipient: string) => PublicStateReconstruction;
 };
 
-type Admission = { status: "needs-gameplay" } | { status: "recorded"; result: CommandResult };
+type Applied = { result: CommandResult; state: MatchState; offers: unknown };
 type NativeReply<T> = { ok: true; value: T } | { ok: false; error: string };
 
 function loadResidentRequest(path: string) {
@@ -62,8 +61,10 @@ export function loadRustReconstruction(path: string, definitions: ReadonlyMap<st
 }
 
 export function loadRustMatchAuthority(path: string): MatchAuthority {
-  const request = loadResidentRequest(path);
-  const catalog = catalogMap();
+  // The translated engine, one command per call: the state goes in and comes back.
+  const run = loadStateless(path, catalogMap());
+  // The engine's performer records live beside a state object and end when it is replaced.
+  const offers = new WeakMap<MatchState, unknown>();
 
   const authority: MatchAuthority = (engine, actor, command) => {
     const state = engine.state;
@@ -74,42 +75,16 @@ export function loadRustMatchAuthority(path: string): MatchAuthority {
     if (!command.commandId.includes("-") || /[^a-z0-9-]/i.test(command.commandId)) {
       return reject("illegal", "Invalid command ID.");
     }
-
-    const ids = new Set(Object.values(state.instances).map(card => card.definitionId));
-    if (command.kind === "submitDeck") {
-      const deck = command.args.deck as { cards?: unknown } | undefined;
-      if (Array.isArray(deck?.cards)) {
-        for (const card of deck.cards) {
-          if (typeof card?.definitionId === "string") ids.add(card.definitionId);
-        }
-      }
+    const outcome = run<NativeReply<Applied> & { unsupported?: boolean }>("structural-apply", state,
+      { actor, command, offers: offers.get(state) });
+    if (!outcome.ok) {
+      if (!outcome.unsupported) throw new Error(outcome.error);
+      return reject("unsupported", `This command is outside the Rust match engine's current coverage (${outcome.error}).`);
     }
-    const completeCatalog = state.sinclairAssumedReplaced === true || [...ids].some(id => {
-      const reference = catalog.get(id)?.behaviorRefsByRuleset[state.manifest.rulesetId];
-      const behavior = getBehavior(reference);
-      return behavior?.character?.assumesSinclairReplacement === true
-        || behavior?.aftermath?.resolutionChange === "better-place";
-    });
-    const catalogIds = completeCatalog ? [...catalog.keys()] : [...ids].filter(id => catalog.has(id));
-    const deckCatalogOrder = catalogIds.sort((a, b) => a.localeCompare(b));
-    const eventCatalog = completeCatalog ? Object.fromEntries(catalog)
-      : Object.fromEntries(deckCatalogOrder.map(id => [id, catalog.get(id)]));
-    const handle = request<number>({ op: "open", snapshot: state, eventCatalog, deckCatalogOrder, completeCatalog });
-    let result: Admission;
-    let next: MatchState | undefined;
-    try {
-      result = request<Admission>({ op: "apply", handle, actor, command });
-      if (result.status === "recorded" && !Object.hasOwn(state.receipts, command.commandId)) {
-        next = request<MatchState>({ op: "snapshot", handle });
-      }
-    } finally {
-      request<null>({ op: "close", handle });
-    }
-    if (result.status === "needs-gameplay") {
-      return reject("unsupported", "This command is outside the Rust match engine's current coverage.");
-    }
-    if (next) engine.restore(next);
-    return result.result;
+    const applied = outcome.value;
+    engine.restore(applied.state);
+    offers.set(engine.state, applied.offers);
+    return applied.result;
   };
   authority.capture = loadRustReconstruction(path).capture;
   return authority;
