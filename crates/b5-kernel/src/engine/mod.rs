@@ -81,6 +81,7 @@ mod minor_action_probes;
 mod minor_actions;
 pub(crate) mod monitored_contracts;
 mod monitored_deals;
+mod ongoing_cards;
 mod opportunity;
 mod outside_attack;
 mod participation;
