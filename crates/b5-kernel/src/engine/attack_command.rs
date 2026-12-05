@@ -2902,14 +2902,6 @@ impl Engine {
         } else {
             Vec::new()
         };
-        guard(
-            self.any_live(|b| {
-                b.enhancement
-                    .as_ref()
-                    .is_some_and(|e| e.personal_crusade == Some(true))
-            })?,
-            "returnPersonalCrusade",
-        )?;
         if card_type == CardType::Character {
             for source in self.state.instances.values() {
                 guard(
@@ -3081,6 +3073,9 @@ impl Engine {
                         )?);
                 }
             }
+        }
+        if self.return_personal_crusade(id)? {
+            return Ok(());
         }
         // A source whose sustained boost holds this card is neutralized with it.
         let sources: Vec<String> = self.state.instances.keys().cloned().collect();

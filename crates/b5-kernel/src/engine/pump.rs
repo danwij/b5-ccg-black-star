@@ -493,9 +493,9 @@ impl Engine {
     }
 
     // ts: Engine.reconcileTimingEnhancements with Engine.timingEnhancements
-    /// A propaganda war and a returned crusade are not translated; Calling the Shots needs the
-    /// designation prompt that follows this reconcile.
-    fn reconcile_timing_enhancements(&mut self) -> EngineResult<()> {
+    /// A propaganda war is not translated; Calling the Shots needs the designation prompt that
+    /// follows this reconcile.
+    pub(super) fn reconcile_timing_enhancements(&mut self) -> EngineResult<()> {
         let mut sources = Vec::new();
         for source in self.state.instances.values() {
             if self.in_play(source)
@@ -549,12 +549,63 @@ impl Engine {
                 && let Some(host) = self.state.instances.get(&id)
                     .and_then(|source| source.attached_to.as_deref())
                     .and_then(|host| self.state.instances.get(host))
-                && host.neutralized
-                && self.in_play(host)
             {
-                return unsupported("reconcileTimingEnhancements: a returned crusade");
+                let host = host.id.clone();
+                self.return_personal_crusade(&host)?;
             }
         }
+        Ok(())
+    }
+
+    // ts: Engine.returnPersonalCrusade
+    pub(crate) fn return_personal_crusade(&mut self, host_id: &str) -> EngineResult<bool> {
+        let host = self.instance(host_id)?;
+        if !host.neutralized || !self.in_play(host) {
+            return Ok(false);
+        }
+        let mut sources = Vec::new();
+        for source in self.state.instances.values() {
+            if source.attached_to.as_deref() == Some(host_id)
+                && self.in_play(source)
+                && !source.face_down
+                && !source.neutralized
+                && self.behavior(source)?.is_some_and(|rule| {
+                    rule.enhancement.as_ref().is_some_and(|e| e.personal_crusade == Some(true))
+                })
+                && !self.host_text_blanked(source)?
+            {
+                sources.push(source.id.clone());
+            }
+        }
+        if sources.is_empty() {
+            return Ok(false);
+        }
+        for source in sources {
+            self.return_timing_card_to_hand(&source)?;
+        }
+        self.return_timing_card_to_hand(host_id)?;
+        Ok(true)
+    }
+
+    // ts: Engine.returnTimingCardToHand
+    fn return_timing_card_to_hand(&mut self, id: &str) -> EngineResult<()> {
+        for attachment in self.attached_descendants(id)? {
+            self.remove_instance(&attachment, ZoneName::Discard)?;
+        }
+        let card = self.instance(id)?;
+        let (owner, definition, generation) =
+            (card.owner_seat.clone(), card.definition_id.clone(), card.entry_generation + 1);
+        let fresh_id = self.make_instance(&owner, &definition, ZoneName::Hand)?;
+        let mut fresh = self
+            .state
+            .instances
+            .remove(&fresh_id)
+            .ok_or(EngineError::Invariant("returnTimingCardToHand: the fresh card"))?;
+        self.move_zone(id, ZoneName::Hand)?;
+        fresh.id = id.to_owned();
+        fresh.entry_generation = generation;
+        fresh.face_down = true;
+        *self.instance_mut(id)? = fresh;
         Ok(())
     }
 
