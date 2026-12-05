@@ -880,7 +880,7 @@ impl Engine {
 
     // ts: Engine.returnRankedCharacter
     /// The card goes back to its owner's hand as a new instance under its old id.
-    fn return_ranked_character(
+    pub(super) fn return_ranked_character(
         &mut self,
         actor: &str,
         target_id: &str,

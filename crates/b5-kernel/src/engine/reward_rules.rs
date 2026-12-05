@@ -491,4 +491,147 @@ impl Engine {
         self.continue_resolved_conflict(&conflict)
     }
 
+    // ts: Engine.applyDoomedExpedition
+    pub(super) fn apply_doomed_expedition(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let named: Vec<&str> = targets.iter().map(String::as_str).collect();
+        let target_seat = self.target_seat(&named, actor);
+        let observer = faction(&self.state, actor)?;
+        let since = observer
+            .last_substantive_sequence
+            .max(observer.last_pass_sequence.unwrap_or(-1));
+        let searches: Vec<_> = self
+            .state
+            .doomed_searches
+            .iter()
+            .flatten()
+            .filter(|row| {
+                row.actor == target_seat && row.turn == self.state.turn && row.sequence > since
+            })
+            .cloned()
+            .collect();
+        if searches.is_empty() {
+            return Err(EngineError::Rejected(
+                "That player has not searched their deck into hand as an action since your last action."
+                    .to_owned(),
+            ));
+        }
+        self.with_discard_batch(|engine| {
+            let mut discarded: Vec<&str> = Vec::new();
+            for found in searches.iter().flat_map(|row| &row.cards) {
+                let Some(card) = engine.state.instances.get(&found.id) else {
+                    continue;
+                };
+                if discarded.contains(&found.id.as_str())
+                    || card.zone != ZoneName::Hand
+                    || engine.zone_seat(card) != target_seat
+                    || card.entry_generation != found.generation
+                    || card.secret_key != found.key
+                {
+                    continue;
+                }
+                discarded.push(&found.id);
+                engine.move_zone(&found.id, ZoneName::Discard)?;
+                let card = engine.instance_mut(&found.id)?;
+                card.face_down = false;
+                card.controller_seat = card.owner_seat.clone();
+                let generation = card.entry_generation;
+                engine.record_benefit(json!({
+                    "kind": "handDiscard", "seatId": target_seat, "sourceInstanceId": source_id,
+                    "targetInstanceId": found.id, "targetEntryGeneration": generation, "amount": 1,
+                }))?;
+                let summary = format!(
+                    "{} discards {}.",
+                    engine.name(&target_seat),
+                    engine.def(engine.instance(&found.id)?)?.name
+                );
+                engine.log("public", &summary, None)?;
+            }
+            Ok(())
+        })?;
+        for row in &searches {
+            let id = format!("doomed-return-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let pending = literal(json!({
+                "id": id, "sourceId": row.source_id, "generation": row.source_generation,
+                "eventId": source_id, "actor": actor, "turn": self.state.turn,
+            }))?;
+            self.state.doomed_returns.get_or_insert_default().push(pending);
+            self.record_benefit(json!({
+                "kind": "doomedReturn", "ruleEffectId": id, "seatId": target_seat, "amount": 1,
+            }))?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.settleDoomedReturns
+    pub(super) fn settle_doomed_returns(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let count = self.state.doomed_returns.as_ref().map_or(0, Vec::len);
+        for index in 0..count {
+            let Some(row) = self.state.doomed_returns.as_mut().and_then(|rows| rows.get_mut(index))
+            else {
+                continue;
+            };
+            if row.done == Some(true) || row.canceled == Some(true) || row.turn.0 != turn as f64 {
+                continue;
+            }
+            row.done = Some(true);
+            let (source, generation, event) =
+                (row.source_id.clone(), row.generation.0, row.event_id.clone());
+            let Some(card) = self.state.instances.get(&source) else {
+                continue;
+            };
+            let ambassador = self
+                .state
+                .factions
+                .iter()
+                .any(|seat| seat.ambassador_instance_id.as_deref() == Some(source.as_str()));
+            if !self.in_play(card) || card.entry_generation as f64 != generation || ambassador {
+                continue;
+            }
+            let owner = card.owner_seat.clone();
+            if self.state.instances.get(event.as_str()).is_none() {
+                continue;
+            }
+            let play = self
+                .state
+                .event_plays
+                .iter()
+                .rev()
+                .find(|play| {
+                    play.source_instance_id.as_deref() == Some(event.as_str())
+                        && play.turn == Some(turn)
+                        && !play.reversed
+                })
+                .map(|play| play.id.clone());
+            let start = self.state.operations.len();
+            let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
+            let returned = self.return_ranked_character(&owner, &source, &event);
+            self.context.recording_event_effects = previous;
+            let added: Vec<String> = self
+                .state
+                .operations
+                .iter()
+                .skip(start)
+                .filter(|op| op.causal_rule_id.is_none())
+                .map(|op| op.id.clone())
+                .collect();
+            if let Some(record) = self
+                .state
+                .event_plays
+                .iter_mut()
+                .find(|record| Some(&record.id) == play.as_ref())
+            {
+                record.operation_ids.extend(added);
+            }
+            returned?;
+        }
+        Ok(())
+    }
+
 }

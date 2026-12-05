@@ -39,6 +39,7 @@ impl Engine {
     // ts: Engine.expireEndOfTurn
     pub(crate) fn expire_end_of_turn(&mut self) -> EngineResult<()> {
         self.end_turn_duty_guards()?;
+        self.settle_doomed_returns()?;
         self.expire_ongoing_cards()?;
         self.expire_promotions()?;
         self.expire_conflict_cost_modifiers()?;
@@ -50,7 +51,7 @@ impl Engine {
         self.expire_turn_records()
     }
 
-    /// `settleWorldGoneMad`, `settleDoomedReturns` and `continuityEndTurn`, which act only on a
+    /// `settleWorldGoneMad` and `continuityEndTurn`, which act only on a
     /// duty due this turn.
     fn end_turn_duty_guards(&self) -> EngineResult<()> {
         let turn = self.state.turn;
@@ -61,12 +62,6 @@ impl Engine {
                 .flatten()
                 .any(|duty| duty.settled != Some(true) && duty.due == turn),
             "settleWorldGoneMad",
-        )?;
-        guard(
-            self.state.doomed_returns.iter().flatten().any(|row| {
-                row.done != Some(true) && row.canceled != Some(true) && row.turn.0 == turn as f64
-            }),
-            "settleDoomedReturns",
         )?;
         guard(
             self.state.instances.values().any(|card| {
