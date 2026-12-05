@@ -21,6 +21,7 @@ use crate::model::{
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, HashSet};
+use std::sync::Arc;
 use std::time::Instant;
 
 /// What TypeScript's `fork` patches onto a simulated engine.
@@ -392,8 +393,8 @@ impl Budget {
 /// One simulated engine with the reads of its current state.
 struct World {
     engine: Engine,
-    view: Option<Value>,
-    ranking: Option<Vec<Scored>>,
+    view: Option<Arc<Value>>,
+    ranking: Option<Arc<Vec<Scored>>>,
     board: Option<String>,
     rules: Option<String>,
 }
@@ -491,7 +492,7 @@ impl Search<'_> {
         Ok(World::new(engine))
     }
 
-    fn project(&mut self, world: &mut World) -> Work<Value> {
+    fn project(&mut self, world: &mut World) -> Work<Arc<Value>> {
         if let Some(view) = &world.view {
             return Ok(view.clone());
         }
@@ -564,23 +565,24 @@ impl Search<'_> {
                 None => fields.remove(key),
             };
         }
+        let projected = Arc::new(projected);
         world.view = Some(projected.clone());
         self.phases.project_ms += millis(started);
         Ok(projected)
     }
 
-    fn ranking(&mut self, world: &mut World) -> Work<Vec<Scored>> {
+    fn ranking(&mut self, world: &mut World) -> Work<Arc<Vec<Scored>>> {
         if let Some(ranking) = &world.ranking {
             return Ok(ranking.clone());
         }
-        let mut input = AgentInput::new(self.project(world)?);
+        let mut input = AgentInput::new(Value::clone(&*self.project(world)?));
         input.remembered_events = self.request.input.remembered_events.clone();
         self.check()?;
         let started = Instant::now();
         let ranked = self.policy.rank(&input);
         self.phases.rankings += 1;
         self.phases.ranking_ms += millis(started);
-        let ranked = self.agent(ranked)?;
+        let ranked = Arc::new(self.agent(ranked)?);
         self.check()?;
         world.ranking = Some(ranked.clone());
         Ok(ranked)
@@ -643,10 +645,12 @@ impl Search<'_> {
         let bound = branch.steps.is_empty()
             && branch.world.engine.state.version == self.initial_version
             && self.request.input.decision.get("kind").and_then(Value::as_str) == Some(&kind);
-        let before = if bound {
-            self.view.clone()
+        let projected;
+        let before: &Value = if bound {
+            self.view
         } else {
-            self.project(&mut branch.world)?
+            projected = self.project(&mut branch.world)?;
+            &projected
         };
         let expected_board = if bound {
             self.bound_board.clone()
@@ -661,7 +665,7 @@ impl Search<'_> {
         branch.steps.push(PlanStep {
             kind,
             option_ids: ids.to_vec(),
-            conflicts: list(&before, "conflicts")
+            conflicts: list(before, "conflicts")
                 .iter()
                 .map(|c| ConflictRef {
                     id: text(c, "id").to_owned(),
@@ -833,11 +837,11 @@ impl Search<'_> {
         // Promotion menus offer sponsors without a quote: use their legal ranking.
         Ok(self
             .ranking(world)?
-            .into_iter()
+            .iter()
             .find(|o| {
                 world.engine.state.instances.get(&o.id).is_some() && o.coverage != Some("unmodeled")
             })
-            .map(|o| o.id))
+            .map(|o| o.id.clone()))
     }
 
     fn settle(&mut self, branch: &mut Branch) -> Work<()> {
@@ -926,9 +930,9 @@ impl Search<'_> {
             }
             let id = self
                 .ranking(&mut branch.world)?
-                .into_iter()
+                .iter()
                 .find(|r| r.coverage != Some("unmodeled"))
-                .map(|r| r.id)
+                .map(|r| r.id.clone())
                 .or_else(|| {
                     p.options
                         .first()
@@ -1307,8 +1311,9 @@ impl Search<'_> {
             }
             let offers: Vec<Scored> = self
                 .ranking(&mut branch.world)?
-                .into_iter()
+                .iter()
                 .filter(|o| o.score > 0.0 && o.coverage != Some("unmodeled"))
+                .cloned()
                 .collect();
             let mut ranked = Vec::new();
             for offer in &offers {
