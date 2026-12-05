@@ -787,6 +787,26 @@ impl Engine {
     }
 
     // ts: the normal-heal-amount branch of Engine.resolveOptionNative
+    pub(super) fn finish_service_restore(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source_id = js_string(pending.resume.get("sourceId"))?;
+        let behavior = self.behavior(self.instance(&source_id)?)?;
+        let Some(ability) = behavior.as_deref().and_then(|behavior| {
+            super::action_options::activation_choices(behavior).into_iter().find(|ability| {
+                ability.choice_id.as_deref().unwrap_or("")
+                    == pending.resume.get("choiceId").and_then(Value::as_str).unwrap_or("")
+                    && ability.optional_restore_up_to.is_some()
+            })
+        }).cloned() else {
+            return rejected("That ability changed.");
+        };
+        let amount = option.parse::<i64>()
+            .map_err(|_| EngineError::Rejected("That restoration quantity changed.".to_owned()))?;
+        let target = pending.resume.get("targetId").and_then(Value::as_str).map(str::to_owned);
+        self.finish_activate(actor, &source_id, target.as_deref(), &ability, Some(amount as f64))
+    }
+
     pub(super) fn finish_matheson_healing(
         &mut self, actor: &str, option: &str, pending: &PendingChoice,
     ) -> EngineResult<()> {

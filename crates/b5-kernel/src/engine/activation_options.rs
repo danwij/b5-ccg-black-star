@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 75] = [
+const SUPPORTED_KEYS: [&str; 76] = [
+    "optionalRestoreUpTo",
     "requireReadyTarget",
     "requireFactionEnhancement",
     "requireLeadingFleet",

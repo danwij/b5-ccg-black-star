@@ -33,7 +33,8 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 66] = [
+const COMMAND_KEYS: [&str; 67] = [
+    "optionalRestoreUpTo",
     "requireReadyTarget",
     "requireFactionEnhancement",
     "requireLeadingFleet",
@@ -1626,6 +1627,55 @@ fields
         } else {
             None
         };
+        // ts: Engine.finishActivate, optionalRestoreUpTo with Engine.serviceRestoreMaximum
+        if let Some(up_to) = activated.optional_restore_up_to {
+            let own = faction(&self.state, actor)?;
+            let mut applied = own.applied_influence;
+            let own_target = target_id.is_some_and(|id| {
+                id == format!("seat:{actor}")
+                    || self.state.instances.get(id).is_some_and(|card| card.controller_seat == actor)
+            });
+            if own_target {
+                for op in &activated.ops {
+                    let value = serde_json::to_value(op)
+                        .map_err(|_| EngineError::Invariant("a restoring ability's op"))?;
+                    if value.get("op").and_then(Value::as_str) == Some("forceApplyInfluence")
+                        && value.get("basis").and_then(Value::as_str) == Some("fixed")
+                    {
+                        let amount = value.get("amount").and_then(Value::as_f64).unwrap_or(0.0);
+                        let paid = self.payment_spendable(own)?.min(amount);
+                        let mut trial = self.clone();
+                        if let Some(error) = trial.pay_influence(actor, paid)? {
+                            return rejected(&error);
+                        }
+                        applied = faction(&trial.state, actor)?.applied_influence;
+                        break;
+                    }
+                }
+            }
+            let maximum = up_to.0.min(applied as f64);
+            let Some(amount) = variable_amount else {
+                let options: Vec<Value> = (0..=super::helpers::safe_integer(maximum, "a restoration maximum")?)
+                    .map(|n| json!({"id": n.to_string(), "label": format!("Restore {n} spent influence")}))
+                    .collect();
+                let generation = self.instance(instance_id)?.entry_generation;
+                let choice = self.choice(json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": format!("Choose how much spent influence to restore (0-{maximum})."),
+                    "publicPrompt": format!("{} is choosing restored influence.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }), super::helpers::literal(json!({
+                    "flow": "activated-service-restore", "sourceId": instance_id, "generation": generation,
+                    "targetId": target_id, "choiceId": activated.choice_id.clone().unwrap_or_default(),
+                    "turn": self.state.turn,
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            if amount.fract() != 0.0 || amount < 0.0 || amount > maximum {
+                return rejected("That restoration quantity changed.");
+            }
+        }
         // ts: Engine.finishActivate, printedPayment
         if let Some(payment) = activated.printed_payment.as_ref() {
             let card = self.instance(instance_id)?;
@@ -2244,6 +2294,11 @@ fields
             self.apply_ops(actor, instance_id, &activated.ops, &targets)?;
         }
         // A Rising Power's support is applied by its own branch above, with the multi-side rule.
+        if activated.optional_restore_up_to.is_some() {
+            let amount = super::helpers::safe_integer(variable_amount.unwrap_or(0.0), "a restoration quantity")?;
+            let op = super::helpers::literal(json!({"op": "restoreAppliedInfluence", "amount": amount}))?;
+            self.apply_ops(actor, instance_id, &[op], &[])?;
+        }
         if let Some(amount) = activated.fixed_reward_support
             && let Some(target) = target_id
             && !super::activation_options::rising_power_support(activated)
