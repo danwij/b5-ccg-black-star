@@ -26,7 +26,8 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 62] = [
+const SUPPORTED_KEYS: [&str; 63] = [
+    "targetPassedSinceLastAction",
     "forbidAmbassadorTarget",
     "requireElderAboveBabylon",
     "minimumTargetPsi",
@@ -1400,6 +1401,19 @@ impl Engine {
             && self.state.factions.iter().any(|seat| seat.ambassador_instance_id.as_deref() == Some(target.id.as_str()))
         {
             return Ok(false);
+        }
+        // ts: Engine.activatedTargetLegal, targetPassedSinceLastAction
+        if ability.target_passed_since_last_action == Some(true) {
+            let seat_id = target
+                .map(|card| card.controller_seat.as_str())
+                .or_else(|| target_id.map(|id| id.strip_prefix("seat:").unwrap_or(id)));
+            let own = faction(&self.state, actor)?;
+            let since = own.last_substantive_sequence.max(own.last_pass_sequence.unwrap_or(-1));
+            if !active_factions(&self.state)
+                .any(|seat| Some(seat.seat_id.as_str()) == seat_id && seat.last_pass_sequence.unwrap_or(-1) > since)
+            {
+                return Ok(false);
+            }
         }
         // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
         if ability.ops.iter().any(|op| op.op() == "agendaRoundNeutralize") {

@@ -33,7 +33,8 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 53] = [
+const COMMAND_KEYS: [&str; 54] = [
+    "targetPassedSinceLastAction",
     "forbidAmbassadorTarget",
     "requireElderAboveBabylon",
     "minimumTargetPsi",
