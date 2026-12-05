@@ -748,4 +748,36 @@ impl Engine {
         Ok(())
     }
 
+    // ts: the protectionExchange op of Engine.applyApplicableOps
+    /// The Unstuck in Time kind is not translated.
+    pub(super) fn apply_protection_exchange(
+        &mut self,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let unprotected = match targets.first().and_then(|id| self.state.instances.get(id)) {
+            Some(card) => self.in_play(card) && !self.effect_untargetable(card)?,
+            None => false,
+        };
+        if !unprotected {
+            return Err(EngineError::Rejected(
+                "Choose a current unprotected participant.".to_owned(),
+            ));
+        }
+        if op.get("kind").and_then(Value::as_str) != Some("abandoned") {
+            return Err(EngineError::Unsupported("applyUnstuckInTime"));
+        }
+        let source = self.instance(source_id)?;
+        let entry = crate::model::IdGeneration {
+            id: source.id.clone(),
+            generation: source.entry_generation,
+        };
+        let abandoned = self.state.abandoned_sources.get_or_insert_default();
+        if !abandoned.contains(&entry) {
+            abandoned.push(entry);
+        }
+        Ok(())
+    }
+
 }

@@ -1801,6 +1801,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "protectionExchange"
                             || kind == "removeNamedFromPlay"
                             || kind == "blankText"
                             || kind == "transferInfluence"
@@ -3327,6 +3328,7 @@ impl Engine {
             }
             "blankText" => self.apply_blank_text(targets),
             "removeNamedFromPlay" => self.apply_remove_named(op),
+            "protectionExchange" => self.apply_protection_exchange(source_id, op, targets),
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),
