@@ -4247,6 +4247,7 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "globalShadowPlayDiscount" => self.add_global_shadow_discount(source_id),
             "lowerRecentUnrest" => self.lower_recent_unrest(actor, source_id, targets),
             "grantTraitAttackResistance" => self.grant_trait_resistance(source_id, op),
             "recoverZathras" => self.recover_zathras(actor),
@@ -6365,6 +6366,19 @@ impl Engine {
         self.set_unrest(&seat_id, before as f64 - 1.0, source_id, actor)?;
         let delta = faction(&self.state, &seat_id)?.unrest - before;
         self.record_unrest_change(&seat_id, delta)
+    }
+
+    // ts: Engine.applyOps, the globalShadowPlayDiscount op
+    fn add_global_shadow_discount(&mut self, source_id: &str) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let amount = safe_integer(self.mark_total(source, MarkName::Shadow)?, "a Shadow discount")?;
+        let mut entry: crate::model::GlobalShadowDiscounts = literal(json!({
+            "amount": amount, "turn": self.state.turn, "sourceId": source_id,
+            "generation": source.entry_generation,
+        }))?;
+        entry.card_action_id = self.context.current_source_action_id.clone();
+        self.state.global_shadow_discounts.get_or_insert_default().push(entry);
+        Ok(())
     }
 
     // ts: Engine.grantActionEffect
