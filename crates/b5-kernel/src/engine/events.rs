@@ -2126,7 +2126,17 @@ impl Engine {
             }
             Some(EventBehaviorEntryEconomy::Business | EventBehaviorEntryEconomy::Visitor | EventBehaviorEntryEconomy::Soul) =>
                 return unsupported("entryEconomyTargets"),
-            Some(EventBehaviorEntryEconomy::Liberating) => return unsupported("liberatingAmount"),
+            Some(EventBehaviorEntryEconomy::Liberating) => {
+                let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+                let mut any = false;
+                for seat in active_factions(&self.state) {
+                    any |= self.liberating_amount(&seat.seat_id)? > 0
+                        && self.event_influence_cost(actor, card, Some(&format!("seat:{}", seat.seat_id)))? <= spendable;
+                }
+                if !any {
+                    return Ok(false);
+                }
+            }
             _ => {}
         }
         if behavior.chrysalis.unwrap_or(false) {

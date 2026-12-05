@@ -639,7 +639,13 @@ impl Engine {
                 event.require_tension_toward_target.is_some(),
                 "eventTensionTargetLegal",
             )?;
-            guard(event.entry_economy.is_some(), "liberatingAmount")?;
+            if event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Liberating)
+                && (self.liberating_amount(&seat_id)? <= 0
+                    || self.event_influence_cost(actor, self.instance(card_id)?, Some(&format!("seat:{seat_id}")))?
+                        > self.payment_spendable(faction(&self.state, actor)?)?)
+            {
+                continue;
+            }
             if set(event.pushed_to_war) && !self.pushed_war_legal(actor, &seat_id)? {
                 continue;
             }
@@ -2076,7 +2082,11 @@ impl Engine {
         }
         guard(event.condition_event.is_some(), "eventAdditionalTargetLegal: a condition")?;
         guard(event.faction_event.is_some(), "eventAdditionalTargetLegal: a faction event")?;
-        guard(event.entry_economy.is_some(), "liberatingAmount")?;
+        if event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Liberating)
+            && self.liberating_amount(&target.controller_seat)? <= 0
+        {
+            return Ok(false);
+        }
         if let Some(trait_) = event.require_target_trait.as_deref()
             && !self.has_character_trait(Some(target), &definition, trait_)?
         {
@@ -3405,8 +3415,7 @@ impl Engine {
         })
     }
 
-    fn apply_for_the_good(&mut self, actor: &str, source: &str) -> EngineResult<()> {
-        guard(self.instance(source)?.definition_id != "owner:535", "applyEntryEconomy")?;
+    pub(super) fn apply_for_the_good(&mut self, actor: &str) -> EngineResult<()> {
         let amount = whole(2.0 * self.faction_mark_total(faction(&self.state, actor)?, MarkName::Destiny)?,
             "For the Good allowance")?;
         let turn = self.state.turn;
@@ -3422,7 +3431,7 @@ impl Engine {
         }))
     }
 
-    fn apply_business_entry(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+    pub(super) fn apply_business_entry(&mut self, actor: &str, id: &str) -> EngineResult<()> {
         let target = self.instance(id)?.entry_event_choice.as_ref()
             .ok_or(EngineError::Invariant("Business: selected target"))?.target_id.clone();
         let seat = faction(&self.state, actor)?;
@@ -3688,15 +3697,6 @@ impl Engine {
             let paid = variable.unwrap_or_default();
             let rotation = choices.rotation_cost_id.as_deref();
             self.apply_chosen_influence(actor, card_id, mode, paid, targets, rotation)?;
-        }
-        match event.entry_economy {
-            Some(crate::model::EventBehaviorEntryEconomy::Business) => {
-                self.apply_business_entry(actor, card_id)?;
-            }
-            Some(crate::model::EventBehaviorEntryEconomy::Good) => {
-                self.apply_for_the_good(actor, card_id)?;
-            }
-            _ => {}
         }
         if let Some(repair) = repair {
             return self.apply_ops(actor, card_id, &[repair], targets);
