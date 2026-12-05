@@ -3075,7 +3075,7 @@ impl Engine {
     }
 
     // ts: Engine.supportsLocationConflict
-    fn supports_location_conflict(&self, target: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn supports_location_conflict(&self, target: &CardInstance) -> EngineResult<bool> {
         Ok(self.def(target)?.primary_type == CardType::Fleet
             && matches!(target.zone, ZoneName::Support | ZoneName::InnerCircle)
             && self.state.conflicts.iter().any(|conflict| {

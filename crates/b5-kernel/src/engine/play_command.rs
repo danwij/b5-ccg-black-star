@@ -1291,10 +1291,15 @@ impl Engine {
         if event.target == EventBehaviorTarget::Character && !listed(self, "character")? {
             return rejected("Choose an in-play character.");
         }
-        guard(
-            set(event.require_supporting_location_conflict),
-            "supportsLocationConflict",
-        )?;
+        if set(event.require_supporting_location_conflict) {
+            let chosen = target_id.and_then(|id| self.state.instances.get(id));
+            if !match chosen {
+                Some(target) => self.supports_location_conflict(target)?,
+                None => false,
+            } {
+                return rejected("Choose a legal target.");
+            }
+        }
         if matches!(
             target_kind.as_str(),
             "character" | "controlled-character" | "character-or-fleet" | "fleet" | "enhancement"
