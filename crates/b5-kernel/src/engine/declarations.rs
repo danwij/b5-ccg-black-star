@@ -11,7 +11,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{active_factions, faction},
 };
-use crate::model::{
+use crate::model::{HiddenAgentSchedule, HiddenAgentScheduleStack, 
     AftermathBehaviorConflictControl, AgendaBehaviorAgendaRoundPolicy, CardInstance, CardType, ConflictStateStatus,
     ContinuityCardPolicy, FactionStateFirstFreeDrawDeclaration, JsNumber, OngoingCardPolicy, PhaseName,
     PendingChoice, ProlongedTalksStage, TurnRuleKind, ZoneName,
@@ -238,19 +238,193 @@ impl Engine {
         Ok(sources)
     }
 
-    // ts: Engine.hiddenAgentBeforeDeclaration
-    /// Without hidden agents at the table the schedule is dropped; with them, not translated yet.
-    fn hidden_agent_before_declaration(&mut self) -> EngineResult<bool> {
-        let seats: Vec<String> = active_factions(&self.state)
-            .map(|seat| seat.seat_id.clone())
+    // ts: Engine.hiddenAgentState
+    fn hidden_agent_state(&mut self) -> &mut HiddenAgentSchedule {
+        let turn = self.state.turn;
+        let fresh = || HiddenAgentSchedule { turn, settled: Vec::new(), checked: Vec::new(), stack: Vec::new() };
+        let schedule = self.state.hidden_agent_schedule.get_or_insert_with(fresh);
+        if schedule.turn != turn {
+            *schedule = fresh();
+        }
+        schedule
+    }
+
+    // ts: Engine.hiddenAgentCycle
+    fn hidden_agent_cycle(&mut self, actor: &str, path: &mut Vec<String>) -> EngineResult<bool> {
+        let schedule = self.hidden_agent_state().clone();
+        if schedule.settled.iter().any(|seat| seat == actor) {
+            return Ok(false);
+        }
+        if path.iter().any(|seat| seat == actor) {
+            return Ok(true);
+        }
+        let watched: Vec<String> = self
+            .hidden_agent_sources(actor)?
+            .into_iter()
+            .filter(|source| !schedule.checked.contains(&format!("{}:{}", source.id, source.entry_generation)))
+            .filter_map(|source| source.hidden_agent_target.clone())
             .collect();
-        for seat in &seats {
-            if !self.hidden_agent_sources(seat)?.is_empty() {
-                return unsupported("hiddenAgentBeforeDeclaration");
+        path.push(actor.to_owned());
+        for target in watched {
+            if self.hidden_agent_cycle(&target, path)? {
+                path.pop();
+                return Ok(true);
             }
         }
-        self.state.hidden_agent_schedule = None;
+        path.pop();
         Ok(false)
+    }
+
+    // ts: Engine.hiddenAgentDeclarationAllowed
+    pub(super) fn hidden_agent_declaration_allowed(&mut self, actor: &str) -> EngineResult<bool> {
+        let keys: Vec<String> = self
+            .hidden_agent_sources(actor)?
+            .into_iter()
+            .map(|source| format!("{}:{}", source.id, source.entry_generation))
+            .collect();
+        if keys.is_empty() {
+            return Ok(true);
+        }
+        let schedule = self.hidden_agent_state();
+        Ok(keys.iter().all(|key| schedule.checked.contains(key)))
+    }
+
+    /// The face-down conflicts a watched seat declared this turn, shown to the watching seat.
+    /// With none, or no review prompt, the declaration continues.
+    fn hidden_agent_inspection(&mut self, observer: &str, watched: &str, source_id: &str) -> EngineResult<()> {
+        let mut cards = Vec::new();
+        let mut names = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.initiator_seat == watched
+                && conflict.declared_turn == Some(self.state.turn)
+                && conflict.face_down
+                && let Some(id) = conflict.card_instance_id.as_deref().filter(|id| !id.is_empty())
+            {
+                let card = self.instance(id)?;
+                names.push(self.def(card)?.name.clone());
+                cards.push(json!({"id":card.id,"key":card.secret_key,"generation":card.entry_generation}));
+            }
+        }
+        if cards.is_empty() {
+            return self.prompt_conflict();
+        }
+        self.log("chooser", &format!("Shown cards: {}.", names.join(", ")), Some(observer))?;
+        self.prompt_hidden_agent_review(observer, source_id, &cards, 0)
+    }
+
+    // ts: Engine.promptHandInspection, for a hidden agent's `support` review
+    pub(super) fn prompt_hidden_agent_review(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        cards: &[Value],
+        page: usize,
+    ) -> EngineResult<()> {
+        let pages = cards.len().div_ceil(3);
+        if page >= pages {
+            return Err(EngineError::Rejected("Choose a hand page.".to_owned()));
+        }
+        let mut options = Vec::new();
+        if page > 0 {
+            options.push(json!({"id":format!("page:{}", page - 1),"label":"Previous cards"}));
+        }
+        if page + 1 < pages {
+            options.push(json!({"id":format!("page:{}", page + 1),"label":"Next cards"}));
+        }
+        options.push(json!({"id":"done","label":"Finished reviewing"}));
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("hand-inspection"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("cards".to_owned(), json!(cards));
+        resume.insert("page".to_owned(), json!(page));
+        resume.insert("zone".to_owned(), json!("support"));
+        let mut choice = self.choice(
+            json!({
+                "chooserSeat":actor,"kind":"hand-inspection","optional":false,"visibility":"chooser",
+                "prompt":format!("Review the shown contingency (page {} of {pages}). Tap a card to inspect it.", page + 1),
+                "publicPrompt":format!("{} is reviewing shown cards.", self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }),
+            resume,
+        )?;
+        choice.resume.insert("inspectionNext".to_owned(), json!({"kind":"hidden-agent"}))?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.hiddenAgentBeforeDeclaration
+    fn hidden_agent_before_declaration(&mut self, previous: Option<&str>) -> EngineResult<bool> {
+        let mut any = false;
+        for seat in active_factions(&self.state) {
+            any = any || !self.hidden_agent_sources(&seat.seat_id)?.is_empty();
+        }
+        if !any {
+            self.state.hidden_agent_schedule = None;
+            return Ok(false);
+        }
+        let seats = self.turn_order();
+        let position = |seat: &str| seats.iter().position(|id| id == seat).map_or(-1, |at| i64::try_from(at).unwrap_or(i64::MAX));
+        let cursor = self.state.cursor;
+        let schedule = self.hidden_agent_state();
+        if let Some(previous) = previous
+            && cursor > position(previous)
+            && schedule.stack.last().is_none_or(|top| top.watched == previous)
+            && !schedule.settled.iter().any(|seat| seat == previous)
+        {
+            schedule.settled.push(previous.to_owned());
+        }
+        let top = schedule.stack.last().cloned();
+        if let Some(top) = top.as_ref()
+            && cursor != position(&top.watched)
+        {
+            if !schedule.settled.contains(&top.watched) {
+                schedule.settled.push(top.watched.clone());
+            }
+            schedule.stack.pop();
+            schedule.checked.push(format!("{}:{}", top.source_id, top.generation));
+            self.state.cursor = top.cursor;
+            let live = self.state.instances.get(&top.source_id).is_some_and(|source| {
+                source.entry_generation == top.generation && self.in_play(source)
+            });
+            if live {
+                self.hidden_agent_inspection(&top.observer, &top.watched, &top.source_id)?;
+            } else {
+                self.prompt_conflict()?;
+            }
+            return Ok(true);
+        }
+        let Some(actor) = usize::try_from(cursor).ok().and_then(|at| seats.get(at)).cloned() else {
+            return Ok(false);
+        };
+        let schedule = self.hidden_agent_state().clone();
+        if schedule.settled.contains(&actor) && schedule.stack.is_empty() {
+            self.state.cursor += 1;
+            self.prompt_conflict()?;
+            return Ok(true);
+        }
+        let source = self
+            .hidden_agent_sources(&actor)?
+            .into_iter()
+            .find(|source| !schedule.checked.contains(&format!("{}:{}", source.id, source.entry_generation)))
+            .map(|source| (source.id.clone(), source.entry_generation, source.hidden_agent_target.clone()));
+        let Some((source_id, generation, Some(watched))) = source else {
+            return Ok(false);
+        };
+        if self.hidden_agent_cycle(&actor, &mut Vec::new())? {
+            return Ok(false);
+        }
+        if schedule.settled.contains(&watched) {
+            self.hidden_agent_state().checked.push(format!("{source_id}:{generation}"));
+            self.hidden_agent_inspection(&actor, &watched, &source_id)?;
+            return Ok(true);
+        }
+        let watched_cursor = position(&watched);
+        self.hidden_agent_state().stack.push(HiddenAgentScheduleStack {
+            observer: actor, watched, source_id, generation, cursor,
+        });
+        self.state.cursor = watched_cursor;
+        self.prompt_conflict()?;
+        Ok(true)
     }
 
     // ts: Engine.prepareProlongedConflicts
@@ -835,7 +1009,7 @@ impl Engine {
                 self.state.cursor -= 1;
             }
         }
-        if self.hidden_agent_before_declaration()? {
+        if self.hidden_agent_before_declaration(previous.as_deref())? {
             return Ok(());
         }
         let cursor = usize::try_from(self.state.cursor)
@@ -901,7 +1075,7 @@ impl Engine {
         if self.search_reaction_rock_opportunity(&seat_id)? {
             self.search_reaction_rock_sources_empty(&seat_id)?;
         }
-        // `hiddenAgentDeclarationAllowed` holds without hidden agents, which were refused above.
+        let watching = !self.hidden_agent_declaration_allowed(&seat_id)?;
         let offered: Vec<String> = options
             .iter()
             .filter_map(|option| option.get("id").and_then(Value::as_str).map(str::to_owned))
@@ -909,7 +1083,7 @@ impl Engine {
         let mut available = Vec::new();
         for option in options {
             let id = option.get("id").and_then(Value::as_str).unwrap_or("");
-            if self.declaration_source_available(&seat_id, id)? {
+            if (!watching || id == "decline") && self.declaration_source_available(&seat_id, id)? {
                 available.push(option);
             }
         }

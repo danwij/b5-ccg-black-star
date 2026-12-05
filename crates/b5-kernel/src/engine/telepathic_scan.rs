@@ -1088,6 +1088,16 @@ impl Engine {
             let cards: Vec<IdGenerationKey> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
             return self.prompt_inspection_review(actor, source, &cards, page, zone, None);
         }
+        if review
+            && resume.get("inspectionNext").and_then(|next| next.get("kind")).and_then(Value::as_str) == Some("hidden-agent")
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+        {
+            if option == "done" {
+                return self.prompt_conflict();
+            }
+            let cards: Vec<Value> = literal(resume.get("cards").cloned().unwrap_or(Value::Null))?;
+            return self.prompt_hidden_agent_review(actor, source, &cards, inspection_page(option)?);
+        }
         let context = if review {
             resume.get("inspectionNext").cloned().unwrap_or(Value::Null)
         } else {

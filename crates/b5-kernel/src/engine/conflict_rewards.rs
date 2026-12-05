@@ -1792,6 +1792,7 @@ impl Engine {
                             || kind == "conflictInfluenceChoice"
                             || kind == "unexpectedActivity"
                             || kind == "feint"
+                            || kind == "hiddenAgent"
                             || kind == "returnToPlayFromDiscard"
                             || kind == "remainingTactics"
                             || kind == "takeSupportingControl"
@@ -3298,6 +3299,7 @@ impl Engine {
             "grantAttackDamageResist" => self.apply_attack_damage_resist(op, targets),
             "unexpectedActivity" => self.apply_unexpected_activity(actor, source_id, targets),
             "feint" => self.apply_feint(actor, source_id),
+            "hiddenAgent" => self.apply_hidden_agent(actor, source_id),
             "returnToPlayFromDiscard" => self.return_to_play_from_discard(),
             "remainingTactics" => self.apply_remaining_tactics(actor, source_id, op),
             "conflictInfluenceChoice" => self.prompt_conflict_influence_choice(actor, source_id),

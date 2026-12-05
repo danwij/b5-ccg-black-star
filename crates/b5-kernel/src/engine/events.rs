@@ -2114,6 +2114,32 @@ impl Engine {
         self.record_benefit(json!({"kind":"feint","ruleEffectId":duty,"seatId":actor,"amount":1,"feintBefore":feint_before}))
     }
 
+    // ts: the hiddenAgent op of Engine.applyOps
+    pub(super) fn apply_hidden_agent(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let Some(conflict) = self.current_resolving()? else {
+            return Err(EngineError::Rejected("Hidden Agent needs its aftermath conflict.".to_owned()));
+        };
+        let conflict_id = conflict.id.clone();
+        let choices = self.hidden_agent_participants(actor, conflict);
+        let options = choices.iter().map(|id| json!({"id":id,"label":self.name(id)})).collect();
+        let parts = vec![json!(conflict_id), json!(choices)];
+        let seat = self.continuity_rule_decision(actor, source_id, "hidden-agent-seat", parts, options, false)?;
+        let Some(seat) = seat.filter(|seat| choices.contains(seat)) else {
+            return Err(EngineError::Rejected("Choose another faction that participated.".to_owned()));
+        };
+        let others: Vec<String> = self
+            .hidden_agent_sources(&seat)?
+            .into_iter()
+            .filter(|other| other.hidden_agent_target.as_deref() == Some(actor))
+            .map(|other| other.id.clone())
+            .collect();
+        for other in others {
+            self.remove_instance(&other, ZoneName::Discard)?;
+        }
+        self.instance_mut(source_id)?.hidden_agent_target = Some(seat);
+        Ok(())
+    }
+
     // ts: Engine.applyRemainingTactics, the ISA kind
     pub(super) fn apply_remaining_tactics(&mut self, actor: &str, source_id: &str, op: &Value) -> EngineResult<()> {
         if op.get("kind").and_then(Value::as_str) != Some("isa") {

@@ -171,14 +171,6 @@ impl Engine {
         self.resolve_declare_with_budget_quote(actor, option)
     }
 
-    // ts: Engine.hiddenAgentDeclarationAllowed
-    fn hidden_agent_declaration_allowed(&self, actor: &str) -> EngineResult<()> {
-        if self.hidden_agent_sources(actor)?.is_empty() {
-            return Ok(());
-        }
-        unsupported("hiddenAgentDeclarationAllowed")
-    }
-
     // ts: Engine.declarationOptionSource
     fn declaration_option_source(option: &str) -> Option<String> {
         if option == "declare-war" {
@@ -518,8 +510,8 @@ impl Engine {
                 "Only the exact selected Muddy the Waters replacement may use this continuation.",
             );
         }
-        if option != "decline" {
-            self.hidden_agent_declaration_allowed(actor)?;
+        if option != "decline" && !self.hidden_agent_declaration_allowed(actor)? {
+            return rejected("Inspect the watched faction conflict before choosing yours.");
         }
         if option.starts_with("alien-declare:") {
             return unsupported("resolveDeclare: an alien declaration");
