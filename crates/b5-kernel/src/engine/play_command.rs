@@ -679,7 +679,13 @@ impl Engine {
             {
                 continue;
             }
-            guard(event.condition_event.is_some(), "nightwatchMajority")?;
+            if event.condition_event == Some(crate::model::EventBehaviorConditionEvent::NightwatchPurge) {
+                if !self.nightwatch_majority(&seat_id)? {
+                    continue;
+                }
+            } else {
+                guard(event.condition_event.is_some(), "faction options: a condition event")?;
+            }
             if (!allow_self && seat_id == actor) || (other_race_only && seat.race == race) {
                 continue;
             }

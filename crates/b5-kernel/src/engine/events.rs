@@ -1376,7 +1376,10 @@ impl Engine {
                 continue;
             }
             if mode.event.condition_event == Some(EventBehaviorConditionEvent::NightwatchPurge) {
-                return Err(EngineError::Unsupported("nightwatchMajority"));
+                if self.any_nightwatch_majority()? {
+                    legal.push(mode);
+                }
+                continue;
             }
             let name = super::monitored_contracts::wire(&mode.event.target)?;
             if name != "none" {
@@ -1892,6 +1895,32 @@ impl Engine {
         }
     }
 
+    // ts: Engine.nightwatchMajority
+    pub(crate) fn nightwatch_majority(&self, actor: &str) -> EngineResult<bool> {
+        let (mut characters, mut members) = (0_usize, 0_usize);
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character {
+                continue;
+            }
+            characters += 1;
+            if self.effective_bold_traits(card)?.iter().any(|name| {
+                name.strip_suffix('.').unwrap_or(name).eq_ignore_ascii_case("Nightwatch")
+            }) {
+                members += 1;
+            }
+        }
+        Ok(members * 2 > characters)
+    }
+
+    fn any_nightwatch_majority(&self) -> EngineResult<bool> {
+        for seat in active_factions(&self.state) {
+            if self.nightwatch_majority(&seat.seat_id)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.eventPlayLegalWithBudgetQuote
     /// Whether `actor` may play the event `card` now: its behavior gates in order, its identity,
     /// round and response gates, and whether some target makes it affordable.
@@ -1975,8 +2004,10 @@ impl Engine {
         {
             return unsupported("retributionTargets");
         }
-        if behavior.condition_event == Some(EventBehaviorConditionEvent::NightwatchPurge) {
-            return unsupported("nightwatchMajority");
+        if behavior.condition_event == Some(EventBehaviorConditionEvent::NightwatchPurge)
+            && !self.any_nightwatch_majority()?
+        {
+            return Ok(false);
         }
         match behavior.recovery_event {
             Some(crate::model::RecoveryEventKind::Heroic) => {
