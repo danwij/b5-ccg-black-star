@@ -4232,6 +4232,7 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "grantChaosPerRaceInfluence" => self.grant_chaos_per_race(source_id, op),
             "reduceConflictCharacterContribution" => self.reduce_character_contribution(source_id, amount()?, targets),
             "rotateTarget" => self.rotate_target_op(actor, targets),
             "shuffleDeck" => {
@@ -6229,6 +6230,31 @@ impl Engine {
         conflict.character_contribution_reductions.get_or_insert_default().push(reduction);
         self.state.next_serial += 1;
         Ok(())
+    }
+
+    // ts: Engine.applyOps, the grantChaosPerRaceInfluence op
+    fn grant_chaos_per_race(&mut self, source_id: &str, op: &Value) -> EngineResult<()> {
+        let race = op.get("race").and_then(Value::as_str);
+        let per = op.get("per").and_then(Value::as_f64).ok_or(EngineError::Invariant("a Chaos divisor is missing"))?;
+        let mut members = 0.0;
+        let mut total = 0.0;
+        for seat in active_factions(&self.state) {
+            if serde_json::to_value(&seat.race).is_ok_and(|value| value.as_str() == race) {
+                members += 1.0;
+                total += self.reader().effective_influence_rating(seat)?;
+            }
+        }
+        let amount = if members > 0.0 { safe_integer((total / (members * per)).floor(), "race Chaos")? } else { 0 };
+        if amount <= 0 || !self.effect_application_allows(source_id)? {
+            return Ok(());
+        }
+        let card = self.instance(source_id)?;
+        let receipt = json!({
+            "kind": "chaos", "seatId": card.controller_seat, "amount": amount,
+            "targetInstanceId": source_id, "targetEntryGeneration": card.entry_generation,
+        });
+        self.instance_mut(source_id)?.chaos += amount;
+        self.record_benefit(receipt)
     }
 
     // ts: Engine.grantActionEffect
