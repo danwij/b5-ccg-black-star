@@ -6626,7 +6626,7 @@ impl Engine {
         fresh.id = target_id.to_owned();
         fresh.entry_generation = generation;
         *self.instance_mut(target_id)? = fresh;
-        self.enter_play_by(target_id, ZoneName::Support, actor, actor, super::entry::EntryMethod::ReturnReplacementOnly)?;
+        self.enter_play_by(target_id, ZoneName::Support, actor, actor, EntryMethod::ReturnReplacementOnly)?;
         let borrowed = literal(json!({
             "instanceId": target_id, "generation": self.instance(target_id)?.entry_generation,
             "turn": self.state.turn, "ownerSeat": owner,
