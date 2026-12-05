@@ -2142,11 +2142,12 @@ impl Engine {
         if behavior.chrysalis.unwrap_or(false) {
             return unsupported("chrysalisPairs");
         }
-        // ts: Engine.assemblyPlayable: council and rebirth have no entry requirement
-        if behavior.assembly.is_some_and(|kind| {
-            !serde_json::to_value(kind).is_ok_and(|kind| kind == "council" || kind == "rebirth")
-        }) {
-            return unsupported("assemblyPlayable: assets, desperate or return");
+        if let Some(kind) = behavior.assembly {
+            let kind = serde_json::to_value(kind)
+                .map_err(|_| EngineError::Invariant("an assembly kind"))?;
+            if !self.assembly_playable(actor, kind.as_str().unwrap_or_default())? {
+                return Ok(false);
+            }
         }
         match behavior.participation_event {
             Some(EventBehaviorParticipationEvent::AboveItAll) => {

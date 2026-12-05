@@ -1005,12 +1005,12 @@ impl Engine {
                 "preparePoliticalEvent",
             )?;
         }
-        guard(
-            event.assembly.is_some_and(|kind| {
-                !serde_json::to_value(kind).is_ok_and(|kind| kind == "council" || kind == "rebirth")
-            }),
-            "prepareAssembly",
-        )?;
+        if let Some(kind) = event.assembly {
+            let kind = serde_json::to_value(kind).map_err(|_| EngineError::Invariant("an assembly kind"))?;
+            if self.prepare_assembly(actor, card_id, kind.as_str().unwrap_or_default())? {
+                return Ok(None);
+            }
+        }
         match event.entry_economy {
             Some(kind @ (crate::model::EventBehaviorEntryEconomy::Business | crate::model::EventBehaviorEntryEconomy::Visitor)) => {
                 if self.prepare_business_entry(actor, card_id, kind == crate::model::EventBehaviorEntryEconomy::Visitor)? {

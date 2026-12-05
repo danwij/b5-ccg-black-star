@@ -2038,7 +2038,6 @@ impl Engine {
         };
         if retrieval.reaction_action.is_some()
             || retrieval.soul_return.is_some()
-            || retrieval.assembly_return.is_some()
             || retrieval.after_targeted_conflict.is_some()
             || retrieval.after_roam_conflict_id.is_some()
         {
@@ -2055,7 +2054,17 @@ impl Engine {
                     .as_ref()
                     .is_none_or(|owner| &card.owner_seat == owner)
         });
-        if picked {
+        // ts: the assemblyReturn arm of the discardRetrieve follow-up
+        if picked && retrieval.assembly_return.is_some() {
+            let seat = retrieval.seat_id.clone();
+            self.enter_play_by(&id, ZoneName::Support, &seat, &seat, super::entry::EntryMethod::ReturnToPlay)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self.instance_mut(&id)?;
+            card.attached_to = None;
+            card.secret_key = format!("hand-{id}-{serial}");
+        }
+        if picked && retrieval.assembly_return.is_none() {
             self.move_zone(&id, ZoneName::Hand)?;
             let serial = self.state.next_serial;
             self.state.next_serial += 1;
