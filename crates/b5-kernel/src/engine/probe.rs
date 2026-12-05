@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "transformerSearchUsed",
     "shadowMarksInPlay",
     "friendlessAgendaTarget",
     "vipConflictLegal",
@@ -4960,6 +4961,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "shadowMarksInPlay" if args.is_empty() => {
             json(JsNumber(engine.shadow_marks_in_play()?))
+        }
+        "transformerSearchUsed" if args.len() == 1 => {
+            json(engine.transformer_search_used(arguments.card(0)?))
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))

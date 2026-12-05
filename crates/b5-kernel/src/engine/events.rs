@@ -1873,6 +1873,14 @@ impl Engine {
         }
     }
 
+    // ts: Engine.transformerSearchUsed
+    pub(crate) fn transformer_search_used(&self, source: &CardInstance) -> bool {
+        self.state.source_actions.iter().flatten().any(|action| {
+            action.source_id == source.id
+                && action.game_use_key.as_deref() == Some("delenn-transformer-search")
+        })
+    }
+
     // ts: Engine.eventPlayLegalWithBudgetQuote
     /// Whether `actor` may play the event `card` now: its behavior gates in order, its identity,
     /// round and response gates, and whether some target makes it affordable.
