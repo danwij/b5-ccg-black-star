@@ -815,6 +815,9 @@ fields
         if activated.ordered_discard == Some(crate::model::ActivatedBehaviorOrderedDiscard::BorrowCharacter) {
             return self.begin_borrow_discard(actor, instance_id);
         }
+        if activated.ordered_discard == Some(crate::model::ActivatedBehaviorOrderedDiscard::PlayEvent) {
+            return self.begin_play_event_discard(actor, instance_id);
+        }
         if activated.ordered_discard == Some(crate::model::ActivatedBehaviorOrderedDiscard::BottomToDeck) {
             return self.begin_crystal_ball_discard(actor, instance_id);
         }

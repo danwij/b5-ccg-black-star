@@ -4174,7 +4174,7 @@ impl Engine {
             conflict_ids: Some(conflict_ids),
             hand_reduction_seat,
             irrevocable_while_target_drakh_seat: drakh_seat,
-            origin: None,
+            origin: self.discard_event_origin(card_id)?,
             source_entry_generation: None,
             source_instance_id: Some(card_id.to_owned()),
             id: format!("event-play-{serial}"),
@@ -4206,7 +4206,29 @@ impl Engine {
             }
         }
         self.state.event_plays.push(play);
+        if self.state.discard_event_play.as_ref().is_some_and(|play| play.event_id == card_id) {
+            self.state.discard_event_play = None;
+        }
         Ok(())
+    }
+
+    /// Where an event played from a discard pile came from.
+    fn discard_event_origin(
+        &self,
+        card_id: &str,
+    ) -> EngineResult<Option<crate::model::EventPlayRecordOrigin>> {
+        let Some(play) = self
+            .state
+            .discard_event_play
+            .as_ref()
+            .filter(|play| play.event_id == card_id)
+        else {
+            return Ok(None);
+        };
+        Ok(Some(literal(serde_json::json!({
+            "zone": "discard", "ownerSeat": self.instance(card_id)?.owner_seat,
+            "permissionSourceId": play.source_id,
+        }))?))
     }
 
     /// The links and card fields `finishPlay` settles after the event play record.

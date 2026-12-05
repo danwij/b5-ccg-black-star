@@ -1501,7 +1501,9 @@ impl Engine {
         }
         if flow == Some("ordered-discard-target") {
             let option = option_ids.first().map_or("", String::as_str);
-            if self.finish_borrow_discard(actor, pending, option)? {
+            if self.finish_borrow_discard(actor, pending, option)?
+                || self.finish_play_event_discard(actor, pending, option)?
+            {
                 return Ok(());
             }
             return self.finish_blue_narn_discard(actor, pending, option);
