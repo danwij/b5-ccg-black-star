@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
+import { isDeepStrictEqual } from "node:util";
 import { isAbsolute } from "node:path";
 import { catalogMap } from "@b5/card-catalog";
 import { Engine, type MatchState } from "@b5/engine-kernel";
@@ -82,6 +83,8 @@ export function loadRustMatchAuthority(path: string): MatchAuthority {
       return reject("unsupported", `This command is outside the Rust match engine's current coverage (${outcome.error}).`);
     }
     const applied = outcome.value;
+    // The typed model writes keys in its own order; recording recovery compares the manifest as text.
+    if (isDeepStrictEqual(applied.state.manifest, state.manifest)) applied.state.manifest = state.manifest;
     engine.restore(applied.state);
     offers.set(engine.state, applied.offers);
     return applied.result;
