@@ -556,10 +556,12 @@ impl Engine {
                 }
             }
         }
-        guard(
-            truthy(behavior.require_both_elder_mark_plays),
-            "playedMarkThisTurn",
-        )?;
+        if truthy(behavior.require_both_elder_mark_plays)
+            && !(self.played_mark_this_turn(MarkName::Shadow, None)?
+                && self.played_mark_this_turn(MarkName::Vorlon, None)?)
+        {
+            return Ok(false);
+        }
         if let Some(required) = text_is(&behavior.require_event_during_conflict) {
             let mut found = false;
             for play in &self.state.event_plays {

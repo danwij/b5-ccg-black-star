@@ -426,10 +426,14 @@ impl Engine {
                 return Ok(false);
             }
         }
-        guard(
-            effect.require_target_faction_played_mark.is_some(),
-            "playedMarkThisTurn",
-        )?;
+        if let Some(mark) = effect.require_target_faction_played_mark {
+            let Some(host) = host else {
+                return Ok(false);
+            };
+            if !self.played_mark_this_turn(mark, Some(&host.controller_seat))? {
+                return Ok(false);
+            }
+        }
         if let Some(settlement) = &effect.settlement {
             guard(
                 matches!(text(settlement)?.as_str(), "front-page" | "rivalry"),

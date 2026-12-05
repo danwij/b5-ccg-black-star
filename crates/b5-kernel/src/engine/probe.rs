@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "playedMarkThisTurn",
     "conditionActionLegal",
     "actionChanceOrdinal",
     "multilateralCandidates",
@@ -5000,6 +5001,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 target,
                 arguments.optional_text(4)?,
             )?)
+        }
+        "playedMarkThisTurn" if (1..=2).contains(&args.len()) => {
+            let mark: crate::model::MarkName = arguments.parsed(0)?;
+            json(engine.played_mark_this_turn(mark, arguments.optional_text(1)?)?)
         }
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
