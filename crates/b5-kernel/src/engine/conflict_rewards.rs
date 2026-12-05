@@ -1768,6 +1768,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "racialEvent"
                             || kind == "grantAbilityAction"
                             || kind == "supplyWithoutParticipation"
                             || kind == "scheduleEconomy"
@@ -3249,6 +3250,7 @@ impl Engine {
                 self.apply_supply_without_participation(actor, source_id, targets)
             }
             "grantAbilityAction" => self.apply_grant_ability_action(actor, source_id, op, targets),
+            "racialEvent" => self.apply_racial_event(actor, source_id, op, targets),
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),

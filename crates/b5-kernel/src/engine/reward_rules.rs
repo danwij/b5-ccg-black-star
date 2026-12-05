@@ -7,6 +7,8 @@ use super::error::EngineError;
 use super::helpers::active_factions;
 use crate::model::{EffectOp, MarkName};
 use crate::model::CardType;
+use super::helpers::{controlled, faction};
+
 
 impl Engine {
     // ts: the marks kind of the scheduleEconomy op
@@ -172,6 +174,87 @@ impl Engine {
         self.record_benefit(json!({
             "kind": "abilityActionGrant", "seatId": actor, "amount": 1, "ruleEffectId": id,
         }))
+    }
+
+    // ts: the racialEvent op of Engine.applyApplicableOps
+    pub(super) fn apply_racial_event(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let choice = self.instance(source_id)?.racial_event_choice.clone();
+        let choice = serde_json::to_value(choice)
+            .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+        match op.get("kind").and_then(Value::as_str) {
+            Some("power-play") => {
+                let before = faction(&self.state, actor)?.unrest;
+                let amount = choice.get("unrest").cloned().unwrap_or_else(|| json!(0));
+                let raise: EffectOp =
+                    literal(json!({"op": "adjustUnrest", "amount": amount, "who": "actor"}))?;
+                self.apply_ops(actor, source_id, &[raise], &[])?;
+                let gained = faction(&self.state, actor)?.unrest - before;
+                if gained > 0 {
+                    let mark: EffectOp =
+                        literal(json!({"op": "addMark", "mark": "shadow", "amount": gained}))?;
+                    let target: Vec<String> = targets.iter().take(1).cloned().collect();
+                    self.apply_ops(actor, source_id, &[mark], &target)?;
+                }
+            }
+            Some("reputation") => {
+                let ambassador = self
+                    .ambassador_card(faction(&self.state, actor)?)
+                    .ok_or_else(|| EngineError::Rejected("No current ambassador.".to_owned()))?;
+                let mut amount = choice
+                    .get("fleets")
+                    .and_then(Value::as_array)
+                    .map_or(0.0, |fleets| fleets.len() as f64);
+                for mark in [MarkName::Destiny, MarkName::Shadow, MarkName::Vorlon] {
+                    amount += self.mark_total(ambassador, mark)?;
+                }
+                if amount > 0.0 {
+                    let target = ambassador.id.clone();
+                    let boost: EffectOp = literal(json!({
+                        "op": "continuousAbility", "ability": "diplomacy", "amount": amount,
+                        "until": "endOfTurn",
+                    }))?;
+                    self.apply_ops(actor, source_id, &[boost], &[target])?;
+                }
+            }
+            _ => {
+                let mut narns = Vec::new();
+                for card in controlled(&self.state.instances, actor) {
+                    if self.in_play(card)
+                        && self.def(card)?.primary_type == CardType::Character
+                        && self.loyal_to(card, Some("Narn"))?
+                    {
+                        narns.push(card.id.clone());
+                    }
+                }
+                for target in narns {
+                    let resist: EffectOp = literal(json!({
+                        "op": "grantAttackDamageResist", "amount": 3, "until": "endOfTurn",
+                    }))?;
+                    self.apply_ops(actor, source_id, &[resist], &[target])?;
+                }
+                if self.faction_mark_total(faction(&self.state, actor)?, MarkName::Destiny)? >= 5.0 {
+                    let id = format!("event-return-{}", self.state.next_serial);
+                    self.state.next_serial += 1;
+                    let item = literal(json!({
+                        "id": id, "actor": actor, "sourceId": source_id,
+                        "generation": self.instance(source_id)?.entry_generation,
+                        "turn": self.state.turn, "resolved": false,
+                    }))?;
+                    self.state.end_turn_event_returns.get_or_insert_default().push(item);
+                    self.record_benefit(json!({
+                        "kind": "eventRecovery", "ruleEffectId": id, "seatId": actor, "amount": 1,
+                    }))?;
+                }
+            }
+        }
+        self.instance_mut(source_id)?.racial_event_choice = None;
+        Ok(())
     }
 
 }
