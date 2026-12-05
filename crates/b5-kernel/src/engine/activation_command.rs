@@ -33,7 +33,9 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 69] = [
+const COMMAND_KEYS: [&str; 71] = [
+    "supportStrengthAbility",
+    "requireInfluenceRewardRace",
     "purgeFactionMarkCost",
     "rotateTargetAndPurgeMark",
     "optionalRestoreUpTo",
@@ -1741,7 +1743,7 @@ fields
             if mark_payment.len() as f64 != cost.amount as f64
                 || mark_payment.iter().any(|id| !holders.iter().any(|(holder, _)| holder.id == *id))
                 || holders.iter().any(|(holder, count)| {
-                    mark_payment.iter().filter(|id| **id == holder.id).count() as i64 > *count
+                    i64::try_from(mark_payment.iter().filter(|id| **id == holder.id).count()).map_or(true, |held| held > *count)
                 })
             {
                 return rejected("That mark payment changed.");

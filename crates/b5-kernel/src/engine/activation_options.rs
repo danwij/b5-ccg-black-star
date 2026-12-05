@@ -26,7 +26,9 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 78] = [
+const SUPPORTED_KEYS: [&str; 80] = [
+    "supportStrengthAbility",
+    "requireInfluenceRewardRace",
     "purgeFactionMarkCost",
     "rotateTargetAndPurgeMark",
     "optionalRestoreUpTo",
@@ -1585,6 +1587,32 @@ impl Engine {
             }
             if self.purge_mark_blocked(cost.mark)? || total < cost.amount as f64 {
                 return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, requireInfluenceRewardRace and supportStrengthAbility
+        if ability.require_influence_reward_race.is_some() || ability.support_strength_ability.is_some() {
+            let Some(conflict) = self.state.conflicts.iter().find(|c| Some(c.id.as_str()) == target_id) else {
+                return Ok(false);
+            };
+            if let Some(race) = ability.require_influence_reward_race.as_ref() {
+                let wanted = serde_json::to_value(race).ok();
+                let mut rewarded = false;
+                for seat in active_factions(&self.state) {
+                    rewarded |= serde_json::to_value(&seat.race).ok() == wanted
+                        && super::stat_reads::conflict_can_reward_faction(&self.state, conflict, &seat.seat_id)?;
+                }
+                if !rewarded {
+                    return Ok(false);
+                }
+            }
+            if let Some(used) = ability.support_strength_ability {
+                let named = super::participation::ability_named(&conflict.r#type) == Some(used)
+                    || conflict.alternate_participation_abilities.contains(&used);
+                if !named
+                    || !self.ability_use_allowed(source, used, crate::model::SupportOrOppose::Support, conflict, used)?
+                {
+                    return Ok(false);
+                }
             }
         }
         // ts: Engine.activatedTargetLegal, the five combined marks of agendaRoundNeutralize
