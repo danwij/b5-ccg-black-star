@@ -1840,6 +1840,12 @@ impl Engine {
             if pending.resume.get("kind").and_then(Value::as_str) == Some("kosh") {
                 return self.finish_kosh(actor, pending, &option);
             }
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("repair") {
+                return self.finish_jump_repair(actor, pending, &option);
+            }
+            if pending.resume.get("kind").and_then(Value::as_str) == Some("gear-upkeep") {
+                return self.finish_gear_upkeep(pending, &option);
+            }
             if pending.resume.get("kind").and_then(Value::as_str) != Some("galen-mark") {
                 return unsupported("resolveOptionNative: ongoing-card choice");
             }

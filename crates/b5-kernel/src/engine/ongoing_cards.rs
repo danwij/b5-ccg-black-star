@@ -5,11 +5,12 @@ use serde_json::{Value, json};
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{faction, literal},
+    helpers::{controlled, faction, literal},
     random::random_shuffle,
 };
 use crate::model::{
-    EffectOp, MarkName, PendingChoice, PhaseName, ZoneName, js::contains_word_ignore_ascii_case,
+    AbilityName, CardInstance, CardType, EffectOp, EnhancementOrContingencyOrAftermath, MarkName,
+    PendingChoice, PhaseName, ZoneName, js::contains_word_ignore_ascii_case,
 };
 
 impl Engine {
@@ -65,6 +66,7 @@ impl Engine {
                     "amount": 1, "effectTurn": turn,
                 }))
             }
+            Some("jump-gate") => self.prompt_jump_repair(actor, source_id),
             Some("kosh") => self.prompt_kosh(actor, source_id),
             Some("portrait") => self.apply_portrait_of_the_past(actor),
             other => Err(EngineError::unsupported_named(
@@ -80,31 +82,48 @@ impl Engine {
         let mut options = Vec::new();
         let mut amount = 0_u32;
         while f64::from(amount) <= max {
+            let marks = (f64::from(amount) / 3.0).floor();
             options.push(json!({
                 "id": amount.to_string(),
-                "label": format!("Apply {amount} influence; gain {} temporary Vorlon Marks", (f64::from(amount) / 3.0).floor()),
+                "label": format!("Apply {amount} influence; gain {marks} temporary Vorlon Marks"),
             }));
             amount += 1;
         }
+        self.ongoing_prompt(actor, source_id, "kosh", options, json!({}))
+    }
+
+    // ts: Engine.ongoingPrompt, a public single choice
+    fn ongoing_prompt(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        kind: &str,
+        options: Vec<Value>,
+        extra: Value,
+    ) -> EngineResult<()> {
         if options.is_empty() {
             return Err(EngineError::Rejected("There is no legal choice for that ability.".to_owned()));
         }
         let source = self.instance(source_id)?;
         let name = self.def(source)?.name.clone();
-        let Value::Object(mut resume) = json!({
-            "flow": "ongoing-choice", "kind": "kosh", "sourceId": source_id,
-            "generation": source.entry_generation, "turn": self.state.turn,
-        }) else {
+        let (Value::Object(mut resume), Value::Object(extra)) = (
+            json!({
+                "flow": "ongoing-choice", "kind": kind, "sourceId": source_id,
+                "generation": source.entry_generation, "turn": self.state.turn,
+            }),
+            extra,
+        ) else {
             return Err(EngineError::Invariant("an ongoing resume is not an object"));
         };
         if let Some(action) = &self.context.current_source_action_id {
             resume.insert("actionId".to_owned(), json!(action));
         }
+        resume.extend(extra);
         let choice = self.choice(
             json!({
                 "questionSourceId": source_id, "chooserSeat": actor, "kind": "list",
                 "optional": false, "visibility": "public",
-                "prompt": format!("{name}: choose kosh."),
+                "prompt": format!("{name}: choose {kind}."),
                 "publicPrompt": format!("{} is resolving {name}.", self.name(actor)),
                 "options": options, "min": 1, "max": 1,
             }),
@@ -112,6 +131,165 @@ impl Engine {
         )?;
         self.prompt(choice);
         Ok(())
+    }
+
+    // ts: the source check of Engine.finishOngoingChoice
+    fn ongoing_choice_source(&self, pending: &PendingChoice) -> EngineResult<String> {
+        let changed = || EngineError::Rejected("That ongoing-card source changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
+            || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || !self.in_play(source)
+            || self.host_text_blanked(source)?
+        {
+            return Err(changed());
+        }
+        Ok(id.to_owned())
+    }
+
+    // ts: Engine.ongoingReady
+    fn ongoing_ready(&self, actor: &str, card: &CardInstance, key: &str) -> EngineResult<bool> {
+        Ok(self.character_action_authority(actor, card)?
+            && self.in_play(card)
+            && !self.character_action_rotated(card)?
+            && (!card.neutralized && card.neutralized_at_turn != Some(self.state.turn)
+                || self.leaders_world_theo_allowed(card)?)
+            && !self.host_text_blanked(card)?
+            && !self.action_banned(card, key)?
+            && self.can_rotate_card_for_cost(card)?)
+    }
+
+    fn jump_repairers(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut result = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if card.zone == ZoneName::InnerCircle
+                && self.def(card)?.primary_type == CardType::Character
+                && self.ongoing_ready(actor, card, "jump-repair")?
+            {
+                result.push(card);
+            }
+        }
+        Ok(result)
+    }
+
+    // ts: Engine.applyOngoingCard, the jump-gate kind
+    fn prompt_jump_repair(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let mut options = Vec::new();
+        let mut entries = serde_json::Map::new();
+        for card in self.jump_repairers(actor)? {
+            let label = format!("Rotate {} and apply 1 influence", self.def(card)?.name);
+            options.push(json!({"id": card.id, "label": label}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        self.ongoing_prompt(actor, source_id, "repair", options, json!({"entries": entries}))
+    }
+
+    // ts: Engine.ongoingActivationLegal, the jump-gate kind
+    pub(super) fn jump_gate_activation_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<bool> {
+        let Some(host) = source.attached_to.as_ref().and_then(|id| self.state.instances.get(id))
+        else {
+            return Ok(false);
+        };
+        Ok(source.converted_card_type
+            == Some(EnhancementOrContingencyOrAftermath::Aftermath)
+            && self.in_play(host)
+            && host.controller_seat == actor
+            && self.payment_spendable(faction(&self.state, actor)?)? >= 1.0
+            && !self.jump_repairers(actor)?.is_empty())
+    }
+
+    // ts: Engine.finishOngoingChoice, the repair kind
+    pub(super) fn finish_jump_repair(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        selected: &str,
+    ) -> EngineResult<()> {
+        let source_id = self.ongoing_choice_source(pending)?;
+        let moved = || EngineError::Rejected("That selected entry changed.".to_owned());
+        let stale = || EngineError::Rejected("That repair payment changed.".to_owned());
+        let payer = self.state.instances.get(selected).ok_or_else(moved)?;
+        if pending.resume.get("entries").and_then(|entries| entries.get(selected))
+            .and_then(Value::as_i64) != Some(payer.entry_generation)
+        {
+            return Err(moved());
+        }
+        if !self.jump_gate_activation_legal(actor, self.instance(&source_id)?)?
+            || !self.ongoing_ready(actor, payer, "jump-repair")?
+        {
+            return Err(stale());
+        }
+        if let Some(error) = self.pay_influence(actor, 1.0)? {
+            return Err(EngineError::Rejected(error));
+        }
+        self.begin_card_action(selected, "jump-repair")?;
+        self.rotate_for_cost(selected, actor)?;
+        let counters = self.instance_mut(&source_id)?.effect_counters.get_or_insert_default();
+        let repairs = counters.get("repair").copied().unwrap_or(0) + 1;
+        counters.insert("repair".to_owned(), repairs)?;
+        let source = self.instance(&source_id)?;
+        let host_id = source.attached_to.as_deref().ok_or_else(stale)?;
+        let host = self.instance(host_id)?;
+        let military = self.reader().base_ability(host, &*self.def(host)?, AbilityName::Military)?;
+        if repairs as f64 > military {
+            self.remove_instance(&source_id, ZoneName::Discard)?;
+        }
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.promptOngoingUpkeep, one source with mobilization tokens
+    pub(super) fn prompt_gear_upkeep(
+        &mut self,
+        source_id: &str,
+        cost: i64,
+        winners: Value,
+    ) -> EngineResult<()> {
+        let actor = self.instance(source_id)?.controller_seat.clone();
+        let mut options = vec![json!({"id": "remove", "label": "Remove one mobilization token"})];
+        if self.payment_spendable(faction(&self.state, &actor)?)? >= cost as f64 {
+            options.push(json!({"id": "pay", "label": format!("Apply {cost} influence")}));
+        }
+        self.ongoing_prompt(&actor, source_id, "gear-upkeep", options, json!({"winners": winners}))
+    }
+
+    // ts: Engine.finishOngoingChoice, the gear-upkeep kind
+    pub(super) fn finish_gear_upkeep(
+        &mut self,
+        pending: &PendingChoice,
+        selected: &str,
+    ) -> EngineResult<()> {
+        let source_id = self.ongoing_choice_source(pending)?;
+        let source = self.instance(&source_id)?;
+        let controller = source.controller_seat.clone();
+        let tokens = source
+            .effect_counters
+            .as_ref()
+            .and_then(|counters| counters.get("mobilization"))
+            .copied()
+            .unwrap_or(0);
+        match selected {
+            "pay" => {
+                if let Some(error) = self.pay_influence(&controller, tokens as f64)? {
+                    return Err(EngineError::Rejected(error));
+                }
+            }
+            "remove" => {
+                let counters = self.instance_mut(&source_id)?.effect_counters.get_or_insert_default();
+                counters.insert("mobilization".to_owned(), (tokens - 1).max(0))?;
+            }
+            _ => return Err(EngineError::Rejected("Choose upkeep or remove one token.".to_owned())),
+        }
+        let turn = self.state.turn;
+        let counters = self.instance_mut(&source_id)?.effect_counters.get_or_insert_default();
+        counters.insert("gearPaid".to_owned(), turn)?;
+        let winners = pending.resume.get("winners").cloned().unwrap_or_default();
+        self.state.ongoing_victory_checkpoint = Some(literal(winners)?);
+        self.check_victory()
     }
 
     // ts: Engine.ongoingActivationLegal, the kosh kind
@@ -131,16 +309,7 @@ impl Engine {
         pending: &PendingChoice,
         selected: &str,
     ) -> EngineResult<()> {
-        let changed = || EngineError::Rejected("That ongoing-card source changed.".to_owned());
-        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
-        let source = self.state.instances.get(id).ok_or_else(changed)?;
-        if pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
-            || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
-            || !self.in_play(source)
-            || self.host_text_blanked(source)?
-        {
-            return Err(changed());
-        }
+        let id = self.ongoing_choice_source(pending)?;
         let unavailable =
             || EngineError::Rejected("Kosh’s Vorlon grant is unavailable.".to_owned());
         if !self.kosh_activation_legal(actor)?
@@ -160,8 +329,7 @@ impl Engine {
         let before = self.mark_total(ambassador, MarkName::Vorlon)?;
         let gain = (amount / 3.0).floor();
         let op: EffectOp = literal(json!({"op": "addMark", "mark": "vorlon", "amount": gain}))?;
-        let source_id = id.to_owned();
-        self.apply_ops(actor, &source_id, &[op], std::slice::from_ref(&target))?;
+        self.apply_ops(actor, &id, &[op], std::slice::from_ref(&target))?;
         let after = self.mark_total(self.instance(&target)?, MarkName::Vorlon)?;
         let grant = literal(json!({
             "actor": actor, "amount": gain.max(after - before), "turn": self.state.turn,
@@ -228,7 +396,7 @@ impl Engine {
             return Ok(Some(trace));
         }
         // An event's own play paths (committed, bypassing negation, in its window) are not traced.
-        if self.def(source)?.primary_type == crate::model::CardType::Event {
+        if self.def(source)?.primary_type == CardType::Event {
             return Err(EngineError::Unsupported("doomedSearchSource: an event"));
         }
         Ok(None)
