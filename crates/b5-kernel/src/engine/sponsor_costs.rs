@@ -435,7 +435,7 @@ impl Engine {
             }
             if teep_discount != 0.0 && target_loyal("Neutral")? {
                 let teep = match target {
-                    Some(_) => return Err(EngineError::Unsupported("preDamageAbility")),
+                    Some(target) => self.reader().pre_damage_ability(target, &*self.def(target)?, AbilityName::Psi, &[])? > 0.0,
                     None => definition.printed_abilities.psi.unwrap_or(0) > 0,
                 };
                 if teep {
@@ -467,7 +467,7 @@ impl Engine {
             if typed {
                 let teep_ok = if recruit.teep.unwrap_or(false) {
                     match target {
-                        Some(_) => return Err(EngineError::Unsupported("preDamageAbility")),
+                        Some(target) => self.reader().pre_damage_ability(target, &*self.def(target)?, AbilityName::Psi, &[])? > 0.0,
                         None => definition.printed_abilities.psi.unwrap_or(0) > 0,
                     }
                 } else {

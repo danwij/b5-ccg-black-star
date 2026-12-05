@@ -2297,7 +2297,14 @@ impl Engine {
                 return Ok(false);
             }
         }
-        guard(set(event.require_ready_positive_psi_target), "preDamageAbility")?;
+        if set(event.require_ready_positive_psi_target)
+            && (self.def(target)?.primary_type != CardType::Character
+                || target.rotated
+                || target.neutralized
+                || self.reader().pre_damage_ability(target, &*self.def(target)?, AbilityName::Psi, &[])? <= 0.0)
+        {
+            return Ok(false);
+        }
         if set(event.promote_own_loyal_conspiracy)
             && (!own
                 || target.zone != ZoneName::Support
