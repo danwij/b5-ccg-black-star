@@ -600,7 +600,8 @@ impl Engine {
                 databases += 1;
             }
         }
-        Ok((databases * (self.active_isa_members().len() / 2)) as f64)
+        // `floor(members / 2)`
+        Ok((databases * (self.active_isa_members().len() >> 1)) as f64)
     }
 
     // ts: Engine.resist, with its trace. `conflict_id` is an explicit conflictId; `None` takes
