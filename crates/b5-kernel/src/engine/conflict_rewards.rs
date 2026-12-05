@@ -1799,6 +1799,15 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "eventStateTreatment"
+                            || kind == "discardControlledCharacterOnFailure"
+                            || kind == "conflictInfluenceChoice"
+                            || kind == "unexpectedActivity"
+                            || kind == "takeSupportingControl"
+                            || kind == "retrieveDiscardToHand"
+                            || kind == "drawCards"
+                            || kind == "discardControlledCharacterOnFailure"
+                            || kind == "grantChaos"
                             || kind == "grantAttackDamageResist"
                             || kind == "racialEvent"
                             || kind == "grantAbilityAction"
@@ -3284,6 +3293,14 @@ impl Engine {
             "grantAbilityAction" => self.apply_grant_ability_action(actor, source_id, op, targets),
             "racialEvent" => self.apply_racial_event(actor, source_id, op, targets),
             "grantAttackDamageResist" => self.apply_attack_damage_resist(op, targets),
+            "unexpectedActivity" => self.apply_unexpected_activity(actor, source_id, targets),
+            "conflictInfluenceChoice" => self.prompt_conflict_influence_choice(actor, source_id),
+            "discardControlledCharacterOnFailure" => {
+                self.prompt_character_penalty(actor, source_id, op)
+            }
+            "eventStateTreatment" => {
+                self.apply_state_treatment(actor, source_id, op, targets)
+            }
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),

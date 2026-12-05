@@ -1988,7 +1988,7 @@ impl Engine {
             && self.can_rotate_for_activation(card, actor)?)
     }
 
-    fn prompt_ordered_discard_target(
+    pub(super) fn prompt_ordered_discard_target(
         &mut self,
         actor: &str,
         source: &crate::model::IdGeneration,
