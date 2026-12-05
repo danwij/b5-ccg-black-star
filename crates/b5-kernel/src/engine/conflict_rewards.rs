@@ -1798,6 +1798,7 @@ impl Engine {
                             || kind == "councilVote"
                             || kind == "continuityCard"
                             || kind == "ongoingCard"
+                            || kind == "eventStateTreatment"
                             || kind == "discardControlledCharacterOnFailure"
                             || kind == "conflictInfluenceChoice"
                             || kind == "unexpectedActivity"
@@ -3295,6 +3296,9 @@ impl Engine {
             "conflictInfluenceChoice" => self.prompt_conflict_influence_choice(actor, source_id),
             "discardControlledCharacterOnFailure" => {
                 self.prompt_character_penalty(actor, source_id, op)
+            }
+            "eventStateTreatment" => {
+                self.apply_state_treatment(actor, source_id, op, targets)
             }
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
             "continuityCard" => self.apply_continuity_card(actor, source_id, op),
