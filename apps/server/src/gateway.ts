@@ -201,9 +201,6 @@ export class GameGateway {
     if (!session) {
       return { direct: [{ type: "error", code: "auth", message: "Authenticate before using the table." }], projections: [] };
     }
-    if (this.matchAuthority && message.type === "createPractice") {
-      return { direct: [{ type: "error", code: "match", message: "This table type requires the TypeScript match engine." }], projections: [] };
-    }
     if (message.type === "createTutorial") {
       try {
         const prepared = createTutorialEngine(message.displayName || session.displayName);
@@ -236,12 +233,16 @@ export class GameGateway {
       try {
         const player = this.computerPlayers.get(message.computerPlayerId ?? DEFAULT_PLAYER_ID);
         const prepared = createPracticeEngine(message.playerDeckId, message.computerDeckId, message.displayName || session.displayName, randomInt(0x7fffffff),
-          (engine, decks) => this.record?.(engine, engine.state.factions.map((faction, index) => ({
-            ...faction, token: "", controller: index === 0 ? "human" : "computer", acknowledged: true,
-            deck: decks[index].deck, deckName: decks[index].saved.title, deckSelectionId: decks[index].saved.id,
-            computerPlayerId: index === 1 ? player.definition.id : undefined,
-            computerPlayerHash: index === 1 ? player.hash : undefined,
-          }))), this.decks);
+          (engine, decks) => {
+            // Before the recorder, which wraps the authority's apply.
+            this.selectMatchAuthority(engine);
+            this.record?.(engine, engine.state.factions.map((faction, index) => ({
+              ...faction, token: "", controller: index === 0 ? "human" : "computer", acknowledged: true,
+              deck: decks[index].deck, deckName: decks[index].saved.title, deckSelectionId: decks[index].saved.id,
+              computerPlayerId: index === 1 ? player.definition.id : undefined,
+              computerPlayerHash: index === 1 ? player.hash : undefined,
+            })));
+          }, this.decks);
         const seats: SeatRecord[] = prepared.setups.map((setup, index) => ({ ...setup,
           token: index === 0 ? session.token : `computer-${randomUUID()}`, controller: index === 0 ? "human" : "computer",
           computerPolicy: index === 1 ? "heuristic" : undefined,

@@ -89,3 +89,21 @@ it.skipIf(!addon)("opens the tutorial on rust-resident, reads the introduction a
   engine = gateway.engineForSeat(token)!;
   expect(engine.state.tutorial).toEqual(saved.tutorial);
 });
+
+// A deck pair whose opening stays clear of the engine guards the lanes still own.
+it.skipIf(!addon)("opens a practice table against the computer on rust-resident and resumes it", async () => {
+  const { authority } = configureServerKernel("rust-resident", addon);
+  const store = new MemoryMatchStore();
+  let gateway = new GameGateway(store, undefined, undefined, undefined, authority);
+  const { token } = gateway.openSession("Player");
+  const made = await gateway.handle(token, { type: "createPractice", displayName: "Player", playerDeckId: "minbari-fleets", computerDeckId: "narn-war" });
+  expect(made.direct.filter(message => message.type === "error")).toEqual([]);
+  let engine = gateway.engineForSeat(token)!;
+  expect(authority!.isOpen(engine)).toBe(true);
+  const saved = (await store.load(engine.state.matchId))!.snapshot;
+  const matchId = engine.state.matchId;
+  gateway = new GameGateway(store, undefined, undefined, undefined, authority);
+  expect(await gateway.resume(matchId)).toBe(true);
+  engine = gateway.engineForSeat(token)!;
+  expect(engine.snapshot()).toEqual(saved);
+});
