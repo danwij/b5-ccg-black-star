@@ -4255,6 +4255,10 @@ impl Engine {
                 Ok(())
             }
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "assemblyEvent" => {
+                let kind = op.get("kind").and_then(Value::as_str).ok_or(EngineError::Invariant("an assembly kind is missing"))?;
+                self.apply_assembly(actor, source_id, kind)
+            }
             "entryEconomy" => self.apply_entry_economy(actor, source_id, op, targets),
             "schedulePowerBonus" => {
                 let bonus = literal(json!({

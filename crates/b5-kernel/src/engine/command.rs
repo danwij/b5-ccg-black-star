@@ -732,7 +732,7 @@ fn recovery_checkpoint_command(command: &MatchCommand, state: &crate::model::Mat
             })
         }
         ("submitChoice", Some("duel-return")) => pending.question_source_id.as_deref(),
-        ("submitChoice", Some("political-event-pair" | "political-event-amount" | "entry-policy-selection" | "entry-economy-choice" | "entry-economy-cost")) => {
+        ("submitChoice", Some("political-event-pair" | "political-event-amount" | "entry-policy-selection" | "entry-economy-choice" | "entry-economy-cost" | "assembly-choice")) => {
             pending.resume.get("sourceId").and_then(Value::as_str)
         }
         ("submitChoice", Some("card-play-negation")) => {

@@ -2142,8 +2142,11 @@ impl Engine {
         if behavior.chrysalis.unwrap_or(false) {
             return unsupported("chrysalisPairs");
         }
-        if behavior.assembly.is_some() {
-            return unsupported("assemblyPlayable");
+        // ts: Engine.assemblyPlayable: council and rebirth have no entry requirement
+        if behavior.assembly.is_some_and(|kind| {
+            !serde_json::to_value(kind).is_ok_and(|kind| kind == "council" || kind == "rebirth")
+        }) {
+            return unsupported("assemblyPlayable: assets, desperate or return");
         }
         match behavior.participation_event {
             Some(EventBehaviorParticipationEvent::AboveItAll) => {

@@ -1005,7 +1005,12 @@ impl Engine {
                 "preparePoliticalEvent",
             )?;
         }
-        guard(event.assembly.is_some(), "prepareAssembly")?;
+        guard(
+            event.assembly.is_some_and(|kind| {
+                !serde_json::to_value(kind).is_ok_and(|kind| kind == "council" || kind == "rebirth")
+            }),
+            "prepareAssembly",
+        )?;
         match event.entry_economy {
             Some(kind @ (crate::model::EventBehaviorEntryEconomy::Business | crate::model::EventBehaviorEntryEconomy::Visitor)) => {
                 if self.prepare_business_entry(actor, card_id, kind == crate::model::EventBehaviorEntryEconomy::Visitor)? {
@@ -4300,13 +4305,22 @@ impl Engine {
                 || state.pending.as_ref().is_some_and(|pending| {
                     matches!(
                         pending.resume.get("flow").and_then(Value::as_str),
-                        Some("assembly-choice" | "neutralization-restore")
+                        Some("neutralization-restore")
                     )
                 }),
             "finishPlay: a rule the event left",
         )?;
         // ts: the ongoing duties of Engine.finishPlay
         let play = self.state.event_plays.last().map(|play| play.id.clone());
+        // ts: Engine.finishPlay, binding an open assembly choice to its play
+        let generation = self.instance(card_id)?.entry_generation;
+        if let Some(pending) = self.state.pending.as_mut()
+            && pending.resume.get("flow").and_then(Value::as_str) == Some("assembly-choice")
+            && pending.resume.get("sourceId").and_then(Value::as_str) == Some(card_id)
+        {
+            pending.resume.insert("eventPlayId".to_owned(), json!(play))?;
+            pending.resume.insert("generation".to_owned(), json!(generation))?;
+        }
         for rule in self.state.ongoing_duties.iter_mut().flatten() {
             if rule.source_id == card_id && rule.play_id.is_none() {
                 rule.play_id.clone_from(&play);

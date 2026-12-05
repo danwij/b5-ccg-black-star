@@ -1287,6 +1287,7 @@ impl Engine {
                     | "ongoing-counter"
                     | "response-card"
                     | "entry-policy-selection"
+                    | "assembly-choice"
                     | "entry-economy-choice"
                     | "entry-economy-cost"
                     | "first-free-type"
@@ -1822,6 +1823,9 @@ impl Engine {
         }
         if flow == Some("buy") {
             return self.finish_buy(actor, &option);
+        }
+        if flow == Some("assembly-choice") {
+            return self.finish_assembly(actor, option_ids, pending);
         }
         if matches!(flow, Some("entry-economy-choice" | "entry-economy-cost")) {
             return self.finish_business_entry_choice(actor, pending, option_ids);
