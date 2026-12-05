@@ -797,4 +797,23 @@ impl Engine {
         applied
     }
 
+    // ts: the grantChaos op of Engine.applyApplicableOps
+    pub(super) fn apply_grant_chaos(
+        &mut self,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let id = targets.first().map_or(source_id, String::as_str);
+        if self.state.instances.get(id).is_none() || !self.effect_application_allows(id)? {
+            return Ok(());
+        }
+        let amount = op
+            .get("amount")
+            .and_then(Value::as_i64)
+            .ok_or(EngineError::Unsupported("grantChaos: a fractional amount"))?;
+        self.instance_mut(id)?.chaos += amount;
+        Ok(())
+    }
+
 }
