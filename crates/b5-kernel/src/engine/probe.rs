@@ -251,6 +251,7 @@ pub const METHODS: &[&str] = &[
     "eventAdditionalTargetLegal",
     "abilityTradeCharacters",
     "aidEntryFee",
+    "promptActionStartPayments",
     "collarGunTarget",
     "ongoingTauntsRecord",
     "openAggressionAllowed",
@@ -5047,6 +5048,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let conflict: ConflictState = arguments.parsed(2)?;
             json(engine.collar_gun_target(arguments.text(0)?, arguments.card(1)?, &conflict)?)
         }
+        "promptActionStartPayments" if args.is_empty() => mutate(engine, Engine::prompt_action_start_payments),
         "nextCardSaving" if args.len() == 1 => {
             json(JsNumber(engine.next_card_saving(arguments.text(0)?)))
         }
