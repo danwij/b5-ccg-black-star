@@ -12,7 +12,7 @@ use serde_json::Value;
 
 impl Engine {
     /// The continuations that make both lists empty.
-    fn anytime_suspended(&self) -> bool {
+    pub(super) fn anytime_suspended(&self) -> bool {
         self.state.status != Status::Playing
             || self.state.damage_command_continuation.is_some()
             || self.state.discard_command_continuation.is_some()
@@ -135,7 +135,7 @@ impl Engine {
     }
 
     /// A character already reserved by an announced entry cannot enter a second time.
-    fn free_entry_announced(&self, card: &CardInstance, keys: &[&str]) -> bool {
+    pub(super) fn free_entry_announced(&self, card: &CardInstance, keys: &[&str]) -> bool {
         self.state
             .pending
             .iter()

@@ -584,7 +584,7 @@ impl Engine {
 
     // ts: Engine.finishSponsor
     /// A character sponsor performs the action, so it runs under that performer.
-    fn finish_sponsor(
+    pub(super) fn finish_sponsor(
         &mut self,
         actor: &str,
         instance_id: &str,
@@ -957,14 +957,14 @@ impl Engine {
         )?;
         let seductive = mode == Some(CardInstanceSponsorActionMode::Seductive);
         let affirm = mode == Some(CardInstanceSponsorActionMode::AffirmAlliance);
-        guard(
-            self.state
+        // ts: freeEntry: an announced free character entry, or the event's free entry.
+        let free_entry = free_agenda_entry
+            || self
+                .state
                 .free_character_entries
                 .as_ref()
                 .and_then(|entries| entries.last())
-                .is_some_and(|entry| entry.card_id == card.id),
-            "finishSponsor: a free entry",
-        )?;
+                .is_some_and(|entry| entry.card_id == card.id);
         let definition = self.def(card)?.into_owned();
         if let Some(need) = character.and_then(|c| c.sponsor_into_faction_with_marks.as_ref()) {
             let entry = faction(&self.state, destination)?;
@@ -978,13 +978,14 @@ impl Engine {
             return rejected("That Talia destination changed.");
         }
         let sponsor = self.state.instances.get(sponsor_id);
-        let faction_sponsor = sponsor_id == "faction"
-            && (free_agenda_entry || affirm || seductive || self.faction_may_sponsor(seat, card)?);
+        let faction_sponsor = free_entry
+            || sponsor_id == "faction"
+                && (affirm || seductive || self.faction_may_sponsor(seat, card)?);
         let legal = if seductive {
             self.can_sponsor(seat, card, false, true)?
                 && self.seductive_character_legal(seat, card)?
         } else {
-            self.can_sponsor(seat, card, false, free_agenda_entry)?
+            self.can_sponsor(seat, card, false, free_entry)?
                 && (faction_sponsor
                     || match sponsor {
                         Some(sponsor) => {
@@ -1052,7 +1053,7 @@ impl Engine {
             .sponsorship_host_id
             .clone()
             .filter(|host| !host.is_empty());
-        if !free_agenda_entry {
+        if !free_entry {
             if self.sponsor_discount_offers(actor, instance_id, sponsor_id, destination)? {
                 return Ok(());
             }
@@ -1062,7 +1063,7 @@ impl Engine {
         }
         let seat = faction(&self.state, actor)?;
         let card = self.must_control_hand(actor, instance_id)?;
-        let cost = if free_agenda_entry {
+        let cost = if free_entry {
             self.agenda_round_fee(actor)? + self.unrest_play_surcharge(actor)?
                 + self.shadow_card_surcharge(seat, &definition)? + self.sponsor_text_application(&definition)?
         } else {
@@ -1073,7 +1074,7 @@ impl Engine {
             };
             cost
         };
-        let payable = if free_agenda_entry || seductive {
+        let payable = if free_entry || seductive {
             cost
         } else {
             self.sponsor_payable(seat, &definition, cost)?
@@ -1123,7 +1124,7 @@ impl Engine {
         let seat = faction(&self.state, actor)?;
         let ordinary_applied = seat.applied_influence - applied_before;
         let temporary_applied = temporary_before - seat.temporary_influence;
-        let uses = if free_agenda_entry { Vec::new() } else { self.state.acolyte_uses.clone().unwrap_or_default() };
+        let uses = if free_entry { Vec::new() } else { self.state.acolyte_uses.clone().unwrap_or_default() };
         let (acolyte_rotations, discards) = self.apply_acolyte_uses(actor, &uses)?;
         if let Some(id) = location_id {
             self.rotate_for_cost(&id, actor)?;
@@ -1240,7 +1241,7 @@ impl Engine {
             };
             self.complete_sponsor_action_event(actor, instance_id, receipt)?;
         }
-        if !free_agenda_entry {
+        if !free_entry {
             self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)?;
         }
         if self.state.pending.as_ref().and_then(|p| p.flow()) == Some("group-effect-race") {
