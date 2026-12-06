@@ -2296,7 +2296,18 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(event.rotation_target_comparison.is_some(), "eventRotationCandidates")?;
+        if event.rotation_target_comparison.is_some() {
+            let mut legal = false;
+            for payer in self.event_rotation_candidates(actor, event)? {
+                if self.rotation_comparison_legal(event, payer, target)? {
+                    legal = true;
+                    break;
+                }
+            }
+            if !legal {
+                return Ok(false);
+            }
+        }
         // ts: Engine.targetConflicts
         if set(event.require_conflict_target_character)
             && !self.state.conflicts.iter().any(|conflict| {
@@ -2319,10 +2330,14 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(
-            set(event.rotation_source_different_from_target),
-            "eventRotationCandidates",
-        )?;
+        if set(event.rotation_source_different_from_target)
+            && !self
+                .event_rotation_candidates(actor, event)?
+                .iter()
+                .any(|card| card.id != target.id)
+        {
+            return Ok(false);
+        }
         if set(event.require_target_positive_psi)
             && (!character
                 || self
@@ -4484,5 +4499,41 @@ impl Engine {
         card.event_irreversible_reason = None;
         card.entry_policy_choice = None;
         Ok(())
+    }
+}
+
+impl Engine {
+    // ts: Engine.rotationComparisonLegal
+    /// Whether `target` is a legal rotation target of the event for the rotating `payer`: ready, in
+    /// play and weaker in the compared ability than the payer.
+    pub(crate) fn rotation_comparison_legal(
+        &self,
+        event: &EventBehavior,
+        payer: &CardInstance,
+        target: &CardInstance,
+    ) -> EngineResult<bool> {
+        let Some(spec) = event.rotation_target_comparison.as_ref() else {
+            return Ok(true);
+        };
+        if !self.in_play(target) || target.rotated || target.neutralized {
+            return Ok(false);
+        }
+        // `canRotateCard(target, controller, "effect")` skips the restricted-fleet clause that the
+        // cost purpose applies.
+        let restricted_fleet = self.behavior(target)?.is_some_and(|b| {
+            b.fleet.as_ref().is_some_and(|fleet| {
+                fleet.rotation_only_attack_repair_or_marked_support == Some(true)
+                    || fleet.marked_support_priority == Some(true)
+            })
+        });
+        if restricted_fleet && !self.host_text_blanked(target)? {
+            return Err(EngineError::Unsupported("canRotateCard: an effect rotation of a restricted fleet"));
+        }
+        if !self.can_rotate_card_for_cost(target)? {
+            return Ok(false);
+        }
+        let reader = self.reader();
+        Ok(reader.current_ability(target, &*self.def(target)?, spec.target)?
+            < reader.current_ability(payer, &*self.def(payer)?, spec.source)?)
     }
 }
