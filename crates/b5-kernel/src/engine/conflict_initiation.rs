@@ -144,7 +144,13 @@ impl Engine {
             return Ok(());
         }
         let mut restricted =
-            self.isa_declaration_restriction(initiator, &conflict.r#type, target, card_target)?;
+            self.isa_declaration_restriction(
+                initiator,
+                &conflict.r#type,
+                &conflict.behavior_id,
+                target,
+                card_target,
+            )?;
         if let Some((first, second)) = conflict.pair_targets.as_ref() {
             for pair in [first, second] {
                 if restricted {
@@ -153,6 +159,7 @@ impl Engine {
                 restricted = self.isa_declaration_restriction(
                     initiator,
                     &conflict.r#type,
+                    &conflict.behavior_id,
                     Some(pair),
                     None,
                 )?;
