@@ -3375,7 +3375,7 @@ impl Engine {
             "feint" => self.apply_feint(actor, source_id),
             "hiddenAgent" => self.apply_hidden_agent(actor, source_id),
             "returnToPlayFromDiscard" => self.return_to_play_from_discard(),
-            "remainingTactics" => self.apply_remaining_tactics(actor, source_id, op),
+            "remainingTactics" => self.apply_remaining_tactics(actor, source_id, op, targets),
             "conflictInfluenceChoice" => self.prompt_conflict_influence_choice(actor, source_id),
             "discardControlledCharacterOnFailure" => {
                 self.prompt_character_penalty(actor, source_id, op)

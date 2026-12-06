@@ -2194,10 +2194,72 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.worldGoneMadRaces
+    fn world_gone_mad_races(&self, target: &CardInstance) -> EngineResult<Vec<String>> {
+        if !self.in_play(target)
+            || self.def(target)?.primary_type != CardType::Character
+            || faction(&self.state, &target.controller_seat)?.ambassador_instance_id.as_deref() == Some(target.id.as_str())
+        {
+            return Ok(Vec::new());
+        }
+        let mut races: Vec<String> = Vec::new();
+        for other in active_factions(&self.state) {
+            if other.seat_id != target.controller_seat
+                && self.tension_toward_seat(&target.controller_seat, &other.seat_id)? == 5.0
+            {
+                let race = self.political_race(other);
+                if !races.contains(&race) {
+                    races.push(race);
+                }
+            }
+        }
+        Ok(races)
+    }
+
+    // ts: Engine.applyWorldGoneMad
+    fn apply_world_gone_mad(&mut self, actor: &str, source_id: &str, target_id: Option<&String>) -> EngineResult<()> {
+        let races = match target_id.and_then(|id| self.state.instances.get(id)) {
+            Some(target) => self.world_gone_mad_races(target)?,
+            None => Vec::new(),
+        };
+        let Some(target_id) = target_id.filter(|_| !races.is_empty()) else {
+            return Err(EngineError::Rejected(
+                "Choose a non-ambassador whose faction has directed tension five toward a race in play.".to_owned(),
+            ));
+        };
+        let (generation, controller) = {
+            let target = self.instance(target_id)?;
+            (target.entry_generation, target.controller_seat.clone())
+        };
+        let options = races.iter().map(|id| json!({"id": id, "label": id})).collect();
+        let parts = vec![json!(target_id), json!(generation), json!(races)];
+        let race = self.continuity_rule_decision(actor, source_id, "world-race", parts, options, false)?;
+        let Some(race) = race.filter(|race| races.contains(race)) else {
+            return Err(EngineError::Rejected("Choose a qualifying race.".to_owned()));
+        };
+        let id = format!("world-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let due = self.state.turn + 1;
+        self.state.world_gone_mad.get_or_insert_with(Vec::new).push(super::helpers::literal(json!({
+            "id": id, "sourceId": source_id, "actor": actor, "controller": controller,
+            "targetId": target_id, "generation": generation, "race": race, "due": due,
+        }))?);
+        self.record_benefit(json!({"kind": "turnRule", "seatId": actor, "amount": 1, "ruleEffectId": id}))
+    }
+
     // ts: Engine.applyRemainingTactics, the ISA kind
-    pub(super) fn apply_remaining_tactics(&mut self, actor: &str, source_id: &str, op: &Value) -> EngineResult<()> {
-        if op.get("kind").and_then(Value::as_str) != Some("isa") {
-            return Err(EngineError::Unsupported("applyRemainingTactics: another kind"));
+    pub(super) fn apply_remaining_tactics(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        match op.get("kind").and_then(Value::as_str) {
+            Some("world") => return self.apply_world_gone_mad(actor, source_id, targets.first()),
+            Some("isa") => {}
+            // finishReplace has no `permission`/`expendableSource` options yet (replacement.rs).
+            _ => return Err(EngineError::Unsupported("applyRemainingTactics: expendable")),
         }
         if !self.remaining_tactics_event_allowed(actor, self.instance(source_id)?)? {
             return Err(EngineError::Rejected("The ISA already exists or this player cannot found it.".to_owned()));

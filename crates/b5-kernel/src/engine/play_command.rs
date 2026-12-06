@@ -3116,7 +3116,7 @@ impl Engine {
             if !self.event_tension_target_legal(actor, event, &seat)? {
                 return rejected(format!(
                     "Requires tension of {} toward the target race.",
-                    crate::model::js::number_to_string(required.0)
+                    js::number_to_string(required.0)
                 ));
             }
         }
@@ -4401,18 +4401,20 @@ impl Engine {
 
     /// The links and card fields `finishPlay` settles after the event play record.
     fn finish_play_cleanup(&mut self, card_id: &str) -> EngineResult<()> {
+        // ts: Engine.finishPlay, a Worlds Gone Mad duty names the play that made it
+        let last_play = self.state.event_plays.last().map(|play| play.id.clone());
+        for rule in self.state.world_gone_mad.iter_mut().flatten() {
+            if rule.source_id == card_id && rule.play_id.is_none() {
+                rule.play_id.clone_from(&last_play);
+            }
+        }
         let state = &self.state;
         guard(
             state
-                .world_gone_mad
+                .condition_rules
                 .iter()
                 .flatten()
                 .any(|rule| rule.source_id == card_id)
-                || state
-                    .condition_rules
-                    .iter()
-                    .flatten()
-                    .any(|rule| rule.source_id == card_id)
                 || state
                     .deferred_political_rules
                     .iter()
@@ -4712,7 +4714,7 @@ impl Engine {
         let mut needed = required.0;
         if needed == 5.0 && event.ops.iter().any(|op| op.op() == "declareWarState") {
             let mut manifest = false;
-            for source in self.ongoing_sources(crate::model::OngoingCardPolicy::Manifest)? {
+            for source in self.ongoing_sources(OngoingCardPolicy::Manifest)? {
                 manifest = manifest || source.controller_seat == actor;
             }
             if manifest {
