@@ -464,26 +464,6 @@ impl Engine {
         Ok(Some(quotes))
     }
 
-    // ts: Engine.eventOpportunityPreview
-    /// Only whether a preview applies.
-    pub(crate) fn event_opportunity_preview_guard(
-        &self,
-        source: &CardInstance,
-    ) -> EngineResult<()> {
-        if self.context.offers_only {
-            return Ok(());
-        }
-        let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
-        if matches!(
-            id.as_deref(),
-            Some("event.conscription" | "event.block-progress" | "event.news-of-galactic-import")
-        ) && self.public_development_quote_safe()
-        {
-            return unsupported("eventOpportunityPreview");
-        }
-        Ok(())
-    }
-
     /// The card's continuity policy is one of `kinds` while the card is in play and face up.
     pub(crate) fn any_continuity_source(
         &self,

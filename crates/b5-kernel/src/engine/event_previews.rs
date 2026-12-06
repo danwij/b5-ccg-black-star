@@ -4,14 +4,19 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::faction,
+    content::get_behavior,
+    helpers::{active_factions, controlled, faction},
+    opportunity::PowerRow,
+    participation::number,
     sponsor_costs::Price,
 };
 use crate::model::{
-    AgendaBehaviorAgendaRoundPolicy, CardInstance, ConflictState, ConflictStateStatus, JsNumber,
-    ParticipationPolicies, ParticipationPolicyKind, SupportOrOppose, ZoneName,
+    AgendaBehaviorAgendaRoundPolicy, CardInstance, ConflictState, EffectOp, ConflictStateStatus, JsNumber,
+    ParticipationPolicies, ParticipationPolicyKind, PendingChoiceVisibility, PhaseName,
+    PremonitionReplaysResumeStackType, SupportOrOppose, TurnRuleKind, ZoneName, JsRecord,
 };
 use serde_json::{Value, json};
+use std::collections::BTreeSet;
 
 impl Engine {
     // ts: Engine.bestPublicParticipation
@@ -247,5 +252,679 @@ impl Engine {
             }
         }
         Ok(Some(result))
+    }
+}
+
+/// What `replacementFollowupBranches` hands its callback for each settled world.
+pub(crate) type FollowupEmit<'a> = dyn FnMut(&mut Engine, &[Value]) -> EngineResult<()> + 'a;
+
+const PLANNING_BOUNDARY: &str = "replacement-planning-boundary";
+
+impl Engine {
+    // ts: `new Engine(..., cloneMatchData(state))` with `replacementPlanningActor = actor` and no pending
+    /// A nested what-if world over a copy of this match.
+    pub(crate) fn what_if_world(&self, actor: &str) -> Engine {
+        let mut world = Engine::new(self.state.clone(), self.content.clone());
+        world.context.planning_actor = Some(actor.to_owned());
+        world.state.pending = None;
+        world
+    }
+
+    // ts: Engine.opportunityNextTurn
+    pub(crate) fn opportunity_next_turn(&self, actor: &str) -> EngineResult<Engine> {
+        let mut next = self.what_if_world(actor);
+        next.expire_end_of_turn()?;
+        if next.state.pending.is_some() {
+            return Err(EngineError::Rejected("Unknown end-turn continuation".to_owned()));
+        }
+        next.state.turn += 1;
+        next.state.phase = PhaseName::Conflict;
+        next.state.pending = None;
+        for seat in &mut next.state.factions {
+            seat.applied_influence = 0;
+            seat.temporary_influence = 0;
+            seat.conflict_declared = false;
+            seat.extra_card_conflict_used = Some(false);
+            seat.extra_card_conflicts_used = Some(0);
+        }
+        Ok(next)
+    }
+
+    // ts: Engine.opportunityPowerDelta
+    pub(super) fn opportunity_power_delta(&self, before: &[PowerRow]) -> EngineResult<Vec<Value>> {
+        let after = self.opportunity_power()?;
+        before
+            .iter()
+            .map(|row| {
+                let now = after
+                    .iter()
+                    .find(|entry| entry.seat_id == row.seat_id)
+                    .ok_or(EngineError::Invariant("opportunityPowerDelta: a seat left the match"))?;
+                Ok(json!({
+                    "seatId": row.seat_id,
+                    "before": number(row.power)?,
+                    "after": number(now.power)?,
+                    "blockedBefore": row.blocked,
+                    "blockedAfter": now.blocked,
+                }))
+            })
+            .collect()
+    }
+
+    // ts: Engine.opportunityRatingDelta
+    pub(super) fn opportunity_rating_delta(&self, before: &[PowerRow]) -> EngineResult<Vec<Value>> {
+        before
+            .iter()
+            .map(|row| {
+                Ok(json!({
+                    "seatId": row.seat_id,
+                    "before": row.rating,
+                    "after": faction(&self.state, &row.seat_id)?.influence_rating,
+                }))
+            })
+            .collect()
+    }
+
+    /// `applied - temporary` influence: what `actor` has paid this turn.
+    pub(crate) fn paid_influence(&self, actor: &str) -> EngineResult<i64> {
+        let seat = faction(&self.state, actor)?;
+        Ok(seat.applied_influence - seat.temporary_influence)
+    }
+
+    // ts: Engine.replacementFollowupBranches
+    /// Settles this world's native follow-ups for `actor`: `emit` sees each world that reaches the
+    /// planning boundary. A rejected branch has no positive quote and is dropped, as TypeScript's
+    /// `catch`; an untranslated path still fails the read.
+    pub(crate) fn replacement_followup_branches(
+        &mut self,
+        actor: &str,
+        limit: i64,
+        emit: &mut FollowupEmit<'_>,
+    ) -> EngineResult<()> {
+        let mut visited = 0;
+        self.followup_walk(actor, limit, Vec::new(), &mut visited, emit)
+    }
+
+    fn followup_walk(
+        &mut self,
+        actor: &str,
+        quota: i64,
+        steps: Vec<Value>,
+        visited: &mut usize,
+        emit: &mut FollowupEmit<'_>,
+    ) -> EngineResult<()> {
+        *visited += 1;
+        if quota < 1 || *visited > 64 || steps.len() > 8 {
+            return Ok(());
+        }
+        self.context.planning_actor = Some(actor.to_owned());
+        // A sponsored entry may have a deferred native action after its response window.
+        if self.state.pending.is_none()
+            && let Some(next) = self.state.resume_stack.last().cloned()
+        {
+            if next.r#type != PremonitionReplaysResumeStackType::AfterAction || next.actor != actor {
+                return Ok(());
+            }
+            self.state.resume_stack.pop();
+            self.after_action(actor, next.substantive)?;
+        }
+        if self.state.pending.is_none() {
+            self.state.pending = Some(serde_json::from_value(json!({
+                "decisionId": "replacement-planning", "chooserSeat": actor, "kind": "list",
+                "optional": false, "visibility": "chooser", "prompt": "Planning boundary",
+                "publicPrompt": "Planning boundary", "options": [], "min": 1, "max": 1,
+                "resume": { "flow": PLANNING_BOUNDARY },
+            })).map_err(|error| EngineError::Unrepresentable(format!("a planning boundary: {error}")))?);
+        }
+        self.pump()?;
+        let Some(pending) = self.state.pending.clone() else {
+            return Ok(());
+        };
+        let flow = pending.flow().unwrap_or("");
+        if flow == PLANNING_BOUNDARY {
+            self.state.pending = None;
+            return emit(self, &steps);
+        }
+        // A redacted public world can traverse a response with only its native decline.
+        if flow == "response"
+            && pending.visibility == PendingChoiceVisibility::Public
+            && pending.options.len() == 1
+            && pending.options.first().is_some_and(|option| option.id == "decline")
+        {
+            self.state.pending = None;
+            let seat = pending.chooser_seat.clone();
+            let walked = self.resolve_option(&seat, pending, &["decline".to_owned()]).and_then(|()| {
+                let mut next = steps.clone();
+                next.push(json!({"flow": "response", "optionId": "decline", "influenceCost": 0}));
+                self.followup_walk(actor, quota, next, visited, emit)
+            });
+            return dropped(walked);
+        }
+        if pending.chooser_seat != actor
+            || !matches!(flow, "entry-mark-purge" | "zathras-replacement-return" | "zathras-entry-transfer" | "chaos")
+        {
+            return Ok(());
+        }
+        let taken = usize::try_from(quota).unwrap_or(usize::MAX).min(pending.options.len());
+        let share = quota.checked_div(i64::try_from(taken).unwrap_or(1)).unwrap_or(1).max(1);
+        for (index, option) in pending.options.iter().take(taken).enumerate() {
+            let mut copy;
+            let child: &mut Engine = if index + 1 == taken {
+                self
+            } else {
+                copy = self.what_if_world(actor);
+                &mut copy
+            };
+            child.context.planning_actor = Some(actor.to_owned());
+            let choice = pending.clone();
+            let before = child.paid_influence(actor)?;
+            child.state.pending = None;
+            let walked = child.resolve_option(actor, choice, std::slice::from_ref(&option.id)).and_then(|()| {
+                let cost = (child.paid_influence(actor)? - before).max(0);
+                let mut next = steps.clone();
+                next.push(json!({"flow": flow, "optionId": option.id, "influenceCost": cost}));
+                child.followup_walk(actor, share, next, visited, emit)
+            });
+            dropped(walked)?;
+        }
+        Ok(())
+    }
+}
+
+/// A TypeScript `catch {}` around one branch: a rejection ends the branch, anything else fails.
+fn dropped(result: EngineResult<()>) -> EngineResult<()> {
+    match result {
+        Err(EngineError::Rejected(_)) => Ok(()),
+        other => other,
+    }
+}
+
+fn caught_row(result: EngineResult<Option<Value>>) -> EngineResult<Option<Value>> {
+    match result {
+        Err(EngineError::Rejected(_)) => Ok(None),
+        other => other,
+    }
+}
+
+fn reward_op_known(op: &str, simple: bool) -> bool {
+    if simple {
+        matches!(op, "gainInfluence" | "powerBonus" | "transferInfluence" | "transferInfluenceFromTarget")
+    } else {
+        matches!(
+            op,
+            "transferInfluence" | "transferInfluenceFromTarget" | "gainInfluence" | "powerBonus"
+                | "purgeFactionMark" | "turnRule"
+        )
+    }
+}
+
+fn strength_of(strength: &Value, key: &str) -> f64 {
+    strength.get(key).and_then(Value::as_f64).unwrap_or(0.0)
+}
+
+fn option_strength(options: &[(Value, String)], prefix: &str) -> f64 {
+    options
+        .iter()
+        .filter(|(option, _)| option.get("id").and_then(Value::as_str).is_some_and(|id| id.starts_with(prefix)))
+        .map(|(option, _)| option.get("participationStrength").and_then(Value::as_f64).unwrap_or(0.0))
+        .sum()
+}
+
+impl Engine {
+    // ts: Engine.knownTransferOpportunities, without a war agenda (that is a named stop at the callers)
+    pub(crate) fn known_transfer_opportunities(
+        &self,
+        observer: &str,
+        transfers_only: bool,
+        public_actions: bool,
+    ) -> EngineResult<Vec<Value>> {
+        if self.context.planning_actor.is_none() {
+            return Err(EngineError::Rejected("Opportunity queries require a redacted planning world.".to_owned()));
+        }
+        let baseline = self.opportunity_power()?;
+        let mut out = Vec::new();
+        for conflict in self
+            .state
+            .conflicts
+            .iter()
+            .filter(|c| {
+                c.status == ConflictStateStatus::Initiated
+                    && !c.face_down
+                    && !c.multi_side
+                    && c.declaration_blanked_at_reveal != Some(true)
+            })
+            .take(8)
+        {
+            if let Some(row) = caught_row(self.transfer_conflict_row(observer, conflict, transfers_only, &baseline))? {
+                out.push(row);
+            }
+        }
+        if public_actions {
+            for seat in active_factions(&self.state) {
+                let mut movable = Vec::new();
+                for card in controlled(&self.state.instances, &seat.seat_id) {
+                    if self.can_transfer_to_babylon(&seat.seat_id, card)? {
+                        movable.push(card.id.clone());
+                    }
+                }
+                for source in movable.into_iter().take(4) {
+                    let id = format!("babylon-transfer:{source}");
+                    let row = caught_row((|| {
+                        let mut q = self.what_if_world(&seat.seat_id);
+                        q.resolve_action(&seat.seat_id, &id)?;
+                        if q.state.pending.is_some() {
+                            return Ok(None);
+                        }
+                        Ok(Some(json!({"id": id, "seatId": seat.seat_id, "influenceCost": 0, "margin": 1,
+                            "requiredMargin": 1, "power": q.opportunity_power_delta(&baseline)?,
+                            "rating": q.opportunity_rating_delta(&baseline)?})))
+                    })())?;
+                    out.extend(row);
+                }
+            }
+            for seat in active_factions(&self.state) {
+                let mut sources = Vec::new();
+                for card in self.state.instances.values() {
+                    if self.zone_seat(card) != seat.seat_id || card.zone != ZoneName::Hand {
+                        continue;
+                    }
+                    let transfers = self.behavior(card)?.is_some_and(|behavior| {
+                        behavior.event.as_ref().is_some_and(|event| {
+                            !event.ops.is_empty()
+                                && event.ops.iter().all(|op| matches!(op.op(), "transferInfluence" | "transferInfluenceFromTarget"))
+                        })
+                    });
+                    if transfers {
+                        sources.push(card.id.clone());
+                    }
+                }
+                for source in sources.into_iter().take(4) {
+                    for target in active_factions(&self.state).filter(|f| f.seat_id != seat.seat_id) {
+                        dropped((|| {
+                            let mut q = self.what_if_world(&seat.seat_id);
+                            q.state.cursor = q
+                                .turn_order()
+                                .iter()
+                                .position(|id| *id == seat.seat_id)
+                                .map_or(-1, |index| i64::try_from(index).unwrap_or(-1));
+                            let spent = q.paid_influence(&seat.seat_id)?;
+                            q.finish_play(&seat.seat_id, &source, Some(&target.seat_id))?;
+                            q.replacement_followup_branches(&seat.seat_id, 1, &mut |done, _| {
+                                out.push(json!({"id": format!("{source}|{}", target.seat_id), "seatId": seat.seat_id,
+                                    "influenceCost": (done.paid_influence(&seat.seat_id)? - spent).max(0),
+                                    "margin": 1, "requiredMargin": 1,
+                                    "power": done.opportunity_power_delta(&baseline)?,
+                                    "rating": done.opportunity_rating_delta(&baseline)?}));
+                                Ok(())
+                            })
+                        })())?;
+                    }
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// One initiated conflict's known reward; `None` where TypeScript `continue`s.
+    fn transfer_conflict_row(
+        &self,
+        observer: &str,
+        conflict: &ConflictState,
+        transfers_only: bool,
+        baseline: &[PowerRow],
+    ) -> EngineResult<Option<Value>> {
+        let behavior = get_behavior(Some(&conflict.behavior_id))?;
+        let rule = behavior.as_ref().and_then(|behavior| behavior.conflict.as_ref());
+        let ops: Vec<EffectOp> = rule.and_then(|rule| rule.on_win.clone()).unwrap_or_default();
+        if ops.is_empty()
+            || (transfers_only
+                && !ops.iter().any(|op| matches!(op.op(), "transferInfluence" | "transferInfluenceFromTarget")))
+            || !ops.iter().all(|op| reward_op_known(op.op(), false))
+        {
+            return Ok(None);
+        }
+        let mut q = self.what_if_world(observer);
+        let Some(source) = conflict.card_instance_id.as_deref().filter(|id| q.state.instances.contains_key(*id)) else {
+            return Ok(None);
+        };
+        let source = source.to_owned();
+        let Some(strength) = q.public_conflict_strength(q.conflict(&conflict.id)?)? else {
+            return Ok(None);
+        };
+        let rule_keys_known = match rule {
+            Some(rule) => serde_json::to_value(rule)
+                .map_err(|error| EngineError::Unrepresentable(format!("a conflict rule: {error}")))?
+                .as_object()
+                .is_some_and(|map| {
+                    map.iter().filter(|(_, v)| !v.is_null()).all(|(key, _)| {
+                        matches!(key.as_str(), "conflictType" | "resolveFirst" | "rewardMargin" | "multiSide" | "war"
+                            | "automaticOpposition" | "onWin" | "forbidSustainIfWon")
+                    })
+                }),
+            None => false,
+        };
+        let simple = !conflict.war && rule_keys_known && ops.iter().all(|op| reward_op_known(op.op(), true));
+        let (support, opposition_now, required) = (
+            strength_of(&strength, "support"),
+            strength_of(&strength, "opposition"),
+            strength_of(&strength, "requiredMargin"),
+        );
+        let capacity = option_strength(&q.participation_options(&conflict.initiator_seat, conflict)?, "support:");
+        let mut opposition = 0.0_f64;
+        for rival in active_factions(&q.state).filter(|f| f.seat_id != conflict.initiator_seat) {
+            opposition = opposition.max(option_strength(&q.participation_options(&rival.seat_id, conflict)?, "oppose:"));
+        }
+        q.context.conflict_reward_context_id = Some(conflict.id.clone());
+        let target = conflict
+            .target_card_id
+            .clone()
+            .or_else(|| conflict.target_faction_seat.clone())
+            .unwrap_or_else(|| observer.to_owned());
+        q.apply_ops(&conflict.initiator_seat, &source, &ops, &[target])?;
+        if q.state.pending.is_some() {
+            return Ok(None);
+        }
+        let mut row = json!({
+            "id": conflict.id, "seatId": conflict.initiator_seat, "influenceCost": 0,
+            "margin": number(support - opposition_now + capacity - (opposition * 0.5).ceil())?,
+            "requiredMargin": number(required)?,
+            "power": q.opportunity_power_delta(baseline)?, "rating": q.opportunity_rating_delta(baseline)?,
+        });
+        if simple && let Some(map) = row.as_object_mut() {
+            map.insert("currentMargin".to_owned(), number(support - opposition_now)?);
+        }
+        Ok(Some(row))
+    }
+}
+
+impl Engine {
+    // ts: Engine.knownConflictOpportunities, without a war agenda, leader, source filter or ability filter
+    pub(crate) fn known_conflict_opportunities(
+        &self,
+        seats: &[String],
+        limit: usize,
+    ) -> EngineResult<Vec<Value>> {
+        let mut out = Vec::new();
+        if !self.active_turn_rules(TurnRuleKind::NoConflicts).is_empty() {
+            return Ok(out);
+        }
+        for actor in seats {
+            let mut initial = self.what_if_world(actor);
+            initial.state.cursor = initial
+                .turn_order()
+                .iter()
+                .position(|id| id == actor)
+                .map_or(-1, |index| i64::try_from(index).unwrap_or(-1));
+            initial.prompt_conflict()?;
+            let options: Vec<String> = match initial.state.pending.as_ref() {
+                Some(offered) if offered.chooser_seat == *actor => offered
+                    .options
+                    .iter()
+                    .filter(|o| o.id.starts_with("declare:") || o.id.starts_with("declare-printed:"))
+                    .map(|o| o.id.clone())
+                    .collect(),
+                _ => Vec::new(),
+            };
+            for option in options.into_iter().take(limit) {
+                if let Some(row) = caught_row(Self::declared_conflict_row(&initial, actor, &option))? {
+                    out.push(row);
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    fn submit_single(q: &mut Engine, actor: &str, option: &str) -> EngineResult<bool> {
+        let decision = q
+            .state
+            .pending
+            .as_ref()
+            .ok_or(EngineError::Invariant("a declaration preview: no pending choice"))?
+            .decision_id
+            .clone();
+        let mut args = JsRecord::new();
+        for (key, value) in [("decisionId", json!(decision)), ("optionIds", json!([option]))] {
+            args.insert(key.to_owned(), value)
+                .map_err(|_| EngineError::Invariant("a choice argument key"))?;
+        }
+        Ok(q.submit_choice(actor, &args)?.is_some())
+    }
+
+    fn declared_conflict_row(initial: &Engine, actor: &str, option: &str) -> EngineResult<Option<Value>> {
+        let mut q = initial.what_if_world(actor);
+        q.state.pending = initial.state.pending.clone();
+        q.context.opportunity_declaration_boundary = Some(actor.to_owned());
+        let ids: BTreeSet<String> = q.state.conflicts.iter().map(|c| c.id.clone()).collect();
+        let spent = q.paid_influence(actor)?;
+        if Self::submit_single(&mut q, actor, option)? {
+            return Ok(None);
+        }
+        for _ in 0..4 {
+            if q.state.conflicts.iter().any(|c| !ids.contains(&c.id)) {
+                break;
+            }
+            let Some(pending) = q.state.pending.clone().filter(|p| p.chooser_seat == actor) else {
+                break;
+            };
+            let Some(first) = pending.options.first() else { break };
+            if !pending.flow().unwrap_or("").contains("conflict-target") || pending.min != 1 || pending.max != 1 {
+                break;
+            }
+            if Self::submit_single(&mut q, actor, &first.id)? {
+                break;
+            }
+        }
+        let Some(found) = q
+            .state
+            .conflicts
+            .iter()
+            .find(|c| !ids.contains(&c.id) && c.initiator_seat == actor)
+            .cloned()
+        else {
+            return Ok(None);
+        };
+        if found.multi_side {
+            return Ok(None);
+        }
+        let behavior = get_behavior(Some(&found.behavior_id))?;
+        let ops: Vec<EffectOp> = behavior
+            .as_ref()
+            .and_then(|b| b.conflict.as_ref())
+            .and_then(|rule| rule.on_win.clone())
+            .unwrap_or_default();
+        if ops.is_empty() || !ops.iter().all(|op| reward_op_known(op.op(), false)) {
+            return Ok(None);
+        }
+        let turn = q.state.turn;
+        let was_declared = found.status == ConflictStateStatus::Declared;
+        if let Some(live) = q.state.conflicts.iter_mut().find(|c| c.id == found.id) {
+            live.status = ConflictStateStatus::Initiated;
+            live.face_down = false;
+            live.initiated_turn = Some(turn);
+        }
+        if was_declared {
+            q.determine_declaration_conflict(&found.id)?;
+            q.apply_initiation_support(&found.id)?;
+        }
+        let source_id = match found.card_instance_id.as_deref().filter(|id| !id.is_empty()) {
+            Some(id) => id.to_owned(),
+            None => option.split(':').nth(1).unwrap_or_default().to_owned(),
+        };
+        let Some(source) = q.state.instances.get_mut(&source_id) else {
+            return Ok(None);
+        };
+        source.face_down = false;
+        let live = q.conflict(&found.id)?.clone();
+        if live.declaration_blanked_at_reveal == Some(true) || live.multi_side || q.state.pending.is_some() {
+            return Ok(None);
+        }
+        let influence_cost = (q.paid_influence(actor)? - spent).max(0);
+        q.state.phase = PhaseName::Action;
+        q.state.pending = None;
+        let Some(strength) = q.public_conflict_strength(&live)? else {
+            return Ok(None);
+        };
+        let own = option_strength(&q.participation_options(actor, &live)?, "support:");
+        let mut opposition = 0.0_f64;
+        for rival in active_factions(&q.state).filter(|f| f.seat_id != actor) {
+            opposition = opposition.max(option_strength(&q.participation_options(&rival.seat_id, &live)?, "oppose:"));
+        }
+        let before = q.opportunity_power()?;
+        q.context.conflict_reward_context_id = Some(live.id.clone());
+        let target = live
+            .target_card_id
+            .clone()
+            .or_else(|| live.target_faction_seat.clone())
+            .unwrap_or_else(|| actor.to_owned());
+        q.apply_ops(actor, &source_id, &ops, &[target])?;
+        if q.state.pending.is_some() {
+            return Ok(None);
+        }
+        let margin = strength_of(&strength, "support") - strength_of(&strength, "opposition") + own
+            - (opposition * 0.5).ceil();
+        Ok(Some(json!({
+            "id": option, "seatId": actor, "influenceCost": influence_cost,
+            "margin": number(margin)?, "requiredMargin": number(strength_of(&strength, "requiredMargin"))?,
+            "power": q.opportunity_power_delta(&before)?, "rating": q.opportunity_rating_delta(&before)?,
+            "future": true,
+        })))
+    }
+
+    // ts: Engine.publicPlayResponsePreview, for an event's quotes
+    fn public_play_response_preview(
+        &self,
+        actor: &str,
+        world: Engine,
+        measure: &mut dyn FnMut(&mut Engine) -> EngineResult<Option<Value>>,
+    ) -> EngineResult<Option<Value>> {
+        let mut nodes = 0;
+        self.response_walk(actor, world, 0, &mut nodes, measure)
+    }
+
+    fn response_walk(
+        &self,
+        actor: &str,
+        mut query: Engine,
+        depth: usize,
+        nodes: &mut usize,
+        measure: &mut dyn FnMut(&mut Engine) -> EngineResult<Option<Value>>,
+    ) -> EngineResult<Option<Value>> {
+        *nodes += 1;
+        if *nodes > 64 || depth > 8 {
+            return Ok(None);
+        }
+        let Some(pending) = query.state.pending.clone().filter(|p| p.flow() == Some("card-play-negation")) else {
+            return measure(&mut query);
+        };
+        if pending.resume.get("stage").and_then(Value::as_str) != Some("select")
+            || pending.options.is_empty()
+            || pending.options.len() > 8
+        {
+            return Ok(None);
+        }
+        let Some(offers) = pending.resume.get("offers").and_then(Value::as_array) else {
+            return Ok(None);
+        };
+        for option in &pending.options {
+            let live = option.id == "decline"
+                || offers.iter().any(|offer| {
+                    offer.get("id").and_then(Value::as_str) == Some(option.id.as_str())
+                        && offer.get("sourceId").and_then(Value::as_str).and_then(|id| query.state.instances.get(id)).is_some_and(
+                            |source| {
+                                Some(source.entry_generation) == offer.get("generation").and_then(Value::as_i64)
+                                    && query.in_play(source)
+                                    && !source.face_down
+                            },
+                        )
+                });
+            if !live {
+                return Ok(None);
+            }
+        }
+        let mut options = Vec::new();
+        for option in &pending.options {
+            let mut child = query.what_if_world(actor);
+            child.state.pending = None;
+            let resolved = child.resolve_option(&pending.chooser_seat, pending.clone(), std::slice::from_ref(&option.id));
+            match resolved {
+                Err(EngineError::Rejected(_)) => return Ok(None),
+                other => other?,
+            }
+            let Some(quote) = self.response_walk(actor, child, depth + 1, nodes, measure)? else {
+                return Ok(None);
+            };
+            options.push(json!({"optionId": option.id, "quote": quote}));
+        }
+        let kind = options
+            .first()
+            .and_then(|first| first.get("quote"))
+            .and_then(|quote| quote.get("kind"))
+            .cloned()
+            .unwrap_or(Value::Null);
+        Ok(Some(json!({
+            "kind": kind, "influenceCost": 0, "before": [], "cases": [],
+            "responses": {"chooserSeat": pending.chooser_seat, "options": options},
+        })))
+    }
+
+    // ts: Engine.eventOpportunityPreview, for Block Progress and News of Galactic Import
+    pub(crate) fn event_opportunity_preview(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<Option<Value>> {
+        if self.context.offers_only {
+            return Ok(None);
+        }
+        let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
+        let kind = match id.as_deref() {
+            Some("event.conscription") => "conscription",
+            Some("event.block-progress") => "block-transfers",
+            Some("event.news-of-galactic-import") => "no-conflicts",
+            _ => return Ok(None),
+        };
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        if kind == "conscription" {
+            return Err(EngineError::Unsupported("eventOpportunityPreview: conscription"));
+        }
+        caught_row(self.measure_event_opportunity(actor, source, kind))
+    }
+
+    fn opportunity_after(&self, actor: &str, kind: &str) -> EngineResult<Vec<Value>> {
+        if kind == "block-transfers" {
+            self.known_transfer_opportunities(actor, true, true)
+        } else {
+            let seats: Vec<String> = active_factions(&self.state).map(|f| f.seat_id.clone()).collect();
+            self.opportunity_next_turn(actor)?.known_conflict_opportunities(&seats, 4)
+        }
+    }
+
+    fn measure_event_opportunity(&self, actor: &str, source: &CardInstance, kind: &str) -> EngineResult<Option<Value>> {
+        let initial = self.planning_world(actor)?;
+        let power = initial.opportunity_power()?;
+        let unrest = faction(&initial.state, actor)?.unrest;
+        let before = initial.opportunity_after(actor, kind)?;
+        let mut prepared = initial.what_if_world(actor);
+        let spent = prepared.paid_influence(actor)?;
+        prepared.finish_play(actor, &source.id, None)?;
+        let mut measure = |query: &mut Engine| -> EngineResult<Option<Value>> {
+            let mut settled: Option<Engine> = None;
+            query.replacement_followup_branches(actor, 1, &mut |q, _| {
+                settled = Some(q.clone());
+                Ok(())
+            })?;
+            let Some(q) = settled else { return Ok(None) };
+            let cost = (q.paid_influence(actor)? - spent).max(0);
+            let case = json!({
+                "weight": 1, "entered": false, "unrestBefore": unrest,
+                "unrestAfter": faction(&q.state, actor)?.unrest,
+                "power": q.opportunity_power_delta(&power)?, "rating": q.opportunity_rating_delta(&power)?,
+                "after": q.opportunity_after(actor, kind)?,
+            });
+            Ok(Some(json!({"kind": kind, "influenceCost": cost, "before": before, "cases": [case]})))
+        };
+        initial.public_play_response_preview(actor, prepared, &mut measure)
     }
 }
