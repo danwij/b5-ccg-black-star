@@ -1827,6 +1827,11 @@ impl Engine {
         {
             option.insert("developmentChoices".to_owned(), Value::Array(quotes));
         }
+        if !self.context.offers_only
+            && let Some(quotes) = self.participation_tactic_previews(actor, card, None, None, None)?
+        {
+            option.insert("participationTactics".to_owned(), Value::Array(quotes));
+        }
         if let Some(refs) = target_refs {
             option.insert("targetRefs".to_owned(), json!(refs));
         }

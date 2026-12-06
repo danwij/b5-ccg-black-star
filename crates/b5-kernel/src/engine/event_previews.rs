@@ -11,7 +11,7 @@ use super::{
     sponsor_costs::Price,
 };
 use crate::model::{
-    AgendaBehaviorAgendaRoundPolicy, CardInstance, ConflictState, EffectOp, ConflictStateStatus, JsNumber,
+    AbilityName, AgendaBehaviorAgendaRoundPolicy, CardInstance, ConflictState, EffectOp, ConflictStateStatus, JsNumber,
     ParticipationPolicies, ParticipationPolicyKind, PendingChoiceVisibility, PhaseName,
     PremonitionReplaysResumeStackType, SupportOrOppose, TurnRuleKind, ZoneName, JsRecord,
 };
@@ -926,5 +926,169 @@ impl Engine {
             Ok(Some(json!({"kind": kind, "influenceCost": cost, "before": before, "cases": [case]})))
         };
         initial.public_play_response_preview(actor, prepared, &mut measure)
+    }
+}
+
+/// One conflict's support and oppose capacity per active seat.
+fn seat_capacities(query: &Engine, conflict: &ConflictState) -> EngineResult<Vec<(String, f64, f64)>> {
+    let mut rows = Vec::new();
+    for seat in active_factions(&query.state) {
+        let options = query.participation_options(&seat.seat_id, conflict)?;
+        rows.push((
+            seat.seat_id.clone(),
+            option_strength(&options, "support:"),
+            option_strength(&options, "oppose:"),
+        ));
+    }
+    Ok(rows)
+}
+
+impl Engine {
+    // ts: Engine.participationTacticPreviews, for Ability as Int on Dip and Obey
+    /// `None` is `undefined`: the card is not one of the two, or not the actor's hand card.
+    pub(crate) fn participation_tactic_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target_id: Option<&str>,
+        rotation_id: Option<&str>,
+        conflict_id: Option<&str>,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        let rule = self.behavior(source)?;
+        let id = rule.as_ref().map(|rule| rule.id.as_str());
+        let (intrigues, obey) = (id == Some("event.ability-as-int-on-dip"), id == Some("event.obey"));
+        if (!intrigues && !obey)
+            || source.zone != ZoneName::Hand
+            || self.zone_seat(source) != actor
+            || !self.public_development_quote_safe()
+        {
+            return Ok(None);
+        }
+        let event = rule
+            .as_ref()
+            .and_then(|rule| rule.event.as_ref())
+            .ok_or(EngineError::Invariant("participationTacticPreviews: the event"))?;
+        // (target, conflict, rotation)
+        let mut plans: Vec<(String, String, Option<String>)> = Vec::new();
+        if intrigues {
+            for c in &self.state.conflicts {
+                if c.status == ConflictStateStatus::Initiated
+                    && !c.face_down
+                    && !c.multi_side
+                    && c.r#type == "diplomacy"
+                    && target_id.is_none_or(|id| c.id == id)
+                    && !self.event_host_protected(actor, Some(&c.id), Some("conflict"), None)?
+                    && !c.alternate_participation_abilities.contains(&AbilityName::Intrigue)
+                {
+                    plans.push((c.id.clone(), c.id.clone(), None));
+                }
+            }
+        } else {
+            for target in self.ordinary_event_targets(actor, source, event)? {
+                if target.face_down || target_id.is_some_and(|id| target.id != id) {
+                    continue;
+                }
+                for c in self.state.conflicts.iter().filter(|c| {
+                    c.status == ConflictStateStatus::Initiated
+                        && c.target_card_id.as_deref() == Some(target.id.as_str())
+                        && c.target_card_generation.is_none_or(|generation| generation == target.entry_generation)
+                        && !c.face_down
+                        && !c.multi_side
+                        && conflict_id.is_none_or(|id| c.id == id)
+                }) {
+                    for rotation in self.event_rotation_candidates(actor, event)? {
+                        if rotation_id.is_none_or(|id| rotation.id == id) {
+                            plans.push((target.id.clone(), c.id.clone(), Some(rotation.id.clone())));
+                        }
+                    }
+                }
+            }
+        }
+        if plans.is_empty() {
+            return Ok(Some(Vec::new()));
+        }
+        let base = self.planning_world(actor)?;
+        let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+        let mut out = Vec::new();
+        for (target, conflict_id, rotation) in plans.into_iter().take(16) {
+            let cost = self.event_influence_cost(actor, source, Some(&target))?;
+            let payer = rotation.as_deref().map(|id| self.instance(id)).transpose()?;
+            let influence_cost = cost
+                + match payer {
+                    Some(card) => self.host_rotate_influence_cost(card)?,
+                    None => 0.0,
+                };
+            if influence_cost > spendable {
+                continue;
+            }
+            let mut query = base.what_if_world(actor);
+            let conflict = query.conflict(&conflict_id)?.clone();
+            let Some(before) = query.public_conflict_strength(&conflict)? else {
+                continue;
+            };
+            let before_capacity = seat_capacities(&query, &conflict)?;
+            let rotation_before = match rotation.as_deref() {
+                Some(id) => Some((
+                    query.instance(id)?.normal_damage,
+                    query.standard_victory_blocked(faction(&query.state, actor)?)?,
+                )),
+                None => None,
+            };
+            if query.pay_influence(actor, cost)?.is_some() {
+                continue;
+            }
+            if let Some(id) = rotation.as_deref() {
+                query.rotate_for_cost(id, actor)?;
+            }
+            let mut targets = vec![target.clone()];
+            if obey {
+                targets.push(conflict_id.clone());
+            }
+            query.apply_ops(actor, &source.id, &event.ops, &targets)?;
+            query.move_zone(&source.id, ZoneName::Discard)?;
+            let margin_before = strength_of(&before, "support") - strength_of(&before, "opposition");
+            let attempt = query.replacement_followup_branches(actor, 1, &mut |settled, _| {
+                let live = settled.conflict(&conflict_id)?.clone();
+                let Some(after) = settled.public_conflict_strength(&live)? else {
+                    return Ok(());
+                };
+                let after_capacity = seat_capacities(settled, &live)?;
+                let mut capacities = Vec::new();
+                for (seat, support, oppose) in &before_capacity {
+                    let (support_after, oppose_after) = after_capacity
+                        .iter()
+                        .find(|(id, _, _)| id == seat)
+                        .map_or((0.0, 0.0), |(_, s, o)| (*s, *o));
+                    capacities.push(json!({"seatId": seat, "supportBefore": number(*support)?,
+                        "supportAfter": number(support_after)?, "opposeBefore": number(*oppose)?,
+                        "opposeAfter": number(oppose_after)?}));
+                }
+                let mut entry = json!({
+                    "targetRef": target, "conflictId": conflict_id, "influenceCost": number(influence_cost)?,
+                    "beforeMargin": number(margin_before)?,
+                    "afterMargin": number(strength_of(&after, "support") - strength_of(&after, "opposition"))?,
+                    "capacities": capacities,
+                });
+                if let (Some(id), Some((damage, blocked))) = (rotation.as_deref(), rotation_before)
+                    && let Some(fields) = entry.as_object_mut()
+                {
+                    let card = settled.state.instances.get(id);
+                    let seat = faction(&settled.state, actor)?;
+                    fields.insert("rotationRef".to_owned(), json!(id));
+                    fields.insert("rotationConsequences".to_owned(), json!({
+                        "damage": (card.map_or(damage, |card| card.normal_damage) - damage).max(0),
+                        "neutralized": card.is_none_or(|card| !settled.in_play(card) || card.neutralized),
+                        "blocksVictory": !blocked && settled.standard_victory_blocked(seat)?,
+                    }));
+                }
+                out.push(entry);
+                Ok(())
+            });
+            match attempt {
+                Err(EngineError::Rejected(_)) => return Ok(None),
+                other => other?,
+            }
+        }
+        Ok(Some(out))
     }
 }
