@@ -950,10 +950,26 @@ impl Engine {
                 && conflict.additional_declaration != Some(true)
                 && conflict.declared_turn == Some(turn)
         });
+        // ts: Engine.takingCreditTargets
+        let mut credit_target = false;
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated {
+                continue;
+            }
+            let great_machine = match conflict.card_instance_id.as_deref().filter(|id| !id.is_empty()) {
+                Some(id) => self.def(self.instance(id)?)?.name == "The Great Machine",
+                None => false,
+            };
+            credit_target |= !great_machine;
+        }
         for card in self.hand(actor)? {
+            if !self.identity_allows(self.def(card)?.as_ref(), None)? {
+                continue;
+            }
             guard(
                 defusable && self.continuity_kind(card)? == Some(ContinuityCardPolicy::Defuse)
                     || !declared
+                        && credit_target
                         && self.behaves(card, |b| {
                             b.conflict
                                 .as_ref()
