@@ -1,8 +1,8 @@
 //! Action opportunity previews: what a seat's menu says a lead would change, measured on a
 //! redacted what-if copy of the match.
 //!
-//! Only the lead preview is translated. The activation previews, a discounted leader's recruits
-//! and conflicts whose win rewards would be forecast are reported as untranslated.
+//! Only the lead preview is translated. The activation previews and a discounted leader's
+//! recruits are reported as untranslated.
 //!
 //! The lead itself also lives here: the Action round's `lead` answer runs the same code on the
 //! match (milestone 19).
@@ -10,7 +10,6 @@
 use super::{
     Engine,
     attack_damage::Packet,
-    content::get_behavior,
     error::{EngineError, EngineResult},
     helpers::{active_factions, at, at_mut, card_in_play, controlled, faction},
     participation::number,
@@ -97,7 +96,7 @@ struct Threat {
 
 /// The parts of `controlMeasure` an opportunity preview reads.
 #[derive(Debug)]
-struct Control {
+pub(super) struct Control {
     margins: Vec<Margin>,
     threats: Vec<Threat>,
     assets: Vec<Asset>,
@@ -117,6 +116,8 @@ struct Context {
     initial: Engine,
     control: Control,
     power: Vec<PowerRow>,
+    /// The known transfer opportunities before the action.
+    before: Vec<Value>,
     paid: i64,
 }
 
@@ -189,7 +190,7 @@ impl Engine {
                 "people": people,
             }));
         }
-        let threats = if attacks { self.attack_threats(&conflicts)? } else { Vec::new() };
+        let threats = if attacks { self.attack_threats(&conflicts, false)? } else { Vec::new() };
         let features = self.opportunity_power()?.into_iter().map(|row| json!({
             "seatId": row.seat_id,
             "power": row.power,
@@ -714,22 +715,34 @@ impl Engine {
         let initial = self.planning_world(actor)?;
         let control = initial.opportunity_control(actor, &BTreeSet::new())?;
         let power = initial.opportunity_power()?;
-        initial.known_transfer_guard()?;
+        let before = initial.known_transfers_with_war_agenda(actor)?;
         let seat = faction(&initial.state, actor)?;
         let paid = seat.applied_influence - seat.temporary_influence;
         Ok(Context {
             initial,
             control,
             power,
+            before,
             paid,
         })
     }
 
     // ts: Engine.controlMeasure, as actionOpportunityControlMeasure asks it
-    fn opportunity_control(
+    pub(super) fn opportunity_control(
         &self,
         actor: &str,
         excluded: &BTreeSet<String>,
+    ) -> EngineResult<Control> {
+        self.opportunity_control_with(actor, excluded, false)
+    }
+
+    // ts: Engine.controlMeasure(actor, true, fleets, false, excluded)
+    /// `fleets` also measures the attacks of ready fleets.
+    pub(super) fn opportunity_control_with(
+        &self,
+        actor: &str,
+        excluded: &BTreeSet<String>,
+        fleets: bool,
     ) -> EngineResult<Control> {
         let conflicts: Vec<&ConflictState> = self
             .state
@@ -768,7 +781,7 @@ impl Engine {
                 capacities,
             });
         }
-        let threats = self.attack_threats(&conflicts)?;
+        let threats = self.attack_threats(&conflicts, fleets)?;
         for seat in active_factions(&self.state) {
             self.power_of(seat)?;
             self.standard_victory_blocked(seat)?;
@@ -791,7 +804,7 @@ impl Engine {
     // ts: Engine.controlMeasure, the threats
     /// What each ready character's attack would deal to each opposing participant, at most 32
     /// pairs. The proposal's serial number is not consumed, as TypeScript puts it back.
-    fn attack_threats(&self, conflicts: &[&ConflictState]) -> EngineResult<Vec<Threat>> {
+    fn attack_threats(&self, conflicts: &[&ConflictState], fleets: bool) -> EngineResult<Vec<Threat>> {
         let turn = self.state.turn;
         let mut pairs = Vec::new();
         for conflict in conflicts {
@@ -803,7 +816,8 @@ impl Engine {
                 if !self.in_play(attacker)
                     || attacker.rotated
                     || attacker.neutralized
-                    || self.def(attacker)?.primary_type != CardType::Character
+                    || !(self.def(attacker)?.primary_type == CardType::Character
+                        || fleets && self.def(attacker)?.primary_type == CardType::Fleet)
                     || attacker.neutralized_at_turn == Some(turn)
                 {
                     continue;
@@ -887,55 +901,6 @@ impl Engine {
             .collect()
     }
 
-    // ts: Engine.knownTransferOpportunities, with warAgenda and potential contests off
-    /// A lead preview asks for the committed conflicts' known influence transfers. A conflict
-    /// without such rewards has none; forecasting one is not translated.
-    fn known_transfer_guard(&self) -> EngineResult<()> {
-        let conflicts = self
-            .state
-            .conflicts
-            .iter()
-            .filter(|conflict| {
-                conflict.status == ConflictStateStatus::Initiated
-                    && !conflict.face_down
-                    && !conflict.multi_side
-                    && !conflict.declaration_blanked_at_reveal.unwrap_or(false)
-            })
-            .take(8);
-        for conflict in conflicts {
-            let Some(behavior) = get_behavior(Some(&conflict.behavior_id))? else {
-                continue;
-            };
-            let ops = behavior
-                .conflict
-                .as_ref()
-                .and_then(|rule| rule.on_win.as_deref())
-                .unwrap_or_default();
-            if ops.is_empty() {
-                continue;
-            }
-            let mut forecast = true;
-            for op in ops {
-                let value = serde_json::to_value(op).map_err(|error| {
-                    EngineError::InvalidContent(format!("an on-win effect: {error}"))
-                })?;
-                forecast &= matches!(
-                    value.get("op").and_then(Value::as_str),
-                    Some(
-                        "transferInfluence"
-                            | "transferInfluenceFromTarget"
-                            | "gainInfluence"
-                            | "powerBonus"
-                            | "purgeFactionMark"
-                            | "turnRule"
-                    )
-                );
-            }
-            guard(forecast, "knownTransferOpportunities: a conflict reward")?;
-        }
-        Ok(())
-    }
-
     // ts: Engine.actionOpportunityPreview, for a lead
     /// `None` is TypeScript's `undefined`: no preview for this option.
     fn lead_opportunity_preview(
@@ -1001,7 +966,7 @@ impl Engine {
             return Ok(None);
         }
         let plan = Self::fleet_opportunity_plan(actor, fleet_id, context, &world, before_view)?;
-        Ok(Some(json!({"kind":"lead","sourceRef":source.id,"before":[],"plans":[plan]})))
+        Ok(Some(json!({"kind":"lead","sourceRef":source.id,"before":context.before,"plans":[plan]})))
     }
 
     pub(super) fn lennan_opportunity(
@@ -1053,14 +1018,19 @@ impl Engine {
             plans.push(plan);
         }
         Ok((!plans.is_empty()).then(|| json!({
-            "kind":"repair-led-fleet","sourceRef":source.id,"before":[],"plans":plans
+            "kind":"repair-led-fleet","sourceRef":source.id,"before":context.before,"plans":plans
         })))
     }
 
     fn fleet_opportunity_plan(
         actor: &str, fleet_id: &str, context: &Context, world: &Self, before_view: Value,
     ) -> EngineResult<Value> {
-        let after = world.opportunity_control(actor, &BTreeSet::new())?;
+        let covered: BTreeSet<String> = context
+            .before
+            .iter()
+            .filter_map(|row| row.get("id").and_then(Value::as_str).map(str::to_owned))
+            .collect();
+        let after = world.opportunity_control(actor, &covered)?;
         let impact = control_delta(&context.control, &after, fleet_id)?;
         let seat = faction(&world.state, actor)?;
         let cost = 0.max(seat.applied_influence - seat.temporary_influence - context.paid);
@@ -1085,7 +1055,6 @@ impl Engine {
                 "after": faction(&world.state, &before.seat_id)?.influence_rating,
             }));
         }
-        world.known_transfer_guard()?;
         let mut fleet_change = Map::new();
         fleet_change.insert("before".to_owned(), before_view);
         if let Some(card) = world.state.instances.get(fleet_id)
@@ -1099,7 +1068,7 @@ impl Engine {
                 "influenceCost": cost,
                 "power": power,
                 "rating": rating,
-                "after": [],
+                "after": world.known_transfers_with_war_agenda(actor)?,
                 "impact": impact,
             },
             "fleet": fleet_change,
@@ -1955,7 +1924,7 @@ fn committed_to(conflict: &ConflictState, fleet_id: &str) -> bool {
 
 // ts: Engine.planningControlDelta
 /// Threats are always empty here: a measured attack is reported as untranslated.
-fn control_delta(before: &Control, after: &Control, target: &str) -> EngineResult<Value> {
+pub(super) fn control_delta(before: &Control, after: &Control, target: &str) -> EngineResult<Value> {
     let mut conflicts = Vec::new();
     for margin in &before.margins {
         let Some(next) = after

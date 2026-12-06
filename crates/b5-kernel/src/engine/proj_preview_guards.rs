@@ -265,19 +265,16 @@ impl Engine {
         if candidates.is_empty() {
             return Ok(None);
         }
+        let unmodeled = |source: &CardInstance| {
+            json!({
+                "sourceRef": source.id, "modeled": false, "actionCost": 0,
+                "promotionOptionsBefore": 0, "before": [], "plans": [],
+            })
+        };
         if !self.public_development_quote_safe() {
-            let quotes = candidates
-                .into_iter()
-                .map(|(id, source)| {
-                    (id.to_owned(), json!({
-                        "sourceRef": source.id, "modeled": false, "actionCost": 0,
-                        "promotionOptionsBefore": 0, "before": [], "plans": [],
-                    }))
-                })
-                .collect();
-            return Ok(Some(quotes));
+            return Ok(Some(candidates.into_iter().map(|(id, source)| (id.to_owned(), unmodeled(source))).collect()));
         }
-        Err(EngineError::Unsupported("deckPriorityChoices: modeled walk"))
+        Ok(Some(self.deck_priority_walk(actor, pending, &candidates, &unmodeled)?))
     }
 
     // ts: Engine.priorityBehavior

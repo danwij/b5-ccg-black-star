@@ -469,6 +469,10 @@ impl Engine {
         timing: TransferTiming,
         seats: &[String],
     ) -> EngineResult<()> {
+        // ts: priorityTransferBoundary: a priority walk ends at the transfers.
+        if self.context.priority_transfer_boundary {
+            return Ok(());
+        }
         for actor in seats {
             if self.reaction_ready_skip(actor) {
                 continue;
