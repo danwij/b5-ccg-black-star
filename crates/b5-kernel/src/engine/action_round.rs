@@ -34,7 +34,10 @@ impl Engine {
     // ts: Engine.completeVerdictReveal
     pub(crate) fn complete_verdict_reveal(&mut self) -> EngineResult<()> {
         if self.prompt_settlement_partner()? {
-            return unsupported("completeVerdictReveal: a settlement partner");
+            if let Some(pending) = self.state.pending.as_mut() {
+                pending.resume.insert("afterReveal".to_owned(), true.into())?;
+            }
+            return Ok(());
         }
         self.prompt_verdict_tension()?;
         if self.pending_flow() == Some("conflict-declaration-tension") {

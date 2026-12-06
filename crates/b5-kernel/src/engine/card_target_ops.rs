@@ -36,6 +36,95 @@ fn flag(op: &Value, name: &str) -> bool {
 }
 
 impl Engine {
+    // ts: Engine.applyApplicableOps, the enhancementUltimatum op
+    pub(super) fn begin_enhancement_ultimatum(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let Some(target) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+            return rejected("Choose an enhancement targeting another faction.");
+        };
+        if !self.foreign_enhancement_target(actor, target)? {
+            return rejected("Choose an enhancement targeting another faction.");
+        }
+        let partial = serde_json::json!({
+            "questionSourceId": source_id, "chooserSeat": target.owner_seat, "kind": "list",
+            "optional": false, "visibility": "public",
+            "prompt": "Blank this enhancement for this turn, or discard it at end of turn?",
+            "publicPrompt": "The enhancement owner chooses blanking or delayed discard.",
+            "options": [{"id": "blank", "label": "Blank for this turn"}, {"id": "discard", "label": "Discard at end of turn"}],
+            "min": 1, "max": 1,
+        });
+        let resume = literal(serde_json::json!({
+            "flow": "enhancement-ultimatum", "effectActor": actor, "sourceId": source_id,
+            "targetId": target.id, "generation": target.entry_generation,
+        }))?;
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the enhancement-ultimatum flow
+    pub(super) fn finish_enhancement_ultimatum(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let read = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or_default();
+        let (source_id, target_id, effect_actor) = (read("sourceId"), read("targetId"), read("effectActor"));
+        let generation = pending.resume.get("generation").and_then(Value::as_i64);
+        let legal = match self.state.instances.get(target_id) {
+            Some(target) => {
+                self.state.instances.contains_key(source_id)
+                    && target.owner_seat == actor
+                    && Some(target.entry_generation) == generation
+                    && self.foreign_enhancement_target(effect_actor, target)?
+            }
+            None => false,
+        };
+        if !legal {
+            return rejected("That enhancement target changed.");
+        }
+        let before = self.state.operations.len();
+        let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
+        let applied = self.apply_ultimatum(effect_actor, source_id, target_id, option);
+        self.context.recording_event_effects = previous;
+        applied?;
+        let ids: Vec<String> = self.state.operations.iter().skip(before).map(|op| op.id.clone()).collect();
+        if let Some(play) = self.state.event_plays.iter_mut().rev().find(|play| play.source_instance_id.as_deref() == Some(source_id)) {
+            play.operation_ids.extend(ids);
+        }
+        Ok(())
+    }
+
+    fn apply_ultimatum(&mut self, actor: &str, source_id: &str, target_id: &str, option: &str) -> EngineResult<()> {
+        match option {
+            "blank" => {
+                let op = literal(serde_json::json!({"op": "suppressTextUntilEot", "anyCard": true}))?;
+                self.apply_ops(actor, source_id, &[op], &[target_id.to_owned()])
+            }
+            "discard" => {
+                let id = format!("turn-rule-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                let generation = self.instance(target_id)?.entry_generation;
+                let rule = literal(serde_json::json!({
+                    "id": id, "kind": "discard-enhancement-eot", "sourceId": source_id, "actorSeat": actor,
+                    "targetId": target_id, "targetGeneration": generation, "startTurn": self.state.turn,
+                    "endTurn": self.state.turn, "passedSeats": [],
+                }))?;
+                self.state.turn_rules.get_or_insert_default().push(rule);
+                self.record_benefit(serde_json::json!({
+                    "kind": "turnRule", "ruleEffectId": id, "seatId": actor, "amount": 1,
+                    "sourceInstanceId": source_id,
+                }))
+            }
+            _ => rejected("Choose blank or discard."),
+        }
+    }
+
     fn effect_target(&self, targets: &[String]) -> Option<&CardInstance> {
         targets
             .first()

@@ -621,7 +621,7 @@ impl Engine {
         let summary = format!("{} designates {} as conflict partner.", self.name(actor), self.name(id));
         self.log("public", &summary, None)?;
         if read("afterReveal").is_some_and(|flag| flag.as_bool() == Some(true)) {
-            return Err(EngineError::Unsupported("finishSettlementPartner: completeVerdictReveal"));
+            return self.complete_verdict_reveal();
         }
         self.state.pending = match read("previous") {
             Some(previous) if !previous.is_null() => Some(literal(previous.clone())?),

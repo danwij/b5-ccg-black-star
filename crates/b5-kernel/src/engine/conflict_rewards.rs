@@ -1802,6 +1802,7 @@ impl Engine {
                             || kind == "supplyWithoutParticipation"
                             || kind == "scheduleEconomy"
                             || kind == "reduceAllFromSelectedPsi"
+                            || kind == "enhancementUltimatum"
                         }))
 .then(|| value.get("op").and_then(Value::as_str).unwrap_or("unnamed op")),
 "applyOps: card targets",
@@ -3323,6 +3324,7 @@ impl Engine {
                 self.grant_participant_half_damage(actor, source_id, targets)
             }
             "cancelConflict" => self.cancel_effect_conflict(targets),
+            "enhancementUltimatum" => self.begin_enhancement_ultimatum(actor, source_id, targets),
             "findFocusAgenda" => self.open_find_focus(actor, source_id),
             "cancelWarOrCardConflict" => self.begin_elder_cancel(actor, source_id),
             "controlConflict" if op.get("mode").and_then(Value::as_str) == Some("cancel") => {

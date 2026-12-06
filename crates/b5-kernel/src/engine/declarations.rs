@@ -1380,6 +1380,7 @@ impl Engine {
                     | "find-focus-agenda"
                     | "settlement-partner"
                     | "draw-rotation-cycle"
+                    | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"
             )
@@ -1407,6 +1408,9 @@ impl Engine {
         }
         if flow == Some("draw-rotation-cycle") {
             return self.finish_draw_rotation(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("enhancement-ultimatum") {
+            return self.finish_enhancement_ultimatum(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("conflict-declaration-tension") {
             return self.finish_verdict_tension(actor, option_ids.first().map_or("", String::as_str), pending);
