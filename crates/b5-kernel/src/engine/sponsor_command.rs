@@ -312,6 +312,16 @@ impl Engine {
                 fields.insert("handFiltering".to_owned(), json!(matches));
             }
         }
+        if !self.context.offers_only
+            && let Some(assets) = self.asset_opportunity_previews(actor, card, None)?
+        {
+            for option in &mut options {
+                let Some(fields) = option.as_object_mut() else { continue; };
+                let id = fields.get("id").and_then(Value::as_str);
+                let matches: Vec<_> = assets.iter().filter(|quote| quote.get("sponsorRef").and_then(Value::as_str) == id).collect();
+                fields.insert("assetOpportunity".to_owned(), json!(matches));
+            }
+        }
         if card.alternate_price.is_some() {
             options.insert(0, cancel_alternate_option());
         }

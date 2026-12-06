@@ -190,7 +190,7 @@ impl Engine {
                 "people": people,
             }));
         }
-        let threats = if attacks { self.attack_threats(&conflicts)? } else { Vec::new() };
+        let threats = if attacks { self.attack_threats(&conflicts, false)? } else { Vec::new() };
         let features = self.opportunity_power()?.into_iter().map(|row| json!({
             "seatId": row.seat_id,
             "power": row.power,
@@ -733,6 +733,17 @@ impl Engine {
         actor: &str,
         excluded: &BTreeSet<String>,
     ) -> EngineResult<Control> {
+        self.opportunity_control_with(actor, excluded, false)
+    }
+
+    // ts: Engine.controlMeasure(actor, true, fleets, false, excluded)
+    /// `fleets` also measures the attacks of ready fleets.
+    pub(super) fn opportunity_control_with(
+        &self,
+        actor: &str,
+        excluded: &BTreeSet<String>,
+        fleets: bool,
+    ) -> EngineResult<Control> {
         let conflicts: Vec<&ConflictState> = self
             .state
             .conflicts
@@ -770,7 +781,7 @@ impl Engine {
                 capacities,
             });
         }
-        let threats = self.attack_threats(&conflicts)?;
+        let threats = self.attack_threats(&conflicts, fleets)?;
         for seat in active_factions(&self.state) {
             self.power_of(seat)?;
             self.standard_victory_blocked(seat)?;
@@ -793,7 +804,7 @@ impl Engine {
     // ts: Engine.controlMeasure, the threats
     /// What each ready character's attack would deal to each opposing participant, at most 32
     /// pairs. The proposal's serial number is not consumed, as TypeScript puts it back.
-    fn attack_threats(&self, conflicts: &[&ConflictState]) -> EngineResult<Vec<Threat>> {
+    fn attack_threats(&self, conflicts: &[&ConflictState], fleets: bool) -> EngineResult<Vec<Threat>> {
         let turn = self.state.turn;
         let mut pairs = Vec::new();
         for conflict in conflicts {
@@ -805,7 +816,8 @@ impl Engine {
                 if !self.in_play(attacker)
                     || attacker.rotated
                     || attacker.neutralized
-                    || self.def(attacker)?.primary_type != CardType::Character
+                    || !(self.def(attacker)?.primary_type == CardType::Character
+                        || fleets && self.def(attacker)?.primary_type == CardType::Fleet)
                     || attacker.neutralized_at_turn == Some(turn)
                 {
                     continue;

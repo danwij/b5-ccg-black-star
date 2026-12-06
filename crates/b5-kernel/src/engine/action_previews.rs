@@ -51,7 +51,6 @@ impl Engine {
         let id = behavior.id.as_str();
         let enhancement = behavior.enhancement.as_ref();
         let group = behavior.group.as_ref();
-        let hand = source.zone == ZoneName::Hand;
         // economyProtectionPreviews
         if matches!(
             id,
@@ -59,12 +58,7 @@ impl Engine {
         ) {
             return unsupported("economyProtectionPreviews");
         }
-        // assetOpportunityPreviews: a military agenda previews only from the hand.
-        if (matches!(id, "agenda.war-footing" | "agenda.total-war") && hand)
-            || id == "group.saboteurs"
-        {
-            return unsupported("assetOpportunityPreviews");
-        }
+        // assetOpportunityPreviews is attached by the callers (asset_previews.rs).
         // fixedSupportPreviews
         if id == "group.influential-lords" {
             return unsupported("fixedSupportPreviews");

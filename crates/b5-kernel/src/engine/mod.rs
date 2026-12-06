@@ -70,6 +70,7 @@ mod event_costs;
 mod event_previews;
 mod what_if;
 mod deck_priority;
+mod asset_previews;
 mod events;
 mod faction_event;
 mod chaos_reigns;

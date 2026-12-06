@@ -1715,6 +1715,12 @@ impl Engine {
         {
             fields.insert("boardDevelopment".to_owned(), preview);
         }
+        if !self.context.offers_only
+            && let Some(assets) = self.asset_opportunity_previews(actor, card, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("assetOpportunity".to_owned(), json!(assets));
+        }
         if let Some(sponsor) = discounted
             && let Some(fields) = option.as_object_mut()
         {

@@ -1520,7 +1520,7 @@ impl Engine {
         Ok(effect.after_conflict_id)
     }
 
-    fn political_pull_sources(&self, actor: &str) -> EngineResult<Vec<&crate::model::CardInstance>> {
+    pub(super) fn political_pull_sources(&self, actor: &str) -> EngineResult<Vec<&crate::model::CardInstance>> {
         let mut sources = Vec::new();
         for card in self.state.instances.values() {
             if card.controller_seat == actor && self.in_play(card) && !card.face_down

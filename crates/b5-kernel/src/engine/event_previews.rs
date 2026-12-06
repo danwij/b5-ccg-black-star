@@ -638,11 +638,13 @@ impl Engine {
 }
 
 impl Engine {
-    // ts: Engine.knownConflictOpportunities, without a war agenda, leader, source filter or ability filter
+    // ts: Engine.knownConflictOpportunities, without a leader, source filter or ability filter;
+    // `war_agenda` reads each seat's own rows with itself as the observer
     pub(crate) fn known_conflict_opportunities(
         &self,
         seats: &[String],
         limit: usize,
+        war_agenda: bool,
     ) -> EngineResult<Vec<Value>> {
         let mut out = Vec::new();
         if !self.active_turn_rules(TurnRuleKind::NoConflicts).is_empty() {
@@ -666,7 +668,7 @@ impl Engine {
                 _ => Vec::new(),
             };
             for option in options.into_iter().take(limit) {
-                if let Some(row) = caught_row(Self::declared_conflict_row(&initial, actor, &option))? {
+                if let Some(row) = caught_row(Self::declared_conflict_row(&initial, actor, &option, war_agenda))? {
                     out.push(row);
                 }
             }
@@ -690,7 +692,7 @@ impl Engine {
         Ok(q.submit_choice(actor, &args)?.is_some())
     }
 
-    fn declared_conflict_row(initial: &Engine, actor: &str, option: &str) -> EngineResult<Option<Value>> {
+    fn declared_conflict_row(initial: &Engine, actor: &str, option: &str, war_agenda: bool) -> EngineResult<Option<Value>> {
         let mut q = initial.what_if_world(actor);
         q.state.pending = initial.state.pending.clone();
         q.context.opportunity_declaration_boundary = Some(actor.to_owned());
@@ -732,7 +734,7 @@ impl Engine {
             .and_then(|b| b.conflict.as_ref())
             .and_then(|rule| rule.on_win.clone())
             .unwrap_or_default();
-        if ops.is_empty() || !ops.iter().all(|op| reward_op_known(op.op(), false)) {
+        if (ops.is_empty() && !(war_agenda && found.war)) || !ops.iter().all(|op| reward_op_known(op.op(), false)) {
             return Ok(None);
         }
         let turn = q.state.turn;
@@ -761,6 +763,20 @@ impl Engine {
         let influence_cost = (q.paid_influence(actor)? - spent).max(0);
         q.state.phase = PhaseName::Action;
         q.state.pending = None;
+        if war_agenda {
+            let row = q
+                .known_transfers_with_war_agenda(actor)?
+                .into_iter()
+                .find(|row| row.get("id").and_then(Value::as_str) == Some(found.id.as_str()));
+            return Ok(row.map(|mut row| {
+                if let Some(fields) = row.as_object_mut() {
+                    fields.insert("id".to_owned(), json!(option));
+                    fields.insert("influenceCost".to_owned(), json!(influence_cost));
+                    fields.insert("future".to_owned(), json!(true));
+                }
+                row
+            }));
+        }
         let Some(strength) = q.public_conflict_strength(&live)? else {
             return Ok(None);
         };
@@ -897,7 +913,7 @@ impl Engine {
             self.known_transfer_opportunities(actor, true, true)
         } else {
             let seats: Vec<String> = active_factions(&self.state).map(|f| f.seat_id.clone()).collect();
-            self.opportunity_next_turn(actor)?.known_conflict_opportunities(&seats, 4)
+            self.opportunity_next_turn(actor)?.known_conflict_opportunities(&seats, 4, false)
         }
     }
 

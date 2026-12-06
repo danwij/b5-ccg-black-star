@@ -8,8 +8,9 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, safe_integer},
     participation::number,
+    sponsor_costs::Price,
 };
-use crate::model::{CardInstance, ConflictState, ConflictStateStatus, PhaseName, ZoneName};
+use crate::model::{CardInstance, CardType, ConflictState, ConflictStateStatus, PhaseName, ZoneName, js};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -30,6 +31,18 @@ impl PriorityDraws {
         *self.drawn.entry(seat.to_owned()).or_insert(0) += n;
         Ok(())
     }
+}
+
+/// One card of `planningRecruitments`: its view and the least it costs to sponsor now.
+// shortcut: the nominal `price` and `future` fields are left out until a preview reads them.
+#[derive(Debug, Clone)]
+pub(crate) struct Recruit {
+    pub(crate) card: Value,
+    pub(crate) cost: Option<f64>,
+}
+
+fn least(values: &[f64]) -> Option<f64> {
+    values.iter().copied().reduce(f64::min)
 }
 
 fn strength(options: &[(Value, String)], prefix: &str) -> f64 {
@@ -65,7 +78,7 @@ impl Engine {
                 discount += payment.amount as f64;
             }
         }
-        Ok(crate::model::js::max(0.0, base - discount))
+        Ok(js::max(0.0, base - discount))
     }
 
     // ts: Engine.priorityDeclarations
@@ -190,5 +203,50 @@ impl Engine {
             }
         }
         self.known_transfer_opportunities(observer, false, false)
+    }
+
+    // ts: Engine.planningRecruitments, for characters and fleets with no extra definitions
+    pub(crate) fn planning_recruitments(&self, actor: &str) -> EngineResult<Vec<Recruit>> {
+        let seat = faction(&self.state, actor)?;
+        let mut out = Vec::new();
+        for card in self.hand(actor)? {
+            let definition = self.def(card)?;
+            if !matches!(definition.primary_type, CardType::Character | CardType::Fleet) {
+                continue;
+            }
+            let mut costs = Vec::new();
+            if self.can_sponsor(seat, card, false, true)? {
+                if self.can_sponsor(seat, card, false, false)? {
+                    for sponsor in self.sponsorship_sponsors(seat, card)? {
+                        let quote = self.sponsor_instance_cost(seat, card, None, Some(&sponsor.id), 0.0)?;
+                        if let Price::Cost(price) = quote
+                            && self.sponsor_affordable(seat, card, sponsor, Some(quote))?
+                        {
+                            costs.push(self.sponsor_payable(seat, &definition, price)? + self.sponsor_rotation_cost(sponsor, card)?);
+                        }
+                    }
+                }
+                if let Price::Cost(price) = self.sponsor_instance_cost(seat, card, None, Some("faction"), 0.0)?
+                    && self.faction_may_sponsor(seat, card)?
+                {
+                    let payable = self.sponsor_payable(seat, &definition, price)?;
+                    if self.can_sponsor(seat, card, false, false)? && payable <= self.payment_spendable(seat)? {
+                        costs.push(payable);
+                    }
+                }
+            }
+            out.push(Recruit { card: self.planning_card_view(card)?, cost: least(&costs) });
+        }
+        Ok(out)
+    }
+
+    /// The rotation influence a sponsor adds, or none for a named discount.
+    fn sponsor_rotation_cost(&self, sponsor: &CardInstance, card: &CardInstance) -> EngineResult<f64> {
+        let definition = self.def(card)?;
+        if js::truthy_number(self.named_sponsor_discount(sponsor, &definition)?) {
+            Ok(0.0)
+        } else {
+            self.host_rotate_influence_cost(sponsor)
+        }
     }
 }
