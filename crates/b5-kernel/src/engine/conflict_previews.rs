@@ -370,16 +370,16 @@ impl Engine {
             .iter()
             .filter_map(|(o, _)| {
                 let id = o.get("id").and_then(Value::as_str)?;
-                id.starts_with("support:").then(|| json!({
+                id.starts_with("support:").then(|| -> EngineResult<Value> { Ok(json!({
                     "ref": id.split(':').nth(1).unwrap_or_default(),
-                    "strength": o.get("participationStrength").cloned().unwrap_or(json!(0)),
-                }))
+                    "strength": number(o.get("participationStrength").and_then(Value::as_f64).unwrap_or(0.0))?,
+                })) })
             })
-            .collect();
+            .collect::<EngineResult<_>>()?;
         Ok(Some(json!({
             "cardRef": card_id, "ability": conflict.r#type,
             "automaticOpposition": number(read("opposition") - read("support"))?,
-            "requiredMargin": strength.get("requiredMargin").cloned().unwrap_or(Value::Null),
+            "requiredMargin": number(read("requiredMargin"))?,
             "rivalOpposition": number(rival)?,
             "influenceCost": faction(&sim.state, actor)?.applied_influence,
             "participants": participants,

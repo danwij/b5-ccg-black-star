@@ -1917,6 +1917,7 @@ impl Engine {
                     | "elder-cancel-pay"
                     | "find-focus-agenda"
                     | "settlement-partner"
+                    | "conference-outcome"
                     | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"

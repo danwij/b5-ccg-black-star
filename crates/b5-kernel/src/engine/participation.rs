@@ -1092,7 +1092,7 @@ impl Engine {
     }
 
     // ts: Engine.limitedStrikeSeatAllowed
-    fn limited_strike_seat_allowed(&self, seat_id: &str, conflict: &ConflictState) -> bool {
+    pub(crate) fn limited_strike_seat_allowed(&self, seat_id: &str, conflict: &ConflictState) -> bool {
         if seat_id == conflict.initiator_seat {
             return true;
         }
