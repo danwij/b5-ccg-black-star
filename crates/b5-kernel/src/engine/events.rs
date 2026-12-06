@@ -3035,10 +3035,17 @@ impl Engine {
             return Ok(false);
         }
         if behavior.require_tension_toward_target.is_some() {
-            if !self.turn_order().iter().any(|seat| seat != actor) {
+            let mut any = false;
+            for seat in self.turn_order() {
+                any = any || (seat != actor && self.event_tension_target_legal(actor, behavior, &seat)?);
+            }
+            if !any {
                 return Ok(false);
             }
-            return unsupported("eventTensionTargetLegal");
+            match self.ambassador_card(faction(&self.state, actor)?) {
+                Some(ambassador) if !ambassador.rotated && !ambassador.neutralized => {}
+                _ => return Ok(false),
+            }
         }
         if behavior.target == EventBehaviorTarget::Outside
             && self.targets_for(actor, "outside")?.is_empty()

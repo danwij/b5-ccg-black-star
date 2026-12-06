@@ -238,6 +238,8 @@ pub(crate) struct CommandContext {
     pub(crate) agenda_round_immediate_quote: bool,
     /// ts: Engine.replacementPlanningActor: the seat whose what-if world this engine is.
     pub(crate) planning_actor: Option<String>,
+    /// ts: Engine.opportunityDeclarationBoundary: a declaration preview stops after this seat declares.
+    pub(crate) opportunity_declaration_boundary: Option<String>,
     /// The turn planner's simulation limits (TypeScript patches its forked engine instead).
     pub(crate) sandbox: Option<planner::Sandbox>,
     /// A planning command read a draw pile: TypeScript's `deck` throws there. `deck` cannot

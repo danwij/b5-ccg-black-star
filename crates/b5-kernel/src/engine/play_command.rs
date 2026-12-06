@@ -635,11 +635,9 @@ impl Engine {
         let race = faction(&self.state, actor)?.race.clone();
         let mut factions = Vec::new();
         for seat_id in self.turn_order() {
-            // ts: Engine.eventTensionTargetLegal
-            guard(
-                event.require_tension_toward_target.is_some(),
-                "eventTensionTargetLegal",
-            )?;
+            if !self.event_tension_target_legal(actor, event, &seat_id)? {
+                continue;
+            }
             if event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Liberating)
                 && (self.liberating_amount(&seat_id)? <= 0
                     || self.event_influence_cost(actor, self.instance(card_id)?, Some(&format!("seat:{seat_id}")))?
@@ -2149,10 +2147,9 @@ impl Engine {
             return Ok(false);
         }
         guard(set(event.hidden_pressures), "hiddenPressureOptions")?;
-        guard(
-            event.require_tension_toward_target.is_some(),
-            "eventTensionTargetLegal",
-        )?;
+        if !self.event_tension_target_legal(actor, event, &target.controller_seat)? {
+            return Ok(false);
+        }
         if set(event.target_foreign_enhancement) && !self.foreign_enhancement_target(actor, target)? {
             return Ok(false);
         }
@@ -3114,10 +3111,15 @@ impl Engine {
         if set(event.require_free_trade) && !self.has_free_trade(actor)? {
             return rejected("Requires a state of Free Trade.");
         }
-        guard(
-            event.require_tension_toward_target.is_some() && target_id.is_some(),
-            "eventTensionTargetLegal",
-        )?;
+        if let (Some(required), Some(id)) = (event.require_tension_toward_target, target_id) {
+            let seat = self.target_seat(&[id], actor);
+            if !self.event_tension_target_legal(actor, event, &seat)? {
+                return rejected(format!(
+                    "Requires tension of {} toward the target race.",
+                    crate::model::js::number_to_string(required.0)
+                ));
+            }
+        }
         if set(event.require_influence_above_shadow_vorlon) {
             let card = self.instance(card_id)?;
             let floor = self.play_shadow_influence(actor, card)? + self.play_vorlon_influence(actor, card)?;
@@ -4691,5 +4693,35 @@ impl Engine {
             Some(&target_id),
             &PlayChoices { selected_conflict_id: Some(option.to_owned()), ..PlayChoices::default() },
         )
+    }
+}
+
+impl Engine {
+    // ts: Engine.eventTensionTargetLegal
+    /// The actor's tension toward the seat reaches what the event asks, one less for a declared
+    /// war while the actor holds a Manifest source.
+    pub(crate) fn event_tension_target_legal(
+        &self,
+        actor: &str,
+        event: &EventBehavior,
+        target_seat: &str,
+    ) -> EngineResult<bool> {
+        let Some(required) = event.require_tension_toward_target else {
+            return Ok(true);
+        };
+        let mut needed = required.0;
+        if needed == 5.0 && event.ops.iter().any(|op| op.op() == "declareWarState") {
+            let mut manifest = false;
+            for source in self.ongoing_sources(crate::model::OngoingCardPolicy::Manifest)? {
+                manifest = manifest || source.controller_seat == actor;
+            }
+            if manifest {
+                needed = 4.0;
+            }
+        }
+        Ok(self.reader().faction_tension(
+            faction(&self.state, actor)?,
+            faction(&self.state, target_seat)?,
+        ) >= needed)
     }
 }
