@@ -388,8 +388,11 @@ impl Engine {
         if !foreign && !sandbox.participation_only {
             return Ok(None);
         }
-        self.pass_duties_guard(actor)?;
-        let mut options = vec![serde_json::json!({"id": "pass", "label": "Pass"})];
+        let mut options = if self.has_pass_duty(actor)? {
+            Vec::new()
+        } else {
+            vec![serde_json::json!({"id": "pass", "label": "Pass"})]
+        };
         if !foreign && !self.bogged_down(actor) {
             for conflict in &self.state.conflicts {
                 if conflict.status == ConflictStateStatus::Initiated {
@@ -569,10 +572,9 @@ impl Engine {
             );
             return Ok(collected);
         }
-        if !mercenary {
-            self.pass_duties_guard(actor)?;
+        if mercenary || !self.has_pass_duty(actor)? {
+            collected.push("pass".to_owned(), "Pass".to_owned());
         }
-        collected.push("pass".to_owned(), "Pass".to_owned());
         if !mercenary {
             self.batch_and_foreign_actions(actor, &mut collected)?;
         }
@@ -685,23 +687,46 @@ impl Engine {
         Ok(collected)
     }
 
-    /// `hasTensionOppositionDuty` and `hasMarkedFleetDuty` hide Pass.
-    fn pass_duties_guard(&self, actor: &str) -> EngineResult<()> {
-        guard(
-            !self.state.conflicts.is_empty()
-                && self.any_live_behavior(|card, behavior| {
-                    card.controller_seat == actor
-                        && (behavior
-                            .character
-                            .as_ref()
-                            .is_some_and(|c| c.must_oppose_tension_raising_conflict.is_some())
-                            || behavior
-                                .fleet
-                                .as_ref()
-                                .is_some_and(|f| f.marked_support_priority.is_some()))
-                })?,
-            "hasTensionOppositionDuty",
-        )
+    // ts: Engine.hasMarkedFleetDuty
+    pub(crate) fn has_marked_fleet_duty(&self, actor: &str) -> EngineResult<bool> {
+        for card in controlled(&self.state.instances, actor) {
+            // ts: Engine.markedFleetDuty
+            let Some(behavior) = self.behavior(card)? else {
+                continue;
+            };
+            let Some(fleet) = behavior.fleet.as_ref() else {
+                continue;
+            };
+            if fleet.marked_support_priority != Some(true) || self.host_text_blanked(card)? {
+                continue;
+            }
+            for conflict in &self.state.conflicts {
+                // ts: Engine.markedFleetSupport
+                let marked = match (fleet.support_military_mark, conflict.r#type.as_str()) {
+                    (Some(mark), "military") => self
+                        .conflict_behavior_for(conflict, card)?
+                        .and_then(|b| b.conflict.as_ref().and_then(|c| c.require_faction_marks.clone()))
+                        .is_some_and(|req| req.mark == mark && req.amount > 0),
+                    _ => false,
+                };
+                if marked
+                    && self.can_participate(
+                        card,
+                        conflict,
+                        crate::model::SupportOrOppose::Support,
+                        &card.controller_seat,
+                    )?
+                {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
+    /// `hasTensionOppositionDuty` or `hasMarkedFleetDuty`: either hides Pass.
+    pub(crate) fn has_pass_duty(&self, actor: &str) -> EngineResult<bool> {
+        Ok(self.has_marked_fleet_duty(actor)? || self.has_tension_opposition_duty(actor)?)
     }
 
     fn is_foreign_action(&self, behavior: &Behavior, kind: &str) -> bool {
