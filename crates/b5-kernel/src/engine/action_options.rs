@@ -1859,10 +1859,34 @@ impl Engine {
         event: &EventBehavior,
         seat: &FactionState,
     ) -> EngineResult<Option<Vec<String>>> {
-        guard(
-            behavior_id == "event.you-are-not-ready",
-            "eventActionOption: conflict target refs",
-        )?;
+        if behavior_id == "event.you-are-not-ready" {
+            let spendable = self.payment_spendable(seat)?;
+            let mut refs = Vec::new();
+            for conflict in &self.state.conflicts {
+                if !matches!(
+                    conflict.status,
+                    ConflictStateStatus::Initiated | ConflictStateStatus::Declared
+                ) || conflict.face_down
+                {
+                    continue;
+                }
+                let Some(host) = conflict
+                    .card_instance_id
+                    .as_deref()
+                    .filter(|id| !id.is_empty())
+                    .and_then(|id| self.state.instances.get(id))
+                else {
+                    continue;
+                };
+                if self.in_play(host)
+                    && !self.event_host_protected(actor, Some(&conflict.id), Some("conflict"), None)?
+                    && self.event_influence_cost(actor, card, Some(&conflict.id))? <= spendable
+                {
+                    refs.push(conflict.id.clone());
+                }
+            }
+            return Ok(Some(refs));
+        }
         if !matches!(
             event.target,
             EventBehaviorTarget::Character | EventBehaviorTarget::ControlledCharacter
