@@ -1346,16 +1346,7 @@ impl Engine {
                 .is_empty(),
             "aidMarkGained",
         )?;
-        let host = self.instance(host_id)?;
-        let generation = host.entry_generation;
-        guard(
-            self.behavior(host)?.is_some_and(|b| {
-                b.character
-                    .as_ref()
-                    .is_some_and(|c| c.first_new_mark_extra.is_some())
-            }),
-            "attachWithMarkGain: a first new mark",
-        )?;
+        let generation = self.instance(host_id)?.entry_generation;
         let card = self.instance_mut(card_id)?;
         if card.attached_to.as_deref() != Some(host_id)
             || card
@@ -1365,11 +1356,7 @@ impl Engine {
         {
             card.unsung_host_diversions = None;
         }
-        if let Some(protected) = card.protected_character.as_mut() {
-            protected.host_generation = generation;
-        }
-        card.attached_to = Some(host_id.to_owned());
-        Ok(())
+        self.attach_before_unsung(card_id, host_id)
     }
 
     // ts: Engine.aftermathDiplomacyGain
