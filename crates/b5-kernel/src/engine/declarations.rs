@@ -1718,6 +1718,7 @@ impl Engine {
                 "declare"
                     | "conflict-verdict-ability"
                     | "declare-psi-inspection"
+                    | "civic-targets"
                     | "printed-conflict-target"
                     | "participant-tactic-target"
                     | "conflict-modifier-payment"
