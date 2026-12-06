@@ -243,14 +243,13 @@ impl Engine {
             guard_named(
 (rule.faction_service.is_some()
                     || truthy(rule.psi_attack_sustain)
-                    || truthy(rule.limited_strike)
                     || rule.multilateral_outcome.is_some()
                     || rule.participant_any_traits.is_some()
                     || truthy(rule.single_highest_participation)
                     || rule.highest_trait_participation.is_some()
                     || rule.targeted_resolution.is_some()
                     || truthy(rule.babylon_excalibur_military_support)
-                    || rule.civic_outcome.is_some_and(|kind| kind != crate::model::ConflictBehaviorCivicOutcome::Agitation)).then_some(conflict.behavior_id.as_str()),
+                    || rule.civic_outcome.is_some_and(|kind| !matches!(kind, crate::model::ConflictBehaviorCivicOutcome::Agitation | crate::model::ConflictBehaviorCivicOutcome::Euphrates))).then_some(conflict.behavior_id.as_str()),
 "participation: special conflict",
             )?;
         }
@@ -617,6 +616,13 @@ impl Engine {
         let ignore_race =
             self.citizen_permission(card)? || self.mobilization_president(card, conflict)?
                 || self.ongoing_mothership_grant(card, conflict)?;
+        if !ignore_race
+            && declared
+            && rule.is_some_and(|r| truthy(r.limited_strike))
+            && !self.limited_strike_seat_allowed(self.character_action_seat(card)?, conflict)
+        {
+            return Ok(false);
+        }
         if declared
             && rule.is_some_and(|r| truthy(r.racial_fleet_skirmish))
             && !self.skirmish_role_allowed(card, conflict, role)?
@@ -1085,6 +1091,22 @@ impl Engine {
                 || self.skirmish_role_allowed(card, conflict, SupportOrOppose::Oppose)?))
     }
 
+    // ts: Engine.limitedStrikeSeatAllowed
+    fn limited_strike_seat_allowed(&self, seat_id: &str, conflict: &ConflictState) -> bool {
+        if seat_id == conflict.initiator_seat {
+            return true;
+        }
+        let find = |id: Option<&str>| self.state.factions.iter().find(|s| Some(s.seat_id.as_str()) == id);
+        match (find(conflict.target_faction_seat.as_deref()), find(Some(seat_id))) {
+            (Some(target), Some(seat)) => if self.state.civil_war_races.contains(&target.race) {
+                seat_id == target.seat_id
+            } else {
+                seat.race == target.race
+            },
+            _ => false,
+        }
+    }
+
     // ts: Engine.participationTextAllows
     /// `joining_as_leader` also matters to Narn fleet leaders.
     // ts: Engine.responseLorienParticipation
@@ -1166,6 +1188,12 @@ impl Engine {
                 return Ok(false);
             }
         }
+        let limited = !ignore_race
+            && !truthy(conflict.declaration_blanked_at_reveal)
+            && rule.is_some_and(|r| truthy(r.limited_strike));
+        if limited && !self.limited_strike_seat_allowed(self.character_action_seat(card)?, conflict) {
+            return Ok(false);
+        }
         if !truthy(conflict.declaration_blanked_at_reveal)
             && rule.is_some_and(|r| truthy(r.racial_fleet_skirmish))
             && !self.skirmish_card_allowed(card, conflict, joining_as_leader)?
@@ -1194,6 +1222,14 @@ impl Engine {
                         })
                     })
                 {
+                    return Ok(false);
+                }
+            }
+        }
+        if limited {
+            for member in &restricted {
+                let seat = if member.id == card.id { self.character_action_seat(member)? } else { member.controller_seat.as_str() };
+                if !self.limited_strike_seat_allowed(seat, conflict) {
                     return Ok(false);
                 }
             }
