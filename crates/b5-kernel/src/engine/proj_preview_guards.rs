@@ -11,7 +11,7 @@ use super::{
 use crate::model::{
     CardInstance, ConflictState, ConflictStateStatus, PendingChoice, PhaseName, js,
 };
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 impl Engine {
@@ -59,19 +59,72 @@ impl Engine {
         if self.state.phase != PhaseName::Action {
             return Ok(None);
         }
-        let mut held = false;
+        let mut held = Vec::new();
         for card in self.hand(actor)? {
-            held |= self
+            if self
                 .behavior(card)?
-                .is_some_and(|behavior| behavior.id == "aftermath.diplomatic-advantage");
+                .is_some_and(|behavior| behavior.id == "aftermath.diplomatic-advantage")
+            {
+                held.push(card);
+            }
         }
-        if !held
+        if held.is_empty()
             || !self.public_development_quote_safe()
             || self.deck(actor).len() <= 2
         {
             return Ok(None);
         }
-        Err(EngineError::Unsupported("aftermathSetupPreviews"))
+        let current_draw = self.free_draw_counts(actor)?.1;
+        let mut plans = Vec::new();
+        for source in held {
+            let Some(rule) = self.behavior(source)? else { continue };
+            let Some(spec) = rule.aftermath.as_ref() else { continue };
+            let gain = (spec.optional_free_draw_count.map_or(1.0, |count| count.0) - current_draw).max(0.0);
+            let Some(margin) = spec.won_margin_at_least else { continue };
+            if gain == 0.0 {
+                continue;
+            }
+            for conflict in &self.state.conflicts {
+                if conflict.initiator_seat != actor
+                    || conflict.status != ConflictStateStatus::Initiated
+                    || conflict.face_down
+                    || conflict.multi_side
+                {
+                    continue;
+                }
+                let Some(strength) = self.public_conflict_strength(conflict)? else { continue };
+                let opposition = strength.get("opposition").and_then(Value::as_f64).unwrap_or(0.0);
+                // The conflict as if it had been won by the required margin.
+                let mut trial = conflict.clone();
+                trial.status = ConflictStateStatus::Resolved;
+                trial.won = Some(true);
+                trial.opposition = js::JsNumber(opposition).to_safe_integer().ok_or(EngineError::Invariant("a conflict strength"))?;
+                trial.support = js::JsNumber(opposition + margin.0).to_safe_integer().ok_or(EngineError::Invariant("a conflict strength"))?;
+                let mut world = self.clone();
+                if let Some(entry) = world.state.conflicts.iter_mut().find(|entry| entry.id == conflict.id) {
+                    *entry = trial.clone();
+                }
+                let target = match &spec.target {
+                    Some(target) => match serde_json::to_value(target) {
+                        Ok(Value::String(text)) => text,
+                        _ => return Err(EngineError::Unrepresentable("an aftermath target".to_owned())),
+                    },
+                    None => "none".to_owned(),
+                };
+                if world.aftermath_legal(actor, &source.id, &conflict.id)?
+                    && world
+                        .aftermath_targets(actor, &trial, &target, spec.require_bold_trait.as_deref(), Some(spec))?
+                        .iter()
+                        .any(|id| self.state.instances.get(id).is_some_and(|card| card.controller_seat == actor))
+                {
+                    plans.push(json!({
+                        "sourceRef": source.id, "conflictId": conflict.id,
+                        "requiredMargin": margin, "extraFreeDraw": js::JsNumber(gain),
+                    }));
+                }
+            }
+        }
+        Ok((!plans.is_empty()).then(|| Value::Array(plans)))
     }
 
     // ts: Engine.extraConflictChoicePreviews
