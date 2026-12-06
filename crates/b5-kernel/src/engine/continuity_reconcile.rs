@@ -379,17 +379,52 @@ impl Engine {
         Ok((5 - reduction).max(1))
     }
 
+    // ts: Engine.politicsEndpointTension
+    fn politics_endpoint_tension(&self, seat_id: &str, endpoint: &str) -> EngineResult<i64> {
+        let from = self.political_race(faction(&self.state, seat_id)?);
+        let key = super::sponsor_costs::tension_key(&from, endpoint);
+        Ok(self.state.tensions.get(&key).copied().unwrap_or(2))
+    }
+
+    // ts: Engine.politicsEndpointWar
+    fn politics_endpoint_war(&self, seat_id: &str, endpoint: &str) -> EngineResult<bool> {
+        for enemy in self.war_enemy_seats(seat_id) {
+            if self.political_race(faction(&self.state, enemy)?) == endpoint {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     // ts: Engine.politicsReconcile
     pub(crate) fn politics_reconcile(&mut self) -> EngineResult<()> {
-        if !self
-            .politics_sources(ContinuityCardPolicy::TakingSides)?
-            .is_empty()
-        {
-            return Err(EngineError::Unsupported("politicsEndpointTension"));
+        let mut discard = Vec::new();
+        for source in self.politics_sources(ContinuityCardPolicy::TakingSides)? {
+            let seat = source
+                .attached_to
+                .as_deref()
+                .and_then(|id| self.state.instances.get(id))
+                .map(|host| host.controller_seat.as_str());
+            let keep = match (seat, source.politics_side_race.as_deref().filter(|race| !race.is_empty())) {
+                (Some(seat), Some(race)) => {
+                    self.politics_endpoint_tension(seat, race)? < 4
+                        && !self.politics_endpoint_war(seat, race)?
+                }
+                _ => false,
+            };
+            if !keep {
+                discard.push(source.id.clone());
+            }
         }
-        for seat in active_factions(&self.state) {
-            if seat.unrest > self.politics_maximum_unrest(seat)? {
-                return Err(EngineError::Unsupported("setUnrest"));
+        for id in discard {
+            self.remove_instance(&id, ZoneName::Discard)?;
+        }
+        let seats: Vec<String> = active_factions(&self.state).map(|seat| seat.seat_id.clone()).collect();
+        for seat_id in seats {
+            let seat = faction(&self.state, &seat_id)?;
+            let maximum = self.politics_maximum_unrest(seat)?;
+            if seat.unrest > maximum {
+                self.set_unrest(&seat_id, maximum as f64, "", &seat_id)?;
             }
         }
         Ok(())
