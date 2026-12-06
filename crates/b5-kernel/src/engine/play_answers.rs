@@ -777,7 +777,7 @@ impl Engine {
                     "Support {faction_name} in {title} — {}",
                     self.side_standing_phrase(
                         conflict,
-                        SupportOrOppose::Support
+                        if conflict.multi_side { side } else { &conflict.initiator_seat }
                     )?
                 ),
             ))
@@ -787,7 +787,7 @@ impl Engine {
                 "oppose".to_owned(),
                 format!(
                     "Oppose {title} — {}",
-                    self.side_standing_phrase(conflict, SupportOrOppose::Oppose)?
+                    self.side_standing_phrase(conflict, "oppose")?
                 ),
             ))
         };
