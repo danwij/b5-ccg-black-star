@@ -292,6 +292,10 @@ impl Engine {
                 self.begin_promote(actor, &plan.card)
             };
         }
+        if let Some(card_id) = option.strip_prefix("drakh:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.sponsor_drakh(actor, card_id);
+        }
         if option.starts_with("duplicate-drakh-search:") {
             guard(self.state.substep == "mercenary", "duplicateDrakhSearchLegal")?;
             self.action_answer_preamble(actor, option)?;

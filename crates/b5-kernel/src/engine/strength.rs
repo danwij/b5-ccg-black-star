@@ -260,8 +260,6 @@ impl Engine {
         if let Some(rule) = conflict_part(&printed) {
             guard_named(
 (rule.late_conflict_kind.is_some()
-                    || (truthy(rule.double_racial_diplomacy_at_resolution)
-                        && conflict.behavior_id != "conflict.test-their-mettle")
                     || rule.civic_outcome.is_some_and(|kind| kind != crate::model::ConflictBehaviorCivicOutcome::Agitation)
                     || rule.resolution_package.is_some_and(|kind| {
                         !matches!(kind, crate::model::ConflictBehaviorResolutionPackage::CompleteSupport
@@ -696,7 +694,8 @@ impl Engine {
             return Ok(0.0);
         }
         let mut value = self.reader().current_ability(card, &definition, source)?;
-        if conflict.behavior_id == "conflict.test-their-mettle"
+        if conflict_part(&printed_conflict(conflict)?)
+            .is_some_and(|rule| truthy(rule.double_racial_diplomacy_at_resolution))
             && self.state.phase == PhaseName::Resolution
             && !truthy(conflict.declaration_blanked_at_reveal)
             && source == AbilityName::Diplomacy
