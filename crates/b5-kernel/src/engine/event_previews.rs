@@ -229,20 +229,20 @@ impl Engine {
                     })
                     .cloned()
                     .collect();
-                let mut narrowed = target.clone();
-                narrowed["conflicts"] = Value::Array(conflicts);
-                let mut shown = development.clone();
-                shown["targets"] = json!([narrowed]);
-                let mut entry = json!({
-                    "targetRef": target["targetRef"],
-                    "influenceCost": JsNumber(*price),
-                    "sponsorRef": sponsor_ref,
-                    "recurring": true,
-                    "development": shown,
-                });
+                let mut narrowed = target.as_object().cloned().unwrap_or_default();
+                narrowed.insert("conflicts".to_owned(), Value::Array(conflicts));
+                let mut shown = development.as_object().cloned().unwrap_or_default();
+                shown.insert("targets".to_owned(), json!([Value::Object(narrowed)]));
+                let mut entry = serde_json::Map::new();
+                entry.insert("targetRef".to_owned(), target.get("targetRef").cloned().unwrap_or(Value::Null));
+                entry.insert("influenceCost".to_owned(), json!(JsNumber(*price)));
+                entry.insert("sponsorRef".to_owned(), json!(sponsor_ref));
+                entry.insert("recurring".to_owned(), json!(true));
+                entry.insert("development".to_owned(), Value::Object(shown));
                 if let Some(rotation) = rotation_ref {
-                    entry["rotationRef"] = json!(rotation);
+                    entry.insert("rotationRef".to_owned(), json!(rotation));
                 }
+                let entry = Value::Object(entry);
                 result.push(entry);
             }
         }

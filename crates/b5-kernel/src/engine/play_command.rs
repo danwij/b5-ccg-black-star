@@ -4635,7 +4635,9 @@ impl Engine {
                                 })
                                 .cloned()
                                 .collect();
-                            option["developmentChoices"] = Value::Array(mine);
+                            if let Some(fields) = option.as_object_mut() {
+                                fields.insert("developmentChoices".to_owned(), Value::Array(mine));
+                            }
                         }
                         option
                     })
