@@ -385,37 +385,71 @@ impl Engine {
     /// Team Player keeps its seat's ambassador checked, and an aftermath damage floor holds its
     /// host's damage up; both need cards in play.
     pub(crate) fn reconcile_damage_floors(&mut self) -> EngineResult<()> {
+        // ts: Engine.reconcileDamageFloors, Team Player seats first
+        let mut team_seats: Vec<String> = Vec::new();
         for source in self.state.instances.values() {
-            if !self.in_play(source) {
-                continue;
-            }
-            let behavior = self.behavior(source)?;
-            let team = !source.face_down
-                && behavior.as_ref().is_some_and(|behavior| {
-                    behavior
-                        .enhancement
-                        .as_ref()
-                        .is_some_and(|enhancement| enhancement.team_player == Some(true))
+            if self.in_play(source)
+                && !source.face_down
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement.as_ref().is_some_and(|e| e.team_player == Some(true))
                 })
                 && self
                     .state
                     .instances
                     .get(source.attached_to.as_deref().unwrap_or_default())
-                    .is_some_and(|host| host.zone == ZoneName::Agenda);
-            let floor = source
-                .attached_to
-                .as_deref()
-                .is_some_and(|host| !host.is_empty())
-                && behavior.as_ref().is_some_and(|behavior| {
-                    behavior.aftermath.as_ref().is_some_and(|aftermath| {
-                        aftermath
-                            .host_normal_damage_floor
+                    .is_some_and(|host| host.zone == ZoneName::Agenda)
+                && !self.host_text_blanked(source)?
+                && !team_seats.contains(&source.controller_seat)
+            {
+                team_seats.push(source.controller_seat.clone());
+            }
+        }
+        for seat_id in team_seats {
+            let ambassador = super::helpers::faction(&self.state, &seat_id)?
+                .ambassador_instance_id
+                .clone()
+                .filter(|id| self.state.instances.contains_key(id));
+            if let Some(id) = ambassador {
+                self.check_neutralization(&id)?;
+            }
+        }
+        let sources: Vec<String> = self.state.instances.keys().cloned().collect();
+        for source_id in sources {
+            let Some(source) = self.state.instances.get(&source_id) else {
+                continue;
+            };
+            let Some(host_id) = source.attached_to.clone().filter(|id| !id.is_empty()) else {
+                continue;
+            };
+            if !self.in_play(source)
+                || !self.behavior(source)?.is_some_and(|b| {
+                    b.aftermath.as_ref().is_some_and(|a| {
+                        a.host_normal_damage_floor
                             .is_some_and(|floor| crate::model::js::truthy_number(floor.0))
                     })
-                });
-            if (team || floor) && !self.host_text_blanked(source)? {
-                return Err(EngineError::Unsupported("checkNeutralization"));
+                })
+                || self.host_text_blanked(source)?
+            {
+                continue;
             }
+            let Some(host) = self.state.instances.get(&host_id) else {
+                continue;
+            };
+            if !self.in_play(host) {
+                continue;
+            }
+            let floor = self.normal_damage_floor(host)?;
+            let turn = self.state.turn;
+            let host = self.instance_mut(&host_id)?;
+            if (host.normal_damage as f64) < floor {
+                host.last_damage_turn = Some(turn);
+                host.last_normal_damage_turn = Some(turn);
+            }
+            host.normal_damage = host.normal_damage.max(crate::engine::helpers::safe_integer(floor, "normalDamageFloor")?);
+            self.check_neutralization_with(&host_id, None, true)?;
+            let floor = crate::engine::helpers::safe_integer(self.normal_damage_floor(self.instance(&host_id)?)?, "normalDamageFloor")?;
+            let host = self.instance_mut(&host_id)?;
+            host.normal_damage = host.normal_damage.max(floor);
         }
         Ok(())
     }

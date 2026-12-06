@@ -4613,15 +4613,34 @@ impl Engine {
             }
             None => {
                 let card = self.instance(card_id)?;
-                if self.behavior(card)?.is_some_and(|b| b.id == "event.level-the-playing-field") {
-                    return Err(EngineError::Unsupported("highestParticipationPreviews"));
-                }
+                let previews = self.highest_participation_previews(actor, card, Some(target.id.as_str()))?;
                 let generation = card.entry_generation;
                 let target_name = self.def(target)?.name.clone();
                 let (target_id, target_generation) = (target.id.clone(), target.entry_generation);
                 let options: Vec<Value> = initiated
                     .iter()
-                    .map(|(id, label)| json!({ "id": id, "conflictId": id, "label": label }))
+                    .map(|(id, label)| {
+                        let mut option = json!({ "id": id, "conflictId": id, "label": label });
+                        if let Some(quotes) = &previews {
+                            let mine: Vec<Value> = quotes
+                                .iter()
+                                .filter(|quote| {
+                                    quote["targets"].as_array().is_some_and(|targets| {
+                                        targets.iter().any(|recipient| {
+                                            recipient["conflicts"].as_array().is_some_and(|conflicts| {
+                                                conflicts.iter().any(|c| c["conflictId"] == json!(id))
+                                            })
+                                        })
+                                    })
+                                })
+                                .cloned()
+                                .collect();
+                            if let Some(fields) = option.as_object_mut() {
+                                fields.insert("developmentChoices".to_owned(), Value::Array(mine));
+                            }
+                        }
+                        option
+                    })
                     .collect();
                 let partial = json!({
                     "chooserSeat": actor,

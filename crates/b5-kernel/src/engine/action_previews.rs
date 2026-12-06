@@ -7,11 +7,11 @@
 use super::{
     Engine,
     action_options::activated_of,
-    helpers::faction,
+    helpers::{controlled, faction},
     error::{EngineError, EngineResult},
 };
 use crate::model::{
-    JsNumber, MarkName, ShadowOrVorlon,
+    AbilityName, ActionGrantKind, CardType, ContinuousMod, ContinuousModUntil, JsNumber, MarkName, ShadowOrVorlon,
     CardInstance, ContinuityCardPolicy, EffectOp, EventBehavior, EventBehaviorSelection,
     EventBehaviorTarget, VariableInfluenceSpec, ZoneName,
 };
@@ -34,7 +34,7 @@ impl Engine {
     /// The previews of a sponsored card: each is absent unless the card is its mechanism.
     pub(crate) fn sponsor_previews_guard(
         &self,
-        actor: &str,
+        _actor: &str,
         source: &CardInstance,
     ) -> EngineResult<()> {
         if self.context.offers_only {
@@ -78,8 +78,8 @@ impl Engine {
             .and_then(|group| group.activated.as_ref())
             .and_then(|activated| activated.sustained_boost.as_ref())
             .is_some_and(|boost| boost.target_half_psi.is_some());
-        if half_psi || enhancement.is_some_and(|e| e.initiative_ability_snapshot.is_some()) {
-            return unsupported("supportAssetPreviews");
+        if enhancement.is_some_and(|e| e.initiative_ability_snapshot.is_some()) && !half_psi {
+            return unsupported("supportAssetPreviews: an initiative snapshot");
         }
         // weaponSuppressionPreviews: only an ability that blanks participant weapons.
         if activated_of(&behavior)
@@ -91,7 +91,6 @@ impl Engine {
         if enhancement.is_some_and(|e| e.personal_protection.is_some()) {
             return unsupported("personalProtectionPreviews");
         }
-        self.board_development_preview_guard(actor, source)?;
         // attachedMarkPreviews
         if matches!(id, "enhancement.badge-gloves" | "aftermath.be-seeing-you") {
             return unsupported("attachedMarkPreviews");
@@ -115,32 +114,136 @@ impl Engine {
     }
 
     // ts: Engine.boardDevelopmentPreview
-    fn board_development_preview_guard(
+    /// `None` is TypeScript's `undefined`. `sponsor_price` is the sponsorship price of a permanent.
+    pub(crate) fn board_development_preview(
         &self,
         actor: &str,
         source: &CardInstance,
-    ) -> EngineResult<()> {
+        sponsor_price: Option<f64>,
+    ) -> EngineResult<Option<Value>> {
         let Some(behavior) = self.behavior(source)? else {
-            return Ok(());
+            return Ok(None);
         };
+        let group = behavior.group.as_ref();
         let permanent = behavior.id == "group.warrior-caste"
-            || behavior
-                .group
-                .as_ref()
-                .is_some_and(|group| group.psi_per_mark_aura.is_some());
-        let trade = behavior.id == "event.silver-tongue"
-            && behavior
-                .event
-                .as_ref()
-                .is_some_and(|event| event.ability_trade.is_some());
-        if (permanent || trade)
-            && source.zone == ZoneName::Hand
-            && source.controller_seat == actor
-            && self.public_development_quote_safe()
+            || group.is_some_and(|group| group.psi_per_mark_aura.is_some());
+        let trade = if behavior.id == "event.silver-tongue" {
+            behavior.event.as_ref().and_then(|event| event.ability_trade.as_ref().map(|spec| (event, spec)))
+        } else {
+            None
+        };
+        if (!permanent && trade.is_none())
+            || source.zone != ZoneName::Hand
+            || source.controller_seat != actor
+            || !self.public_development_quote_safe()
         {
-            return unsupported("boardDevelopmentPreview");
+            return Ok(None);
         }
-        Ok(())
+        if group.is_some_and(|group| group.ready_damage_other_race_with_base_psi.is_some()) {
+            return unsupported("boardDevelopmentPreview: groupReadyDamage");
+        }
+        let mut state = self.state.clone();
+        if permanent && let Some(card) = state.instances.get_mut(&source.id) {
+            card.zone = ZoneName::Support;
+            card.face_down = false;
+        }
+        if let Some((event, spec)) = trade {
+            for (id, qualifies) in self.ability_trade_characters(actor, event)? {
+                let card = self.instance(&id)?;
+                let change = |ability, amount| ContinuousMod {
+                    assistant_printed_extra: None,
+                    card_action_id: None,
+                    after_modifiers: None,
+                    family: None,
+                    requires_existing_psi: None,
+                    sustain_action_id: None,
+                    source_generation: None,
+                    ability,
+                    amount,
+                    until: ContinuousModUntil::EndOfTurn,
+                    source_id: source.id.clone(),
+                    creates_psi: false,
+                    per_mark: None,
+                    per_mark_amount: None,
+                };
+                let mut changes: Vec<ContinuousMod> = spec.penalties.iter().map(|ability| change(*ability, -1)).collect();
+                if qualifies && !self.host_blocks_ability_increases(card)? {
+                    changes.push(change(spec.ability, 1));
+                }
+                if let Some(entry) = state.instances.get_mut(&id) {
+                    entry.continuous.extend(changes);
+                }
+            }
+        }
+        let mut probe = Engine::new(state, self.content.clone());
+        probe.context = self.context.clone();
+        probe.offers = self.offers.clone();
+        let mut ability_changes = Vec::new();
+        let mut neutralization_risk = 0;
+        for card in controlled(&self.state.instances, actor) {
+            let definition = self.def(card)?;
+            if !self.in_play(card)
+                || card.neutralized
+                || !matches!(definition.primary_type, CardType::Character | CardType::Fleet)
+            {
+                continue;
+            }
+            let copy = probe.instance(&card.id)?;
+            if copy.normal_damage > 0
+                && !copy.ignore_normal_damage_until_eot.unwrap_or(false)
+                && probe.reader().action_grant_amount(copy, ActionGrantKind::IgnoreDamage, None)? <= 0
+                && (copy.normal_damage as f64) >= probe.neutralization_threshold(copy)?
+            {
+                neutralization_risk += 1;
+            }
+            for ability in [
+                AbilityName::Diplomacy,
+                AbilityName::Intrigue,
+                AbilityName::Psi,
+                AbilityName::Leadership,
+                AbilityName::Military,
+            ] {
+                let amount = probe.reader().current_ability(copy, definition.as_ref(), ability)?
+                    - self.reader().current_ability(card, definition.as_ref(), ability)?;
+                if amount != 0.0 {
+                    ability_changes.push(json!({"targetRef": card.id, "ability": ability, "amount": JsNumber(amount)}));
+                }
+            }
+        }
+        let mut conflicts = Vec::new();
+        for conflict in &self.state.conflicts {
+            let (Some(before), Some(after)) = (self.public_conflict_strength(conflict)?, probe.public_conflict_strength(conflict)?) else {
+                continue;
+            };
+            let margin = |view: &Value| {
+                view.get("support").and_then(Value::as_f64).unwrap_or(0.0) - view.get("opposition").and_then(Value::as_f64).unwrap_or(0.0)
+            };
+            let mut entry = json!({
+                "conflictId": conflict.id,
+                "beforeMargin": JsNumber(margin(&before)),
+                "afterMargin": JsNumber(margin(&after)),
+            });
+            // The view holds plain doubles; the option's numbers are integers.
+            for key in ["requiredMargin", "bonusMargin"] {
+                if let (Some(number), Some(fields)) = (before.get(key).and_then(Value::as_f64), entry.as_object_mut()) {
+                    fields.insert(key.to_owned(), json!(JsNumber(number)));
+                }
+            }
+            conflicts.push(entry);
+        }
+        let cost = match (permanent, sponsor_price) {
+            (true, Some(price)) => price,
+            (true, None) => return Err(EngineError::Invariant("a permanent's sponsor price")),
+            (false, _) => self.event_influence_cost(actor, source, None)?,
+        };
+        Ok(Some(json!({
+            "permanent": permanent,
+            "influenceCost": JsNumber(cost),
+            "unrest": if behavior.id == "group.warrior-caste" { 1 } else { 0 },
+            "neutralizationRisk": neutralization_risk,
+            "abilityChanges": ability_changes,
+            "conflicts": conflicts,
+        })))
     }
 
     // ts: Engine.markDevelopmentPreviews
@@ -246,7 +349,6 @@ impl Engine {
         if id == "event.concentrated-effort" && safe {
             return unsupported("nextConflictPreview");
         }
-        self.board_development_preview_guard(actor, source)?;
         // Emergency Repairs has its own read-only quote.
         if id != "event.emergency-repairs" && source.controller_seat == actor
             && source.zone == ZoneName::Hand
@@ -275,10 +377,6 @@ impl Engine {
         if matches!(id, "event.ability-as-int-on-dip" | "event.obey") && hand && safe {
             return unsupported("participationTacticPreviews");
         }
-        // eventDevelopmentPreviews: only Level the Playing Field is left (highestParticipationPreviews).
-        if id == "event.level-the-playing-field" {
-            return unsupported("eventDevelopmentPreviews: highestParticipationPreviews");
-        }
         Ok(())
     }
 
@@ -294,7 +392,7 @@ impl Engine {
             return Ok(None);
         };
         if behavior.id == "event.level-the-playing-field" {
-            return unsupported("eventDevelopmentPreviews: highestParticipationPreviews");
+            return self.highest_participation_previews(actor, source, selected);
         }
         let Some(event) = behavior.event.as_ref() else {
             return Ok(None);

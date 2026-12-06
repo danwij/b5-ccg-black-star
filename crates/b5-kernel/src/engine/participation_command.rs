@@ -24,7 +24,7 @@ use crate::model::{
     ConflictStateFirstRotatedSupporter,
     ContingencyBehaviorRecoveryService, ContinuityCardPolicy, EventBehaviorRoundEvent, IdGeneration,
     MonitoredPsi, MonitoredPsiEntries, NativeCharacterActionKind, PendingActiveSeat, PendingChoice, PhaseName,
-    SupportOrOppose, TurnRuleKind, ZoneName,
+    SupportOrOppose, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -732,13 +732,6 @@ impl Engine {
             }
         }
         guard(
-            definition.primary_type == CardType::Character
-                && !self
-                    .active_turn_rules(TurnRuleKind::DoomRotationDamage)
-                    .is_empty(),
-            "applyRotationRuleDamage",
-        )?;
-        guard(
             self.behavior(card)?.is_some_and(|b| {
                 b.fleet
                     .as_ref()
@@ -813,6 +806,7 @@ impl Engine {
                 self.apply_participation_minefields(conflict, id)?;
             }
         }
+        self.apply_doom_rotation_damage(id)?;
         Ok(())
     }
 

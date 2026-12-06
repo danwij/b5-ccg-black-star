@@ -773,17 +773,8 @@ impl Engine {
         if self.prompt_overwhelmed()? || self.prompt_settlement_partner()? {
             return Ok(true);
         }
-        // ts: Engine.promptCorpsSponsorIncome
-        if self
-            .state
-            .corps_sponsor_income
-            .as_ref()
-            .is_some_and(|q| !q.is_empty())
-        {
-            return unsupported("promptCorpsSponsorIncome");
-        }
-        if let Some(resume) = self.state.corps_sponsor_income_resume.take() {
-            self.state.pending = resume.pending;
+        if self.prompt_corps_sponsor_income()? {
+            return Ok(true);
         }
         for card in self.state.instances.values_mut() {
             if !card.neutralized && card.location_character_healing_generation.is_some() {
@@ -1998,6 +1989,19 @@ impl Engine {
                     | "officer-exchange-lead"
             )
         ) {
+            return Ok(None);
+        }
+        if flow == Some("event-target-conflict")
+            && choice
+                .resume
+                .get("instanceId")
+                .and_then(serde_json::Value::as_str)
+                .and_then(|id| self.state.instances.get(id))
+                .map(|card| self.behavior(card))
+                .transpose()?
+                .flatten()
+                .is_some_and(|behavior| behavior.id == "event.level-the-playing-field")
+        {
             return Ok(None);
         }
         if !choice.optional && choice.min == 1 && choice.options.len() == 1 {

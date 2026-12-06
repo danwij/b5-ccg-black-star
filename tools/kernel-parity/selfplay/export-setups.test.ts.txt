@@ -1,0 +1,31 @@
+// Writes the catalog and one post-setup state per ordered cross-race deck pair and seed.
+// B5_SELFPLAY_DIR: fresh run folder. B5_SELFPLAY_SEEDS: comma list (default 11,12).
+import { mkdirSync, writeFileSync } from "node:fs";
+import { catalogMap } from "@b5/card-catalog";
+import { Engine } from "@b5/engine-kernel";
+import { it } from "vitest";
+import { bundledDecks, createPracticeEngine } from "./practice-decks";
+
+const OUT = process.env.B5_SELFPLAY_DIR!;
+const seeds = (process.env.B5_SELFPLAY_SEEDS ?? "11,12").split(",").map(Number);
+
+it("exports the setups", () => {
+  mkdirSync(`${OUT}/setups`, { recursive: true });
+  writeFileSync(`${OUT}/catalog.json`, JSON.stringify(Object.fromEntries(catalogMap())));
+  const decks = bundledDecks.list(), skipped: string[] = [];
+  for (const a of decks) for (const b of decks) {
+    if (a.race === b.race) continue;
+    for (const seed of seeds) {
+      let engine;
+      try { engine = createPracticeEngine(a.id, b.id, "A", seed).engine; }
+      catch (error) { skipped.push(`${a.id} v ${b.id} seed ${seed}: ${error instanceof Error ? error.message : error}`); continue; }
+      const state = engine.state as any;
+      // The planner's baseline: a fresh state of the same factions, as the addon bridge builds it.
+      const baseline = new Engine(state.matchId, state.manifest, state.factions.map((f: any) => ({
+        seatId: f.seatId, factionId: f.factionId, race: f.race, displayName: f.displayName, designations: [...f.designations] })), 1,
+        { catalog: new Map(catalogMap()) }).state;
+      writeFileSync(`${OUT}/setups/${a.id}__${b.id}__${seed}.json`, JSON.stringify({ decks: [a.id, b.id], seed, state, baseline }));
+    }
+  }
+  writeFileSync(`${OUT}/export-skipped.json`, JSON.stringify(skipped, null, 1));
+}, 1_800_000);

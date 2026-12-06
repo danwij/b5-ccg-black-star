@@ -25,6 +25,7 @@ mod agenda;
 mod agenda_rounds;
 mod anytime;
 mod anytime_actions;
+mod discovery;
 mod assist;
 mod attachment_legality;
 mod attack;
@@ -65,6 +66,7 @@ mod enhancement_attach;
 mod entry;
 pub mod error;
 mod event_costs;
+mod event_previews;
 mod events;
 mod faction_event;
 mod chaos_reigns;
@@ -153,6 +155,7 @@ mod sponsor_costs;
 mod sponsor_discounts;
 mod sponsor_events;
 mod sponsor_legality;
+mod corps_income;
 mod source_allowances;
 mod sponsor_marks;
 mod sponsor_permission;
@@ -188,6 +191,8 @@ pub struct Engine {
     pub(crate) behavior_scope: behavior::BehaviorScope,
     /// Table reads kept by the `&self` read in progress, if any.
     pub(crate) read_cache: blanking::ReadCache,
+    /// Self-play discovery only (`discovery.rs`); empty otherwise.
+    pub(crate) discovery: discovery::Discovery,
 }
 
 /// ts: the value of `Engine.nativeCharacterOfferStates` for the current state. TypeScript keys it
@@ -283,7 +288,7 @@ pub(crate) struct CommandContext {
     /// ts: finishReplace's `costDiscards`, while an answered replacement resumes.
     pub(crate) replacement_cost_discards: Option<Vec<(String, i64)>>,
     /// ts: Engine.loyaltySponsorTarget: the card a loyalty sponsorship is replacing.
-    pub(crate) loyalty_sponsor_target: Option<IdGeneration>,
+    pub(crate) loyalty_sponsor_target: RefCell<Option<IdGeneration>>,
     /// ts: Engine.entryPromotionHeartIdentity: the identity a Heart promotion is entering.
     pub(crate) entry_promotion_heart_identity: Option<String>,
     /// ts: Engine.aidQuotedFees: the aid entry fee last quoted per `actor:definition`. TypeScript
@@ -367,6 +372,7 @@ impl Engine {
             offers: NativeOffers::default(),
             behavior_scope: behavior::BehaviorScope::default(),
             read_cache: blanking::ReadCache::default(),
+            discovery: discovery::Discovery::default(),
         }
     }
 }
