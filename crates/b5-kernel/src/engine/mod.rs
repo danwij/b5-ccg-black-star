@@ -151,6 +151,7 @@ mod sponsor_costs;
 mod sponsor_discounts;
 mod sponsor_events;
 mod sponsor_legality;
+mod source_allowances;
 mod sponsor_marks;
 mod sponsor_permission;
 mod sponsor_sources;
