@@ -1608,6 +1608,7 @@ impl Engine {
                     | "faction-conflict-target"
                     | "character-conflict-target"
                     | "location-conflict-target"
+                    | "fleet-conflict-target"
                     | "any-in-play-conflict-target"
                     | "race-conflict-target"
                     | "bluff-target"
@@ -2371,6 +2372,7 @@ impl Engine {
             | "agenda-conflict-target"
             | "character-conflict-target"
             | "location-conflict-target"
+            | "fleet-conflict-target"
             | "any-in-play-conflict-target"),
         ) = flow
         {

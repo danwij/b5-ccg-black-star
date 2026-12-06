@@ -1084,8 +1084,8 @@ impl Engine {
         if spec.time_jump == Some(true) {
             return self.time_jump_prompt(actor, partial);
         }
-        if spec.target_fleet.is_some() {
-            return unsupported("promptFleetConflictTarget");
+        if let Some(gate) = &spec.target_fleet {
+            return self.prompt_fleet_conflict_target(actor, partial, gate);
         }
         if spec.conference == Some(ConflictBehaviorConference::Bluff) {
             return self.prompt_bluff_target(actor, partial);
@@ -2535,6 +2535,7 @@ impl Engine {
             "location-conflict-target" => {
                 self.finish_location_conflict_target(actor, option, pending)
             }
+            "fleet-conflict-target" => self.finish_fleet_conflict_target(actor, option, pending),
             "character-conflict-target" => {
                 self.finish_character_conflict_target(actor, option, pending)
             }
@@ -2649,6 +2650,78 @@ impl Engine {
         if spec.is_some_and(|s| s.on_initiate_mutual_tension_war == Some(true)) {
             return unsupported("applyOutpostTension");
         }
+        let message = format!("{} targets {name}.", self.name(actor));
+        self.log("public", &message, None)?;
+        self.next_declaration()
+    }
+
+    // ts: Engine.promptFleetConflictTarget
+    fn prompt_fleet_conflict_target(
+        &mut self,
+        actor: &str,
+        partial: Map<String, Value>,
+        gate: &crate::model::ConflictBehaviorTargetFleet,
+    ) -> EngineResult<()> {
+        let actor_race = faction(&self.state, actor)?.race.clone();
+        let mut targets = Vec::new();
+        for card in self.state.instances.values() {
+            if self.def(card)?.primary_type != CardType::Fleet
+                || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                || (gate.own_controller == Some(true) && card.controller_seat != actor)
+                || (gate.other_controller == Some(true) && card.controller_seat == actor)
+                || (gate.own_race_other_controller
+                    && (!self.loyal_to(card, Some(&actor_race))? || card.controller_seat == actor))
+            {
+                continue;
+            }
+            if let Some(allowed) = &gate.require_controller_unrest {
+                let unrest = faction(&self.state, &card.controller_seat)?.unrest as f64;
+                if !allowed.iter().any(|value| value.0 == unrest) {
+                    continue;
+                }
+            }
+            targets.push(card.id.clone());
+        }
+        let options = self.card_options("fleet-target:", &targets)?;
+        if options.is_empty() {
+            return rejected("There is no legal fleet target for that conflict.");
+        }
+        let ids: Vec<String> = options.iter().map(|(id, _)| id.clone()).collect();
+        let resume = self.conflict_target_resume("fleet-conflict-target", &partial, &ids)?;
+        self.prompt_target(
+            actor,
+            &TargetQuestion {
+                kind: "fleet-conflict-target",
+                prompt: "Choose the target fleet.",
+                public_noun: "a fleet target",
+                source: None,
+            },
+            options,
+            resume,
+        )
+    }
+
+    // ts: Engine.finishFleetConflictTargetBeforeAid
+    fn finish_fleet_conflict_target(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let Some(fleet_id) = option.strip_prefix("fleet-target:") else {
+            return rejected("Illegal fleet target.");
+        };
+        let Some(fleet) = self.state.instances.get(fleet_id) else {
+            return rejected("That fleet is missing.");
+        };
+        let generation = fleet.entry_generation;
+        let name = self.def(fleet)?.name.clone();
+        let partial = resume_partial(pending)?;
+        self.validate_reviewed_conflict_target(actor, fleet_id, &partial, pending)?;
+        let conflict_id = self.add_conflict(&partial)?;
+        let conflict = self.conflict_mut(&conflict_id)?;
+        conflict.target_card_id = Some(fleet_id.to_owned());
+        conflict.target_card_generation = Some(generation);
         let message = format!("{} targets {name}.", self.name(actor));
         self.log("public", &message, None)?;
         self.next_declaration()
