@@ -125,7 +125,9 @@ impl Engine {
         }
         if let Some(id) = option.strip_prefix("sponsor:") {
             self.next_action_duties_guard(actor)?;
-            self.prepare_dark_legacy_guard(actor)?;
+            if self.prepare_dark_legacy(actor, id, "action", option)? {
+                return Ok(());
+            }
             self.participation_bans_guard(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
@@ -145,7 +147,9 @@ impl Engine {
         }
         if let Some(id) = option.strip_prefix("play:") {
             self.next_action_duties_guard(actor)?;
-            self.prepare_dark_legacy_guard(actor)?;
+            if self.prepare_dark_legacy(actor, id, "action", option)? {
+                return Ok(());
+            }
             self.participation_bans_guard(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(

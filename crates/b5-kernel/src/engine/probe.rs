@@ -97,6 +97,7 @@ pub const METHODS: &[&str] = &[
     "atWar",
     "attachmentActionOptions",
     "attachmentLowersAbility",
+    "applyCharacterOutcomeRewards",
     "attack",
     "attackDamageProposal",
     "attackEffectiveAbilities",
@@ -315,6 +316,7 @@ pub const METHODS: &[&str] = &[
     "finishSponsorReadied",
     "finishVoteTally",
     "firstActionConflictAllowed",
+    "fleetAftermathEntryLegal",
     "fleetHasLeaderSpace",
     "fleetLeaderAdmissionAllowed",
     "fleetLeaderAllowed",
@@ -458,6 +460,7 @@ pub const METHODS: &[&str] = &[
     "politicsMaximumUnrest",
     "politicsReconcile",
     "preeminenceVictory",
+    "prepareDarkLegacy",
     "project",
     "projectEvents",
     "projectReconstructionVisibility",
@@ -4857,6 +4860,31 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let actor = arguments.text(0)?;
             let source = arguments.card_value(1)?;
             json(engine.can_declare_from_deck(actor, source.as_ref())?)
+        }
+        "fleetAftermathEntryLegal" => {
+            if args.len() != 3 {
+                return Err(arguments.error(args.len(), "expected actor, card and conflict"));
+            }
+            let actor = arguments.text(0)?;
+            let card = arguments.card(1)?.id.clone();
+            let conflict = arguments.conflict_value(2)?.id.clone();
+            json(engine.fleet_aftermath_entry_legal(actor, &card, &conflict)?)
+        }
+        "applyCharacterOutcomeRewards" => {
+            if args.len() != 1 {
+                return Err(arguments.error(args.len(), "expected one conflict"));
+            }
+            let id = arguments.conflict_value(0)?.id.clone();
+            mutate(engine, |copy| copy.apply_character_outcome_rewards(&id))
+        }
+        "prepareDarkLegacy" => {
+            if args.len() != 4 {
+                return Err(arguments.error(args.len(), "expected actor, card, kind and option"));
+            }
+            let actor = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let (kind, option) = (arguments.text(2)?, arguments.text(3)?);
+            mutate(engine, |copy| copy.prepare_dark_legacy(actor, &id, kind, option))
         }
         "conflictParticipationUnrestricted" => {
             if args.len() != 1 {

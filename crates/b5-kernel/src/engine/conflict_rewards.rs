@@ -362,7 +362,7 @@ impl Engine {
         let inspection = self.conflict_reward_guards(id)?;
         self.apply_vital_interests(id)?;
         self.record_conflict_turn_obligations(id)?;
-        self.character_outcome_reward_guard(id)?;
+        self.apply_character_outcome_rewards(id)?;
         self.settle_location_rebellion(id)?;
         self.settle_agitation(id)?;
         match inspection {
@@ -676,21 +676,38 @@ impl Engine {
         Ok(())
     }
 
-    /// `applyCharacterOutcomeRewards`: only a war win or a lost Military conflict rewards.
-    fn character_outcome_reward_guard(&self, id: &str) -> EngineResult<()> {
-        let conflict = self.conflict(id)?;
-        let won_war = conflict.war && truthy(conflict.won);
-        let lost_military = conflict.r#type == "military" && conflict.won == Some(false);
-        guard(
-            (won_war || lost_military)
-                && self.any_in_play(|_, behavior| {
-                    behavior
-                        .character
-                        .as_ref()
-                        .is_some_and(|c| c.conflict_outcome_reward.is_some())
-                })?,
-            "applyCharacterOutcomeRewards",
-        )
+    // ts: Engine.applyCharacterOutcomeRewards
+    pub(super) fn apply_character_outcome_rewards(&mut self, id: &str) -> EngineResult<()> {
+        for card_id in self.instance_ids() {
+            let card = self.instance(&card_id)?;
+            if !self.in_play(card)
+                || self.host_text_blanked(card)?
+                || !self.behavior(card)?.is_some_and(|b| {
+                    b.character.as_ref().is_some_and(|c| c.conflict_outcome_reward.is_some())
+                })
+            {
+                continue;
+            }
+            let actor = card.controller_seat.clone();
+            let key = format!("{}:{}", card.id, card.entry_generation);
+            let conflict = self.conflict(id)?;
+            if conflict.character_outcome_rewards.as_ref().is_some_and(|done| done.contains(&key)) {
+                continue;
+            }
+            let war_won = conflict.war && truthy(conflict.won) && conflict.initiator_seat == actor;
+            let military_lost = conflict.r#type == "military"
+                && conflict.won == Some(false)
+                && conflict.initiator_seat != actor
+                && conflict.target_faction_seat.as_deref() == Some(actor.as_str());
+            if !war_won && !military_lost {
+                continue;
+            }
+            self.conflict_mut(id)?.character_outcome_rewards.get_or_insert_with(Vec::new).push(key);
+            self.gain_under_policies(&actor, 1.0, Some(id), None)?;
+            let op = literal(serde_json::json!({"op":"adjustUnrest","amount":-1,"who":"actor"}))?;
+            self.apply_ops(&actor, &card_id, &[op], &[])?;
+        }
+        Ok(())
     }
 
     /// The `conflictVictories` record of `applyConflictCardRewards`.
@@ -1881,8 +1898,8 @@ impl Engine {
             if op.op() == "conditionalElderPlayBans" {
                 let source = self.instance(source_id)?;
                 let babylon = self.effective_babylon_influence()?.0;
-                let shadow = babylon > self.play_shadow_influence(source)?;
-                let vorlon = babylon > self.play_vorlon_influence(source)?;
+                let shadow = babylon > self.play_shadow_influence(actor, source)?;
+                let vorlon = babylon > self.play_vorlon_influence(actor, source)?;
                 let mut rules = Vec::new();
                 for (active, kind) in [(shadow, "ban-shadow-plays"), (vorlon, "ban-vorlon-plays")] {
                     if active {
@@ -3856,7 +3873,7 @@ impl Engine {
                 Ok(())
             }
             "spreadUnrestFromShadowInfluence" => {
-                let amount = safe_integer((self.play_shadow_influence(self.instance(source_id)?)? / 10.0 + 0.5).floor(), "spread unrest")?;
+                let amount = safe_integer((self.play_shadow_influence(actor, self.instance(source_id)?)? / 10.0 + 0.5).floor(), "spread unrest")?;
                 let mut recipients = Vec::new();
                 for seat in active_factions(&self.state) {
                     if self.faction_mark_total(seat, MarkName::Shadow)? == 0.0

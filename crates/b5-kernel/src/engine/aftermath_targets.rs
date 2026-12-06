@@ -355,17 +355,12 @@ impl Engine {
         {
             return Ok(false);
         }
-        if conflict.won == Some(true)
-            && effect.is_some_and(|e| Self::lost_aftermath_expectation(conflict, e) == Some(false))
+        if let Some(effect) = effect
+            && self.damaged_aftermath_override(conflict, effect)?
+            && self.active_turn_rules(crate::model::TurnRuleKind::IgnoreAftermathOutcome).is_empty()
+            && faction(&self.state, &seat)?.unrest != 5
         {
-            let override_source = self.any_in_play(|card, behavior| {
-                !card.neutralized
-                    && behavior
-                        .enhancement
-                        .as_ref()
-                        .is_some_and(|e| truthy(e.lost_aftermath_at_max_unrest))
-            })?;
-            guard(override_source, "damagedAftermathOverride")?;
+            return Ok(false);
         }
         let host = self.state.instances.get(id);
         if let Some(effect) = effect {
@@ -475,6 +470,26 @@ impl Engine {
     }
 
     /// The expected outcome `lostOnWon` reads.
+    // ts: Engine.damagedAftermathOverride
+    pub(super) fn damaged_aftermath_override(
+        &self,
+        conflict: &ConflictState,
+        effect: &AftermathBehavior,
+    ) -> EngineResult<bool> {
+        if conflict.won != Some(true)
+            || Self::lost_aftermath_expectation(conflict, effect) != Some(false)
+        {
+            return Ok(false);
+        }
+        self.any_in_play(|card, behavior| {
+            !card.neutralized
+                && behavior
+                    .enhancement
+                    .as_ref()
+                    .is_some_and(|e| truthy(e.lost_aftermath_at_max_unrest))
+        })
+    }
+
     fn lost_aftermath_expectation(
         conflict: &ConflictState,
         effect: &AftermathBehavior,

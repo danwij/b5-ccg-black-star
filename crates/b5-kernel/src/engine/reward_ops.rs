@@ -1041,7 +1041,7 @@ impl Engine {
     ) -> EngineResult<()> {
         let amount = if op.get("amount").and_then(Value::as_str) == Some("shadowPlusVorlon") {
             let source = self.instance(source_id)?;
-            self.play_shadow_influence(source)? + self.play_vorlon_influence(source)?
+            self.play_shadow_influence(actor, source)? + self.play_vorlon_influence(actor, source)?
         } else {
             number(op, "amount")?
         };

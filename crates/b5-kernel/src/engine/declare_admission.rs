@@ -182,12 +182,12 @@ impl Engine {
         unsupported("conflictCanChangeBabylon")
     }
 
-    // ts: Engine.isaOverrideSource, as "is there one"
-    pub(crate) fn isa_override_source(&self, actor: &str) -> EngineResult<bool> {
+    // ts: Engine.isaOverrideSource, as the source's id and entry generation
+    pub(crate) fn isa_override_source(&self, actor: &str) -> EngineResult<Option<(String, i64)>> {
         if !self.active_isa_members().iter().any(|member| member == actor)
             || self.effective_babylon_influence()?.0 < 6.0
         {
-            return Ok(false);
+            return Ok(None);
         }
         for source in self.state.instances.values() {
             if source.controller_seat == actor
@@ -197,15 +197,13 @@ impl Engine {
                     b.fleet.as_ref().is_some_and(|f| f.override_isa_military_declarations == Some(true))
                 })
             {
-                return Ok(true);
+                return Ok(Some((source.id.clone(), source.entry_generation)));
             }
         }
-        Ok(false)
+        Ok(None)
     }
 
     // ts: Engine.isaDeclarationAllowed
-    /// The ISA override (`isaOverrideSource`) is not translated: a restricted declaration is
-    /// refused.
     pub(crate) fn isa_declaration_allowed(
         &self,
         actor: &str,
@@ -239,7 +237,7 @@ impl Engine {
         if !self.isa_declaration_restriction(actor, conflict_type, target_seat, target_card_id)? {
             return Ok(true);
         }
-        Ok(self.isa_override_source(actor)?
+        Ok(self.isa_override_source(actor)?.is_some()
             && self.state.babylon5_influence >= 1
             && self.active_turn_rules(TurnRuleKind::ProtectBabylonLoss).is_empty())
     }

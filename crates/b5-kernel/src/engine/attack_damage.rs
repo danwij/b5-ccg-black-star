@@ -840,23 +840,29 @@ impl Engine {
                 )?;
             }
         }
-        // `agendaTeepResistance`
-        guard(
-            opponent.is_some()
-                && self
-                    .active_agenda(faction(&self.state, &card.controller_seat)?)?
-                    .is_some_and(|agenda| {
-                        agenda.teep_resistance_per_inner_circle_teep == Some(true)
-                    }),
-            "agendaTeepResistance",
-        )?;
+        // ts: Engine.agendaTeepResistance
+        let mut teeps = 0;
+        if let Some(opponent) = opponent
+            && self.is_teep(card)?
+            && self.is_teep(opponent)?
+            && self
+                .active_agenda(faction(&self.state, &card.controller_seat)?)?
+                .is_some_and(|agenda| agenda.teep_resistance_per_inner_circle_teep == Some(true))
+        {
+            for held in controlled(&self.state.instances, &card.controller_seat) {
+                if held.zone == ZoneName::InnerCircle && self.is_teep(held)? {
+                    teeps += 1;
+                }
+            }
+        }
         emit(
             trace.as_deref_mut(),
             None,
-            0.0,
+            f64::from(teeps),
             Some("Agenda resistance against another teep"),
             "resistance",
         )?;
+        remaining = 0f64.max(remaining - f64::from(teeps));
         let mut permanent = 0.0;
         for source in reader.attached_cards(&card.id) {
             if source.attached_to.as_deref() == Some(card.id.as_str())
@@ -1664,24 +1670,48 @@ impl Engine {
                 )?;
             }
         }
-        // The Babylon 4 copy bonus.
-        for source in self.state.instances.values() {
-            guard(
-                source.attached_to.as_deref() == Some(card.id.as_str())
-                    && self.in_play(source)
-                    && !self.host_text_blanked(source)?
-                    && self.behavior(source)?.is_some_and(|b| {
+        let mut participating = false;
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Canceled
+                && self.commits(conflict, card)
+                && self.conflict_is_babylon4(conflict)?
+            {
+                participating = true;
+                break;
+            }
+        }
+        if participating {
+            for source in self.state.instances.values() {
+                if source.attached_to.as_deref() != Some(card.id.as_str())
+                    || !self.in_play(source)
+                    || self.host_text_blanked(source)?
+                    || !self.behavior(source)?.is_some_and(|b| {
                         b.enhancement.as_ref().is_some_and(|e| {
                             e.host_resist_per_faction_copy_in_babylon4 == Some(true)
                         })
                     })
-                    && self
-                        .state
-                        .conflicts
-                        .iter()
-                        .any(|conflict| self.commits(conflict, card)),
-                "conflictIsBabylon4",
-            )?;
+                {
+                    continue;
+                }
+                let identity = &self.def(source)?.identity_key.clone();
+                let mut copies = 0.0;
+                for copy in self.state.instances.values() {
+                    if self.in_play(copy)
+                        && &self.def(copy)?.identity_key == identity
+                        && copy
+                            .attached_to
+                            .as_deref()
+                            .and_then(|id| self.state.instances.get(id))
+                            .is_some_and(|host| {
+                                self.in_play(host) && host.controller_seat == card.controller_seat
+                            })
+                    {
+                        copies += 1.0;
+                    }
+                }
+                result += copies;
+                emit(trace.as_deref_mut(), Some(source), copies, None, "resistance")?;
+            }
         }
         Ok(result)
     }

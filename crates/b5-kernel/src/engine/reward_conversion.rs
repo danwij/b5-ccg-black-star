@@ -3,12 +3,14 @@
 //! discarded and a conflict's special conversion text stop by name.
 
 use super::{
+    sponsor_sources::AftermathFlag,
     Engine,
     content::get_behavior,
     error::{EngineError, EngineResult},
     helpers::{controlled, faction, literal, safe_integer},
 };
-use crate::model::{EnhancementOrContingencyOrAftermath, OngoingCardPolicy, ZoneName, js};
+use crate::model::{
+    AbilityName, ActionGrantKind, CardInstanceHostAbilitySnapshot, ConflictBehaviorTargetConversion,EnhancementOrContingencyOrAftermath, OngoingCardPolicy, ZoneName, js};
 use serde_json::{Value, json};
 
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
@@ -54,6 +56,40 @@ impl Engine {
         source.uncontrolled_global = Some(true);
         source.converted_card_type = Some(EnhancementOrContingencyOrAftermath::Aftermath);
         source.active_isa_aftermath_policy = Some(true);
+        Ok(())
+    }
+
+    /// ts: convertConflict's Hole snapshot, `min(0, currentAbilityDelta(host, ability, 1))`.
+    fn snapshot_host_ability(&mut self, source_id: &str, host_id: &str) -> EngineResult<()> {
+        let host = self.instance(host_id)?;
+        let generation = host.entry_generation;
+        let Some(ability) = self
+            .reward_source(source_id)?
+            .host_ability_selection
+            .as_ref()
+            .filter(|selection| selection.host_generation == generation)
+            .map(|selection| selection.ability)
+        else {
+            return Ok(());
+        };
+        let reader = self.reader();
+        let definition = self.def(host)?;
+        let ignores_damage = host.ignore_normal_damage_until_eot == Some(true)
+            || reader.action_grant_amount(host, ActionGrantKind::IgnoreDamage, None)? > 0
+            || (!self.host_text_blanked(host)?
+                && self.behavior(host)?.is_some_and(|behavior| {
+                    behavior.character.as_ref().is_some_and(|character| {
+                        character.ignores_damage_ability_reduction == Some(true)
+                    })
+                }));
+        let damage = if ignores_damage { 0.0 } else { host.normal_damage as f64 };
+        let delta = 1.0 + damage - reader.pre_damage_ability(host, &definition, ability, &[])?;
+        let amount = safe_integer(delta.min(0.0), "host ability snapshot")?;
+        self.reward_source_mut(source_id)?.host_ability_snapshot =
+            Some(Box::new(CardInstanceHostAbilitySnapshot {
+                host_generation: generation,
+                amount,
+            }));
         Ok(())
     }
 
@@ -147,10 +183,35 @@ impl Engine {
         {
             return Ok(());
         }
+        let conversion = rule.and_then(|r| r.target_conversion);
+        // Its converted upkeep prompt is not translated.
         guard(
-            rule.is_some_and(|r| r.target_conversion.is_some()),
-            "convertConflict: a target conversion",
+            conversion == Some(ConflictBehaviorTargetConversion::Temptations),
+            "convertConflict: the Temptations upkeep",
         )?;
+        if conversion == Some(ConflictBehaviorTargetConversion::Suppressors) {
+            let beaten = match host {
+                Some(host) => {
+                    margin > self.reader().effective_printed_ability(
+                        host,
+                        self.def(host)?.as_ref(),
+                        AbilityName::Psi,
+                    )?
+                }
+                None => false,
+            };
+            if !beaten {
+                return Ok(());
+            }
+        }
+        if conversion.is_some()
+            && card_type == EnhancementOrContingencyOrAftermath::Aftermath
+            && let Some(host) = host
+            && host.controller_seat != actor
+            && self.host_has_aftermath_flag(host, AftermathFlag::BlocksOtherPlayersAftermaths)?
+        {
+            return Ok(());
+        }
         let host_id = host.map(|host| host.id.clone());
         let identity = self.def(source)?.identity_key.clone();
         let per_race = rule.is_some_and(|r| r.one_per_designated_race == Some(true));
@@ -258,6 +319,9 @@ impl Engine {
                 .insert(tokens.to_owned(), whole_margin)?;
         }
         if let Some(host) = host_id {
+            if conversion == Some(ConflictBehaviorTargetConversion::Hole) {
+                self.snapshot_host_ability(source_id, &host)?;
+            }
             self.check_neutralization(&host)?;
         }
         Ok(())
