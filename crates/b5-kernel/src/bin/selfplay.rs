@@ -228,6 +228,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
             let pruned = diagnostics.as_ref().is_some_and(|d| field(d, "unsupported").as_object().is_some_and(|u| !u.is_empty()));
             played.first.push(json!({"seat": seat, "kind": field(&command, "kind"), "args": field(&command, "args"), "pruned": pruned}));
         }
+        let shown = command.to_string();
         let command: MatchCommand = serde_json::from_value(command)?;
         let snapshot = options.discover.then(|| engine.clone());
         engine.discovery_reset();
@@ -235,6 +236,23 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
             Ok(result) if result.ok => played.decisions += 1,
             Ok(result) => {
                 let message = result.error.map(|error| error.message).unwrap_or_default();
+                eprintln!("rejected at decision {}: {shown}", played.decisions);
+                // Discovery's heuristic fallback skips the planner's simulation, so it can pick an
+                // option the engine then rejects: take it back and offer the rest, as for a guard.
+                if let Some(before) = snapshot {
+                    engine = before;
+                    let turn = played.turn.clone();
+                    note(&mut played, &format!("rejected: {message}"), "apply", turn, 1);
+                    let decision = command.args.get("decisionId").and_then(Value::as_str).unwrap_or_default().to_owned();
+                    let chosen: Vec<String> = command.args.get("optionIds").and_then(Value::as_array).into_iter().flatten()
+                        .filter_map(|id| id.as_str().map(str::to_owned)).collect();
+                    let seen = banned_options.entry(decision).or_default();
+                    if chosen.is_empty() || chosen.iter().all(|id| seen.contains(id)) {
+                        ended(&mut played, "rejected", message);
+                    }
+                    seen.extend(chosen);
+                    continue 'game;
+                }
                 ended(&mut played, "rejected", message);
             }
             Err(error) => match (guard_text(&error), snapshot) {
@@ -332,7 +350,17 @@ fn run() -> Result<(), Box<dyn Error>> {
 }
 
 fn main() -> std::process::ExitCode {
-    match run() {
+    // `B5_SELFPLAY_STACK_MB` runs the games on a thread with that stack, to tell deep from endless recursion.
+    let stack = std::env::var("B5_SELFPLAY_STACK_MB").ok().and_then(|mb| mb.parse::<usize>().ok());
+    let outcome = match stack {
+        Some(mb) => std::thread::Builder::new()
+            .stack_size(mb << 20)
+            .spawn(|| run().map_err(|error| error.to_string()))
+            .map_err(|error| error.to_string())
+            .and_then(|games| games.join().unwrap_or_else(|_| Err("the game thread panicked".to_owned()))),
+        None => run().map_err(|error| error.to_string()),
+    };
+    match outcome {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("selfplay: {error}");
