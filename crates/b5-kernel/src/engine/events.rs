@@ -2346,10 +2346,9 @@ impl Engine {
         }
         if behavior.recovery_service == Some(EventBehaviorRecoveryService::Retribution)
             && card.event_mode.as_deref() == Some("damage")
+            && self.retribution_targets(actor, 0)?.is_empty()
         {
-            if self.retribution_targets(actor, 0)?.is_empty() {
-                return Ok(false);
-            }
+            return Ok(false);
         }
         if behavior.condition_event == Some(EventBehaviorConditionEvent::NightwatchPurge)
             && !self.any_nightwatch_majority()?
