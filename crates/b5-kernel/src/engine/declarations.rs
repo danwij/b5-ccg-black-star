@@ -1724,6 +1724,8 @@ impl Engine {
                     | "conflict-verdict-ability"
                     | "declare-psi-inspection"
                     | "civic-targets"
+                    | "gunboat-attack-race"
+                    | "knowledge-power-outcome"
                     | "drakh-declaration"
                     | "printed-conflict-target"
                     | "participant-tactic-target"
@@ -2621,6 +2623,12 @@ impl Engine {
         }
         if flow == Some("drakh-declaration") {
             return self.finish_drakh_declaration(actor, option_ids, pending);
+        }
+        if flow == Some("gunboat-attack-race") {
+            return self.finish_gunboat_race(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("knowledge-power-outcome") {
+            return self.finish_knowledge_power(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("civic-targets") {
             return self.finish_agitation_targets(actor, &option, pending);
