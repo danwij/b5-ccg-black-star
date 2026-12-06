@@ -33,6 +33,7 @@ struct Options {
     only: String,
     strict: bool,
     timed: bool,
+    trace: usize,
 }
 
 fn field<'v>(value: &'v Value, key: &str) -> &'v Value {
@@ -65,6 +66,7 @@ struct Played {
     phases: Map<String, Value>,
     first: Vec<Value>,
     detail: String,
+    winners: Value,
 }
 
 fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Played, Box<dyn Error>> {
@@ -82,6 +84,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
         phases: Map::new(),
         first: Vec::new(),
         detail: String::new(),
+        winners: Value::Null,
     };
     let ended = |played: &mut Played, reason: &str, detail: String| {
         reason.clone_into(&mut played.reason);
@@ -155,8 +158,9 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
             fields.insert("matchId".into(), json!(engine.state.match_id));
             fields.insert("commandId".into(), json!(format!("selfplay-{}", played.decisions)));
         }
-        if played.first.len() < 8 {
-            played.first.push(json!({"seat": seat, "kind": field(&command, "kind"), "args": field(&command, "args")}));
+        if played.first.len() < options.trace {
+            let pruned = diagnostics.as_ref().is_some_and(|d| field(d, "unsupported").as_object().is_some_and(|u| !u.is_empty()));
+            played.first.push(json!({"seat": seat, "kind": field(&command, "kind"), "args": field(&command, "args"), "pruned": pruned}));
         }
         let command: MatchCommand = serde_json::from_value(command)?;
         match engine.apply(&seat, &command) {
@@ -177,6 +181,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
             ended(&mut played, "unsupported", "search guard (--strict)".to_owned());
         }
     }
+    played.winners = serde_json::to_value(&engine.state)?.get("winners").cloned().unwrap_or(Value::Null);
     Ok(played)
 }
 
@@ -185,7 +190,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let (Some(dir), Some(out)) = (args.first(), args.get(1)) else {
         return Err("usage: selfplay <run-dir> <out.jsonl> [--games N] [--decisions N] [--only text] [--strict] [--timed]".into());
     };
-    let mut options = Options { games: usize::MAX, decisions: 400, only: String::new(), strict: false, timed: false };
+    let mut options = Options { games: usize::MAX, decisions: 400, only: String::new(), strict: false, timed: false, trace: 8 };
     let mut rest = args.iter().skip(2);
     while let Some(flag) = rest.next() {
         let mut value = || rest.next().cloned().ok_or("a flag is missing its value");
@@ -195,6 +200,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             "--only" => options.only = value()?,
             "--strict" => options.strict = true,
             "--timed" => options.timed = true,
+            "--trace" => options.trace = value()?.parse()?,
             other => return Err(format!("unknown flag {other}").into()),
         }
     }
@@ -223,7 +229,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             "turns": played.turn, "endReason": played.reason, "detail": played.detail,
             "wallMs": wall, "msPerDecisionMean": mean, "msPerDecisionP50": p50,
             "phases": played.phases, "guards": played.guards, "searchGuards": played.search_guards,
-            "firstDecisions": played.first,
+            "firstDecisions": played.first, "winners": played.winners,
         });
         writeln!(out, "{line}")?;
         out.flush()?;
