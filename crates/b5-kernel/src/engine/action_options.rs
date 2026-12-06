@@ -1814,6 +1814,11 @@ impl Engine {
         };
         let mut option = Map::new();
         option.insert("id".to_owned(), Value::from(format!("play:{}", card.id)));
+        if !self.context.offers_only
+            && let Some(plan) = self.next_conflict_preview(actor, card)?
+        {
+            option.insert("nextConflictPlan".to_owned(), plan);
+        }
         option.insert("influenceCost".to_owned(), json!(JsNumber::from(low)));
         if !self.context.offers_only && behavior.id == "event.emergency-repairs"
             && let Some(quotes) = self.emergency_repair_quotes(actor, card, event, None)?

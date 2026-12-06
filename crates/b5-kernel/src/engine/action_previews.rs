@@ -331,10 +331,7 @@ impl Engine {
             return unsupported("ambassadorOfferPreviews");
         }
         self.contextual_control_previews_guard(source)?;
-        // nextConflictPreview
-        if id == "event.concentrated-effort" && safe {
-            return unsupported("nextConflictPreview");
-        }
+        // nextConflictPreview: action_options.rs adds it.
         // Emergency Repairs has its own read-only quote.
         if id != "event.emergency-repairs" && source.controller_seat == actor
             && source.zone == ZoneName::Hand

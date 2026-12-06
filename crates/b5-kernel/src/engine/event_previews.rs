@@ -896,15 +896,37 @@ impl Engine {
         })))
     }
 
-    // ts: Engine.publicPlayResponsePreview, for an event's quotes
+    // ts: Engine.publicEventResponsePreview
     fn public_play_response_preview(
         &self,
         actor: &str,
         world: Engine,
         measure: &mut dyn FnMut(&mut Engine) -> EngineResult<Option<Value>>,
     ) -> EngineResult<Option<Value>> {
+        let combine = |responses: Value, options: &[Value]| {
+            let kind = options
+                .first()
+                .and_then(|first| first.get("quote"))
+                .and_then(|quote| quote.get("kind"))
+                .cloned()
+                .unwrap_or(Value::Null);
+            json!({"kind": kind, "influenceCost": 0, "before": [], "cases": [], "responses": responses})
+        };
         let mut nodes = 0;
-        self.response_walk(actor, world, 0, &mut nodes, measure)
+        self.public_play_response_walk(actor, world, &mut nodes, measure, &combine)
+    }
+
+    // ts: Engine.publicPlayResponsePreview
+    /// `combine` gets the `responses` object and its options; `nodes` is the shared budget.
+    pub(crate) fn public_play_response_walk(
+        &self,
+        actor: &str,
+        world: Engine,
+        nodes: &mut usize,
+        measure: &mut dyn FnMut(&mut Engine) -> EngineResult<Option<Value>>,
+        combine: &dyn Fn(Value, &[Value]) -> Value,
+    ) -> EngineResult<Option<Value>> {
+        self.response_walk(actor, world, 0, nodes, measure, combine)
     }
 
     fn response_walk(
@@ -914,6 +936,7 @@ impl Engine {
         depth: usize,
         nodes: &mut usize,
         measure: &mut dyn FnMut(&mut Engine) -> EngineResult<Option<Value>>,
+        combine: &dyn Fn(Value, &[Value]) -> Value,
     ) -> EngineResult<Option<Value>> {
         *nodes += 1;
         if *nodes > 64 || depth > 8 {
@@ -956,21 +979,13 @@ impl Engine {
                 Err(EngineError::Rejected(_)) => return Ok(None),
                 other => other?,
             }
-            let Some(quote) = self.response_walk(actor, child, depth + 1, nodes, measure)? else {
+            let Some(quote) = self.response_walk(actor, child, depth + 1, nodes, measure, combine)? else {
                 return Ok(None);
             };
             options.push(json!({"optionId": option.id, "quote": quote}));
         }
-        let kind = options
-            .first()
-            .and_then(|first| first.get("quote"))
-            .and_then(|quote| quote.get("kind"))
-            .cloned()
-            .unwrap_or(Value::Null);
-        Ok(Some(json!({
-            "kind": kind, "influenceCost": 0, "before": [], "cases": [],
-            "responses": {"chooserSeat": pending.chooser_seat, "options": options},
-        })))
+        let responses = json!({"chooserSeat": pending.chooser_seat, "options": options});
+        Ok(Some(combine(responses, &options)))
     }
 
     // ts: Engine.eventOpportunityPreview, for Block Progress and News of Galactic Import

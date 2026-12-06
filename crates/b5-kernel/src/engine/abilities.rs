@@ -4172,7 +4172,7 @@ impl<'a> Reader<'a> {
 
     // ts: diplomaticRatingBonusFor (stats.ts)
     /// Distinct active diplomatic states, independent of the reconciled application ledger.
-    fn diplomatic_rating_bonus_for(&self, entry: &FactionState) -> EngineResult<f64> {
+    pub(crate) fn diplomatic_rating_bonus_for(&self, entry: &FactionState) -> EngineResult<f64> {
         let state = self.state;
         let bonus_of =
             |relation: &crate::model::Relations| relation.rating_bonus.filter(|bonus| *bonus != 0);
