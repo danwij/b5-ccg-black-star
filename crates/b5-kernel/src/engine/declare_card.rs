@@ -13,6 +13,7 @@ use super::{
     helpers::{active_factions, controlled, faction, literal},
 };
 use crate::model::{
+    CardInstanceHostAbilitySelection,
     BehaviorCopyEntryKind, ConflictBehaviorTargetAgenda,
     ConflictStateContinuityCompensationTarget,
     CardInstanceShadowPlay, MarkName,
@@ -42,6 +43,20 @@ struct TargetQuestion<'a> {
     prompt: &'a str,
     public_noun: &'a str,
     source: Option<&'a str>,
+}
+
+fn target_conversion_hole(behavior_id: &str) -> EngineResult<bool> {
+    Ok(crate::engine::content::get_behavior(Some(behavior_id))?
+        .and_then(|b| b.conflict.as_ref().and_then(|c| c.target_conversion))
+        == Some(crate::model::ConflictBehaviorTargetConversion::Hole))
+}
+
+fn conversion_choices(hole: bool) -> &'static [&'static str] {
+    if hole {
+        &["diplomacy", "intrigue", "leadership"]
+    } else {
+        &["diplomacy", "intrigue", "psi", "military", "leadership"]
+    }
 }
 
 /// `pending.resume.partial`, the conflict being declared.
@@ -711,8 +726,21 @@ impl Engine {
         {
             return Ok(());
         }
-        if option.starts_with("declare-deck:") {
-            return unsupported("resolveDeclare: a deck declaration");
+        if let Some(rest) = option.strip_prefix("declare-deck:") {
+            let mut parts = rest.split(':');
+            let id = parts.next().unwrap_or_default();
+            let generation = parts.next().and_then(|g| g.parse::<i64>().ok());
+            let legal = match self.state.instances.get(id) {
+                Some(source) => {
+                    Some(source.entry_generation) == generation
+                        && self.can_declare_from_deck(actor, source)?
+                }
+                None => false,
+            };
+            if !legal {
+                return rejected("That deck conflict action changed.");
+            }
+            return self.begin_deck_declaration(actor, id);
         }
         if option != "decline" && self.no_conflicts_rule() {
             return rejected("No conflicts may be initiated this turn.");
@@ -1516,6 +1544,125 @@ impl Engine {
         let target = if face_down { "a hidden agenda" } else { name.as_str() };
         let message = format!("{} targets {target}.", self.name(actor));
         self.log("public", &message, None)?;
+        self.next_declaration()
+    }
+
+    // ts: Engine.promptTargetConversionAbility
+    fn prompt_target_conversion_ability(
+        &mut self,
+        partial: Map<String, Value>,
+        target_id: &str,
+        first: Option<&str>,
+    ) -> EngineResult<()> {
+        let source = self.instance(partial_text(&partial, "cardInstanceId"))?;
+        let (source_id, generation) = (source.id.clone(), source.entry_generation);
+        let hole = target_conversion_hole(partial_text(&partial, "behaviorId"))?;
+        let target = self.instance(target_id)?;
+        let (target_generation, controller) = (target.entry_generation, target.controller_seat.clone());
+        let chooser = if first.is_some() {
+            controller.clone()
+        } else {
+            partial_text(&partial, "initiatorSeat").to_owned()
+        };
+        let options: Vec<Value> = conversion_choices(hole)
+            .iter()
+            .map(|id| json!({ "id": id, "label": id }))
+            .collect();
+        let question = json!({
+            "chooserSeat": chooser,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": if hole {
+                "Designate Diplomacy, Intrigue or Leadership for the target."
+            } else {
+                "Choose an ability usable in this conflict."
+            },
+            "publicPrompt": format!("{} is choosing a conflict ability.", self.name(&chooser)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        for (key, value) in [
+            ("flow", json!("target-conversion-ability")),
+            ("partial", Value::Object(partial)),
+            ("sourceId", json!(source_id)),
+            ("generation", json!(generation)),
+            ("targetId", json!(target_id)),
+            ("targetGeneration", json!(target_generation)),
+            ("targetController", json!(controller)),
+            ("turn", json!(self.state.turn)),
+        ] {
+            resume.insert(key.to_owned(), value);
+        }
+        if let Some(first) = first {
+            resume.insert("first".to_owned(), json!(first));
+        }
+        let choice = self.choice(question, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishTargetConversionAbility
+    pub(crate) fn finish_target_conversion_ability(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let mut partial = resume_partial(pending)?;
+        let text = |key: &str| pending.resume.get(key).and_then(Value::as_str).unwrap_or("");
+        let number = |key: &str| pending.resume.get(key).and_then(Value::as_i64);
+        let first = pending.resume.get("first").and_then(Value::as_str);
+        let behavior = crate::engine::content::get_behavior(Some(partial_text(&partial, "behaviorId")))?;
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let hole = target_conversion_hole(partial_text(&partial, "behaviorId"))?;
+        let source = self.state.instances.get(text("sourceId"));
+        let target = self.state.instances.get(text("targetId"));
+        let initiator = partial_text(&partial, "initiatorSeat").to_owned();
+        let legal = match (source, target, spec) {
+            (Some(source), Some(target), Some(spec)) => {
+                Some(source.entry_generation) == number("generation")
+                    && source.zone == ZoneName::Support
+                    && source.controller_seat == initiator
+                    && Some(target.entry_generation) == number("targetGeneration")
+                    && target.controller_seat == text("targetController")
+                    && self.reviewed_conflict_target_legal(&initiator, spec, &target.id)?
+                    && actor == if first.is_some() { &target.controller_seat } else { &initiator }
+                    && Some(self.state.turn) == number("turn")
+                    && conversion_choices(hole).contains(&option)
+            }
+            _ => false,
+        };
+        let (true, Some(source), Some(target)) = (legal, source, target) else {
+            return rejected("That conflict ability choice changed.");
+        };
+        let (source_id, target_id, target_generation) =
+            (source.id.clone(), target.id.clone(), target.entry_generation);
+        if !hole && first.is_none() {
+            return self.prompt_target_conversion_ability(partial, &target_id, Some(option));
+        }
+        if hole {
+            let ability = literal(json!(option))?;
+            self.instance_mut(&source_id)?.host_ability_selection =
+                Some(Box::new(CardInstanceHostAbilitySelection {
+                    ability,
+                    host_generation: target_generation,
+                }));
+            partial.insert("alternateOppositionAbilities".to_owned(), json!([option]));
+        } else {
+            let mut abilities = vec![first.unwrap_or(option)];
+            if !abilities.contains(&option) {
+                abilities.push(option);
+            }
+            partial.insert("alternateParticipationAbilities".to_owned(), json!(abilities));
+            partial.insert("alternateOppositionAbilities".to_owned(), json!(abilities));
+        }
+        let conflict_id = self.add_conflict(&partial)?;
+        let conflict = self.conflict_mut(&conflict_id)?;
+        conflict.target_card_id = Some(target_id);
+        conflict.target_card_generation = Some(target_generation);
         self.next_declaration()
     }
 
@@ -2561,7 +2708,8 @@ impl Engine {
                 )
             )
         }) {
-            return unsupported("promptTargetConversionAbility");
+            let id = character.id.clone();
+            return self.prompt_target_conversion_ability(partial, &id, None);
         }
         if spec.is_some_and(|s| s.target_highest_base_ability == Some(true)) {
             if partial_text(&partial, "behaviorId") != "conflict.question-authority" {

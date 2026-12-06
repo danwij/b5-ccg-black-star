@@ -97,6 +97,7 @@ pub const METHODS: &[&str] = &[
     "atWar",
     "attachmentActionOptions",
     "attachmentLowersAbility",
+    "applyCharacterOutcomeRewards",
     "attack",
     "attackDamageProposal",
     "attackEffectiveAbilities",
@@ -4868,6 +4869,13 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let card = arguments.card(1)?.id.clone();
             let conflict = arguments.conflict_value(2)?.id.clone();
             json(engine.fleet_aftermath_entry_legal(actor, &card, &conflict)?)
+        }
+        "applyCharacterOutcomeRewards" => {
+            if args.len() != 1 {
+                return Err(arguments.error(args.len(), "expected one conflict"));
+            }
+            let id = arguments.conflict_value(0)?.id.clone();
+            mutate(engine, |copy| copy.apply_character_outcome_rewards(&id))
         }
         "prepareDarkLegacy" => {
             if args.len() != 4 {

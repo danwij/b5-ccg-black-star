@@ -9,9 +9,11 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, faction},
+    helpers::{controlled, active_factions, faction},
 };
 use crate::model::{
+    DeckDeclarationUses,
+    DeckDeclaration,
     AftermathBehaviorConflictControl, AgendaBehaviorAgendaRoundPolicy, CardInstance, CardType, ConflictStateStatus,
     ContinuityCardPolicy, FactionStateFirstFreeDrawDeclaration, JsNumber, OngoingCardPolicy, PhaseName,
     PendingChoice, ProlongedTalksStage, TurnRuleKind, ZoneName,
@@ -476,16 +478,6 @@ impl Engine {
             if enhancement.is_some_and(|e| e.team_player == Some(true)) && self.in_play(source) {
                 return unsupported("teamPlayerSources");
             }
-            // canDeclareFromDeck
-            if phase_conflict
-                && behavior
-                    .character
-                    .as_ref()
-                    .is_some_and(|c| c.deck_conflict_instead_of_declaration == Some(true))
-                && self.in_play(source)
-            {
-                return unsupported("canDeclareFromDeck");
-            }
             // canDeclareAgainstFirstOnes and tableAgendaLegal (agendas only)
             if source.zone == ZoneName::Agenda
                 && let Some(agenda) = behavior.agenda.as_ref()
@@ -661,7 +653,7 @@ impl Engine {
 
     pub(super) fn inspection_declaration_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
         let mut options = Vec::new();
-        for source in super::helpers::controlled(&self.state.instances, actor) {
+        for source in controlled(&self.state.instances, actor) {
             if let Some(kind) = self.inspection_declaration_kind(source)?
                 && self.inspection_declaration_legal(actor, source, kind)?
             {
@@ -765,6 +757,88 @@ impl Engine {
         Ok(true)
     }
 
+    /// ts: promptConflict's shuffle once a deck-found conflict is declared.
+    fn finish_deck_declaration(&mut self) -> EngineResult<()> {
+        let Some(frame) = self.state.deck_declaration.as_ref() else {
+            return Ok(());
+        };
+        if !self
+            .state
+            .conflicts
+            .iter()
+            .any(|c| c.card_instance_id.as_deref() == Some(frame.card_id.as_str()))
+        {
+            return Ok(());
+        }
+        let actor = frame.actor.clone();
+        self.shuffle_owned_deck(&actor, "alfred-bester")?;
+        let turn = self.state.turn;
+        self.state.deck_declaration_uses.get_or_insert_with(Vec::new).push(DeckDeclarationUses {
+            actor,
+            turn,
+            failed: None,
+        });
+        self.state.deck_declaration = None;
+        Ok(())
+    }
+
+    // ts: Engine.beginDeckDeclaration
+    pub(crate) fn begin_deck_declaration(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let mut first = None;
+        for id in self.deck(actor) {
+            if self.def(self.instance(&id)?)?.primary_type == CardType::Conflict {
+                first = Some(id);
+                break;
+            }
+        }
+        self.rotate_for_cost(source_id, actor)?;
+        self.begin_card_action(source_id, "declare-deck")?;
+        if let Some(first) = first {
+            self.move_zone(&first, ZoneName::Hand)?;
+            self.instance_mut(&first)?.face_down = true;
+            let option = format!("declare:{first}");
+            let mut check = self.clone();
+            check.state.pending = None;
+            let seat = check.turn_order().iter().position(|seat| seat == actor);
+            let seat = seat.ok_or(EngineError::Invariant("the declaring seat is missing"))?;
+            check.state.cursor = super::helpers::length_i64(seat, "cursor")?;
+            check.prompt_conflict()?;
+            let mut legal = check
+                .state
+                .pending
+                .as_ref()
+                .is_some_and(|pending| pending.options.iter().any(|o| o.id == option));
+            if legal {
+                match check.resolve_declare(actor, &option) {
+                    Ok(()) => {}
+                    Err(EngineError::Rejected(_)) => legal = false,
+                    Err(error) => return Err(error),
+                }
+            }
+            if legal {
+                self.state.deck_declaration = Some(DeckDeclaration {
+                    actor: actor.to_owned(),
+                    card_id: first,
+                    cursor: self.state.cursor,
+                });
+                return self.resolve_declare(actor, &option);
+            }
+            self.remove_instance(&first, ZoneName::Discard)?;
+            self.instance_mut(&first)?.face_down = false;
+        }
+        self.shuffle_owned_deck(actor, "alfred-bester")?;
+        let index = self.seat_index(actor)?;
+        self.state.factions.get_mut(index).ok_or(EngineError::Invariant("the declaring seat is missing"))?.conflict_declared = true;
+        let turn = self.state.turn;
+        self.state.deck_declaration_uses.get_or_insert_with(Vec::new).push(DeckDeclarationUses {
+            actor: actor.to_owned(),
+            turn,
+            failed: Some(true),
+        });
+        self.state.cursor += 1;
+        self.prompt_conflict()
+    }
+
     // ts: Engine.promptConflict
     /// `planningReadyBoundary`, `opportunityDeclarationBoundary` and `muddyQuote` are set only
     /// inside planning and quote sandboxes, never while a command runs here, so their early
@@ -794,9 +868,7 @@ impl Engine {
         self.monitored_declared_targets()?;
         self.prepare_prolonged_conflicts()?;
         self.recurring_prepare()?;
-        if self.state.deck_declaration.is_some() {
-            return unsupported("promptConflict: a deck declaration");
-        }
+        self.finish_deck_declaration()?;
         if self
             .state
             .immediate_declaration
@@ -854,6 +926,17 @@ impl Engine {
         self.recurring_plague_choices_guard(&seat_id)?;
         self.card_declaration_sources_guard(&seat_id, first && unrestricted)?;
         let mut options = vec![json!({ "id": "decline", "label": "Decline to declare a conflict" })];
+        for source in controlled(&self.state.instances, &seat_id) {
+            if self.can_declare_from_deck(&seat_id, source)? {
+                options.push(json!({
+                    "id": format!("declare-deck:{}:{}", source.id, source.entry_generation),
+                    "label": format!(
+                        "Rotate {}: initiate the first conflict in your deck",
+                        self.def(source)?.name
+                    ),
+                }));
+            }
+        }
         for card in self.agenda_round_conflict_cards(&seat_id)? {
             if !self.card_conflict_offer_legal(&seat_id, card, extra, open)? {
                 continue;
@@ -1315,6 +1398,7 @@ impl Engine {
                     | "faction-pair-conflict-target"
                     | "agenda-conflict-target"
                     | "dark-legacy"
+                    | "target-conversion-ability"
                     | "motive-payment"
                     | "search"
                     | "search-outcome"
@@ -2020,6 +2104,9 @@ impl Engine {
         }
         if flow == Some("response") {
             return self.resolve_response(actor, &option, pending);
+        }
+        if flow == Some("target-conversion-ability") {
+            return self.finish_target_conversion_ability(actor, &option, pending);
         }
         if flow == Some("dark-legacy") {
             return self.finish_dark_legacy(actor, &option, pending);
