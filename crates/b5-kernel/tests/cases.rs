@@ -314,10 +314,14 @@ fn filter_conjunction(item: &Value, conditions: &str) -> bool {
         {
                 let (key, rest) = condition.split_at(at);
                 let wanted = rest.get(1..).and_then(|number| number.parse::<f64>().ok());
-                let mut found = Some(item);
+                let mut found = Some(item.clone());
                 if key != "@" {
                     for part in key.split('.') {
-                        found = found.and_then(|value| value.get(part));
+                        // `array.length` is the element count, as in JavaScript.
+                        found = found.and_then(|value| match (&value, part) {
+                            (Value::Array(items), "length") => Some(Value::from(items.len())),
+                            _ => value.get(part).cloned(),
+                        });
                     }
                 }
                 // Numeric text (option IDs such as "3") compares as its number.

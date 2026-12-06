@@ -501,13 +501,17 @@ impl Engine {
         let mut collected = self.collect_action_options(actor, foreign)?;
         self.action_opportunity_options(actor, &mut collected.options)?;
         for (option, source) in &collected.event_sources {
-            if collected.options.iter().any(|o| option_id(o) == option) {
+            if let Some(entry) = collected.options.iter_mut().find(|o| option_id(o) == option) {
                 let source = self
                     .state
                     .instances
                     .get(source)
                     .ok_or(EngineError::Invariant("actionOptions: an event source"))?;
-                self.event_opportunity_preview_guard(source)?;
+                if let Some(preview) = self.event_opportunity_preview(actor, source)?
+                    && let Some(fields) = entry.as_object_mut()
+                {
+                    fields.insert("eventOpportunity".to_owned(), preview);
+                }
             }
         }
         collected.event_sources.clear();

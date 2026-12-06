@@ -104,11 +104,11 @@ struct Control {
 }
 
 #[derive(Debug)]
-struct PowerRow {
-    seat_id: String,
-    power: f64,
-    blocked: bool,
-    rating: i64,
+pub(super) struct PowerRow {
+    pub(super) seat_id: String,
+    pub(super) power: f64,
+    pub(super) blocked: bool,
+    pub(super) rating: i64,
 }
 
 /// `characterOpportunityContext`: one authorized baseline per menu.
@@ -313,7 +313,7 @@ impl Engine {
     /// The match as `viewer` may see it, quiet, for what-if reads. Only what the translated
     /// previews read is reconstructed: hidden cards and conflicts are removed, and the records
     /// the public packet omits start empty, as in a new engine.
-    fn planning_world(&self, viewer: &str) -> EngineResult<Engine> {
+    pub(super) fn planning_world(&self, viewer: &str) -> EngineResult<Engine> {
         let hand: BTreeSet<String> = self
             .hand(viewer)?
             .iter()
@@ -874,7 +874,7 @@ impl Engine {
     }
 
     // ts: Engine.opportunityPower
-    fn opportunity_power(&self) -> EngineResult<Vec<PowerRow>> {
+    pub(super) fn opportunity_power(&self) -> EngineResult<Vec<PowerRow>> {
         active_factions(&self.state)
             .map(|seat| {
                 Ok(PowerRow {

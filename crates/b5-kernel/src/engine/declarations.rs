@@ -1255,6 +1255,11 @@ impl Engine {
         self.monitored_declared_targets()?;
         self.prepare_prolonged_conflicts()?;
         self.recurring_prepare()?;
+        if let Some(boundary) = self.context.opportunity_declaration_boundary.as_deref()
+            && self.state.conflicts.iter().any(|c| c.initiator_seat == boundary && c.declared_turn == Some(turn))
+        {
+            return Ok(());
+        }
         self.finish_deck_declaration()?;
         if self
             .state
