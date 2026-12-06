@@ -68,6 +68,226 @@ impl Engine {
         !self.active_turn_rules(TurnRuleKind::NoConflicts).is_empty()
     }
 
+    // ts: Engine.printedConflictKind
+    pub(super) fn printed_conflict_kind(&self, source: &CardInstance) -> EngineResult<Option<&'static str>> {
+        use crate::model::{
+            CharacterBehaviorAdditionalConflictSource as Character,
+            EnhancementBehaviorAdditionalConflictSource as Enhancement,
+            GroupBehaviorAdditionalConflictSource as Group,
+        };
+        let Some(behavior) = self.behavior(source)? else {
+            return Ok(None);
+        };
+        Ok(behavior
+            .character
+            .as_ref()
+            .and_then(|c| c.additional_conflict_source)
+            .map(|kind| match kind {
+                Character::Arthur => "arthur",
+                Character::Sebastian => "sebastian",
+            })
+            .or_else(|| {
+                behavior
+                    .group
+                    .as_ref()
+                    .and_then(|g| g.additional_conflict_source)
+                    .map(|Group::MediaCircus| "media-circus")
+            })
+            .or_else(|| {
+                behavior
+                    .enhancement
+                    .as_ref()
+                    .and_then(|e| e.additional_conflict_source)
+                    .map(|Enhancement::Knowledge| "knowledge")
+            }))
+    }
+
+    // ts: Engine.resolveDeclare, declare-printed
+    pub(super) fn begin_printed_conflict(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That additional conflict source is not legal.".to_owned());
+        let (id, generation) = option.strip_prefix("declare-printed:")
+            .and_then(|value| value.rsplit_once(':')).ok_or_else(changed)?;
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        if generation.parse::<i64>().ok() != Some(source.entry_generation)
+            || !self.can_declare_printed_conflict(actor, source)?
+        {
+            return Err(changed());
+        }
+        let kind = self.printed_conflict_kind(source)?.ok_or_else(changed)?;
+        if kind == "arthur" || kind == "knowledge" {
+            let id = id.to_owned();
+            return self.finish_printed_conflict(actor, &id, None);
+        }
+        let source_generation = source.entry_generation;
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in self.printed_conflict_target_cards(kind)? {
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "target", "optional": false, "visibility": "public",
+                "prompt": "Choose the additional conflict's character target.",
+                "publicPrompt": format!("{} is choosing a character.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            super::helpers::literal(json!({
+                "flow": "printed-conflict-target", "sourceId": id,
+                "generation": source_generation, "entries": entries,
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    fn answer_printed_conflict_target(
+        &mut self, actor: &str, target: &str, pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That additional conflict entry changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        let card = self.state.instances.get(target).ok_or_else(changed)?;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(source.entry_generation)
+            || pending.resume.get("entries").and_then(|entries| entries.get(target))
+                .and_then(Value::as_i64) != Some(card.entry_generation)
+        {
+            return Err(changed());
+        }
+        let id = id.to_owned();
+        self.finish_printed_conflict(actor, &id, Some(target))
+    }
+
+    // ts: Engine.finishPrintedConflict
+    fn finish_printed_conflict(
+        &mut self, actor: &str, source_id: &str, target: Option<&str>,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That additional conflict source changed.".to_owned());
+        let source = self.state.instances.get(source_id).ok_or_else(changed)?;
+        if !self.can_declare_printed_conflict(actor, source)? {
+            return Err(changed());
+        }
+        let kind = self.printed_conflict_kind(source)?.ok_or_else(changed)?;
+        let target_card = target.and_then(|id| self.state.instances.get(id));
+        if kind != "arthur" && kind != "knowledge" {
+            let legal = target_card.is_some_and(|card| {
+                self.printed_conflict_target_cards(kind)
+                    .is_ok_and(|cards| cards.iter().any(|c| c.id == card.id))
+            });
+            if !legal {
+                return Err(EngineError::Rejected("Choose a legal character target.".to_owned()));
+            }
+        }
+        let target_info = target_card.map(|card| (card.id.clone(), card.entry_generation));
+        self.pay_standstill_initiate_cost(actor)?;
+        self.rotate_for_cost(source_id, actor)?;
+        let action_id = self.begin_card_action(source_id, "declare-printed")?;
+        let source = self.instance(source_id)?;
+        let snapshot = serde_json::to_value(source)
+            .map_err(|_| EngineError::Invariant("a printed conflict source snapshot"))?;
+        let generation = source.entry_generation;
+        let generated = self.conflict_source(source)?;
+        let partial: Map<String, Value> = super::helpers::literal(json!({
+            "generatedSource": generated,
+            "origin": match kind { "knowledge" => "enhancement", "media-circus" => "group", _ => "character" },
+            "initiatorSeat": actor,
+            "type": if kind == "arthur" { "intrigue" } else { "diplomacy" },
+            "cardInstanceId": null,
+            "behaviorId": format!("conflict.printed-{kind}"),
+            "faceDown": false, "status": "initiated", "resolveFirst": false, "rewardMargin": null,
+            "multiSide": false, "war": false, "automaticOpposition": 0,
+            "alternateParticipationAbilities": [], "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [], "revealedCardId": null, "initiationInfluenceCost": 0,
+            "initiatingCardTraits": if kind == "media-circus" { json!(["Media"]) } else { json!([]) },
+            "printedSource": {"id": source_id, "generation": generation, "kind": kind, "snapshot": snapshot},
+        }))?;
+        let conflict_id = self.add_conflict(&partial)?;
+        if let Some((id, target_generation)) = target_info {
+            let conflict = self.conflict_mut(&conflict_id)?;
+            conflict.target_card_id = Some(id);
+            conflict.target_card_generation = Some(target_generation);
+        }
+        if kind == "arthur" {
+            let entry = super::helpers::literal(json!({
+                "instanceId": source_id, "entryGeneration": generation, "cardActionId": action_id,
+                "seatId": actor, "sideSeat": actor, "role": "support",
+                "sourceAbility": "intrigue", "asAbility": "intrigue",
+            }))?;
+            self.conflict_mut(&conflict_id)?.commitments.push(entry);
+        }
+        self.state.repeat_conflict_seat = Some(actor.to_owned());
+        self.state.cursor += 1;
+        self.prompt_conflict()
+    }
+
+    // ts: Engine.printedConflictTargets
+    fn printed_conflict_target_cards(&self, kind: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut found = Vec::new();
+        for card in self.state.instances.values() {
+            if !self.in_play(card) || self.def(card)?.primary_type != CardType::Character {
+                continue;
+            }
+            if kind == "media-circus"
+                && !self
+                    .effective_bold_traits(card)?
+                    .iter()
+                    .any(|trait_name| has_media_word(trait_name))
+            {
+                continue;
+            }
+            found.push(card);
+        }
+        Ok(found)
+    }
+
+    // ts: Engine.canDeclarePrintedConflict
+    pub(crate) fn can_declare_printed_conflict(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<bool> {
+        if self.only_initiator_blocks(actor) {
+            return Ok(false);
+        }
+        let Some(kind) = self.printed_conflict_kind(source)? else {
+            return Ok(false);
+        };
+        if kind == "knowledge" && self.at_war(actor) {
+            return Ok(false);
+        }
+        let option = format!("declare-printed:{}:{}", source.id, source.entry_generation);
+        if !self.declaration_source_available(actor, &option)? {
+            return Ok(false);
+        }
+        if self.state.phase != PhaseName::Conflict
+            || source.controller_seat != actor
+            || !self.in_play(source)
+            || source.rotated
+            || source.neutralized
+            || source.neutralized_at_turn == Some(self.state.turn)
+            || self.host_text_blanked(source)?
+            || self.action_banned(source, "declare-printed")?
+            || self.no_conflicts_rule()
+            || !self.can_rotate_card_for_cost(source)?
+            || self.payment_spendable(faction(&self.state, actor)?)?
+                < self.host_rotate_influence_cost(source)?
+            || (kind == "sebastian" && self.def(source)?.name != "Sebastian")
+        {
+            return Ok(false);
+        }
+        let (conflict_type, behavior_id) = if kind == "arthur" {
+            ("intrigue", "conflict.printed-arthur".to_owned())
+        } else {
+            ("diplomacy", format!("conflict.printed-{kind}"))
+        };
+        if !self.isa_declaration_allowed(actor, conflict_type, &behavior_id, None, None)? {
+            return Ok(false);
+        }
+        Ok(kind == "arthur"
+            || kind == "knowledge"
+            || !self.printed_conflict_target_cards(kind)?.is_empty())
+    }
+
     // ts: Engine.canDeclareRecapture
     pub(crate) fn can_declare_recapture(
         &self,
@@ -668,23 +888,6 @@ impl Engine {
             {
                 return unsupported("canDeclareRecapture");
             }
-            // canDeclarePrintedConflict: needs a printed conflict kind.
-            let printed = behavior
-                .character
-                .as_ref()
-                .and_then(|c| c.additional_conflict_source.as_ref())
-                .is_some()
-                || behavior
-                    .group
-                    .as_ref()
-                    .and_then(|g| g.additional_conflict_source.as_ref())
-                    .is_some()
-                || enhancement
-                    .and_then(|e| e.additional_conflict_source.as_ref())
-                    .is_some();
-            if printed && !self.only_initiator_blocks(seat_id) {
-                return unsupported("canDeclarePrintedConflict");
-            }
             // canDeclarePsiInspection
             let inspection = (behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection == Some(true))
                 && !self.is_psi_intelligence_inspection(&source.id)?)
@@ -921,15 +1124,24 @@ impl Engine {
     }
 
     // ts: Engine.searchReactionRockSources
-    fn search_reaction_rock_sources_empty(&self, actor: &str) -> EngineResult<bool> {
+    fn search_reaction_rock_sources(&self, actor: &str) -> EngineResult<Vec<(String, i64)>> {
+        let mut found = Vec::new();
         for source in self.continuity_sources(ContinuityCardPolicy::MagicRock, false)? {
-            if source.controller_seat == actor
-                && crate::model::js::truthy_str(source.attached_to.as_deref())
-            {
-                return unsupported("searchReactionRockSources");
+            if source.controller_seat != actor {
+                continue;
+            }
+            let Some(host) = source
+                .attached_to
+                .as_deref()
+                .and_then(|id| self.state.instances.get(id))
+            else {
+                continue;
+            };
+            if self.in_play(host) && self.def(host)?.primary_type == CardType::Character {
+                found.push((source.id.clone(), source.entry_generation));
             }
         }
-        Ok(true)
+        Ok(found)
     }
 
     /// ts: promptConflict's shuffle once a deck-found conflict is declared.
@@ -1133,6 +1345,20 @@ impl Engine {
             }
             options.push(Value::Object(option));
         }
+        let printed_ids: Vec<(String, i64)> = controlled(&self.state.instances, &seat_id)
+            .map(|source| (source.id.clone(), source.entry_generation))
+            .collect();
+        for (id, generation) in printed_ids {
+            if self.can_declare_printed_conflict(&seat_id, self.instance(&id)?)? {
+                options.push(json!({
+                    "id": format!("declare-printed:{id}:{generation}"),
+                    "label": format!(
+                        "Rotate {} to initiate its additional conflict",
+                        self.def(self.instance(&id)?)?.name
+                    ),
+                }));
+            }
+        }
         options.extend(self.inspection_declaration_options(&seat_id)?);
         if first
             && unrestricted
@@ -1157,7 +1383,12 @@ impl Engine {
             }));
         }
         if self.search_reaction_rock_opportunity(&seat_id)? {
-            self.search_reaction_rock_sources_empty(&seat_id)?;
+            for (id, generation) in self.search_reaction_rock_sources(&seat_id)? {
+                options.push(json!({
+                    "id": format!("declare-magic-rock:{id}:{generation}"),
+                    "label": "Discard Galen{2019}s Magic Rock and search for a conflict",
+                }));
+            }
         }
         let watching = !self.hidden_agent_declaration_allowed(&seat_id)?;
         let offered: Vec<String> = options
@@ -1247,8 +1478,8 @@ impl Engine {
                     .as_ref()
                     .is_some_and(|g| g.additional_conflict_source.is_some())
                 || enhancement.is_some_and(|e| e.additional_conflict_source.is_some());
-            if printed && has_printed {
-                return unsupported("canDeclarePrintedConflict");
+            if printed && has_printed && self.can_declare_printed_conflict(previous, source)? {
+                return Ok(true);
             }
             if inspection {
                 let kind = self.inspection_declaration_kind(source)?;
@@ -1487,6 +1718,7 @@ impl Engine {
                 "declare"
                     | "conflict-verdict-ability"
                     | "declare-psi-inspection"
+                    | "printed-conflict-target"
                     | "participant-tactic-target"
                     | "conflict-modifier-payment"
                     | "crusade-pile"
@@ -1594,6 +1826,7 @@ impl Engine {
                     | "faction-conflict-target"
                     | "character-conflict-target"
                     | "location-conflict-target"
+                    | "fleet-conflict-target"
                     | "any-in-play-conflict-target"
                     | "race-conflict-target"
                     | "bluff-target"
@@ -1714,6 +1947,10 @@ impl Engine {
         }
         if flow == Some("conflict-verdict-ability") {
             return self.finish_question_authority_ability(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("printed-conflict-target") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.answer_printed_conflict_target(actor, option, pending);
         }
         if flow == Some("declare-psi-inspection") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -2362,6 +2599,7 @@ impl Engine {
             | "agenda-conflict-target"
             | "character-conflict-target"
             | "location-conflict-target"
+            | "fleet-conflict-target"
             | "any-in-play-conflict-target"),
         ) = flow
         {
@@ -2430,4 +2668,15 @@ impl Engine {
             .position(|seat| seat.seat_id == actor)
             .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {actor}")))
     }
+}
+
+/// ts: `/Media/i` on a bold trait.
+fn has_media_word(text: &str) -> bool {
+    let lower = text.to_lowercase();
+    lower.match_indices("media").any(|(at, word)| {
+        let before = lower.get(..at).and_then(|text| text.chars().next_back());
+        let after = lower.get(at + word.len()..).and_then(|text| text.chars().next());
+        !before.is_some_and(|c| c.is_alphanumeric() || c == '_')
+            && !after.is_some_and(|c| c.is_alphanumeric() || c == '_')
+    })
 }

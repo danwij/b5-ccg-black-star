@@ -1134,7 +1134,8 @@ impl Engine {
                     | crate::model::ConflictModifierKind::Right
                     | crate::model::ConflictModifierKind::Momentum
                     | crate::model::ConflictModifierKind::Demons
-                    | crate::model::ConflictModifierKind::Duel),
+                    | crate::model::ConflictModifierKind::Duel
+                    | crate::model::ConflictModifierKind::Change),
                 "addConflictModifier",
             )?;
         }
