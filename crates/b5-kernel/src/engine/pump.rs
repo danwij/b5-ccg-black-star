@@ -807,20 +807,7 @@ impl Engine {
         {
             return unsupported("promptFleetCopyReturn");
         }
-        // ts: Engine.reconcileDiplomaticRatings
-        if self
-            .state
-            .relations
-            .iter()
-            .any(|r| r.rating_bonus.is_some_and(|b| b != 0))
-            || self
-                .state
-                .factions
-                .iter()
-                .any(|f| f.diplomatic_rating_bonus.is_some_and(|b| b != 0))
-        {
-            return unsupported("reconcileDiplomaticRatings");
-        }
+        self.reconcile_diplomatic_ratings()?;
         if self.state.group_ready_queue.is_some() && self.state.pending.is_none() {
             self.continue_group_readying()?;
             if self.state.pending.is_some() {
