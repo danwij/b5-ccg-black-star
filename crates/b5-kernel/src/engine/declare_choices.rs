@@ -692,26 +692,32 @@ impl Engine {
             && host.temporary_mark_grants.iter().flatten().any(|grant| {
                 grant.mark == mark && grant.turn >= self.state.turn && grant.amount > 0
             });
-        let observation_attached = if observation_strife && remaining > 0 {
-            let available = (self.attached_mark_total(host, mark)? - self.unpurgeable_agenda_marks(host, mark)?).max(0.0);
-            let attached = safe_integer(available.min(remaining as f64), "Observation Post Strife purge")?;
-            guard(
-                attached < remaining && self.reader().contextual_mark_total(host, mark)? > 0.0,
-                "Observation Post: a contextual Strife grant",
-            )?;
-            attached
-        } else {
-            0
-        };
-        guard(
-            remaining > 0 && !shai_temporary_strife && !observation_strife,
-            "applyOps: purging attached or contextual marks",
-        )?;
+        let mut removed_attached = 0;
+        let mut contextual_plan: Vec<(String, i64)> = Vec::new();
+        if remaining > 0 && !shai_temporary_strife {
+            let available =
+                (self.attached_mark_total(host, mark)? - self.unpurgeable_agenda_marks(host, mark)?).max(0.0);
+            removed_attached = safe_integer(available.min(remaining as f64), "an attached mark purge")?;
+            let mut left = remaining - removed_attached;
+            for grant in host.contextual_mark_grants.iter().flatten() {
+                if left == 0 {
+                    break;
+                }
+                if grant.mark != mark || !self.reader().contextual_mark_active(host, grant)? {
+                    continue;
+                }
+                let taken = left.min((grant.amount - grant.purged).max(0));
+                if taken > 0 {
+                    left -= taken;
+                    contextual_plan.push((grant.id.clone(), taken));
+                }
+            }
+        }
         let purged = removed + removed_printed;
         let seat_id = host.controller_seat.clone();
         let host_id = host.id.clone();
         let generation = host.entry_generation;
-        if purge && (purged > 0 || observation_attached > 0) {
+        if purge && (purged > 0 || removed_attached > 0 || !contextual_plan.is_empty()) {
             guard(
                 matches!(mark, MarkName::Shadow | MarkName::Vorlon)
                     && self
@@ -745,7 +751,17 @@ impl Engine {
             });
             set_mark(marks, mark, already + removed_printed);
         }
-        if observation_attached > 0 {
+        for (grant_id, taken) in &contextual_plan {
+            if let Some(grant) = host
+                .contextual_mark_grants
+                .iter_mut()
+                .flatten()
+                .find(|grant| &grant.id == grant_id)
+            {
+                grant.purged += taken;
+            }
+        }
+        if removed_attached > 0 {
             let marks = host.purged_attached_marks.get_or_insert_with(|| Box::new(PublicCardMarks {
                 conspiracy: None,
                 destiny: None,
@@ -754,12 +770,25 @@ impl Engine {
                 shadow: None,
                 vorlon: None,
             }));
-            let before = marks.strife.unwrap_or(0);
-            set_mark(marks, mark, before + observation_attached);
+            let before = mark_value(marks, mark).unwrap_or(0);
+            set_mark(marks, mark, before + removed_attached);
+        }
+        for (grant_id, taken) in &contextual_plan {
+            self.record_benefit(json!({
+                "kind": "contextualMarkPurge",
+                "seatId": seat_id,
+                "amount": taken,
+                "mark": mark,
+                "targetInstanceId": host_id,
+                "targetEntryGeneration": generation,
+                "combatRestrictionId": grant_id,
+            }))?;
+        }
+        if removed_attached > 0 {
             self.record_benefit(json!({
                 "kind": "attachedMarkPurge",
                 "seatId": seat_id,
-                "amount": observation_attached,
+                "amount": removed_attached,
                 "mark": mark,
                 "targetInstanceId": host_id,
                 "targetEntryGeneration": generation,
