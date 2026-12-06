@@ -302,6 +302,11 @@ impl Engine {
             {
                 fields.insert("protectionChoices".to_owned(), json!(quotes));
             }
+            if let Some(quotes) = self.support_asset_previews(actor, card, Some(&host.id), false)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("supportAssets".to_owned(), json!(quotes));
+            }
             options.push(option);
             generations.insert(host.id.clone(), json!(host.entry_generation));
             costs.insert(host.id.clone(), json!(JsNumber(cost)));
@@ -337,19 +342,8 @@ impl Engine {
         let Some(behavior) = self.behavior(source)? else {
             return Ok(());
         };
-        let half_psi = behavior
-            .group
-            .as_ref()
-            .and_then(|group| group.activated.as_ref())
-            .and_then(|activated| activated.sustained_boost.as_ref())
-            .is_some_and(|boost| boost.target_half_psi.is_some());
-        let enhancement = behavior.enhancement.as_ref();
         guard(
-            half_psi
-                || enhancement.is_some_and(|e| {
-                    e.initiative_ability_snapshot.is_some()
-                })
-                || matches!(
+            matches!(
                     behavior.id.as_str(),
                     "enhancement.the-eye" | "enhancement.badge-gloves"
                 ),
@@ -555,6 +549,11 @@ impl Engine {
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("protectionChoices".to_owned(), json!(quotes));
+            }
+            if let Some(quotes) = self.support_asset_previews(actor, source, Some(&host.id), true)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("supportAssets".to_owned(), json!(quotes));
             }
             options.push(option);
             generations.insert(host.id.clone(), json!(host.entry_generation));

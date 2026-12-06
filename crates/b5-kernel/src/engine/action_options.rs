@@ -1726,7 +1726,7 @@ impl Engine {
         {
             fields.insert("discountedFleetSponsor".to_owned(), Value::String(sponsor));
         }
-        if let Some(assets) = self.support_asset_previews(actor, card)?
+        if let Some(assets) = self.support_asset_previews(actor, card, None, false)?
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("supportAssets".to_owned(), Value::Array(assets));
