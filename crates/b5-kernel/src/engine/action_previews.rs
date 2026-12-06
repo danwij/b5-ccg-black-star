@@ -264,14 +264,8 @@ impl Engine {
         let retrieves = |ops: &[EffectOp]| {
             ops.len() == 1 && ops.iter().all(|op| op.op() == "retrieveDiscardToHand")
         };
-        if hand
-            && matches!(
-                event.target,
-                EventBehaviorTarget::DiscardCharacter | EventBehaviorTarget::DiscardEvent
-            )
-            && retrieves(&event.ops)
-        {
-            return unsupported("retrievalPreviews");
+        if hand && event.target == EventBehaviorTarget::DiscardEvent && retrieves(&event.ops) {
+            return unsupported("eventRetrievalPreviews");
         }
         // shadowStrikePreviews
         if id == "event.shadow-strike" && hand && safe {

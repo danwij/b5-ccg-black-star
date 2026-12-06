@@ -1801,6 +1801,11 @@ impl Engine {
         {
             option.insert("developmentChoices".to_owned(), Value::Array(quotes));
         }
+        if !self.context.offers_only
+            && let Some(quotes) = self.discard_retrieval_previews(actor, card)?
+        {
+            option.insert("retrievalChoices".to_owned(), Value::Array(quotes));
+        }
         if let Some(refs) = target_refs {
             option.insert("targetRefs".to_owned(), json!(refs));
         }

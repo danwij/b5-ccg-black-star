@@ -11,6 +11,7 @@ mod ability_actions;
 mod action_end;
 mod action_options;
 mod action_previews;
+mod conflict_previews;
 mod action_resolve;
 mod action_round;
 mod activation_answers;
