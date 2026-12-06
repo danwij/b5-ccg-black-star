@@ -78,8 +78,8 @@ impl Engine {
             .and_then(|group| group.activated.as_ref())
             .and_then(|activated| activated.sustained_boost.as_ref())
             .is_some_and(|boost| boost.target_half_psi.is_some());
-        if half_psi || enhancement.is_some_and(|e| e.initiative_ability_snapshot.is_some()) {
-            return unsupported("supportAssetPreviews");
+        if enhancement.is_some_and(|e| e.initiative_ability_snapshot.is_some()) && !half_psi {
+            return unsupported("supportAssetPreviews: an initiative snapshot");
         }
         // weaponSuppressionPreviews: only an ability that blanks participant weapons.
         if activated_of(&behavior)
@@ -281,10 +281,6 @@ impl Engine {
         if matches!(id, "event.ability-as-int-on-dip" | "event.obey") && hand && safe {
             return unsupported("participationTacticPreviews");
         }
-        // eventDevelopmentPreviews: only Level the Playing Field is left (highestParticipationPreviews).
-        if id == "event.level-the-playing-field" {
-            return unsupported("eventDevelopmentPreviews: highestParticipationPreviews");
-        }
         Ok(())
     }
 
@@ -300,7 +296,7 @@ impl Engine {
             return Ok(None);
         };
         if behavior.id == "event.level-the-playing-field" {
-            return unsupported("eventDevelopmentPreviews: highestParticipationPreviews");
+            return self.highest_participation_previews(actor, source, selected);
         }
         let Some(event) = behavior.event.as_ref() else {
             return Ok(None);

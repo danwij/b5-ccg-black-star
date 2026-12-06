@@ -2000,6 +2000,19 @@ impl Engine {
         ) {
             return Ok(None);
         }
+        if flow == Some("event-target-conflict")
+            && choice
+                .resume
+                .get("instanceId")
+                .and_then(serde_json::Value::as_str)
+                .and_then(|id| self.state.instances.get(id))
+                .map(|card| self.behavior(card))
+                .transpose()?
+                .flatten()
+                .is_some_and(|behavior| behavior.id == "event.level-the-playing-field")
+        {
+            return Ok(None);
+        }
         if !choice.optional && choice.min == 1 && choice.options.len() == 1 {
             return Ok(choice.options.first().map(|option| option.id.clone()));
         }

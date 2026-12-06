@@ -574,7 +574,7 @@ impl Engine {
     }
 
     // ts: Engine.calculateParticipation, without an override ability
-    fn calculate_participation(
+    pub(super) fn calculate_participation(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,
