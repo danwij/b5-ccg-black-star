@@ -50,8 +50,9 @@ struct Walk<'a> {
 }
 
 impl Walk<'_> {
-    fn fork(&self, world: &Engine) -> Engine {
-        let mut q = Engine::new(world.state.clone(), world.content.clone());
+    /// Boxed: the walk recurses with one world per level, too large for the stack.
+    fn fork(&self, world: &Engine) -> Box<Engine> {
+        let mut q = Box::new(Engine::new(world.state.clone(), world.content.clone()));
         q.context.planning_actor = Some(self.actor.to_owned());
         q.context.priority_transfer_boundary = self.transfer_boundary;
         q.context.priority_draws = Some(world.context.priority_draws.clone().unwrap_or_else(|| PriorityDraws {
@@ -67,7 +68,7 @@ impl Walk<'_> {
         Ok(engine.behavior(card)?.map(|behavior| behavior.id.clone()))
     }
 
-    fn walk(&mut self, mut q: Engine, depth: usize, followup: bool) -> EngineResult<bool> {
+    fn walk(&mut self, mut q: Box<Engine>, depth: usize, followup: bool) -> EngineResult<bool> {
         self.nodes += 1;
         if self.nodes > 96 || depth > 8 || self.plans.len() >= 24 {
             return Ok(false);
