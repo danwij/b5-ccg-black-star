@@ -156,7 +156,11 @@ impl Engine {
             self.remember_character_controllers()?;
             return Ok(());
         }
-        guard(card.zone == ZoneName::Agenda, "removeInstance: an agenda")?;
+        if discard && card.zone == ZoneName::Agenda && !card.face_down && !self.host_text_blanked(card)?
+            && self.behavior(card)?.is_some_and(|b| b.agenda.as_ref().is_some_and(|a| truthy(a.cannot_be_discarded)))
+        {
+            return Ok(());
+        }
         self.remember_character_controllers()?;
         let card = self.removal_card(id)?;
         if discard
@@ -201,6 +205,26 @@ impl Engine {
                 return Ok(());
             }
         }
+        let card = self.removal_card(id)?;
+        if discard && card.zone == ZoneName::Agenda {
+            let seat = card.controller_seat.clone();
+            if self.has_friendless_attachments(card)?
+                || self.statement_locks_agenda(id)?
+                || self.agenda_disrupted(&seat)?
+                || self.agenda_change_locked(&seat)?
+                    && self.context.conditional_effect_actor.as_deref().unwrap_or(&seat) == seat
+            {
+                return Ok(());
+            }
+        }
+        // The retained Vorlon mark of an Ulkesh agenda is not translated.
+        let card = self.removal_card(id)?;
+        guard(
+            card.zone == ZoneName::Agenda && !card.face_down && !self.host_text_blanked(card)?
+                && self.behavior(card)?.is_some_and(|b| b.agenda.as_ref().is_some_and(|a| truthy(a.retain_vorlon_mark_if_ulkesh)))
+                && self.purge_mark_blocked(MarkName::Vorlon)?,
+            "removeInstance: a retained Vorlon ambassador mark",
+        )?;
         if let Some(context) = self.context.conflict_reward_context_id.clone()
             && self.context.aftermath_play_context_id.is_none()
             && !self.context.recording_conflict_discard
@@ -221,6 +245,22 @@ impl Engine {
             }
         }
         self.with_discard_batch(|engine| engine.remove_from_zone(id, zone))
+    }
+
+    // ts: Engine.statementLocksAgenda
+    fn statement_locks_agenda(&self, id: &str) -> EngineResult<bool> {
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && source.attached_to.as_deref() == Some(id)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    truthy(b.aftermath.as_ref().and_then(|a| a.host_agenda_major_only_replacement))
+                })
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     // ts: Engine.markConflictIrreversible

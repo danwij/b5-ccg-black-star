@@ -2618,14 +2618,12 @@ impl Engine {
                     guard(!self.honored_position_replacement(target, replacement, true),
                         "canFreeReplace: an action option")?;
                     if self.can_free_replace(target, replacement)? {
-                        guard_named(
-(!self.context.offers_only).then_some(definition.name.as_str()),
-"replacementPreview: a public quote",
-)?;
-                        collected.push(
-                            format!("replace-free:{}:{}", target.id, replacement.id),
-                            format!("Replace {} with {} for free.", self.def(target)?.name, definition.name),
-                        );
+                        let id = format!("replace-free:{}:{}", target.id, replacement.id);
+                        let label = format!("Replace {} with {} for free.", self.def(target)?.name, definition.name);
+                        match self.menu_replacement_preview(actor, target, replacement, true)? {
+                            Some(preview) => collected.options.push(json!({ "id": id, "replacement": preview, "label": label })),
+                            None => collected.push(id, label),
+                        }
                     }
                     continue;
                 }
@@ -2633,18 +2631,6 @@ impl Engine {
                 if !self.can_named_replace(target, replacement)? {
                     continue;
                 }
-                let preview_behavior = if !self.context.offers_only
-                    && self.public_development_quote_safe()
-                {
-                    let Some(behavior) = behavior.as_ref().filter(|behavior| {
-                        matches!(behavior.id.as_str(), "character.alyt-neroon" | "character.prime-minister-refa")
-                    }) else {
-                        return Err(EngineError::unsupported_named("replacementPreview: a public quote", &definition.name));
-                    };
-                    Some(behavior)
-                } else {
-                    None
-                };
                 let cost = self.replacement_influence_cost(target, replacement)?;
                 let price = if js::truthy_number(cost) {
                     format!(" (apply {} influence)", number_to_string(cost))
@@ -2657,9 +2643,7 @@ impl Engine {
                     self.def(target)?.name,
                     definition.name
                 );
-                if let Some(behavior) = preview_behavior {
-                    let preview =
-                        self.automatic_replacement_preview(actor, target, replacement, behavior, cost)?;
+                if let Some(preview) = self.menu_replacement_preview(actor, target, replacement, false)? {
                     collected
                         .options
                         .push(json!({ "id": id, "replacement": preview, "label": label }));

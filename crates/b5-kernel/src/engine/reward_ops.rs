@@ -150,6 +150,36 @@ impl Engine {
         }))
     }
 
+    // ts: Engine.applyOps, the blockTargetConflictParticipation and suppressOppositionAtResolution
+    // branch (banParticipationAbilityNextAction is not translated)
+    fn push_participation_effect(&mut self, actor: &str, source_id: &str, kind: &str, targets: &[String]) -> EngineResult<()> {
+        let block = kind == "blockTargetConflictParticipation";
+        let target = targets.first().and_then(|id| self.state.instances.get(id));
+        let source = self.instance(source_id)?;
+        let id = format!("participation-effect-{}", self.state.next_serial);
+        let mut effect = serde_json::Map::new();
+        effect.insert("id".to_owned(), json!(id));
+        effect.insert("sourceId".to_owned(), json!(source.id));
+        effect.insert("sourceGeneration".to_owned(), json!(source.entry_generation));
+        effect.insert("kind".to_owned(), json!(if block { "block-entry" } else { "suppress-opposition" }));
+        effect.insert("turn".to_owned(), json!(self.state.turn));
+        effect.insert("sourceSeat".to_owned(), json!(actor));
+        if let Some(target) = target {
+            effect.insert("targetId".to_owned(), json!(target.id));
+            effect.insert("generation".to_owned(), json!(target.entry_generation));
+        }
+        if block && let Some(conflict) = targets.get(1) {
+            effect.insert("conflictId".to_owned(), json!(conflict));
+        }
+        effect.insert("active".to_owned(), json!(true));
+        if let Some(action) = self.ongoing_action_id(source_id)? {
+            effect.insert("actionId".to_owned(), json!(action));
+        }
+        self.state.next_serial += 1;
+        self.state.participation_effects.get_or_insert_default().push(literal(Value::Object(effect))?);
+        self.record_benefit(json!({ "kind": "participationEffect", "seatId": actor, "amount": 1, "ruleEffectId": id }))
+    }
+
     /// The ops of this module. `false` means the op is not one of them.
     pub(crate) fn apply_combat_reward_op(
         &mut self,
@@ -193,6 +223,9 @@ impl Engine {
             }
             "drawPerOwnSupportingCharacters" => self.draw_per_supporters(actor, op)?,
             "grantAlternateParticipation" => self.grant_alternate_participation(op, targets)?,
+            kind @ ("blockTargetConflictParticipation" | "suppressOppositionAtResolution") => {
+                self.push_participation_effect(actor, source_id, kind, targets)?;
+            }
             "stealInitiatorConflictInfluenceGains" => {
                 self.steal_conflict_gains(actor, source_id)?;
             }

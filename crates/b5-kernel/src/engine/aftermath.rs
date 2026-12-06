@@ -177,12 +177,12 @@ impl Engine {
                     }));
                 }
                 if self.aftermath_legal(&seat_id, &card, &conflict)? {
-                    self.aftermath_preview_guards(&card)?;
                     let name = self.def(self.aftermath_card(&card)?)?.name.clone();
-                    options.push(json!({
-                        "id": format!("aftermath:{card}"),
-                        "label": format!("Play {name}"),
-                    }));
+                    let mut option = Map::new();
+                    option.insert("id".to_owned(), json!(format!("aftermath:{card}")));
+                    option.extend(self.aftermath_option_previews(&seat_id, &card, &conflict, None)?);
+                    option.insert("label".to_owned(), json!(format!("Play {name}")));
+                    options.push(Value::Object(option));
                 }
             }
         }
@@ -294,49 +294,58 @@ impl Engine {
         self.advance_aftermath_round()
     }
 
-    /// The previews a playable aftermath's option carries: each is empty unless its card is one
-    /// it measures.
-    pub(crate) fn aftermath_preview_guards(&self, card: &str) -> EngineResult<()> {
+    /// The previews a playable aftermath's option carries, in TypeScript's key order; `selected`
+    /// is the target of an aftermath-target option. Each is absent unless its card is one it
+    /// measures.
+    pub(crate) fn aftermath_option_previews(
+        &self,
+        actor: &str,
+        card: &str,
+        conflict: &str,
+        selected: Option<&str>,
+    ) -> EngineResult<Map<String, Value>> {
         let card = self.aftermath_card(card)?;
-        let Some(behavior) = self.behavior(card)? else {
-            return Ok(());
-        };
-        let change = behavior
-            .aftermath
-            .as_ref()
-            .is_some_and(|a| a.resolution_change.is_some());
-        let extra_draw = behavior.aftermath.as_ref().is_some_and(|a| {
-            a.optional_free_draw_count
-                .is_some_and(|count| crate::model::js::truthy_number(count.0))
-        });
-        let measured = [
-            "aftermath.loss-of-face",
-            "aftermath.what-were-you-thinking",
-            "aftermath.twisting-the-knife",
-            "aftermath.part-lead-1",
-            "aftermath.part-int-1",
-            "aftermath.part-dip-1",
-            "aftermath.part-psi-2",
-            "aftermath.part-assistant-dip-2",
-            "aftermath.the-long-night",
-            "aftermath.vorlons-ascendent",
-            "aftermath.amb-int-dip-1",
-            "aftermath.amb-int-2",
-            "aftermath.debt-of-gratitude",
-            "aftermath.approval-of-the-grey",
-            "aftermath.be-seeing-you",
-            "enhancement.badge-gloves",
-        ]
-        .contains(&behavior.id.as_str());
-        // ts: Engine.publicDevelopmentQuoteSafe
-        let safe = !self
+        let conflict = self
             .state
-            .instances
-            .values()
-            .any(|other| other.face_down && self.in_play(other));
-        guard(safe && change, "resolutionAftermathPreview")?;
-        guard(safe && measured, "an aftermath option preview")?;
-        guard(safe && extra_draw, "freeDrawCounts")
+            .conflicts
+            .iter()
+            .find(|entry| entry.id == conflict)
+            .ok_or(EngineError::Invariant("an aftermath's conflict is missing"))?;
+        let mut out = Map::new();
+        let Some(behavior) = self.behavior(card)? else {
+            return Ok(out);
+        };
+        let safe = self.public_development_quote_safe();
+        let id = behavior.id.as_str();
+        guard(
+            safe && self.context.planning_actor.is_none() && selected.is_none()
+                && matches!(id, "aftermath.part-lead-1" | "aftermath.part-int-1" | "aftermath.part-dip-1"
+                    | "aftermath.part-psi-2" | "aftermath.part-assistant-dip-2"),
+            "an aftermath option preview: abilityAftermathPreview",
+        )?;
+        guard(
+            safe && matches!(id, "aftermath.amb-int-dip-1" | "aftermath.amb-int-2"
+                | "aftermath.debt-of-gratitude" | "aftermath.approval-of-the-grey"),
+            "an aftermath option preview: aftermathDevelopmentPreviews",
+        )?;
+        if selected.is_none() {
+            let change = behavior.aftermath.as_ref().is_some_and(|a| a.resolution_change.is_some());
+            let extra_draw = behavior.aftermath.as_ref().is_some_and(|a| {
+                a.optional_free_draw_count.is_some_and(|count| crate::model::js::truthy_number(count.0))
+            });
+            guard(safe && change, "resolutionAftermathPreview")?;
+            guard(safe && extra_draw, "freeDrawCounts")?;
+            if let Some(quote) = self.currency_aftermath_preview(actor, card, conflict)? {
+                out.insert("currencyAftermath".to_owned(), quote);
+            }
+        }
+        if let Some(quote) = self.elder_development_previews(actor, card, conflict, selected)? {
+            out.insert("elderDevelopment".to_owned(), quote);
+        }
+        if let Some(quote) = self.aftermath_mark_previews(actor, card, selected, conflict)? {
+            out.insert("markDevelopmentChoices".to_owned(), quote);
+        }
+        Ok(out)
     }
 
     // ts: Engine.aftermathLegal
@@ -1439,7 +1448,10 @@ impl Engine {
             card.shadow_play = None;
             card.vorlon_play = None;
         }
-        // `replacementPlanningActor` is set only inside planning reads.
+        // A public planning world stops before the next player's opportunity.
+        if self.context.planning_actor.is_some() {
+            return Ok(());
+        }
         let seats = self.turn_order();
         if seats
             .iter()
