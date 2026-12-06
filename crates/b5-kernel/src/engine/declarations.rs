@@ -921,15 +921,24 @@ impl Engine {
     }
 
     // ts: Engine.searchReactionRockSources
-    fn search_reaction_rock_sources_empty(&self, actor: &str) -> EngineResult<bool> {
+    fn search_reaction_rock_sources(&self, actor: &str) -> EngineResult<Vec<(String, i64)>> {
+        let mut found = Vec::new();
         for source in self.continuity_sources(ContinuityCardPolicy::MagicRock, false)? {
-            if source.controller_seat == actor
-                && crate::model::js::truthy_str(source.attached_to.as_deref())
-            {
-                return unsupported("searchReactionRockSources");
+            if source.controller_seat != actor {
+                continue;
+            }
+            let Some(host) = source
+                .attached_to
+                .as_deref()
+                .and_then(|id| self.state.instances.get(id))
+            else {
+                continue;
+            };
+            if self.in_play(host) && self.def(host)?.primary_type == CardType::Character {
+                found.push((source.id.clone(), source.entry_generation));
             }
         }
-        Ok(true)
+        Ok(found)
     }
 
     /// ts: promptConflict's shuffle once a deck-found conflict is declared.
@@ -1157,7 +1166,12 @@ impl Engine {
             }));
         }
         if self.search_reaction_rock_opportunity(&seat_id)? {
-            self.search_reaction_rock_sources_empty(&seat_id)?;
+            for (id, generation) in self.search_reaction_rock_sources(&seat_id)? {
+                options.push(json!({
+                    "id": format!("declare-magic-rock:{id}:{generation}"),
+                    "label": "Discard Galen{2019}s Magic Rock and search for a conflict",
+                }));
+            }
         }
         let watching = !self.hidden_agent_declaration_allowed(&seat_id)?;
         let offered: Vec<String> = options
