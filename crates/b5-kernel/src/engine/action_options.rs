@@ -1282,6 +1282,9 @@ impl Engine {
         let mut draws = Vec::new();
         let mut own = Vec::new();
         for source in self.state.instances.values() {
+            if self.discovery_skips(&source.id) {
+                continue;
+            }
             if self.can_use_vulnerable(actor, source)?
                 && let Some(host) = self.attached_host(source)
             {
@@ -1551,6 +1554,9 @@ impl Engine {
         collected: &mut Collected,
     ) -> EngineResult<()> {
         for card in self.hand(actor)? {
+            if self.discovery_skips(&card.id) {
+                continue;
+            }
             let definition = self.def(card)?;
             let behavior = self.behavior(card)?;
             if self.can_sponsor(seat, card, false, false)? {
@@ -1699,6 +1705,12 @@ impl Engine {
         {
             fields.insert("handFiltering".to_owned(), json!(quotes));
         }
+        if !self.context.offers_only
+            && let Some(preview) = self.board_development_preview(actor, card, Some(cost))?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("boardDevelopment".to_owned(), preview);
+        }
         if let Some(sponsor) = discounted
             && let Some(fields) = option.as_object_mut()
         {
@@ -1795,6 +1807,11 @@ impl Engine {
             && let Some(quotes) = self.mark_development_previews(actor, card)?
         {
             option.insert("markDevelopmentChoices".to_owned(), Value::Array(quotes));
+        }
+        if !self.context.offers_only
+            && let Some(preview) = self.board_development_preview(actor, card, None)?
+        {
+            option.insert("boardDevelopment".to_owned(), preview);
         }
         if !self.context.offers_only
             && let Some(quotes) = self.event_development_previews(actor, card, None)?
