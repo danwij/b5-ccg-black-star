@@ -769,8 +769,10 @@ impl Engine {
         if option.starts_with("declare-inspection:") {
             return self.prompt_pci_declaration(actor, option);
         }
+        if option.starts_with("declare-printed:") {
+            return self.begin_printed_conflict(actor, option);
+        }
         for (prefix, path) in [
-            ("declare-printed:", "resolveDeclare: a printed conflict"),
             ("declare-recapture:", "resolveDeclare: a recapture"),
         ] {
             if option.starts_with(prefix) {
