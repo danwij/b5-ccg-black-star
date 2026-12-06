@@ -98,7 +98,11 @@ impl Engine {
                 self.monitored_native_command(actor, &command.args)?;
                 return Ok(None);
             }
-            "freeCharacterEntry" => return Err(EngineError::Unsupported("freeCharacterEntry")),
+            "freeCharacterEntry" => {
+                let action = command.args.get("actionId").and_then(Value::as_str).unwrap_or_default().to_owned();
+                self.free_character_entry(actor, &action)?;
+                return Ok(None);
+            }
             "discardPowerRestriction" => {
                 return Err(EngineError::Unsupported("discardPowerRestriction"));
             }

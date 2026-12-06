@@ -281,21 +281,89 @@ impl Engine {
         if matches!(id, "event.ability-as-int-on-dip" | "event.obey") && hand && safe {
             return unsupported("participationTacticPreviews");
         }
-        // eventDevelopmentPreviews: Level the Playing Field, and lasting ability boosts, which
-        // give a list (possibly empty).
-        if id == "event.level-the-playing-field"
-            || (source.controller_seat == actor
-                && source.zone == ZoneName::Hand
-                && matches!(
-                    event.target,
-                    EventBehaviorTarget::Character | EventBehaviorTarget::ControlledCharacter
-                )
-                && !event.ops.is_empty()
-                && event.ops.iter().all(|op| op.op() == "continuousAbility"))
-        {
-            return unsupported("eventDevelopmentPreviews");
+        // eventDevelopmentPreviews: only Level the Playing Field is left (highestParticipationPreviews).
+        if id == "event.level-the-playing-field" {
+            return unsupported("eventDevelopmentPreviews: highestParticipationPreviews");
         }
         Ok(())
+    }
+
+    // ts: Engine.eventDevelopmentPreviews, for lasting ability boosts of a hand event
+    /// `None` when the event is not one; otherwise one quote per own target (`selected` narrows it).
+    pub(crate) fn event_development_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        selected: Option<&str>,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        let Some(behavior) = self.behavior(source)? else {
+            return Ok(None);
+        };
+        if behavior.id == "event.level-the-playing-field" {
+            return unsupported("eventDevelopmentPreviews: highestParticipationPreviews");
+        }
+        let Some(event) = behavior.event.as_ref() else {
+            return Ok(None);
+        };
+        if source.controller_seat != actor
+            || source.zone != ZoneName::Hand
+            || !matches!(
+                event.target,
+                EventBehaviorTarget::Character | EventBehaviorTarget::ControlledCharacter
+            )
+            || event.ops.is_empty()
+        {
+            return Ok(None);
+        }
+        let written = serde_json::to_value(event)
+            .map_err(|error| EngineError::Unrepresentable(format!("event behavior: {error}")))?;
+        let keys_within = |value: &Value, allowed: &[&str]| {
+            value.as_object().is_some_and(|fields| fields.keys().all(|key| allowed.contains(&key.as_str())))
+        };
+        if !keys_within(&written, &["target", "influenceCost", "ops"]) {
+            return Ok(None);
+        }
+        let mut boosts = Vec::new();
+        for op in written.get("ops").and_then(Value::as_array).into_iter().flatten() {
+            let plain = op.get("op").and_then(Value::as_str) == Some("continuousAbility")
+                && op.get("until").and_then(Value::as_str) == Some("endOfTurn")
+                && op.get("amount").and_then(Value::as_f64).is_some_and(|amount| amount > 0.0)
+                && keys_within(op, &["op", "ability", "amount", "until", "perMark", "perMarkAmount"]);
+            if !plain {
+                return Ok(None);
+            }
+            boosts.push(op);
+        }
+        let mut quotes = Vec::new();
+        for target in self.ordinary_event_targets(actor, source, event)? {
+            if target.controller_seat != actor
+                || target.neutralized
+                || selected.is_some_and(|id| id != target.id)
+            {
+                continue;
+            }
+            let mut targets = Vec::new();
+            for op in &boosts {
+                let ability = serde_json::from_value(op.get("ability").cloned().unwrap_or(Value::Null))
+                    .map_err(|error| EngineError::Unrepresentable(format!("an ability name: {error}")))?;
+                let mut amount = op.get("amount").and_then(Value::as_f64).unwrap_or(0.0);
+                if let Some(mark) = op.get("perMark") {
+                    let mark: MarkName = serde_json::from_value(mark.clone())
+                        .map_err(|error| EngineError::Unrepresentable(format!("a mark name: {error}")))?;
+                    amount += self.mark_total(target, mark)?
+                        * op.get("perMarkAmount").and_then(Value::as_f64).unwrap_or(0.0);
+                }
+                targets.push(self.development_target_with(source, target, ability, amount, false)?);
+            }
+            quotes.push(json!({
+                "sourceRef": source.id,
+                "rotatesSource": false,
+                "consumesSource": true,
+                "influenceCost": JsNumber(self.event_influence_cost(actor, source, Some(&target.id))?),
+                "targets": targets,
+            }));
+        }
+        Ok(Some(quotes))
     }
 
     // ts: Engine.eventOpportunityPreview

@@ -895,6 +895,21 @@ impl Engine {
                 }
             }
             OperationKind::ParticipationEffect => {
+                let ability_policy = self.state.participation_policies.iter().flatten().any(|policy| {
+                    Some(&policy.id) == op.rule_effect_id.as_ref()
+                        && matches!(
+                            policy.kind,
+                            crate::model::ParticipationPolicyKind::LeadershipRisk
+                                | crate::model::ParticipationPolicyKind::RacialFleetBonus
+                                | crate::model::ParticipationPolicyKind::Abyss
+                        )
+                });
+                if let Some(policies) = self.state.participation_policies.as_mut() {
+                    policies.retain(|policy| Some(&policy.id) != op.rule_effect_id.as_ref());
+                }
+                if ability_policy {
+                    self.check_in_play_neutralization()?;
+                }
                 self.state.participation_effects.get_or_insert_default().retain(|effect| {
                     Some(&effect.id) != op.rule_effect_id.as_ref()
                 });

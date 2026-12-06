@@ -2194,7 +2194,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let purpose = arguments.text(2)?;
             let conflict = arguments.conflict_value(3)?;
             match purpose {
-                "attack" => json(engine.can_rotate_to_attack(&card, &conflict, actor)?),
+                "attack" => json(engine.can_rotate_to_attack(&card, Some(&conflict.id), actor)?),
                 "support" | "oppose" => {
                     let role = if purpose == "support" {
                         crate::model::SupportOrOppose::Support
@@ -5234,7 +5234,7 @@ impl Engine {
     }
 
     // ts: Engine.hasTensionOppositionDuty
-    fn has_tension_opposition_duty(&self, actor: &str) -> Result<bool, EngineError> {
+    pub(crate) fn has_tension_opposition_duty(&self, actor: &str) -> Result<bool, EngineError> {
         if self.bogged_down(actor) {
             return Ok(false);
         }

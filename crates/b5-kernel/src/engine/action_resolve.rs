@@ -492,31 +492,17 @@ impl Engine {
         Ok(())
     }
 
-    /// `hasMarkedFleetDuty` and `hasTensionOppositionDuty`: both need a conflict.
+    /// `hasMarkedFleetDuty` and `hasTensionOppositionDuty`: a pass is refused while either holds.
     fn action_pass_duties_guard(&self, actor: &str) -> EngineResult<()> {
-        if self.state.conflicts.is_empty() {
-            return Ok(());
+        if self.has_marked_fleet_duty(actor)? {
+            return Err(EngineError::Rejected(
+                "A ready fleet must support a qualifying marked Military conflict before passing.".to_owned(),
+            ));
         }
-        let bogged = self.bogged_down(actor);
-        for card in controlled(&self.state.instances, actor) {
-            let Some(behavior) = self.behavior(card)? else {
-                continue;
-            };
-            guard(
-                behavior
-                    .fleet
-                    .as_ref()
-                    .is_some_and(|fleet| fleet.marked_support_priority == Some(true)),
-                "hasMarkedFleetDuty",
-            )?;
-            guard(
-                !bogged
-                    && self.in_play(card)
-                    && behavior.character.as_ref().is_some_and(|character| {
-                        character.must_oppose_tension_raising_conflict == Some(true)
-                    }),
-                "hasTensionOppositionDuty",
-            )?;
+        if self.has_tension_opposition_duty(actor)? {
+            return Err(EngineError::Rejected(
+                "A ready character must oppose a tension-raising conflict before you can pass.".to_owned(),
+            ));
         }
         Ok(())
     }

@@ -1381,7 +1381,7 @@ impl Engine {
         Ok(())
     }
 
-    fn check_in_play_neutralization(&mut self) -> EngineResult<()> {
+    pub(super) fn check_in_play_neutralization(&mut self) -> EngineResult<()> {
         let ids: Vec<String> = self
             .state
             .instances
@@ -1670,66 +1670,34 @@ impl Engine {
             {
                 return unsupported("lateConflictConverted");
             }
-            if self.in_play(card)
-                && !card.face_down
-                && self.behavior(card)?.is_some_and(|b| {
+        }
+        // ts: Engine.pressureSources("capturedHomeworldIncome")
+        let mut lost = Vec::new();
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && self.behavior(source)?.is_some_and(|b| {
                     b.enhancement
                         .as_ref()
                         .is_some_and(|e| e.captured_homeworld_income.is_some())
                 })
+                && !self.host_text_blanked(source)?
             {
-                return unsupported("pressureSources");
+                let seat = self
+                    .faction_enhancement_targets(source)?
+                    .into_iter()
+                    .next()
+                    .unwrap_or_else(|| source.controller_seat.clone());
+                if !self.has_power_block_homeworld(&seat)? {
+                    lost.push(source.id.clone());
+                }
             }
+        }
+        for id in lost {
+            self.remove_instance(&id, ZoneName::Discard)?;
         }
         self.pump_conditional_attachment_discards()?;
-        // ts: Engine.reconcileSourceAllowances
         let turn = self.state.turn;
-        if self.state.factions.iter().any(|seat| {
-            seat.scheduled_influence
-                .iter()
-                .flatten()
-                .any(|grant| js::truthy_str(grant.source_id.as_deref()) && grant.turn == turn)
-        }) {
-            return unsupported("reconcileSourceAllowances");
-        }
-        for source in self.state.instances.values() {
-            if !self.in_play(source) {
-                continue;
-            }
-            let behavior = self.behavior(source)?;
-            let kind = self.continuity_kind(source)?;
-            let enhancement = behavior.as_ref().and_then(|b| b.enhancement.as_ref());
-            let agenda_face_up = source.zone == ZoneName::Agenda && !source.face_down;
-            let provides = (agenda_face_up && kind == Some(ContinuityCardPolicy::PeopleFirst))
-                || kind == Some(ContinuityCardPolicy::Legacy)
-                || (source.converted_card_type
-                    == Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement)
-                    && self.ongoing_kind(source)? == Some(OngoingCardPolicy::Monopoly))
-                || enhancement.is_some_and(|e| {
-                    e.additional_influence_per_turn.is_some()
-                        || e.additional_influence_per_rating.is_some()
-                        || (e.beginning_rating_allowance.is_some()
-                            && source.converted_card_type
-                                == Some(
-                                    crate::model::EnhancementOrContingencyOrAftermath::Enhancement,
-                                ))
-                })
-                || behavior.as_ref().is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.additional_influence_per_war_pair.is_some())
-                        || b.group
-                            .as_ref()
-                            .is_some_and(|g| g.additional_influence_per_character_trait.is_some())
-                        || (agenda_face_up
-                            && b.agenda
-                                .as_ref()
-                                .is_some_and(|a| a.species_inner_circle_allowance.is_some()))
-                });
-            if provides {
-                return unsupported("reconcileSourceAllowances");
-            }
-        }
+        self.reconcile_source_allowances()?;
         self.agenda_victory_home_allowances()?;
         if self
             .state

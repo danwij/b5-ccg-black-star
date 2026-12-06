@@ -1887,6 +1887,7 @@ impl Engine {
                     | "card-play-negation"
                     | "conscript-entry"
                     | "event-mode"
+                    | "event-target-conflict"
                     | "special-attack-ability"
                     | "fleet-withdrawal"
                     | "character-retrieval-cost"
@@ -2027,6 +2028,10 @@ impl Engine {
         if flow == Some("event-conflict-retarget") {
             let option = option_ids.first().map_or("", String::as_str);
             return self.answer_event_conflict_retarget(actor, pending, option);
+        }
+        if flow == Some("event-target-conflict") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_event_target_conflict(actor, pending, option);
         }
         if flow == Some("event-mode") {
             let option = option_ids.first().map_or("", String::as_str);
