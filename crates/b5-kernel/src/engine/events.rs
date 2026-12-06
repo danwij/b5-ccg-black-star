@@ -2884,8 +2884,8 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if behavior.not_alone.unwrap_or(false) {
-            return unsupported("notAloneAttackers");
+        if behavior.not_alone.unwrap_or(false) && !self.not_alone_attackers_any(actor, 0.0)? {
+            return Ok(false);
         }
         if behavior.doomed_expedition.unwrap_or(false) {
             let mut searched = false;
@@ -3311,4 +3311,128 @@ pub(crate) fn policy_conflict_legal(
     ) || (conflict.status == ConflictStateStatus::Initiated
         && conflict.r#type == "military"
         && (kind != ParticipationPolicyKind::LeadershipRisk || conflict.initiator_seat == actor))
+}
+
+impl Engine {
+    // ts: Engine.ongoingIrrelevantFee
+    /// The extra influence a character pays to take part in a conflict while an Irrelevant source
+    /// stands for the conflict's initiator and the character is not strong enough to ignore it.
+    fn ongoing_irrelevant_fee(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<f64> {
+        if self.state.vorlon_influence <= 0 || self.def(card)?.primary_type != CardType::Character
+        {
+            return Ok(0.0);
+        }
+        let mut sources = 0usize;
+        for source in self.ongoing_sources(OngoingCardPolicy::Irrelevant)? {
+            if self.faction_enhancement_targets(source)?.contains(&conflict.initiator_seat) {
+                sources += 1;
+            }
+        }
+        if sources == 0 {
+            return Ok(0.0);
+        }
+        for mark in [MarkName::Shadow, MarkName::Vorlon, MarkName::Destiny] {
+            if self.mark_total(card, mark)? > 0.0 {
+                return Ok(0.0);
+            }
+        }
+        let definition = self.def(card)?;
+        let mut strongest = f64::NEG_INFINITY;
+        for ability in crate::model::ABILITIES {
+            strongest = strongest
+                .max(self.reader().current_ability(card, &definition, ability)?);
+        }
+        if strongest >= self.state.vorlon_influence as f64 / 2.0 {
+            return Ok(0.0);
+        }
+        Ok(3.0 * sources as f64)
+    }
+
+    // ts: Engine.ongoingParticipationFee
+    fn ongoing_participation_fee(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<f64> {
+        let mut fee = self.ongoing_irrelevant_fee(card, conflict)?;
+        if self.def(card)?.primary_type == CardType::Fleet {
+            for leader in super::stat_reads::leaders_for_fleet(&self.state, &card.id) {
+                let committed = conflict.commitments.iter().any(|entry| {
+                    entry.instance_id == leader.id
+                        && entry.entry_generation == Some(leader.entry_generation)
+                        && entry.role == CommitmentRole::Leader
+                });
+                if !committed {
+                    fee += self.ongoing_irrelevant_fee(leader, conflict)?;
+                }
+            }
+        }
+        Ok(fee)
+    }
+
+    // ts: Engine.notAlonePairCost
+    fn not_alone_pair_cost(
+        &self,
+        attacker: &CardInstance,
+        conflict_ids: &[&str],
+    ) -> EngineResult<f64> {
+        let mut cost = self.host_rotate_influence_cost(attacker)?;
+        let mut seen = BTreeSet::new();
+        for id in conflict_ids {
+            if !seen.insert(*id) {
+                continue;
+            }
+            if let Some(conflict) = self.state.conflicts.iter().find(|c| c.id == *id) {
+                cost += self.ongoing_participation_fee(attacker, conflict)?;
+            }
+        }
+        Ok(cost)
+    }
+
+    // ts: Engine.notAloneTargets
+    /// (target id, conflict id) for every attack `attacker` may make in a conflict.
+    fn not_alone_targets(
+        &self,
+        actor: &str,
+        attacker: &CardInstance,
+    ) -> EngineResult<Vec<(String, String)>> {
+        if attacker.controller_seat != actor
+            || self.def(attacker)?.primary_type != CardType::Character
+            || self.reader().card_irrevocable(attacker)?
+            || self.event_host_protected(actor, Some(&attacker.id), Some("character"), None)?
+        {
+            return Ok(Vec::new());
+        }
+        let mut targets = Vec::new();
+        for conflict in &self.state.conflicts {
+            for target in self.attack_targets(attacker, conflict, actor)? {
+                targets.push((target.id.clone(), conflict.id.clone()));
+            }
+        }
+        Ok(targets)
+    }
+
+    // ts: Engine.notAloneAttackers
+    /// Whether some controlled character can afford to attack two different targets.
+    pub(crate) fn not_alone_attackers_any(&self, actor: &str, reserve: f64) -> EngineResult<bool> {
+        let available = self.payment_spendable(faction(&self.state, actor)?)? - reserve;
+        for attacker in controlled(&self.state.instances, actor) {
+            let targets = self.not_alone_targets(actor, attacker)?;
+            for (first, first_conflict) in &targets {
+                for (second, second_conflict) in &targets {
+                    if first != second
+                        && self.not_alone_pair_cost(attacker, &[first_conflict, second_conflict])?
+                            <= available
+                    {
+                        return Ok(true);
+                    }
+                }
+            }
+        }
+        Ok(false)
+    }
 }
