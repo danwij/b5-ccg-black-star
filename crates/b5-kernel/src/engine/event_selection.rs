@@ -9,8 +9,22 @@ use super::{
     participation::number,
 };
 use crate::model::{
-    CardInstance, EventBehaviorSelection, MarkName, PendingChoice, ShadowOrVorlon, ZoneName,
+    CardInstance, CardType, CommitmentRole, ConflictStateStatus, EventBehaviorSelection, MarkName,
+    PendingChoice, ShadowOrVorlon, ZoneName,
 };
+use EventBehaviorSelection::{
+    AmbassadorOffers, NewlySponsored, SameConflictFleets, SevereDamage, ThreeAreOne, Weapons,
+};
+
+/// The modes translated here; the rest keep named stops.
+fn translated(mode: EventBehaviorSelection) -> bool {
+    matches!(mode, AmbassadorOffers | NewlySponsored | SameConflictFleets | SevereDamage | ThreeAreOne | Weapons)
+}
+
+/// `token.slice(0, token.lastIndexOf("#"))` and the index after it.
+fn split_token(token: &str) -> (&str, &str) {
+    token.rfind('#').map_or(("", token), |at| (token.get(..at).unwrap_or_default(), token.get(at + 1..).unwrap_or_default()))
+}
 use serde_json::{Map, Value, json};
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
@@ -22,6 +36,10 @@ fn mode_name(mode: EventBehaviorSelection) -> String {
         .ok()
         .and_then(|value| value.as_str().map(str::to_owned))
         .unwrap_or_default()
+}
+
+fn whole(value: f64) -> EngineResult<i64> {
+    super::helpers::safe_integer(value, "an event selection amount")
 }
 
 fn mark_of(offer: ShadowOrVorlon) -> MarkName {
@@ -98,12 +116,15 @@ impl Engine {
     ) -> EngineResult<()> {
         let source = self.instance(source_id)?;
         let mode = self.selection_mode(source)?;
-        let Some(mode) = mode.filter(|mode| *mode == EventBehaviorSelection::AmbassadorOffers) else {
+        let Some(mode) = mode.filter(|mode| translated(*mode)) else {
             return Err(EngineError::unsupported_named(
                 "promptEventSelection",
                 &mode.map(mode_name).unwrap_or_default(),
             ));
         };
+        if mode == ThreeAreOne && self.event_selection_cards(actor, source)?.len() < 3 {
+            return rejected("Three legal controlled characters are required.");
+        }
         if !self.event_play_legal(actor, source)? {
             return rejected("That event is no longer legal.");
         }
@@ -127,7 +148,10 @@ impl Engine {
         plan_fields(&mut plan)?
             .entry("actor")
             .or_insert_with(|| json!(actor));
-        let announced = mode == EventBehaviorSelection::AmbassadorOffers;
+        let announced = mode == AmbassadorOffers;
+        if !announced {
+            return self.prompt_selection_targets(actor, source_id, mode, plan, available);
+        }
         let offered = strings(plan.get("offeredSeats"));
         let next = active_factions(&self.state)
             .find(|seat| !offered.contains(&seat.seat_id))
@@ -192,6 +216,94 @@ impl Engine {
         Ok(())
     }
 
+    /// ts: the rest of `promptEventSelection`: a payment, then the targets.
+    fn prompt_selection_targets(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        mode: EventBehaviorSelection,
+        plan: Value,
+        available: f64,
+    ) -> EngineResult<()> {
+        let resume = |stage: &str| -> EngineResult<Map<String, Value>> {
+            literal(json!({
+                "flow": "event-selection", "instanceId": source_id, "plan": plan,
+                "questionSourceAnnounced": false, "stage": stage,
+            }))
+        };
+        if mode == SevereDamage && plan.get("amount").is_none() {
+            let options: Vec<Value> = (0..=whole(available)?)
+                .map(|amount| json!({"id": amount.to_string(), "label": format!("Apply {amount} influence")}))
+                .collect();
+            let choice = self.choice(
+                json!({
+                    "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                    "prompt": "Choose influence to apply, then allocate severe damage removal.",
+                    "publicPrompt": format!("{} is choosing a payment.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                resume("payment")?,
+            )?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        let source = self.instance(source_id)?;
+        let source_name = self.def(source)?.name.clone();
+        let mut options = Vec::new();
+        for card in self.event_selection_cards(actor, source)? {
+            let label = if card.face_down { "Face-down card".to_owned() } else { self.def(card)?.name.clone() };
+            if mode == SevereDamage {
+                for index in 1..=card.severe_damage {
+                    options.push(json!({"id": format!("{}#{index}", card.id), "label": format!("{label}: severe damage token {index}")}));
+                }
+                continue;
+            }
+            let suffix = if mode == NewlySponsored {
+                ": apply 4 influence".to_owned()
+            } else if mode == Weapons {
+                format!(
+                    ": apply {} influence",
+                    self.def(card)?.printed_cost.map_or_else(|| "undefined".to_owned(), |cost| cost.to_string())
+                )
+            } else {
+                String::new()
+            };
+            options.push(json!({"id": card.id, "label": format!("{label}{suffix}")}));
+        }
+        let amount = plan.get("amount").and_then(Value::as_i64).unwrap_or(0);
+        let count = if mode == ThreeAreOne {
+            Some(3)
+        } else if mode == SevereDamage {
+            Some(usize::try_from(amount).unwrap_or(0).min(options.len()))
+        } else {
+            None
+        };
+        let min = count.unwrap_or(if mode == SameConflictFleets { 2 } else { 0 });
+        let max = count.unwrap_or(if mode == NewlySponsored {
+            options.len().min(usize::try_from(whole((available / 4.0).floor())?).unwrap_or(0))
+        } else {
+            options.len()
+        });
+        let prompt = if mode == SameConflictFleets {
+            "Choose at least two of your fleets supporting or opposing the same conflict.".to_owned()
+        } else if mode == SevereDamage {
+            format!("Choose {} severe damage tokens to remove.", count.unwrap_or(0))
+        } else {
+            "Choose any number of targets; the listed payments are added together.".to_owned()
+        };
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "target", "optional": false, "visibility": "public",
+                "prompt": prompt,
+                "publicPrompt": format!("{} is choosing {source_name} recipients.", self.name(actor)),
+                "options": options, "min": min, "max": max,
+            }),
+            resume("targets")?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
     // ts: Engine.resolveOption, the event-selection flow
     pub(crate) fn finish_event_selection(
         &mut self,
@@ -240,6 +352,14 @@ impl Engine {
                 push_offered(&mut plan, actor)?;
                 self.prompt_event_selection(&event_actor, &instance_id, Some(plan))
             }
+            Some("payment") => {
+                let amount: f64 = option_ids
+                    .first()
+                    .and_then(|id| id.parse().ok())
+                    .unwrap_or(f64::NAN);
+                plan_fields(&mut plan)?.insert("amount".to_owned(), number(amount)?);
+                self.prompt_event_selection(actor, &instance_id, Some(plan))
+            }
             Some(stage) if stage != "targets" => {
                 Err(EngineError::unsupported_named("event-selection answer", stage))
             }
@@ -257,7 +377,7 @@ impl Engine {
     /// The influence the selection adds to the event's effect-text payment.
     pub(crate) fn validate_event_selection(
         &self,
-        _actor: &str,
+        actor: &str,
         source: &CardInstance,
         plan: &Value,
     ) -> EngineResult<f64> {
@@ -271,11 +391,14 @@ impl Engine {
             return rejected("That event selection changed.");
         }
         let mode = self.selection_mode(source)?;
-        if mode != Some(EventBehaviorSelection::AmbassadorOffers) {
+        let Some(mode) = mode.filter(|mode| translated(*mode)) else {
             return Err(EngineError::unsupported_named(
                 "validateEventSelection",
                 &mode.map(mode_name).unwrap_or_default(),
             ));
+        };
+        if mode != AmbassadorOffers {
+            return self.validate_selection_targets(actor, source, plan, mode, &ids);
         }
         let offered = strings(plan.get("offeredSeats"));
         if active_factions(&self.state).any(|seat| !offered.contains(&seat.seat_id)) {
@@ -302,6 +425,154 @@ impl Engine {
         Ok(0.0)
     }
 
+    /// ts: `validateEventSelection` for the card-target modes.
+    fn validate_selection_targets(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        plan: &Value,
+        mode: EventBehaviorSelection,
+        tokens: &[String],
+    ) -> EngineResult<f64> {
+        let cards = self.event_selection_cards(actor, source)?;
+        let ids: Vec<&str> = tokens
+            .iter()
+            .map(|token| if mode == SevereDamage { split_token(token).0 } else { token.as_str() })
+            .collect();
+        for id in &ids {
+            let generation = plan.get("generations").and_then(|g| g.get(*id)).and_then(Value::as_i64);
+            if !cards.iter().any(|card| card.id == *id && Some(card.entry_generation) == generation) {
+                return rejected("A selected card is no longer eligible.");
+            }
+        }
+        match mode {
+            ThreeAreOne => {
+                if ids.len() != 3 {
+                    return rejected("Choose exactly three of your characters.");
+                }
+                Ok(0.0)
+            }
+            SameConflictFleets => {
+                let together = self.state.conflicts.iter().any(|conflict| {
+                    conflict.status == ConflictStateStatus::Initiated
+                        && ids.iter().all(|id| {
+                            conflict.commitments.iter().any(|entry| {
+                                entry.instance_id == *id
+                                    && matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
+                            })
+                        })
+                });
+                if ids.len() < 2 || !together {
+                    return rejected("Choose at least two fleets in the same conflict.");
+                }
+                Ok(0.0)
+            }
+            NewlySponsored => Ok(4.0 * ids.len() as f64),
+            Weapons => {
+                let mut total = 0.0;
+                for id in &ids {
+                    let cost = self.def(self.instance(id)?)?.printed_cost
+                        .ok_or(EngineError::Invariant("a Weapon without a printed cost"))?;
+                    total += cost as f64;
+                }
+                Ok(total)
+            }
+            AmbassadorOffers | SevereDamage | EventBehaviorSelection::AboveItAll | EventBehaviorSelection::CoordinatedFire
+            | EventBehaviorSelection::DiplomaticAdjustments | EventBehaviorSelection::CheatFate => {
+                let amount = plan.get("amount").and_then(Value::as_f64).unwrap_or(f64::NAN);
+                let available: i64 = cards.iter().map(|card| card.severe_damage).sum();
+                if amount.fract() != 0.0 || amount < 0.0
+                    || tokens.len() as f64 != amount.min(available as f64)
+                {
+                    return rejected("Choose the paid number of available severe damage tokens.");
+                }
+                for token in tokens {
+                    let (id, index) = split_token(token);
+                    let severe = self.instance(id)?.severe_damage;
+                    if !index.parse::<i64>().is_ok_and(|index| index >= 1 && index <= severe) {
+                        return rejected("That severe damage token changed.");
+                    }
+                }
+                Ok(amount)
+            }
+        }
+    }
+
+    /// ts: `applyEventSelection` for the card-target modes.
+    fn apply_selection_targets(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        mode: EventBehaviorSelection,
+        ids: Vec<String>,
+    ) -> EngineResult<()> {
+        if mode == ThreeAreOne {
+            let id = format!("three-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let mut members = Vec::new();
+            for member in &ids {
+                let card = self.instance(member)?;
+                if !card.neutralized {
+                    members.push(json!({"id": card.id, "generation": card.entry_generation,
+                        "neutralizationSequence": card.neutralized_at_sequence.unwrap_or(0)}));
+                }
+            }
+            let grant = literal(json!({"id": id, "actor": actor, "sourceId": source_id,
+                "turn": self.state.turn, "members": members}))?;
+            self.state.tactics_three.get_or_insert_default().push(grant);
+            return self.record_benefit(json!({"kind": "tacticsThree", "ruleEffectId": id, "seatId": actor, "amount": 1}));
+        }
+        if mode == SevereDamage {
+            let mut amounts: Vec<(String, i64)> = Vec::new();
+            for token in &ids {
+                let id = split_token(token).0;
+                match amounts.iter_mut().find(|(seen, _)| seen == id) {
+                    Some((_, amount)) => *amount += 1,
+                    None => amounts.push((id.to_owned(), 1)),
+                }
+            }
+            for (id, amount) in amounts {
+                let op = literal(json!({"op": "removeDamage", "kind": "severe", "amount": amount}))?;
+                self.apply_ops(actor, source_id, &[op], &[id])?;
+            }
+            return Ok(());
+        }
+        for id in ids {
+            match mode {
+                SameConflictFleets => {
+                    let op = literal(json!({"op": "continuousAbility", "ability": "military", "amount": 2, "until": "endOfTurn"}))?;
+                    self.apply_ops(actor, source_id, &[op], &[id])?;
+                }
+                Weapons => {
+                    let op = literal(json!({"op": "discardEnhancementReversibly"}))?;
+                    self.apply_ops(actor, source_id, &[op], &[id])?;
+                }
+                AmbassadorOffers | NewlySponsored | SevereDamage | ThreeAreOne | EventBehaviorSelection::AboveItAll
+                | EventBehaviorSelection::CoordinatedFire | EventBehaviorSelection::DiplomaticAdjustments
+                | EventBehaviorSelection::CheatFate => {
+                    let target = self.instance(&id)?;
+                    if target.rotated || target.neutralized {
+                        continue;
+                    }
+                    if self.def(target)?.primary_type == CardType::Fleet {
+                        return Err(EngineError::Unsupported("applyEventSelection: newly-sponsored fleet rotation"));
+                    }
+                    if !self.can_rotate_card_for_cost(target)? {
+                        continue;
+                    }
+                    self.rotate_location_for_effect(&id, actor)?;
+                    let target = self.instance(&id)?;
+                    let (seat, generation, sequence) = (target.controller_seat.clone(), target.entry_generation, target.rotation_sequence);
+                    self.record_benefit(json!({
+                        "kind": "forcedRotation", "seatId": seat, "amount": 1, "targetInstanceId": id,
+                        "targetEntryGeneration": generation, "effectSequence": sequence, "effectTurn": self.state.turn,
+                    }))?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     // ts: Engine.applyEventSelection
     pub(crate) fn apply_event_selection(
         &mut self,
@@ -311,11 +582,14 @@ impl Engine {
     ) -> EngineResult<()> {
         let source = self.instance(source_id)?.clone();
         let mode = self.selection_mode(&source)?;
-        if mode != Some(EventBehaviorSelection::AmbassadorOffers) {
+        let Some(mode) = mode.filter(|mode| translated(*mode)) else {
             return Err(EngineError::unsupported_named(
                 "applyEventSelection",
                 &mode.map(mode_name).unwrap_or_default(),
             ));
+        };
+        if mode != AmbassadorOffers {
+            return self.apply_selection_targets(actor, source_id, mode, strings(plan.get("ids")));
         }
         let offer = self.ambassador_offer_mark(&source)?;
         let mark = mark_of(offer);
