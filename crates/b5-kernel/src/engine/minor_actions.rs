@@ -1263,6 +1263,8 @@ impl Engine {
         self.attach_before_unsung(source_id, host_id)?;
         // `unsungAttachedGain`, with no Unsung card on the host: nothing is diverted.
         let host = self.instance(host_id)?;
+        let controller = host.controller_seat.clone();
+        let mut doom_gained = false;
         for (mark, raw_before, native_before) in before {
             let gained = (self.raw_mark_total(host, mark)? - raw_before).max(0.0);
             if gained == 0.0 || !eligible.contains(&mark) {
@@ -1271,7 +1273,7 @@ impl Engine {
             let native_bonus = (native(host, mark) - native_before).max(0);
             let base = (gained - native_bonus as f64).max(0.0);
             guard(base == 0.0 && native_bonus > 0, "attachWithMarkGain: a removed mark bonus")?;
-            guard(mark == MarkName::Doom, "agendaRoundMarkGain")?;
+            doom_gained |= mark == MarkName::Doom;
             guard(
                 matches!(mark, MarkName::Shadow | MarkName::Vorlon)
                     && !self
@@ -1279,6 +1281,10 @@ impl Engine {
                         .is_empty(),
                 "aidMarkGained",
             )?;
+        }
+        // ts: Engine.agendaRoundMarkGain
+        if doom_gained {
+            self.agenda_round_seeds_occurrence(&controller)?;
         }
         Ok(())
     }
