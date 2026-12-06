@@ -191,7 +191,14 @@ impl Engine {
                 continue;
             }
             if selection == EventBehaviorSelection::CoordinatedFire {
-                return Err(EngineError::Unsupported("coordinatedOptions"));
+                if self
+                    .coordinated_options(actor)?
+                    .iter()
+                    .any(|option| option.ids.contains(&target.id))
+                {
+                    cards.push(target);
+                }
+                continue;
             }
             if selection == EventBehaviorSelection::SevereDamage {
                 if target.controller_seat == actor && target.severe_damage > 0 {
@@ -2581,8 +2588,10 @@ impl Engine {
         {
             return Ok(false);
         }
-        if behavior.selection == Some(EventBehaviorSelection::CoordinatedFire) {
-            return unsupported("coordinatedOptions");
+        if behavior.selection == Some(EventBehaviorSelection::CoordinatedFire)
+            && self.coordinated_options(actor)?.is_empty()
+        {
+            return Ok(false);
         }
         if behavior.once_per_player_per_turn.unwrap_or(false)
             && self.state.event_plays.iter().any(|play| {
@@ -3598,5 +3607,128 @@ impl Engine {
             }
         }
         Ok(affordable)
+    }
+}
+
+/// A pair of fleets that may attack one target in one conflict together.
+pub(crate) struct CoordinatedOption {
+    pub(crate) ids: [String; 2],
+}
+
+impl Engine {
+    // ts: Engine.coordinatedPairFits
+    fn coordinated_pair_fits(
+        &self,
+        first: &CardInstance,
+        second: &CardInstance,
+        target: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        let mut ability = None;
+        for candidate in self.attack_effective_abilities(target, conflict, first)? {
+            if !self.attack_use_sources(first, candidate, target)?.is_empty() {
+                ability = Some(candidate);
+                break;
+            }
+        }
+        let Some(ability) = ability else {
+            return Ok(false);
+        };
+        let skirmish = conflict.declaration_blanked_at_reveal != Some(true)
+            && super::content::get_behavior(Some(&conflict.behavior_id))?
+                .and_then(|b| b.conflict.as_ref().and_then(|c| c.racial_fleet_skirmish))
+                == Some(true)
+            && self.skirmish_role_allowed(first, conflict, crate::model::SupportOrOppose::Support)?;
+        let side_seat = if skirmish { &conflict.initiator_seat } else { &first.controller_seat };
+        let source_ability = self
+            .attack_use_sources(first, ability, target)?
+            .first()
+            .copied()
+            .ok_or(EngineError::Invariant("a coordinated attack source"))?;
+        let mut proposed = conflict.clone();
+        let entry = |card: &CardInstance, role, source, as_ability, leading: Option<String>| {
+            crate::model::Commitment {
+                monitored_cause: None,
+                unpaid_conflict_modifiers: None,
+                used_own_psi: None,
+                attacked_during_conflict: None,
+                participation_change_id: None,
+                contest_suppressed_by: None,
+                highest_trait_ability: None,
+                card_action_id: None,
+                leading_fleet_id: leading,
+                entry_generation: Some(card.entry_generation),
+                instance_id: card.id.clone(),
+                seat_id: card.controller_seat.clone(),
+                side_seat: side_seat.clone(),
+                role,
+                source_ability: source,
+                as_ability,
+                half_contribution: None,
+            }
+        };
+        proposed.commitments.push(entry(first, CommitmentRole::Attack, source_ability, ability, None));
+        for leader in self.state.instances.values() {
+            if self.in_play(leader)
+                && !leader.neutralized
+                && super::stat_reads::led_fleet_ids(&self.state, leader).contains(&first.id.as_str())
+            {
+                proposed.commitments.push(entry(
+                    leader,
+                    CommitmentRole::Leader,
+                    crate::model::AbilityName::Leadership,
+                    crate::model::AbilityName::Leadership,
+                    Some(first.id.clone()),
+                ));
+            }
+        }
+        Ok(self
+            .attack_targets(second, &proposed, &second.controller_seat)?
+            .iter()
+            .any(|t| t.id == target.id))
+    }
+
+    // ts: Engine.coordinatedOptions
+    pub(crate) fn coordinated_options(&self, actor: &str) -> EngineResult<Vec<CoordinatedOption>> {
+        let mut fleets = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card) && self.def(card)?.primary_type == CardType::Fleet {
+                fleets.push(card);
+            }
+        }
+        let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+        let mut out = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated {
+                continue;
+            }
+            for target in self.participant_fleet_cards(conflict)? {
+                let mut eligible = Vec::new();
+                for fleet in &fleets {
+                    if !self.event_host_protected(actor, Some(&fleet.id), Some("any-in-play"), None)?
+                        && self
+                            .attack_targets(fleet, conflict, &fleet.controller_seat)?
+                            .iter()
+                            .any(|t| t.id == target.id)
+                    {
+                        eligible.push(*fleet);
+                    }
+                }
+                for (a, first) in eligible.iter().enumerate() {
+                    for second in &eligible[a + 1..] {
+                        if spendable
+                            >= self.host_rotate_influence_cost(first)?
+                                + self.host_rotate_influence_cost(second)?
+                            && self.coordinated_pair_fits(first, second, target, conflict)?
+                        {
+                            out.push(CoordinatedOption {
+                                ids: [first.id.clone(), second.id.clone()],
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        Ok(out)
     }
 }
