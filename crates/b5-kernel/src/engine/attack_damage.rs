@@ -61,7 +61,7 @@ fn mark_in(marks: &PublicCardMarks, mark: MarkName) -> f64 {
 }
 
 /// The fields of a `DamageProposal` that its packet amount reads.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub(crate) struct Packet {
     pub attack: bool,
     pub amount: f64,
@@ -72,6 +72,8 @@ pub(crate) struct Packet {
     pub ignore_resistance: bool,
     pub reduction: f64,
     pub allocated_amount: Option<i64>,
+    pub original_target_id: String,
+    pub original_target_generation: i64,
 }
 
 impl Packet {
@@ -86,6 +88,8 @@ impl Packet {
             ignore_resistance: proposal.ignore_resistance.unwrap_or(false),
             reduction: proposal.reduction as f64,
             allocated_amount: proposal.allocated_amount,
+            original_target_id: proposal.original_target_id.clone(),
+            original_target_generation: proposal.original_target_generation,
         }
     }
 }
@@ -248,14 +252,20 @@ impl Engine {
         } else {
             amount
         };
-        // `gestaltGrants`
-        guard(
-            packet.attack
-                && packet.was_attacked
-                && self.state.gestalts.as_ref().is_some_and(|g| !g.is_empty()),
-            "gestaltGrants",
-        )?;
-        Ok(0f64.max(after_ignore - packet.reduction))
+        // ts: Engine.gestaltGrants, summed over each grant's member count
+        let mut gestalt = 0.0;
+        if packet.attack && packet.was_attacked {
+            for grant in self.state.gestalts.iter().flatten() {
+                let members = self.gestalt_members(grant)?;
+                if members.iter().any(|card| {
+                    card.id == packet.original_target_id
+                        && card.entry_generation == packet.original_target_generation
+                }) {
+                    gestalt += members.len() as f64;
+                }
+            }
+        }
+        Ok(0f64.max(after_ignore - packet.reduction - gestalt))
     }
 
     // ts: Engine.ignoresAttackDamageReductions

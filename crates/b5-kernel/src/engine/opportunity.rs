@@ -855,6 +855,8 @@ impl Engine {
                 ignore_resistance: false,
                 reduction: 0.0,
                 allocated_amount: None,
+                original_target_id: target.id.clone(),
+                original_target_generation: target.entry_generation,
             };
             let damage = self.attack_packet_amount(packet, target, Some(attacker))?;
             let neutralized = damage > 0.0
