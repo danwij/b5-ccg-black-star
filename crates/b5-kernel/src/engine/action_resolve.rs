@@ -470,10 +470,7 @@ impl Engine {
     /// Other untranslated duties that bind a seat's next action.
     pub(crate) fn next_action_duties_guard(&self, actor: &str) -> EngineResult<()> {
         let acting = self.state.phase == PhaseName::Action;
-        guard(
-            acting && self.state.substep != "mercenary" && self.feint_duty_exists(actor),
-            "feintSheridans",
-        )?;
+        self.feint_sheridans_guard(actor)?;
         let turn = self.state.turn;
         guard(
             acting

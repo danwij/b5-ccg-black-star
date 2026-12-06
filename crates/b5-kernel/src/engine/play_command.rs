@@ -3247,9 +3247,11 @@ impl Engine {
         effects?;
         let destiny_enhancement = event.faction_event == Some(crate::model::FactionEventKind::Destiny)
             && event.destiny_mode.is_some_and(|mode| mode.0 == 10.0);
+        let founded_isa = event.remaining_tactics == Some(crate::model::IsaOrWorldOrExpendable::Isa)
+            && self.instance(card_id)?.converted_card_type.is_some();
         self.move_zone(
             card_id,
-            if stays || destiny_enhancement {
+            if stays || destiny_enhancement || founded_isa {
                 ZoneName::Support
             } else {
                 ZoneName::Discard

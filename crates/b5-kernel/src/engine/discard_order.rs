@@ -8,7 +8,7 @@ use super::{
     error::{EngineError, EngineResult},
 };
 use crate::model::{
-    BatchKeyChooserOrder, CardInstance, DiscardCommandContinuation, DiscardOrderBatch, DiscardOrderBatchOwners,
+    BatchKeyChooserOrder, CardInstance, ContinuityRuleChoice, DiscardCommandContinuation, DiscardOrderBatch, DiscardOrderBatchOwners,
     GuardedDiscardContinuation, IdGeneration, JsRecord, KeyChooserOptionId, PendingChoice, ZoneName,
 };
 use serde_json::{Map, Value, json};
@@ -139,6 +139,107 @@ impl Engine {
             return Err(EngineError::Paused);
         }
         Ok(false)
+    }
+
+    // ts: Engine.continuityRuleDecision
+    /// The recorded answer of a replayed rule choice, or prompt for it and pause the command.
+    /// `None` outside a command.
+    pub(super) fn continuity_rule_decision(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        kind: &str,
+        parts: Vec<Value>,
+        mut options: Vec<Value>,
+        private: bool,
+    ) -> EngineResult<Option<String>> {
+        let (Some(checkpoint), Some(executing)) = (
+            self.context.command_checkpoint.as_ref(),
+            self.context.executing_command.as_ref(),
+        ) else {
+            return Ok(None);
+        };
+        let source = self.instance(source_id)?;
+        let generation = source.entry_generation;
+        let face_down = source.face_down;
+        if face_down && !self.recurring_free_reveal(source)
+            && self.actor_spendable(actor)? < self.agenda_round_fee(actor)?
+        {
+            options.retain(|option| option.get("id").and_then(Value::as_str) != Some("reveal"));
+        }
+        let ids: Vec<String> = options
+            .iter()
+            .filter_map(|option| option.get("id").and_then(Value::as_str).map(str::to_owned))
+            .collect();
+        let mut key_parts = vec![json!(kind), json!(source_id), json!(generation)];
+        key_parts.extend(parts);
+        let key = serde_json::to_string(&key_parts)
+            .map_err(|error| EngineError::Unrepresentable(format!("rule choice key: {error}")))?;
+        let replay = self.context.replaying_command.as_ref();
+        if let Some(answer) = replay
+            .and_then(|frame| frame.guard_answers.as_ref())
+            .and_then(|answers| answers.get(self.context.guard_answer_cursor))
+        {
+            if answer.key != key || answer.chooser != actor || !ids.contains(&answer.option_id) {
+                return rejected("That rule response trace changed.");
+            }
+            let option = answer.option_id.clone();
+            self.context.guard_answer_cursor += 1;
+            return Ok(Some(option));
+        }
+        let (root_checkpoint, root_actor, root_command, answers, discard_answers, guard_answers) =
+            match replay {
+                Some(frame) => (frame.checkpoint.clone(), frame.actor.clone(), frame.command.clone(),
+                    frame.answers.clone(), frame.discard_answers.clone(), frame.guard_answers.clone()),
+                None => (checkpoint.clone(), executing.actor.clone(), executing.command.clone(),
+                    Vec::new(), None, None),
+            };
+        self.state.continuity_rule_choice = Some(Box::new(ContinuityRuleChoice {
+            checkpoint: root_checkpoint, actor: root_actor, command: root_command, answers,
+            unsettled_discard_ids: None, discard_answers, guard_answers, key: key.clone(),
+            chooser: actor.to_owned(), source_id: source_id.to_owned(), generation,
+            kind: kind.to_owned(), options: ids, batch: None, batch_key: None, selected: None,
+            pending_ids: None, target_id: None, target_generation: None, guards: None, packet: None,
+            packet_key: None,
+        }));
+        let name = self.def(self.instance(source_id)?)?.name.clone();
+        let hidden = private || face_down;
+        let public_prompt = if hidden {
+            format!("{} has an optional response.", self.name(actor))
+        } else {
+            format!("{} may use {name}.", self.name(actor))
+        };
+        let choice = self.choice(json!({
+            "questionSourceId":source_id,"chooserSeat":actor,"kind":"list","optional":true,
+            "visibility":if hidden {"chooser"} else {"public"},"prompt":format!("Use {name}?"),
+            "publicPrompt":public_prompt,"options":options,"min":1,"max":1,
+        }), super::helpers::literal(json!({"flow":"continuity-rule-choice","key":key}))?)?;
+        self.prompt(choice);
+        Err(EngineError::Paused)
+    }
+
+    // ts: the `continuity-rule-choice` flow of Engine.resolveChoice
+    pub(super) fn finish_continuity_rule_choice(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let Some(mut frame) = self.state.continuity_rule_choice.clone().filter(|frame| {
+            pending.resume.get("key").and_then(Value::as_str) == Some(frame.key.as_str())
+                && frame.chooser == actor
+                && frame.options.iter().any(|id| id == option)
+        }) else {
+            return rejected("That rule response changed.");
+        };
+        frame.guard_answers.get_or_insert_with(Vec::new).push(KeyChooserOptionId {
+            key: frame.key.clone(), chooser: actor.to_owned(), option_id: option.to_owned(),
+        });
+        self.replay_rule_command(Box::new(DiscardCommandContinuation {
+            batch: frame.batch.unwrap_or(DiscardOrderBatch {owners: Vec::new()}),
+            batch_key: frame.batch_key.unwrap_or_default(), selected: frame.selected.unwrap_or_default(),
+            pending_ids: frame.pending_ids, checkpoint: frame.checkpoint, actor: frame.actor,
+            command: frame.command, answers: frame.answers, unsettled_discard_ids: frame.unsettled_discard_ids,
+            discard_answers: frame.discard_answers, guard_answers: frame.guard_answers, key: Some(frame.key),
+            chooser: Some(frame.chooser), target_id: None, target_generation: None,
+            guards: frame.guards, source_id: Some(frame.source_id), generation: None, kind: None, options: None,
+            packet: frame.packet, packet_key: frame.packet_key,
+        }))
     }
 
     pub(super) fn finish_guarded_discard(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {

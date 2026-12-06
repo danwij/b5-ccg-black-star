@@ -426,7 +426,8 @@ impl Engine {
                             .is_ok_and(|kind| kind == Some(crate::model::OngoingCardPolicy::Galen)))
             }))
             || (command.kind == "submitChoice"
-                && self.state.pending.as_ref().and_then(|pending| pending.flow()) == Some("guarded-discard"))
+                && matches!(self.state.pending.as_ref().and_then(|pending| pending.flow()),
+                    Some("guarded-discard" | "continuity-rule-choice")))
             || (command.kind == "submitChoice"
                 && matches!(
                     self.state.pending.as_ref().and_then(|pending| pending.flow()),

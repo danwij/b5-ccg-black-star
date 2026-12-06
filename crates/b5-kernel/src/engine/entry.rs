@@ -765,12 +765,11 @@ impl Engine {
                 && card.attached_to.is_some(),
             "enterPlay: host marks",
         )?;
-        guard(
-            sponsored
-                && b.and_then(|b| js_name(&b.final_event_copy_kind)).as_deref()
-                    == Some("premonition"),
-            "initializePremonition",
-        )?;
+        if sponsored
+            && b.and_then(|b| js_name(&b.final_event_copy_kind)).as_deref() == Some("premonition")
+        {
+            self.initialize_premonition(controller, id)?;
+        }
         if sponsored
             && let Some(ops) = enhancement.and_then(|e| e.on_sponsored.as_ref())
             && !ops.is_empty()

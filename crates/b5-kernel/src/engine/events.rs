@@ -6,6 +6,7 @@
 //! `Unsupported` with that method's name, and only when TypeScript would call it: gates that
 //! short-circuit on an empty list (no conflicts, no candidate targets) are translated exactly.
 
+use serde_json::json;
 use super::{
     Engine,
     blanking::unstuck_placeholder,
@@ -2039,6 +2040,152 @@ impl Engine {
             }
         }
         Ok(found)
+    }
+
+    // ts: Engine.applyFeint
+    pub(super) fn apply_feint(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let mut conflicts = Vec::new();
+        let mut options = Vec::new();
+        for conflict in self.feint_conflicts(actor)? {
+            conflicts.push(conflict.id.clone());
+            options.push(json!({"id":conflict.id,"label":self.conflict_title(conflict, actor)?}));
+        }
+        let generation = self.instance(source_id)?.entry_generation;
+        let parts = vec![json!(generation), json!(self.state.turn)];
+        let chosen = self.continuity_rule_decision(actor, source_id, "feint-conflict", parts, options, false)?;
+        let Some(id) = chosen.filter(|id| conflicts.contains(id)) else {
+            return Err(EngineError::Rejected("Choose a conflict you initiated which can be canceled.".to_owned()));
+        };
+        let before = self.state.conflicts.iter().find(|c| c.id == id).cloned()
+            .ok_or(EngineError::Invariant("a feint conflict"))?;
+        let saved = before.card_instance_id.as_deref().and_then(|card| self.state.instances.get(card)).cloned();
+        self.cancel_effect_conflict(std::slice::from_ref(&id))?;
+        if let Some(card) = saved.as_ref() {
+            self.return_ranked_character(actor, &card.id, source_id)?;
+            if let Some(conflict) = self.state.conflicts.iter_mut().find(|c| c.id == id) {
+                conflict.card_instance_id = None;
+            }
+        }
+        let mut cards = Vec::new();
+        let mut keys = Vec::new();
+        let mut options = Vec::new();
+        for card in self.hand(actor)? {
+            let definition = self.def(card)?;
+            if definition.primary_type == CardType::Conflict
+                && self.behavior(card)?.is_some_and(|b| b.conflict.is_some())
+            {
+                cards.push(card.id.clone());
+                keys.push(json!([card.id, card.entry_generation]));
+                options.push(json!({"id":card.id,"label":definition.name}));
+            }
+        }
+        let parts = vec![json!(id), json!(keys)];
+        let chosen = self.continuity_rule_decision(actor, source_id, "feint-reveal", parts, options, true)?;
+        let Some(revealed) = chosen.filter(|card| cards.contains(card)) else {
+            return Err(EngineError::Rejected("Reveal a conflict card from your hand.".to_owned()));
+        };
+        let fee = self.agenda_round_fee(actor)?;
+        if fee != 0.0 && self.pay_influence(actor, fee)?.is_some() {
+            return Err(EngineError::Rejected("The additional reveal requirement cannot be paid.".to_owned()));
+        }
+        let card = self.instance_mut(&revealed)?;
+        card.revealed_hand_key = Some(card.secret_key.clone());
+        let generation = card.entry_generation;
+        let name = self.def(self.instance(&revealed)?)?.name.clone();
+        self.log("public", &format!("{} reveals {name} for Feint.", self.name(actor)), None)?;
+        let duty = format!("feint-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        self.state.feint_duties.get_or_insert_default().push(super::helpers::literal(
+            json!({"id":duty,"actor":actor,"sourceId":source_id,"cardId":revealed,"generation":generation}),
+        )?);
+        let mut feint_before = json!({"conflict":before,"card":saved,"generationAfter":null});
+        if let Some(fields) = feint_before.as_object_mut() {
+            match saved.as_ref() {
+                Some(card) => {
+                    let after = self.instance(&card.id)?.entry_generation;
+                    fields.insert("generationAfter".to_owned(), json!(after));
+                }
+                None => {
+                    fields.remove("card");
+                    fields.remove("generationAfter");
+                }
+            }
+        }
+        self.record_benefit(json!({"kind":"feint","ruleEffectId":duty,"seatId":actor,"amount":1,"feintBefore":feint_before}))
+    }
+
+    // ts: the hiddenAgent op of Engine.applyOps
+    pub(super) fn apply_hidden_agent(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let Some(conflict) = self.current_resolving()? else {
+            return Err(EngineError::Rejected("Hidden Agent needs its aftermath conflict.".to_owned()));
+        };
+        let conflict_id = conflict.id.clone();
+        let choices = self.hidden_agent_participants(actor, conflict);
+        let options = choices.iter().map(|id| json!({"id":id,"label":self.name(id)})).collect();
+        let parts = vec![json!(conflict_id), json!(choices)];
+        let seat = self.continuity_rule_decision(actor, source_id, "hidden-agent-seat", parts, options, false)?;
+        let Some(seat) = seat.filter(|seat| choices.contains(seat)) else {
+            return Err(EngineError::Rejected("Choose another faction that participated.".to_owned()));
+        };
+        let others: Vec<String> = self
+            .hidden_agent_sources(&seat)?
+            .into_iter()
+            .filter(|other| other.hidden_agent_target.as_deref() == Some(actor))
+            .map(|other| other.id.clone())
+            .collect();
+        for other in others {
+            self.remove_instance(&other, ZoneName::Discard)?;
+        }
+        self.instance_mut(source_id)?.hidden_agent_target = Some(seat);
+        Ok(())
+    }
+
+    // ts: Engine.applyRemainingTactics, the ISA kind
+    pub(super) fn apply_remaining_tactics(&mut self, actor: &str, source_id: &str, op: &Value) -> EngineResult<()> {
+        if op.get("kind").and_then(Value::as_str) != Some("isa") {
+            return Err(EngineError::Unsupported("applyRemainingTactics: another kind"));
+        }
+        if !self.remaining_tactics_event_allowed(actor, self.instance(source_id)?)? {
+            return Err(EngineError::Rejected("The ISA already exists or this player cannot found it.".to_owned()));
+        }
+        let mut seats = Vec::new();
+        for seat in active_factions(&self.state) {
+            if !seat.drakh && !self.isa_membership_blocked(&seat.seat_id)? {
+                seats.push(seat.seat_id.clone());
+            }
+        }
+        let generation = self.instance(source_id)?.entry_generation;
+        let mut asked: Vec<String> = Vec::new();
+        let mut joined: Vec<String> = Vec::new();
+        for _ in 0..seats.len() {
+            let open: Vec<&String> = seats.iter().filter(|id| !asked.contains(id)).collect();
+            let options = open.iter().map(|id| json!({"id":id,"label":format!("Ask {}", self.name(id))})).collect();
+            let parts = vec![json!(generation), json!(asked), json!(joined)];
+            let next = self.continuity_rule_decision(actor, source_id, "isa-invite-order", parts, options, false)?;
+            let Some(next) = next.filter(|id| open.contains(&id)) else {
+                return Err(EngineError::Rejected("Choose a remaining eligible faction.".to_owned()));
+            };
+            asked.push(next.clone());
+            let parts = vec![json!(generation), json!(asked), json!(joined)];
+            let options = vec![json!({"id":"yes","label":"Join the ISA"}), json!({"id":"no","label":"Decline membership"})];
+            match self.continuity_rule_decision(&next, source_id, "isa-invite", parts, options, false)?.as_deref() {
+                Some("yes") if !joined.contains(&next) => joined.push(next),
+                Some("yes" | "no") => {}
+                _ => return Err(EngineError::Rejected("Choose whether to join.".to_owned())),
+            }
+        }
+        if joined.len() < 2 || !joined.iter().any(|id| id == actor) {
+            return Ok(());
+        }
+        self.state.isa = super::helpers::literal(
+            json!({"exists":true,"founderSeat":actor,"members":joined,"sourceId":source_id,"generation":generation}),
+        )?;
+        let source = self.instance_mut(source_id)?;
+        source.converted_card_type = Some(super::helpers::literal(json!("aftermath"))?);
+        source.converted_subtypes = Some(super::helpers::literal(json!(["Global"]))?);
+        source.uncontrolled_global = Some(true);
+        source.face_down = false;
+        Ok(())
     }
 
     // ts: Engine.rebukeAttacks, as attacker ids

@@ -1092,6 +1092,29 @@ impl Engine {
                 self.state.babylon5_influence =
                     (self.state.babylon5_influence - op.amount).max(0);
             }
+            OperationKind::Feint => {
+                let mut linked = false;
+                if let Some(duty) = self.state.feint_duties.iter_mut().flatten()
+                    .find(|duty| Some(&duty.id) == op.rule_effect_id.as_ref())
+                {
+                    duty.canceled = Some(true);
+                    linked = crate::model::js::truthy_str(duty.conflict_id.as_deref());
+                }
+                if let Some(saved) = op.feint_before.as_ref().filter(|_| !linked) {
+                    let card_unchanged = saved.card.as_ref().is_none_or(|card| {
+                        self.state.instances.get(&card.id).is_some_and(|live| {
+                            live.zone == ZoneName::Hand && Some(live.entry_generation) == saved.generation_after
+                        })
+                    });
+                    if card_unchanged
+                        && let Some(conflict) = self.state.conflicts.iter_mut().find(|c| {
+                            c.id == saved.conflict.id && c.status == crate::model::ConflictStateStatus::Canceled
+                        })
+                    {
+                        *conflict = saved.conflict.clone();
+                    }
+                }
+            }
             _ => return Err(EngineError::Unsupported("reverseBenefit: another operation")),
         }
         self.mark_reversed(id)

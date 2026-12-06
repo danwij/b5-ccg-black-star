@@ -618,13 +618,9 @@ impl Engine {
         }
         self.control_bid_guards(actor, &mut collected)?;
         let feint: Vec<String> = Vec::new();
-        guard(
-            !mercenary
-                && self.feint_duty_exists(actor)
-                && self.state.phase == PhaseName::Action
-                && self.state.substep != "mercenary",
-            "feintSheridans",
-        )?;
+        if !mercenary {
+            self.feint_sheridans_guard(actor)?;
+        }
         self.filtered_options(collected, &feint)
     }
 

@@ -189,14 +189,6 @@ impl Engine {
         self.resolve_declare_with_budget_quote(actor, option)
     }
 
-    // ts: Engine.hiddenAgentDeclarationAllowed
-    fn hidden_agent_declaration_allowed(&self, actor: &str) -> EngineResult<()> {
-        if self.hidden_agent_sources(actor)?.is_empty() {
-            return Ok(());
-        }
-        unsupported("hiddenAgentDeclarationAllowed")
-    }
-
     // ts: Engine.declarationOptionSource
     fn declaration_option_source(option: &str) -> Option<String> {
         if option == "declare-war" {
@@ -665,8 +657,8 @@ impl Engine {
                 "Only the exact selected Muddy the Waters replacement may use this continuation.",
             );
         }
-        if option != "decline" {
-            self.hidden_agent_declaration_allowed(actor)?;
+        if option != "decline" && !self.hidden_agent_declaration_allowed(actor)? {
+            return rejected("Inspect the watched faction conflict before choosing yours.");
         }
         if option.starts_with("alien-declare:") {
             return unsupported("resolveDeclare: an alien declaration");
@@ -785,8 +777,15 @@ impl Engine {
                 return unsupported(path);
             }
         }
-        if self.feint_duty_exists(actor) {
-            return unsupported("resolveDeclare: a feint duty");
+        if let Some(card_id) = self.feint_duty(actor).map(|duty| duty.card_id.clone())
+            && self.state.phase == PhaseName::Conflict
+            && (option == "decline" || option.starts_with("declare:"))
+            && option.strip_prefix("declare:") != Some(card_id.as_str())
+        {
+            let open = self.open_conflict_declarations();
+            if self.card_conflict_offer_legal(actor, self.instance(&card_id)?, false, open)? {
+                return rejected("Feint requires the revealed conflict at the next legal opportunity.");
+            }
         }
         if option == "decline" && self.offer_unexpected_activity(actor)? {
             return Ok(());
