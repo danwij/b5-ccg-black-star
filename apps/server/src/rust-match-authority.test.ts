@@ -559,9 +559,10 @@ it.skipIf(!addon).each(["none", "ordinary", "sheridan", "gkar", "clark", "volunt
       matchId, commandId: "unimplemented-command", expectedVersion: engine.state.version, kind: "unsupported-test-command", args: {},
     } });
     expect(unsupported.direct).toContainEqual(expect.objectContaining({
-      type: "commandResult", ok: false, error: expect.stringContaining("Rust match engine's current coverage"),
+      type: "commandResult", ok: false, error: "That command is not available.",
     }));
-    expect(engine.snapshot()).toEqual(beforeUnsupported);
+    // As in TypeScript, a refused command leaves the table unchanged apart from its receipt.
+    expect({ ...engine.snapshot(), receipts: undefined }).toEqual({ ...beforeUnsupported, receipts: undefined });
     const staleRequest = { type: "submitCommand" as const, command: {
       matchId, commandId: "live-resident-stale", expectedVersion: engine.state.version - 1, kind: "pass", args: {},
     } };

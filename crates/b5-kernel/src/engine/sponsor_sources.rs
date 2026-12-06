@@ -120,6 +120,9 @@ impl Engine {
     /// ts: instancesOf (stats.ts) for the hand zone, in instance order. The planning guards
     /// (`planningReadyBoundary`, `replacementPlanningActor`) are set only by untranslated planners.
     pub(crate) fn hand(&self, seat_id: &str) -> EngineResult<Vec<&CardInstance>> {
+        if self.context.sandbox.as_ref().is_some_and(|sandbox| sandbox.viewer != seat_id) {
+            return Ok(Vec::new());
+        }
         if self.foreign_draal_hand_blocked(seat_id)? {
             return Ok(Vec::new());
         }

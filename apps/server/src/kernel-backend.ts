@@ -4,7 +4,8 @@ import {
   installCommandAdmissionBackend, installInfluencePaymentPlanner,
   type CommandAdmissionBackend, type InfluencePaymentPlanner,
 } from "@b5/engine-kernel";
-import { loadRustMatchAuthority, type MatchAuthority } from "./rust-match-authority";
+import { loadRustMatchAuthority, loadRustPlacement, type MatchAuthority } from "./rust-match-authority";
+import type { NativePlacement } from "./visual-placement";
 
 export function installRustKernel(path: string): void {
   if (!isAbsolute(path)) throw new Error("B5_RUST_KERNEL_ADDON must be an absolute path to the compiled .node file.");
@@ -35,10 +36,10 @@ export function configureKernelBackend(
 export function configureServerKernel(
   backend = process.env.B5_KERNEL_BACKEND ?? "typescript",
   addon = process.env.B5_RUST_KERNEL_ADDON,
-): { backend: "typescript" | "rust" | "rust-resident"; authority?: MatchAuthority } {
+): { backend: "typescript" | "rust" | "rust-resident"; authority?: MatchAuthority; placement?: NativePlacement } {
   if (backend === "rust-resident") {
     if (!addon) throw new Error("Set B5_RUST_KERNEL_ADDON to the compiled native addon.");
-    return { backend, authority: loadRustMatchAuthority(addon) };
+    return { backend, authority: loadRustMatchAuthority(addon), placement: loadRustPlacement(addon) };
   }
   if (backend !== "typescript" && backend !== "rust") {
     throw new Error("B5_KERNEL_BACKEND must be typescript, rust, or rust-resident.");

@@ -115,7 +115,7 @@ impl<'a> Ctx<'a> {
             && let Some(entry) = bottom.at("candidates").arr().iter().find(|c| c.at("optionId").is(o.id)) {
                 let d = self.agent.definition(entry.at("definitionId").s());
                 let reference = d.at("behaviorRefsByRuleset").at(view.at("manifest").at("rulesetId").s()).s();
-                let rule = if reference.is_empty() { Value::Null } else { self.agent.behavior_by_ref(reference) };
+                let rule = if reference.is_empty() { super::null() } else { self.agent.behavior_by_ref(reference) };
                 let printed: Vec<f64> = d.at("printedAbilities").obj().map_or_else(Vec::new, |m| m.values().map(|v| v.num()).collect());
                 let abilities = js::max_of(std::iter::once(0.0).chain(printed.iter().copied()));
                 let total = printed.iter().fold(0.0, |sum, v| sum + v);

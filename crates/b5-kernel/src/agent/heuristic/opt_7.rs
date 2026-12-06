@@ -25,7 +25,7 @@ impl<'a> Ctx<'a> {
         if let Some(card) = o.card.filter(|_| o.action == "sponsor") {
             let enhancement = behavior.at("enhancement");
             if enhancement.at("hostGrantsPrintedMarks").truthy() && enhancement.at("requireHostAmbassadorRace") == self.own.at("race") {
-                let definition = if card.at("definitionId").truthy() { self.agent.definition(card.at("definitionId").s()) } else { Value::Null };
+                let definition = if card.at("definitionId").truthy() { self.agent.definition(card.at("definitionId").s()) } else { super::null() };
                 let useful = definition.at("printedMarks").obj().is_some_and(|marks| {
                     marks.keys().any(|mark| self.deck_entries.iter().any(|e| e.at("effect").at("agenda").at("powerPerFactionMark").at("mark").is(mark)))
                 });

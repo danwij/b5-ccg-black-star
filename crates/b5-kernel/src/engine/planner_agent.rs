@@ -1,0 +1,678 @@
+//! The computer seat that keeps a turn plan (ts: turn-planning-agent.ts and senate-sponsorship.ts).
+//! The versioned player versions stay in TypeScript; this is `0.68.5`.
+
+use super::{
+    Engine,
+    error::EngineError,
+    planner::{
+        Diagnostics, PlanRequest, TurnPlan, board_key, packet_generations, plan_turn, rule_key,
+    },
+};
+use crate::agent::{
+    AgentError, AgentInput, DecisionAgent, LegalPassAgent, decision_command,
+    heuristic::{HeuristicAgent, Scored},
+};
+use serde_json::{Value, json};
+use std::collections::HashSet;
+use std::time::{Duration, Instant};
+
+fn text<'v>(value: &'v Value, key: &str) -> &'v str {
+    value.get(key).and_then(Value::as_str).unwrap_or_default()
+}
+
+fn list<'v>(value: &'v Value, key: &str) -> &'v [Value] {
+    value
+        .get(key)
+        .and_then(Value::as_array)
+        .map_or(&[], Vec::as_slice)
+}
+
+fn number(value: &Value, key: &str) -> f64 {
+    value.get(key).and_then(Value::as_f64).unwrap_or(0.0)
+}
+
+/// An answer and the route that produced it (`lastDecision.path`).
+pub struct Decided {
+    pub command: Value,
+    pub path: &'static str,
+}
+
+enum Halt {
+    Deadline,
+    Agent(AgentError),
+}
+
+impl From<AgentError> for Halt {
+    fn from(error: AgentError) -> Self {
+        Self::Agent(error)
+    }
+}
+
+struct SenatePayment {
+    seat: String,
+    turn: i64,
+    card: String,
+    sponsor: String,
+}
+
+struct SenateRoute {
+    action: String,
+    card: String,
+    sponsor: String,
+}
+
+/// A revisable visible-resource turn plan, with a cheap priority check at every decision.
+pub struct TurnPlanningAgent {
+    fallback: HeuristicAgent,
+    plan: Option<TurnPlan>,
+    senate_payment: Option<SenatePayment>,
+    last_version: i64,
+    pub revisions: u32,
+    pub priority_checks: u32,
+    pub failures: Vec<String>,
+    pub diagnostics: Option<Diagnostics>,
+}
+
+/// `None` is an untimed decision.
+fn before(deadline: Option<Instant>) -> Result<(), Halt> {
+    if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
+        return Err(Halt::Deadline);
+    }
+    Ok(())
+}
+
+impl TurnPlanningAgent {
+    pub fn new(fallback: HeuristicAgent) -> Self {
+        Self {
+            fallback,
+            plan: None,
+            senate_payment: None,
+            last_version: -1,
+            revisions: 0,
+            priority_checks: 0,
+            failures: Vec::new(),
+            diagnostics: None,
+        }
+    }
+
+    pub fn plan(&self) -> Option<&TurnPlan> {
+        self.plan.as_ref()
+    }
+
+    /// The step's options under this decision's conflict IDs, when all are offered.
+    fn resolve(&self, input: &AgentInput) -> Option<Vec<String>> {
+        let step = self.plan.as_ref()?.steps.first()?;
+        let options = list(&input.decision, "options");
+        let offered = |id: &str| options.iter().any(|o| text(o, "id") == id);
+        let conflicts = list(&input.observation, "conflicts");
+        let ids: Vec<String> = step
+            .option_ids
+            .iter()
+            .map(|id| {
+                if offered(id) {
+                    return id.clone();
+                }
+                for old in &step.conflicts {
+                    let actual = conflicts.iter().find(|c| match &old.source_ref {
+                        Some(source) => c.get("cardViewRef").and_then(Value::as_str) == Some(source),
+                        None => {
+                            text(c, "id") == old.id
+                                && text(c, "initiatorSeat") == old.initiator
+                                && text(c, "type") == old.r#type
+                        }
+                    });
+                    let Some(actual) = actual else { continue };
+                    if *id == old.id {
+                        return text(actual, "id").to_owned();
+                    }
+                    if id.ends_with(&format!(":{}", old.id))
+                        && let Some(head) = id.strip_suffix(&old.id)
+                    {
+                        return format!("{head}{}", text(actual, "id"));
+                    }
+                }
+                id.clone()
+            })
+            .collect();
+        ids.iter().all(|id| offered(id)).then_some(ids)
+    }
+
+    fn answer(view: &Value, id: &str, path: &'static str) -> Decided {
+        Decided {
+            command: decision_command(view, &[id.to_owned()]),
+            path,
+        }
+    }
+
+    fn heuristic(
+        &self,
+        input: &AgentInput,
+        ranked: &[Scored],
+        until: Option<Instant>,
+        path: &'static str,
+    ) -> Result<Decided, Halt> {
+        before(until)?;
+        let command = self.fallback.choose_with(input, ranked)?;
+        before(until)?;
+        Ok(Decided { command, path })
+    }
+
+    pub fn decide(&mut self, request: &PlanRequest<'_>) -> Result<Decided, AgentError> {
+        let started = Instant::now();
+        let budget = request.deadline_ms.max(0.0);
+        let ms = |value: f64| Duration::from_secs_f64(value.clamp(0.0, 86_400_000.0) / 1000.0);
+        let return_deadline = started + ms(budget - (budget * 0.1).min(50.0));
+        let search_deadline = return_deadline.min(started + ms((budget * 0.65).min(750.0)));
+        let timed = (!request.untimed).then_some(());
+        match self.plan_decision(
+            request,
+            timed.map(|()| return_deadline),
+            timed.map(|()| search_deadline),
+        ) {
+            Ok(decided) => Ok(decided),
+            Err(Halt::Agent(error)) => Err(error),
+            Err(Halt::Deadline) => {
+                self.plan = None;
+                self.failures = vec!["PlanningDeadlineExceeded: Planning deadline reached.".to_owned()];
+                self.diagnostics = Some(Diagnostics {
+                    status: "decision-deadline",
+                    elapsed_ms: started.elapsed().as_secs_f64() * 1000.0,
+                    ..Diagnostics::default()
+                });
+                Ok(Decided {
+                    command: LegalPassAgent.decide(request.input)?,
+                    path: "deadline-fallback",
+                })
+            }
+        }
+    }
+
+    // ts: TurnPlanningAgent.decide
+    fn plan_decision(
+        &mut self,
+        request: &PlanRequest<'_>,
+        return_deadline: Option<Instant>,
+        search_deadline: Option<Instant>,
+    ) -> Result<Decided, Halt> {
+        let input = request.input;
+        let view = &input.observation;
+        let decision = &input.decision;
+        let present = !decision.is_null();
+        let kind = text(decision, "kind");
+        let recipient = text(view, "recipient");
+        let mine = present && text(decision, "chooserSeat") == recipient;
+        let options = list(decision, "options");
+        let cards = list(view, "cards");
+        let faction = list(view, "factions")
+            .iter()
+            .find(|seat| text(seat, "seatId") == recipient);
+        let ambassador_ref = faction.map_or("", |f| text(f, "ambassadorViewRef"));
+        let definition_of = |reference: &str| {
+            cards
+                .iter()
+                .find(|c| text(c, "viewRef") == reference)
+                .map_or("", |c| text(c, "definitionId"))
+        };
+        let source_definition = decision
+            .pointer("/sourceCard/definitionId")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+
+        // Ranking validates the authorized decision and catches newly urgent opportunities.
+        if mine
+            && kind == "list"
+            && source_definition == "owner:47"
+            && options.iter().any(|o| text(o, "id") == "gain")
+            && cards.iter().any(|c| {
+                text(c, "viewRef") == ambassador_ref && text(c, "definitionId") == "owner:1692"
+            })
+        {
+            self.plan = None;
+            return Ok(Self::answer(view, "gain", "conflict-reward"));
+        }
+        before(return_deadline)?;
+        let ranking = Instant::now();
+        let ranked = self.fallback.rank(input)?;
+        let ranking_ms = ranking.elapsed().as_secs_f64() * 1000.0;
+        before(return_deadline)?;
+        self.priority_checks += 1;
+        let version = view.get("version").and_then(Value::as_i64).unwrap_or(0);
+        let turn = view.get("turn").and_then(Value::as_i64).unwrap_or(0);
+        let manifest = view
+            .pointer("/manifest/manifestHash")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        if version <= self.last_version
+            || self.plan.as_ref().is_some_and(|p| {
+                p.turn != turn || p.recipient != recipient || p.manifest_hash != manifest
+            })
+        {
+            self.plan = None;
+        }
+        self.last_version = version;
+        if !present {
+            return self.heuristic(input, &ranked, return_deadline, "fallback");
+        }
+        if kind == "action"
+            && list(view, "legalActions")
+                .iter()
+                .any(|a| text(a, "id").starts_with("anytime-free:sponsor:"))
+        {
+            let free = self.heuristic(input, &ranked, return_deadline, "free-entry")?;
+            if text(&free.command, "kind") != "submitChoice" {
+                self.plan = None;
+                return Ok(free);
+            }
+        }
+        let neroon = mine
+            && matches!(
+                definition_of(ambassador_ref),
+                "owner:982" | "owner:67" | "owner:1344"
+            );
+        let quartermaster = list(view, "hand")
+            .iter()
+            .find(|card| text(card, "definitionId") == "owner:1181")
+            .map(|card| text(card, "viewRef"));
+        if neroon
+            && matches!(kind, "target" | "attach-enhancement")
+            && (source_definition == "owner:1181"
+                || quartermaster.is_some() && quartermaster == decision.get("sourceRef").and_then(Value::as_str))
+            && let Some(deeron) = options
+                .iter()
+                .find(|o| definition_of(text(o, "id")) == "owner:332")
+        {
+            return Ok(Self::answer(view, text(deeron, "id"), "quartermaster-host"));
+        }
+        let packet = request.packet.filter(|packet| {
+            let bound = packet.get("binding").unwrap_or(&Value::Null);
+            text(bound, "recipient") == recipient
+                && bound.get("version") == view.get("version")
+                && bound.get("decisionId") == decision.get("decisionId")
+                && text(bound, "manifestHash") == manifest
+        });
+        before(return_deadline)?;
+        let key = packet.map(|p| board_key(view, packet_generations(p)));
+        let rules = packet.map(rule_key);
+        before(return_deadline)?;
+        let mut ids = self.resolve(input);
+        let urgent = ranked.iter().find(|option| {
+            if option.score <= 0.0 {
+                return false;
+            }
+            if option.id.starts_with("oppose:") {
+                let conflict = list(view, "conflicts")
+                    .iter()
+                    .find(|c| option.id.ends_with(&format!(":{}", text(c, "id"))));
+                if let Some(c) = conflict
+                    && let Some(strength) = c.get("currentStrength").filter(|s| !s.is_null())
+                    && let Some(rival) = list(view, "factions")
+                        .iter()
+                        .find(|f| text(f, "seatId") == text(c, "initiatorSeat"))
+                    && text(rival, "seatId") != recipient
+                    && number(rival, "power")
+                        >= view
+                            .pointer("/manifest/victoryPower")
+                            .and_then(Value::as_f64)
+                            .unwrap_or(f64::INFINITY)
+                            - 1.0
+                    && number(strength, "support") - number(strength, "opposition")
+                        >= number(strength, "requiredMargin")
+                {
+                    return true;
+                }
+            }
+            ["play:", "activate:", "attack:"]
+                .iter()
+                .any(|head| option.id.starts_with(head))
+                && option.score >= 180.0
+        });
+        let planned = ids.as_ref().and_then(|ids| ids.first());
+        let planned_score = planned
+            .and_then(|id| ranked.iter().find(|r| r.id == *id))
+            .map_or(f64::NEG_INFINITY, |r| r.score);
+        // Reconsider decisive denial or victory rather than follow a stale schedule.
+        if kind == "action"
+            && let Some(urgent) = urgent
+            && Some(&urgent.id) != planned
+            && (urgent.id.starts_with("oppose:")
+                || urgent.score >= (planned_score + 35.0).max(180.0))
+        {
+            self.plan = None;
+            return Ok(Self::answer(view, &urgent.id, "priority"));
+        }
+        if mine {
+            if kind == "sponsor-pick"
+                && let Some(payment) = &self.senate_payment
+                && payment.seat == recipient
+                && payment.turn == turn
+                && Some(payment.card.as_str()) == decision.get("sourceRef").and_then(Value::as_str)
+                && options.iter().any(|o| text(o, "id") == payment.sponsor)
+            {
+                let sponsor = payment.sponsor.clone();
+                self.senate_payment = None;
+                return Ok(Self::answer(view, &sponsor, "senate-sponsor"));
+            }
+            if kind == "action" {
+                self.senate_payment = None;
+                let participants: HashSet<&str> = ranked
+                    .iter()
+                    .filter(|r| {
+                        r.score > 0.0
+                            && (r.id.starts_with("support:") || r.id.starts_with("oppose:"))
+                    })
+                    .filter_map(|r| r.id.split(':').nth(1))
+                    .collect();
+                before(return_deadline)?;
+                let route = self.senate_sponsorship(request, &participants, return_deadline)?;
+                before(return_deadline)?;
+                if let Some(route) = route {
+                    self.plan = None;
+                    self.senate_payment = Some(SenatePayment {
+                        seat: recipient.to_owned(),
+                        turn,
+                        card: route.card,
+                        sponsor: route.sponsor,
+                    });
+                    return Ok(Self::answer(view, &route.action, "senate-power"));
+                }
+            }
+        }
+        if neroon && kind == "action" {
+            let deploy = options
+                .iter()
+                .find(|o| text(o, "discountedFleetSponsor") == ambassador_ref && o.get("discountedFleetSponsor").is_some());
+            let assist = options.iter().find(|o| {
+                text(o, "id").split(':').nth(2) == Some("discount")
+                    && o.pointer("/assistant/ambassadorRef").and_then(Value::as_str)
+                        == Some(ambassador_ref)
+                    && o.pointer("/assistant/unlockedFleetRefs")
+                        .and_then(Value::as_array)
+                        .is_some_and(|refs| !refs.is_empty())
+            });
+            if let Some(option) = deploy.or(assist) {
+                self.plan = None;
+                let path = if deploy.is_some() { "discounted-fleet" } else { "unlock-fleet" };
+                return Ok(Self::answer(view, text(option, "id"), path));
+            }
+        }
+        // Use an otherwise idle action to prepare for the next fleet draw.
+        let prepare_quartermaster = |selection: &[&str]| -> Option<String> {
+            let quartermaster = quartermaster?;
+            if !neroon
+                || faction.map_or(0.0, |f| number(f, "influenceRating")) < 10.0
+                || kind != "action"
+                || selection.first() != Some(&"pass")
+            {
+                return None;
+            }
+            // A pass may be followed by another action: keep influence for a fleet in reach.
+            let offered = |id: String| options.iter().any(|o| text(o, "id") == id);
+            if list(view, "hand").iter().any(|card| {
+                text(card, "primaryType") == "fleet"
+                    && (offered(format!("sponsor:{}", text(card, "viewRef")))
+                        || offered(format!("united-fleet:{}", text(card, "viewRef"))))
+            }) {
+                return None;
+            }
+            if cards.iter().any(|c| {
+                text(c, "controllerSeat") == recipient
+                    && text(c, "definitionId") == "owner:1181"
+                    && !text(c, "attachedTo").is_empty()
+            }) {
+                return None;
+            }
+            let id = format!("sponsor:{quartermaster}");
+            offered(id.clone()).then_some(id)
+        };
+        let usable = |plan: Option<&TurnPlan>, ids: &Option<Vec<String>>| {
+            plan.and_then(|p| p.steps.first())
+                .is_some_and(|step| step.kind == kind && ids.is_some())
+        };
+        let fresh = usable(self.plan.as_ref(), &ids)
+            && self.plan.as_ref().and_then(|p| p.steps.first()).is_some_and(|step| {
+                key.as_deref() == Some(step.expected_board.as_str())
+                    && rules.as_deref() == Some(step.expected_rules.as_str())
+            });
+        if !fresh {
+            self.plan = None;
+            if matches!(kind, "declare" | "action") {
+                self.revisions += 1;
+                self.failures.clear();
+                let mut diagnostics = Diagnostics {
+                    status: "not-started",
+                    ..Diagnostics::default()
+                };
+                self.plan = plan_turn(
+                    request,
+                    &self.fallback,
+                    &mut self.failures,
+                    Some(&ranked),
+                    &mut diagnostics,
+                    search_deadline,
+                );
+                // The priority ranking above is the search's first ranking.
+                diagnostics.phases.rankings += 1;
+                diagnostics.phases.ranking_ms += ranking_ms;
+                self.diagnostics = Some(diagnostics);
+            }
+            ids = self.resolve(input);
+        }
+        if usable(self.plan.as_ref(), &ids)
+            && let Some(ids) = &ids
+        {
+            let selection: Vec<&str> = ids.iter().map(String::as_str).collect();
+            if let Some(setup) = prepare_quartermaster(&selection) {
+                self.plan = None;
+                return Ok(Self::answer(view, &setup, "prepare-quartermaster"));
+            }
+            if let Some(plan) = self.plan.as_mut()
+                && !plan.steps.is_empty()
+            {
+                plan.steps.remove(0);
+            }
+            return Ok(Decided {
+                command: decision_command(view, ids),
+                path: "plan",
+            });
+        }
+        // An incomplete declaration search preserves the card.
+        if kind == "declare" && options.iter().any(|o| text(o, "id") == "decline") {
+            return Ok(Self::answer(view, "decline", "unverified-declaration"));
+        }
+        let fallback = self.heuristic(input, &ranked, return_deadline, "fallback")?;
+        let selection: Vec<&str> = list(
+            fallback.command.get("args").unwrap_or(&Value::Null),
+            "optionIds",
+        )
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+        Ok(match prepare_quartermaster(&selection) {
+            Some(setup) => Self::answer(view, &setup, "prepare-quartermaster"),
+            None => fallback,
+        })
+    }
+
+    // ts: senateSponsorship
+    fn senate_sponsorship(
+        &self,
+        request: &PlanRequest<'_>,
+        useful: &HashSet<&str>,
+        until: Option<Instant>,
+    ) -> Result<Option<SenateRoute>, Halt> {
+        let view = &request.input.observation;
+        let decision = &request.input.decision;
+        let seat = text(view, "recipient");
+        let (Some(packet), Some(baseline)) = (request.packet, request.baseline) else {
+            return Ok(None);
+        };
+        if text(decision, "kind") != "action"
+            || text(decision, "chooserSeat") != seat
+            || packet.pointer("/unknown/references") == Some(&Value::Bool(true))
+        {
+            return Ok(None);
+        }
+        let Some(own) = list(view, "factions").iter().find(|f| text(f, "seatId") == seat) else {
+            return Ok(None);
+        };
+        let power = number(own, "power");
+        if number(own, "influenceRating") < 10.0 || power >= 15.0 {
+            return Ok(None);
+        }
+        let ambassador = list(view, "cards")
+            .iter()
+            .find(|c| text(c, "viewRef") == text(own, "ambassadorViewRef"))
+            .map_or("", |c| text(c, "definitionId"));
+        if !matches!(ambassador, "owner:731" | "owner:735") {
+            return Ok(None);
+        }
+        let Some(group) = list(view, "hand")
+            .iter()
+            .find(|c| text(c, "definitionId") == "owner:1055")
+            .map(|c| text(c, "viewRef"))
+        else {
+            return Ok(None);
+        };
+        let wanted = format!("sponsor:{group}");
+        let Some(action) = list(decision, "options").iter().find(|o| text(o, "id") == wanted) else {
+            return Ok(None);
+        };
+        let quotes = list(action, "sponsorshipQuotes");
+        if quotes.is_empty() {
+            return Ok(None);
+        }
+        let goal = if power < 12.0 { 12.0 } else { 15.0 };
+        let expected = json!({
+            "recipient": seat, "version": view.get("version"),
+            "decisionId": decision.get("decisionId"),
+            "manifestHash": view.pointer("/manifest/manifestHash"),
+        });
+        let content = self.fallback.content();
+        let evaluate = || -> Result<Option<SenateRoute>, Halt> {
+            let engine_error = |error: EngineError| Halt::Agent(AgentError::Engine(error));
+            let base = Engine::new(baseline.clone(), content.clone())
+                .reconstruct_public_state(packet, &expected)
+                .map_err(engine_error)?;
+            let initial = Engine::new(base, content.clone());
+            let powers = |world: &Engine| -> Result<Vec<f64>, Halt> {
+                world
+                    .state
+                    .factions
+                    .iter()
+                    .map(|f| world.power_of(f).map_err(engine_error))
+                    .collect()
+            };
+            let start = powers(&initial)?;
+            let Some(own_index) = initial.state.factions.iter().position(|f| f.seat_id == seat)
+            else {
+                return Ok(None);
+            };
+            let at = |values: &[f64], index: usize| values.get(index).copied().unwrap_or(0.0);
+            if at(&start, own_index) != power {
+                return Ok(None);
+            }
+            let income_before = conflict_income(&initial, seat).map_err(engine_error)?;
+            let mut best: Option<SenateRoute> = None;
+            let mut best_score = 0.0;
+            for quote in quotes {
+                before(until)?;
+                let sponsor = text(quote, "sponsorRef");
+                let mut world = Engine::new(initial.state.clone(), content.clone());
+                world.context.planning_actor = Some(seat.to_owned());
+                world.state.pending = None;
+                let ready = world.state.instances.get(sponsor).is_some_and(|c| !c.rotated);
+                world
+                    .finish_sponsor_phased(seat, group, sponsor, seat, true)
+                    .map_err(engine_error)?;
+                let entered = world
+                    .state
+                    .instances
+                    .get(group)
+                    .and_then(|c| serde_json::to_value(c.zone).ok());
+                if entered != Some(json!("support")) {
+                    continue;
+                }
+                let rotated = world.state.instances.get(sponsor).is_some_and(|c| c.rotated);
+                if ready && rotated && useful.contains(sponsor) {
+                    continue;
+                }
+                let after = powers(&world)?;
+                let income = conflict_income(&world, seat).map_err(engine_error)? - income_before;
+                // The recurring benefit on the same board once the payer readies.
+                if ready && let Some(card) = world.state.instances.get_mut(sponsor) {
+                    card.rotated = false;
+                }
+                let restored = powers(&world)?;
+                let rival = restored
+                    .iter()
+                    .enumerate()
+                    .map(|(i, p)| if i == own_index { 0.0 } else { p - at(&start, i) })
+                    .fold(0.0, f64::max);
+                let cap = |gain: f64| (goal - power).min(gain);
+                let immediate = cap(at(&after, own_index) - at(&start, own_index) + income);
+                let recurring = cap(at(&restored, own_index) - at(&start, own_index) + income);
+                if recurring <= rival || immediate < 0.0 {
+                    continue;
+                }
+                let score = immediate * 50.0 + recurring * 32.0
+                    - rival * 50.0
+                    - number(quote, "cost") * 3.0;
+                if score > best_score {
+                    best_score = score;
+                    best = Some(SenateRoute {
+                        action: wanted.clone(),
+                        card: group.to_owned(),
+                        sponsor: sponsor.to_owned(),
+                    });
+                }
+            }
+            Ok(best)
+        };
+        match evaluate() {
+            // An incomplete public reconstruction cannot certify a sponsorship.
+            Err(Halt::Agent(_)) => Ok(None),
+            other => other,
+        }
+    }
+}
+
+/// Committed support's influence rewards on the public board.
+// ts: conflictIncome (senate-sponsorship.ts)
+fn conflict_income(world: &Engine, seat: &str) -> Result<f64, EngineError> {
+    let mut income = 0.0;
+    for conflict in &world.state.conflicts {
+        if serde_json::to_value(conflict.status).ok() != Some(json!("initiated"))
+            || conflict.initiator_seat != seat
+        {
+            continue;
+        }
+        let Some(behavior) = super::content::get_behavior(Some(&conflict.behavior_id))? else {
+            continue;
+        };
+        let Some(rule) = behavior.conflict.as_ref() else {
+            continue;
+        };
+        let rule = serde_json::to_value(rule)
+            .map_err(|_| EngineError::Unrepresentable("a conflict rule".to_owned()))?;
+        let Some(strength) = world.public_conflict_strength(conflict)? else {
+            continue;
+        };
+        if rule.get("multiSide") == Some(&Value::Bool(true)) {
+            continue;
+        }
+        let margin = number(&strength, "support") - number(&strength, "opposition");
+        if margin < number(&strength, "requiredMargin") {
+            continue;
+        }
+        income += list(&rule, "onWin")
+            .iter()
+            .filter(|op| text(op, "op") == "gainInfluence")
+            .map(|op| number(op, "amount"))
+            .sum::<f64>();
+        let bonus = number(&rule, "bonusGainInfluenceIfWonBy");
+        if bonus != 0.0 && margin >= bonus {
+            income += 1.0;
+        }
+    }
+    Ok(income)
+}

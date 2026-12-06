@@ -297,7 +297,7 @@ pub(crate) fn plan_ability_payment(
 fn followup_benefit(agent: &HeuristicAgent, definition_id: &str, view: &Value) -> f64 {
     let definition = agent.definition(definition_id);
     let reference = definition.at("behaviorRefsByRuleset").at(view.at("manifest").at("rulesetId").s());
-    let behavior = if reference.truthy() { agent.behavior_by_ref(reference.s()) } else { Value::Null };
+    let behavior = if reference.truthy() { agent.behavior_by_ref(reference.s()) } else { super::null() };
     let aftermath = behavior.at("aftermath");
     if aftermath.at("optionalFreeDrawCount").truthy() && view.at("deckCounts").at(view.at("recipient").s()).or(0.0) > 2.0 {
         55.0

@@ -800,7 +800,12 @@ impl Engine {
     // ts: Engine.project
     /// The seat observation of `recipient` (a seat ID or "spectator"), with deck knowledge.
     pub fn project(&self, recipient: &str) -> EngineResult<Value> {
-        let mut view = self.project_view(recipient)?;
+        self.project_with(recipient, &to_json(&self.state)?)
+    }
+
+    /// `project` with the state already serialized, so several views share one copy.
+    pub(crate) fn project_with(&self, recipient: &str, state: &Value) -> EngineResult<Value> {
+        let mut view = self.project_view(recipient, state, false)?;
         let monitored = self.monitored_deal_projection((recipient != "spectator").then_some(recipient))?;
         let any = ["contexts", "drafts", "contracts"]
             .iter()
@@ -811,11 +816,19 @@ impl Engine {
         Ok(view)
     }
 
-    // ts: Engine.projectView (live, with deck knowledge and decisions)
-    fn project_view(&self, recipient: &str) -> EngineResult<Value> {
+    /// `projectView` without deck knowledge, decisions or legal actions: the planner attaches its own.
+    pub(crate) fn project_planning(&self, recipient: &str) -> EngineResult<Value> {
+        self.project_view(recipient, &to_json(&self.state)?, true)
+    }
+
+    // ts: Engine.projectView (live), inside withProjectionStatCache
+    fn project_view(&self, recipient: &str, state: &Value, planning: bool) -> EngineResult<Value> {
+        self.read_cache.enter(|| self.scoped_project_view(recipient, state, planning))
+    }
+
+    fn scoped_project_view(&self, recipient: &str, state: &Value, planning: bool) -> EngineResult<Value> {
         let access = self.projection_access(recipient, false);
         let you = access.you;
-        let state = to_json(&self.state)?;
         let pending = self.state.pending.as_ref();
         let chooser = pending.is_some_and(|pending| you == Some(pending.chooser_seat.as_str()));
         let public = pending.is_some_and(|pending| to_json(&pending.visibility).ok() == Some(json!("public")));
@@ -840,7 +853,7 @@ impl Engine {
             _ => String::new(),
         };
         let decision = match pending {
-            Some(pending) if chooser || public => {
+            Some(pending) if !planning && (chooser || public) => {
                 let conflict_id = match affirmation {
                     Some(conflict) => Some(conflict.id.clone()),
                     None => self.pending_side_conflict_id(pending)?,
@@ -852,7 +865,7 @@ impl Engine {
 
         let mut view = Map::new();
         view.insert("recipient".into(), json!(recipient));
-        copy(&mut view, "manifest", &state);
+        copy(&mut view, "manifest", state);
         if let Some(list) = you.and_then(|you| state.get("submittedDeckLists").and_then(|lists| lists.get(you))) {
             view.insert("ownDeckList".into(), list.clone());
         }
@@ -866,14 +879,16 @@ impl Engine {
                         || card.neutralized
                         || (self.zone_seat(card) == you && zone_of(card) == "hand"))
             };
-            view.insert("deckKnowledge".into(), self.project_deck_knowledge(you, &known)?);
+            if !planning {
+                view.insert("deckKnowledge".into(), self.project_deck_knowledge(you, &known)?);
+            }
         }
         for key in ["version", "turn", "phase", "substep", "initiative", "activeSeat"] {
-            copy(&mut view, key, &state);
+            copy(&mut view, key, state);
         }
         let mut factions = Vec::new();
         for seat in &self.state.factions {
-            factions.push(self.project_faction(seat, &state)?);
+            factions.push(self.project_faction(seat, state)?);
         }
         view.insert("factions".into(), Value::Array(factions));
 
@@ -991,7 +1006,7 @@ impl Engine {
             conflicts.push(self.project_conflict(&access, conflict)?);
         }
         view.insert("conflicts".into(), Value::Array(conflicts));
-        copy(&mut view, "civilWarRaces", &state);
+        copy(&mut view, "civilWarRaces", state);
         let tensions: Vec<Value> = self
             .state
             .tensions
@@ -1015,9 +1030,9 @@ impl Engine {
         view.insert("states".into(), Value::Array(states));
         let mut globals = Map::new();
         globals.insert("babylon5Influence".into(), num(self.effective_babylon_influence()?.0));
-        copy(&mut globals, "shadowInfluence", &state);
-        copy(&mut globals, "vorlonInfluence", &state);
-        copy(&mut globals, "shadowWar", &state);
+        copy(&mut globals, "shadowInfluence", state);
+        copy(&mut globals, "vorlonInfluence", state);
+        copy(&mut globals, "shadowWar", state);
         for (to, from) in [("isaExists", "exists"), ("isaFounder", "founderSeat"), ("isaMembers", "members")] {
             if let Some(value) = state.get("isa").and_then(|isa| isa.get(from)) {
                 globals.insert(to.into(), value.clone());
@@ -1041,15 +1056,16 @@ impl Engine {
                 legal.push(json!({"id": option.get("id"), "label": option.get("label"), "explanation": option.get("label")}));
             }
         }
-        if let Some(you) = you
+        if !planning
+            && let Some(you) = you
             && (self.power_restriction_actions_any(you)? || self.free_character_entry_actions_any(you)?)
         {
             return Err(EngineError::Unsupported("projectView: anytime actions"));
         }
         view.insert("legalActions".into(), Value::Array(legal));
         view.insert("log".into(), self.project_events(you)?);
-        copy(&mut view, "winners", &state);
-        copy(&mut view, "status", &state);
+        copy(&mut view, "winners", state);
+        copy(&mut view, "status", state);
         Ok(Value::Object(view))
     }
 }

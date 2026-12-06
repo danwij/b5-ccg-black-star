@@ -56,7 +56,7 @@ impl<'a> Ctx<'a> {
         if let Some(searched) = searched {
             let definition = self.agent.definition(searched.at("definitionId").s());
             let reference = definition.at("behaviorRefsByRuleset").at("published-original-v1").s();
-            let rule = if reference.is_empty() { Value::Null } else { self.agent.behavior_by_ref(reference) };
+            let rule = if reference.is_empty() { super::null() } else { self.agent.behavior_by_ref(reference) };
             let is_play = card_search.at("destination").is("play");
             if self.own.at("influenceRating").num() < 10.0 && is_play && self.agent.influence_investment(&rule) {
                 return Some(o.result(-100.0, "Build to influence rating ten before searching an income investment directly into play"));

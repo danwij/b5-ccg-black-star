@@ -603,6 +603,39 @@ impl Engine {
         destination: &str,
         ask: bool,
     ) -> EngineResult<()> {
+        // The planner records the sponsor the routine actually used, automatic routes included.
+        if !self.context.sandbox.as_ref().is_some_and(|sandbox| sandbox.viewer == actor) {
+            return self.finish_sponsor_unobserved(actor, instance_id, sponsor_id, destination, ask);
+        }
+        let in_hand = |engine: &Engine| {
+            engine.state.instances.get(instance_id).is_some_and(|c| c.zone == ZoneName::Hand)
+        };
+        let applied = |engine: &Engine| {
+            faction(&engine.state, actor).map(|seat| seat.applied_influence)
+        };
+        let (held, before) = (in_hand(self), applied(self)?);
+        self.finish_sponsor_unobserved(actor, instance_id, sponsor_id, destination, ask)?;
+        if held && !in_hand(self) {
+            let paid = applied(self)? - before;
+            if let Some(sandbox) = self.context.sandbox.as_mut() {
+                sandbox.sponsorships.push(super::planner::Sponsorship {
+                    card_ref: instance_id.to_owned(),
+                    sponsor_ref: sponsor_id.to_owned(),
+                    influence_cost: paid.max(0) as f64,
+                });
+            }
+        }
+        Ok(())
+    }
+
+    fn finish_sponsor_unobserved(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        sponsor_id: &str,
+        destination: &str,
+        ask: bool,
+    ) -> EngineResult<()> {
         let performer = self
             .state
             .instances

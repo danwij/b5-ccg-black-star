@@ -1,0 +1,650 @@
+//! Stage F: `public-state-reconstruction.ts` and `monitored-public-state.ts`. State is copied
+//! through the checked-in shape descriptors, so a new nested field fails until it is reviewed.
+
+use super::monitored_contracts::fingerprint;
+use super::{Engine, content::get_behavior, error::EngineError, error::EngineResult};
+use crate::model::{MatchState, MonitoredContract};
+use serde::Serialize;
+use serde_json::{Map, Value, json};
+use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
+
+const SHAPES: &str = include_str!("../../../../packages/engine-kernel/src/public-state-shapes.json");
+/// `MONITORED_POLICY_VERSION`.
+pub(super) const POLICY_VERSION: &str = "owner-2026-11-18-v1";
+const MAX_SAFE_INTEGER: i64 = (1 << 53) - 1;
+
+fn reject<T>(message: impl Into<String>) -> EngineResult<T> {
+    Err(EngineError::Rejected(message.into()))
+}
+
+fn to_value<T: Serialize>(value: &T) -> EngineResult<Value> {
+    serde_json::to_value(value).map_err(|error| EngineError::InvalidContent(error.to_string()))
+}
+
+fn shapes() -> EngineResult<&'static Value> {
+    static SCHEMA: OnceLock<Option<Value>> = OnceLock::new();
+    SCHEMA
+        .get_or_init(|| serde_json::from_str(SHAPES).ok())
+        .as_ref()
+        .ok_or(EngineError::Invariant("public-state-shapes.json does not parse"))
+}
+
+#[derive(Default)]
+struct Redactor {
+    secrets: HashSet<String>,
+    /// The instances a recipient may see; absent while validating a received packet.
+    visible: Option<HashSet<String>>,
+    unknown: bool,
+}
+
+impl Redactor {
+    /// `privateReferenceMatcher`: the secret itself, or the secret next to a colon.
+    fn private(&mut self, value: &str) -> bool {
+        let found = self.secrets.contains(value)
+            || value.contains(':')
+                && self.secrets.iter().any(|secret| {
+                    value.match_indices(secret.as_str()).any(|(at, _)| {
+                        value.get(..at).is_some_and(|head| head.ends_with(':'))
+                            || value.get(at + secret.len()..).is_some_and(|tail| tail.starts_with(':'))
+                    })
+                });
+        self.unknown |= found;
+        found
+    }
+
+    // ts: project (public-state-reconstruction.ts). `None` is JavaScript `undefined`.
+    fn project(&mut self, value: &Value, shape: &Value, path: &str) -> EngineResult<Option<Value>> {
+        if value.is_null() {
+            return Ok(Some(Value::Null));
+        }
+        if shape == "boundary" {
+            return Ok(None);
+        }
+        if shape == "scalar" {
+            return match value {
+                Value::String(text) => Ok(Some(if self.private(text) { Value::Null } else { value.clone() })),
+                Value::Bool(_) | Value::Number(_) => Ok(Some(value.clone())),
+                Value::Null | Value::Array(_) | Value::Object(_) => reject(format!("Invalid public scalar at {path}.")),
+            };
+        }
+        if let Some(name) = shape.get("ref").and_then(Value::as_str) {
+            if name == "CardInstance"
+                && let Some(visible) = &self.visible
+                && value.get("faceDown") == Some(&Value::Bool(true))
+                && !value.get("id").and_then(Value::as_str).is_some_and(|id| visible.contains(id))
+            {
+                self.unknown = true;
+                return Ok(Some(Value::Null));
+            }
+            let schema = shapes()?;
+            let Some(target) = schema.get("schemas").and_then(|all| all.get(name)) else {
+                return reject("Unknown public record schema.");
+            };
+            let classification = schema.get("classification").and_then(|all| all.get(name));
+            return self.record(value, target, path, classification).map(Some);
+        }
+        if let Some(options) = shape.get("union").and_then(Value::as_array) {
+            for option in options {
+                if let Ok(copied) = self.project(value, option, path) {
+                    return Ok(copied);
+                }
+            }
+            return reject(format!("Invalid public record at {path}."));
+        }
+        self.record(value, shape, path, None).map(Some)
+    }
+
+    // ts: projectRecord
+    fn record(&mut self, value: &Value, shape: &Value, path: &str, classification: Option<&Value>) -> EngineResult<Value> {
+        if !shape.is_object() || shape.get("ref").is_some() || shape.get("union").is_some() {
+            return Ok(self.project(value, shape, path)?.unwrap_or(Value::Null));
+        }
+        if let Some(item) = shape.get("array") {
+            let Some(list) = value.as_array() else {
+                return reject(format!("Invalid public array at {path}."));
+            };
+            let copied = list
+                .iter()
+                .enumerate()
+                .map(|(index, entry)| {
+                    Ok(self.project(entry, item, &format!("{path}[{index}]"))?.unwrap_or(Value::Null))
+                })
+                .collect::<EngineResult<Vec<_>>>()?;
+            return Ok(Value::Array(copied));
+        }
+        let Some(object) = value.as_object() else {
+            return reject(format!("Invalid public object at {path}."));
+        };
+        let mut result = Map::new();
+        for (key, entry) in object {
+            if matches!(key.as_str(), "__proto__" | "constructor" | "prototype") {
+                return reject("Invalid public key.");
+            }
+            let child = shape.get("map").or_else(|| shape.get("fields").and_then(|fields| fields.get(key)));
+            let Some(child) = child else {
+                let boundary = classification.and_then(|all| all.get(key)).is_some_and(|kind| kind == "boundary");
+                let omitted = shape
+                    .get("omitted")
+                    .and_then(Value::as_array)
+                    .is_some_and(|list| list.iter().any(|name| name == key));
+                if boundary || omitted {
+                    continue;
+                }
+                return reject(format!("Unreviewed public field at {path}.{key}."));
+            };
+            if self.private(key) {
+                continue;
+            }
+            if let Some(copied) = self.project(entry, child, &format!("{path}.{key}"))? {
+                result.insert(key.clone(), copied);
+            }
+        }
+        Ok(Value::Object(result))
+    }
+
+    fn copy(&mut self, value: &Value, root: &str) -> EngineResult<Value> {
+        let shape = shapes()?
+            .get("roots")
+            .and_then(|roots| roots.get(root))
+            .ok_or(EngineError::Invariant("an unknown public root shape"))?;
+        Ok(self.project(value, shape, root)?.unwrap_or(Value::Null))
+    }
+}
+
+/// The nonempty-string and non-negative-integer rules every field of the TypeScript schema has.
+fn plain_fields(value: &Value) -> bool {
+    match value {
+        Value::String(text) => !text.is_empty(),
+        Value::Number(number) => number.as_i64().is_some_and(|n| (0..=MAX_SAFE_INTEGER).contains(&n)),
+        Value::Array(list) => list.iter().all(plain_fields),
+        Value::Object(object) => object.values().all(plain_fields),
+        Value::Bool(_) | Value::Null => true,
+    }
+}
+
+fn unique<'a>(values: impl Iterator<Item = &'a str>) -> bool {
+    let mut seen = HashSet::new();
+    values.into_iter().all(|value| seen.insert(value))
+}
+
+fn items<'a>(value: &'a Value, pointer: &str) -> &'a [Value] {
+    value.pointer(pointer).and_then(Value::as_array).map_or(&[][..], Vec::as_slice)
+}
+
+fn text<'a>(value: &'a Value, key: &str) -> &'a str {
+    value.get(key).and_then(Value::as_str).unwrap_or_default()
+}
+
+fn number(value: &Value, pointer: &str) -> Option<i64> {
+    value.pointer(pointer).and_then(Value::as_i64)
+}
+
+// ts: coherent (monitored-public-state.ts), on the wire form of a contract the typed model accepted.
+fn coherent(contract: &Value) -> bool {
+    let clauses = items(contract, "/terms/clauses");
+    let parties = items(contract, "/terms/parties");
+    let progress = items(contract, "/progress");
+    let penalties = items(contract, "/penalties");
+    let fulfillments = items(contract, "/fulfillments");
+    let distinct = |values: &[Value], key: &str| unique(values.iter().map(|value| text(value, key)));
+    let party = |seat: &str| parties.iter().any(|entry| entry == seat);
+    let clause = |id: &str| clauses.iter().find(|entry| text(entry, "id") == id);
+    let source_kind = |kind: &str| matches!(kind, "support" | "commit" | "vote");
+    let periods = |entry: &Value| number(entry, "/recurrence/periods").unwrap_or(1);
+    let accepted = number(contract, "/acceptedAt/turn").unwrap_or_default();
+    if parties.len() != 2
+        || parties.first() == parties.get(1)
+        || clauses.is_empty()
+        || !distinct(clauses, "id")
+        || text(contract, "fingerprint") != contract.get("terms").map(fingerprint).unwrap_or_default()
+        || progress.len() != clauses.len()
+        || !distinct(progress, "clauseId")
+        || !distinct(penalties, "id")
+        || !distinct(penalties, "seat")
+        || !distinct(fulfillments, "id")
+    {
+        return false;
+    }
+    let penalties_hold = penalties.iter().all(|penalty| {
+        let ids = items(penalty, "/clauseIds");
+        party(text(penalty, "seat"))
+            && !ids.is_empty()
+            && ids.iter().all(|id| id.as_str().is_some_and(|id| clause(id).is_some()))
+    });
+    let clauses_hold = clauses.iter().all(|entry| {
+        let (id, kind) = (text(entry, "id"), text(entry, "kind"));
+        let (obligated, beneficiary) = (text(entry, "obligatedSeat"), text(entry, "beneficiarySeat"));
+        if !party(obligated) || !party(beneficiary) || obligated == beneficiary {
+            return false;
+        }
+        let Some(state) = progress.iter().find(|state| text(state, "clauseId") == id) else {
+            return false;
+        };
+        let (period, status) = (number(state, "/period").unwrap_or_default(), text(state, "status"));
+        let until_turn = entry
+            .pointer("/until/kind")
+            .is_some_and(|kind| kind == "turn")
+            .then(|| number(entry, "/until/turn"))
+            .flatten();
+        let received = fulfillments
+            .iter()
+            .any(|receipt| text(receipt, "clauseId") == id && number(receipt, "/period") == Some(period));
+        if period >= periods(entry) || status == "fulfilled" && !received {
+            return false;
+        }
+        if entry.get("recurrence").is_some() {
+            let first = number(entry, "/recurrence/firstTurn").unwrap_or_default();
+            let last = first.saturating_add(periods(entry) - 1);
+            let one_off = kind == "vote"
+                || matches!(kind, "support" | "commit") && entry.pointer("/conflict/kind").is_none_or(|k| k != "next");
+            if last > MAX_SAFE_INTEGER
+                || first < accepted
+                || until_turn.is_some_and(|turn| last > turn)
+                || periods(entry) > 1 && one_off
+            {
+                return false;
+            }
+        }
+        if !source_kind(kind) && matches!(status, "fulfilled" | "impossible")
+            || kind != "vote" && (state.get("requiredVotes").is_some() || state.get("voteUnits").is_some())
+            || until_turn.is_some_and(|turn| turn < accepted)
+        {
+            return false;
+        }
+        if kind == "vote" {
+            let ids = items(entry, "/entitlementIds");
+            if ids.is_empty() || !unique(ids.iter().filter_map(Value::as_str)) {
+                return false;
+            }
+        }
+        let mut visited = HashSet::from([id]);
+        let mut current = entry;
+        while current.pointer("/condition/kind").is_some_and(|kind| kind == "clause-fulfilled") {
+            let parent_id = current.pointer("/condition/clauseId").and_then(Value::as_str).unwrap_or_default();
+            let Some(parent) = clause(parent_id) else {
+                return false;
+            };
+            if !visited.insert(parent_id) || !source_kind(text(parent, "kind")) {
+                return false;
+            }
+            current = parent;
+        }
+        true
+    });
+    penalties_hold
+        && clauses_hold
+        && fulfillments.iter().all(|receipt| {
+            clause(text(receipt, "clauseId")).is_some_and(|entry| {
+                source_kind(text(entry, "kind")) && number(receipt, "/period").unwrap_or_default() < periods(entry)
+            })
+        })
+}
+
+// ts: validateMonitoredPublicSnapshot
+pub(super) fn validate_monitored_snapshot(value: &Value) -> EngineResult<()> {
+    let invalid = || EngineError::Rejected("Invalid public monitored snapshot schema or policy.".to_owned());
+    let object = value.as_object().ok_or_else(invalid)?;
+    if object.get("policyVersion").is_none_or(|version| version != POLICY_VERSION)
+        || object.keys().any(|key| !matches!(key.as_str(), "policyVersion" | "contracts" | "commitmentSequences"))
+        || !plain_fields(value)
+    {
+        return Err(invalid());
+    }
+    let contracts = object.get("contracts").and_then(Value::as_array).ok_or_else(invalid)?;
+    for contract in contracts {
+        serde_json::from_value::<MonitoredContract>(contract.clone()).map_err(|_| invalid())?;
+    }
+    if !unique(items(value, "/commitmentSequences").iter().map(|entry| text(entry, "key"))) {
+        return reject("Duplicate public monitored commitment timing.");
+    }
+    if !unique(contracts.iter().map(|entry| text(entry, "id")))
+        || !unique(contracts.iter().map(|entry| text(entry, "contextId")))
+        || !contracts.iter().all(coherent)
+    {
+        return reject("Invalid public monitored contract dependencies or receipts.");
+    }
+    Ok(())
+}
+
+// ts: hydrate (nativePublicState): public source memories are projected card records.
+fn hydrate(value: &mut Value) {
+    match value {
+        Value::Array(list) => list.iter_mut().for_each(hydrate),
+        Value::Object(object) => {
+            if object.get("definitionId").is_some_and(Value::is_string)
+                && object.get("entryGeneration").is_some_and(Value::is_number)
+                && object.get("zone").is_some_and(Value::is_string)
+            {
+                let id = object.get("id").and_then(Value::as_str).unwrap_or_default();
+                let secret = json!(format!("simulation-{id}"));
+                object.insert("secretKey".into(), secret);
+                object.entry("storedInstanceIds").or_insert_with(|| json!([]));
+            }
+            object.values_mut().for_each(hydrate);
+        }
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
+    }
+}
+
+fn trailing_serial(id: &str) -> i64 {
+    let digits = id.len() - id.trim_end_matches(|c: char| c.is_ascii_digit()).len();
+    id.get(id.len() - digits..).and_then(|tail| tail.parse().ok()).unwrap_or(0)
+}
+
+impl Engine {
+    fn agenda_hidden(&self, reference: Option<&String>) -> EngineResult<bool> {
+        let Some(behavior) = get_behavior(reference.map(String::as_str))? else {
+            return Ok(false);
+        };
+        Ok(behavior.agenda.as_ref().is_some_and(|agenda| agenda.hidden))
+    }
+
+    // ts: capturePublicState / capturePublicStateFromView
+    pub fn capture_public_state(&self, recipient: &str) -> EngineResult<Value> {
+        self.capture_public_state_from(recipient, &self.project(recipient)?)
+    }
+
+    /// The packet from a view already projected; only its visible cards are read.
+    pub(crate) fn capture_public_state_from(&self, recipient: &str, view: &Value) -> EngineResult<Value> {
+        self.read_cache.enter(|| self.scoped_capture(recipient, view))
+    }
+
+    fn scoped_capture(&self, recipient: &str, view: &Value) -> EngineResult<Value> {
+        let state = &self.state;
+        if !state.factions.iter().any(|seat| seat.seat_id == recipient) {
+            return reject("Unknown reconstruction recipient.");
+        }
+        let ruleset = &state.manifest.ruleset_id;
+        let hidden = |card: &Value| card.get("hidden") == Some(&Value::Bool(true));
+        let visible: HashSet<String> = items(view, "/cards")
+            .iter()
+            .chain(items(view, "/hand"))
+            .filter(|card| !hidden(card) && !text(card, "definitionId").is_empty())
+            .map(|card| text(card, "viewRef").to_owned())
+            .collect();
+        let secrets = state
+            .instances
+            .values()
+            .filter(|card| !visible.contains(&card.id))
+            .map(|card| card.id.clone())
+            .chain(state.instances.values().map(|card| card.secret_key.clone()))
+            .filter(|secret| !secret.is_empty())
+            .collect();
+        let mut redact = Redactor { secrets, visible: Some(visible.clone()), unknown: false };
+        let mut cards = Vec::new();
+        for card in state.instances.values().filter(|card| visible.contains(&card.id)) {
+            cards.push(redact.copy(&to_value(card)?, "CardInstance")?);
+        }
+        let mut conflicts = Vec::new();
+        for conflict in &state.conflicts {
+            let wire = to_value(conflict)?;
+            if wire.get("faceDown") != Some(&Value::Bool(true)) || text(&wire, "initiatorSeat") == recipient {
+                conflicts.push(redact.copy(&wire, "ConflictState")?);
+            }
+        }
+        let shown: HashSet<&str> = state
+            .instances
+            .values()
+            .filter(|card| visible.contains(&card.id) && !card.face_down)
+            .filter(|card| !matches!(card.zone, crate::model::ZoneName::Hand | crate::model::ZoneName::Deck))
+            .map(|card| card.definition_id.as_str())
+            .collect();
+        let reference = |id: &str| self.content.definition(id).and_then(|d| d.behavior_refs_by_ruleset.get(ruleset));
+        // Sponsoring a hidden agenda records its true definition in authority history. Retain only
+        // its public occurrence, never the unrevealed identity.
+        let concealed = |id: &str| -> EngineResult<bool> {
+            Ok(!shown.contains(id) && self.agenda_hidden(reference(id))?)
+        };
+        let behaviors: HashSet<&str> = shown.iter().filter_map(|id| reference(id).map(String::as_str)).collect();
+        let mut world = to_value(state)?;
+        let mut history = Vec::new();
+        for entry in items(&world, "/sponsoredCardHistory") {
+            let mut entry = entry.clone();
+            if concealed(text(&entry, "definitionId"))?
+                && let Some(fields) = entry.as_object_mut()
+            {
+                fields.insert("definitionId".into(), Value::Null);
+            }
+            history.push(entry);
+        }
+        let uses: Vec<Value> = items(&world, "/conflictGameUses")
+            .iter()
+            .filter(|entry| behaviors.contains(text(entry, "behaviorId")))
+            .cloned()
+            .collect();
+        if let Some(fields) = world.as_object_mut() {
+            fields.insert("conflictGameUses".into(), Value::Array(uses));
+            if fields.contains_key("sponsoredCardHistory") {
+                fields.insert("sponsoredCardHistory".into(), Value::Array(history));
+            }
+        }
+        let world = redact.copy(&world, "MatchState")?;
+        let (mut identities, mut names) = (HashSet::new(), HashSet::new());
+        for definition in self.content.definitions() {
+            let hidden_conflict = definition.primary_type == crate::model::CardType::Conflict
+                && !shown.contains(definition.id.as_str());
+            if !hidden_conflict && !concealed(&definition.id)? {
+                identities.insert(definition.identity_key.as_str());
+                names.insert(definition.name.as_str());
+            }
+        }
+        let used: Vec<&String> = state.used_unique.iter().filter(|id| identities.contains(id.as_str())).collect();
+        let entered: Vec<&String> =
+            state.ever_entered_names.iter().filter(|name| names.contains(name.as_str())).collect();
+        let monitored = self.public_monitored_snapshot()?;
+        let mut aftermath = Map::new();
+        let effect = shapes()?.pointer("/roots/EffectOp").ok_or(EngineError::Invariant("no EffectOp shape"))?;
+        for play in &state.aftermath_plays {
+            let ops: Vec<Value> = serde_json::from_str(&play.ops_json)
+                .map_err(|error| EngineError::InvalidContent(error.to_string()))?;
+            let mut copied = Vec::new();
+            for op in &ops {
+                copied.push(redact.project(op, effect, "aftermath-effect")?.unwrap_or(Value::Null));
+            }
+            aftermath.insert(play.id.clone(), Value::Array(copied));
+        }
+        let mut factions = Vec::new();
+        for seat in &state.factions {
+            factions.push(redact.copy(&to_value(seat)?, "FactionState")?);
+        }
+        let continuation = match &state.pending {
+            Some(pending)
+                if pending.chooser_seat == recipient
+                    && pending.resume.get("flow").is_some_and(|flow| flow == "action") =>
+            {
+                "ordinary-action"
+            }
+            Some(_) => "boundary",
+            None => "none",
+        };
+        let mut stored = Map::new();
+        for card in state.instances.values() {
+            let count = card.stored_instance_ids.len();
+            if visible.contains(&card.id) && count > 0 {
+                stored.insert(card.id.clone(), json!(count));
+            }
+        }
+        let concealed_cards = items(view, "/cards").iter().filter(|card| hidden(card)).count();
+        let field = |key: &str| view.get(key).cloned().unwrap_or(Value::Null);
+        let mut packet = json!({
+            "schema": "b5.public-state.v1",
+            "binding": {
+                "recipient": recipient,
+                "version": field("version"),
+                "manifestHash": state.manifest.manifest_hash,
+                "decisionId": state.pending.as_ref().map(|pending| pending.decision_id.clone()),
+            },
+            "manifest": field("manifest"),
+            "world": world,
+            "history": {"usedUnique": used, "everEnteredNames": entered},
+            "aftermathEffects": aftermath,
+            "factions": factions,
+            "cards": cards,
+            "conflicts": conflicts,
+            "decision": field("pending"),
+            "continuation": continuation,
+            "unknown": {
+                "hands": field("opponentHandCounts"),
+                "decks": field("deckCounts"),
+                "stored": stored,
+                "concealedCards": concealed_cards,
+                "references": redact.unknown,
+            },
+        });
+        if let (Some(monitored), Some(fields)) = (monitored, packet.as_object_mut()) {
+            fields.insert("monitored".into(), monitored);
+        }
+        Ok(packet)
+    }
+
+    /// ts: nativePublicState. `self.state` is the fresh state TypeScript builds for the packet's
+    /// factions (match setup stays with the caller); the result is the analysis world.
+    pub fn reconstruct_public_state(mut self, packet: &Value, expected: &Value) -> EngineResult<MatchState> {
+        let bound = packet.get("binding").unwrap_or(&Value::Null);
+        if text(packet, "schema") != "b5.public-state.v1"
+            || packet.pointer("/manifest/manifestHash") != bound.get("manifestHash")
+            || ["recipient", "version", "manifestHash", "decisionId"]
+                .iter()
+                .any(|key| bound.get(key) != expected.get(key))
+        {
+            return reject("Stale or incompatible public reconstruction.");
+        }
+        let recipient = text(bound, "recipient").to_owned();
+        let mut check = Redactor::default();
+        let mut factions = Vec::new();
+        for seat in items(packet, "/factions") {
+            factions.push(check.copy(seat, "FactionState")?);
+        }
+        let mut base = to_value(&self.state)?;
+        let fields = base.as_object_mut().ok_or(EngineError::Invariant("a state is an object"))?;
+        if let Value::Object(world) = check.copy(packet.get("world").unwrap_or(&Value::Null), "MatchState")? {
+            fields.extend(world);
+        }
+        let effect = shapes()?.pointer("/roots/EffectOp").ok_or(EngineError::Invariant("no EffectOp shape"))?;
+        if let Some(plays) = fields.get_mut("aftermathPlays").and_then(Value::as_array_mut) {
+            for play in plays {
+                let saved = packet.get("aftermathEffects").and_then(|all| all.get(text(play, "id")));
+                let Some(saved) = saved.and_then(Value::as_array) else {
+                    return reject("Missing public aftermath effects.");
+                };
+                let mut ops = Vec::new();
+                for op in saved {
+                    ops.push(check.project(op, effect, "aftermath-effect")?.unwrap_or(Value::Null));
+                }
+                if let Some(play) = play.as_object_mut() {
+                    play.insert("opsJson".into(), json!(Value::Array(ops).to_string()));
+                }
+            }
+        }
+        for key in ["usedUnique", "everEnteredNames"] {
+            let saved = packet.get("history").and_then(|history| history.get(key));
+            fields.insert(key.into(), saved.cloned().unwrap_or_else(|| json!([])));
+        }
+        fields.insert("matchId".into(), json!("public-state-analysis"));
+        fields.insert("factions".into(), Value::Array(factions));
+        let mut instances = Map::new();
+        for entry in items(packet, "/cards") {
+            let mut card = check.copy(entry, "CardInstance")?;
+            let (id, zone) = (text(&card, "id").to_owned(), text(&card, "zone").to_owned());
+            if self.content.definition(text(&card, "definitionId")).is_none() {
+                return reject("Unknown reconstructed card definition.");
+            }
+            let foreign_hand = zone == "hand" && text(&card, "ownerSeat") != recipient;
+            let Some(card_fields) = card.as_object_mut() else {
+                return reject("Invalid public object at CardInstance.");
+            };
+            card_fields.insert("secretKey".into(), json!(format!("simulation-{id}")));
+            card_fields.insert("storedInstanceIds".into(), json!([]));
+            if foreign_hand {
+                card_fields.insert("revealedHandKey".into(), json!(format!("simulation-{id}")));
+            }
+            if instances.insert(id, card).is_some() {
+                return reject("Duplicate reconstructed card reference.");
+            }
+        }
+        fields.insert("instances".into(), Value::Object(instances));
+        let mut conflicts = Vec::new();
+        for conflict in items(packet, "/conflicts") {
+            conflicts.push(check.copy(conflict, "ConflictState")?);
+        }
+        fields.insert("conflicts".into(), Value::Array(conflicts));
+        hydrate(&mut base);
+        let mut sequences = Vec::new();
+        if let Some(monitored) = packet.get("monitored") {
+            validate_monitored_snapshot(monitored)?;
+            sequences = items(monitored, "/commitmentSequences").to_vec();
+            if let Some(fields) = base.as_object_mut() {
+                let contracts = monitored.get("contracts");
+                fields.insert(
+                    "monitoredDeals".into(),
+                    json!({"contexts": [], "drafts": [], "contracts": contracts, "processedEventIds": []}),
+                );
+            }
+        }
+        self.state = MatchState::from_value(base).map_err(|error| EngineError::InvalidContent(error.to_string()))?;
+        self.prime_monitored_public_state_with(&sequences)?;
+        let world = to_value(&self.state)?;
+        let ids = ["/conflicts", "/sourceActions", "/operations"]
+            .iter()
+            .flat_map(|key| items(&world, key))
+            .map(|entry| text(entry, "id"))
+            .chain(self.state.instances.values().map(|card| card.id.as_str()));
+        self.state.next_serial = 1 + ids.map(trailing_serial).max().unwrap_or(0).max(0);
+        self.state.pending = None;
+        if text(packet, "continuation") == "ordinary-action"
+            && let Some(decision) = packet.pointer("/decision/decision")
+            && text(decision, "chooserSeat") == recipient
+        {
+            let pick = |key: &str| decision.get(key).cloned().unwrap_or(Value::Null);
+            let options: Vec<Value> = items(decision, "/options")
+                .iter()
+                .map(|option| json!({"id": option.get("id"), "label": option.get("label")}))
+                .collect();
+            let pending = json!({
+                "decisionId": pick("decisionId"), "chooserSeat": recipient, "kind": pick("kind"),
+                "optional": pick("optional"), "visibility": "public", "prompt": pick("prompt"),
+                "publicPrompt": pick("prompt"), "options": options, "min": pick("min"), "max": pick("max"),
+                "resume": {"flow": "action"},
+            });
+            self.state.pending = Some(
+                serde_json::from_value(pending).map_err(|error| EngineError::InvalidContent(error.to_string()))?,
+            );
+        }
+        Ok(self.state)
+    }
+
+    // ts: Engine.primeMonitoredPublicState, with the recipient's public commitment timing
+    pub(super) fn prime_monitored_public_state_with(&mut self, sequences: &[Value]) -> EngineResult<()> {
+        if self.state.monitored_deals.is_none() {
+            return Ok(());
+        }
+        self.state.monitored_seen = None;
+        self.prime_monitored_public_state()?;
+        if sequences.is_empty() {
+            return Ok(());
+        }
+        let actual: HashMap<String, String> = self.public_commitments()?.into_iter().collect();
+        let mut seen = HashSet::new();
+        for entry in sequences {
+            let key = text(entry, "key");
+            let actor = entry.get("actor").and_then(Value::as_str);
+            let sequence = number(entry, "/sequence");
+            if !seen.insert(key)
+                || actual.get(key).map(String::as_str) != actor
+                || sequence.is_none_or(|n| n < 0 || n > self.state.sequence)
+            {
+                return reject("Invalid public monitored commitment timing.");
+            }
+        }
+        if let Some(primed) = self.state.monitored_seen.as_mut() {
+            for commitment in &mut primed.commitments {
+                let given = sequences
+                    .iter()
+                    .find(|entry| text(entry, "key") == commitment.key && text(entry, "actor") == commitment.actor);
+                commitment.sequence = given.and_then(|entry| number(entry, "/sequence")).unwrap_or(0);
+            }
+        }
+        Ok(())
+    }
+}

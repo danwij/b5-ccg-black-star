@@ -348,6 +348,9 @@ impl Engine {
         // Collected first: these options test other characters' actions, which records their
         // offers before this seat's own replace them.
         let mercenary = self.context.mercenary_options;
+        if !mercenary && let Some(options) = self.sandbox_action_options(actor)? {
+            return Ok(options);
+        }
         let foreign = if mercenary || self.war_crimes_conflict(actor).is_some() {
             Vec::new()
         } else {
@@ -373,6 +376,35 @@ impl Engine {
             }
         }
         Ok(options)
+    }
+
+    /// The planner's participation-only menu: no draws, recruitment or foreign abilities.
+    /// A mandatory duty is a named stop, never an invented pass.
+    fn sandbox_action_options(&mut self, actor: &str) -> EngineResult<Option<Vec<Value>>> {
+        let Some(sandbox) = &self.context.sandbox else {
+            return Ok(None);
+        };
+        let foreign = sandbox.viewer != actor;
+        if !foreign && !sandbox.participation_only {
+            return Ok(None);
+        }
+        self.pass_duties_guard(actor)?;
+        let mut options = vec![serde_json::json!({"id": "pass", "label": "Pass"})];
+        if !foreign && !self.bogged_down(actor) {
+            for conflict in &self.state.conflicts {
+                if conflict.status == ConflictStateStatus::Initiated {
+                    let offered = self.participation_options(actor, conflict)?;
+                    options.extend(offered.into_iter().map(|(option, _)| option));
+                }
+            }
+        }
+        let mut allowed = Vec::new();
+        for option in options {
+            if !self.action_option_banned(option_id(&option))? {
+                allowed.push(option);
+            }
+        }
+        Ok(Some(allowed))
     }
 
     /// The end of `actionOptions`: replace this seat's performer records.
@@ -459,7 +491,7 @@ impl Engine {
         foreign: Vec<Value>,
     ) -> EngineResult<Collected> {
         // One card-behavior memo for the whole read, as TypeScript's stat cache scope.
-        self.with_behavior_scope(|| self.scoped_action_options(actor, foreign))
+        self.read_cache.enter(|| self.with_behavior_scope(|| self.scoped_action_options(actor, foreign)))
     }
 
     fn scoped_action_options(&self, actor: &str, foreign: Vec<Value>) -> EngineResult<Collected> {
@@ -1402,15 +1434,18 @@ impl Engine {
         actor: &str,
         collected: &mut Collected,
     ) -> EngineResult<()> {
-        // restoreRaceStatPlans
-        for source in self.character_action_sources(actor, None)? {
-            guard(
-                self.behaves(source, |b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.restore_race_turn_stats.is_some())
-                })?,
-                "restoreRaceStatPlans",
+        for plan in self.restore_race_stat_plans(actor)? {
+            let source = self
+                .state
+                .instances
+                .get(&plan.source)
+                .ok_or(EngineError::Invariant("restoreRaceStatPlans: the source"))?;
+            self.character_action_offer(
+                collected,
+                source,
+                json!({"id": plan.id, "label": plan.label}),
+                NativeCharacterActionKind::Effect,
+                None,
             )?;
         }
         for plan in self.alternate_pricing_plans(actor)? {

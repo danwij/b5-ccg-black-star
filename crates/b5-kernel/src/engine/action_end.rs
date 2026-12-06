@@ -29,7 +29,7 @@ fn named(value: impl serde::Serialize, text: &str) -> bool {
 
 impl Engine {
     /// Refuse when an in-play card's behavior satisfies `test`.
-    fn refuse_in_play(
+    pub(super) fn refuse_in_play(
         &self,
         path: &'static str,
         test: impl Fn(&CardInstance, &Behavior) -> bool,
@@ -231,7 +231,7 @@ impl Engine {
         self.queue_conflicts()
     }
 
-    fn apply_intervention_policies(&mut self) -> EngineResult<()> {
+    pub(super) fn apply_intervention_policies(&mut self) -> EngineResult<()> {
         let policies: Vec<_> = self.entry_policies(crate::model::ConflictEntryPoliciesKind::Intervention)
             .into_iter().filter(|policy| policy.done != Some(true)).cloned().collect();
         let turn = self.state.turn;

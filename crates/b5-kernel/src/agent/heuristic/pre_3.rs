@@ -11,7 +11,7 @@ impl<'a> Ctx<'a> {
             return effective.arr().iter().map(|t| t.s().to_owned()).collect();
         }
         let definition_id = card.at("definitionId");
-        let definition = if definition_id.truthy() { self.agent.definition(definition_id.s()) } else { Value::Null };
+        let definition = if definition_id.truthy() { self.agent.definition(definition_id.s()) } else { super::null() };
         definition
             .at("boldTraits")
             .arr()

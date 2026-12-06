@@ -20,7 +20,7 @@ use std::borrow::Cow;
 impl<'a> Reader<'a> {
     // ts: activeAgendaPolicies (stats.ts), the uncached read
     /// The agenda behaviors of the seat's face-up, unblanked agendas, in instance order.
-    pub(crate) fn active_agenda_policies(
+    pub(crate) fn uncached_active_agenda_policies(
         &self,
         seat_id: &str,
     ) -> EngineResult<Vec<Cow<'static, AgendaBehavior>>> {

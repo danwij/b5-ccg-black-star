@@ -50,7 +50,7 @@ impl<'a> Ctx<'a> {
         if !entry.at("identityAvailable").truthy() {
             return Some(0.0);
         }
-        let definition = if card.at("definitionId").truthy() { self.agent.definition(card.at("definitionId").s()) } else { Value::Null };
+        let definition = if card.at("definitionId").truthy() { self.agent.definition(card.at("definitionId").s()) } else { super::null() };
         if any_positive(card.at("marks"))
             || any_positive(definition.at("printedMarks"))
             || self.traits(card).iter().any(|t| matches!(t.as_str(), "Ambassador" | "Species Ambassador"))

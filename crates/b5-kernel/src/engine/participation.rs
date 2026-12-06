@@ -2117,7 +2117,7 @@ impl Engine {
     }
 
     // ts: Engine.eligiblePublicParticipationStrength
-    fn eligible_public_participation_strength(
+    pub(super) fn eligible_public_participation_strength(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,

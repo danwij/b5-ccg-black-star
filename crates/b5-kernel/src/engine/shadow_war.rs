@@ -8,7 +8,7 @@ impl<'a> Reader<'a> {
     // ts: tableEnhancements (stats.ts), the uncached read
     /// Enhancement effects active on the table: face up, unneutralized, unblanked, in Support or
     /// the Inner Circle, and (where the effect asks for one) enhancing a faction.
-    pub(crate) fn table_enhancements(
+    pub(crate) fn uncached_table_enhancements(
         &self,
     ) -> EngineResult<Vec<(&'a CardInstance, Cow<'static, EnhancementBehavior>)>> {
         let mut effects = Vec::new();

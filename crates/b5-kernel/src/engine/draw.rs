@@ -1220,6 +1220,9 @@ impl Engine {
     // ts: Engine.deck
     /// The seat's deck, top first. `replacementPlanningActor` is set only inside planning reads.
     pub(crate) fn deck(&self, seat_id: &str) -> Vec<String> {
+        if self.context.planning_actor.is_some() {
+            self.context.crossed_deck.set(true);
+        }
         self.state
             .deck_order
             .get(seat_id)

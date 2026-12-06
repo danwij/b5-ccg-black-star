@@ -74,15 +74,20 @@ impl Engine {
         Ok(label)
     }
 
-    // ts: Engine.characterServiceReady, for a retrieval
-    fn retrieval_service_ready(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+    // ts: Engine.characterServiceReady
+    pub(crate) fn character_service_ready(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        action: &str,
+    ) -> EngineResult<bool> {
         Ok(self.character_action_authority(actor, source)?
             && self.in_play(source)
             && !self.character_action_rotated(source)?
             && ((!source.neutralized && source.neutralized_at_turn != Some(self.state.turn))
                 || self.leaders_world_theo_allowed(source)?)
             && !self.host_text_blanked(source)?
-            && !self.action_banned(source, "retrieve-card")?
+            && !self.action_banned(source, action)?
             && self.can_rotate_for_activation(source, actor)?)
     }
 
@@ -96,7 +101,7 @@ impl Engine {
             return Ok(false);
         };
         let seat = faction(&self.state, actor)?;
-        if !self.retrieval_service_ready(actor, source)?
+        if !self.character_service_ready(actor, source, "retrieve-card")?
             || self.payment_spendable(seat)?
                 < spec.influence.map_or(0.0, |n| n.0) + self.host_rotate_influence_cost(source)?
         {

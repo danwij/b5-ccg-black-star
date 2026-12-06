@@ -183,7 +183,7 @@ const server = createServer((request, response) => {
     request.on("end", () => {
       try {
         if (size > 32768) throw new Error("Visual table is too large.");
-        const result = visualPlacement(JSON.parse(Buffer.concat(chunks).toString()));
+        const result = visualPlacement(JSON.parse(Buffer.concat(chunks).toString()), kernel.placement);
         response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
         response.end(JSON.stringify(result));
       } catch {
@@ -307,6 +307,13 @@ wss.on("connection", (socket, request) => {
     });
   });
 });
+
+// Idle matches leave memory when B5_IDLE_UNLOAD_MINUTES is a positive number; resume reopens them.
+const idleMinutes = Number(process.env.B5_IDLE_UNLOAD_MINUTES ?? 0);
+if (idleMinutes > 0) setInterval(() => {
+  gateway.unloadIdle(token => Boolean(sockets.get(token)?.size), idleMinutes * 60_000)
+    .catch(error => console.warn("Idle unload failed:", String(error)));
+}, 60_000).unref();
 
 server.listen(port, process.env.B5_BIND_HOST, () => {
   console.log(`B5 match server listening on ${(server.address() as import("node:net").AddressInfo).port} (match store: ${matchDbPath})`);

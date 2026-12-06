@@ -104,6 +104,65 @@ struct StructuralRequest {
     offers: Option<crate::engine::NativeOffers>,
 }
 
+/// Stage F operations that keep no session: one state and a registered catalog in, a value out.
+#[derive(Deserialize)]
+#[serde(tag = "op", rename_all = "kebab-case")]
+enum Stateless {
+    /// The card placement sandbox, on a fresh state.
+    PreviewPlacement {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        input: crate::engine::visual_placement::PlacementRequest,
+    },
+    CapturePublicState {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        recipient: String,
+    },
+    /// `snapshot` is a fresh state for the packet's factions.
+    ReconstructPublicState {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        packet: Value,
+        expected: Value,
+    },
+    /// `snapshot` is the lab's fresh state; the answer is the installed one.
+    InstallLab {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        request: crate::engine::lab_install::LabInstallRequest,
+    },
+    /// `baseline` is a fresh state for the match's factions.
+    ExportPublicHealing {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        baseline: Box<crate::model::MatchState>,
+        recipient: String,
+    },
+    /// `snapshot` is a fresh state for the packet's factions.
+    SimulatePublicHealing {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        packet: Value,
+        option: String,
+        expected: Value,
+        second: Option<String>,
+    },
+    ContinuationBoundaryProblem {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        baseline: Box<crate::model::MatchState>,
+        recipient: String,
+    },
+    /// `snapshot` is a fresh state for the position's factions.
+    SampleContinuation {
+        catalog: u32,
+        snapshot: Box<crate::model::MatchState>,
+        position: Value,
+        seed: u32,
+    },
+}
+
 /// One probe call's answer, with its cost for the harness's per-method totals.
 #[derive(Serialize)]
 struct ProbeAnswer {
@@ -221,6 +280,46 @@ impl Sessions {
             })
             .collect();
         Ok(serde_json::to_string(&answers)?)
+    }
+
+    fn stateless(&self, request: Stateless) -> Result<String, Box<dyn Error>> {
+        let engine = |catalog, snapshot: Box<crate::model::MatchState>| {
+            Ok::<_, Box<dyn Error>>(crate::engine::Engine::new(*snapshot, self.typed_content(catalog)?))
+        };
+        Ok(match request {
+            Stateless::PreviewPlacement { catalog, snapshot, input } => {
+                engine(catalog, snapshot)?.preview_visual_placement(&input)?.to_string()
+            }
+            Stateless::CapturePublicState { catalog, snapshot, recipient } => {
+                engine(catalog, snapshot)?.capture_public_state(&recipient)?.to_string()
+            }
+            Stateless::ReconstructPublicState { catalog, snapshot, packet, expected } => serde_json::to_string(
+                &engine(catalog, snapshot)?.reconstruct_public_state(&packet, &expected)?,
+            )?,
+            Stateless::InstallLab { catalog, snapshot, request } => {
+                let mut engine = engine(catalog, snapshot)?;
+                engine.install_lab(&request)?;
+                serde_json::to_string(&engine.state)?
+            }
+            Stateless::ExportPublicHealing { catalog, snapshot, baseline, recipient } => {
+                match engine(catalog, snapshot)?.export_public_healing(&recipient, &baseline)? {
+                    Ok(packet) => json!({"packet": packet}).to_string(),
+                    Err(issue) => json!({"issue": issue}).to_string(),
+                }
+            }
+            Stateless::SimulatePublicHealing { catalog, snapshot, packet, option, expected, second } => {
+                engine(catalog, snapshot)?
+                    .simulate_public_healing(&packet, &option, &expected, second.as_deref())?
+                    .to_string()
+            }
+            Stateless::ContinuationBoundaryProblem { catalog, snapshot, baseline, recipient } => json!(
+                engine(catalog, snapshot)?.continuation_boundary_problem(&recipient, &baseline)?
+            )
+            .to_string(),
+            Stateless::SampleContinuation { catalog, snapshot, position, seed } => {
+                serde_json::to_string(&engine(catalog, snapshot)?.sample_continuation(&position, seed)?)?
+            }
+        })
     }
 
     fn structural_apply(&self, request: StructuralRequest) -> Result<String, Box<dyn Error>> {
@@ -429,6 +528,14 @@ pub(super) fn resident_response(input: &str) -> String {
         Some("structural-apply") => serde_json::from_str::<StructuralRequest>(input)
             .map_err(Box::<dyn Error>::from)
             .and_then(|request| SESSIONS.with_borrow(|sessions| sessions.structural_apply(request))),
+        Some(
+            "preview-placement" | "capture-public-state" | "reconstruct-public-state" | "export-public-healing"
+            | "simulate-public-healing" | "continuation-boundary-problem" | "sample-continuation" | "install-lab",
+        ) => {
+            serde_json::from_str::<Stateless>(input)
+                .map_err(Box::<dyn Error>::from)
+                .and_then(|request| SESSIONS.with_borrow(|sessions| sessions.stateless(request)))
+        }
         _ => serde_json::from_str::<Request>(input)
             .map_err(Box::<dyn Error>::from)
             .and_then(|request| SESSIONS.with_borrow_mut(|sessions| sessions.execute(request)))

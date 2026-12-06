@@ -267,6 +267,53 @@ From `packages/rules-fixtures/cases/generated/rust-cases.json` in the merge work
   branches; only the merge worktree merges, runs the checks and pushes.
 - Items 2 (guard names) and 3 (method extractor) below are not done yet; `op-drafts.mjs` exists.
 
+**Stage F (2026-12-05, branch `claude/stage-f-resident-17770e`)**
+
+- **Ported and wired into `rust-resident`:** placement preview; public-state capture and
+  reconstruction; the monitored public snapshot. Contextual marks, monitored contracts and the
+  monitored controller were already in Rust. `apply` now runs the translated engine.
+- **Checks:** `rust-placement-parity.test.ts`: 1,768 printings match, 0 divergences, the rest hit
+  guards. `tools/kernel-parity/surface-parity.config.ts` over the reconstruction tests: 83 calls
+  match; 4 differences come from tests that plant private or stale data (`final-rule-visibility`
+  compares nothing, since its planted catalog field is refused).
+- **Regression from the switch:** 3 of 9 `rust-match-authority` tests now stop at guards the
+  board-gated path covered: `resolveActionNative: build`, `isaMembershipBlocked`,
+  `continueReadySustain: a different leadership source`.
+- **Also ported:** `public-action-sandbox.ts`, `public-world-state.ts`, `sampled-continuation.ts`
+  (`loadRustSandbox`; `rust-resident` routes `exportPlanningState` to it. The healing simulator and
+  sampler are called by TypeScript bots and offline tools, which do not call Rust yet).
+  `surface-parity.config.ts` over 7 test files: 268 calls match; 3 stop at
+  engine guards; 14 differences are tests planting malformed or private fields that the typed model
+  refuses outright. `phase4-shared-healing-five` compared nothing.
+- **Measured, not ported:** `installLab` with its helpers (139 lines) is the only engine code.
+  `tutorial.ts` (332) and `practice-decks.ts` (131) only call `apply` and `project`, so they need
+  the gateway to stop refusing them and to select the authority on their engines.
+- **Setup stays in TypeScript:** the preview and reconstruction take a fresh state built there.
+- **Authority is stricter than TypeScript:** it refuses a mismatched `matchId`, which one gateway
+  test (`repeated command id`) sends.
+- **Resident bridge (phase 5 item 1):** `node/bridge.rs`. Matches stay open in a handle table with
+  one shared catalog; gameplay commands run on the libuv pool, one ordered queue per match; a panic
+  poisons only its match, which reopens from the last accepted (saved) state.
+  `B5_IDLE_UNLOAD_MINUTES` (default off) persists and unloads matches with no human connected.
+  Tests: `rust-resident-bridge.test.ts`.
+- **Latency** (200 `setPreference` commands, probe build, P-cores, 9 other Rust processes running,
+  2 runs; `.b5-experiments/rust-resident-bridge-latency-20261205` with CPU profiles). Loop delay
+  mean: 1 match 6.0-6.5 to 1.8 ms, 4 matches 15.7-17.9 to 2.1-2.2 ms; p99 12.5 to 5.4 and 28 to
+  7-8 ms. Per-command median: 1 match 12 to 16-19 ms (**slower**), 4 matches 19-22 to 20 ms.
+  4-match total 1.6-1.8 s to 1.1 s. Not measured on gameplay commands or a release build.
+- **Lab, tutorial and practice** now run on `rust-resident`. `installLab` is ported: 3,497
+  single-placement installs match, 183 stop at guards (`rust-lab-parity.test.ts`; it exposed two
+  `entry.rs` bugs, fixed). Guards still block play: `restoreRaceStatPlans` stops the tutorial's
+  first card play. Of 94 practice deck pairings 35 open; the other 59 stop at
+  `resolveActionNative: build` (21), `civicTargetOptions` (17), `restoreRaceStatPlans` (10),
+  `expendableCandidates` (7), `assetOpportunityPreviews` (3) and `eventOpportunityPreview` (1).
+- **Authority command IDs:** it refuses an ID without a hyphen (`concede` in `finish-game.test.ts`).
+- **Fails at base:** `probe.rs` `every_listed_method_is_dispatched` (`METHODS` unsorted).
+- **Still on the main thread:** match setup, recording crash recovery, and parsing the returned
+  state, which Rust sends after every command to feed the TypeScript mirror used for saves.
+- **Rust is the authority:** in-place edits of `engine.state` are not read back (one gateway test,
+  `two humans finish a match`, does this and fails on `rust-resident`).
+
 ## 7b. Next steps, in order (2026-12-04)
 
 State: the Codex lanes' latest full run (`.b5-experiments/rust-port-lanes/cycle-05-batch-05-full-compile-retry2-20261204/full`)

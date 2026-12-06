@@ -245,9 +245,10 @@ function tutorialChoice(engine: Engine): TutorialChoice | undefined {
 
 /** Advance only computer decisions; player choices, including passes, always stop here. */
 export function settleTutorial(engine: Engine): void {
-  const state = engine.state.tutorial;
-  if (!state) return;
+  if (!engine.state.tutorial) return;
   for (let guard = 0; guard < 150; guard++) {
+    // Read each time: an authority may answer a command with a new state object.
+    const state = engine.state.tutorial!;
     if (state.stage === "sponsor-agenda" && trainingCard(engine, "A Rising Power").zone === "agenda") state.stage = "sponsor-fleet";
     if (state.stage === "sponsor-fleet" && trainingCard(engine, "Picket Fleet").zone === "support") state.stage = "develop";
     if (state.stage === "recruit" && susan(engine).zone === "support") state.stage = "promote";

@@ -234,6 +234,10 @@ impl Engine {
             }
             return self.begin_activate(actor, id);
         }
+        if option.starts_with("restore-race-stat:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.resolve_restore_race_stat(actor, option);
+        }
         if option.starts_with("retrieve-card:") {
             self.next_action_duties_guard(actor)?;
             self.participation_bans_guard(actor)?;

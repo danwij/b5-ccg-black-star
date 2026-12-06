@@ -229,12 +229,16 @@ export function recordGame(engine: Engine, options: {
     const actionLabel = command.kind === "submitChoice" && Array.isArray(selected)
       ? selected.map(id => engine.state.pending?.options.find(option => option.id === id)?.label ?? "Recorded choice").join(", ")
       : command.kind.replace(/([a-z])([A-Z])/g, "$1 $2");
+    const finish = <R extends { ok: boolean }>(result: R): R => {
+      if (result.ok && engine.state.version !== version) {
+        try { save(actor, command, actionLabel); }
+        catch (error) { recordingFailure = error; throw error; }
+      }
+      return result;
+    };
     const result = apply(actor, command);
-    if (result.ok && engine.state.version !== version) {
-      try { save(actor, command, actionLabel); }
-      catch (error) { recordingFailure = error; throw error; }
-    }
-    return result;
+    // An authority running off the event loop answers later.
+    return result instanceof Promise ? result.then(finish) as unknown as typeof result : finish(result);
   };
   return id;
 }

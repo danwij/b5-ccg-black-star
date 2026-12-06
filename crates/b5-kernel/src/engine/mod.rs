@@ -5,6 +5,7 @@
 //! conventions are in the crate README under "Structural engine conventions". Translated read-only
 //! methods are checked against TypeScript by the shadow harness's query probes (see [`probe`]).
 
+mod race_stats;
 mod abilities;
 mod ability_actions;
 mod action_end;
@@ -79,6 +80,7 @@ mod foreign_actions;
 mod host_tools;
 mod helpers;
 mod marked_plays;
+pub mod lab_install;
 mod marks;
 mod match_start;
 mod minor_action_probes;
@@ -118,6 +120,12 @@ mod proj_monitored;
 mod proj_preview_guards;
 mod proj_protection;
 mod proj_token_card;
+mod public_healing;
+mod public_reconstruction;
+mod public_world;
+mod sampled_continuation;
+pub mod planner;
+pub mod planner_agent;
 pub mod probe;
 mod special_attack;
 mod pump;
@@ -153,6 +161,7 @@ mod traits;
 mod telepathic_scan;
 mod turn_end;
 mod victory;
+pub mod visual_placement;
 mod zones;
 
 use crate::model::MatchState;
@@ -174,6 +183,8 @@ pub struct Engine {
     pub offers: NativeOffers,
     /// Card behaviors already worked out in the `&self` read in progress, if any.
     pub(crate) behavior_scope: behavior::BehaviorScope,
+    /// Table reads kept by the `&self` read in progress, if any.
+    pub(crate) read_cache: blanking::ReadCache,
 }
 
 /// ts: the value of `Engine.nativeCharacterOfferStates` for the current state. TypeScript keys it
@@ -209,6 +220,9 @@ pub struct NativeOffer {
 /// its TypeScript name in snake case and gains a translation with the first method that sets it.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct CommandContext {
+    /// ts: Engine.spatialPreview, with the thrown SpatialPreviewTarget: `Some(None)` is armed,
+    /// `Some(Some(target))` has stopped a play at its target.
+    pub(crate) spatial_preview: Option<Option<Option<String>>>,
     /// ts: Engine.timeJumpForecastStop: a Time Jump forecast stops before the next declaration.
     pub(crate) time_jump_forecast_stop: bool,
     /// ts: Engine.timeJumpForecastPath: the conflicts whose forecasts led to this one.
@@ -217,6 +231,11 @@ pub(crate) struct CommandContext {
     pub(crate) agenda_round_immediate_quote: bool,
     /// ts: Engine.replacementPlanningActor: the seat whose what-if world this engine is.
     pub(crate) planning_actor: Option<String>,
+    /// The turn planner's simulation limits (TypeScript patches its forked engine instead).
+    pub(crate) sandbox: Option<planner::Sandbox>,
+    /// A planning command read a draw pile: TypeScript's `deck` throws there. `deck` cannot
+    /// fail here, so the planner checks this after each command.
+    pub(crate) crossed_deck: Cell<bool>,
     /// ts: Engine.filteringPlanning: one scratch activation's deferred draw bundle.
     pub(crate) imperial_filtering_source: Option<String>,
     pub(crate) imperial_filtering_amounts: Option<(f64, f64)>,
@@ -344,6 +363,7 @@ impl Engine {
             context: CommandContext::default(),
             offers: NativeOffers::default(),
             behavior_scope: behavior::BehaviorScope::default(),
+            read_cache: blanking::ReadCache::default(),
         }
     }
 }
