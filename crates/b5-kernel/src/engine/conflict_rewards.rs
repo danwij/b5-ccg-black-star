@@ -7167,7 +7167,7 @@ impl Engine {
         let conflict_id =
             origin.unwrap_or_else(|| self.context.conflict_reward_context_id.clone());
         if lost > 0 {
-            self.queue_influence_loss_guard(seat)?;
+            self.queue_influence_loss_response(seat)?;
         }
         self.recurring_thirdspace_guard()?;
         if lost > 0
@@ -7214,7 +7214,7 @@ impl Engine {
             {
                 self.lose_influence(donor, 1.0, 3.0)?;
             }
-            self.queue_influence_loss_guard(donor)?;
+            self.queue_influence_loss_response(donor)?;
             if self.context.aftermath_play_context_id.is_none()
                 && let Some(id) = context.as_deref()
             {
@@ -7284,8 +7284,9 @@ impl Engine {
         )
     }
 
-    /// `queueInfluenceLossResponse`: only a face-down contingency for this trigger answers.
-    fn queue_influence_loss_guard(&self, seat: &str) -> EngineResult<()> {
+    // ts: Engine.queueInfluenceLossResponse
+    /// The prompt that answers a queued entry stays guarded as `promptInfluenceLossResponse`.
+    fn queue_influence_loss_response(&mut self, seat: &str) -> EngineResult<()> {
         if self.state.phase == PhaseName::Action {
             let order = self.turn_order();
             let cursor = usize::try_from(self.state.cursor).ok();
@@ -7297,13 +7298,36 @@ impl Engine {
                 return Ok(());
             }
         }
-        guard(
-            self.state
-                .instances
-                .values()
-                .any(|card| card.controller_seat == seat && card.face_down && self.in_play(card)),
-            "queueInfluenceLossResponse",
-        )
+        let mut entries: Vec<crate::model::InfluenceLossResponsesEntries> = Vec::new();
+        for card in controlled(&self.state.instances, seat) {
+            let Some(host) = self.contingency_host_live(card) else {
+                continue;
+            };
+            if card.face_down
+                && host.uncontrolled_global != Some(true)
+                && !self.host_text_blanked(card)?
+                && self.behavior(card)?.is_some_and(|behavior| {
+                    behavior.contingency.as_ref().is_some_and(|contingency| {
+                        super::sponsor_costs::js_name(&contingency.trigger).as_deref() == Some("loseInfluenceNotYourAction")
+                    })
+                })
+            {
+                entries.push(literal(json!({
+                    "id": card.id, "generation": card.entry_generation,
+                    "hostId": host.id, "hostGeneration": host.entry_generation,
+                }))?);
+            }
+        }
+        if entries.is_empty() {
+            return Ok(());
+        }
+        let id = format!("influence-loss-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let event = literal(json!({
+            "id": id, "seatId": seat, "turn": self.state.turn, "entries": entries, "revealed": [],
+        }))?;
+        self.state.influence_loss_responses.get_or_insert_default().push(event);
+        Ok(())
     }
 
     // ts: Engine.noteConflictLoss
