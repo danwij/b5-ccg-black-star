@@ -241,9 +241,9 @@ impl HeuristicAgent {
             })
             .collect();
         let improvements = ctx.purchase_improvements.borrow();
-        let ids: Vec<String> = weighted.iter().map(|option| option.id.clone()).collect();
-        for (at, id) in ids.iter().enumerate() {
-            for route in improvements.get(id).into_iter().flatten() {
+        for at in 0..weighted.len() {
+            let Some(routes) = weighted.get(at).and_then(|option| improvements.get(&option.id)) else { continue };
+            for route in routes {
                 let wanted = format!("sponsor:{}", route.at("cardRef").s());
                 let direct = weighted.iter().find(|o| o.id == wanted).map(|o| o.score);
                 if let (Some(direct), Some(option)) = (direct.filter(|score| *score > 0.0), weighted.get_mut(at)) {
@@ -253,9 +253,21 @@ impl HeuristicAgent {
                 }
             }
         }
-        let index = |id: &str| options.iter().position(|option| option.at("id").is(id)).map_or(-1.0, |at| at as f64);
-        js::sort_by(&mut weighted, |a, b| js::ord(b.score - a.score).then_with(|| js::ord(index(&a.id) - index(&b.id))));
-        Ok(weighted)
+        // Score, then the first offered position of the id; sort the keys, not the options.
+        let mut offered: HashMap<&str, usize> = HashMap::with_capacity(options.len());
+        for (at, option) in options.iter().enumerate() {
+            if let Some(id) = option.at("id").as_str() {
+                offered.entry(id).or_insert(at);
+            }
+        }
+        let mut order: Vec<(f64, f64, usize)> = weighted
+            .iter()
+            .enumerate()
+            .map(|(at, o)| (o.score, offered.get(o.id.as_str()).map_or(-1.0, |&first| first as f64), at))
+            .collect();
+        js::sort_by(&mut order, |a, b| js::ord(b.0 - a.0).then_with(|| js::ord(a.1 - b.1)));
+        let mut unsorted: Vec<Option<Scored>> = weighted.into_iter().map(Some).collect();
+        Ok(order.iter().filter_map(|&(_, _, at)| unsorted.get_mut(at).and_then(Option::take)).collect())
     }
 
     // ts: HeuristicAgent.choose
