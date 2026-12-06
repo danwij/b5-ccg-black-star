@@ -2218,9 +2218,8 @@ impl Engine {
         {
             return Ok(false);
         }
-        let policy = event.ops.iter().find_map(|op| match op {
-            EffectOp::Object84(policy) => Some(policy.kind),
-            _ => None,
+        let policy = event.ops.iter().find_map(|op| {
+            if let EffectOp::Object84(policy) = op { Some(policy.kind) } else { None }
         });
         if policy == Some(crate::model::ParticipationPolicyKind::Highest)
             && !self
