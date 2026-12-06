@@ -3116,7 +3116,7 @@ impl Engine {
             if !self.event_tension_target_legal(actor, event, &seat)? {
                 return rejected(format!(
                     "Requires tension of {} toward the target race.",
-                    crate::model::js::number_to_string(required.0)
+                    js::number_to_string(required.0)
                 ));
             }
         }
@@ -4712,7 +4712,7 @@ impl Engine {
         let mut needed = required.0;
         if needed == 5.0 && event.ops.iter().any(|op| op.op() == "declareWarState") {
             let mut manifest = false;
-            for source in self.ongoing_sources(crate::model::OngoingCardPolicy::Manifest)? {
+            for source in self.ongoing_sources(OngoingCardPolicy::Manifest)? {
                 manifest = manifest || source.controller_seat == actor;
             }
             if manifest {
