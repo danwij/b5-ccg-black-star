@@ -1486,7 +1486,11 @@ impl Run<'_> {
                     (Some(Position::Key(key)), None) => { parent.as_object_mut().map(|object| object.shift_remove(&key)); }
                     (Some(Position::Index(at)), Some(value)) => match parent.get_mut(at) {
                         Some(slot) => *slot = value,
-                        None => return failed(format!("no element {at}")),
+                        // `items[items.length] = x` appends, as in the TypeScript harness.
+                        None => match parent.as_array_mut().filter(|items| at == items.len()) {
+                            Some(items) => items.push(value),
+                            None => return failed(format!("no element {at}")),
+                        },
                     },
                     (Some(Position::Index(at)), None) => {
                         if let Some(items) = parent.as_array_mut().filter(|items| at < items.len()) { items.remove(at); }

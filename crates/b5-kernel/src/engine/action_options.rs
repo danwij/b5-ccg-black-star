@@ -1579,7 +1579,7 @@ impl Engine {
                 }));
             }
             if self.context.native_character_selection.is_none()
-                && let Some(option) = self.event_action_option(actor, card)?
+                && let Some(option) = self.event_action_option(actor, card, true)?
             {
                 collected
                     .event_sources
@@ -1729,7 +1729,12 @@ impl Engine {
     }
 
     // ts: Engine.eventActionOption
-    fn event_action_option(&self, actor: &str, card: &CardInstance) -> EngineResult<Option<Value>> {
+    pub(crate) fn event_action_option(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        include_retrieval: bool,
+    ) -> EngineResult<Option<Value>> {
         let Some(behavior) = self.behavior(card)? else {
             return Ok(None);
         };
@@ -1828,6 +1833,17 @@ impl Engine {
             option.insert("developmentChoices".to_owned(), Value::Array(quotes));
         }
         if !self.context.offers_only
+            && let Some(quotes) = self.discard_retrieval_previews(actor, card)?
+        {
+            option.insert("retrievalChoices".to_owned(), Value::Array(quotes));
+        }
+        if include_retrieval
+            && !self.context.offers_only
+            && let Some(quotes) = self.event_retrieval_previews(actor, card)?
+        {
+            option.insert("eventRetrieval".to_owned(), Value::Array(quotes));
+        }
+        if !self.context.offers_only
             && let Some(quotes) = self.participation_tactic_previews(actor, card, None, None, None)?
         {
             option.insert("participationTactics".to_owned(), Value::Array(quotes));
@@ -1848,10 +1864,34 @@ impl Engine {
         event: &EventBehavior,
         seat: &FactionState,
     ) -> EngineResult<Option<Vec<String>>> {
-        guard(
-            behavior_id == "event.you-are-not-ready",
-            "eventActionOption: conflict target refs",
-        )?;
+        if behavior_id == "event.you-are-not-ready" {
+            let spendable = self.payment_spendable(seat)?;
+            let mut refs = Vec::new();
+            for conflict in &self.state.conflicts {
+                if !matches!(
+                    conflict.status,
+                    ConflictStateStatus::Initiated | ConflictStateStatus::Declared
+                ) || conflict.face_down
+                {
+                    continue;
+                }
+                let Some(host) = conflict
+                    .card_instance_id
+                    .as_deref()
+                    .filter(|id| !id.is_empty())
+                    .and_then(|id| self.state.instances.get(id))
+                else {
+                    continue;
+                };
+                if self.in_play(host)
+                    && !self.event_host_protected(actor, Some(&conflict.id), Some("conflict"), None)?
+                    && self.event_influence_cost(actor, card, Some(&conflict.id))? <= spendable
+                {
+                    refs.push(conflict.id.clone());
+                }
+            }
+            return Ok(Some(refs));
+        }
         if !matches!(
             event.target,
             EventBehaviorTarget::Character | EventBehaviorTarget::ControlledCharacter

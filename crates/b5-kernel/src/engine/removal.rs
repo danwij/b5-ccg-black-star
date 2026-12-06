@@ -202,6 +202,7 @@ impl Engine {
             }
         }
         if let Some(context) = self.context.conflict_reward_context_id.clone()
+            && self.context.aftermath_play_context_id.is_none()
             && !self.context.recording_conflict_discard
         {
             if zone == ZoneName::Removed {
@@ -210,9 +211,13 @@ impl Engine {
                     "A printed conflict effect removed a card from the game.",
                 );
             } else if self.in_play(self.removal_card(id)?) {
-                return Err(EngineError::Unsupported(
-                    "applyOps: discardEnhancementReversibly",
-                ));
+                let controller = self.removal_card(id)?.controller_seat.clone();
+                let actor = self.context.conditional_effect_actor.clone().unwrap_or(controller);
+                let op = literal(json!({ "op": "discardEnhancementReversibly" }))?;
+                self.context.recording_conflict_discard = true;
+                let result = self.apply_ops(&actor, id, &[op], &[id.to_owned()]);
+                self.context.recording_conflict_discard = false;
+                return result;
             }
         }
         self.with_discard_batch(|engine| engine.remove_from_zone(id, zone))

@@ -360,6 +360,7 @@ impl Engine {
     pub(crate) fn apply_conflict_card_rewards(&mut self, id: &str) -> EngineResult<()> {
         self.recurring_rewards(id)?;
         let inspection = self.conflict_reward_guards(id)?;
+        self.apply_requested_conflict_rewards(id)?;
         self.apply_vital_interests(id)?;
         self.record_conflict_turn_obligations(id)?;
         self.apply_character_outcome_rewards(id)?;
@@ -523,12 +524,6 @@ impl Engine {
             guard(
                 rule.resolution_policy.is_some() && won,
                 "applyResolutionPolicy",
-            )?;
-            guard(
-                truthy(rule.limited_strike)
-                    || truthy(rule.gunboat_diplomacy)
-                    || truthy(rule.knowledge_power_choice),
-                "applyRequestedConflictRewards",
             )?;
             guard(
                 won && !blanked && truthy(rule.psi_attack_sustain),
@@ -1067,10 +1062,12 @@ impl Engine {
                 )?;
             }
         }
-        guard(
-            is_won && rule.racial_treaty.is_some() && target_faction.is_some(),
-            "createRacialTreaty",
-        )?;
+        if is_won
+            && let Some(kind) = rule.racial_treaty
+            && target_faction.is_some()
+        {
+            self.create_racial_treaty(id, card_id, kind)?;
+        }
         if is_won && rule.pair_target == Some(crate::model::ConflictBehaviorPairTarget::NonAggression) {
             self.create_non_aggression(id)?;
         }
@@ -1368,6 +1365,20 @@ impl Engine {
         ops: &[EffectOp],
         targets: &[String],
     ) -> EngineResult<()> {
+        // ts: Engine.conditionalEffectActor, set for the whole of applyApplicableOps.
+        let prior = self.context.conditional_effect_actor.replace(actor.to_owned());
+        let result = self.apply_ops_body(actor, source_id, ops, targets);
+        self.context.conditional_effect_actor = prior;
+        result
+    }
+
+    fn apply_ops_body(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        ops: &[EffectOp],
+        targets: &[String],
+    ) -> EngineResult<()> {
         let source = self
             .state
             .instances
@@ -1510,6 +1521,35 @@ impl Engine {
                 let name = self.def(self.instance(source_id)?)?.name.clone();
                 self.log("public", &format!("{name} becomes a faction enhancement for {}.", self.name(actor)), None)?;
                 self.check_shadow_war_threshold()?;
+                continue;
+            }
+            if op.op() == "opportunismTransfers" {
+                let current = self.current_resolving()?.map(|conflict| conflict.id.clone());
+                if let Some(conflict_id) = current
+                    && self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
+                {
+                    let turn = self.state.turn;
+                    let payers: Vec<String> = active_factions(&self.state)
+                        .filter(|seat| {
+                            seat.seat_id != actor
+                                && seat.influence_rating > 3
+                                && self.state.operations.iter().any(|operation| {
+                                    operation.seat_id == seat.seat_id
+                                        && operation.amount > 0
+                                        && !operation.reversed
+                                        && operation.effect_turn == Some(turn)
+                                        && operation.conflict_id.as_deref().is_some_and(|id| id != conflict_id)
+                                        && operation_kind(operation).is_ok_and(|kind| kind == "gainInfluence")
+                                })
+                        })
+                        .map(|seat| seat.seat_id.clone())
+                        .collect();
+                    for payer in payers {
+                        let loss = literal(json!({"op":"loseInfluence","amount":1}))?;
+                        self.apply_ops(actor, source_id, &[loss], &[format!("seat:{payer}")])?;
+                        self.gain_under_policies_with_printing(actor, 1.0, Some(&conflict_id), None, true)?;
+                    }
+                }
                 continue;
             }
             if let EffectOp::Object34(discard) = op {
