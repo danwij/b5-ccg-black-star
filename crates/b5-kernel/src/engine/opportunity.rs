@@ -97,7 +97,7 @@ struct Threat {
 
 /// The parts of `controlMeasure` an opportunity preview reads.
 #[derive(Debug)]
-struct Control {
+pub(super) struct Control {
     margins: Vec<Margin>,
     threats: Vec<Threat>,
     assets: Vec<Asset>,
@@ -726,7 +726,7 @@ impl Engine {
     }
 
     // ts: Engine.controlMeasure, as actionOpportunityControlMeasure asks it
-    fn opportunity_control(
+    pub(super) fn opportunity_control(
         &self,
         actor: &str,
         excluded: &BTreeSet<String>,
@@ -1955,7 +1955,7 @@ fn committed_to(conflict: &ConflictState, fleet_id: &str) -> bool {
 
 // ts: Engine.planningControlDelta
 /// Threats are always empty here: a measured attack is reported as untranslated.
-fn control_delta(before: &Control, after: &Control, target: &str) -> EngineResult<Value> {
+pub(super) fn control_delta(before: &Control, after: &Control, target: &str) -> EngineResult<Value> {
     let mut conflicts = Vec::new();
     for margin in &before.margins {
         let Some(next) = after
