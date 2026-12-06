@@ -2770,6 +2770,16 @@ impl Engine {
         id: &str,
         damage_source: Option<&str>,
     ) -> EngineResult<()> {
+        self.check_neutralization_with(id, damage_source, false)
+    }
+
+    /// `checkNeutralization(card, damageSourceId, fromAftermath)`.
+    pub(crate) fn check_neutralization_with(
+        &mut self,
+        id: &str,
+        damage_source: Option<&str>,
+        from_aftermath: bool,
+    ) -> EngineResult<()> {
         let card = self.instance(id)?;
         guard(card.medical_treatment.is_some(), "settleMedicalTreatment")?;
         if card.normal_damage < 1
@@ -2800,7 +2810,7 @@ impl Engine {
         let card = self.attack_card_mut(id)?;
         card.normal_damage = 0;
         card.severe_damage += excess;
-        self.mark_neutralized(id)?;
+        self.mark_neutralized_with(id, from_aftermath)?;
         if self.attack_card(id)?.zone == ZoneName::Hand {
             return Ok(());
         }
@@ -2840,6 +2850,11 @@ impl Engine {
 
     // ts: Engine.markNeutralized
     pub(crate) fn mark_neutralized(&mut self, id: &str) -> EngineResult<()> {
+        self.mark_neutralized_with(id, false)
+    }
+
+    /// `markNeutralized(card, fromAftermath)`.
+    pub(crate) fn mark_neutralized_with(&mut self, id: &str, explicit_from_aftermath: bool) -> EngineResult<()> {
         if !self.effect_application_allows(id)? {
             return Ok(());
         }
@@ -2974,7 +2989,7 @@ impl Engine {
         let current = self.current_resolving()?.map(|c| c.id.clone());
         let rewarding = self.context.conflict_reward_context_id.clone();
         // A neutralization inside an aftermath play is not recorded for recovery.
-        let from_aftermath = self.context.aftermath_play_context_id.is_some();
+        let from_aftermath = explicit_from_aftermath || self.context.aftermath_play_context_id.is_some();
         let combatant = matches!(card_type, CardType::Character | CardType::Fleet);
         let recovery_type = !from_aftermath && combatant;
         let type_value = text(card_type)?;
