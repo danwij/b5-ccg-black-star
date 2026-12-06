@@ -1368,6 +1368,20 @@ impl Engine {
         ops: &[EffectOp],
         targets: &[String],
     ) -> EngineResult<()> {
+        // ts: Engine.conditionalEffectActor, set for the whole of applyApplicableOps.
+        let prior = self.context.conditional_effect_actor.replace(actor.to_owned());
+        let result = self.apply_ops_body(actor, source_id, ops, targets);
+        self.context.conditional_effect_actor = prior;
+        result
+    }
+
+    fn apply_ops_body(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        ops: &[EffectOp],
+        targets: &[String],
+    ) -> EngineResult<()> {
         let source = self
             .state
             .instances
