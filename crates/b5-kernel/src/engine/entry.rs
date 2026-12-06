@@ -1217,18 +1217,34 @@ impl Engine {
                     .is_empty(),
             "applySponsoredAbilityRules",
         )?;
+        // ts: enterPlay queues each agenda that pays income when a Psi Corps card is sponsored.
+        let mut income = Vec::new();
         if self.instance_psi_corps(card)? {
+            let rating = self.reader().effective_influence_rating(faction(&self.state, sponsoring)?)?;
             for source in controlled(&self.state.instances, sponsoring) {
-                guard(
-                    source.zone == ZoneName::Agenda
-                        && source.id != id
-                        && !source.face_down
-                        && self.behavior(source)?.is_some_and(|b| {
-                            b.agenda.as_ref().is_some_and(|a| a.sponsor_corps_income_below.is_some())
-                        }),
-                    "enterPlay: Psi Corps income",
-                )?;
+                if source.zone != ZoneName::Agenda
+                    || source.id == id
+                    || source.face_down
+                    || self.host_text_blanked(source)?
+                {
+                    continue;
+                }
+                let limit = self
+                    .behavior(source)?
+                    .and_then(|b| b.agenda.as_ref().and_then(|a| a.sponsor_corps_income_below));
+                if limit.is_some_and(|limit| rating < limit.0) {
+                    income.push(crate::model::CorpsSponsorIncome {
+                        source_id: source.id.clone(),
+                        generation: source.entry_generation,
+                        actor: sponsoring.to_owned(),
+                        card_id: id.to_owned(),
+                        card_generation: card.entry_generation,
+                    });
+                }
             }
+        }
+        if !income.is_empty() {
+            self.state.corps_sponsor_income.get_or_insert_with(Vec::new).extend(income);
         }
         self.other_loyal_card_sponsored(sponsoring, id)
     }

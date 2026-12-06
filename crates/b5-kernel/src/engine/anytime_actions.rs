@@ -6,10 +6,13 @@
 
 use super::{
     Engine,
-    error::EngineResult,
+    error::{EngineError, EngineResult},
     helpers::controlled,
 };
-use crate::model::{CardType, ContinuityCardPolicy, ZoneName, js::number_to_string};
+use crate::model::{
+    CardType, ContinuityCardPolicy, FreeCharacterEntries, PremonitionReplaysResumeStack,
+    PremonitionReplaysResumeStackType, ZoneName, js::number_to_string,
+};
 use serde_json::{Value, json};
 
 fn action(id: String, label: String, explanation: &str) -> Value {
@@ -197,5 +200,46 @@ impl Engine {
             ));
         }
         Ok(actions)
+    }
+
+    // ts: Engine.freeCharacterEntry
+    /// Sponsor or promote a character for free; the interrupted decision resumes afterwards.
+    pub(crate) fn free_character_entry(&mut self, actor: &str, action_id: &str) -> EngineResult<()> {
+        if !self.anytime_actions(actor)?.iter().any(|action| {
+            action.get("id").and_then(Value::as_str) == Some(action_id)
+        }) {
+            return Err(EngineError::Rejected("That free entry is not currently legal.".to_owned()));
+        }
+        let mut parts = action_id.split(':').skip(1);
+        let (mode, source_id) = (parts.next().unwrap_or_default(), parts.next().unwrap_or_default());
+        let card_id = parts.nth(1).unwrap_or_default().to_owned();
+        let frame = FreeCharacterEntries {
+            combat_search_valen: None,
+            after_conflict_id: None,
+            card_id: card_id.clone(),
+            pending: self.state.pending.take(),
+            active_seat: self.state.active_seat.clone(),
+            response_queue: self.state.response_queue.clone(),
+            response_index: self.state.response_index,
+            revealed_this_trigger: self.state.revealed_this_trigger.clone(),
+            trigger_serial: self.state.trigger_serial,
+            acolyte_uses: self.state.acolyte_uses.take(),
+        };
+        self.state.free_character_entries.get_or_insert_with(Vec::new).push(frame);
+        self.state.resume_stack.push(PremonitionReplaysResumeStack {
+            r#type: PremonitionReplaysResumeStackType::AfterFreeEntry,
+            actor: actor.to_owned(),
+            substantive: false,
+        });
+        if mode == "sponsor" {
+            return self.finish_sponsor(actor, &card_id, source_id, actor);
+        }
+        let surcharge = self.unrest_play_surcharge(actor)?;
+        if let Some(error) = self.pay_influence(actor, surcharge)? {
+            return Err(EngineError::Rejected(error));
+        }
+        self.move_zone(&card_id, ZoneName::InnerCircle)?;
+        let summary = format!("{} promotes {} for free.", self.name(actor), self.def(self.instance(&card_id)?)?.name);
+        self.log("public", &summary, None)
     }
 }
