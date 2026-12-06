@@ -2293,7 +2293,7 @@ impl Engine {
         };
         if !active_factions(&self.state).any(|seat| seat.seat_id == chooser) {
             if stage == "allowance" && queue.len() > 1 {
-                return self.prompt_settlement_reward(id, stage, queue[1..].to_vec());
+                return self.prompt_settlement_reward(id, stage, queue.get(1..).unwrap_or_default().to_vec());
             }
             return Ok(false);
         }
@@ -2443,7 +2443,7 @@ impl Engine {
                 _ => Ok(()),
             }
         })?;
-        if stage == "allowance" && queue.len() > 1 && self.prompt_settlement_reward(&id, &stage, queue[1..].to_vec())? {
+        if stage == "allowance" && queue.len() > 1 && self.prompt_settlement_reward(&id, &stage, queue.get(1..).unwrap_or_default().to_vec())? {
             return Ok(());
         }
         self.continue_resolved_conflict(&id)
@@ -2608,7 +2608,7 @@ impl Engine {
         }).ok_or_else(expired)?;
         let source = conflict.card_instance_id.clone().filter(|s| self.state.instances.contains_key(s)).ok_or_else(expired)?;
         let initiator = conflict.initiator_seat.clone();
-        let option = ids[0].clone();
+        let option = ids.first().cloned().ok_or_else(expired)?;
         let entry_live = |card: &str, generation: i64| r.get("entries").and_then(|e| e.get(card)).and_then(Value::as_i64) == Some(generation);
         if r.get("kind").and_then(Value::as_str) == Some("grassroots") {
             if actor != initiator {
@@ -2698,7 +2698,7 @@ impl Engine {
             "heal" => "draw",
             _ => "aftermath",
         };
-        let queue = if stage == "draw" { queue[1..].to_vec() } else { queue };
+        let queue = if stage == "draw" { queue.get(1..).unwrap_or_default().to_vec() } else { queue };
         if !self.prompt_mars(&id, next, queue)? {
             self.continue_resolved_conflict(&id)?;
         }

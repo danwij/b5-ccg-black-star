@@ -263,7 +263,7 @@ impl Engine {
         if forecast.state.pending.is_some() {
             return Err(EngineError::Rejected("Unknown end-turn continuation".to_owned()));
         }
-        let cursor = self.turn_order().iter().position(|seat| seat == actor).map_or(-1, |at| at as i64);
+        let cursor = self.turn_order().iter().position(|seat| seat == actor).map_or(Ok(-1), i64::try_from).map_err(|_| EngineError::Invariant("nextConflictPreview: turn order"))?;
         let state = &mut forecast.state;
         state.turn += 1;
         state.phase = PhaseName::Conflict;
@@ -331,7 +331,7 @@ impl Engine {
             let Some(pending) = sim.state.pending.as_ref() else { break };
             let flow = pending.resume.get("flow").map(|flow| match flow {
                 Value::String(text) => text.clone(),
-                other => other.to_string(),
+                other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::Array(_) | Value::Object(_)) => other.to_string(),
             }).unwrap_or_else(|| "undefined".to_owned());
             if !flow.contains("conflict-target") {
                 break;
@@ -344,11 +344,12 @@ impl Engine {
         let Some(index) = sim.state.conflicts.iter().position(|c| !original.contains(&c.id) && c.card_instance_id.as_deref() == Some(card_id.as_str())) else {
             return Ok(None);
         };
-        sim.state.conflicts[index].status = ConflictStateStatus::Initiated;
-        sim.state.conflicts[index].face_down = false;
+        let entry = sim.state.conflicts.get_mut(index).ok_or(EngineError::Invariant("nextConflictPreview: the new conflict"))?;
+        entry.status = ConflictStateStatus::Initiated;
+        entry.face_down = false;
+        let conflict = entry.clone();
         sim.instance_mut(&card_id)?.face_down = false;
         sim.state.phase = PhaseName::Action;
-        let conflict = sim.state.conflicts[index].clone();
         let Some(strength) = sim.public_conflict_strength(&conflict)? else {
             return Ok(None);
         };

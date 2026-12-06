@@ -271,7 +271,7 @@ impl Engine {
         let kind_name = match kind {
             ConflictBehaviorRacialTreaty::Alliance => "alliance",
             ConflictBehaviorRacialTreaty::FreeTrade => "free-trade",
-            _ => "neutrality",
+            ConflictBehaviorRacialTreaty::Neutrality | ConflictBehaviorRacialTreaty::OfficerExchange => "neutrality",
         };
         let (actor_seat, target_seat) = (faction(&self.state, &initiator)?, faction(&self.state, &target)?);
         let races = [actor_seat.race.clone(), target_seat.race.clone()];
@@ -322,8 +322,9 @@ impl Engine {
             return Ok(());
         }
         for index in 0..self.state.factions.len() {
-            let desired = self.reader().diplomatic_rating_bonus_for(&self.state.factions[index])? as i64;
-            let seat = &mut self.state.factions[index];
+            let entry = self.state.factions.get(index).ok_or(EngineError::Invariant("reconcileDiplomaticRatings: a seat"))?;
+            let desired = super::helpers::safe_integer(self.reader().diplomatic_rating_bonus_for(entry)?, "diplomaticRatingBonus")?;
+            let seat = self.state.factions.get_mut(index).ok_or(EngineError::Invariant("reconcileDiplomaticRatings: a seat"))?;
             let prior = seat.diplomatic_rating_bonus.unwrap_or(0);
             if desired != prior {
                 seat.influence_rating = (seat.influence_rating + desired - prior).max(if seat.eliminated { 0 } else { 3 });
