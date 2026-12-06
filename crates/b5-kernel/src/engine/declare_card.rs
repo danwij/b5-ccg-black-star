@@ -1161,7 +1161,7 @@ impl Engine {
         let generation = self.instance(source)?.entry_generation;
         let mut options = Vec::new();
         for (pair, label) in self.agitation_targets(actor)? {
-            options.push(json!({"id":json!(pair).to_string(),"label":label}));
+            options.push(json!({"id":civic_option_id(&pair),"label":label}));
         }
         if options.is_empty() {
             return rejected("No legal political target.");
@@ -1212,7 +1212,7 @@ impl Engine {
         let behavior_id = partial.get("behaviorId").and_then(Value::as_str).unwrap_or("");
         let euphrates = behavior_id == "conflict.euphrates-treaty";
         let options: Vec<Value> = self.single_civic_targets(actor, behavior_id, euphrates)?.into_iter()
-            .map(|(endpoint, label)| json!({"id":json!([endpoint]).to_string(),"label":label}))
+            .map(|(endpoint, label)| json!({"id":civic_option_id(std::slice::from_ref(&endpoint)),"label":label}))
             .collect();
         if options.is_empty() {
             return rejected("No legal political target.");
@@ -1251,14 +1251,14 @@ impl Engine {
         let endpoints: Vec<String> = match behavior_id.as_str() {
             "conflict.agitation" => {
                 let found = self.agitation_targets(actor)?.into_iter()
-                    .find(|(pair, _)| json!(pair).to_string() == selected);
+                    .find(|(pair, _)| civic_option_id(pair) == selected);
                 let Some((pair, _)) = found else { return Err(changed()) };
                 pair.to_vec()
             }
             "conflict.euphrates-treaty" | "conflict.proof-of-genocide" => {
                 let euphrates = behavior_id == "conflict.euphrates-treaty";
                 let found = self.single_civic_targets(actor, &behavior_id, euphrates)?.into_iter()
-                    .find(|(endpoint, _)| json!([endpoint]).to_string() == selected);
+                    .find(|(endpoint, _)| civic_option_id(std::slice::from_ref(endpoint)) == selected);
                 let Some((endpoint, _)) = found else { return Err(changed()) };
                 vec![endpoint]
             }
@@ -3099,4 +3099,9 @@ impl Engine {
         conflict.target_faction_seat = Some(controller);
         self.next_declaration()
     }
+}
+
+/// ts: `JSON.stringify(endpoints)`, the id of a civic target option.
+fn civic_option_id(endpoints: &[String]) -> String {
+    json!(endpoints).to_string()
 }
