@@ -1102,7 +1102,7 @@ impl Engine {
             || spec.target_conflict_income == Some(true)
             || spec.choose_participation_abilities == Some(true)
         {
-            return unsupported("promptDrakhConflictDeclaration");
+            return self.prompt_drakh_conflict_declaration(actor, partial, spec);
         }
         if let Some(gate) = &spec.target_agenda {
             let copies = behavior.copy_entry_kind == Some(BehaviorCopyEntryKind::Agenda);
@@ -1509,6 +1509,129 @@ impl Engine {
         );
         resume.insert("targetGenerations".to_owned(), Value::Object(generations));
         Ok(resume)
+    }
+
+    // ts: Engine.defuseTargets and Engine.takingCreditTargets
+    fn drakh_target_conflicts(&self, actor: &str, defuse: bool) -> EngineResult<Vec<&crate::model::ConflictState>> {
+        let mut found = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.status != crate::model::ConflictStateStatus::Initiated {
+                continue;
+            }
+            let keep = if defuse {
+                conflict.r#type == "military" && !conflict.multi_side && conflict.initiator_seat != actor
+            } else {
+                match conflict.card_instance_id.as_deref().filter(|id| !id.is_empty()) {
+                    None => true,
+                    Some(id) => match self.state.instances.get(id) {
+                        Some(card) => self.def(card)?.name != "The Great Machine",
+                        None => return Err(EngineError::Invariant("a conflict card in play")),
+                    },
+                }
+            };
+            if keep {
+                found.push(conflict);
+            }
+        }
+        Ok(found)
+    }
+
+    // ts: Engine.promptDrakhConflictDeclaration
+    fn prompt_drakh_conflict_declaration(
+        &mut self,
+        actor: &str,
+        partial: Map<String, Value>,
+        spec: &ConflictBehavior,
+    ) -> EngineResult<()> {
+        let abilities = spec.choose_participation_abilities == Some(true);
+        let defuse = spec.continuity_policy == Some(crate::model::ContinuityCardPolicy::Defuse);
+        let options: Vec<Value> = if abilities {
+            crate::model::ABILITIES
+                .iter()
+                .map(|ability| json!({"id": super::participation::ability_text(*ability), "label": super::participation::ability_text(*ability)}))
+                .collect()
+        } else {
+            let mut options = Vec::new();
+            for conflict in self.drakh_target_conflicts(actor, defuse)? {
+                let label = match conflict.card_instance_id.as_deref().and_then(|id| self.state.instances.get(id)) {
+                    Some(card) => self.def(card)?.name.clone(),
+                    None => conflict.r#type.clone(),
+                };
+                options.push(json!({"id": conflict.id, "label": label}));
+            }
+            options
+        };
+        if options.is_empty() {
+            return rejected("There is no legal target conflict.");
+        }
+        let source_id = partial_text(&partial, "cardInstanceId").to_owned();
+        let generation = self.instance(&source_id)?.entry_generation;
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "chooser",
+                "prompt": if abilities {
+                    "Choose one to five abilities usable in this conflict."
+                } else {
+                    "Choose another conflict whose income to claim."
+                },
+                "publicPrompt": format!("{} is choosing conflict details.", self.name(actor)),
+                "options": options, "min": 1, "max": if abilities { 5 } else { 1 },
+            }),
+            literal(json!({
+                "flow": "drakh-declaration", "partial": partial, "sourceId": source_id,
+                "generation": generation,
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishDrakhDeclaration
+    pub(super) fn finish_drakh_declaration(
+        &mut self,
+        actor: &str,
+        ids: &[String],
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That declaration source changed.".to_owned());
+        let mut partial = resume_partial(pending)?;
+        let source = pending.resume.get("sourceId").and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id)).ok_or_else(changed)?;
+        if Some(source.entry_generation) != pending.resume.get("generation").and_then(Value::as_i64)
+            || source.zone != ZoneName::Support
+            || source.controller_seat != actor
+        {
+            return Err(changed());
+        }
+        let behavior = crate::engine::content::get_behavior(partial.get("behaviorId").and_then(Value::as_str))?;
+        let rule = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        if rule.is_some_and(|rule| rule.choose_participation_abilities == Some(true)) {
+            let named: Vec<crate::model::AbilityName> =
+                ids.iter().filter_map(|id| super::participation::ability_named(id)).collect();
+            let distinct = ids.iter().collect::<std::collections::BTreeSet<_>>().len() == ids.len();
+            if ids.is_empty() || ids.len() > 5 || !distinct || named.len() != ids.len() {
+                return rejected("Choose distinct native abilities.");
+            }
+            partial.insert("alternateParticipationAbilities".to_owned(), json!(ids));
+            let id = self.add_conflict(&partial)?;
+            self.conflict_mut(&id)?.chosen_participation_abilities = Some(named);
+        } else {
+            let defuse = rule.is_some_and(|rule| {
+                rule.continuity_policy == Some(crate::model::ContinuityCardPolicy::Defuse)
+            });
+            let target = match ids {
+                [only] => self.drakh_target_conflicts(actor, defuse)?
+                    .into_iter().find(|c| &c.id == only).map(|c| c.id.clone()),
+                _ => None,
+            };
+            let Some(target) = target else {
+                return rejected("That target conflict changed.");
+            };
+            let id = self.add_conflict(&partial)?;
+            self.conflict_mut(&id)?.target_conflict_id = Some(target);
+        }
+        self.state.cursor += 1;
+        self.prompt_conflict()
     }
 
     // ts: Engine.promptAgendaConflictTarget

@@ -1719,6 +1719,7 @@ impl Engine {
                     | "conflict-verdict-ability"
                     | "declare-psi-inspection"
                     | "civic-targets"
+                    | "drakh-declaration"
                     | "printed-conflict-target"
                     | "participant-tactic-target"
                     | "conflict-modifier-payment"
@@ -2608,6 +2609,9 @@ impl Engine {
         }
         if flow == Some("race-conflict-target") {
             return self.finish_race_conflict_target(actor, &option, pending);
+        }
+        if flow == Some("drakh-declaration") {
+            return self.finish_drakh_declaration(actor, option_ids, pending);
         }
         if flow == Some("civic-targets") {
             return self.finish_agitation_targets(actor, &option, pending);
