@@ -244,6 +244,7 @@ impl Engine {
             && !(status == "initiated"
                 && (generated_by_effect || matches!((text(partial, "origin"), text(partial, "behaviorId")),
                     (Some("agenda"), Some("conflict.secret-masters-pawn")))
+                    || partial.get("printedSource").is_some_and(Value::is_object)
                     || (self.state.phase == PhaseName::Action
                         && self.state.substep != "mercenary"
                         && text(partial, "origin") == Some("group")

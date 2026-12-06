@@ -346,7 +346,7 @@ impl Engine {
     }
 
     /// The packet from a view already projected; only its visible cards are read.
-    pub(crate) fn capture_public_state_from(&self, recipient: &str, view: &Value) -> EngineResult<Value> {
+    pub fn capture_public_state_from(&self, recipient: &str, view: &Value) -> EngineResult<Value> {
         self.read_cache.enter(|| self.scoped_capture(recipient, view))
     }
 

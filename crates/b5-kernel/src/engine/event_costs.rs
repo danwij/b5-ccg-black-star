@@ -818,7 +818,7 @@ impl Engine {
     }
 
     // ts: Engine.changePlanCharacters
-    fn change_plan_characters(&self, actor: &str, conflict: &ConflictState) -> EngineResult<usize> {
+    pub(crate) fn change_plan_characters(&self, actor: &str, conflict: &ConflictState) -> EngineResult<Vec<String>> {
         let mut ids: Vec<&str> = Vec::new();
         for entry in &conflict.commitments {
             if action_active(&self.state, entry.card_action_id.as_deref())
@@ -827,7 +827,7 @@ impl Engine {
                 ids.push(&entry.instance_id);
             }
         }
-        let mut count = 0;
+        let mut found = Vec::new();
         for id in ids {
             let Some(card) = self.state.instances.get(id) else {
                 continue;
@@ -842,10 +842,10 @@ impl Engine {
                             .is_none_or(|generation| generation == card.entry_generation)
                 })
             {
-                count += 1;
+                found.push(card.id.clone());
             }
         }
-        Ok(count)
+        Ok(found)
     }
 
     // ts: Engine.turnInfluenceGains
@@ -1168,7 +1168,7 @@ impl Engine {
         {
             let conflict = self.state.conflicts.iter().find(|c| c.id == target_id);
             return match conflict {
-                Some(conflict) => Ok(2.0 * length(self.change_plan_characters(actor, conflict)?)
+                Some(conflict) => Ok(2.0 * length(self.change_plan_characters(actor, conflict)?.len())
                     + self.unrest_play_surcharge(actor)?
                     + self.event_global_cost_surcharge()),
                 None => Ok(9_007_199_254_740_991.0),

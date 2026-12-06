@@ -78,7 +78,7 @@ impl Engine {
             || attacker.neutralized
             || attacker.neutralized_at_turn == Some(self.state.turn)
             || conflict.status != ConflictStateStatus::Initiated
-            || (!paid_rotation && !self.can_rotate_to_attack(attacker, conflict, rotation_payer)?)
+            || (!paid_rotation && !self.can_rotate_to_attack(attacker, Some(&conflict.id), rotation_payer)?)
             || self.cannot_declare_attack(attacker, Some(conflict))?
         {
             return Ok(Vec::new());
@@ -251,14 +251,14 @@ impl Engine {
     pub(crate) fn can_rotate_to_attack(
         &self,
         card: &CardInstance,
-        conflict: &ConflictState,
+        conflict_id: Option<&str>,
         actor: &str,
     ) -> EngineResult<bool> {
         if !self.messiah_rotation_allowed(card)? {
             return Ok(false);
         }
         let kind = self.rotation_kind(card, NativeCharacterActionKind::Attack);
-        if !self.messiah_action_allowed(card, kind, Some(&conflict.id))? {
+        if !self.messiah_action_allowed(card, kind, conflict_id)? {
             return Ok(false);
         }
         // ts: Engine.rotationAllowedForRecipient

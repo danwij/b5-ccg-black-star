@@ -1381,7 +1381,7 @@ impl Engine {
         Ok(())
     }
 
-    fn check_in_play_neutralization(&mut self) -> EngineResult<()> {
+    pub(super) fn check_in_play_neutralization(&mut self) -> EngineResult<()> {
         let ids: Vec<String> = self
             .state
             .instances
