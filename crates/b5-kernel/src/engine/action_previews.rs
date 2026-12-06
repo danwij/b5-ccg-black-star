@@ -366,10 +366,6 @@ impl Engine {
         if id == "event.shadow-strike" && hand && safe {
             return unsupported("shadowStrikePreviews");
         }
-        // participationTacticPreviews
-        if matches!(id, "event.ability-as-int-on-dip" | "event.obey") && hand && safe {
-            return unsupported("participationTacticPreviews");
-        }
         Ok(())
     }
 
