@@ -860,10 +860,21 @@ impl Engine {
                 }
             }
         }
-        guard(
-            sponsored && character.is_some_and(|c| c.on_sponsor_drakh_search.is_some()),
-            "enterPlay: a Drakh search",
-        )?;
+        if sponsored
+            && let Some(filter) = character.and_then(|c| c.on_sponsor_drakh_search.as_ref())
+            && !self.host_text_blanked(self.instance(id)?)?
+        {
+            // A Full Mobilization Drakh sponsorship rotates the sponsor host here although TypeScript
+            // does not (sponsor files, lane 3); the search would carry that difference on.
+            guard(
+                !self
+                    .agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Mobilization, Some(controller))?
+                    .is_empty(),
+                "enterPlay: a Drakh search under Full Mobilization",
+            )?;
+            let request = literal(json!({"actor": controller, "sourceId": id, "filter": filter}))?;
+            self.state.character_searches.get_or_insert_default().push(request);
+        }
         if sponsored
             && let Some(character) = character
             && let Some(ops) = character.on_sponsored.as_ref()
