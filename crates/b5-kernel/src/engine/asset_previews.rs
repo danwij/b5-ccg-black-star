@@ -12,7 +12,7 @@ use super::{
     sponsor_costs::Price,
     what_if::Recruit,
 };
-use crate::model::{CardInstance, ZoneName, js};
+use crate::model::{AbilityName, CardInstance, ConflictStateStatus, MarkName, ZoneName, js};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 
@@ -234,6 +234,203 @@ impl Engine {
         }
         Err(EngineError::Unsupported("councilVoteComparisons: a changed council voter"))
     }
+}
+
+impl Engine {
+    // ts: Engine.playShadowInfluence(actor, card, true)
+    fn preview_shadow_influence(&self, actor: &str, card: &CardInstance) -> EngineResult<f64> {
+        if let Some(selected) = self.selected_legacy_influence(actor, card, MarkName::Shadow)? {
+            return Ok(selected);
+        }
+        let shadow = self.state.shadow_influence as f64;
+        if self.legacy_side_available(actor, card, MarkName::Shadow)? {
+            return Ok(shadow.max(self.faction_mark_total(faction(&self.state, actor)?, MarkName::Shadow)?));
+        }
+        Ok(shadow)
+    }
+
+    // ts: Engine.shadowStrikePreviews
+    /// For a Shadow Strike in the actor's hand: what striking each affordable target would change.
+    pub(crate) fn shadow_strike_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        selected: Option<&str>,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        let behavior = self.behavior(source)?;
+        let Some(event) = behavior.as_ref().filter(|b| b.id == "event.shadow-strike").and_then(|b| b.event.as_ref()) else {
+            return Ok(None);
+        };
+        if source.zone != ZoneName::Hand || self.zone_seat(source) != actor || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        let threshold = self.preview_shadow_influence(actor, source)?;
+        let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+        let mut targets = Vec::new();
+        for target in self.ordinary_event_targets(actor, source, event)? {
+            if target.face_down || target.neutralized || selected.is_some_and(|id| id != target.id) {
+                continue;
+            }
+            let military = self.reader().current_ability(target, &*self.def(target)?, AbilityName::Military)?;
+            if military <= threshold && self.event_influence_cost(actor, source, Some(&target.id))? <= spendable {
+                targets.push(target.id.clone());
+            }
+        }
+        if targets.is_empty() {
+            return Ok(Some(Vec::new()));
+        }
+        rejected_none(self.measure_shadow_strike(actor, source, &targets, spendable).map(Some))
+    }
+
+    fn measure_shadow_strike(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        targets: &[String],
+        spendable: f64,
+    ) -> EngineResult<Vec<Value>> {
+        // All targets start from this same redacted board, before payment or effects.
+        let base = self.planning_world(actor)?;
+        let before = base.replacement_features()?;
+        let cards: Vec<String> =
+            base.state.instances.values().filter(|c| base.in_play(c) && !c.neutralized).map(|c| c.id.clone()).collect();
+        let mut margins = Vec::new();
+        for conflict in base.state.conflicts.iter().filter(|c| {
+            !c.face_down && c.status == ConflictStateStatus::Initiated && !c.multi_side
+        }) {
+            if let Some(strength) = base.public_conflict_strength(conflict)? {
+                margins.push((conflict.id.clone(), conflict_margin(&strength)));
+            }
+        }
+        let mut out = Vec::new();
+        for target in targets {
+            let influence_cost = self.event_influence_cost(actor, source, Some(target))?;
+            if influence_cost > spendable {
+                continue;
+            }
+            let mut query = base.what_if_world(actor);
+            if query.pay_influence(actor, influence_cost)?.is_some() {
+                continue;
+            }
+            query.apply_state_treatment(actor, &source.id, &json!({"kind": "shadow-strike"}), std::slice::from_ref(target))?;
+            query.move_zone(&source.id, ZoneName::Discard)?;
+            query.replacement_followup_branches(actor, 1, &mut |settled, _| {
+                let neutralized: Vec<&String> = cards
+                    .iter()
+                    .filter(|id| settled.state.instances.get(*id).is_some_and(|c| c.neutralized))
+                    .collect();
+                let mut conflicts = Vec::new();
+                for (id, before_margin) in &margins {
+                    let Some(conflict) = settled.state.conflicts.iter().find(|c| &c.id == id) else { continue };
+                    if let Some(strength) = settled.public_conflict_strength(conflict)? {
+                        conflicts.push(json!({"conflictId": id, "beforeMargin": number(*before_margin)?,
+                            "afterMargin": number(conflict_margin(&strength))?}));
+                    }
+                }
+                out.push(json!({
+                    "targetRef": target, "influenceCost": number(influence_cost)?, "neutralizedRefs": neutralized,
+                    "outcome": settled.replacement_outcome(&before, actor)?, "conflicts": conflicts,
+                }));
+                Ok(())
+            })?;
+        }
+        Ok(out)
+    }
+}
+
+impl Engine {
+    // ts: Engine.eyeDevelopmentPreviews and calculateEyeDevelopmentPreviews
+    /// For The Eye: what attaching it to each legal host would give that host's controller, with
+    /// each way to pay (or none when `paid`).
+    pub(crate) fn eye_development_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        host_id: Option<&str>,
+        paid: bool,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        if !self.behavior(source)?.is_some_and(|b| b.id == "enhancement.the-eye") || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        let seat = faction(&self.state, actor)?;
+        let definition = self.def(source)?;
+        let mut out = Vec::new();
+        for host in self.state.instances.values() {
+            if host.face_down || host_id.is_some_and(|id| id != host.id) || !self.enhancement_attachment_legal(source, host)? {
+                continue;
+            }
+            let mut probe = self.clone();
+            let copy = probe
+                .state
+                .instances
+                .get_mut(&source.id)
+                .ok_or(EngineError::Invariant("eyeDevelopmentPreviews: the Eye left the match"))?;
+            copy.zone = ZoneName::Support;
+            copy.face_down = false;
+            copy.attached_to = Some(host.id.clone());
+            probe.reconcile_direct_rating()?;
+            let recipient = &host.controller_seat;
+            let mut power = Vec::new();
+            for seat in active_factions(&self.state) {
+                power.push(json!({"seatId": seat.seat_id, "before": number(self.power_of(seat)?)?,
+                    "after": number(probe.power_of(faction(&probe.state, &seat.seat_id)?)?)?}));
+            }
+            let mut gain = Map::new();
+            gain.insert("hostRef".to_owned(), json!(host.id));
+            gain.insert("recipientSeat".to_owned(), json!(recipient));
+            gain.insert("ratingGain".to_owned(), json!(
+                faction(&probe.state, recipient)?.influence_rating - faction(&self.state, recipient)?.influence_rating
+            ));
+            gain.insert("destinyGain".to_owned(), number(
+                probe.mark_total(probe.instance(&host.id)?, MarkName::Destiny)? - self.mark_total(host, MarkName::Destiny)?
+            )?);
+            gain.insert("power".to_owned(), json!(power));
+            let quote = |cost: f64, sponsor: Option<&str>, rotation: Option<&str>| -> EngineResult<Value> {
+                let mut row = gain.clone();
+                row.insert("influenceCost".to_owned(), number(cost)?);
+                if let Some(sponsor) = sponsor {
+                    row.insert("sponsorRef".to_owned(), json!(sponsor));
+                }
+                if let Some(rotation) = rotation {
+                    row.insert("rotationRef".to_owned(), json!(rotation));
+                }
+                Ok(Value::Object(row))
+            };
+            if paid {
+                out.push(quote(0.0, None, None)?);
+                continue;
+            }
+            let mut candidate = source.clone();
+            candidate.sponsorship_host_id = Some(host.id.clone());
+            for sponsor in self.sponsorship_sponsors(seat, &candidate)? {
+                if !self.enhancement_sponsor_legal(&candidate, sponsor)? {
+                    continue;
+                }
+                let price = self.sponsor_instance_cost(seat, source, Some(&host.id), Some(&sponsor.id), 0.0)?;
+                if let Price::Cost(cost) = price
+                    && self.sponsor_affordable(seat, &candidate, sponsor, Some(price))?
+                {
+                    let named = js::truthy_number(self.named_sponsor_discount(sponsor, &definition)?);
+                    let rotation = (!named).then_some(sponsor.id.as_str());
+                    out.push(quote(self.sponsor_payable(seat, &definition, cost)?, Some(&sponsor.id), rotation)?);
+                }
+            }
+            if let Price::Cost(cost) = self.sponsor_instance_cost(seat, source, Some(&host.id), Some("faction"), 0.0)?
+                && self.faction_may_sponsor(seat, &candidate)?
+            {
+                let payable = self.sponsor_payable(seat, &definition, cost)?;
+                if payable <= self.payment_spendable(seat)? {
+                    out.push(quote(payable, Some("faction"), None)?);
+                }
+            }
+        }
+        Ok(Some(out))
+    }
+}
+
+fn conflict_margin(strength: &Value) -> f64 {
+    let read = |key: &str| strength.get(key).and_then(Value::as_f64).unwrap_or(0.0);
+    read("support") - read("opposition")
 }
 
 /// Each recruit before, with its view and cost after.

@@ -293,10 +293,17 @@ impl Engine {
             } else {
                 self.def(host)?.name.clone()
             };
-            options.push(json!({
+            let mut option = json!({
                 "id": host.id,
                 "label": format!("{name}: {} influence", js::number_to_string(cost)),
-            }));
+            });
+            if !self.context.offers_only
+                && let Some(eye) = self.eye_development_previews(actor, card, Some(&host.id), false)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("eyeDevelopment".to_owned(), json!(eye));
+            }
+            options.push(option);
             generations.insert(host.id.clone(), json!(host.entry_generation));
             costs.insert(host.id.clone(), json!(JsNumber(cost)));
         }
@@ -343,10 +350,7 @@ impl Engine {
                 || enhancement.is_some_and(|e| {
                     e.initiative_ability_snapshot.is_some() || e.personal_protection.is_some()
                 })
-                || matches!(
-                    behavior.id.as_str(),
-                    "enhancement.the-eye" | "enhancement.badge-gloves"
-                ),
+                || behavior.id == "enhancement.badge-gloves",
             "an enhancement host: option previews",
         )
     }
@@ -544,7 +548,14 @@ impl Engine {
             } else {
                 self.def(host)?.name.clone()
             };
-            options.push(json!({ "id": host.id, "label": label }));
+            let mut option = json!({ "id": host.id, "label": label });
+            if !self.context.offers_only
+                && let Some(eye) = self.eye_development_previews(actor, source, Some(&host.id), true)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("eyeDevelopment".to_owned(), json!(eye));
+            }
+            options.push(option);
             generations.insert(host.id.clone(), json!(host.entry_generation));
         }
         let partial = json!({

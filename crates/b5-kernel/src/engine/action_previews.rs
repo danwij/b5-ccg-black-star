@@ -63,10 +63,7 @@ impl Engine {
         if id == "group.influential-lords" {
             return unsupported("fixedSupportPreviews");
         }
-        // eyeDevelopmentPreviews
-        if id == "enhancement.the-eye" {
-            return unsupported("eyeDevelopmentPreviews");
-        }
+        // eyeDevelopmentPreviews is attached by the callers (asset_previews.rs).
         // supportAssetPreviews
         let half_psi = group
             .and_then(|group| group.activated.as_ref())
@@ -356,10 +353,7 @@ impl Engine {
         {
             return unsupported("eventRecoveryChoices");
         }
-        // shadowStrikePreviews
-        if id == "event.shadow-strike" && hand && safe {
-            return unsupported("shadowStrikePreviews");
-        }
+        // shadowStrikePreviews is attached by actionOptions (asset_previews.rs).
         // participationTacticPreviews
         if matches!(id, "event.ability-as-int-on-dip" | "event.obey") && hand && safe {
             return unsupported("participationTacticPreviews");

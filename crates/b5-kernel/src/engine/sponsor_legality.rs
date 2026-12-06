@@ -1305,7 +1305,7 @@ impl Engine {
     }
 
     // ts: Engine.selectedLegacyInfluence
-    pub(super) fn selected_legacy_influence(
+    pub(crate) fn selected_legacy_influence(
         &self,
         actor: &str,
         card: &CardInstance,

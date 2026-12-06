@@ -1721,6 +1721,12 @@ impl Engine {
         {
             fields.insert("assetOpportunity".to_owned(), json!(assets));
         }
+        if !self.context.offers_only
+            && let Some(eye) = self.eye_development_previews(actor, card, None, false)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("eyeDevelopment".to_owned(), json!(eye));
+        }
         if let Some(sponsor) = discounted
             && let Some(fields) = option.as_object_mut()
         {
@@ -1837,6 +1843,11 @@ impl Engine {
             && let Some(quotes) = self.event_development_previews(actor, card, None)?
         {
             option.insert("developmentChoices".to_owned(), Value::Array(quotes));
+        }
+        if !self.context.offers_only
+            && let Some(quotes) = self.shadow_strike_previews(actor, card, None)?
+        {
+            option.insert("shadowStrike".to_owned(), Value::Array(quotes));
         }
         if !self.context.offers_only
             && let Some(quotes) = self.discard_retrieval_previews(actor, card)?
