@@ -419,6 +419,18 @@ impl Engine {
         ability: AbilityName,
         amount: f64,
     ) -> EngineResult<Value> {
+        self.development_target_with(source, target, ability, amount, true)
+    }
+
+    // ts: Engine.developmentTarget
+    pub(super) fn development_target_with(
+        &self,
+        source: &CardInstance,
+        target: &CardInstance,
+        ability: AbilityName,
+        amount: f64,
+        rotates_source: bool,
+    ) -> EngineResult<Value> {
         let name = serde_json::to_value(ability).map_err(|error| {
             EngineError::Unrepresentable(format!("an ability name: {error}"))
         })?;
@@ -459,7 +471,7 @@ impl Engine {
                     continue;
                 }
                 let contribution =
-                    if source.id != target.id && self.joins(source, conflict, role)? {
+                    if rotates_source && source.id != target.id && self.joins(source, conflict, role)? {
                         current(source)?
                     } else {
                         0.0

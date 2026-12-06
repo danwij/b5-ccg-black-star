@@ -784,6 +784,12 @@ impl Engine {
                     .collect();
                 fields.insert("markDevelopmentChoices".to_owned(), Value::Array(mine));
             }
+            if !self.context.offers_only
+                && let Some(quotes) = self.event_development_previews(actor, card, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("developmentChoices".to_owned(), Value::Array(quotes));
+            }
             options.push(option);
             generations.insert(id.clone(), Value::from(target.entry_generation));
         }
@@ -879,14 +885,7 @@ impl Engine {
             ),
             "discardRetrievalPreviews",
         )?;
-        guard(
-            matches!(
-                event.target,
-                EventBehaviorTarget::Character | EventBehaviorTarget::ControlledCharacter
-            ) && !event.ops.is_empty()
-                && event.ops.iter().all(|op| op.op() == "continuousAbility"),
-            "eventDevelopmentPreviews",
-        )
+        Ok(())
     }
 
     // ts: Engine.ongoingProtected, for an event

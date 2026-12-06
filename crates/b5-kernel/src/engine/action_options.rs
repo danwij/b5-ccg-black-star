@@ -1710,6 +1710,11 @@ impl Engine {
         {
             option.insert("markDevelopmentChoices".to_owned(), Value::Array(quotes));
         }
+        if !self.context.offers_only
+            && let Some(quotes) = self.event_development_previews(actor, card, None)?
+        {
+            option.insert("developmentChoices".to_owned(), Value::Array(quotes));
+        }
         if let Some(refs) = target_refs {
             option.insert("targetRefs".to_owned(), json!(refs));
         }
