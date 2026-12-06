@@ -69,6 +69,9 @@ mod entry;
 pub mod error;
 mod event_costs;
 mod event_previews;
+mod what_if;
+mod deck_priority;
+mod asset_previews;
 mod events;
 mod faction_event;
 mod father_search;
@@ -102,6 +105,7 @@ mod discard_event;
 mod open_search;
 mod state_treatment;
 mod opportunity;
+mod protection_previews;
 mod outside_attack;
 mod participation;
 mod participation_command;
@@ -246,6 +250,10 @@ pub(crate) struct CommandContext {
     pub(crate) planning_actor: Option<String>,
     /// ts: Engine.opportunityDeclarationBoundary: a declaration preview stops after this seat declares.
     pub(crate) opportunity_declaration_boundary: Option<String>,
+    /// ts: Engine.priorityTransferBoundary: a priority walk stops before flagship transfers.
+    pub(crate) priority_transfer_boundary: bool,
+    /// ts: Engine.priorityDraws: a priority walk counts draws instead of making them.
+    pub(crate) priority_draws: Option<what_if::PriorityDraws>,
     /// The turn planner's simulation limits (TypeScript patches its forked engine instead).
     pub(crate) sandbox: Option<planner::Sandbox>,
     /// A planning command read a draw pile: TypeScript's `deck` throws there. `deck` cannot

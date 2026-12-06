@@ -268,11 +268,11 @@ impl Engine {
             }
             return self.apply_ops(&initiator, source, &[gain(1.0)?], &[]);
         }
-        // A free-trade treaty also sets a rating bonus that `reconcileDiplomaticRatings` must apply.
-        if kind == ConflictBehaviorRacialTreaty::FreeTrade {
-            return Err(EngineError::Unsupported("reconcileDiplomaticRatings: a free-trade rating bonus"));
-        }
-        let kind_name = if kind == ConflictBehaviorRacialTreaty::Alliance { "alliance" } else { "neutrality" };
+        let kind_name = match kind {
+            ConflictBehaviorRacialTreaty::Alliance => "alliance",
+            ConflictBehaviorRacialTreaty::FreeTrade => "free-trade",
+            ConflictBehaviorRacialTreaty::Neutrality | ConflictBehaviorRacialTreaty::OfficerExchange => "neutrality",
+        };
         let (actor_seat, target_seat) = (faction(&self.state, &initiator)?, faction(&self.state, &target)?);
         let races = [actor_seat.race.clone(), target_seat.race.clone()];
         // R2:p7:e4: the two partners use ratings immediately before either gain.
@@ -305,7 +305,30 @@ impl Engine {
                 self.add_relation(kind_name, [left, right], None)?;
                 if let Some(relation) = self.state.relations.last_mut() {
                     relation.treaty = Some(literal(treaty.clone())?);
+                    if kind_name == "free-trade" {
+                        relation.rating_bonus = Some(1);
+                    }
                 }
+            }
+        }
+        self.reconcile_diplomatic_ratings()
+    }
+
+    // ts: Engine.reconcileDiplomaticRatings
+    pub(crate) fn reconcile_diplomatic_ratings(&mut self) -> EngineResult<()> {
+        if !self.state.relations.iter().any(|r| r.rating_bonus.is_some_and(|bonus| bonus != 0))
+            && !self.state.factions.iter().any(|f| f.diplomatic_rating_bonus.is_some_and(|bonus| bonus != 0))
+        {
+            return Ok(());
+        }
+        for index in 0..self.state.factions.len() {
+            let entry = self.state.factions.get(index).ok_or(EngineError::Invariant("reconcileDiplomaticRatings: a seat"))?;
+            let desired = super::helpers::safe_integer(self.reader().diplomatic_rating_bonus_for(entry)?, "diplomaticRatingBonus")?;
+            let seat = self.state.factions.get_mut(index).ok_or(EngineError::Invariant("reconcileDiplomaticRatings: a seat"))?;
+            let prior = seat.diplomatic_rating_bonus.unwrap_or(0);
+            if desired != prior {
+                seat.influence_rating = (seat.influence_rating + desired - prior).max(if seat.eliminated { 0 } else { 3 });
+                seat.diplomatic_rating_bonus = (desired != 0).then_some(desired);
             }
         }
         Ok(())

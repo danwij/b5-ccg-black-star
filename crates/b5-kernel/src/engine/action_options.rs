@@ -1657,17 +1657,35 @@ impl Engine {
             fields.insert("handFiltering".to_owned(), json!(quotes));
         }
         if !self.context.offers_only
+            && let Some(quotes) = self.economy_protection_previews(actor, card, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("economyProtection".to_owned(), json!(quotes));
+        }
+        if !self.context.offers_only
+            && let Some(quotes) = self.personal_protection_previews(actor, card, None, false)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("protectionChoices".to_owned(), json!(quotes));
+        }
+        if !self.context.offers_only
             && let Some(preview) = self.board_development_preview(actor, card, Some(cost))?
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("boardDevelopment".to_owned(), preview);
+        }
+        if !self.context.offers_only
+            && let Some(assets) = self.asset_opportunity_previews(actor, card, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("assetOpportunity".to_owned(), json!(assets));
         }
         if let Some(sponsor) = discounted
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("discountedFleetSponsor".to_owned(), Value::String(sponsor));
         }
-        if let Some(assets) = self.support_asset_previews(actor, card)?
+        if let Some(assets) = self.support_asset_previews(actor, card, None, false)?
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("supportAssets".to_owned(), Value::Array(assets));
@@ -1755,6 +1773,11 @@ impl Engine {
         };
         let mut option = Map::new();
         option.insert("id".to_owned(), Value::from(format!("play:{}", card.id)));
+        if !self.context.offers_only
+            && let Some(plan) = self.next_conflict_preview(actor, card)?
+        {
+            option.insert("nextConflictPlan".to_owned(), plan);
+        }
         option.insert("influenceCost".to_owned(), json!(JsNumber::from(low)));
         if !self.context.offers_only && behavior.id == "event.emergency-repairs"
             && let Some(quotes) = self.emergency_repair_quotes(actor, card, event, None)?
@@ -1789,6 +1812,11 @@ impl Engine {
             && let Some(quotes) = self.event_retrieval_previews(actor, card)?
         {
             option.insert("eventRetrieval".to_owned(), Value::Array(quotes));
+        }
+        if !self.context.offers_only
+            && let Some(quotes) = self.participation_tactic_previews(actor, card, None, None, None)?
+        {
+            option.insert("participationTactics".to_owned(), Value::Array(quotes));
         }
         if let Some(refs) = target_refs {
             option.insert("targetRefs".to_owned(), json!(refs));

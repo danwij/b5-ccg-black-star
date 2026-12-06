@@ -15,7 +15,7 @@ use super::{
 use crate::model::{
     AbilityName, BehaviorIsaAftermathPolicy, CardInstance, CardType, Commitment, CommitmentRole,
     ConflictModifierKind, ConflictState, ConflictStateRecurringKind, ConflictStateStatus, ContinuityCardPolicy,
-    EnhancementOrContingencyOrAftermath, MarkName, OngoingCardPolicy, PhaseName, ShadowOrVorlon,
+    EnhancementOrContingencyOrAftermath, MarkName, ConflictBehaviorMultilateralOutcome, OngoingCardPolicy, PhaseName, ShadowOrVorlon,
     ParticipationPolicyKind, SupportOrOppose, TurnRuleKind, ZoneName,
     js::{self, number_to_string},
 };
@@ -925,22 +925,93 @@ impl Engine {
                 .any(|card| card.face_down && self.in_play(card))
     }
 
+    // ts: Engine.multilateralSides
+    pub(crate) fn multilateral_sides(&self, conflict: &ConflictState) -> EngineResult<Vec<String>> {
+        let printed = printed_conflict(conflict)?;
+        let kind = conflict_part(&printed).and_then(|rule| rule.multilateral_outcome);
+        let race = faction(&self.state, &conflict.initiator_seat)?.race.clone();
+        Ok(active_factions(&self.state)
+            .filter(|seat| match kind {
+                Some(ConflictBehaviorMultilateralOutcome::Fight) => conflict
+                    .multilateral_targets
+                    .as_ref()
+                    .is_some_and(|targets| targets.contains(&seat.seat_id)),
+                Some(ConflictBehaviorMultilateralOutcome::Elections | ConflictBehaviorMultilateralOutcome::Internecine) => seat.race == race,
+                _ => true,
+            })
+            .map(|seat| seat.seat_id.clone())
+            .collect())
+    }
+
+    // ts: Engine.liveMultiSideTotals
+    /// Side totals in JS insertion order. Manifest support is left to the scope guard.
+    pub(crate) fn live_multi_side_totals(&self, conflict: &ConflictState) -> EngineResult<Vec<(String, f64)>> {
+        self.strength_scope_guard(conflict)?;
+        fn add(sides: &mut Vec<(String, f64)>, seat: &str, amount: f64) {
+            match sides.iter_mut().find(|(name, _)| name == seat) {
+                Some((_, total)) => *total += amount,
+                None => sides.push((seat.to_owned(), amount)),
+            }
+        }
+        let printed = printed_conflict(conflict)?;
+        let rule = conflict_part(&printed);
+        let mut sides = Vec::new();
+        if rule.is_some_and(|rule| rule.ranked_resolution.is_some()) {
+            sides.extend(active_factions(&self.state).map(|seat| (seat.seat_id.clone(), 0.0)));
+        }
+        for (effect, amount) in self.active_strength_adjustments(conflict)? {
+            if effect.role == SupportOrOppose::Support
+                && let Some(side) = effect.side_seat.as_deref().filter(|side| !side.is_empty())
+            {
+                add(&mut sides, side, amount);
+            }
+        }
+        if let Some(automatic) = conflict.initiation_automatic_support.filter(|value| *value != 0) {
+            add(&mut sides, &conflict.initiator_seat, automatic as f64);
+        }
+        for entry in conflict.commitments.iter().chain(conflict.supplied_strength.iter().flatten()) {
+            add(&mut sides, &entry.side_seat, self.contribution(entry, conflict)?);
+        }
+        if let Some(kind) = rule.and_then(|rule| rule.multilateral_outcome) {
+            let allowed = self.multilateral_sides(conflict)?;
+            for id in &allowed {
+                add(&mut sides, id, 0.0);
+            }
+            sides.retain(|(id, _)| allowed.contains(id));
+            if kind == ConflictBehaviorMultilateralOutcome::Explore && self.state.phase == PhaseName::Resolution {
+                let reduction = 15.0 * self.state.vorlon_influence as f64;
+                for (_, total) in &mut sides {
+                    *total = (*total - reduction).max(0.0);
+                }
+            }
+        }
+        if let Some(base) = &conflict.prolonged_base {
+            for (seat, amount) in base.sides.iter() {
+                add(&mut sides, seat, amount.0);
+            }
+        }
+        Ok(sides)
+    }
+
     // ts: Engine.sideStandingPhrase
     pub(crate) fn side_standing_phrase(
         &self,
         conflict: &ConflictState,
-        role: SupportOrOppose,
+        side: &str,
     ) -> EngineResult<String> {
         if self.conflict_estimate_blocked(conflict) {
             return Ok("standing concealed".to_owned());
         }
-        guard(conflict.multi_side, "liveMultiSideTotals")?;
+        if conflict.multi_side {
+            let total = self.live_multi_side_totals(conflict)?;
+            let side = total.iter().find(|(seat, _)| seat == side).map_or(0.0, |(_, amount)| *amount);
+            return Ok(format!("that side is {}", number_to_string(side)));
+        }
         let (support, opposition) = self.conflict_strength(conflict)?;
-        Ok(match role {
-            SupportOrOppose::Oppose => {
-                format!("opposition is {}", number_to_string(opposition))
-            }
-            SupportOrOppose::Support => format!("support is {}", number_to_string(support)),
+        Ok(if side == "oppose" {
+            format!("opposition is {}", number_to_string(opposition))
+        } else {
+            format!("support is {}", number_to_string(support))
         })
     }
 
@@ -1116,14 +1187,14 @@ impl Engine {
         Ok(match role {
             SupportOrOppose::Oppose => format!(
                 "Oppose {short} with {who} — {}.",
-                self.side_standing_phrase(conflict, SupportOrOppose::Oppose)?
+                self.side_standing_phrase(conflict, "oppose")?
             ),
             SupportOrOppose::Support if conflict.multi_side => {
                 format!("Support a side of {short} with {who}.")
             }
             SupportOrOppose::Support => format!(
                 "Support {short} with {who} — {}.",
-                self.side_standing_phrase(conflict, SupportOrOppose::Support)?
+                self.side_standing_phrase(conflict, &conflict.initiator_seat)?
             ),
         })
     }

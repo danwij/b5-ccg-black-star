@@ -381,6 +381,7 @@ pub const METHODS: &[&str] = &[
     "leaveReady",
     "legalFactionEnhancementTargets",
     "legalSponsors",
+    "limitedStrikeSeatAllowed",
     "locationSponsorSaving",
     "log",
     "loseRating",
@@ -4140,6 +4141,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "interventionDiscardCharacters" if args.len() == 1 => {
             json(engine.intervention_discard_characters(arguments.text(0)?)?)
         }
+        "limitedStrikeSeatAllowed" => json(engine.limited_strike_seat_allowed(arguments.text(0)?, arguments.conflict(1)?)),
         "eventSelectionCards" => {
             json(engine.event_selection_cards(arguments.text(0)?, arguments.card(1)?)?)
         }
@@ -4560,6 +4562,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "markCompatible" => {
             let seat = arguments.seat_value(0)?;
             json(engine.mark_compatible(&seat, arguments.parsed(1)?)?)
+        }
+        "economyProtectionPreviews" if (2..=3).contains(&args.len()) => {
+            match engine.economy_protection_previews(arguments.text(0)?, arguments.card(1)?, arguments.optional_text(2)?)? {
+                Some(quotes) => json(quotes),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
         }
         "eventOpportunityPreview" if args.len() == 2 => {
             match engine.event_opportunity_preview(arguments.text(0)?, arguments.card(1)?)? {
