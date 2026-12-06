@@ -1509,6 +1509,35 @@ impl Engine {
                 self.check_shadow_war_threshold()?;
                 continue;
             }
+            if op.op() == "opportunismTransfers" {
+                let current = self.current_resolving()?.map(|conflict| conflict.id.clone());
+                if let Some(conflict_id) = current
+                    && self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
+                {
+                    let turn = self.state.turn;
+                    let payers: Vec<String> = active_factions(&self.state)
+                        .filter(|seat| {
+                            seat.seat_id != actor
+                                && seat.influence_rating > 3
+                                && self.state.operations.iter().any(|operation| {
+                                    operation.seat_id == seat.seat_id
+                                        && operation.amount > 0
+                                        && !operation.reversed
+                                        && operation.effect_turn == Some(turn)
+                                        && operation.conflict_id.as_deref().is_some_and(|id| id != conflict_id)
+                                        && operation_kind(operation).is_ok_and(|kind| kind == "gainInfluence")
+                                })
+                        })
+                        .map(|seat| seat.seat_id.clone())
+                        .collect();
+                    for payer in payers {
+                        let loss = literal(json!({"op":"loseInfluence","amount":1}))?;
+                        self.apply_ops(actor, source_id, &[loss], &[format!("seat:{payer}")])?;
+                        self.gain_under_policies_with_printing(actor, 1.0, Some(&conflict_id), None, true)?;
+                    }
+                }
+                continue;
+            }
             if let EffectOp::Object34(discard) = op {
                 let named: Vec<_> = targets.iter().map(String::as_str).collect();
                 let target = self.target_seat(&named, actor);
