@@ -49,8 +49,6 @@ impl Engine {
             return Ok(());
         }
         let id = behavior.id.as_str();
-        let enhancement = behavior.enhancement.as_ref();
-        let group = behavior.group.as_ref();
         // economyProtectionPreviews
         if matches!(
             id,
@@ -64,23 +62,11 @@ impl Engine {
             return unsupported("fixedSupportPreviews");
         }
         // eyeDevelopmentPreviews is attached by the callers (asset_previews.rs).
-        // supportAssetPreviews
-        let half_psi = group
-            .and_then(|group| group.activated.as_ref())
-            .and_then(|activated| activated.sustained_boost.as_ref())
-            .is_some_and(|boost| boost.target_half_psi.is_some());
-        if enhancement.is_some_and(|e| e.initiative_ability_snapshot.is_some()) && !half_psi {
-            return unsupported("supportAssetPreviews: an initiative snapshot");
-        }
         // weaponSuppressionPreviews: only an ability that blanks participant weapons.
         if activated_of(&behavior)
             .is_some_and(|activated| activated.blank_participant_weapons.is_some())
         {
             return unsupported("weaponSuppressionPreviews");
-        }
-        // personalProtectionPreviews
-        if enhancement.is_some_and(|e| e.personal_protection.is_some()) {
-            return unsupported("personalProtectionPreviews");
         }
         // attachedMarkPreviews
         if matches!(id, "enhancement.badge-gloves" | "aftermath.be-seeing-you") {
@@ -323,7 +309,6 @@ impl Engine {
         };
         let id = behavior.id.as_str();
         let safe = self.public_development_quote_safe();
-        let hand = source.zone == ZoneName::Hand && self.zone_seat(source) == actor;
         // coordinatedFirePreviews
         if event.selection == Some(EventBehaviorSelection::CoordinatedFire) && safe {
             return unsupported("coordinatedFirePreviews");
@@ -336,10 +321,7 @@ impl Engine {
             return unsupported("ambassadorOfferPreviews");
         }
         self.contextual_control_previews_guard(source)?;
-        // nextConflictPreview
-        if id == "event.concentrated-effort" && safe {
-            return unsupported("nextConflictPreview");
-        }
+        // nextConflictPreview: action_options.rs adds it.
         // Emergency Repairs has its own read-only quote.
         if id != "event.emergency-repairs" && source.controller_seat == actor
             && source.zone == ZoneName::Hand
@@ -353,11 +335,7 @@ impl Engine {
         {
             return unsupported("eventRecoveryChoices");
         }
-        // shadowStrikePreviews is attached by actionOptions (asset_previews.rs).
-        // participationTacticPreviews
-        if matches!(id, "event.ability-as-int-on-dip" | "event.obey") && hand && safe {
-            return unsupported("participationTacticPreviews");
-        }
+        // shadowStrikePreviews is attached by event_action_option (asset_previews.rs).
         Ok(())
     }
 

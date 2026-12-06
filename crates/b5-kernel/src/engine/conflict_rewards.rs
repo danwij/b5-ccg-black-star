@@ -3339,9 +3339,7 @@ impl Engine {
                 self.apply_condition_action(actor, source_id, kind, targets)
             }
             "fullyHealCharacter" => {
-                guard(!self.behavior(self.instance(source_id)?)?
-                    .is_some_and(|behavior| behavior.id == "conflict.watch-your-back")
-                    || op.get("recordUnneutralize").is_some(),"fullyHealCharacter: another effect")?;
+                guard(op.get("recordUnneutralize").is_some(), "fullyHealCharacter: recordUnneutralize")?;
                 let id = targets.first().ok_or(EngineError::Invariant("full healing target"))?;
                 let target = self.instance(id)?;
                 if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {

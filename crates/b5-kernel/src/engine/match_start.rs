@@ -54,18 +54,15 @@ impl Engine {
     }
 
     // ts: Engine.refreshAbilitySnapshot
-    /// Only a live initiative ability snapshot on a live host changes anything; that path is not
-    /// translated yet.
-    pub(crate) fn refresh_ability_snapshot(&self, id: &str) -> EngineResult<()> {
+    /// Records half the host's `from` ability, read with the excluded behavior suppressed.
+    pub(crate) fn refresh_ability_snapshot(&mut self, id: &str) -> EngineResult<()> {
         let Some(source) = self.state.instances.get(id) else {
             return Ok(());
         };
-        let has_spec = self.behavior(source)?.is_some_and(|behavior| {
-            behavior
-                .enhancement
-                .as_ref()
-                .is_some_and(|enhancement| enhancement.initiative_ability_snapshot.is_some())
+        let spec = self.behavior(source)?.and_then(|behavior| {
+            behavior.enhancement.as_ref().and_then(|enhancement| enhancement.initiative_ability_snapshot.clone())
         });
+        let has_spec = spec.is_some();
         let host = source
             .attached_to
             .as_deref()
@@ -77,7 +74,28 @@ impl Engine {
         if !self.in_play(source) || !self.in_play(host) || self.host_text_blanked(source)? {
             return Ok(());
         }
-        Err(EngineError::Unsupported("refreshAbilitySnapshot"))
+        let Some(spec) = spec else {
+            return Ok(());
+        };
+        let (host_id, host_generation) = (host.id.clone(), host.entry_generation);
+        let mut copy = self.state.clone();
+        for member in self.state.instances.values() {
+            if self.behavior(member)?.is_some_and(|behavior| behavior.id == spec.exclude_behavior)
+                && let Some(entry) = copy.instances.get_mut(&member.id)
+            {
+                entry.suppressed = true;
+            }
+        }
+        let read_host = copy
+            .instances
+            .get(&host_id)
+            .ok_or(EngineError::Invariant("refreshAbilitySnapshot: the host"))?;
+        let definition = self.def(read_host)?;
+        let ability = self.reader_over(&copy).current_ability(read_host, definition.as_ref(), spec.from)?;
+        let amount = safe_integer((ability / 2.0).ceil(), "an ability snapshot")?;
+        self.instance_mut(id)?.host_ability_snapshot =
+            Some(Box::new(crate::model::CardInstanceHostAbilitySnapshot { host_generation, amount }));
+        Ok(())
     }
 
     // ts: Engine.calculateInitiative
@@ -86,8 +104,7 @@ impl Engine {
         for id in &ids {
             self.refresh_ability_snapshot(id)?;
         }
-        // Hosts of live snapshot sources; `refresh_ability_snapshot` refused every live one, so
-        // a host here means a snapshot recorded earlier.
+        // Hosts of live snapshot sources.
         let mut snapshot_hosts: Vec<String> = Vec::new();
         for source in self.state.instances.values() {
             if !self.in_play(source) {

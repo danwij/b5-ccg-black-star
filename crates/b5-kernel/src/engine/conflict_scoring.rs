@@ -2170,9 +2170,11 @@ impl Engine {
             && conflict.status == ConflictStateStatus::Resolved
             && self.printed_conflict_is(id, |rule| rule.conference.is_some())?
         {
-            guard(!self.printed_conflict_is(id, |rule| {
+            if !self.printed_conflict_is(id, |rule| {
                 rule.conference == Some(crate::model::ConflictBehaviorConference::Bluff)
-            })?, "beginConferenceOutcome")?;
+            })? {
+                return self.begin_conference_outcome(id);
+            }
             self.settle_bluff_conference(id)?;
         }
         let conflict = self.conflict(id)?;
@@ -2202,12 +2204,10 @@ impl Engine {
             && conflict.status == ConflictStateStatus::Resolved
             && self.printed_conflict_is(id, |rule| rule.settlement.is_some())?
         {
-            use crate::model::ConflictBehaviorSettlement::{Carve, Delay};
-            if self.printed_conflict_is(id, |rule| rule.settlement == Some(Carve))? {
-                return self.begin_carve_settlement(id);
+            use crate::model::ConflictBehaviorSettlement::Delay;
+            if !self.printed_conflict_is(id, |rule| rule.settlement == Some(Delay))? {
+                return self.begin_settlement_resolution(id);
             }
-            guard(!self.printed_conflict_is(id, |rule| rule.settlement == Some(Delay))?,
-                "beginSettlementResolution")?;
             self.settle_delay_the_war(id)?;
         }
         Ok(false)
@@ -2235,63 +2235,483 @@ impl Engine {
         })))
     }
 
-    // ts: Engine.beginSettlementResolution and Engine.promptSettlementReward, Carve
-    fn begin_carve_settlement(&mut self, id: &str) -> EngineResult<bool> {
+    // ts: Engine.beginSettlementResolution, all but Delay the War
+    fn begin_settlement_resolution(&mut self, id: &str) -> EngineResult<bool> {
+        use crate::model::ConflictBehaviorSettlement::{Carve, Destiny, Partnership, Trust};
         let conflict = self.conflict(id)?;
         let actor = conflict.initiator_seat.clone();
+        let partner = conflict.settlement_partner.clone();
+        let target_seat = conflict.target_faction_seat.clone();
         let source = conflict.card_instance_id.clone()
             .filter(|card| self.state.instances.contains_key(card));
+        let kind = get_behavior(Some(&conflict.behavior_id))?
+            .and_then(|b| b.conflict.as_ref().and_then(|c| c.settlement));
         self.conflict_mut(id)?.settlement_done = Some(true);
         let Some(source) = source else { return Ok(false) };
-        self.gain_printed_settlement_reward(&actor, id)?;
-        if !active_factions(&self.state).any(|seat| seat.seat_id == actor) {
+        match kind {
+            Some(Carve) => {
+                self.gain_printed_settlement_reward(&actor, id)?;
+                self.prompt_settlement_reward(id, "carve", Vec::new())
+            }
+            Some(Trust) => self.prompt_settlement_reward(id, "trust", Vec::new()),
+            Some(Partnership) => {
+                let loss = literal(json!({"op":"loseInfluence","amount":1}))?;
+                let target = format!("seat:{}", target_seat.as_deref().unwrap_or("undefined"));
+                self.with_conflict_benefit(id, |engine| engine.apply_ops(&actor, &source, &[loss], &[target]))?;
+                let partner = partner.ok_or(EngineError::Invariant("Partnership without a settlement partner"))?;
+                self.prompt_settlement_reward(id, "allowance", vec![actor.clone(), partner])
+            }
+            Some(Destiny) => self.prompt_settlement_reward(id, "destiny", Vec::new()),
+            _ => Err(EngineError::Invariant("beginSettlementResolution: unknown settlement")),
+        }
+    }
+
+    // ts: Engine.settlementCharacters
+    fn settlement_characters(&self, conflict: &ConflictState) -> EngineResult<Vec<(String, i64, String)>> {
+        let mut cards: Vec<(String, i64, String)> = Vec::new();
+        for entry in self.resolution_participant_entries(conflict) {
+            let Some(card) = self.state.instances.get(&entry.instance_id) else { continue };
+            if card.controller_seat == conflict.initiator_seat && self.in_play(card)
+                && self.def(card)?.primary_type == CardType::Character
+                && !cards.iter().any(|(id, _, _)| *id == card.id)
+            {
+                cards.push((card.id.clone(), card.entry_generation, self.def(card)?.name.clone()));
+            }
+        }
+        Ok(cards)
+    }
+
+    // ts: Engine.promptSettlementReward
+    fn prompt_settlement_reward(&mut self, id: &str, stage: &str, queue: Vec<String>) -> EngineResult<bool> {
+        let conflict = self.conflict(id)?;
+        let actor = conflict.initiator_seat.clone();
+        let source = conflict.card_instance_id.clone();
+        let chooser = match stage {
+            "trust" => conflict.settlement_partner.clone().unwrap_or_default(),
+            "allowance" => queue.first().cloned().unwrap_or_default(),
+            _ => actor.clone(),
+        };
+        if !active_factions(&self.state).any(|seat| seat.seat_id == chooser) {
+            if stage == "allowance" && queue.len() > 1 {
+                return self.prompt_settlement_reward(id, stage, queue.get(1..).unwrap_or_default().to_vec());
+            }
             return Ok(false);
         }
-        let options: Vec<_> = active_factions(&self.state)
-            .filter(|seat| seat.seat_id != actor)
-            .map(|seat| json!({"id":seat.seat_id,"label":self.name(&seat.seat_id)}))
-            .collect();
+        let cards = if stage == "destiny" { self.settlement_characters(self.conflict(id)?)? } else { Vec::new() };
+        let options: Vec<Value> = match stage {
+            "carve" => active_factions(&self.state)
+                .filter(|seat| seat.seat_id != actor)
+                .map(|seat| json!({"id":seat.seat_id,"label":self.name(&seat.seat_id)}))
+                .collect(),
+            "trust" => vec![
+                json!({"id":"share","label":"Both players gain 1 influence"}),
+                json!({"id":"lose","label":"Initiator loses 1 influence"}),
+            ],
+            "allowance" => vec![
+                json!({"id":"accept","label":"Accept next-turn spending allowance"}),
+                json!({"id":"decline","label":"Decline"}),
+            ],
+            _ => [json!({"id":"decline","label":"Decline"}), json!({"id":"ambassador","label":"Ambassador gains Destiny and Vorlon Marks"})]
+                .into_iter()
+                .chain(cards.iter().map(|(card, _, name)| json!({"id":card,"label":format!("Vorlon Mark on {name}; return conflict to hand")})))
+                .collect(),
+        };
         if options.is_empty() {
             return Ok(false);
         }
+        let prompt = match stage {
+            "carve" => "Choose another player to gain one influence.",
+            "trust" => "Choose the conflict's influence result.",
+            "allowance" => "Accept the spending allowance for next turn?",
+            _ => "Choose a Final Destiny reward, or decline.",
+        };
+        let entries: serde_json::Map<String, Value> = cards.iter().map(|(card, generation, _)| (card.clone(), json!(generation))).collect();
+        let mut data = json!({
+            "chooserSeat":chooser,"kind":"list","optional":false,
+            "visibility":"public","prompt":prompt,
+            "publicPrompt":format!("{} is choosing a conflict reward.",self.name(&chooser)),
+            "options":options,"min":1,"max":1,
+        });
+        if let (Some(source), Some(fields)) = (source, data.as_object_mut()) {
+            fields.insert("questionSourceId".to_owned(), json!(source));
+        }
         let choice = self.choice(
-            json!({
-                "questionSourceId":source,"chooserSeat":actor,"kind":"list","optional":false,
-                "visibility":"public","prompt":"Choose another player to gain one influence.",
-                "publicPrompt":format!("{} is choosing a conflict reward.",self.name(&actor)),
-                "options":options,"min":1,"max":1,
-            }),
+            data,
             literal(json!({
-                "flow":"settlement-reward","conflictId":id,"stage":"carve",
-                "queue":[],"turn":self.state.turn,"entries":{},
+                "flow":"settlement-reward","conflictId":id,"stage":stage,
+                "queue":queue,"turn":self.state.turn,"entries":entries,
             }))?,
         )?;
         self.prompt(choice);
         Ok(true)
     }
 
-    pub(super) fn finish_carve_settlement(
-        &mut self, actor: &str, target: &str, pending: &PendingChoice,
+    // ts: Engine.finishSettlementReward
+    pub(super) fn finish_settlement_reward(
+        &mut self, actor: &str, option: &str, pending: &PendingChoice,
     ) -> EngineResult<()> {
         let expired = || EngineError::Rejected("That conflict reward changed.".to_owned());
-        let id = pending.resume.get("conflictId").and_then(Value::as_str).ok_or_else(expired)?;
-        if pending.resume.get("stage").and_then(Value::as_str) != Some("carve") {
-            return unsupported("settlement-reward: another stage");
-        }
+        let id = pending.resume.get("conflictId").and_then(Value::as_str).ok_or_else(expired)?.to_owned();
+        let stage = pending.resume.get("stage").and_then(Value::as_str).unwrap_or("undefined").to_owned();
+        let queue: Vec<String> = pending.resume.get("queue").and_then(Value::as_array)
+            .map(|q| q.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default();
         let conflict = self.current_resolving()?.filter(|entry| {
+            let chooser = match stage.as_str() {
+                "trust" => entry.settlement_partner.as_deref(),
+                "allowance" => queue.first().map(String::as_str),
+                _ => Some(entry.initiator_seat.as_str()),
+            };
             entry.id == id && entry.status == ConflictStateStatus::Resolved
-                && entry.won == Some(true) && entry.initiator_seat == actor
+                && entry.won == Some(true) && chooser == Some(actor)
                 && self.state.phase == crate::model::PhaseName::Resolution
                 && pending.resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn)
         }).ok_or_else(expired)?;
-        if !conflict.card_instance_id.as_deref().is_some_and(|id| self.state.instances.contains_key(id)) {
-            return Err(EngineError::Rejected("The conflict source is missing.".to_owned()));
+        let initiator = conflict.initiator_seat.clone();
+        let partner = conflict.settlement_partner.clone();
+        let source = conflict.card_instance_id.clone().filter(|id| self.state.instances.contains_key(id))
+            .ok_or_else(|| EngineError::Rejected("The conflict source is missing.".to_owned()))?;
+        let entries = pending.resume.get("entries").cloned().unwrap_or(Value::Null);
+        let option = option.to_owned();
+        let actor = actor.to_owned();
+        self.with_conflict_benefit(&id, |engine| {
+            let active = |engine: &Engine, seat: &str| active_factions(&engine.state).any(|f| f.seat_id == seat);
+            match stage.as_str() {
+                "carve" => {
+                    if option == actor || !active(engine, &option) {
+                        return Err(EngineError::Rejected("Choose another player.".to_owned()));
+                    }
+                    engine.gain_printed_settlement_reward(&option, &id)
+                }
+                "trust" => match option.as_str() {
+                    "share" => {
+                        for seat in [Some(initiator.clone()), partner.clone()].into_iter().flatten() {
+                            if active(engine, &seat) {
+                                engine.gain_printed_settlement_reward(&seat, &id)?;
+                            }
+                        }
+                        Ok(())
+                    }
+                    "lose" => {
+                        let loss = literal(json!({"op":"loseInfluence","amount":1}))?;
+                        engine.apply_ops(&initiator, &source, &[loss], &[format!("seat:{initiator}")])
+                    }
+                    _ => Err(EngineError::Rejected("Choose an influence result.".to_owned())),
+                },
+                "allowance" => match option.as_str() {
+                    "accept" => {
+                        let other = if actor == initiator { partner.clone().unwrap_or_default() } else { initiator.clone() };
+                        if !active(engine, &other) {
+                            return Ok(());
+                        }
+                        let key = format!("partnership-{}", engine.state.next_serial);
+                        engine.state.next_serial += 1;
+                        let entry = literal(json!({
+                            "id":key,"turn":engine.state.turn + 1,"amount":0,
+                            "ratingAtEndTurn":engine.state.turn,"ratingFromSeat":other,"ratingDivisor":2,
+                        }))?;
+                        engine.faction_mut(&actor)?.scheduled_influence.get_or_insert_default().push(entry);
+                        engine.record_benefit(json!({"kind":"scheduledInfluence","seatId":actor,"amount":0,"ruleEffectId":key}))
+                    }
+                    "decline" => Ok(()),
+                    _ => Err(EngineError::Rejected("Accept or decline the allowance.".to_owned())),
+                },
+                "destiny" if option != "decline" => {
+                    if option == "ambassador" {
+                        let host = engine.ambassador_card(faction(&engine.state, &actor)?).map(|card| card.id.clone());
+                        if let Some(host) = host {
+                            let ops = [
+                                literal(json!({"op":"addMark","mark":"destiny","amount":1}))?,
+                                literal(json!({"op":"addMark","mark":"vorlon","amount":1}))?,
+                            ];
+                            engine.apply_ops(&actor, &source, &ops, &[host])?;
+                        }
+                        return Ok(());
+                    }
+                    let conflict = engine.conflict(&id)?;
+                    let live = engine.settlement_characters(conflict)?.into_iter().any(|(card, generation, _)| {
+                        card == option && entries.get(&card).and_then(Value::as_i64) == Some(generation)
+                    });
+                    if !live {
+                        return Err(EngineError::Rejected("That participant entry changed.".to_owned()));
+                    }
+                    let mark = literal(json!({"op":"addMark","mark":"vorlon","amount":1}))?;
+                    engine.apply_ops(&actor, &source, &[mark], std::slice::from_ref(&option))?;
+                    engine.move_zone(&source, ZoneName::Hand)?;
+                    engine.instance_mut(&source)?.face_down = true;
+                    Ok(())
+                }
+                _ => Ok(()),
+            }
+        })?;
+        if stage == "allowance" && queue.len() > 1 && self.prompt_settlement_reward(&id, &stage, queue.get(1..).unwrap_or_default().to_vec())? {
+            return Ok(());
         }
-        if target == actor || !active_factions(&self.state).any(|seat| seat.seat_id == target) {
-            return Err(EngineError::Rejected("Choose another player.".to_owned()));
+        self.continue_resolved_conflict(&id)
+    }
+
+    // ts: Engine.beginConferenceOutcome, Grassroots and Mars
+    fn begin_conference_outcome(&mut self, id: &str) -> EngineResult<bool> {
+        self.conflict_mut(id)?.conference_done = Some(true);
+        let conflict = self.conflict(id)?;
+        if conflict.won != Some(true) {
+            return Ok(false);
         }
-        self.with_conflict_benefit(id, |engine| engine.gain_printed_settlement_reward(target, id))?;
-        self.continue_resolved_conflict(id)
+        let grassroots = self.printed_conflict_is(id, |rule| {
+            rule.conference == Some(crate::model::ConflictBehaviorConference::Grassroots)
+        })?;
+        if !grassroots {
+            let members = self.active_isa_members();
+            let queue: Vec<String> = self.turn_order().into_iter().filter(|seat| members.contains(seat)).collect();
+            return self.prompt_mars(id, "aftermath", queue);
+        }
+        let conflict = self.conflict(id)?;
+        let actor = conflict.initiator_seat.clone();
+        let Some(target) = conflict.target_location_id.as_deref().and_then(|t| self.state.instances.get(t))
+            .filter(|t| self.in_play(t) && Some(t.entry_generation) == conflict.target_location_generation)
+            .map(|t| t.id.clone())
+        else {
+            return Ok(false);
+        };
+        self.with_conflict_benefit(id, |engine| engine.return_ranked_character(&actor, &target, ""))?;
+        let cards = self.grassroot_copies(id)?;
+        if cards.is_empty() {
+            return Ok(false);
+        }
+        let mut options = vec![json!({"id":"decline","label":"Decline"})];
+        let mut entries = serde_json::Map::new();
+        for card in &cards {
+            let card = self.instance(card)?;
+            options.push(json!({"id":card.id,"label":self.def(card)?.name}));
+            entries.insert(card.id.clone(), json!(card.entry_generation));
+        }
+        let source = self.conflict(id)?.card_instance_id.clone();
+        let choice = self.choice(
+            json!({
+                "questionSourceId":source,"chooserSeat":actor,"kind":"list","optional":false,
+                "visibility":"chooser","prompt":"Immediately sponsor a copy for free, or decline.",
+                "publicPrompt":format!("{} may sponsor a location for free.",self.name(&actor)),
+                "options":options,"min":1,"max":1,
+            }),
+            literal(json!({
+                "flow":"conference-outcome","kind":"grassroots","conflictId":id,
+                "turn":self.state.turn,"entries":entries,
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.grassrootCopies
+    fn grassroot_copies(&self, id: &str) -> EngineResult<Vec<String>> {
+        let conflict = self.conflict(id)?;
+        let Some(target) = conflict.target_location_id.as_deref().and_then(|t| self.state.instances.get(t)) else {
+            return Ok(Vec::new());
+        };
+        let key = self.def(target)?.identity_key.clone();
+        let seat = faction(&self.state, &conflict.initiator_seat)?;
+        let mut cards = Vec::new();
+        for card in controlled(&self.state.instances, &conflict.initiator_seat) {
+            if card.zone != ZoneName::Hand {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.identity_key == key && self.can_sponsor(seat, card, false, true)?
+                && self.payment_spendable(seat)? >= self.unrest_play_surcharge(&conflict.initiator_seat)?
+                    + self.shadow_card_surcharge(seat, &definition)? + self.sponsor_text_application(&definition)?
+            {
+                cards.push(card.id.clone());
+            }
+        }
+        Ok(cards)
+    }
+
+    // ts: Engine.conferenceCards
+    fn conference_cards(&self, actor: &str, stage: &str) -> EngineResult<Vec<(String, i64, String)>> {
+        let mut cards = Vec::new();
+        for card in self.state.instances.values() {
+            if !self.in_play(card) || card.face_down {
+                continue;
+            }
+            let definition = self.def(card)?;
+            use crate::model::EnhancementOrContingencyOrAftermath as Converted;
+            let kind = match card.converted_card_type {
+                Some(Converted::Aftermath) => CardType::Aftermath,
+                Some(Converted::Enhancement) => CardType::Enhancement,
+                Some(Converted::Contingency) => CardType::Contingency,
+                None => definition.primary_type,
+            };
+            let wanted = if stage == "aftermath" { CardType::Aftermath } else { CardType::Enhancement };
+            if kind != wanted || self.crusade_protected(card)? || self.effect_untargetable(card)? {
+                continue;
+            }
+            let owned = match (&card.attached_to, &card.enhanced_faction_seat) {
+                (Some(host), _) => self.state.instances.get(host).is_some_and(|host| host.controller_seat == actor),
+                (None, Some(seat)) => seat == actor,
+                (None, None) => card.controller_seat == actor && card.uncontrolled_global != Some(true),
+            };
+            if owned {
+                cards.push((card.id.clone(), card.entry_generation, definition.name.clone()));
+            }
+        }
+        Ok(cards)
+    }
+
+    // ts: Engine.promptMars
+    fn prompt_mars(&mut self, id: &str, stage: &str, queue: Vec<String>) -> EngineResult<bool> {
+        let members = self.active_isa_members();
+        let queue: Vec<String> = queue.into_iter().filter(|seat| members.contains(seat)).collect();
+        let Some(actor) = queue.first().cloned() else { return Ok(false) };
+        let cards = if matches!(stage, "aftermath" | "enhancement") { self.conference_cards(&actor, stage)? } else { Vec::new() };
+        let mut options = vec![json!({"id":"decline","label":"Decline"})];
+        options.extend(cards.iter().map(|(card, _, name)| json!({"id":card,"label":name})));
+        match stage {
+            "heal" => options.push(json!({"id":"accept","label":"Fully heal all Inner Circle characters"})),
+            "draw" => options.push(json!({"id":"accept","label":"Draw up to three Crusade cards"})),
+            _ => {}
+        }
+        let prompt = match stage {
+            "heal" => "Fully heal all of your Inner Circle characters?".to_owned(),
+            "draw" => "Draw the top three cards from your Crusade pile?".to_owned(),
+            _ => format!("Discard one {stage} targeting your faction or one of its cards?"),
+        };
+        let entries: serde_json::Map<String, Value> = cards.iter().map(|(card, generation, _)| (card.clone(), json!(generation))).collect();
+        let mut data = json!({
+            "chooserSeat":actor,"kind":"list","optional":false,
+            "visibility":if stage == "draw" { "chooser" } else { "public" },"prompt":prompt,
+            "publicPrompt":format!("{} may claim a Mars Conference benefit.",self.name(&actor)),
+            "options":options,"min":1,"max":1,
+        });
+        if let (Some(source), Some(fields)) = (self.conflict(id)?.card_instance_id.clone(), data.as_object_mut()) {
+            fields.insert("questionSourceId".to_owned(), json!(source));
+        }
+        let choice = self.choice(
+            data,
+            literal(json!({
+                "queue":queue,"stage":stage,"flow":"conference-outcome","kind":"mars","conflictId":id,
+                "turn":self.state.turn,"entries":entries,
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.finishConferenceOutcome
+    pub(super) fn finish_conference_outcome(
+        &mut self, actor: &str, ids: &[String], pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let expired = || EngineError::Rejected("That conflict opportunity changed.".to_owned());
+        let r = &pending.resume;
+        let id = r.get("conflictId").and_then(Value::as_str).ok_or_else(expired)?.to_owned();
+        let conflict = self.current_resolving()?.filter(|c| {
+            c.id == id && c.won == Some(true) && c.status == ConflictStateStatus::Resolved
+                && r.get("turn").and_then(Value::as_i64) == Some(self.state.turn) && ids.len() == 1
+        }).ok_or_else(expired)?;
+        let source = conflict.card_instance_id.clone().filter(|s| self.state.instances.contains_key(s)).ok_or_else(expired)?;
+        let initiator = conflict.initiator_seat.clone();
+        let option = ids.first().cloned().ok_or_else(expired)?;
+        let entry_live = |card: &str, generation: i64| r.get("entries").and_then(|e| e.get(card)).and_then(Value::as_i64) == Some(generation);
+        if r.get("kind").and_then(Value::as_str) == Some("grassroots") {
+            if actor != initiator {
+                return Err(EngineError::Rejected("That free entry belongs to the initiator.".to_owned()));
+            }
+            if option == "decline" {
+                return self.continue_resolved_conflict(&id);
+            }
+            let live = self.grassroot_copies(&id)?.into_iter()
+                .any(|card| card == option && self.state.instances.get(&card).is_some_and(|c| entry_live(&card, c.entry_generation)));
+            if !live {
+                return Err(EngineError::Rejected("That copy cannot currently be sponsored.".to_owned()));
+            }
+            let frame = crate::model::FreeCharacterEntries {
+                combat_search_valen: None,
+                after_conflict_id: Some(id.clone()),
+                card_id: option.clone(),
+                pending: None,
+                active_seat: self.state.active_seat.clone(),
+                response_queue: self.state.response_queue.clone(),
+                response_index: self.state.response_index,
+                revealed_this_trigger: self.state.revealed_this_trigger.clone(),
+                trigger_serial: self.state.trigger_serial,
+                acolyte_uses: self.state.acolyte_uses.clone(),
+            };
+            self.state.free_character_entries.get_or_insert_with(Vec::new).push(frame);
+            self.state.pending = None;
+            self.state.acolyte_uses = None;
+            self.state.resume_stack.push(crate::model::PremonitionReplaysResumeStack {
+                r#type: crate::model::PremonitionReplaysResumeStackType::AfterFreeEntry,
+                actor: actor.to_owned(),
+                substantive: false,
+            });
+            return self.with_conflict_benefit(&id, |engine| {
+                engine.conference_irreversible("A location was sponsored immediately from a private hand.");
+                engine.finish_sponsor(actor, &option, "faction", actor)
+            });
+        }
+        let queue: Vec<String> = r.get("queue").and_then(Value::as_array)
+            .map(|q| q.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default();
+        if queue.first().map(String::as_str) != Some(actor) || !self.active_isa_members().iter().any(|seat| seat == actor) {
+            return Err(EngineError::Rejected("That ISA membership changed.".to_owned()));
+        }
+        let stage = r.get("stage").and_then(Value::as_str).unwrap_or("undefined").to_owned();
+        if option != "decline" {
+            self.with_conflict_benefit(&id, |engine| match stage.as_str() {
+                "heal" => {
+                    if option != "accept" {
+                        return Err(EngineError::Rejected("Choose healing or decline.".to_owned()));
+                    }
+                    let mut targets = Vec::new();
+                    for card in controlled(&engine.state.instances, actor) {
+                        if card.zone == ZoneName::InnerCircle && engine.def(card)?.primary_type == CardType::Character {
+                            targets.push(card.id.clone());
+                        }
+                    }
+                    for target in targets {
+                        let op = literal(json!({"op":"fullyHealCharacter"}))?;
+                        engine.apply_ops(actor, &source, &[op], &[target])?;
+                    }
+                    Ok(())
+                }
+                "draw" => {
+                    if option != "accept" {
+                        return Err(EngineError::Rejected("Choose drawing or decline.".to_owned()));
+                    }
+                    if !engine.draws_forbidden(actor)? && engine.state.crusade_order.get(actor).is_some_and(|pile| !pile.is_empty()) {
+                        engine.conference_irreversible("Cards were drawn from a private Crusade pile.");
+                    }
+                    let op = literal(json!({"op":"drawCrusadeCards","amount":3}))?;
+                    engine.apply_ops(actor, &source, &[op], &[])
+                }
+                _ => {
+                    let live = engine.conference_cards(actor, &stage)?.into_iter()
+                        .any(|(card, generation, _)| card == option && entry_live(&card, generation));
+                    if !live {
+                        return Err(EngineError::Rejected("That attached entry changed.".to_owned()));
+                    }
+                    let op = literal(json!({"op":"discardEnhancementReversibly"}))?;
+                    engine.apply_ops(actor, &source, &[op], std::slice::from_ref(&option))
+                }
+            })?;
+        }
+        let next = match stage.as_str() {
+            "aftermath" => "enhancement",
+            "enhancement" => "heal",
+            "heal" => "draw",
+            _ => "aftermath",
+        };
+        let queue = if stage == "draw" { queue.get(1..).unwrap_or_default().to_vec() } else { queue };
+        if !self.prompt_mars(&id, next, queue)? {
+            self.continue_resolved_conflict(&id)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.markConflictIrreversible
+    fn conference_irreversible(&mut self, reason: &str) {
+        if self.context.aftermath_play_context_id.is_none()
+            && let Some(id) = self.context.conflict_reward_context_id.clone()
+        {
+            self.mark_conflict_irreversible(&id, reason);
+        }
     }
 
     // ts: Engine.beginConferenceOutcome, Bluff

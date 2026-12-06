@@ -765,6 +765,8 @@ fields
                     || (matches!(key.as_str(), "beneficiaryOnly" | "conflictTargetsLocation" | "paidConflictStrength")
                         && super::activation_options::assault_troops_paid_strength(ability))
                     || (key == "beneficiaryOnly" && super::activation_options::shadow_medallion_search(ability))
+                    || (matches!(key.as_str(), "beneficiaryOnly" | "attachedHostBeneficiary" | "corpsFatherSearch")
+                        && super::activation_options::corps_father_search(ability))
                     || (matches!(key.as_str(), "medicalService" | "otherPlayerInfluenceCost")
                         && super::activation_options::medical_activation(ability))
                     || (matches!(key.as_str(), "healing" | "targetActorAmbassadorInjured")
@@ -2461,6 +2463,8 @@ fields
             self.apply_medical_service(actor, instance_id, kind)?;
         } else if super::activation_options::shadow_medallion_search(activated) {
             self.open_shadow_medallion_search(actor, instance_id)?;
+        } else if super::activation_options::corps_father_search(activated) {
+            self.begin_father_search(actor, instance_id)?;
         } else if super::activation_options::nejokk_opposition(activated) {
             let strength = self.nejokk_conflict_strength(target_id)?
                 .ok_or_else(|| EngineError::Rejected("Choose an opposable conflict.".to_owned()))?;

@@ -329,7 +329,8 @@ impl Engine {
                 }
                 out.push(json!({
                     "targetRef": target, "influenceCost": number(influence_cost)?, "neutralizedRefs": neutralized,
-                    "outcome": settled.replacement_outcome(&before, actor)?, "conflicts": conflicts,
+                    "outcome": serde_json::to_value(settled.replacement_outcome(&before, &[], actor, None)?)
+                        .map_err(|error| EngineError::Unrepresentable(format!("a replacement outcome: {error}")))?, "conflicts": conflicts,
                 }));
                 Ok(())
             })?;

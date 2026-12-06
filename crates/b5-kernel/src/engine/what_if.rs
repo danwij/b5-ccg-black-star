@@ -10,7 +10,7 @@ use super::{
     participation::number,
     sponsor_costs::Price,
 };
-use crate::model::{AbilityName, CardInstance, CardType, ConflictState, ConflictStateStatus, MarkName, PhaseName, ZoneName, js};
+use crate::model::{CardInstance, CardType, ConflictState, ConflictStateStatus, PhaseName, ZoneName, js};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -248,53 +248,5 @@ impl Engine {
         } else {
             self.host_rotate_influence_cost(sponsor)
         }
-    }
-
-    // ts: Engine.replacementFeatures
-    /// Each active seat's power, victory block, total printed-and-modified abilities and marks.
-    pub(crate) fn replacement_features(&self) -> EngineResult<Vec<Value>> {
-        let mut out = Vec::new();
-        for seat in active_factions(&self.state) {
-            let mut abilities = 0.0;
-            for card in controlled(&self.state.instances, &seat.seat_id).filter(|c| self.in_play(c)) {
-                let definition = self.def(card)?;
-                for ability in [AbilityName::Diplomacy, AbilityName::Intrigue, AbilityName::Psi, AbilityName::Military, AbilityName::Leadership] {
-                    abilities += self.reader().current_ability(card, &definition, ability)?;
-                }
-            }
-            let mut marks = serde_json::Map::new();
-            for (name, mark) in [
-                ("destiny", MarkName::Destiny), ("doom", MarkName::Doom), ("strife", MarkName::Strife),
-                ("conspiracy", MarkName::Conspiracy), ("shadow", MarkName::Shadow), ("vorlon", MarkName::Vorlon),
-            ] {
-                marks.insert(name.to_owned(), number(self.faction_mark_total(seat, mark)?)?);
-            }
-            out.push(json!({
-                "seatId": seat.seat_id, "power": number(self.power_of(seat)?)?,
-                "blocked": self.standard_victory_blocked(seat)?, "abilities": number(abilities)?, "marks": marks,
-            }));
-        }
-        Ok(out)
-    }
-
-    // ts: Engine.replacementOutcome, with no assets and no excluded card
-    // shortcut: returned and removed cards are left out until a caller passes assets.
-    /// How each seat's features changed since `before`.
-    pub(crate) fn replacement_outcome(&self, before: &[Value], controller: &str) -> EngineResult<Value> {
-        let after = self.replacement_features()?;
-        let (mut power, mut abilities, mut marks) = (Vec::new(), Vec::new(), Vec::new());
-        for row in before {
-            let seat = row.get("seatId").cloned().unwrap_or(Value::Null);
-            let now = after
-                .iter()
-                .find(|entry| entry.get("seatId") == Some(&seat))
-                .ok_or(EngineError::Invariant("replacementOutcome: a seat left the match"))?;
-            let field = |value: &Value, key: &str| value.get(key).cloned().unwrap_or(Value::Null);
-            power.push(json!({"seatId": seat, "before": field(row, "power"), "after": field(now, "power"),
-                "blockedBefore": field(row, "blocked"), "blockedAfter": field(now, "blocked")}));
-            abilities.push(json!({"seatId": seat, "before": field(row, "abilities"), "after": field(now, "abilities")}));
-            marks.push(json!({"seatId": seat, "before": field(row, "marks"), "after": field(now, "marks")}));
-        }
-        Ok(json!({"controllerSeat": controller, "power": power, "abilities": abilities, "marks": marks, "discardedRefs": []}))
     }
 }

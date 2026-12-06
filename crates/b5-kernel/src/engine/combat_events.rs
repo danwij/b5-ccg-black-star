@@ -627,21 +627,7 @@ impl Engine {
                 return unsupported("endTreatiesForWar");
             }
         }
-        // ts: Engine.reconcileDiplomaticRatings
-        if self
-            .state
-            .relations
-            .iter()
-            .any(|r| r.rating_bonus.is_some_and(|bonus| bonus != 0))
-            || self
-                .state
-                .factions
-                .iter()
-                .any(|f| f.diplomatic_rating_bonus.is_some_and(|bonus| bonus != 0))
-        {
-            return unsupported("reconcileDiplomaticRatings");
-        }
-        Ok(())
+        self.reconcile_diplomatic_ratings()
     }
 
     // ts: the neutralizeTarget op of Engine.applyApplicableOps
