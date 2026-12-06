@@ -1341,6 +1341,7 @@ impl Engine {
                 if self
                     .context
                     .loyalty_sponsor_target
+                    .borrow()
                     .as_ref()
                     .is_some_and(|target| {
                         target.id == card.id && target.generation == card.entry_generation
@@ -2280,8 +2281,10 @@ impl Engine {
             return unsupported("coincidenceChoices");
         }
         let event = full.as_ref().and_then(|b| b.event.as_ref());
-        if event.is_some_and(|e| e.loyalty_contest.unwrap_or(false)) {
-            return unsupported("loyaltyCandidates");
+        if event.is_some_and(|e| e.loyalty_contest.unwrap_or(false))
+            && !self.has_loyalty_candidate(actor)?
+        {
+            return Ok(false);
         }
         if event.is_some_and(|e| {
             e.ops.iter().any(|op| {
@@ -2344,7 +2347,9 @@ impl Engine {
         if behavior.recovery_service == Some(EventBehaviorRecoveryService::Retribution)
             && card.event_mode.as_deref() == Some("damage")
         {
-            return unsupported("retributionTargets");
+            if self.retribution_targets(actor, 0)?.is_empty() {
+                return Ok(false);
+            }
         }
         if behavior.condition_event == Some(EventBehaviorConditionEvent::NightwatchPurge)
             && !self.any_nightwatch_majority()?
@@ -3730,5 +3735,69 @@ impl Engine {
             }
         }
         Ok(out)
+    }
+}
+
+impl Engine {
+    // ts: Engine.loyaltyCandidates, whether it finds any pair
+    /// A limited character in hand whose identity another seat's non-ambassador character in play
+    /// shares, when the copy could be sponsored in its place.
+    fn has_loyalty_candidate(&self, actor: &str) -> EngineResult<bool> {
+        let seat = faction(&self.state, actor)?;
+        for copy in self.hand(actor)? {
+            let copy_definition = self.def(copy)?;
+            if copy_definition.primary_type != CardType::Character
+                || copy_definition.identity_class != IdentityClass::Limited
+            {
+                continue;
+            }
+            for target in self.state.instances.values() {
+                if !self.in_play(target)
+                    || target.controller_seat == actor
+                    || self.def(target)?.primary_type != CardType::Character
+                    || faction(&self.state, &target.controller_seat)?.ambassador_instance_id.as_deref()
+                        == Some(target.id.as_str())
+                    || self.def(target)?.identity_key != copy_definition.identity_key
+                {
+                    continue;
+                }
+                let prior = self.context.loyalty_sponsor_target.replace(Some(super::IdGeneration {
+                    id: target.id.clone(),
+                    generation: target.entry_generation,
+                }));
+                let sponsor = self.can_sponsor(seat, copy, false, true);
+                self.context.loyalty_sponsor_target.replace(prior);
+                if sponsor? {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.retributionTargets
+    fn retribution_targets(&self, actor: &str, stage: i64) -> EngineResult<Vec<&CardInstance>> {
+        let mut targets = Vec::new();
+        for card in self.state.instances.values() {
+            if !self.in_play(card) || card.face_down {
+                continue;
+            }
+            let primary = self.def(card)?.primary_type;
+            let kind = if primary == CardType::Fleet { "fleet" } else { "character" };
+            if self.event_host_protected(actor, Some(&card.id), Some(kind), None)? {
+                continue;
+            }
+            let wanted = if stage == 0 {
+                primary == CardType::Character
+                    && card.controller_seat == actor
+                    && self.effective_bold_traits(card)?.iter().any(|t| t.to_lowercase().contains("techno-mage"))
+            } else {
+                primary == CardType::Fleet
+            };
+            if wanted {
+                targets.push(card);
+            }
+        }
+        Ok(targets)
     }
 }
