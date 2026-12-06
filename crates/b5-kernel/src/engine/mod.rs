@@ -20,6 +20,7 @@ mod activation_command;
 mod activation_options;
 mod activation_ops;
 mod aftermath;
+mod aftermath_previews;
 mod aftermath_play;
 mod aftermath_targets;
 mod agenda;

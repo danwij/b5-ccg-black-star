@@ -225,15 +225,17 @@ impl Engine {
         targets: &[String],
         validate: bool,
     ) -> EngineResult<()> {
-        // The elder, development and mark previews of the options.
-        self.aftermath_preview_guards(card_id)?;
         let mut options = Vec::new();
         for id in targets {
             let label = match id.strip_prefix("seat:") {
                 Some(seat) => self.name(seat),
                 None => self.def(self.instance(id)?)?.name.clone(),
             };
-            options.push(json!({ "id": id, "label": label }));
+            let mut option = Map::new();
+            option.insert("id".to_owned(), json!(id));
+            option.extend(self.aftermath_option_previews(actor, card_id, conflict_id, Some(id))?);
+            option.insert("label".to_owned(), json!(label));
+            options.push(Value::Object(option));
         }
         let partial = json!({
             "chooserSeat": actor,
