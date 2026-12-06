@@ -18,7 +18,7 @@ use super::{
 use crate::model::{
     IdGeneration,
     ActWarOrRamming, OperationKind, ShadowOrVorlon,
-    AbilityName, ApplicationPaymentRefund, CardInstance, CardType, ConflictStateStatus,
+    AbilityName, ApplicationPaymentRefund, CardInstance, CardType, CommitmentRole, ConflictStateStatus,
     ContinuityCardPolicy, EffectOp, EventApplicationContext, EventBehavior, EventBehaviorStateTreatment,
     EventBehaviorChooseInfluence, EventBehaviorDamageEvent, EventBehaviorTarget, EventPlayRecord,
     FactionStateRestrictedRestorations, IdAmount, IdentityClass, MarkName, OngoingCardPolicy, SupportOrOppose,
@@ -2218,13 +2218,24 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(
-            event
-                .ops
+        let policy = event.ops.iter().find_map(|op| match op {
+            EffectOp::Object84(policy) => Some(policy.kind),
+            _ => None,
+        });
+        if policy == Some(crate::model::ParticipationPolicyKind::Highest)
+            && !self
+                .state
+                .conflicts
                 .iter()
-                .any(|op| matches!(op, EffectOp::Object84(_))),
-            "eventAdditionalTargetLegal: a participation policy",
-        )?;
+                .any(|c| c.status == ConflictStateStatus::Initiated)
+        {
+            return Ok(false);
+        }
+        if policy == Some(crate::model::ParticipationPolicyKind::FullAbility)
+            && !self.not_in_vain_target(target)?
+        {
+            return Ok(false);
+        }
         let seat = &target.controller_seat;
         if !self.targeted_mark_requirement_met(
             actor,
@@ -4535,5 +4546,27 @@ impl Engine {
         let reader = self.reader();
         Ok(reader.current_ability(target, &*self.def(target)?, spec.target)?
             < reader.current_ability(payer, &*self.def(payer)?, spec.source)?)
+    }
+}
+
+impl Engine {
+    // ts: Engine.notInVainTarget
+    /// A character neutralized this turn that was supporting or opposing in an initiated conflict.
+    fn not_in_vain_target(&self, card: &CardInstance) -> EngineResult<bool> {
+        if !self.in_play(card)
+            || self.def(card)?.primary_type != CardType::Character
+            || card.neutralized_at_turn != Some(self.state.turn)
+        {
+            return Ok(false);
+        }
+        Ok(self.state.conflicts.iter().any(|c| {
+            c.status == ConflictStateStatus::Initiated
+                && c.commitments.iter().any(|e| {
+                    e.instance_id == card.id
+                        && matches!(e.role, CommitmentRole::Support | CommitmentRole::Oppose)
+                        && e.entry_generation.is_none_or(|g| g == card.entry_generation)
+                        && action_active(&self.state, e.card_action_id.as_deref())
+                })
+        }))
     }
 }
