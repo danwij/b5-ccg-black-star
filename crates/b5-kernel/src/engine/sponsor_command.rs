@@ -897,7 +897,9 @@ impl Engine {
             "consumeVorlonDreamPayment",
         )?;
         // `prepareOqmPayment`
-        self.oqm_sources(actor)?;
+        if !self.oqm_sources(actor)?.is_empty() {
+            return Err(EngineError::Unsupported("prepareOqmPayment: a source"));
+        }
         Ok(())
     }
 
