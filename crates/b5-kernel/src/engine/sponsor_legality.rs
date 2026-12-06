@@ -419,8 +419,8 @@ impl Engine {
             return Ok(false);
         }
         if let Some(used) = source.turn_sponsor_discount.as_ref()
-            && used.turn == self.state.turn as i64
-            && used.generation == source.entry_generation as i64
+            && used.turn == self.state.turn
+            && used.generation == source.entry_generation
         {
             return Ok(false);
         }
