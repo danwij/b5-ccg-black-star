@@ -6,6 +6,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
+    helpers::{controlled, faction},
     zones::js_string,
 };
 use crate::model::{
@@ -165,22 +166,18 @@ impl Engine {
     }
 
     // ts: Engine.deckPriorityChoices
-    /// No choices unless the pending option list has entries whose sources need the untranslated
-    /// `priorityBehavior`; a planning what-if world never offers them.
+    /// The options whose source is a priority card, each with its quote. When the board is not
+    /// public the quote is `unmodeled`; a public board needs the what-if walk, which is not
+    /// translated (`deckPriorityChoices: modeled walk`).
     pub(crate) fn deck_priority_choices(
         &self,
-        _actor: &str,
+        actor: &str,
         pending: &PendingChoice,
     ) -> EngineResult<Option<BTreeMap<String, Value>>> {
         if self.context.planning_actor.is_some() {
             return Ok(None);
         }
         let flow = pending.resume.get("flow").and_then(Value::as_str).unwrap_or("");
-        // The flows and actions that pick their source some other way are not translated; this is
-        // stricter than TypeScript (they may still have no candidate).
-        if matches!(flow, "dark-legacy" | "flagship-transfer" | "air-restore") {
-            return Err(EngineError::Unsupported("deckPriorityChoices: source flows"));
-        }
         let base_ref = pending
             .resume
             .get("instanceId")
@@ -188,23 +185,99 @@ impl Engine {
             .or_else(|| pending.resume.get("sourceId").filter(|value| !value.is_null()))
             .and_then(Value::as_str);
         let base = base_ref.and_then(|id| self.state.instances.get(id));
-        if self.priority_behavior(base)? {
-            return Err(EngineError::Unsupported("deckPriorityChoices"));
-        }
+        let base_priority = self.priority_behavior(base)?;
+        let moves = pending.resume.get("moves").and_then(Value::as_array);
+        let league = |id: Option<&str>| -> EngineResult<Option<&CardInstance>> {
+            let Some(card) = id.and_then(|id| self.state.instances.get(id)) else { return Ok(None) };
+            Ok(self
+                .behavior(card)?
+                .is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| e.league_spokesbeing == Some(true)))
+                .then_some(card))
+        };
+        let mut candidates: Vec<(&str, &CardInstance)> = Vec::new();
         for option in &pending.options {
             let mut parts = option.id.split(':');
             let action = parts.next().unwrap_or("");
             let direct = parts.next().and_then(|id| self.state.instances.get(id));
-            if action == "alyt" {
-                return Err(EngineError::Unsupported("deckPriorityChoices: alyt"));
-            }
-            if matches!(action, "sponsor" | "play" | "activate" | "aftermath" | "team-player")
+            let mut source = if base_priority {
+                base
+            } else if matches!(action, "sponsor" | "play" | "activate" | "aftermath" | "team-player")
                 && self.priority_behavior(direct)?
             {
-                return Err(EngineError::Unsupported("deckPriorityChoices"));
+                direct
+            } else {
+                None
+            };
+            if action == "alyt" {
+                source = None;
+                if let Some(host) = parts_ref(&option.id) {
+                    for card in self.reader().attached_cards(host) {
+                        if self.behavior(card)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| e.alyt == Some(true))) {
+                            source = Some(card);
+                            break;
+                        }
+                    }
+                }
+            }
+            if flow == "dark-legacy" {
+                source = base;
+            }
+            if flow == "flagship-transfer" {
+                let moves = moves.map(Vec::as_slice).unwrap_or_default();
+                fn source_of(entry: &Value) -> Option<&str> {
+                    entry.get("sourceId").and_then(Value::as_str)
+                }
+                let found = if option.id == "done" {
+                    let mut hit = None;
+                    for entry in moves {
+                        if league(source_of(entry))?.is_some() {
+                            hit = Some(entry);
+                            break;
+                        }
+                    }
+                    hit
+                } else {
+                    option.id.get(5..).and_then(|n| n.parse::<usize>().ok()).and_then(|n| moves.get(n))
+                };
+                if let Some(card) = found.and_then(|entry| league(source_of(entry)).transpose()).transpose()? {
+                    source = Some(card);
+                }
+            }
+            if flow == "air-restore" {
+                let mut found = None;
+                for card in controlled(&self.state.instances, actor) {
+                    if self.behavior(card)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| e.something_in_air == Some(true))) {
+                        found = Some(card);
+                        break;
+                    }
+                }
+                source = found.or_else(|| {
+                    faction(&self.state, actor)
+                        .ok()
+                        .and_then(|seat| seat.ambassador_instance_id.as_deref())
+                        .and_then(|id| self.state.instances.get(id))
+                });
+            }
+            if let Some(source) = source {
+                candidates.push((option.id.as_str(), source));
             }
         }
-        Ok(None)
+        if candidates.is_empty() {
+            return Ok(None);
+        }
+        if !self.public_development_quote_safe() {
+            let quotes = candidates
+                .into_iter()
+                .map(|(id, source)| {
+                    (id.to_owned(), json!({
+                        "sourceRef": source.id, "modeled": false, "actionCost": 0,
+                        "promotionOptionsBefore": 0, "before": [], "plans": [],
+                    }))
+                })
+                .collect();
+            return Ok(Some(quotes));
+        }
+        Err(EngineError::Unsupported("deckPriorityChoices: modeled walk"))
     }
 
     // ts: Engine.priorityBehavior
@@ -220,4 +293,9 @@ impl Engine {
             .contains(&behavior.id.as_str())
         }))
     }
+}
+
+/// The second part of an option ID such as `alyt:<host>:<fleet>`.
+fn parts_ref(id: &str) -> Option<&str> {
+    id.split(':').nth(1)
 }
