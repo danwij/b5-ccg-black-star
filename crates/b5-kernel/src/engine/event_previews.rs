@@ -144,6 +144,8 @@ impl Engine {
         &self,
         actor: &str,
         source: &CardInstance,
+        host_id: Option<&str>,
+        paid: bool,
     ) -> EngineResult<Option<Vec<Value>>> {
         let Some(behavior) = self.behavior(source)? else {
             return Ok(None);
@@ -163,7 +165,7 @@ impl Engine {
             return Ok(None);
         }
         if !half {
-            return Err(EngineError::Unsupported("supportAssetPreviews: an initiative snapshot"));
+            return self.snapshot_support_previews(actor, source, host_id, paid).map(Some);
         }
         let Some(activated) = behavior.group.as_ref().and_then(|group| group.activated.as_ref()) else {
             return Ok(None);
@@ -252,6 +254,110 @@ impl Engine {
             }
         }
         Ok(Some(result))
+    }
+}
+
+impl Engine {
+    // ts: Engine.supportAssetPreviews, the initiative ability snapshot branch
+    fn snapshot_support_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        host_id: Option<&str>,
+        paid: bool,
+    ) -> EngineResult<Vec<Value>> {
+        let spec = self
+            .behavior(source)?
+            .and_then(|behavior| behavior.enhancement.as_ref().and_then(|e| e.initiative_ability_snapshot.clone()))
+            .ok_or(EngineError::Invariant("supportAssetPreviews: the snapshot"))?;
+        let seat = faction(&self.state, actor)?;
+        let definition = self.def(source)?;
+        let mobilization = !self
+            .agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Mobilization, Some(actor))?
+            .is_empty();
+        let rotation_fee = |sponsor: &CardInstance| -> EngineResult<f64> {
+            if self.named_sponsor_discount(sponsor, &definition)? != 0.0 || mobilization {
+                Ok(0.0)
+            } else {
+                self.host_rotate_influence_cost(sponsor)
+            }
+        };
+        let mut hosts = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card)
+                && !card.face_down
+                && !card.neutralized
+                && host_id.is_none_or(|id| card.id == id)
+                && self.enhancement_attachment_legal(source, card)?
+            {
+                hosts.push(card);
+            }
+        }
+        let mut result = Vec::new();
+        for host in hosts {
+            let mut probe = self.clone();
+            {
+                let copy = probe.instance_mut(&source.id)?;
+                copy.zone = ZoneName::Support;
+                copy.face_down = false;
+                copy.attached_to = Some(host.id.clone());
+            }
+            probe.refresh_ability_snapshot(&source.id)?;
+            let host_definition = self.def(host)?;
+            let after = probe.reader().current_ability(probe.instance(&host.id)?, host_definition.as_ref(), spec.ability)?;
+            let before = self.reader().current_ability(host, host_definition.as_ref(), spec.ability)?;
+            let target = self.development_target_with(source, host, spec.ability, (after - before).max(0.0), false)?;
+            let development = json!({"sourceRef": source.id, "rotatesSource": false, "consumesSource": true,
+                "influenceCost": 0, "targets": [target]});
+            if paid {
+                result.push(json!({"targetRef": host.id, "influenceCost": 0, "recurring": false,
+                    "development": development}));
+                continue;
+            }
+            let mut candidate = source.clone();
+            candidate.sponsorship_host_id = Some(host.id.clone());
+            for sponsor in self.sponsorship_sponsors(seat, &candidate)? {
+                if !self.enhancement_sponsor_legal(&candidate, sponsor)? {
+                    continue;
+                }
+                let price = self.sponsor_instance_cost(seat, source, Some(&host.id), Some(&sponsor.id), 0.0)?;
+                let Price::Cost(cost) = price else { continue };
+                if !self.sponsor_affordable(seat, &candidate, sponsor, Some(price))? {
+                    continue;
+                }
+                let named = self.named_sponsor_discount(sponsor, &definition)? != 0.0;
+                let mut shown = development.clone();
+                if let Some(targets) = shown.get_mut("targets").and_then(Value::as_array_mut) {
+                    for target in targets {
+                        if let Some(conflicts) = target.get_mut("conflicts").and_then(Value::as_array_mut) {
+                            conflicts.retain(|c| {
+                                c.get("committed").and_then(Value::as_bool) == Some(true) || sponsor.id != host.id || named
+                            });
+                        }
+                    }
+                }
+                let mut entry = serde_json::Map::new();
+                entry.insert("targetRef".to_owned(), json!(host.id));
+                entry.insert("influenceCost".to_owned(), number(self.sponsor_payable(seat, &definition, cost)? + rotation_fee(sponsor)?)?);
+                entry.insert("sponsorRef".to_owned(), json!(sponsor.id));
+                if !named {
+                    entry.insert("rotationRef".to_owned(), json!(sponsor.id));
+                }
+                entry.insert("recurring".to_owned(), json!(false));
+                entry.insert("development".to_owned(), shown);
+                result.push(Value::Object(entry));
+            }
+            let price = self.sponsor_instance_cost(seat, source, Some(&host.id), Some("faction"), 0.0)?;
+            if self.faction_may_sponsor(seat, &candidate)?
+                && let Price::Cost(cost) = price
+                && self.sponsor_payable(seat, &definition, cost)? <= self.payment_spendable(seat)?
+            {
+                result.push(json!({"targetRef": host.id,
+                    "influenceCost": number(self.sponsor_payable(seat, &definition, cost)?)?,
+                    "sponsorRef": "faction", "recurring": false, "development": development}));
+            }
+        }
+        Ok(result)
     }
 }
 
