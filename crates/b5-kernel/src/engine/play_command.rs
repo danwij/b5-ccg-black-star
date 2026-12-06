@@ -19,7 +19,7 @@ use crate::model::{
     IdGeneration,
     ActWarOrRamming, OperationKind, ShadowOrVorlon,
     AbilityName, ApplicationPaymentRefund, CardInstance, CardType, CommitmentRole, ConflictStateStatus,
-    ContinuityCardPolicy, EffectOp, EventApplicationContext, EventBehavior, EventBehaviorStateTreatment,
+    EffectOp, EventApplicationContext, EventBehavior, EventBehaviorStateTreatment,
     EventBehaviorChooseInfluence, EventBehaviorDamageEvent, EventBehaviorTarget, EventPlayRecord,
     FactionStateRestrictedRestorations, IdAmount, IdentityClass, MarkName, OngoingCardPolicy, SupportOrOppose,
     PremonitionReplaysResumeStackType,
@@ -3231,22 +3231,7 @@ impl Engine {
                 targets.push(cost.to_owned());
             }
         }
-        // ts: Engine.searchReactionCardPlayed
-        if definition
-            .printed_marks
-            .shadow
-            .map_or(0, |value| value)
-            > 0
-        {
-            for source in self.state.instances.values() {
-                guard(
-                    self.continuity_kind(source)? == Some(ContinuityCardPolicy::Signs)
-                        && source.face_down
-                        && self.in_play(source),
-                    "searchReactionCardPlayed",
-                )?;
-            }
-        }
+        self.search_reaction_card_played(actor, card_id, true)?;
         let op_start = self.state.operations.len();
         self.context.recording_event_effects =
             event.purge_mark_cost.is_some() || set(event.record_effects);

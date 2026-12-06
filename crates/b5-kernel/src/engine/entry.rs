@@ -649,6 +649,7 @@ impl Engine {
             self.agenda_round_enter(id)?;
             self.agenda_victory_entry(id)?;
         }
+        self.search_reaction_card_played(sponsoring, id, false)?;
         guard(
             enhancement.and_then(|e| js_name(&e.mage_policy)).as_deref() == Some("take-over"),
             "enterPlay: Take Over",
@@ -986,21 +987,6 @@ impl Engine {
                 "aidMarkGained: Temporary Aid",
             )?;
         }
-        if definition.printed_marks.get(MarkName::Shadow).unwrap_or(0) > 0 {
-            for source in self.state.instances.values() {
-                guard(
-                    self.continuity_kind(source)?
-                        .as_ref()
-                        .and_then(js_name)
-                        .as_deref()
-                        == Some("signs")
-                        && source.face_down
-                        && self.in_play(source)
-                        && !self.host_text_blanked(source)?,
-                    "searchReactionCardPlayed",
-                )?;
-            }
-        }
         Ok(())
     }
 
@@ -1327,6 +1313,104 @@ impl Engine {
             if discard {
                 self.remove_instance(&source_id, ZoneName::Discard)?;
             }
+        }
+        Ok(())
+    }
+}
+
+impl Engine {
+    // ts: Engine.searchReactionCardPlayed
+    /// A face-down Signs and Portents may be revealed when a card picturing a Shadow mark is played
+    /// or enters; its controller then searches for up to three Vorlon-mark cards of different types.
+    pub(crate) fn search_reaction_card_played(
+        &mut self,
+        actor: &str,
+        played_id: &str,
+        public_play: bool,
+    ) -> EngineResult<()> {
+        let played = self.instance(played_id)?;
+        if self.def(played)?.printed_marks.get(MarkName::Shadow).unwrap_or(0) <= 0 {
+            return Ok(());
+        }
+        let (played_down, generation) = (played.face_down, played.entry_generation);
+        let mut sources = Vec::new();
+        for card in self.state.instances.values() {
+            if self.continuity_kind(card)? == Some(crate::model::ContinuityCardPolicy::Signs)
+                && card.face_down
+                && self.in_play(card)
+                && !self.host_text_blanked(card)?
+            {
+                sources.push(card.id.clone());
+            }
+        }
+        for source_id in sources {
+            let source = self.instance(&source_id)?;
+            let seat = source.controller_seat.clone();
+            let host = self.contingency_host_live(source).is_some();
+            if !public_play && played_down && seat != actor {
+                continue;
+            }
+            if !host || self.state.search_signs_uses.iter().flatten().any(|used| *used == seat) {
+                continue;
+            }
+            let turn = self.state.turn;
+            let answer = self.continuity_rule_decision(
+                &seat,
+                &source_id,
+                "signs-reveal",
+                vec![json!(played_id), json!(generation), json!(turn)],
+                vec![
+                    json!({"id": "decline", "label": "Do not reveal Signs and Portents"}),
+                    json!({"id": "reveal", "label": "Reveal Signs and Portents"}),
+                ],
+                false,
+            )?;
+            if answer.as_deref() != Some("reveal") {
+                continue;
+            }
+            self.state.search_signs_uses.get_or_insert_default().push(seat.clone());
+            self.agenda_round_reveal(&source_id, &seat)?;
+            self.instance_mut(&source_id)?.face_down = false;
+            self.remove_instance(&source_id, ZoneName::Discard)?;
+            let mut chosen: Vec<String> = Vec::new();
+            let mut types = Vec::new();
+            for n in 0..3 {
+                let mut cards = Vec::new();
+                for id in self.deck(&seat) {
+                    let card = self.instance(&id)?;
+                    let definition = self.def(card)?;
+                    let eligible = definition.printed_marks.get(MarkName::Vorlon).unwrap_or(0) > 0
+                        || self.definition_played_mark(Some(&definition), MarkName::Vorlon)?;
+                    if eligible && !types.contains(&definition.primary_type) {
+                        cards.push((id.clone(), definition.name.clone(), definition.primary_type));
+                    }
+                }
+                if cards.is_empty() {
+                    break;
+                }
+                let mut options = vec![json!({"id": "done", "label": "Finish searching"})];
+                options.extend(cards.iter().map(|(id, name, _)| json!({"id": id, "label": name})));
+                let picked = self.continuity_rule_decision(
+                    &seat,
+                    &source_id,
+                    "signs-search",
+                    vec![json!(played_id), json!(generation), json!(n), json!(chosen)],
+                    options,
+                    true,
+                )?;
+                let Some(id) = picked.filter(|id| id != "done") else {
+                    break;
+                };
+                let Some((_, _, primary)) = cards.iter().find(|(card, _, _)| *card == id) else {
+                    return rejected(
+                        "Choose a different primary card type picturing or requiring Vorlon Marks.",
+                    );
+                };
+                types.push(*primary);
+                chosen.push(id);
+            }
+            let ids: Vec<&str> = chosen.iter().map(String::as_str).collect();
+            self.finish_search(&seat, &ids)?;
         }
         Ok(())
     }
