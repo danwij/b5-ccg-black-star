@@ -574,7 +574,7 @@ impl Engine {
     }
 
     // ts: Engine.calculateParticipation, without an override ability
-    fn calculate_participation(
+    pub(super) fn calculate_participation(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,
@@ -1002,7 +1002,7 @@ impl Engine {
     /// The racial fleet skirmish admits one fleet a side, of the initiator's or the target's
     /// race. A participation grant and an `allow` conflict modifier are excluded by the scope
     /// guard, so there is no exception.
-    fn skirmish_role_allowed(
+    pub(super) fn skirmish_role_allowed(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,

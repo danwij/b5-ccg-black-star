@@ -64,6 +64,7 @@ mod enhancement_attach;
 mod entry;
 pub mod error;
 mod event_costs;
+mod event_previews;
 mod events;
 mod faction_event;
 mod chaos_reigns;
@@ -283,7 +284,7 @@ pub(crate) struct CommandContext {
     /// ts: finishReplace's `costDiscards`, while an answered replacement resumes.
     pub(crate) replacement_cost_discards: Option<Vec<(String, i64)>>,
     /// ts: Engine.loyaltySponsorTarget: the card a loyalty sponsorship is replacing.
-    pub(crate) loyalty_sponsor_target: Option<IdGeneration>,
+    pub(crate) loyalty_sponsor_target: RefCell<Option<IdGeneration>>,
     /// ts: Engine.entryPromotionHeartIdentity: the identity a Heart promotion is entering.
     pub(crate) entry_promotion_heart_identity: Option<String>,
     /// ts: Engine.aidQuotedFees: the aid entry fee last quoted per `actor:definition`. TypeScript
