@@ -24,6 +24,7 @@ mod agenda;
 mod agenda_rounds;
 mod anytime;
 mod anytime_actions;
+mod discovery;
 mod assist;
 mod attachment_legality;
 mod attack;
@@ -189,6 +190,8 @@ pub struct Engine {
     pub(crate) behavior_scope: behavior::BehaviorScope,
     /// Table reads kept by the `&self` read in progress, if any.
     pub(crate) read_cache: blanking::ReadCache,
+    /// Self-play discovery only (`discovery.rs`); empty otherwise.
+    pub(crate) discovery: discovery::Discovery,
 }
 
 /// ts: the value of `Engine.nativeCharacterOfferStates` for the current state. TypeScript keys it
@@ -368,6 +371,7 @@ impl Engine {
             offers: NativeOffers::default(),
             behavior_scope: behavior::BehaviorScope::default(),
             read_cache: blanking::ReadCache::default(),
+            discovery: discovery::Discovery::default(),
         }
     }
 }

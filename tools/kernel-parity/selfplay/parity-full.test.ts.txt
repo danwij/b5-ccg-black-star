@@ -1,0 +1,54 @@
+// Full-game parity: the TS turn planner against the decisions the Rust self-play loop recorded.
+// B5_SELFPLAY_JSONL: selfplay output (run with --trace N). B5_PARITY_OUT: report path.
+// B5_PARITY_ONLY: substring of the game name. B5_PARITY_LIMIT: games to check. B5_PARITY_MAX: decisions per game.
+// Per game: every decision's command kind and args, then the winners when both sides finish. Compares until the first difference.
+import { readFileSync, writeFileSync } from "node:fs";
+import { catalogMap } from "@b5/card-catalog";
+import { TurnPlanningAgent, type Engine } from "@b5/engine-kernel";
+import { expect, it, vi } from "vitest";
+import { createPracticeEngine } from "./practice-decks";
+
+const only = process.env.B5_PARITY_ONLY ?? "", max = Number(process.env.B5_PARITY_MAX ?? 400);
+const lines = readFileSync(process.env.B5_SELFPLAY_JSONL!, "utf8").trim().split("\n").map(l => JSON.parse(l))
+  .filter(l => l.game.includes(only)).slice(0, Number(process.env.B5_PARITY_LIMIT ?? 1e9));
+const report: any[] = [];
+
+it("compares the games", async () => {
+  for (const line of lines) {
+    const row: any = { game: line.game, rustDecisions: line.decisions, rustEnd: line.endReason, compared: 0, firstDiff: null as any };
+    try {
+      const engine = createPracticeEngine(line.decks[0], line.decks[1], "A", line.seed).engine as Engine;
+      const agents = new Map<string, TurnPlanningAgent>();
+      for (const [index, expected] of (line.firstDecisions as any[]).slice(0, max).entries()) {
+        const seat = engine.state.pending?.chooserSeat;
+        if (!seat) { row.firstDiff = { index, note: "TS has no pending decision; Rust recorded one" }; break; }
+        let agent = agents.get(seat);
+        if (!agent) agents.set(seat, agent = new TurnPlanningAgent(catalogMap().values()));
+        const observation = engine.project(seat);
+        const clock = vi.spyOn(performance, "now").mockReturnValue(0);
+        const got = await agent.decide(structuredClone({ observation, planningState: engine.exportPublicReconstruction(seat),
+          decision: observation.pending?.decision ?? null, rememberedEvents: observation.log, budget: { maxSteps: 192, deadlineMs: 1000 } }));
+        clock.mockRestore();
+        const same = got.command.kind === expected.kind && seat === expected.seat && JSON.stringify(got.command.args) === JSON.stringify(expected.args);
+        if (!same) {
+          row.firstDiff = { index, seat, rust: { kind: expected.kind, args: expected.args }, ts: { kind: got.command.kind, args: got.command.args },
+            rustPrunedAtUnsupported: !!expected.pruned };
+          break;
+        }
+        row.compared++;
+        const result = engine.apply(seat, { ...got.command, matchId: engine.state.matchId, commandId: `parity-${index}` });
+        if (!result.ok) { row.firstDiff = { index, note: `TS rejected its own command: ${result.error?.message}` }; break; }
+      }
+      if (!row.firstDiff && line.endReason === "finished") {
+        row.finalResult = { rust: line.winners, ts: engine.state.status === "finished" ? (engine.state as any).winners : null };
+        if (JSON.stringify(row.finalResult.rust) !== JSON.stringify(row.finalResult.ts)) row.firstDiff = { note: "final result differs" };
+      }
+    } catch (error) { row.firstDiff = { note: `TS threw: ${error instanceof Error ? error.message : error}` }; }
+    report.push(row);
+    writeFileSync(process.env.B5_PARITY_OUT!, JSON.stringify(report, null, 1));
+  }
+  const diffs = report.filter(r => r.firstDiff);
+  console.log(JSON.stringify({ games: report.length, equalThroughRustStop: report.length - diffs.length, withDifference: diffs.length,
+    explainedByPrunedSearch: diffs.filter(r => r.firstDiff.rustPrunedAtUnsupported).length }));
+  expect(report.length).toBe(lines.length);
+}, 3_600_000);
