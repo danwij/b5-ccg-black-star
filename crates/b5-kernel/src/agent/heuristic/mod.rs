@@ -80,13 +80,19 @@ pub struct HeuristicAgent {
     /// The public fields of each card definition read so far.
     definitions: RefCell<HashMap<String, Arc<Value>>>,
     fallback: RefCell<LegalPassAgent>,
+    /// The last deck list read and its entries: one seat's list does not change in a match.
+    deck: RefCell<Option<(Value, Arc<Vec<Value>>)>>,
+    /// The last deck entries and remaining counts, and the entries still in the deck.
+    remaining: RefCell<Option<Remaining>>,
 }
+
+type Remaining = (Arc<Vec<Value>>, Value, Arc<Value>);
 
 impl HeuristicAgent {
     /// shortcut: only the default "balanced" profile (no weights); add `ComputerProfile` when a
     /// caller passes one.
     pub fn new(content: Arc<Content>) -> Self {
-        Self { content, behaviors: RefCell::new(HashMap::new()), definitions: RefCell::new(HashMap::new()), fallback: RefCell::new(LegalPassAgent) }
+        Self { content, behaviors: RefCell::new(HashMap::new()), definitions: RefCell::new(HashMap::new()), fallback: RefCell::new(LegalPassAgent), deck: RefCell::new(None), remaining: RefCell::new(None) }
     }
 
     /// The behavior a behavior reference names, as JSON (null when none).
@@ -136,6 +142,61 @@ impl HeuristicAgent {
         self.content.clone()
     }
 
+    /// `{definitionId, count, definition, effect}` per entry of an own deck list.
+    fn deck_entries(&self, list: &Value, rules: &str) -> Arc<Vec<Value>> {
+        if let Some((read, entries)) = self.deck.borrow().as_ref()
+            && read == list
+        {
+            return entries.clone();
+        }
+        let entries: Arc<Vec<Value>> = Arc::new(
+            list.arr()
+                .iter()
+                .map(|entry| {
+                    let definition = self.definition(entry.at("definitionId").s());
+                    let reference = definition.at("behaviorRefsByRuleset").at(rules).s();
+                    let effect = if reference.is_empty() { null() } else { self.behavior_by_ref(reference) };
+                    let mut out = json!({"definitionId": entry.at("definitionId"), "count": entry.at("count")});
+                    if let Some(fields) = out.as_object_mut() {
+                        if definition.has() {
+                            fields.insert("definition".into(), (*definition).clone());
+                        }
+                        if effect.has() {
+                            fields.insert("effect".into(), (*effect).clone());
+                        }
+                    }
+                    out
+                })
+                .collect(),
+        );
+        *self.deck.borrow_mut() = Some((list.clone(), entries.clone()));
+        entries
+    }
+
+    /// The deck entries with a remaining count, carrying that count.
+    fn remaining_entries(&self, entries: &Arc<Vec<Value>>, remaining: &Value) -> Arc<Value> {
+        if let Some((of, read, left)) = self.remaining.borrow().as_ref()
+            && Arc::ptr_eq(of, entries)
+            && read == remaining
+        {
+            return left.clone();
+        }
+        let left: Vec<Value> = entries
+            .iter()
+            .filter_map(|entry| {
+                let count = remaining
+                    .arr()
+                    .iter()
+                    .find(|c| c.at("definitionId") == entry.at("definitionId"))
+                    .map_or(0.0, |c| c.at("count").or(0.0));
+                (count != 0.0 && !count.is_nan()).then(|| js::spread(entry, &json!({"count": n(count)})))
+            })
+            .collect();
+        let left = Arc::new(Value::Array(left));
+        *self.remaining.borrow_mut() = Some((entries.clone(), remaining.clone(), left.clone()));
+        left
+    }
+
     // ts: HeuristicAgent.choose, with the ranking already made
     pub(crate) fn choose_with(&self, input: &AgentInput, ranked: &[Scored]) -> Result<Value, AgentError> {
         if let Some(command) = monitored_controller_choice(&input.observation) {
@@ -180,9 +241,9 @@ impl HeuristicAgent {
             })
             .collect();
         let improvements = ctx.purchase_improvements.borrow();
-        let ids: Vec<String> = weighted.iter().map(|option| option.id.clone()).collect();
-        for (at, id) in ids.iter().enumerate() {
-            for route in improvements.get(id).into_iter().flatten() {
+        for at in 0..weighted.len() {
+            let Some(routes) = weighted.get(at).and_then(|option| improvements.get(&option.id)) else { continue };
+            for route in routes {
                 let wanted = format!("sponsor:{}", route.at("cardRef").s());
                 let direct = weighted.iter().find(|o| o.id == wanted).map(|o| o.score);
                 if let (Some(direct), Some(option)) = (direct.filter(|score| *score > 0.0), weighted.get_mut(at)) {
@@ -192,9 +253,21 @@ impl HeuristicAgent {
                 }
             }
         }
-        let index = |id: &str| options.iter().position(|option| option.at("id").is(id)).map_or(-1.0, |at| at as f64);
-        js::sort_by(&mut weighted, |a, b| js::ord(b.score - a.score).then_with(|| js::ord(index(&a.id) - index(&b.id))));
-        Ok(weighted)
+        // Score, then the first offered position of the id; sort the keys, not the options.
+        let mut offered: HashMap<&str, usize> = HashMap::with_capacity(options.len());
+        for (at, option) in options.iter().enumerate() {
+            if let Some(id) = option.at("id").as_str() {
+                offered.entry(id).or_insert(at);
+            }
+        }
+        let mut order: Vec<(f64, f64, usize)> = weighted
+            .iter()
+            .enumerate()
+            .map(|(at, o)| (o.score, offered.get(o.id.as_str()).map_or(-1.0, |&first| first as f64), at))
+            .collect();
+        js::sort_by(&mut order, |a, b| js::ord(b.0 - a.0).then_with(|| js::ord(a.1 - b.1)));
+        let mut unsorted: Vec<Option<Scored>> = weighted.into_iter().map(Some).collect();
+        Ok(order.iter().filter_map(|&(_, _, at)| unsorted.get_mut(at).and_then(Option::take)).collect())
     }
 
     // ts: HeuristicAgent.choose
@@ -280,11 +353,11 @@ pub(crate) struct Ctx<'a> {
     pub rivals: Vec<&'a Value>,
     pub our_military: f64,
     /// `{definitionId, count, definition, effect}` per own deck-list entry.
-    pub deck_entries: Vec<Value>,
+    pub deck_entries: Arc<Vec<Value>>,
     /// `deckKnowledgeFor(view)` (null when undefined).
     pub deck_knowledge: Value,
     /// An array, or null when undefined.
-    pub remaining_entries: Value,
+    pub remaining_entries: Arc<Value>,
     pub deck_size: f64,
     pub deck_fleets: f64,
     pub deck_war_plan: bool,
@@ -348,51 +421,17 @@ impl<'a> Ctx<'a> {
             && if standard_eligible { power > leader } else { power >= leader + manifest.at("majorMargin").num() };
         let mut ctx = Self {
             agent, input, view, decision, own, visible, card_by_ref, mine, ready, agendas, leader, standard_eligible, preserve_lead, rivals,
-            our_military: 0.0, deck_entries: Vec::new(), deck_knowledge: Value::Null, remaining_entries: Value::Null, deck_size: 0.0,
+            our_military: 0.0, deck_entries: Arc::default(), deck_knowledge: Value::Null, remaining_entries: Arc::default(), deck_size: 0.0,
             deck_fleets: 0.0, deck_war_plan: false, deck_income_count: 0.0, income_rich_deck: false, war_income_agenda: false,
             can_follow_raid_with_war: false, aftermath_plans: Vec::new(), can_build: false, staged_plan: Value::Null,
             bottom_plan: Value::Null, purchase_improvements: RefCell::new(HashMap::new()),
         };
         ctx.our_military = ctx.fleet_strength(recipient.s());
         let rules = manifest.at("rulesetId").s();
-        ctx.deck_entries = view
-            .at("ownDeckList")
-            .at("cards")
-            .arr()
-            .iter()
-            .map(|entry| {
-                let id = entry.at("definitionId").s();
-                let definition = agent.definition(id);
-                let reference = definition.at("behaviorRefsByRuleset").at(rules).s();
-                let effect = if reference.is_empty() { null() } else { agent.behavior_by_ref(reference) };
-                let mut out = json!({"definitionId": entry.at("definitionId"), "count": entry.at("count")});
-                if let Some(fields) = out.as_object_mut() {
-                    if definition.has() {
-                        fields.insert("definition".into(), (*definition).clone());
-                    }
-                    if effect.has() {
-                        fields.insert("effect".into(), (*effect).clone());
-                    }
-                }
-                out
-            })
-            .collect();
+        ctx.deck_entries = agent.deck_entries(view.at("ownDeckList").at("cards"), rules);
         ctx.deck_knowledge = helpers::deck_knowledge_for(view, None);
         if ctx.deck_knowledge.at("compositionExact").truthy() {
-            let remaining = ctx.deck_knowledge.at("remaining");
-            let entries: Vec<Value> = ctx
-                .deck_entries
-                .iter()
-                .filter_map(|entry| {
-                    let count = remaining
-                        .arr()
-                        .iter()
-                        .find(|c| c.at("definitionId") == entry.at("definitionId"))
-                        .map_or(0.0, |c| c.at("count").or(0.0));
-                    (count != 0.0 && !count.is_nan()).then(|| js::spread(entry, &json!({"count": n(count)})))
-                })
-                .collect();
-            ctx.remaining_entries = Value::Array(entries);
+            ctx.remaining_entries = agent.remaining_entries(&ctx.deck_entries, ctx.deck_knowledge.at("remaining"));
         }
         ctx.deck_size = ctx.deck_entries.iter().map(|e| e.at("count").num()).sum();
         ctx.deck_fleets = ctx

@@ -347,12 +347,11 @@ impl HeuristicAgent {
 
     // ts: HeuristicAgent.value
     pub(crate) fn value(&self, card: &Value) -> f64 {
-        let abilities = if card.at("abilities").has() {
-            card.at("abilities").clone()
+        if card.at("abilities").has() {
+            sum_amounts(card.at("abilities"))
         } else {
-            self.definition(card.at("definitionId").s()).at("printedAbilities").clone()
-        };
-        sum_amounts(&abilities)
+            sum_amounts(self.definition(card.at("definitionId").s()).at("printedAbilities"))
+        }
     }
 
     // ts: HeuristicAgent.reward
