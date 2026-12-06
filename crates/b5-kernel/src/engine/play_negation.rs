@@ -1029,6 +1029,7 @@ impl Engine {
             rotation_cost_id: text(6).map(str::to_owned),
             variable_amount: frame.args.get(8).and_then(Value::as_f64),
             strength,
+            selected_conflict_id: text(13).map(str::to_owned),
         };
         let (Some(actor), Some(card_id)) = (text(0), text(1)) else {
             return Err(EngineError::Invariant("a declared play without its card"));

@@ -66,6 +66,7 @@ pub(crate) struct PlayChoices {
     pub(crate) variable_amount: Option<f64>,
     pub(crate) strength: Option<StrengthChoice>,
     pub(crate) mark_source_id: Option<String>,
+    pub(crate) selected_conflict_id: Option<String>,
 }
 
 /// What `finishPlay` settled before the payment.
@@ -1367,13 +1368,14 @@ impl Engine {
             return Ok(None);
         }
         guard(event.racial_choice.is_some(), "finishPlay: a racial choice")?;
-        guard(
-            event
-                .ops
-                .iter()
-                .any(|op| matches!(op, EffectOp::Object84(_))),
-            "finishPlay: a participation policy",
-        )?;
+        let policy = event.ops.iter().find_map(|op| {
+            if let EffectOp::Object84(policy) = op { Some(policy.kind) } else { None }
+        });
+        if let Some(kind) = policy
+            && !self.participation_policy_stage(actor, card_id, target_id, choices, kind)?
+        {
+            return Ok(None);
+        }
         guard(
             set(event.require_conflict_target_character),
             "finishPlay: the event-target-conflict prompt",
@@ -3211,6 +3213,9 @@ impl Engine {
                 .into_iter()
                 .collect(),
         };
+        if let Some(conflict_id) = choices.selected_conflict_id.as_deref().filter(|id| !id.is_empty()) {
+            targets.push(conflict_id.to_owned());
+        }
         if let Some(cost) = rotation {
             if event.ongoing_policy == Some(OngoingCardPolicy::Bureaucratic) {
                 targets.push(cost.to_owned());
@@ -4567,5 +4572,120 @@ impl Engine {
                         && action_active(&self.state, e.card_action_id.as_deref())
                 })
         }))
+    }
+}
+
+impl Engine {
+    // ts: the participationPolicy part of Engine.finishPlay
+    /// Checks the target and conflict a participation policy event needs; asks for the conflict of
+    /// a "highest" policy. Returns whether the play goes on.
+    fn participation_policy_stage(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        target_id: Option<&str>,
+        choices: &PlayChoices,
+        kind: crate::model::ParticipationPolicyKind,
+    ) -> EngineResult<bool> {
+        use crate::model::ParticipationPolicyKind as Kind;
+        if matches!(kind, Kind::LeadershipRisk | Kind::RacialFleetBonus) {
+            let legal = self.state.conflicts.iter().any(|c| {
+                Some(c.id.as_str()) == target_id && super::events::policy_conflict_legal(actor, kind, c)
+            });
+            if !legal {
+                return rejected("Choose a legal Military conflict.");
+            }
+            return Ok(true);
+        }
+        if kind != Kind::Highest {
+            return Ok(true);
+        }
+        let initiated: Vec<(String, String)> = {
+            let mut found = Vec::new();
+            for conflict in &self.state.conflicts {
+                if conflict.status == ConflictStateStatus::Initiated {
+                    found.push((conflict.id.clone(), self.conflict_title(conflict, actor)?));
+                }
+            }
+            found
+        };
+        let target = target_id.and_then(|id| self.state.instances.get(id));
+        let Some(target) = target.filter(|t| {
+            self.in_play(t)
+                && self.def(t).is_ok_and(|d| matches!(d.primary_type, CardType::Character | CardType::Fleet))
+        }) else {
+            return rejected("Choose a character or fleet and a current conflict.");
+        };
+        if initiated.is_empty() {
+            return rejected("Choose a character or fleet and a current conflict.");
+        }
+        match choices.selected_conflict_id.as_deref().filter(|id| !id.is_empty()) {
+            Some(id) => {
+                if !initiated.iter().any(|(conflict, _)| conflict == id) {
+                    return rejected("That conflict is no longer in play.");
+                }
+                Ok(true)
+            }
+            None => {
+                let card = self.instance(card_id)?;
+                if self.behavior(card)?.is_some_and(|b| b.id == "event.level-the-playing-field") {
+                    return Err(EngineError::Unsupported("highestParticipationPreviews"));
+                }
+                let generation = card.entry_generation;
+                let target_name = self.def(target)?.name.clone();
+                let (target_id, target_generation) = (target.id.clone(), target.entry_generation);
+                let options: Vec<Value> = initiated
+                    .iter()
+                    .map(|(id, label)| json!({ "id": id, "conflictId": id, "label": label }))
+                    .collect();
+                let partial = json!({
+                    "chooserSeat": actor,
+                    "kind": "list",
+                    "optional": false,
+                    "visibility": "public",
+                    "prompt": format!("Choose the conflict where {target_name} may use its highest ability."),
+                    "publicPrompt": format!("{} is choosing a conflict.", self.name(actor)),
+                    "options": options,
+                    "min": 1,
+                    "max": 1,
+                });
+                let resume = Map::from_iter([
+                    ("flow".to_owned(), json!("event-target-conflict")),
+                    ("instanceId".to_owned(), json!(card_id)),
+                    ("sourceGeneration".to_owned(), json!(generation)),
+                    ("targetId".to_owned(), json!(target_id)),
+                    ("targetGeneration".to_owned(), json!(target_generation)),
+                ]);
+                let choice = self.choice(partial, resume)?;
+                self.prompt(choice);
+                Ok(false)
+            }
+        }
+    }
+
+    // ts: the "event-target-conflict" flow of Engine.resolveOptionNative, without a rotation cost
+    pub(crate) fn finish_event_target_conflict(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That event entry changed.".to_owned());
+        let string = |field| pending.resume.get(field).and_then(Value::as_str);
+        let source = self.instance(string("instanceId").ok_or_else(changed)?)?;
+        let target = self.instance(string("targetId").ok_or_else(changed)?)?;
+        if pending.resume.get("rotationCostId").is_some_and(|v| !v.is_null())
+            || Some(source.entry_generation) != pending.resume.get("sourceGeneration").and_then(Value::as_i64)
+            || Some(target.entry_generation) != pending.resume.get("targetGeneration").and_then(Value::as_i64)
+        {
+            return Err(changed());
+        }
+        let (source_id, target_id) = (source.id.clone(), target.id.clone());
+        self.finish_play_with(
+            actor,
+            &source_id,
+            Some(&target_id),
+            &PlayChoices { selected_conflict_id: Some(option.to_owned()), ..PlayChoices::default() },
+        )
     }
 }
