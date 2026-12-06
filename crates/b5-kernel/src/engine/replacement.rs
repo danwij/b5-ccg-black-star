@@ -17,6 +17,32 @@ use crate::model::{
 };
 use serde_json::{Value, json};
 
+/// ts: the permission of `finishReplace`'s options. Only `Expendable` is translated; add
+/// `Mindwipe` and `Defector` with their callers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ReplacePermission {
+    Expendable,
+}
+
+/// ts: the `opts` of `Engine.finishReplace`. `selection` and `aftermaths` are the answers of the
+/// replacement transfer prompts; they are not translated, so setting one stops.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct ReplaceOptions {
+    pub(crate) free: bool,
+    pub(crate) transfer_marks: bool,
+    pub(crate) permission: Option<ReplacePermission>,
+    pub(crate) expendable_source: Option<IdGeneration>,
+    pub(crate) selection: Option<Vec<String>>,
+    pub(crate) aftermaths: Option<Vec<IdGeneration>>,
+}
+
+impl ReplaceOptions {
+    /// The action menu's options: a free replacement also transfers marks.
+    pub(crate) fn menu(free: bool) -> Self {
+        Self { free, transfer_marks: free, ..Self::default() }
+    }
+}
+
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
 }
@@ -53,7 +79,7 @@ impl Engine {
         let mut parts = option.split(':').skip(1);
         let target = parts.next().unwrap_or_default().to_owned();
         let replacement = parts.next().unwrap_or_default().to_owned();
-        self.finish_replace(actor, &target, &replacement, free)?;
+        self.finish_replace(actor, &target, &replacement, &ReplaceOptions::menu(free))?;
         self.note_chance(actor, true)?;
         let choosing = matches!(
             self.state.pending.as_ref().and_then(|pending| pending.flow()),
@@ -704,7 +730,7 @@ impl Engine {
             .ok_or(EngineError::Invariant("Chrysalis: a chosen pair"))?;
         let waiver = self.chrysalis_waiver(actor)?;
         let before = self.context.chrysalis_replacement.replace(true);
-        let replaced = self.finish_replace(actor, &chosen.old_id, &chosen.replacement_id, false);
+        let replaced = self.finish_replace(actor, &chosen.old_id, &chosen.replacement_id, &ReplaceOptions::menu(false));
         self.context.chrysalis_replacement.set(before);
         replaced?;
         if !waiver {
@@ -797,7 +823,7 @@ impl Engine {
             .collect::<EngineResult<Vec<_>>>()?;
         let free = resume("opts").and_then(|opts| opts.get("free")).and_then(Value::as_bool) == Some(true);
         self.context.replacement_cost_discards = Some(discards);
-        let result = self.finish_replace(actor, target, replacement, free);
+        let result = self.finish_replace(actor, target, replacement, &ReplaceOptions::menu(free));
         self.context.replacement_cost_discards = None;
         result
     }
@@ -808,8 +834,14 @@ impl Engine {
         actor: &str,
         target_id: &str,
         replacement_id: &str,
-        free: bool,
+        opts: &ReplaceOptions,
     ) -> EngineResult<()> {
+        let free = opts.free;
+        guard(
+            opts.selection.is_some() || opts.aftermaths.is_some(),
+            "finishReplace: chosen transfer answers",
+        )?;
+        let expendable = opts.permission == Some(ReplacePermission::Expendable);
         if let Some(card) = self.state.instances.get(replacement_id) {
             guard(
                 !self.reaction_card_budget_is_zero(card)?,
@@ -852,7 +884,30 @@ impl Engine {
         else {
             return rejected("Choose a replacement from your hand.");
         };
-        if free {
+        if expendable {
+            let seat = faction(&self.state, actor)?;
+            let grant = opts
+                .expendable_source
+                .as_ref()
+                .and_then(|source| self.state.instances.get(&source.id).map(|card| (card, source)));
+            let allowed = grant.is_some_and(|(grant, source)| {
+                grant.entry_generation == source.generation
+                    && grant.owner_seat == actor
+                    && target.id.as_str() == seat.ambassador_instance_id.as_deref().unwrap_or_default()
+            }) && match grant {
+                Some((grant, _)) => self.behavior(grant)?.is_some_and(|b| {
+                    b.event.as_ref().and_then(|e| e.remaining_tactics)
+                        == Some(crate::model::IsaOrWorldOrExpendable::Expendable)
+                }),
+                None => false,
+            } && self.behavior(replacement)?.is_some_and(|b| {
+                    b.character.as_ref().is_some_and(|c| yes(c.drakh_ambassador))
+                });
+            if !allowed {
+                return rejected("That Drakh replacement permission changed.");
+            }
+        }
+        if free && !expendable {
             if !self.can_free_replace(target, replacement)? {
                 return rejected("That free replace is not available.");
             }
@@ -875,7 +930,7 @@ impl Engine {
         if !allowed? {
             return rejected("That replacement cannot enter play.");
         }
-        self.finish_legal_replace(actor, target_id, replacement_id, &controller, free)
+        self.finish_legal_replace(actor, target_id, replacement_id, &controller, opts)
     }
 
     fn finish_legal_replace(
@@ -884,8 +939,10 @@ impl Engine {
         target_id: &str,
         replacement_id: &str,
         controller: &str,
-        free: bool,
+        opts: &ReplaceOptions,
     ) -> EngineResult<()> {
+        let free = opts.free;
+        let expendable = opts.permission == Some(ReplacePermission::Expendable);
         let target = self.instance(target_id)?;
         let replacement = self.instance(replacement_id)?;
         let behavior = self.behavior(replacement)?;
@@ -991,8 +1048,7 @@ impl Engine {
             || successor
                 .as_ref()
                 .is_some_and(|terms| terms.transfer_all_attachments);
-        // A free replacement also transfers marks.
-        let transfer_marks = free
+        let transfer_marks = opts.transfer_marks
             || character.is_some_and(|c| yes(c.transfer_replacement_marks))
             || successor.as_ref().is_some_and(|terms| terms.transfer_marks);
         let native_marks = transfer_marks
@@ -1137,13 +1193,16 @@ impl Engine {
         if outgoing.name == "Jeffrey Sinclair" && incoming.name == "John Sheridan" {
             self.state.sheridan_succeeded_sinclair = Some(true);
         }
-        self.enter_play_by(
+        let prior_entry = std::mem::replace(&mut self.context.expendable_entry, expendable);
+        let entered = self.enter_play_by(
             replacement_id,
             prior_zone,
             controller,
             actor,
             EntryMethod::Replace { explicit: free },
-        )?;
+        );
+        self.context.expendable_entry = prior_entry;
+        entered?;
         let card = self.instance(replacement_id)?;
         let record = literal(json!({
             "definitionId": card.definition_id,
@@ -1244,7 +1303,52 @@ impl Engine {
             outgoing.name,
             incoming.name
         );
-        self.log("public", &summary, None)
+        self.log("public", &summary, None)?;
+        if expendable {
+            self.finish_expendable_entry(actor, replacement_id, opts)?;
+        }
+        Ok(())
+    }
+
+    /// ts: `finishReplace`'s expendable continuation, after all native replacement costs.
+    fn finish_expendable_entry(
+        &mut self,
+        actor: &str,
+        replacement_id: &str,
+        opts: &ReplaceOptions,
+    ) -> EngineResult<()> {
+        self.shuffle_owned_deck(actor, "you-are-expendable")?;
+        let source = opts
+            .expendable_source
+            .as_ref()
+            .ok_or(EngineError::Invariant("an expendable replacement source"))?
+            .id
+            .clone();
+        let replacement = self.instance(replacement_id)?;
+        let search = self
+            .behavior(replacement)?
+            .and_then(|b| b.character.as_ref()?.on_sponsor_drakh_search);
+        let Some(filter) = search else { return Ok(()) };
+        if !self.in_play(replacement) || self.host_text_blanked(replacement)? {
+            return Ok(());
+        }
+        let parts = vec![json!(replacement.id), json!(replacement.entry_generation)];
+        let options = vec![
+            json!({"id": "yes", "label": "Use the Drakh Ambassador's sponsored entry text"}),
+            json!({"id": "no", "label": "Do not use its entry text"}),
+        ];
+        match self
+            .continuity_rule_decision(actor, &source, "expendable-entry", parts, options, false)?
+            .as_deref()
+        {
+            Some("yes") => {
+                let request = literal(json!({"actor": actor, "sourceId": replacement_id, "filter": filter}))?;
+                self.state.character_searches.get_or_insert_default().push(request);
+                Ok(())
+            }
+            Some("no") => Ok(()),
+            _ => rejected("Choose whether to use the entry text."),
+        }
     }
 
     fn family_zathras_active(&self, actor: &str) -> EngineResult<bool> {

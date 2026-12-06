@@ -298,6 +298,8 @@ pub(crate) struct CommandContext {
     /// ts: Engine.conflictRewardContextId: the conflict whose rewards are being applied.
     pub(crate) conflict_reward_context_id: Option<String>,
     pub(super) recording_conflict_discard: bool,
+    /// ts: the `expendableEntry` argument of `Engine.enterPlay`.
+    pub(crate) expendable_entry: bool,
     /// ts: Engine.conditionalEffectActor: the actor of the ops being applied.
     pub(crate) conditional_effect_actor: Option<String>,
     /// ts: Engine.aftermathPlayContextId: the aftermath play whose ops are being applied.
