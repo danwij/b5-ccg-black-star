@@ -17,7 +17,7 @@ use crate::model::{
     CardInstanceSponsorActionMode, CardType, CasualtyAftermathKind,
     CharacterBehaviorLeadersWorldCharacter, CharacterBehaviorRecoveryService,
     CoincidenceOrPremonition, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
-    EnhancementBehaviorAttachmentPolicy, FactionState, MarkName, OngoingCardPolicy,
+    EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, FactionState, MarkName, OngoingCardPolicy,
     ResponseCardPolicy, SponsorOrPromote, TurnRuleKind, ZoneName, js,
 };
 use std::borrow::Cow;
@@ -399,6 +399,64 @@ impl Engine {
         Ok(0.0)
     }
 
+    // ts: Engine.vorlonDreamLegal
+    fn vorlon_dream_legal(&self, seat_id: &str, source: &CardInstance) -> EngineResult<bool> {
+        let purge = self.behavior(source)?.is_some_and(|b| {
+            flag(
+                b.enhancement
+                    .as_ref()
+                    .and_then(|e| e.sponsorship_discount.as_ref())
+                    .and_then(|d| d.vorlon_mark_purge),
+            )
+        });
+        if !purge
+            || !self.in_play(source)
+            || source.neutralized
+            || self.host_text_blanked(source)?
+            || source.converted_card_type != Some(EnhancementOrContingencyOrAftermath::Enhancement)
+            || source.enhanced_faction_seat.as_deref() != Some(seat_id)
+        {
+            return Ok(false);
+        }
+        if let Some(used) = source.turn_sponsor_discount.as_ref()
+            && used.turn == self.state.turn
+            && used.generation == source.entry_generation
+        {
+            return Ok(false);
+        }
+        Ok(!self.vorlon_mark_holders(seat_id)?.is_empty())
+    }
+
+    // ts: Engine.vorlonMarkHolders, with markCostSources, purgePaymentHolders and purgePaymentAvailable
+    fn vorlon_mark_holders(&self, seat_id: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mark = MarkName::Vorlon;
+        if self.purge_mark_blocked(mark)? {
+            return Ok(Vec::new());
+        }
+        self.fate_awaits_guard()?;
+        let mut holders = Vec::new();
+        let mut total = 0.0;
+        for card in controlled(&self.state.instances, seat_id) {
+            if !self.in_play(card)
+                || !matches!(
+                    self.def(card)?.primary_type,
+                    CardType::Character | CardType::Fleet | CardType::Location
+                )
+            {
+                continue;
+            }
+            let marks = self.simple_purgeable_total(card, mark)?;
+            if marks > 0.0 {
+                total += marks;
+                holders.push(card);
+            }
+        }
+        if total < 1.0 {
+            holders.clear();
+        }
+        Ok(holders)
+    }
+
     // ts: Engine.vorlonDreamPotential
     pub(crate) fn vorlon_dream_potential(
         &self,
@@ -421,23 +479,9 @@ impl Engine {
         {
             return Ok(0.0);
         }
-        // `vorlonDreamLegal` needs the untranslated Vorlon-mark purge reads.
         for source in self.sponsorship_discount_sources(&seat.seat_id)? {
-            let purge = self.behavior(source)?.is_some_and(|b| {
-                flag(
-                    b.enhancement
-                        .as_ref()
-                        .and_then(|e| e.sponsorship_discount.as_ref())
-                        .and_then(|d| d.vorlon_mark_purge),
-                )
-            });
-            if purge
-                && self.in_play(source)
-                && !source.neutralized
-                && !self.host_text_blanked(source)?
-                && source.enhanced_faction_seat.as_deref() == Some(seat.seat_id.as_str())
-            {
-                return Err(EngineError::Unsupported("vorlonMarkHolders"));
+            if self.vorlon_dream_legal(&seat.seat_id, source)? {
+                return Ok((self.faction_mark_total(seat, MarkName::Vorlon)? - 1.0).max(0.0));
             }
         }
         Ok(0.0)

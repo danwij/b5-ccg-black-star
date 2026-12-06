@@ -1211,7 +1211,6 @@ impl Engine {
 
     // ts: Engine.attachWithMarkGain, without a marks diversion
     pub(crate) fn attach_with_mark_gain(&mut self, source_id: &str, host_id: &str) -> EngineResult<()> {
-        let host = self.instance(host_id)?;
         // `unsungAttachedGain` and `unsungRoute` only act with such a card on the host.
         for attached in self.state.instances.values() {
             guard(
@@ -1228,6 +1227,34 @@ impl Engine {
                 || source.unsung_host_diversions.is_some(),
             "attachWithMarkGain: a converted or protecting source",
         )?;
+        self.attach_before_unsung(source_id, host_id)
+    }
+
+    // ts: Engine.attachWithMarkGainBeforeUnsung
+    pub(crate) fn attach_before_unsung(&mut self, source_id: &str, host_id: &str) -> EngineResult<()> {
+        let host = self.instance(host_id)?;
+        let host_generation = host.entry_generation;
+        let source = self.instance(source_id)?;
+        if source.converted_card_type
+            == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
+            && self.behavior(source)?.is_some_and(|b| {
+                b.conflict.as_ref().is_some_and(|c| {
+                    c.target_conversion == Some(crate::model::ConflictBehaviorTargetConversion::Hole)
+                })
+            })
+        {
+            let card = self.instance_mut(source_id)?;
+            if let Some(selection) = card.host_ability_selection.as_mut() {
+                selection.host_generation = host_generation;
+            }
+            if let Some(snapshot) = card.host_ability_snapshot.as_mut() {
+                snapshot.host_generation = host_generation;
+            }
+        }
+        if let Some(protected) = self.instance_mut(source_id)?.protected_character.as_mut() {
+            protected.host_generation = host_generation;
+        }
+        let host = self.instance(host_id)?;
         let first_extra = self
             .behavior(host)?
             .and_then(|b| b.character.as_ref().and_then(|c| c.first_new_mark_extra));

@@ -5234,7 +5234,7 @@ impl Engine {
     }
 
     // ts: Engine.hasTensionOppositionDuty
-    fn has_tension_opposition_duty(&self, actor: &str) -> Result<bool, EngineError> {
+    pub(crate) fn has_tension_opposition_duty(&self, actor: &str) -> Result<bool, EngineError> {
         if self.bogged_down(actor) {
             return Ok(false);
         }
