@@ -1886,12 +1886,6 @@ impl Engine {
                 guard(readies, "markRotated: a Techno-mage ready offer")?;
             }
         }
-        guard(
-            !self
-                .active_turn_rules(crate::model::TurnRuleKind::DoomRotationDamage)
-                .is_empty(),
-            "applyRotationRuleDamage",
-        )?;
         for attached in self.state.instances.values() {
             let hurts = attached.attached_to.as_deref() == Some(character_id)
                 && !attached.neutralized
@@ -1944,6 +1938,7 @@ impl Engine {
             .map_err(|error| EngineError::Unrepresentable(format!("a rotation: {error}")))?,
         );
         self.state.native_character_rotations = Some(rotations);
+        self.apply_doom_rotation_damage(character_id)?;
         Ok(())
     }
 }

@@ -777,13 +777,6 @@ impl Engine {
                 )?;
             }
         }
-        guard(
-            definition.primary_type == CardType::Character
-                && !self
-                    .active_turn_rules(TurnRuleKind::DoomRotationDamage)
-                    .is_empty(),
-            "applyRotationRuleDamage",
-        )?;
         for attached in self.state.instances.values() {
             guard(
                 attached.attached_to.as_deref() == Some(id)
@@ -827,6 +820,7 @@ impl Engine {
             rotations.retain(|rotation| rotation.turn >= turn - 1);
             rotations.push(rotation);
         }
+        self.apply_doom_rotation_damage(id)?;
         Ok(())
     }
 
@@ -2755,6 +2749,101 @@ impl Engine {
                 .push(record("an attack neutralization", entry)?);
         }
         Ok(())
+    }
+
+    // ts: Engine.markRotated's doom-rotation-damage rules, with Engine.applyRotationRuleDamage
+    pub(crate) fn apply_doom_rotation_damage(&mut self, id: &str) -> EngineResult<()> {
+        if self.def(self.instance(id)?)?.primary_type != CardType::Character {
+            return Ok(());
+        }
+        let rules: Vec<(String, String)> = self
+            .active_turn_rules(TurnRuleKind::DoomRotationDamage)
+            .into_iter()
+            .map(|rule| (rule.id.clone(), rule.source_id.clone()))
+            .collect();
+        for (rule_id, source_id) in rules {
+            let amount = self.mark_total(self.instance(id)?, crate::model::MarkName::Doom)?;
+            if amount > 0.0 {
+                self.apply_rotation_rule_damage(id, amount, &rule_id, &source_id)?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyRotationRuleDamage
+    fn apply_rotation_rule_damage(
+        &mut self,
+        id: &str,
+        amount: f64,
+        rule_id: &str,
+        source_id: &str,
+    ) -> EngineResult<()> {
+        let start = self.state.operations.len();
+        let recording = std::mem::replace(&mut self.context.recording_event_effects, true);
+        let damaged = self.rotation_rule_damage(id, amount, source_id);
+        self.context.recording_event_effects = recording;
+        damaged?;
+        let mut receipts = Vec::new();
+        for entry in self.state.operations.iter_mut().skip(start) {
+            if entry.kind == crate::model::OperationKind::Damage
+                && entry.target_instance_id.as_deref() == Some(id)
+                && entry.source_instance_id.as_deref() == Some(source_id)
+                && entry.causal_rule_id.is_none()
+            {
+                entry.causal_rule_id = Some(rule_id.to_owned());
+                entry.conflict_id = None;
+                entry.aftermath_play_id = None;
+                receipts.push(entry.id.clone());
+            }
+        }
+        let grant = self
+            .state
+            .operations
+            .iter()
+            .find(|entry| {
+                entry.kind == crate::model::OperationKind::TurnRule
+                    && entry.rule_effect_id.as_deref() == Some(rule_id)
+            })
+            .map(|entry| entry.id.clone());
+        if let Some(grant) = grant
+            && let Some(play) = self
+                .state
+                .event_plays
+                .iter_mut()
+                .find(|event| event.operation_ids.contains(&grant))
+        {
+            play.operation_ids.extend(receipts);
+        }
+        Ok(())
+    }
+
+    // ts: Engine.damage(card, amount, false, sourceId, true)
+    fn rotation_rule_damage(&mut self, id: &str, amount: f64, source_id: &str) -> EngineResult<()> {
+        if !self.effect_application_allows(id)? {
+            return Ok(());
+        }
+        let card = self.instance(id)?;
+        if let Some(source) = self.state.instances.get(source_id)
+            && !self.effect_source_applies(source, card, None, &[])?
+        {
+            return Ok(());
+        }
+        if super::blanking::unstuck_placeholder(Some(card)) {
+            return Ok(());
+        }
+        let before = card.normal_damage;
+        self.add_direct_damage(id, amount)?;
+        let card = self.instance(id)?;
+        let record = serde_json::json!({
+            "kind": "damage",
+            "seatId": card.controller_seat,
+            "amount": card.normal_damage - before,
+            "sourceInstanceId": source_id,
+            "targetInstanceId": card.id,
+            "targetEntryGeneration": card.entry_generation,
+        });
+        self.record_benefit(record)?;
+        self.check_neutralization_from(id, Some(source_id))
     }
 
     // ts: Engine.checkNeutralization
