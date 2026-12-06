@@ -2381,8 +2381,10 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if behavior.tactical_event.is_some() {
-            return unsupported("tacticalEventPlans");
+        if let Some(kind) = behavior.tactical_event
+            && self.tactical_event_plans(actor, card, kind, false)?.is_empty()
+        {
+            return Ok(false);
         }
         if let Some(policy) = behavior.entry_policy_event {
             // ts: Engine.entryPolicyEventLegal
@@ -2884,8 +2886,8 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if behavior.not_alone.unwrap_or(false) {
-            return unsupported("notAloneAttackers");
+        if behavior.not_alone.unwrap_or(false) && !self.not_alone_attackers_any(actor, 0.0)? {
+            return Ok(false);
         }
         if behavior.doomed_expedition.unwrap_or(false) {
             let mut searched = false;
@@ -3311,4 +3313,290 @@ pub(crate) fn policy_conflict_legal(
     ) || (conflict.status == ConflictStateStatus::Initiated
         && conflict.r#type == "military"
         && (kind != ParticipationPolicyKind::LeadershipRisk || conflict.initiator_seat == actor))
+}
+
+impl Engine {
+    // ts: Engine.ongoingIrrelevantFee
+    /// The extra influence a character pays to take part in a conflict while an Irrelevant source
+    /// stands for the conflict's initiator and the character is not strong enough to ignore it.
+    fn ongoing_irrelevant_fee(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<f64> {
+        if self.state.vorlon_influence <= 0 || self.def(card)?.primary_type != CardType::Character
+        {
+            return Ok(0.0);
+        }
+        let mut sources = 0usize;
+        for source in self.ongoing_sources(OngoingCardPolicy::Irrelevant)? {
+            if self.faction_enhancement_targets(source)?.contains(&conflict.initiator_seat) {
+                sources += 1;
+            }
+        }
+        if sources == 0 {
+            return Ok(0.0);
+        }
+        for mark in [MarkName::Shadow, MarkName::Vorlon, MarkName::Destiny] {
+            if self.mark_total(card, mark)? > 0.0 {
+                return Ok(0.0);
+            }
+        }
+        let definition = self.def(card)?;
+        let mut strongest = f64::NEG_INFINITY;
+        for ability in crate::model::ABILITIES {
+            strongest = strongest
+                .max(self.reader().current_ability(card, &definition, ability)?);
+        }
+        if strongest >= self.state.vorlon_influence as f64 / 2.0 {
+            return Ok(0.0);
+        }
+        Ok(3.0 * sources as f64)
+    }
+
+    // ts: Engine.ongoingParticipationFee
+    fn ongoing_participation_fee(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<f64> {
+        let mut fee = self.ongoing_irrelevant_fee(card, conflict)?;
+        if self.def(card)?.primary_type == CardType::Fleet {
+            for leader in super::stat_reads::leaders_for_fleet(&self.state, &card.id) {
+                let committed = conflict.commitments.iter().any(|entry| {
+                    entry.instance_id == leader.id
+                        && entry.entry_generation == Some(leader.entry_generation)
+                        && entry.role == CommitmentRole::Leader
+                });
+                if !committed {
+                    fee += self.ongoing_irrelevant_fee(leader, conflict)?;
+                }
+            }
+        }
+        Ok(fee)
+    }
+
+    // ts: Engine.notAlonePairCost
+    fn not_alone_pair_cost(
+        &self,
+        attacker: &CardInstance,
+        conflict_ids: &[&str],
+    ) -> EngineResult<f64> {
+        let mut cost = self.host_rotate_influence_cost(attacker)?;
+        let mut seen = BTreeSet::new();
+        for id in conflict_ids {
+            if !seen.insert(*id) {
+                continue;
+            }
+            if let Some(conflict) = self.state.conflicts.iter().find(|c| c.id == *id) {
+                cost += self.ongoing_participation_fee(attacker, conflict)?;
+            }
+        }
+        Ok(cost)
+    }
+
+    // ts: Engine.notAloneTargets
+    /// (target id, conflict id) for every attack `attacker` may make in a conflict.
+    fn not_alone_targets(
+        &self,
+        actor: &str,
+        attacker: &CardInstance,
+    ) -> EngineResult<Vec<(String, String)>> {
+        if attacker.controller_seat != actor
+            || self.def(attacker)?.primary_type != CardType::Character
+            || self.reader().card_irrevocable(attacker)?
+            || self.event_host_protected(actor, Some(&attacker.id), Some("character"), None)?
+        {
+            return Ok(Vec::new());
+        }
+        let mut targets = Vec::new();
+        for conflict in &self.state.conflicts {
+            for target in self.attack_targets(attacker, conflict, actor)? {
+                targets.push((target.id.clone(), conflict.id.clone()));
+            }
+        }
+        Ok(targets)
+    }
+
+    // ts: Engine.notAloneAttackers
+    /// Whether some controlled character can afford to attack two different targets.
+    pub(crate) fn not_alone_attackers_any(&self, actor: &str, reserve: f64) -> EngineResult<bool> {
+        let available = self.payment_spendable(faction(&self.state, actor)?)? - reserve;
+        for attacker in controlled(&self.state.instances, actor) {
+            let targets = self.not_alone_targets(actor, attacker)?;
+            for (first, first_conflict) in &targets {
+                for (second, second_conflict) in &targets {
+                    if first != second
+                        && self.not_alone_pair_cost(attacker, &[first_conflict, second_conflict])?
+                            <= available
+                    {
+                        return Ok(true);
+                    }
+                }
+            }
+        }
+        Ok(false)
+    }
+}
+
+impl Engine {
+    // ts: Engine.tacticalEventPlans
+    /// Every attacker and target a tactical event could use now that the actor can still pay.
+    pub(crate) fn tactical_event_plans(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        kind: crate::model::TacticalEventKind,
+        paid: bool,
+    ) -> EngineResult<Vec<crate::model::TacticalAttackPlan>> {
+        use crate::model::{
+            CardInstanceGrantedSpecialAttack, SpecialAttackSpec, SpecialAttackSpecAbility,
+            TacticalAttackPlan, TacticalAttackPlanKind as Plan, TacticalEventKind as Kind,
+        };
+        let plan_kind = match kind {
+            Kind::Breach => Plan::Breach,
+            Kind::Hostile => Plan::Hostile,
+            Kind::Rampage => Plan::Rampage,
+            Kind::Lashing => Plan::Lashing,
+            Kind::Dragon => Plan::Dragon,
+            Kind::ShotDark => Plan::ShotDark,
+        };
+        let plan = |attacker: &str, attacker_generation: i64, target: &CardInstance, conflict: Option<&str>| {
+            TacticalAttackPlan {
+                kind: plan_kind,
+                attacker_id: attacker.to_owned(),
+                attacker_generation,
+                target_id: target.id.clone(),
+                target_generation: target.entry_generation,
+                conflict_id: conflict.map(str::to_owned),
+                ability: None,
+            }
+        };
+        let mut plans = Vec::new();
+        if kind == Kind::Dragon {
+            for seat in active_factions(&self.state) {
+                if !self.event_host_protected(actor, Some(&format!("seat:{}", seat.seat_id)), Some("faction"), None)? {
+                    plans.push(TacticalAttackPlan {
+                        kind: plan_kind,
+                        attacker_id: String::new(),
+                        attacker_generation: 0,
+                        target_id: seat.seat_id.clone(),
+                        target_generation: 0,
+                        conflict_id: None,
+                        ability: None,
+                    });
+                }
+            }
+            return Ok(plans);
+        }
+        let shot_paid = source
+            .combat_search_plan
+            .as_ref()
+            .and_then(|plan| plan.shot.as_ref())
+            .is_some_and(|shot| shot.paid == Some(true));
+        for attacker in controlled(&self.state.instances, actor) {
+            if !self.in_play(attacker)
+                || attacker.neutralized
+                || attacker.neutralized_at_turn == Some(self.state.turn)
+            {
+                continue;
+            }
+            if kind == Kind::ShotDark {
+                if attacker.rotated || !self.can_rotate_to_attack(attacker, None, actor)? {
+                    continue;
+                }
+                if !paid && !shot_paid {
+                    self.fate_awaits_guard()?;
+                    if self.purge_mark_blocked(MarkName::Conspiracy)?
+                        || self.simple_purgeable_total(attacker, MarkName::Conspiracy)? < 1.0
+                    {
+                        continue;
+                    }
+                }
+            }
+            let primary = self.def(attacker)?.primary_type;
+            if kind != Kind::Rampage && primary != CardType::Character {
+                continue;
+            }
+            if !matches!(primary, CardType::Character | CardType::Fleet)
+                || self.event_host_protected(actor, Some(&attacker.id), Some("character-or-fleet"), None)?
+            {
+                continue;
+            }
+            if matches!(kind, Kind::Breach | Kind::Lashing) {
+                if attacker.rotated || !self.can_rotate_to_attack(attacker, None, actor)? {
+                    continue;
+                }
+                let mut virtual_attacker = attacker.clone();
+                virtual_attacker.granted_special_attack = Some(Box::new(CardInstanceGrantedSpecialAttack {
+                    generation: attacker.entry_generation,
+                    until_turn: self.state.turn,
+                    spec: SpecialAttackSpec {
+                        ability: if kind == Kind::Breach {
+                            SpecialAttackSpecAbility::Leadership
+                        } else {
+                            SpecialAttackSpecAbility::TargetHighest
+                        },
+                        cost: None,
+                        target_races: None,
+                        target_teep: None,
+                        target_mark: None,
+                        retaliation: None,
+                        discard_after_attack: None,
+                        discard_hand: None,
+                        target_fleets: None,
+                    },
+                }));
+                for target in self.outside_targets_of(&virtual_attacker, actor, Some(true))? {
+                    if (kind != Kind::Breach || !super::stat_reads::led_fleet_ids(&self.state, target).is_empty())
+                        && !self.event_host_protected(actor, Some(&target.id), Some("character"), None)?
+                    {
+                        plans.push(plan(&attacker.id, attacker.entry_generation, target, None));
+                    }
+                }
+            } else {
+                for conflict in &self.state.conflicts {
+                    if kind == Kind::Hostile
+                        && !conflict.commitments.iter().any(|entry| {
+                            entry.instance_id == attacker.id
+                                && entry.entry_generation.is_none_or(|g| g == attacker.entry_generation)
+                        })
+                    {
+                        continue;
+                    }
+                    if kind == Kind::Rampage
+                        && !self.state.attack_history.iter().flatten().any(|h| {
+                            h.completed
+                                && h.turn == self.state.turn
+                                && h.attacker_id == attacker.id
+                                && h.attacker_generation == attacker.entry_generation
+                                && h.conflict_id.as_deref() == Some(conflict.id.as_str())
+                        })
+                    {
+                        continue;
+                    }
+                    let mut unrotated = attacker.clone();
+                    unrotated.rotated = false;
+                    for target in self.calculate_attack_targets(&unrotated, conflict, actor, true, None)? {
+                        if !self.event_host_protected(actor, Some(&target.id), Some("character-or-fleet"), None)? {
+                            plans.push(plan(&attacker.id, attacker.entry_generation, target, Some(&conflict.id)));
+                        }
+                    }
+                }
+            }
+        }
+        let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+        let base = if paid { 0.0 } else { self.event_influence_cost(actor, source, None)? };
+        let mut affordable = Vec::new();
+        for entry in plans {
+            let rotation = match self.state.instances.get(&entry.attacker_id) {
+                Some(card) if !card.rotated => self.host_rotate_influence_cost(card)?,
+                _ => 0.0,
+            };
+            if base + rotation <= spendable {
+                affordable.push(entry);
+            }
+        }
+        Ok(affordable)
+    }
 }

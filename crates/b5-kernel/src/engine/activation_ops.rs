@@ -997,7 +997,7 @@ impl Engine {
     }
 
     // ts: Engine.finishFilteredSearch, unrevealed; the caller records a traced search
-    pub(super) fn finish_search(&mut self, actor: &str, ids: &[&str]) -> EngineResult<()> {
+    pub(crate) fn finish_search(&mut self, actor: &str, ids: &[&str]) -> EngineResult<()> {
         for &id in ids {
             self.move_zone(id, ZoneName::Hand)?;
             let serial = self.state.next_serial;

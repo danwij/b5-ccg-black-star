@@ -211,6 +211,7 @@ impl Engine {
             variable_amount: Some(amount),
             strength: None,
             mark_source_id: None,
+            selected_conflict_id: None,
         };
         let target = (!target.is_empty()).then_some(target);
         self.finish_play_with(actor, instance, target, &choices)
@@ -260,6 +261,7 @@ impl Engine {
             variable_amount: resume.get("variableAmount").and_then(Value::as_f64),
             strength,
             mark_source_id: None,
+            selected_conflict_id: None,
         };
         let target = (!target.is_empty()).then_some(target);
         self.finish_play_with(actor, instance, target, &choices)
