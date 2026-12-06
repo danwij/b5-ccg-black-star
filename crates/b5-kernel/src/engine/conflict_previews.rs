@@ -205,10 +205,11 @@ impl Engine {
                     }
                     None => false,
                 };
-            let followup = if safe { probe.event_action_option(actor, recovered, false)? } else { None };
-            if followup.is_some() {
-                // Only a named stop: the opportunity preview is absent unless a mechanism applies.
-                probe.event_opportunity_preview_guard(recovered)?;
+            let mut followup = if safe { probe.event_action_option(actor, recovered, false)? } else { None };
+            if let Some(fields) = followup.as_mut().and_then(Value::as_object_mut)
+                && let Some(preview) = probe.event_opportunity_preview(actor, recovered)?
+            {
+                fields.insert("eventOpportunity".to_owned(), preview);
             }
             let mut held = false;
             if safe {
