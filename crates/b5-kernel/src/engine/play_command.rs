@@ -1234,13 +1234,15 @@ impl Engine {
         {
             return rejected("Choose a conflict card in play.");
         }
-        guard(
-            event
-                .ops
-                .iter()
-                .any(|op| op.op() == "banParticipationAbilityNextAction"),
-            "finishPlay: an ability ban",
-        )?;
+        if event.ops.iter().any(|op| op.op() == "banParticipationAbilityNextAction")
+            && !self.state.conflicts.iter().any(|c| {
+                Some(c.id.as_str()) == target_id
+                    && c.status == ConflictStateStatus::Initiated
+                    && event.conflict_type.as_deref() == Some(c.r#type.as_str())
+            })
+        {
+            return rejected("That ability-ban conflict is no longer legal.");
+        }
         guard(set(event.choose_participant_role), "finishPlay: a participant role")?;
         guard(event.participation_event.is_some(), "finishPlay: a participation event")?;
         if let Some(mark) = event.purge_mark_cost {
@@ -2925,7 +2927,7 @@ impl Engine {
                 *reached = Some(target_id.map(str::to_owned));
                 return Err(EngineError::Settled);
             }
-            engine.participation_bans_guard(actor)?;
+            engine.activate_participation_bans(actor)?;
             match engine.finish_play_checks(actor, instance_id, target_id, choices)? {
                 Some(price) => engine.resolve_play(actor, instance_id, target_id, choices, price),
                 None => Ok(()),

@@ -150,28 +150,36 @@ impl Engine {
         }))
     }
 
-    // ts: Engine.applyOps, the blockTargetConflictParticipation and suppressOppositionAtResolution
-    // branch (banParticipationAbilityNextAction is not translated)
-    fn push_participation_effect(&mut self, actor: &str, source_id: &str, kind: &str, targets: &[String]) -> EngineResult<()> {
+    // ts: Engine.applyOps, the blockTargetConflictParticipation, suppressOppositionAtResolution
+    // and banParticipationAbilityNextAction branch
+    fn push_participation_effect(
+        &mut self, actor: &str, source_id: &str, op: &Value, kind: &str, targets: &[String],
+    ) -> EngineResult<()> {
         let block = kind == "blockTargetConflictParticipation";
-        let target = targets.first().and_then(|id| self.state.instances.get(id));
+        let ban = kind == "banParticipationAbilityNextAction";
+        let target = targets.first().filter(|_| !ban).and_then(|id| self.state.instances.get(id));
+        let conflict = if ban { targets.first() } else if block { targets.get(1) } else { None };
         let source = self.instance(source_id)?;
         let id = format!("participation-effect-{}", self.state.next_serial);
         let mut effect = serde_json::Map::new();
         effect.insert("id".to_owned(), json!(id));
         effect.insert("sourceId".to_owned(), json!(source.id));
         effect.insert("sourceGeneration".to_owned(), json!(source.entry_generation));
-        effect.insert("kind".to_owned(), json!(if block { "block-entry" } else { "suppress-opposition" }));
+        let name = if block { "block-entry" } else if ban { "ban-ability" } else { "suppress-opposition" };
+        effect.insert("kind".to_owned(), json!(name));
         effect.insert("turn".to_owned(), json!(self.state.turn));
         effect.insert("sourceSeat".to_owned(), json!(actor));
         if let Some(target) = target {
             effect.insert("targetId".to_owned(), json!(target.id));
             effect.insert("generation".to_owned(), json!(target.entry_generation));
         }
-        if block && let Some(conflict) = targets.get(1) {
+        if let Some(conflict) = conflict {
             effect.insert("conflictId".to_owned(), json!(conflict));
         }
-        effect.insert("active".to_owned(), json!(true));
+        if ban {
+            effect.insert("ability".to_owned(), json!(text(op, "ability")?));
+        }
+        effect.insert("active".to_owned(), json!(!ban));
         if let Some(action) = self.ongoing_action_id(source_id)? {
             effect.insert("actionId".to_owned(), json!(action));
         }
@@ -223,8 +231,9 @@ impl Engine {
             }
             "drawPerOwnSupportingCharacters" => self.draw_per_supporters(actor, op)?,
             "grantAlternateParticipation" => self.grant_alternate_participation(op, targets)?,
-            kind @ ("blockTargetConflictParticipation" | "suppressOppositionAtResolution") => {
-                self.push_participation_effect(actor, source_id, kind, targets)?;
+            kind @ ("blockTargetConflictParticipation" | "suppressOppositionAtResolution"
+                | "banParticipationAbilityNextAction") => {
+                self.push_participation_effect(actor, source_id, op, kind, targets)?;
             }
             "stealInitiatorConflictInfluenceGains" => {
                 self.steal_conflict_gains(actor, source_id)?;
