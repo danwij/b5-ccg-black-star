@@ -99,6 +99,7 @@ mod discard_event;
 mod open_search;
 mod state_treatment;
 mod opportunity;
+mod protection_previews;
 mod outside_attack;
 mod participation;
 mod participation_command;

@@ -293,10 +293,16 @@ impl Engine {
             } else {
                 self.def(host)?.name.clone()
             };
-            options.push(json!({
+            let mut option = json!({
                 "id": host.id,
                 "label": format!("{name}: {} influence", js::number_to_string(cost)),
-            }));
+            });
+            if let Some(quotes) = self.personal_protection_previews(actor, card, Some(&host.id), false)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("protectionChoices".to_owned(), json!(quotes));
+            }
+            options.push(option);
             generations.insert(host.id.clone(), json!(host.entry_generation));
             costs.insert(host.id.clone(), json!(JsNumber(cost)));
         }
@@ -341,7 +347,7 @@ impl Engine {
         guard(
             half_psi
                 || enhancement.is_some_and(|e| {
-                    e.initiative_ability_snapshot.is_some() || e.personal_protection.is_some()
+                    e.initiative_ability_snapshot.is_some()
                 })
                 || matches!(
                     behavior.id.as_str(),
@@ -544,7 +550,13 @@ impl Engine {
             } else {
                 self.def(host)?.name.clone()
             };
-            options.push(json!({ "id": host.id, "label": label }));
+            let mut option = json!({ "id": host.id, "label": label });
+            if let Some(quotes) = self.personal_protection_previews(actor, source, Some(&host.id), true)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("protectionChoices".to_owned(), json!(quotes));
+            }
+            options.push(option);
             generations.insert(host.id.clone(), json!(host.entry_generation));
         }
         let partial = json!({

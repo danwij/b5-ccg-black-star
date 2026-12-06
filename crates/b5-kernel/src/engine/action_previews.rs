@@ -87,10 +87,6 @@ impl Engine {
         {
             return unsupported("weaponSuppressionPreviews");
         }
-        // personalProtectionPreviews
-        if enhancement.is_some_and(|e| e.personal_protection.is_some()) {
-            return unsupported("personalProtectionPreviews");
-        }
         // attachedMarkPreviews
         if matches!(id, "enhancement.badge-gloves" | "aftermath.be-seeing-you") {
             return unsupported("attachedMarkPreviews");

@@ -312,6 +312,17 @@ impl Engine {
                 fields.insert("handFiltering".to_owned(), json!(matches));
             }
         }
+        if self.behavior(card)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| e.personal_protection == Some(true))) {
+            let quotes = self.personal_protection_previews(actor, card, None, false)?.unwrap_or_default();
+            for option in &mut options {
+                let Some(fields) = option.as_object_mut() else { continue; };
+                let id = fields.get("id").and_then(Value::as_str);
+                let matches: Vec<_> = quotes.iter().filter(|quote|
+                    Some(quote.get("rotationRef").and_then(Value::as_str).unwrap_or("faction")) == id
+                ).collect();
+                fields.insert("protectionChoices".to_owned(), json!(matches));
+            }
+        }
         if card.alternate_price.is_some() {
             options.insert(0, cancel_alternate_option());
         }

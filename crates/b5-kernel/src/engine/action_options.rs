@@ -1710,6 +1710,12 @@ impl Engine {
             fields.insert("handFiltering".to_owned(), json!(quotes));
         }
         if !self.context.offers_only
+            && let Some(quotes) = self.personal_protection_previews(actor, card, None, false)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("protectionChoices".to_owned(), json!(quotes));
+        }
+        if !self.context.offers_only
             && let Some(preview) = self.board_development_preview(actor, card, Some(cost))?
             && let Some(fields) = option.as_object_mut()
         {
