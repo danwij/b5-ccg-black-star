@@ -1593,7 +1593,26 @@ impl Engine {
         {
             return Ok(false);
         }
-        // ts: Engine.reactionShadowBudget
+        Ok(self.reaction_shadow_budget(seat)? != 0.0)
+    }
+
+    // ts: Engine.reactionCardBudget
+    pub(crate) fn reaction_card_budget(&self, actor: &str, card: Option<&CardInstance>) -> EngineResult<f64> {
+        match card {
+            Some(card)
+                if self.definition_played_mark(
+                    self.content.definition(&card.definition_id),
+                    MarkName::Shadow,
+                )? =>
+            {
+                self.reaction_shadow_budget(faction(&self.state, actor)?)
+            }
+            _ => Ok(0.0),
+        }
+    }
+
+    // ts: Engine.reactionShadowBudget, summed
+    fn reaction_shadow_budget(&self, seat: &FactionState) -> EngineResult<f64> {
         let marks = self.faction_mark_total(seat, MarkName::Shadow)?;
         let mut budget = 0.0;
         for source in self.continuity_sources(ContinuityCardPolicy::Morden, false)? {
@@ -1610,7 +1629,7 @@ impl Engine {
                 .sum();
             budget += non_negative(marks - used);
         }
-        Ok(budget != 0.0)
+        Ok(budget)
     }
 
     // ts: Engine.canSponsor

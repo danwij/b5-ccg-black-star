@@ -33,6 +33,9 @@ pub const METHODS: &[&str] = &[
     "actionBanned",
     "actionDutyAnswer",
     "actionOpportunityControlMeasure",
+    "coordinatedFireMeasure",
+    "drawServiceOptions",
+    "reactionCardBudget",
     "actionOpportunityOptions",
     "actionOpportunityPreview",
     "actionOptions",
@@ -4307,6 +4310,17 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             let actor = arguments.text(0)?;
             mutate(engine, |copy| copy.action_opportunity_control_measure(actor))
+        }
+        "drawServiceOptions" if args.len() == 1 => {
+            json(engine.draw_service_options(arguments.text(0)?)?)
+        }
+        "coordinatedFireMeasure" if args.len() == 1 => {
+            let actor = arguments.text(0)?;
+            mutate(engine, |copy| copy.control_measure(actor, false))
+        }
+        "reactionCardBudget" if (1..=2).contains(&args.len()) => {
+            let card = if args.len() == 2 { Some(arguments.card(1)?) } else { None };
+            json(JsNumber(engine.reaction_card_budget(arguments.text(0)?, card)?))
         }
         "actionOpportunityOptions" => {
             let actor = arguments.text(0)?;

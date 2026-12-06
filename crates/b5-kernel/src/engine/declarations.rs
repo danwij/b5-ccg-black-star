@@ -1290,7 +1290,7 @@ impl Engine {
         {
             return Ok(());
         }
-        for card in super::helpers::controlled(&self.state.instances, actor) {
+        for card in controlled(&self.state.instances, actor) {
             if self.in_play(card)
                 && self.behavior(card)?.is_some_and(|b| {
                     b.character.as_ref().is_some_and(|c| c.initiate_hand_conflict_extra == Some(true))
@@ -1667,6 +1667,13 @@ impl Engine {
                     | "conflict-influence-choice"
                     | "conflict-declaration-tension"
                     | "resolution-reaction-choice"
+                    | "character-search-offer"
+                    | "character-search-select"
+                    | "elder-cancel-target"
+                    | "elder-cancel-pay"
+                    | "find-focus-agenda"
+                    | "settlement-partner"
+                    | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"
             )
@@ -1679,6 +1686,21 @@ impl Engine {
                     other.unwrap_or("none"),
                 ),
             });
+        }
+        if matches!(flow, Some("character-search-offer" | "character-search-select")) {
+            return self.finish_character_search(actor, pending, option_ids);
+        }
+        if matches!(flow, Some("elder-cancel-target" | "elder-cancel-pay")) {
+            return self.finish_elder_cancel(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("find-focus-agenda") {
+            return self.finish_find_focus(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("settlement-partner") {
+            return self.finish_settlement_partner(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("enhancement-ultimatum") {
+            return self.finish_enhancement_ultimatum(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("conflict-declaration-tension") {
             return self.finish_verdict_tension(actor, option_ids.first().map_or("", String::as_str), pending);

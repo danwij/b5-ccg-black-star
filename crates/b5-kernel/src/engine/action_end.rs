@@ -440,13 +440,14 @@ impl Engine {
                     .as_ref()
                     .is_some_and(|c| c.search_retained_aftermath_copies == Some(true))
             })?;
-            guard(
-                self.state
-                    .character_searches
-                    .as_ref()
-                    .is_some_and(|searches| !searches.is_empty()),
-                "beginDraw: character searches",
-            )?;
+            if self.state.character_searches.as_ref().is_some_and(|searches| !searches.is_empty()) {
+                self.state.character_search_resume = Some(crate::model::CharacterSearchResume {
+                    pending: None,
+                    after_draw: Some(true),
+                });
+                self.prompt_character_search(true)?;
+                return Ok(());
+            }
         }
         self.settle_ordinary_armistices(turn)?;
         let seats: Vec<String> = active_factions(&self.state)

@@ -294,7 +294,7 @@ impl Engine {
     }
 
     // ts: Engine.drawServiceOptions
-    fn draw_service_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
+    pub(super) fn draw_service_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
         let mut options = Vec::new();
         if self.state.phase != PhaseName::Draw {
             return Ok(options);

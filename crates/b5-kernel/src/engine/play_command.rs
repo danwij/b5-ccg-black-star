@@ -1071,7 +1071,6 @@ impl Engine {
                 return rejected("The event and rotation costs are unaffordable.");
             }
         }
-        guard(set(event.find_focus), "finishPlay: openFindFocus")?;
         guard(event.selection.is_some(), "finishPlay: an event selection")?;
         // ts: Engine.damageEventTargetLegal
         if event.damage_event.is_some() && !self.damage_event_target_legal(actor, event, target_id)?
