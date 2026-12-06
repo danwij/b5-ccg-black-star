@@ -1056,11 +1056,8 @@ impl Engine {
                 legal.push(json!({"id": option.get("id"), "label": option.get("label"), "explanation": option.get("label")}));
             }
         }
-        if !planning
-            && let Some(you) = you
-            && (self.power_restriction_actions_any(you)? || self.free_character_entry_actions_any(you)?)
-        {
-            return Err(EngineError::Unsupported("projectView: anytime actions"));
+        if !planning && let Some(you) = you {
+            legal.extend(self.anytime_actions(you)?);
         }
         view.insert("legalActions".into(), Value::Array(legal));
         view.insert("log".into(), self.project_events(you)?);

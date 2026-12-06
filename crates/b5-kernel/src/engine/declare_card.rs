@@ -769,8 +769,10 @@ impl Engine {
         if option.starts_with("declare-inspection:") {
             return self.prompt_pci_declaration(actor, option);
         }
+        if option.starts_with("declare-printed:") {
+            return self.begin_printed_conflict(actor, option);
+        }
         for (prefix, path) in [
-            ("declare-printed:", "resolveDeclare: a printed conflict"),
             ("declare-recapture:", "resolveDeclare: a recapture"),
         ] {
             if option.starts_with(prefix) {
@@ -1084,8 +1086,8 @@ impl Engine {
         if spec.time_jump == Some(true) {
             return self.time_jump_prompt(actor, partial);
         }
-        if spec.target_fleet.is_some() {
-            return unsupported("promptFleetConflictTarget");
+        if let Some(gate) = &spec.target_fleet {
+            return self.prompt_fleet_conflict_target(actor, partial, gate);
         }
         if spec.conference == Some(ConflictBehaviorConference::Bluff) {
             return self.prompt_bluff_target(actor, partial);
@@ -1118,7 +1120,7 @@ impl Engine {
         use crate::model::ConflictBehaviorCivicOutcome::{Agitation, Euphrates, Genocide};
         match spec.civic_outcome {
             Some(Agitation) => return self.prompt_agitation_targets(actor, partial),
-            Some(Euphrates | Genocide) => return unsupported("promptCivicTargets"),
+            Some(Euphrates | Genocide) => return self.prompt_single_civic_targets(actor, partial),
             _ => {}
         }
         if spec.target_any_race == Some(true) {
@@ -1161,7 +1163,7 @@ impl Engine {
         let generation = self.instance(source)?.entry_generation;
         let mut options = Vec::new();
         for (pair, label) in self.agitation_targets(actor)? {
-            options.push(json!({"id":json!(pair).to_string(),"label":label}));
+            options.push(json!({"id":civic_option_id(&pair),"label":label}));
         }
         if options.is_empty() {
             return rejected("No legal political target.");
@@ -1179,6 +1181,57 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.civicTargetOptions, the single-race kinds
+    fn single_civic_targets(
+        &self,
+        actor: &str,
+        behavior_id: &str,
+        narn_or_centauri: bool,
+    ) -> EngineResult<Vec<(String, String)>> {
+        let kind = DeclaredKind { conflict_type: "diplomacy", behavior_id };
+        let gate: ConflictBehaviorTargetFaction = literal(json!({"otherFaction":false,"raceWide":true}))?;
+        let mut endpoints = std::collections::BTreeMap::new();
+        for seat in active_factions(&self.state) {
+            let race = self.political_race(seat);
+            let accepted = self.faction_conflict_target_legal(actor, seat, &gate, &kind)?;
+            let entry = endpoints.entry(race.clone()).or_insert_with(|| {
+                let label = if seat.faction_id == race { self.name(&seat.seat_id) } else { race };
+                (true, label, seat.race.clone())
+            });
+            entry.0 &= accepted;
+        }
+        Ok(endpoints.into_iter()
+            .filter(|(_, (accepted, _, race))| *accepted && (!narn_or_centauri || race == "Narn" || race == "Centauri"))
+            .map(|(endpoint, (_, label, _))| (endpoint, label))
+            .collect())
+    }
+
+    // ts: Engine.promptCivicTargets, the single-race kinds
+    fn prompt_single_civic_targets(&mut self, actor: &str, partial: Map<String, Value>) -> EngineResult<()> {
+        let source = partial.get("cardInstanceId").and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("Civic target: missing source"))?;
+        let generation = self.instance(source)?.entry_generation;
+        let behavior_id = partial.get("behaviorId").and_then(Value::as_str).unwrap_or("");
+        let euphrates = behavior_id == "conflict.euphrates-treaty";
+        let options: Vec<Value> = self.single_civic_targets(actor, behavior_id, euphrates)?.into_iter()
+            .map(|(endpoint, label)| json!({"id":civic_option_id(std::slice::from_ref(&endpoint)),"label":label}))
+            .collect();
+        if options.is_empty() {
+            return rejected("No legal political target.");
+        }
+        let choice = self.choice(
+            json!({
+                "questionSourceId":source,"chooserSeat":actor,"kind":"list","optional":false,
+                "visibility":"public","prompt":"Choose a political race.",
+                "publicPrompt":format!("{} is choosing political targets.",self.name(actor)),
+                "options":options,"min":1,"max":1,
+            }),
+            literal(json!({"flow":"civic-targets","partial":&partial,"generation":generation,"turn":self.state.turn}))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
     pub(super) fn finish_agitation_targets(
         &mut self, actor: &str, selected: &str, pending: &PendingChoice,
     ) -> EngineResult<()> {
@@ -1186,9 +1239,7 @@ impl Engine {
         let Some(Value::Object(mut partial)) = pending.resume.get("partial").cloned() else {
             return Err(changed());
         };
-        if partial.get("behaviorId").and_then(Value::as_str) != Some("conflict.agitation") {
-            return unsupported("civic-targets: other conflict");
-        }
+        let behavior_id = partial.get("behaviorId").and_then(Value::as_str).unwrap_or("").to_owned();
         if partial.get("initiatorSeat").and_then(Value::as_str) != Some(actor)
             || pending.resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
             || !partial.get("cardInstanceId").and_then(Value::as_str)
@@ -1199,16 +1250,39 @@ impl Engine {
         {
             return Err(changed());
         }
-        let Some((pair, _)) = self.agitation_targets(actor)?.into_iter()
-            .find(|(pair, _)| json!(pair) == selected)
-        else { return Err(changed()) };
-        let seats = pair.iter().map(|endpoint| {
+        let endpoints: Vec<String> = match behavior_id.as_str() {
+            "conflict.agitation" => {
+                let found = self.agitation_targets(actor)?.into_iter()
+                    .find(|(pair, _)| civic_option_id(pair) == selected);
+                let Some((pair, _)) = found else { return Err(changed()) };
+                pair.to_vec()
+            }
+            "conflict.euphrates-treaty" | "conflict.proof-of-genocide" => {
+                let euphrates = behavior_id == "conflict.euphrates-treaty";
+                let found = self.single_civic_targets(actor, &behavior_id, euphrates)?.into_iter()
+                    .find(|(endpoint, _)| civic_option_id(std::slice::from_ref(endpoint)) == selected);
+                let Some((endpoint, _)) = found else { return Err(changed()) };
+                vec![endpoint]
+            }
+            _ => return unsupported("civic-targets: other conflict"),
+        };
+        let members = endpoints.iter().map(|endpoint| {
             active_factions(&self.state).find(|seat| self.political_race(seat) == *endpoint)
-                .map(|seat| seat.seat_id.clone()).ok_or_else(changed)
+                .map(|seat| (seat.seat_id.clone(), seat.race.clone())).ok_or_else(changed)
         }).collect::<EngineResult<Vec<_>>>()?;
-        partial.insert("civicTargets".to_owned(), json!(pair));
+        partial.insert("civicTargets".to_owned(), json!(endpoints));
         let id = self.add_conflict(&partial)?;
-        self.conflict_mut(&id)?.pair_targets = Some(literal(json!(seats))?);
+        if let [(seat_id, race)] = members.as_slice() {
+            let civil = self.state.civil_war_races.contains(race);
+            let conflict = self.conflict_mut(&id)?;
+            conflict.target_faction_seat = Some(seat_id.clone());
+            if !civil {
+                conflict.target_race = Some(race.clone());
+            }
+        } else {
+            let seats: Vec<String> = members.into_iter().map(|(seat, _)| seat).collect();
+            self.conflict_mut(&id)?.pair_targets = Some(literal(json!(seats))?);
+        }
         self.state.cursor += 1;
         self.prompt_conflict()
     }
@@ -2535,6 +2609,7 @@ impl Engine {
             "location-conflict-target" => {
                 self.finish_location_conflict_target(actor, option, pending)
             }
+            "fleet-conflict-target" => self.finish_fleet_conflict_target(actor, option, pending),
             "character-conflict-target" => {
                 self.finish_character_conflict_target(actor, option, pending)
             }
@@ -2649,6 +2724,78 @@ impl Engine {
         if spec.is_some_and(|s| s.on_initiate_mutual_tension_war == Some(true)) {
             return unsupported("applyOutpostTension");
         }
+        let message = format!("{} targets {name}.", self.name(actor));
+        self.log("public", &message, None)?;
+        self.next_declaration()
+    }
+
+    // ts: Engine.promptFleetConflictTarget
+    fn prompt_fleet_conflict_target(
+        &mut self,
+        actor: &str,
+        partial: Map<String, Value>,
+        gate: &crate::model::ConflictBehaviorTargetFleet,
+    ) -> EngineResult<()> {
+        let actor_race = faction(&self.state, actor)?.race.clone();
+        let mut targets = Vec::new();
+        for card in self.state.instances.values() {
+            if self.def(card)?.primary_type != CardType::Fleet
+                || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                || (gate.own_controller == Some(true) && card.controller_seat != actor)
+                || (gate.other_controller == Some(true) && card.controller_seat == actor)
+                || (gate.own_race_other_controller
+                    && (!self.loyal_to(card, Some(&actor_race))? || card.controller_seat == actor))
+            {
+                continue;
+            }
+            if let Some(allowed) = &gate.require_controller_unrest {
+                let unrest = faction(&self.state, &card.controller_seat)?.unrest as f64;
+                if !allowed.iter().any(|value| value.0 == unrest) {
+                    continue;
+                }
+            }
+            targets.push(card.id.clone());
+        }
+        let options = self.card_options("fleet-target:", &targets)?;
+        if options.is_empty() {
+            return rejected("There is no legal fleet target for that conflict.");
+        }
+        let ids: Vec<String> = options.iter().map(|(id, _)| id.clone()).collect();
+        let resume = self.conflict_target_resume("fleet-conflict-target", &partial, &ids)?;
+        self.prompt_target(
+            actor,
+            &TargetQuestion {
+                kind: "fleet-conflict-target",
+                prompt: "Choose the target fleet.",
+                public_noun: "a fleet target",
+                source: None,
+            },
+            options,
+            resume,
+        )
+    }
+
+    // ts: Engine.finishFleetConflictTargetBeforeAid
+    fn finish_fleet_conflict_target(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let Some(fleet_id) = option.strip_prefix("fleet-target:") else {
+            return rejected("Illegal fleet target.");
+        };
+        let Some(fleet) = self.state.instances.get(fleet_id) else {
+            return rejected("That fleet is missing.");
+        };
+        let generation = fleet.entry_generation;
+        let name = self.def(fleet)?.name.clone();
+        let partial = resume_partial(pending)?;
+        self.validate_reviewed_conflict_target(actor, fleet_id, &partial, pending)?;
+        let conflict_id = self.add_conflict(&partial)?;
+        let conflict = self.conflict_mut(&conflict_id)?;
+        conflict.target_card_id = Some(fleet_id.to_owned());
+        conflict.target_card_generation = Some(generation);
         let message = format!("{} targets {name}.", self.name(actor));
         self.log("public", &message, None)?;
         self.next_declaration()
@@ -2954,4 +3101,9 @@ impl Engine {
         conflict.target_faction_seat = Some(controller);
         self.next_declaration()
     }
+}
+
+/// ts: `JSON.stringify(endpoints)`, the id of a civic target option.
+fn civic_option_id(endpoints: &[String]) -> String {
+    json!(endpoints).to_string()
 }

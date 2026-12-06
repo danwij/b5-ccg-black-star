@@ -2778,6 +2778,9 @@ impl Engine {
             "sourceId": source_id, "sourceGeneration": generation,
         }))?;
         self.conflict_mut(target_id)?.modifiers.get_or_insert_default().push(modifier);
+        if kind == ConflictModifierKind::Change {
+            self.apply_change_plans(actor, source_id, target_id)?;
+        }
         if let Some(next) = next {
             let loss = literal(json!({"op": "loseInfluence", "amount": 1, "who": "actor"}))?;
             self.apply_ops(actor, source_id, &[loss], &[])?;
@@ -2791,6 +2794,55 @@ impl Engine {
             "kind": "conflictModifier", "seatId": actor, "amount": 1,
             "ruleEffectId": id, "targetConflictId": target_id, "sourceInstanceId": source_id,
         }))
+    }
+
+    /// ts: Engine.addConflictModifier, the `change` branch (Change of Plans).
+    fn apply_change_plans(&mut self, actor: &str, source_id: &str, target_id: &str) -> EngineResult<()> {
+        let generation = self.instance(source_id)?.entry_generation;
+        let turn = self.state.turn;
+        let cards = self.change_plan_characters(actor, self.conflict(target_id)?)?;
+        for card_id in cards {
+            let card_generation = self.instance(&card_id)?.entry_generation;
+            let queued = json!({"id": card_id, "generation": card_generation});
+            if let Some(queue) = self.state.event_ready_queue.as_mut() {
+                queue.entries.push(literal(queued)?);
+            } else {
+                self.state.event_ready_queue = Some(literal(json!({
+                    "actor": actor, "sourceId": source_id, "sourceGeneration": generation,
+                    "turn": turn, "entries": [queued],
+                }))?);
+            }
+            let id = format!("change-plans-{}", self.state.next_serial);
+            self.state.next_serial += 1;
+            let block = literal(json!({
+                "id": id, "sourceId": source_id, "sourceGeneration": generation,
+                "kind": "block-entry", "turn": turn, "sourceSeat": actor,
+                "targetId": card_id, "generation": card_generation, "conflictId": target_id,
+            }))?;
+            self.state.participation_effects.get_or_insert_default().push(block);
+            self.record_benefit(json!({
+                "kind": "participationEffect", "seatId": actor, "amount": 1, "ruleEffectId": id,
+            }))?;
+            let roles: Vec<crate::model::CommitmentRole> = self.conflict(target_id)?.commitments.iter()
+                .filter(|entry| entry.instance_id == card_id)
+                .map(|entry| entry.role)
+                .collect();
+            for role in roles {
+                let receipt = format!("change-strength-{}", self.state.next_serial);
+                self.state.next_serial += 1;
+                let kind = if role == crate::model::CommitmentRole::Oppose { "suppress-opposition" } else { "suppress-support" };
+                let effect = literal(json!({
+                    "id": receipt, "sourceId": source_id, "sourceGeneration": generation,
+                    "kind": kind, "immediate": true, "turn": turn, "sourceSeat": actor,
+                    "targetId": card_id, "generation": card_generation, "conflictId": target_id,
+                }))?;
+                self.state.participation_effects.get_or_insert_default().push(effect);
+                self.record_benefit(json!({
+                    "kind": "participationEffect", "seatId": actor, "amount": 1, "ruleEffectId": receipt,
+                }))?;
+            }
+        }
+        Ok(())
     }
 
     fn apply_peacekeeping(&mut self, actor: &str, source: &str) -> EngineResult<()> {
@@ -3292,6 +3344,7 @@ impl Engine {
                     Some("momentum") => ConflictModifierKind::Momentum,
                     Some("demons") => ConflictModifierKind::Demons,
                     Some("duel") => ConflictModifierKind::Duel,
+                    Some("change") => ConflictModifierKind::Change,
                     _ => return Err(EngineError::Unsupported("addConflictModifier")),
                 };
                 let target = targets.first().map_or("", String::as_str);
