@@ -3715,7 +3715,7 @@ impl Engine {
                     }
                 }
                 for (a, first) in eligible.iter().enumerate() {
-                    for second in &eligible[a + 1..] {
+                    for second in eligible.iter().skip(a + 1) {
                         if spendable
                             >= self.host_rotate_influence_cost(first)?
                                 + self.host_rotate_influence_cost(second)?
