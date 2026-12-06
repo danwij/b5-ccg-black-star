@@ -362,13 +362,6 @@ impl Engine {
         {
             return unsupported("eventRecoveryChoices");
         }
-        // discardRetrievalPreviews and eventRetrievalPreviews
-        let retrieves = |ops: &[EffectOp]| {
-            ops.len() == 1 && ops.iter().all(|op| op.op() == "retrieveDiscardToHand")
-        };
-        if hand && event.target == EventBehaviorTarget::DiscardEvent && retrieves(&event.ops) {
-            return unsupported("eventRetrievalPreviews");
-        }
         // shadowStrikePreviews
         if id == "event.shadow-strike" && hand && safe {
             return unsupported("shadowStrikePreviews");

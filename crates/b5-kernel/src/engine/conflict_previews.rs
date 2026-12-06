@@ -108,4 +108,133 @@ impl Engine {
         }
         Ok(Some(quotes))
     }
+
+    // ts: Engine.eventRetrievalPreviews
+    /// Retrieval events that fetch an event from the discard pile: each of up to sixteen distinct
+    /// public definitions is quoted with the follow-up option of playing the recovered event.
+    pub(crate) fn event_retrieval_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        let Some(event) = self.behavior(source)?.and_then(|behavior| behavior.event.clone()) else {
+            return Ok(None);
+        };
+        let written = serde_json::to_value(&event)
+            .map_err(|error| EngineError::Unrepresentable(format!("event behavior: {error}")))?;
+        let plain = written.as_object().is_some_and(|fields| {
+            fields.keys().all(|key| matches!(key.as_str(), "influenceCost" | "target" | "ops"))
+        });
+        if source.zone != ZoneName::Hand
+            || self.zone_seat(source) != actor
+            || event.target != EventBehaviorTarget::DiscardEvent
+            || event.ops.len() != 1
+            || event.ops.first().map(|op| op.op()) != Some("retrieveDiscardToHand")
+            || !plain
+            || !self.public_development_quote_safe()
+        {
+            return Ok(None);
+        }
+        let targets = self.ordinary_event_targets(actor, source, &event)?;
+        let mut definitions: Vec<&str> = Vec::new();
+        for target in &targets {
+            if !definitions.contains(&target.definition_id.as_str()) && definitions.len() < 16 {
+                definitions.push(target.definition_id.as_str());
+            }
+        }
+        let mut seen: Vec<&str> = Vec::new();
+        let mut result = Vec::new();
+        for target in targets {
+            let id = target.definition_id.as_str();
+            if !definitions.contains(&id) || seen.contains(&id) {
+                continue;
+            }
+            seen.push(id);
+            if self
+                .behavior(target)?
+                .and_then(|behavior| behavior.event.clone())
+                .is_some_and(|inner| inner.target == EventBehaviorTarget::DiscardEvent)
+            {
+                continue;
+            }
+            let influence_cost = self.event_influence_cost(actor, source, Some(&target.id))?;
+            let mut probe = self.clone();
+            if probe.pay_influence(actor, influence_cost)?.is_some() {
+                continue;
+            }
+            let seat = faction(&probe.state, actor)?.clone();
+            {
+                let played = probe.instance_mut(&source.id)?;
+                played.zone = ZoneName::Discard;
+                played.face_down = false;
+                let recovered = probe.instance_mut(&target.id)?;
+                recovered.zone = ZoneName::Hand;
+                recovered.face_down = true;
+            }
+            probe.note_chance(actor, true)?;
+            let recovered = probe.instance(&target.id)?;
+            let recovered_behavior = probe.behavior(recovered)?;
+            let recovered_event = recovered_behavior.as_ref().and_then(|behavior| behavior.event.clone());
+            // Unreviewed future deck/hand/search continuations are rejected before legality.
+            let safe = recovered_behavior.as_ref().is_some_and(|behavior| behavior.id == "event.shadow-strike")
+                || match recovered_event {
+                    Some(inner) => {
+                        let fields = serde_json::to_value(&inner).map_err(|error| {
+                            EngineError::Unrepresentable(format!("event behavior: {error}"))
+                        })?;
+                        let name = fields.get("target").and_then(Value::as_str).unwrap_or("");
+                        fields.as_object().is_some_and(|fields| {
+                            fields.keys().all(|key| {
+                                matches!(
+                                    key.as_str(),
+                                    "influenceCost" | "target" | "ops" | "recordEffects" | "variableInfluence"
+                                )
+                            })
+                        }) && matches!(
+                            name,
+                            "none" | "character" | "controlled-character" | "fleet"
+                                | "character-or-fleet" | "reversible-event" | "discard-character"
+                        ) && inner.ops.iter().all(|op| {
+                            matches!(
+                                op.op(),
+                                "gainInfluence" | "powerBonus" | "drawCards" | "continuousAbility"
+                                    | "removeDamage" | "removeNormalDamage" | "retrieveDiscardToHand"
+                                    | "reverseEventPlay"
+                            )
+                        })
+                    }
+                    None => false,
+                };
+            let followup = if safe { probe.event_action_option(actor, recovered, false)? } else { None };
+            if followup.is_some() {
+                // Only a named stop: the opportunity preview is absent unless a mechanism applies.
+                probe.event_opportunity_preview_guard(recovered)?;
+            }
+            let mut held = false;
+            if safe {
+                for card in self.hand(actor)? {
+                    if card.id != source.id
+                        && card.definition_id == target.definition_id
+                        && probe.event_play_legal(actor, card)?
+                    {
+                        held = true;
+                        break;
+                    }
+                }
+            }
+            let mut quote = json!({
+                "targetRef": target.id,
+                "influenceCost": JsNumber(influence_cost),
+                "availableInfluence": JsNumber(self.payment_spendable(&seat)?),
+                "appliedInfluence": seat.applied_influence,
+                "temporaryInfluence": seat.temporary_influence,
+                "heldAlternative": held,
+            });
+            if let (Some(option), Some(fields)) = (followup, quote.as_object_mut()) {
+                fields.insert("followup".to_owned(), option);
+            }
+            result.push(quote);
+        }
+        Ok(Some(result))
+    }
 }

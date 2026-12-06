@@ -1575,7 +1575,7 @@ impl Engine {
                 }));
             }
             if self.context.native_character_selection.is_none()
-                && let Some(option) = self.event_action_option(actor, card)?
+                && let Some(option) = self.event_action_option(actor, card, true)?
             {
                 collected
                     .event_sources
@@ -1725,7 +1725,12 @@ impl Engine {
     }
 
     // ts: Engine.eventActionOption
-    fn event_action_option(&self, actor: &str, card: &CardInstance) -> EngineResult<Option<Value>> {
+    pub(crate) fn event_action_option(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        include_retrieval: bool,
+    ) -> EngineResult<Option<Value>> {
         let Some(behavior) = self.behavior(card)? else {
             return Ok(None);
         };
@@ -1827,6 +1832,12 @@ impl Engine {
             && let Some(quotes) = self.discard_retrieval_previews(actor, card)?
         {
             option.insert("retrievalChoices".to_owned(), Value::Array(quotes));
+        }
+        if include_retrieval
+            && !self.context.offers_only
+            && let Some(quotes) = self.event_retrieval_previews(actor, card)?
+        {
+            option.insert("eventRetrieval".to_owned(), Value::Array(quotes));
         }
         if let Some(refs) = target_refs {
             option.insert("targetRefs".to_owned(), json!(refs));
