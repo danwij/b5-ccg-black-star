@@ -4558,6 +4558,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let seat = arguments.seat_value(0)?;
             json(engine.mark_compatible(&seat, arguments.parsed(1)?)?)
         }
+        "economyProtectionPreviews" if (2..=3).contains(&args.len()) => {
+            match engine.economy_protection_previews(arguments.text(0)?, arguments.card(1)?, arguments.optional_text(2)?)? {
+                Some(quotes) => json(quotes),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
+        }
         "eventOpportunityPreview" if args.len() == 2 => {
             match engine.event_opportunity_preview(arguments.text(0)?, arguments.card(1)?)? {
                 Some(quote) => json(quote),

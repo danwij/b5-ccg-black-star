@@ -2,12 +2,14 @@
 
 use super::{
     Engine,
-    error::EngineResult,
+    action_options::activated_of,
+    activation_options::supported,
+    error::{EngineError, EngineResult},
     helpers::{controlled, faction},
     participation::number,
     sponsor_costs::Price,
 };
-use crate::model::{CardInstance, CardType, ConflictStateStatus};
+use crate::model::{CardInstance, CardType, ConflictStateStatus, ZoneName};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -143,5 +145,219 @@ impl Engine {
             }
         }
         Ok(Some(result))
+    }
+}
+
+/// `planningControlDelta` over two `controlMeasure` readings, threats included.
+fn measured_control_delta(before: &Value, after: &Value, target: &str) -> Vec<(String, Value)> {
+    let list = |value: &Value, key: &str| value.get(key).and_then(Value::as_array).cloned().unwrap_or_default();
+    let text = |value: &Value, key: &str| value.get(key).and_then(Value::as_str).map(str::to_owned);
+    let after_margins = list(after, "margins");
+    let mut conflicts = Vec::new();
+    for margin in list(before, "margins") {
+        let id = text(&margin, "conflictId");
+        let Some(next) = after_margins.iter().find(|entry| text(entry, "conflictId") == id) else {
+            continue;
+        };
+        let next_capacities = list(next, "capacities");
+        let capacities: Vec<Value> = list(&margin, "capacities")
+            .iter()
+            .map(|seat| {
+                let found = next_capacities.iter().find(|entry| text(entry, "seatId") == text(seat, "seatId"));
+                let field = |entry: Option<&Value>, key: &str| entry.and_then(|e| e.get(key)).cloned().unwrap_or(json!(0));
+                json!({"seatId": seat.get("seatId"), "supportBefore": seat.get("support"),
+                    "supportAfter": field(found, "support"), "opposeBefore": seat.get("oppose"),
+                    "opposeAfter": field(found, "oppose")})
+            })
+            .collect();
+        conflicts.push(json!({"targetRef": target, "conflictId": id, "influenceCost": 0,
+            "beforeMargin": margin.get("margin"), "afterMargin": next.get("margin"), "capacities": capacities}));
+    }
+    let after_threats = list(after, "threats");
+    let threats: Vec<Value> = list(before, "threats")
+        .iter()
+        .map(|threat| {
+            let next = after_threats.iter().find(|entry| text(entry, "key") == text(threat, "key"));
+            json!({"attackerRef": threat.get("attackerRef"), "targetRef": threat.get("targetRef"),
+                "seatId": threat.get("seatId"), "damageBefore": threat.get("damage"),
+                "damageAfter": next.and_then(|n| n.get("damage")).cloned().unwrap_or(json!(0)),
+                "neutralizationBefore": threat.get("neutralized"),
+                "neutralizationAfter": next.and_then(|n| n.get("neutralized")).cloned().unwrap_or(json!(false))})
+        })
+        .collect();
+    let after_assets = list(after, "assets");
+    let mut losses = Vec::new();
+    for asset in list(before, "assets") {
+        let next = after_assets.iter().find(|entry| text(entry, "ref") == text(&asset, "ref"));
+        let damage_of = |value: &Value| value.get("damage").and_then(Value::as_i64).unwrap_or(0);
+        let damage = (next.map_or(damage_of(&asset), damage_of) - damage_of(&asset)).max(0);
+        let neutralized = asset.get("neutralized") != Some(&json!(true))
+            && next.is_some_and(|n| n.get("neutralized") == Some(&json!(true)));
+        let removed = next.is_none();
+        if damage != 0 || neutralized || removed {
+            losses.push(json!({"ref": asset.get("ref"), "damage": damage, "neutralized": neutralized, "removed": removed}));
+        }
+    }
+    vec![
+        ("conflicts".to_owned(), Value::Array(conflicts)),
+        ("threats".to_owned(), Value::Array(threats)),
+        ("losses".to_owned(), Value::Array(losses)),
+    ]
+}
+
+impl Engine {
+    // ts: Engine.economyProtectionPreviews, Counterintelligence (Quadrant 14's construction is a stop)
+    /// `None` is `undefined`.
+    pub(crate) fn economy_protection_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target_id: Option<&str>,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
+        let kind = match id.as_deref() {
+            Some("group.half-damage-chars-in-int-conflict") => "counterintelligence",
+            Some("location.quadrant-14") => "construction",
+            _ => return Ok(None),
+        };
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        if kind == "construction" {
+            // planningRecruitments with fleet types and future definitions is not translated.
+            return Err(EngineError::Unsupported("economyProtectionPreviews: construction"));
+        }
+        match self.measure_economy_protection(actor, source, target_id, kind) {
+            Err(EngineError::Rejected(_)) => Ok(None),
+            other => other,
+        }
+    }
+
+    fn measure_economy_protection(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target_id: Option<&str>,
+        kind: &str,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        let mut initial = self.planning_world(actor)?;
+        let hand = source.zone == ZoneName::Hand;
+        let power = initial.opportunity_power()?;
+        let before = initial.control_measure(actor, true)?;
+        let card = initial.instance(&source.id)?.clone();
+        let payer = faction(&initial.state, actor)?;
+        let spent = payer.applied_influence - payer.temporary_influence;
+        // (sponsorRef, rotationRefs)
+        let mut payments: Vec<(Option<String>, Vec<String>)> = Vec::new();
+        if !hand {
+            payments.push((None, vec![source.id.clone()]));
+        } else {
+            let definition = initial.def(&card)?;
+            for sponsor in initial.sponsorship_sponsors(payer, &card)? {
+                let price = initial.sponsor_cost(payer, &definition, None, Some(&sponsor.id), 0.0)?;
+                if initial.sponsor_affordable(payer, &card, sponsor, Some(price))? {
+                    let mut rotations = vec![source.id.clone()];
+                    if initial.named_sponsor_discount(sponsor, &definition)? == 0.0 {
+                        rotations.push(sponsor.id.clone());
+                    }
+                    payments.push((Some(sponsor.id.clone()), rotations));
+                }
+            }
+            if let Price::Cost(price) = initial.sponsor_cost(payer, &definition, None, Some("faction"), 0.0)?
+                && initial.faction_may_sponsor(payer, &card)?
+                && initial.sponsor_payable(payer, &definition, price)? <= self.payment_spendable(payer)?
+            {
+                payments.insert(0, (Some("faction".to_owned()), vec![source.id.clone()]));
+            }
+        }
+        let mut out = Vec::new();
+        let mut unsettled = false;
+        for (sponsor_ref, rotations) in payments.into_iter().take(8) {
+            let mut q = initial.what_if_world(actor);
+            if hand {
+                q.finish_sponsor_phased(actor, &source.id, sponsor_ref.as_deref().unwrap_or("faction"), actor, true)?;
+            }
+            let mut entered = false;
+            q.replacement_followup_branches(actor, 1, &mut |settled, _| {
+                entered = true;
+                let active = settled.instance(&source.id)?.clone();
+                let behavior = settled.behavior(&active)?;
+                let Some(choice) = behavior.as_ref().and_then(|b| activated_of(b)) else {
+                    unsettled = true;
+                    return Ok(());
+                };
+                if !settled.shared_activation_available(actor, &active, choice)? {
+                    return Ok(());
+                }
+                let mut targets = Vec::new();
+                for conflict in &settled.state.conflicts {
+                    if targets.len() >= 8 {
+                        break;
+                    }
+                    if !conflict.face_down
+                        && target_id.is_none_or(|id| conflict.id == id)
+                        && settled.activation_target_legal(actor, &active, supported(choice)?, None, Some(&conflict.id))?
+                    {
+                        targets.push(conflict.id.clone());
+                    }
+                }
+                for target in targets {
+                    let mut native = settled.what_if_world(actor);
+                    native.finish_activate(actor, &source.id, Some(&target), choice, None)?;
+                    let mut completed = false;
+                    native.replacement_followup_branches(actor, 1, &mut |done, _| {
+                        completed = true;
+                        let after = done.control_measure(actor, true)?;
+                        let seat = faction(&done.state, actor)?;
+                        let reserve_lost = before.get("margins").and_then(Value::as_array).into_iter().flatten().any(|b| {
+                            let conflict = b.get("conflictId").and_then(Value::as_str);
+                            let foreign = initial.state.conflicts.iter().find(|c| Some(c.id.as_str()) == conflict)
+                                .is_none_or(|c| c.initiator_seat != actor);
+                            let opposed = b.get("people").and_then(Value::as_array).into_iter().flatten().any(|p| {
+                                p.get("ref").and_then(Value::as_str).is_some_and(|r| rotations.iter().any(|id| id == r))
+                                    && p.get("seatId").and_then(Value::as_str) == Some(actor)
+                                    && p.get("role").and_then(Value::as_str) == Some("oppose")
+                                    && p.get("strength").and_then(Value::as_f64).unwrap_or(0.0) > 0.0
+                            });
+                            let left = after.get("margins").and_then(Value::as_array).into_iter().flatten()
+                                .find(|a| a.get("conflictId").and_then(Value::as_str) == conflict)
+                                .and_then(|a| a.get("capacities").and_then(Value::as_array).into_iter().flatten()
+                                    .find(|c| c.get("seatId").and_then(Value::as_str) == Some(actor))
+                                    .and_then(|c| c.get("oppose").and_then(Value::as_f64)))
+                                .unwrap_or(0.0);
+                            foreign && opposed && left == 0.0
+                        });
+                        let mut entry = Map::new();
+                        entry.insert("kind".to_owned(), json!(kind));
+                        entry.insert("defenseReserveLost".to_owned(), json!(reserve_lost));
+                        entry.insert("sourceRef".to_owned(), json!(source.id));
+                        if let Some(sponsor) = &sponsor_ref {
+                            entry.insert("sponsorRef".to_owned(), json!(sponsor));
+                        }
+                        entry.insert("rotationRefs".to_owned(), json!(rotations));
+                        entry.insert("targetRef".to_owned(), json!(target));
+                        entry.insert("influenceCost".to_owned(),
+                            json!((seat.applied_influence - seat.temporary_influence - spent).max(0)));
+                        entry.insert("recurring".to_owned(), json!(hand));
+                        entry.insert("power".to_owned(), json!(done.opportunity_power_delta(&power)?));
+                        entry.insert("rating".to_owned(), json!(done.opportunity_rating_delta(&power)?));
+                        for (key, value) in measured_control_delta(&before, &after, &target) {
+                            entry.insert(key, value);
+                        }
+                        entry.insert("recruits".to_owned(), json!([]));
+                        out.push(Value::Object(entry));
+                        Ok(())
+                    })?;
+                    if !completed {
+                        unsettled = true;
+                    }
+                }
+                Ok(())
+            })?;
+            if !entered {
+                unsettled = true;
+            }
+        }
+        Ok(if !out.is_empty() || !unsettled { Some(out) } else { None })
     }
 }
