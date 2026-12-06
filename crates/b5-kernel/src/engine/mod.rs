@@ -68,6 +68,7 @@ mod entry;
 pub mod error;
 mod event_costs;
 mod event_previews;
+mod event_selection;
 mod events;
 mod faction_event;
 mod chaos_reigns;

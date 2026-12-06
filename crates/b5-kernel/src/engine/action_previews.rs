@@ -337,13 +337,7 @@ impl Engine {
         if event.selection == Some(EventBehaviorSelection::CoordinatedFire) && safe {
             return unsupported("coordinatedFirePreviews");
         }
-        // ambassadorOfferPreviews
-        if event.ambassador_mark_offer.is_some()
-            && matches!(id, "event.what-do-you-want" | "event.who-are-you")
-            && safe
-        {
-            return unsupported("ambassadorOfferPreviews");
-        }
+        // ambassadorOfferPreviews: action_options.rs adds it.
         self.contextual_control_previews_guard(source)?;
         // nextConflictPreview: action_options.rs adds it.
         // Emergency Repairs has its own read-only quote.
