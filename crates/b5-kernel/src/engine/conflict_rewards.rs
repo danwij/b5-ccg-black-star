@@ -360,6 +360,7 @@ impl Engine {
     pub(crate) fn apply_conflict_card_rewards(&mut self, id: &str) -> EngineResult<()> {
         self.recurring_rewards(id)?;
         let inspection = self.conflict_reward_guards(id)?;
+        self.apply_requested_conflict_rewards(id)?;
         self.apply_vital_interests(id)?;
         self.record_conflict_turn_obligations(id)?;
         self.apply_character_outcome_rewards(id)?;
@@ -523,12 +524,6 @@ impl Engine {
             guard(
                 rule.resolution_policy.is_some() && won,
                 "applyResolutionPolicy",
-            )?;
-            guard(
-                truthy(rule.limited_strike)
-                    || truthy(rule.gunboat_diplomacy)
-                    || truthy(rule.knowledge_power_choice),
-                "applyRequestedConflictRewards",
             )?;
             guard(
                 won && !blanked && truthy(rule.psi_attack_sustain),
