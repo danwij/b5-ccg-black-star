@@ -1881,6 +1881,7 @@ impl Engine {
                     | "medical-service"
                     | "peace-tension-pair"
                     | "activated-healing-amount"
+                    | "corps-sponsor-income"
                     | "activate-named-rotation"
                     | "foreign-character-action"
                     | "continuity-card"
@@ -2181,6 +2182,9 @@ impl Engine {
         }
         if flow == Some("activate-named-rotation") {
             return self.finish_silent_majority(actor, &option, pending);
+        }
+        if flow == Some("corps-sponsor-income") {
+            return self.finish_corps_sponsor_income(actor, pending, &option);
         }
         if flow == Some("activated-healing-amount") {
             return self.finish_stephen_healing(actor, &option, pending);
