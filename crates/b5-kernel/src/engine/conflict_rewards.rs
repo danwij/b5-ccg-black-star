@@ -1062,10 +1062,12 @@ impl Engine {
                 )?;
             }
         }
-        guard(
-            is_won && rule.racial_treaty.is_some() && target_faction.is_some(),
-            "createRacialTreaty",
-        )?;
+        if is_won
+            && let Some(kind) = rule.racial_treaty
+            && target_faction.is_some()
+        {
+            self.create_racial_treaty(id, card_id, kind)?;
+        }
         if is_won && rule.pair_target == Some(crate::model::ConflictBehaviorPairTarget::NonAggression) {
             self.create_non_aggression(id)?;
         }

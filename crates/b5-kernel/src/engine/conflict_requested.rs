@@ -8,7 +8,9 @@ use super::{
     helpers::{active_factions, faction, literal},
     sponsor_costs::tension_key,
 };
-use crate::model::{CardType, ConflictStateStatus, EffectOp, PendingChoice, ZoneName};
+use crate::model::{
+    CardType, ConflictBehaviorRacialTreaty, ConflictStateStatus, EffectOp, PendingChoice, ZoneName,
+};
 use serde_json::{Map, Value, json};
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
@@ -215,6 +217,98 @@ impl Engine {
             }
             Ok(())
         })
+    }
+
+    // ts: Engine.addRelation, for the kinds other than war
+    fn add_relation(&mut self, kind: &str, parties: [&str; 2], source: Option<&str>) -> EngineResult<()> {
+        if kind == "war" {
+            return Err(EngineError::Unsupported("addRelation: war"));
+        }
+        let mut civil: Vec<String> = Vec::new();
+        for id in parties {
+            let race = &faction(&self.state, id)?.race;
+            if self.state.civil_war_races.contains(race) && !civil.contains(race) {
+                civil.push(race.clone());
+            }
+        }
+        let mut relation = json!({
+            "id":format!("rel-{}", self.state.next_serial),"kind":kind,"parties":parties,
+            "duringCivilWar":!civil.is_empty(),"civilWarRacesAtCreation":civil,
+        });
+        if let (Some(source), Some(fields)) = (source, relation.as_object_mut()) {
+            fields.insert("questionSourceId".to_owned(), json!(source));
+        }
+        self.state.next_serial += 1;
+        self.state.relations.push(literal(relation)?);
+        Ok(())
+    }
+
+    // ts: Engine.createRacialTreaty
+    pub(crate) fn create_racial_treaty(
+        &mut self,
+        id: &str,
+        source: &str,
+        kind: ConflictBehaviorRacialTreaty,
+    ) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let initiator = conflict.initiator_seat.clone();
+        let target = conflict
+            .target_faction_seat
+            .clone()
+            .ok_or(EngineError::Invariant("createRacialTreaty: no target faction"))?;
+        let gain = |amount: f64| -> EngineResult<EffectOp> { literal(json!({"op":"gainInfluence","amount":amount})) };
+        if kind == ConflictBehaviorRacialTreaty::OfficerExchange {
+            let held = self.state.relations.iter().any(|relation| {
+                relation.kind == "officer-exchange"
+                    && relation.parties.contains(&initiator)
+                    && relation.parties.contains(&target)
+            });
+            if !held {
+                self.add_relation("officer-exchange", [&initiator, &target], Some(source))?;
+            }
+            return self.apply_ops(&initiator, source, &[gain(1.0)?], &[]);
+        }
+        // A free-trade treaty also sets a rating bonus that `reconcileDiplomaticRatings` must apply.
+        if kind == ConflictBehaviorRacialTreaty::FreeTrade {
+            return Err(EngineError::Unsupported("reconcileDiplomaticRatings: a free-trade rating bonus"));
+        }
+        let kind_name = if kind == ConflictBehaviorRacialTreaty::Alliance { "alliance" } else { "neutrality" };
+        let (actor_seat, target_seat) = (faction(&self.state, &initiator)?, faction(&self.state, &target)?);
+        let races = [actor_seat.race.clone(), target_seat.race.clone()];
+        // R2:p7:e4: the two partners use ratings immediately before either gain.
+        let gains = [
+            (self.reader().effective_influence_rating(target_seat)? / 5.0).floor(),
+            (self.reader().effective_influence_rating(actor_seat)? / 5.0).floor(),
+        ];
+        if kind == ConflictBehaviorRacialTreaty::Alliance {
+            for (partner, amount) in [&initiator, &target].into_iter().zip(gains) {
+                self.apply_ops(partner, source, &[gain(amount)?], &[])?;
+            }
+        }
+        let treaty = json!({
+            "id":format!("treaty-{}", self.state.next_serial),"races":races,
+            "partners":[initiator, target],"sourceId":source,
+        });
+        self.state.next_serial += 1;
+        let seats = |race: &str| -> Vec<String> {
+            active_factions(&self.state).filter(|seat| seat.race == race).map(|seat| seat.seat_id.clone()).collect()
+        };
+        let (lefts, rights) = (seats(&races[0]), seats(&races[1]));
+        for left in &lefts {
+            for right in &rights {
+                let held = self.state.relations.iter().any(|relation| {
+                    relation.kind == kind_name && relation.parties.contains(left) && relation.parties.contains(right)
+                });
+                if held {
+                    continue;
+                }
+                self.add_relation(kind_name, [left, right], None)?;
+                if let Some(relation) = self.state.relations.last_mut() {
+                    relation.treaty = Some(literal(treaty.clone())?);
+                }
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.finishGunboatRace
