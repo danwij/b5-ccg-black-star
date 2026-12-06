@@ -157,12 +157,11 @@ impl Engine {
     }
 
     // ts: Engine.isaDeclarationRestriction
-    /// Whether the printed outcomes could lower Babylon 5's influence
-    /// (`conflictCanChangeBabylon`) is not translated: that case is refused.
     pub(crate) fn isa_declaration_restriction(
         &self,
         actor: &str,
         conflict_type: &str,
+        behavior_id: &str,
         target_seat: Option<&str>,
         target_card_id: Option<&str>,
     ) -> EngineResult<bool> {
@@ -179,7 +178,7 @@ impl Engine {
         if target.is_some_and(|target| !target.is_empty() && members.contains(&target)) {
             return Ok(true);
         }
-        unsupported("conflictCanChangeBabylon")
+        super::stat_reads::behavior_can_change_babylon(behavior_id, false, false)
     }
 
     // ts: Engine.isaOverrideSource, as the source's id and entry generation
@@ -234,7 +233,7 @@ impl Engine {
         ) {
             return Ok(true);
         }
-        if !self.isa_declaration_restriction(actor, conflict_type, target_seat, target_card_id)? {
+        if !self.isa_declaration_restriction(actor, conflict_type, behavior_id, target_seat, target_card_id)? {
             return Ok(true);
         }
         Ok(self.isa_override_source(actor)?.is_some()

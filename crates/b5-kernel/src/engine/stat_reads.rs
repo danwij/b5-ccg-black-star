@@ -186,10 +186,17 @@ pub(crate) fn conflict_targets_controller(
 // ts: conflictResultOps (conflict-outcomes.ts)
 /// The printed result operations of a conflict, as JSON objects (their union is read by field).
 fn conflict_result_ops(conflict: &ConflictState) -> EngineResult<Vec<Value>> {
-    if conflict.declaration_blanked_at_reveal.unwrap_or(false) {
+    behavior_result_ops(
+        &conflict.behavior_id,
+        conflict.declaration_blanked_at_reveal.unwrap_or(false),
+    )
+}
+
+fn behavior_result_ops(behavior_id: &str, blanked: bool) -> EngineResult<Vec<Value>> {
+    if blanked {
         return Ok(Vec::new());
     }
-    let behavior = get_behavior(Some(&conflict.behavior_id))?;
+    let behavior = get_behavior(Some(behavior_id))?;
     let Some(rule) = behavior
         .as_ref()
         .and_then(|behavior| behavior.conflict.as_ref())
@@ -330,11 +337,23 @@ pub(crate) fn conflict_can_change_babylon(
     conflict: &ConflictState,
     gain: bool,
 ) -> EngineResult<bool> {
-    let behavior = get_behavior(Some(&conflict.behavior_id))?;
+    behavior_can_change_babylon(
+        &conflict.behavior_id,
+        conflict.declaration_blanked_at_reveal.unwrap_or(false),
+        gain,
+    )
+}
+
+/// ts: `conflictCanChangeBabylon({behaviorId}, ...)`, which reads nothing else of the conflict.
+pub(crate) fn behavior_can_change_babylon(
+    behavior_id: &str,
+    blanked: bool,
+    gain: bool,
+) -> EngineResult<bool> {
+    let behavior = get_behavior(Some(behavior_id))?;
     let policy = behavior
         .as_ref()
         .and_then(|behavior| behavior.conflict.as_ref());
-    let blanked = conflict.declaration_blanked_at_reveal.unwrap_or(false);
     let late = policy.and_then(|policy| policy.late_conflict_kind);
     if !blanked {
         if (!gain && late == Some(ConflictBehaviorLateConflictKind::Raid))
@@ -375,7 +394,7 @@ pub(crate) fn conflict_can_change_babylon(
             return Ok(true);
         }
     }
-    for op in conflict_result_ops(conflict)? {
+    for op in behavior_result_ops(behavior_id, blanked)? {
         let kind = op.get("op").and_then(Value::as_str);
         let positive = |field: &str| json_number(&op, field).is_some_and(|amount| amount > 0.0);
         let answer = match kind {

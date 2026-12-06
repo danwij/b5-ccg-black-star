@@ -2290,7 +2290,7 @@ impl Engine {
                 continue;
             }
             let restricted =
-                self.isa_declaration_restriction(actor, &conflict_type, Some(&enemy), None)?;
+                self.isa_declaration_restriction(actor, &conflict_type, &behavior_id, Some(&enemy), None)?;
             let suffix = if restricted {
                 " (Babylon 5 loses 1 influence)"
             } else {
