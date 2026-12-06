@@ -953,21 +953,41 @@ impl Engine {
     }
 
     // ts: Engine.conflictPublicName
-    /// The name a viewer who may see the conflict reads. A Drakh-named, pawn or Taking Credit
-    /// conflict, or a printed source, is not translated.
+    /// The name a viewer who may see the conflict reads.
     pub(crate) fn conflict_public_name(&self, conflict: &ConflictState) -> EngineResult<String> {
         let printed = printed_conflict(conflict)?;
-        if conflict_part(&printed).is_some_and(|r| truthy(r.pawn_conflict)) {
+        let rule = conflict_part(&printed);
+        // ts: Engine.drakhConflictName
+        if let Some(chosen) = &conflict.chosen_participation_abilities
+            && rule.is_some_and(|r| truthy(r.choose_participation_abilities))
+        {
+            let names: Vec<&str> = chosen.iter().map(|ability| ability_text(*ability)).collect();
+            return Ok(format!("Work of the Wicked ({})", names.join(" / ")));
+        }
+        if rule.is_some_and(|r| truthy(r.pawn_conflict)) {
             return Ok("The Secret Masters".to_owned());
         }
-        guard(
-            conflict_part(&printed).is_some_and(|r| {
-                conflict.chosen_participation_abilities.is_some()
-                    && truthy(r.choose_participation_abilities)
-            }) || conflict.target_conflict_id.is_some()
-                || conflict.printed_source.is_some(),
-            "conflictPublicName",
-        )?;
+        if conflict.target_conflict_id.is_some() {
+            return Ok("Taking Credit".to_owned());
+        }
+        if let Some(source) = conflict.printed_source.as_deref() {
+            use crate::model::ConflictStatePrintedSourceKind as Kind;
+            let named = source
+                .snapshot
+                .as_deref()
+                .and_then(|snapshot| self.content.definition(&snapshot.definition_id))
+                .map(|definition| definition.name.clone());
+            let name = named.unwrap_or_else(|| {
+                match source.kind {
+                    Kind::Arthur => "King Arthur",
+                    Kind::Sebastian => "Sebastian",
+                    Kind::MediaCircus => "Media Circus",
+                    Kind::Knowledge => "Seeking Knowledge",
+                }
+                .to_owned()
+            });
+            return Ok(format!("{name}: {}", conflict.r#type));
+        }
         if let Some(elder) = conflict.elder_target {
             return Ok(format!(
                 "Military against {}",
