@@ -1624,6 +1624,54 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.sponsorDrakh, for a single legal sponsor
+    pub(super) fn sponsor_drakh(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
+        let card = self.must_control_hand(actor, instance_id)?;
+        let Some((cost, sponsors)) = self.drakh_sponsorship_plan(actor, card)? else {
+            return Err(EngineError::Rejected(
+                "A legal Drakh Ambassador and ready non-Drakh Inner Circle sponsor must pay the costs."
+                    .to_owned(),
+            ));
+        };
+        let sponsor_ids: Vec<String> = sponsors.iter().map(|source| source.id.clone()).collect();
+        let [sponsor_id] = sponsor_ids.as_slice() else {
+            return Err(EngineError::Unsupported("sponsorDrakh: a sponsor choice"));
+        };
+        let sponsor_id = sponsor_id.clone();
+        if let Some(error) = self.reaction_card_payment(actor, instance_id, cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        self.rotate_for_sponsorship(&sponsor_id)?;
+        self.begin_card_action(&sponsor_id, "sponsor")?;
+        let seat = self.faction_mut(actor)?;
+        seat.banked_sponsorship_discount = Some(0);
+        seat.drakh = true;
+        seat.standard_victory_eligible = false;
+        if !seat.designations.iter().any(|name| name == "drakh") {
+            seat.designations.push("drakh".to_owned());
+        }
+        let original_race = seat.original_race.clone();
+        self.enter_play_sponsored(instance_id, ZoneName::InnerCircle, actor, actor, Some(&sponsor_id))?;
+        let card = self.instance(instance_id)?;
+        let record = literal(json!({
+            "actor": actor,
+            "targetId": card.id,
+            "generation": card.entry_generation,
+            "definitionId": card.definition_id,
+            "sequence": self.state.sequence,
+            "paid": crate::model::JsNumber(cost),
+        }))?;
+        self.state.ongoing_sponsorships.get_or_insert_default().push(record);
+        self.assign_ambassador(actor, instance_id)?;
+        self.log(
+            "public",
+            &format!("{} installs a Drakh ambassador. Original race {original_race} remains.", self.name(actor)),
+            None,
+        )?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
     // ts: Engine.rotateForSponsorship, with Engine.rotateCard for a cost
     fn rotate_for_sponsorship(&mut self, id: &str) -> EngineResult<()> {
         let card = self

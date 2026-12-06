@@ -773,17 +773,8 @@ impl Engine {
         if self.prompt_overwhelmed()? || self.prompt_settlement_partner()? {
             return Ok(true);
         }
-        // ts: Engine.promptCorpsSponsorIncome
-        if self
-            .state
-            .corps_sponsor_income
-            .as_ref()
-            .is_some_and(|q| !q.is_empty())
-        {
-            return unsupported("promptCorpsSponsorIncome");
-        }
-        if let Some(resume) = self.state.corps_sponsor_income_resume.take() {
-            self.state.pending = resume.pending;
+        if self.prompt_corps_sponsor_income()? {
+            return Ok(true);
         }
         for card in self.state.instances.values_mut() {
             if !card.neutralized && card.location_character_healing_generation.is_some() {

@@ -1718,6 +1718,8 @@ impl Engine {
                 "declare"
                     | "conflict-verdict-ability"
                     | "declare-psi-inspection"
+                    | "civic-targets"
+                    | "drakh-declaration"
                     | "printed-conflict-target"
                     | "participant-tactic-target"
                     | "conflict-modifier-payment"
@@ -1881,6 +1883,7 @@ impl Engine {
                     | "medical-service"
                     | "peace-tension-pair"
                     | "activated-healing-amount"
+                    | "corps-sponsor-income"
                     | "activate-named-rotation"
                     | "foreign-character-action"
                     | "continuity-card"
@@ -2181,6 +2184,9 @@ impl Engine {
         }
         if flow == Some("activate-named-rotation") {
             return self.finish_silent_majority(actor, &option, pending);
+        }
+        if flow == Some("corps-sponsor-income") {
+            return self.finish_corps_sponsor_income(actor, pending, &option);
         }
         if flow == Some("activated-healing-amount") {
             return self.finish_stephen_healing(actor, &option, pending);
@@ -2607,6 +2613,9 @@ impl Engine {
         }
         if flow == Some("race-conflict-target") {
             return self.finish_race_conflict_target(actor, &option, pending);
+        }
+        if flow == Some("drakh-declaration") {
+            return self.finish_drakh_declaration(actor, option_ids, pending);
         }
         if flow == Some("civic-targets") {
             return self.finish_agitation_targets(actor, &option, pending);

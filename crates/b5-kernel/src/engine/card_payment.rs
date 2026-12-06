@@ -8,7 +8,7 @@ use super::{
     error::{EngineError, EngineResult},
     helpers::{controlled, literal},
 };
-use crate::model::{CardInstance, CardType, PhaseName, TurnRuleKind, ZoneName};
+use crate::model::{CardInstance, CardType, PhaseName, ZoneName};
 use serde_json::json;
 
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
@@ -158,13 +158,6 @@ impl Engine {
             }
         }
         guard(
-            definition.primary_type == CardType::Character
-                && !self
-                    .active_turn_rules(TurnRuleKind::DoomRotationDamage)
-                    .is_empty(),
-            "applyRotationRuleDamage",
-        )?;
-        guard(
             self.behavior(card)?.is_some_and(|b| {
                 b.fleet
                     .as_ref()
@@ -225,6 +218,7 @@ impl Engine {
             self.add_direct_damage(id, stim_damage)?;
             self.check_neutralization(id)?;
         }
+        self.apply_doom_rotation_damage(id)?;
         Ok(())
     }
 }

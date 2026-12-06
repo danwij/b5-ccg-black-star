@@ -2021,6 +2021,11 @@ fields
                     target.entry_generation == generation && self.in_play(target)
                 })
             {
+                // The target's neutralization is read again after the rotation cost.
+                guard(
+                    self.state.instances.get(&id).is_some_and(|target| target.neutralized != severe),
+                    "activated healing: the target changed while rotating",
+                )?;
                 let op = super::helpers::literal(json!({
                     "op":"removeDamage","kind":if severe {"severe"} else {"normal"},"amount":amount,
                 }))?;
@@ -3507,13 +3512,6 @@ fields
             }
         }
         guard(
-            definition.primary_type == CardType::Character
-                && !self
-                    .active_turn_rules(TurnRuleKind::DoomRotationDamage)
-                    .is_empty(),
-            "applyRotationRuleDamage",
-        )?;
-        guard(
             self.behavior(card)?.is_some_and(|b| {
                 b.fleet
                     .as_ref()
@@ -3557,6 +3555,7 @@ fields
             rotations.retain(|rotation| rotation.turn >= turn - 1);
             rotations.push(rotation);
         }
+        self.apply_doom_rotation_damage(id)?;
         Ok(())
     }
 }
