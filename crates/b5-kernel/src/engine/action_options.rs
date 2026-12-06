@@ -1721,6 +1721,12 @@ impl Engine {
         {
             fields.insert("boardDevelopment".to_owned(), preview);
         }
+        if !self.context.offers_only
+            && let Some(assets) = self.asset_opportunity_previews(actor, card, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("assetOpportunity".to_owned(), json!(assets));
+        }
         if let Some(sponsor) = discounted
             && let Some(fields) = option.as_object_mut()
         {
@@ -1814,6 +1820,11 @@ impl Engine {
         };
         let mut option = Map::new();
         option.insert("id".to_owned(), Value::from(format!("play:{}", card.id)));
+        if !self.context.offers_only
+            && let Some(plan) = self.next_conflict_preview(actor, card)?
+        {
+            option.insert("nextConflictPlan".to_owned(), plan);
+        }
         option.insert("influenceCost".to_owned(), json!(JsNumber::from(low)));
         if !self.context.offers_only && behavior.id == "event.emergency-repairs"
             && let Some(quotes) = self.emergency_repair_quotes(actor, card, event, None)?

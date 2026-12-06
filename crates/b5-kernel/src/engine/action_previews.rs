@@ -49,7 +49,6 @@ impl Engine {
             return Ok(());
         }
         let id = behavior.id.as_str();
-        let hand = source.zone == ZoneName::Hand;
         // economyProtectionPreviews
         if matches!(
             id,
@@ -57,12 +56,7 @@ impl Engine {
         ) {
             return unsupported("economyProtectionPreviews");
         }
-        // assetOpportunityPreviews: a military agenda previews only from the hand.
-        if (matches!(id, "agenda.war-footing" | "agenda.total-war") && hand)
-            || id == "group.saboteurs"
-        {
-            return unsupported("assetOpportunityPreviews");
-        }
+        // assetOpportunityPreviews is attached by the callers (asset_previews.rs).
         // fixedSupportPreviews
         if id == "group.influential-lords" {
             return unsupported("fixedSupportPreviews");
@@ -331,10 +325,7 @@ impl Engine {
             return unsupported("ambassadorOfferPreviews");
         }
         self.contextual_control_previews_guard(source)?;
-        // nextConflictPreview
-        if id == "event.concentrated-effort" && safe {
-            return unsupported("nextConflictPreview");
-        }
+        // nextConflictPreview: action_options.rs adds it.
         // Emergency Repairs has its own read-only quote.
         if id != "event.emergency-repairs" && source.controller_seat == actor
             && source.zone == ZoneName::Hand

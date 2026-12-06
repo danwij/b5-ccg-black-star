@@ -380,6 +380,7 @@ pub const METHODS: &[&str] = &[
     "leaveReady",
     "legalFactionEnhancementTargets",
     "legalSponsors",
+    "limitedStrikeSeatAllowed",
     "locationSponsorSaving",
     "log",
     "loseRating",
@@ -4135,6 +4136,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         "interventionDiscardCharacters" if args.len() == 1 => {
             json(engine.intervention_discard_characters(arguments.text(0)?)?)
         }
+        "limitedStrikeSeatAllowed" => json(engine.limited_strike_seat_allowed(arguments.text(0)?, arguments.conflict(1)?)),
         "eventSelectionCards" => {
             json(engine.event_selection_cards(arguments.text(0)?, arguments.card(1)?)?)
         }

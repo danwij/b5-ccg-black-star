@@ -114,19 +114,7 @@ impl Engine {
             list.retain(|banned| banned.0 >= turn as f64);
         }
         self.record_beginning_turn_values()?;
-        // ts: Engine.reconcileDiplomaticRatings
-        guard(
-            self.state
-                .relations
-                .iter()
-                .any(|relation| relation.rating_bonus.is_some_and(|bonus| bonus != 0))
-                || self
-                    .state
-                    .factions
-                    .iter()
-                    .any(|seat| seat.diplomatic_rating_bonus.is_some_and(|bonus| bonus != 0)),
-            "reconcileDiplomaticRatings",
-        )?;
+        self.reconcile_diplomatic_ratings()?;
         self.state.phase = PhaseName::Ready;
         self.ready_opening_guards()?;
         self.check_penalized_characters()?;
@@ -481,6 +469,10 @@ impl Engine {
         timing: TransferTiming,
         seats: &[String],
     ) -> EngineResult<()> {
+        // ts: priorityTransferBoundary: a priority walk ends at the transfers.
+        if self.context.priority_transfer_boundary {
+            return Ok(());
+        }
         for actor in seats {
             if self.reaction_ready_skip(actor) {
                 continue;

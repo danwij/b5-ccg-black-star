@@ -918,14 +918,19 @@ impl Engine {
         fresh.entry_generation = generation;
         let hand_key = fresh.secret_key.clone();
         *self.instance_mut(target_id)? = fresh;
-        self.record_benefit(json!({
+        let mut benefit = json!({
             "kind": "cardReturn", "sourceInstanceId": source_id, "seatId": actor, "amount": 1,
             "targetInstanceId": target_id, "targetEntryGeneration": before.entry_generation,
             "cardReturn": {
                 "before": before, "afterGeneration": generation, "afterZone": "hand",
                 "handKey": hand_key, "children": children, "links": links,
             },
-        }))
+        });
+        // An empty source is TypeScript's undefined `sourceInstanceId` (Grassroots).
+        if source_id.is_empty() && let Some(fields) = benefit.as_object_mut() {
+            fields.remove("sourceInstanceId");
+        }
+        self.record_benefit(benefit)
     }
 
     // ts: Engine.finishOngoingChoice, the squadron recover mode

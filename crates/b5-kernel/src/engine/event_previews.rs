@@ -744,11 +744,13 @@ impl Engine {
 }
 
 impl Engine {
-    // ts: Engine.knownConflictOpportunities, without a war agenda, leader, source filter or ability filter
+    // ts: Engine.knownConflictOpportunities, without a leader, source filter or ability filter;
+    // `war_agenda` reads each seat's own rows with itself as the observer
     pub(crate) fn known_conflict_opportunities(
         &self,
         seats: &[String],
         limit: usize,
+        war_agenda: bool,
     ) -> EngineResult<Vec<Value>> {
         let mut out = Vec::new();
         if !self.active_turn_rules(TurnRuleKind::NoConflicts).is_empty() {
@@ -772,7 +774,7 @@ impl Engine {
                 _ => Vec::new(),
             };
             for option in options.into_iter().take(limit) {
-                if let Some(row) = caught_row(Self::declared_conflict_row(&initial, actor, &option))? {
+                if let Some(row) = caught_row(Self::declared_conflict_row(&initial, actor, &option, war_agenda))? {
                     out.push(row);
                 }
             }
@@ -796,7 +798,7 @@ impl Engine {
         Ok(q.submit_choice(actor, &args)?.is_some())
     }
 
-    fn declared_conflict_row(initial: &Engine, actor: &str, option: &str) -> EngineResult<Option<Value>> {
+    fn declared_conflict_row(initial: &Engine, actor: &str, option: &str, war_agenda: bool) -> EngineResult<Option<Value>> {
         let mut q = initial.what_if_world(actor);
         q.state.pending = initial.state.pending.clone();
         q.context.opportunity_declaration_boundary = Some(actor.to_owned());
@@ -838,7 +840,7 @@ impl Engine {
             .and_then(|b| b.conflict.as_ref())
             .and_then(|rule| rule.on_win.clone())
             .unwrap_or_default();
-        if ops.is_empty() || !ops.iter().all(|op| reward_op_known(op.op(), false)) {
+        if (ops.is_empty() && !(war_agenda && found.war)) || !ops.iter().all(|op| reward_op_known(op.op(), false)) {
             return Ok(None);
         }
         let turn = q.state.turn;
@@ -867,6 +869,20 @@ impl Engine {
         let influence_cost = (q.paid_influence(actor)? - spent).max(0);
         q.state.phase = PhaseName::Action;
         q.state.pending = None;
+        if war_agenda {
+            let row = q
+                .known_transfers_with_war_agenda(actor)?
+                .into_iter()
+                .find(|row| row.get("id").and_then(Value::as_str) == Some(found.id.as_str()));
+            return Ok(row.map(|mut row| {
+                if let Some(fields) = row.as_object_mut() {
+                    fields.insert("id".to_owned(), json!(option));
+                    fields.insert("influenceCost".to_owned(), json!(influence_cost));
+                    fields.insert("future".to_owned(), json!(true));
+                }
+                row
+            }));
+        }
         let Some(strength) = q.public_conflict_strength(&live)? else {
             return Ok(None);
         };
@@ -896,15 +912,37 @@ impl Engine {
         })))
     }
 
-    // ts: Engine.publicPlayResponsePreview, for an event's quotes
+    // ts: Engine.publicEventResponsePreview
     fn public_play_response_preview(
         &self,
         actor: &str,
         world: Engine,
         measure: &mut dyn FnMut(&mut Engine) -> EngineResult<Option<Value>>,
     ) -> EngineResult<Option<Value>> {
+        let combine = |responses: Value, options: &[Value]| {
+            let kind = options
+                .first()
+                .and_then(|first| first.get("quote"))
+                .and_then(|quote| quote.get("kind"))
+                .cloned()
+                .unwrap_or(Value::Null);
+            json!({"kind": kind, "influenceCost": 0, "before": [], "cases": [], "responses": responses})
+        };
         let mut nodes = 0;
-        self.response_walk(actor, world, 0, &mut nodes, measure)
+        self.public_play_response_walk(actor, world, &mut nodes, measure, &combine)
+    }
+
+    // ts: Engine.publicPlayResponsePreview
+    /// `combine` gets the `responses` object and its options; `nodes` is the shared budget.
+    pub(crate) fn public_play_response_walk(
+        &self,
+        actor: &str,
+        world: Engine,
+        nodes: &mut usize,
+        measure: &mut dyn FnMut(&mut Engine) -> EngineResult<Option<Value>>,
+        combine: &dyn Fn(Value, &[Value]) -> Value,
+    ) -> EngineResult<Option<Value>> {
+        self.response_walk(actor, world, 0, nodes, measure, combine)
     }
 
     fn response_walk(
@@ -914,6 +952,7 @@ impl Engine {
         depth: usize,
         nodes: &mut usize,
         measure: &mut dyn FnMut(&mut Engine) -> EngineResult<Option<Value>>,
+        combine: &dyn Fn(Value, &[Value]) -> Value,
     ) -> EngineResult<Option<Value>> {
         *nodes += 1;
         if *nodes > 64 || depth > 8 {
@@ -956,21 +995,13 @@ impl Engine {
                 Err(EngineError::Rejected(_)) => return Ok(None),
                 other => other?,
             }
-            let Some(quote) = self.response_walk(actor, child, depth + 1, nodes, measure)? else {
+            let Some(quote) = self.response_walk(actor, child, depth + 1, nodes, measure, combine)? else {
                 return Ok(None);
             };
             options.push(json!({"optionId": option.id, "quote": quote}));
         }
-        let kind = options
-            .first()
-            .and_then(|first| first.get("quote"))
-            .and_then(|quote| quote.get("kind"))
-            .cloned()
-            .unwrap_or(Value::Null);
-        Ok(Some(json!({
-            "kind": kind, "influenceCost": 0, "before": [], "cases": [],
-            "responses": {"chooserSeat": pending.chooser_seat, "options": options},
-        })))
+        let responses = json!({"chooserSeat": pending.chooser_seat, "options": options});
+        Ok(Some(combine(responses, &options)))
     }
 
     // ts: Engine.eventOpportunityPreview, for Block Progress and News of Galactic Import
@@ -1003,7 +1034,7 @@ impl Engine {
             self.known_transfer_opportunities(actor, true, true)
         } else {
             let seats: Vec<String> = active_factions(&self.state).map(|f| f.seat_id.clone()).collect();
-            self.opportunity_next_turn(actor)?.known_conflict_opportunities(&seats, 4)
+            self.opportunity_next_turn(actor)?.known_conflict_opportunities(&seats, 4, false)
         }
     }
 

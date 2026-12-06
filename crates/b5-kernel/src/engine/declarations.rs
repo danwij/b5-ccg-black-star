@@ -1917,6 +1917,7 @@ impl Engine {
                     | "elder-cancel-pay"
                     | "find-focus-agenda"
                     | "settlement-partner"
+                    | "conference-outcome"
                     | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"
@@ -2149,8 +2150,11 @@ impl Engine {
         if flow == Some("resolution-reaction-tension") {
             return self.finish_treachery_tension(actor, option_ids.first().map_or("", String::as_str), pending);
         }
+        if flow == Some("conference-outcome") {
+            return self.finish_conference_outcome(actor, option_ids, pending);
+        }
         if flow == Some("settlement-reward") {
-            return self.finish_carve_settlement(actor, option_ids.first().map_or("", String::as_str), pending);
+            return self.finish_settlement_reward(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("contingency-action-target") {
             return self.finish_contingency_action_target(actor, option_ids.first().map_or("", String::as_str), pending);
