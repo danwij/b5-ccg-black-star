@@ -105,10 +105,6 @@ impl Engine {
         if choices.is_empty() {
             return self.commit_conscript_entry(actor, &id, None, None);
         }
-        // `conscriptPlacementPreview` projects each placement of a board without hidden cards.
-        if self.public_development_quote_safe() {
-            return Err(EngineError::Unsupported("conscriptPlacementPreview"));
-        }
         let name = self.def(card)?.name.clone();
         let source = self.instance(source_id)?;
         let resume = Map::from_iter([
