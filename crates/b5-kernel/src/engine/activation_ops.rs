@@ -975,7 +975,8 @@ impl Engine {
         self.begin_card_action(&host_id, "under-protection")?;
         let context = self.state.attack_context.as_mut()
             .ok_or(EngineError::Invariant("an attack context for Under Our Protection"))?;
-        context.reaction_protection = Some(context.reaction_protection.unwrap_or(0) + amount as i64);
+        context.reaction_protection = Some(context.reaction_protection.unwrap_or(0)
+            + super::helpers::safe_integer(amount, "reactionProtection")?);
         let raise = literal(json!({"op": "adjustTension", "amount": 1, "mutual": true}))?;
         self.apply_ops(actor, source_id, &[raise], &[format!("seat:{attacker}")])?;
         let lower = literal(json!({"op": "adjustTension", "amount": -1, "mutual": true}))?;
