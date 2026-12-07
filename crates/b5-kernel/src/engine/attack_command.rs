@@ -2602,7 +2602,7 @@ impl Engine {
         if amount <= 0.0 {
             return Ok(());
         }
-        self.command_damage_protection_guard(id)?;
+        self.command_damage_protection_guard(id, amount, SevereOrNormal::Normal)?;
         self.add_attack_damage(id, amount)
     }
 
@@ -2639,32 +2639,28 @@ impl Engine {
         self.check_neutralization(joining)
     }
 
-    // ts: Engine.protectCommandDamage
-    pub(super) fn command_damage_protection_guard(&self, id: &str) -> EngineResult<()> {
+    // ts: Engine.protectCommandDamage, up to its first protection choice
+    /// TypeScript settles a command packet nobody can protect unchanged; one with a protection
+    /// option (or a sanctuary to absorb it) keeps a named stop.
+    pub(super) fn command_damage_protection_guard(&self, id: &str, amount: f64, kind: SevereOrNormal) -> EngineResult<()> {
+        if amount <= 0.0 {
+            return Ok(());
+        }
         guard(
-            self.state
-                .instances
-                .values()
-                .any(|card| {
-                    card.protected_character
-                        .as_ref()
-                        .is_some_and(|reference| reference.id == id)
-                })
-                || self.any_live(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.damage_protection.is_some())
-                        || b.aftermath.as_ref().is_some_and(|a| a.sanctuary.is_some())
-                })?
-                || self.face_down_contingency()
-                || self
-                    .state
-                    .tactics_three
-                    .as_ref()
-                    .is_some_and(|t| !t.is_empty())
-                || self.state.gestalts.as_ref().is_some_and(|g| !g.is_empty()),
-            "protectCommandDamage",
-        )
+            self.any_live(|b| b.aftermath.as_ref().is_some_and(|a| a.sanctuary.is_some()))?,
+            "protectCommandDamage: a sanctuary",
+        )?;
+        let card = self.instance(id)?;
+        let packet: DamageProposal = super::helpers::literal(json!({
+            "id": "command-damage-quote", "sourceId": null, "sourceGeneration": null, "sourceRefs": [],
+            "originalTargetId": card.id, "originalTargetGeneration": card.entry_generation,
+            "recipientId": card.id, "recipientGeneration": card.entry_generation,
+            "kind": kind, "amount": safe_integer(amount, "a command damage packet")?,
+            "attack": false, "wasAttacked": false, "forceHalf": false, "redirected": false, "reduction": 0,
+            "declinedSeats": [], "usedProtections": [],
+        }))?;
+        self.damage_protection_guard(&packet)?;
+        guard(!self.damage_protection_options(&packet)?.is_empty(), "protectCommandDamage: a protection choice")
     }
 
     // ts: Engine.addNormalDamage, with the batch's protection bypass

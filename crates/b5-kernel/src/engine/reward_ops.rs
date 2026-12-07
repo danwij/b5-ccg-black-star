@@ -739,7 +739,7 @@ impl Engine {
     // ts: Engine.addSevereDamage, after the caller validates effect applicability.
     pub(super) fn add_scoped_severe_damage(&mut self, source_id: &str, id: &str, amount: f64) -> EngineResult<()> {
         if !super::blanking::unstuck_placeholder(Some(self.instance(id)?)) && amount > 0.0 {
-            self.command_damage_protection_guard(id)?;
+            self.command_damage_protection_guard(id, amount, crate::model::SevereOrNormal::Severe)?;
             self.sanctuary_guard(id)?;
             self.note_draw_damage(id)?;
             let amount = safe_integer(amount, "addSevereDamage")?;
