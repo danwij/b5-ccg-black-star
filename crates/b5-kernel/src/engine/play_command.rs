@@ -759,6 +759,7 @@ impl Engine {
         let mut generations = Map::new();
         // Each target needs its own quote, not a fresh scan of every target.
         let mark_quotes = self.mark_development_previews(actor, card)?;
+        let tactics = self.participation_tactic_previews(actor, card, None, None, None)?;
         for id in &targets {
             let target = self.instance(id)?;
             let cost = self.event_influence_cost(actor, card, Some(id))?;
@@ -784,6 +785,15 @@ impl Engine {
                     .cloned()
                     .collect();
                 fields.insert("markDevelopmentChoices".to_owned(), Value::Array(mine));
+            }
+            if let Some(quotes) = &tactics
+                && let Some(fields) = option.as_object_mut()
+            {
+                let mine: Vec<&Value> = quotes
+                    .iter()
+                    .filter(|quote| quote.get("targetRef").and_then(Value::as_str) == Some(id))
+                    .collect();
+                fields.insert("participationTactics".to_owned(), json!(mine));
             }
             if !self.context.offers_only
                 && let Some(quotes) = self.event_development_previews(actor, card, Some(id))?
@@ -856,21 +866,15 @@ impl Engine {
         let Some(behavior) = self.behavior(card)? else {
             return Ok(());
         };
+        // ts: the target options' contextualControl is readyActionControlPreviews, which only
+        // these two cards fill; Pain, Gestalt and the Drakh Entire leave it undefined here.
         guard(
-            matches!(
-                behavior.id.as_str(),
-                "event.pain"
-                    | "event.gestalt"
-                    | "event.hour-of-the-wolf"
-                    | "event.shadow-strike"
-                    | "event.ability-as-int-on-dip"
-                    | "event.obey"
-                    | "event.level-the-playing-field"
-                    | "group.drakh-entire"
-                    | "character.shal-mayan"
-            ),
-            "event target previews",
+            matches!(behavior.id.as_str(), "event.hour-of-the-wolf" | "character.shal-mayan")
+                && self.context.planning_actor.is_none()
+                && self.public_development_quote_safe(),
+            "readyActionControlPreviews",
         )?;
+        guard(behavior.id == "event.shadow-strike", "shadowStrikePreviews")?;
         let Some(event) = behavior.event.as_ref() else {
             return Ok(());
         };
