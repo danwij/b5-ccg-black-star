@@ -1832,7 +1832,7 @@ impl Engine {
         }
         if include_retrieval
             && !self.context.offers_only
-            && let Some(quotes) = self.event_retrieval_previews(actor, card)?
+            && let Some(quotes) = self.event_retrieval_previews(actor, card, None)?
         {
             option.insert("eventRetrieval".to_owned(), Value::Array(quotes));
         }
