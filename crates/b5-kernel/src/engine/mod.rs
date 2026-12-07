@@ -63,6 +63,7 @@ mod discard_order;
 mod draw;
 mod discard_recovery;
 mod drakh_pawn;
+mod character_reaction;
 mod drakh_exchange;
 mod weapon_suppression;
 mod effect_scope;
