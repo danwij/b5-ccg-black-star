@@ -4598,6 +4598,26 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 .ok_or_else(|| arguments.error(0, "expected a conflict"))?;
             mutate(engine, |copy| copy.apply_war_agenda_rewards(id))
         }
+        "characterOpportunityPreview" if args.len() == 2 => {
+            match engine.character_opportunity(arguments.text(0)?, arguments.card(1)?)? {
+                Some(quote) => json(quote),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
+        }
+        "characterOpportunityPreviews" if args.len() == 2 => {
+            let ids = args.get(1).and_then(Value::as_array).ok_or_else(|| arguments.error(1, "expected a card list"))?;
+            let mut sources = Vec::new();
+            for id in ids {
+                // A list keeps its `{"$ref": "state.instances.<id>"}` entries unresolved.
+                let id = id.as_str()
+                    .or_else(|| id.get("id").and_then(Value::as_str))
+                    .or_else(|| id.get("$ref").and_then(Value::as_str)
+                        .and_then(|path| path.strip_prefix("state.instances.")))
+                    .ok_or_else(|| arguments.error(1, "expected cards or card IDs"))?;
+                sources.push(engine.state.instances.get(id).ok_or_else(|| arguments.error(1, format!("no instance {id}")))?);
+            }
+            json(Value::Object(engine.character_opportunity_previews(arguments.text(0)?, &sources)?))
+        }
         "assetOpportunityPreviews" if (2..=3).contains(&args.len()) => {
             match engine.asset_opportunity_previews(arguments.text(0)?, arguments.card(1)?, arguments.optional_text(2)?)? {
                 Some(quotes) => json(quotes),
