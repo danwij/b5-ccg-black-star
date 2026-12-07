@@ -615,7 +615,12 @@ impl Engine {
                 "conflictId": id,
                 "label": self.conflict_title(conflict, actor)?,
             });
-            if let Some(quotes) = self.ready_action_control_previews(actor, self.instance(card_id)?, Some(id))?
+            let source = self.instance(card_id)?;
+            let quotes = match self.ready_action_control_previews(actor, source, Some(id))? {
+                Some(quotes) => Some(quotes),
+                None => self.event_control_previews(actor, source, Some(id))?,
+            };
+            if let Some(quotes) = quotes
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("contextualControl".to_owned(), json!(quotes));
