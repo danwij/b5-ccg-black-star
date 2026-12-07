@@ -655,6 +655,11 @@ impl Engine {
             {
                 fields.insert("recoveryChoices".to_owned(), recovery);
             }
+            if let Some(recovery) = self.chambers_recovery_choices(actor, card, Some(choice), None)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("recoveryChoices".to_owned(), recovery);
+            }
             options.push(option);
         }
         let generation = card.entry_generation;
@@ -956,7 +961,7 @@ fields
             {
                 fields.insert("assetOpportunity".to_owned(), json!(quotes));
             }
-            if let Some(quotes) = self.ready_action_control_previews(actor, card, Some(id))?
+            if let Some(quotes) = self.contextual_control_previews(actor, card, Some(id))?
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("contextualControl".to_owned(), json!(quotes));
@@ -977,6 +982,11 @@ fields
                 fields.insert("recoveryChoices".to_owned(), recovery);
             }
             if let Some(recovery) = self.med_lab_recovery_choices(actor, card, Some(&activated), Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("recoveryChoices".to_owned(), recovery);
+            }
+            if let Some(recovery) = self.chambers_recovery_choices(actor, card, Some(&activated), Some(id))?
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("recoveryChoices".to_owned(), recovery);
@@ -1735,6 +1745,14 @@ fields
         } else {
             None
         };
+        let chambers_target = if super::activation_options::chambers_healing(activated) {
+            let target = self.instance(target_id.ok_or_else(|| {
+                EngineError::Rejected("Choose a character to heal.".to_owned())
+            })?)?;
+            Some((target.id.clone(), target.entry_generation, activated.healing))
+        } else {
+            None
+        };
         let matheson_target = if super::activation_options::matheson_healing(activated) {
             if !behavior.as_deref().is_some_and(|behavior| behavior.id == "character.john-matheson") {
                 return Err(EngineError::Unsupported("normal-heal-amount: a different source"));
@@ -2158,6 +2176,25 @@ fields
                     "amount":if severe {1.0} else {js::MAX_SAFE_INTEGER},
                 }))?;
                 self.apply_ops(actor, instance_id, &[op], &[id])?;
+            }
+            if let Some((id, generation, healing)) = chambers_target
+                && self.state.instances.get(&id).is_some_and(|target| {
+                    target.entry_generation == generation
+                        && matches!(target.zone, ZoneName::Support | ZoneName::InnerCircle)
+                })
+            {
+                use crate::model::ActivatedBehaviorHealing as Healing;
+                if healing == Some(Healing::Unneutralize) {
+                    self.instance_mut(&id)?.neutralized = false;
+                    self.check_neutralization(&id)?;
+                } else {
+                    let severe = healing == Some(Healing::Severe);
+                    let op = super::helpers::literal(json!({
+                        "op":"removeDamage","kind":if severe {"severe"} else {"normal"},
+                        "amount":if severe {1.0} else {js::MAX_SAFE_INTEGER},
+                    }))?;
+                    self.apply_ops(actor, instance_id, &[op], &[id])?;
+                }
             }
             if let Some((id, generation, paid)) = hobbs_target
                 && self.state.instances.get(&id).is_some_and(|target| {

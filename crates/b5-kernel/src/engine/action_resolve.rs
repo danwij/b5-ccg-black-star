@@ -329,6 +329,10 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.begin_drakh_first_conflict(actor, option);
         }
+        if option.starts_with("drakh-exchange:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_drakh_exchange(actor, option);
+        }
         if option.starts_with("drakh-pawn-conflict:") {
             self.action_answer_preamble(actor, option)?;
             return self.begin_drakh_pawn_conflict(actor, option);

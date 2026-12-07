@@ -284,7 +284,7 @@ United Front is also attached to the ambassador, while R2:p130:e3 says it target
 
 ## Seen in games
 
-- **Games without a winner.** Seven of 188 self-play games reach turns 30-41 without a winner; finished games end around turn 17. The TypeScript player does the same with the same decks and seeds, so it is not a port error. Two of them were played to the end in TypeScript: both players ran out of cards, at turns 61 and 66. The likely reason is weak play or decks, not a rule. Whether bug 1 (neutralized cards stay rotated) or bug 3 (the Shadow War blocks Major Victory) plays a part has not been checked. The same games should be replayed after those fixes.
+- **Very long games.** Seven of 188 self-play games pass turn 30 without a winner; other finished games end around turn 17. The TypeScript player does the same with the same decks and seeds, so it is not a port error. Played on in TypeScript, all seven end between turns 46 and 67. The two that were examined ended with both players out of cards and no winner. **Bug 3 is not the cause:** the Shadow War never began in any of the seven, and no player ever had a Major Victory margin. Weak play or decks are the likely reason. Whether bug 1 (neutralized cards stay rotated) plays a part has not been checked.
 
 ## Questions that need a ruling or source check
 
