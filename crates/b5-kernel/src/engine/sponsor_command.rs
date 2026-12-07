@@ -1722,6 +1722,11 @@ impl Engine {
             .instances
             .get(id)
             .ok_or(EngineError::Invariant("rotateForSponsorship: the card"))?;
+        let seat = self.character_action_seat(card)?.to_owned();
+        if !self.agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Mobilization, Some(&seat))?.is_empty() {
+            return Ok(());
+        }
+        let card = self.instance(id)?;
         let controller = card.controller_seat.clone();
         guard(
             !self.foreign_character_frames().is_empty(),
