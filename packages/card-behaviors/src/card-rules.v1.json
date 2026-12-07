@@ -27670,13 +27670,9 @@
       "id": "event.purge-destiny-gain-1",
       "event": {
         "influenceCost": 0,
-        "target": "character",
+        "target": "none",
+        "purgeMarkCost": "destiny",
         "ops": [
-          {
-            "op": "purgeMark",
-            "mark": "destiny",
-            "amount": 1
-          },
           {
             "op": "gainInfluence",
             "amount": 1
