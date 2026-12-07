@@ -325,11 +325,7 @@ impl Engine {
         )?;
         if selected.is_none() {
             let change = behavior.aftermath.as_ref().is_some_and(|a| a.resolution_change.is_some());
-            let extra_draw = behavior.aftermath.as_ref().is_some_and(|a| {
-                a.optional_free_draw_count.is_some_and(|count| crate::model::js::truthy_number(count.0))
-            });
             guard(safe && change, "resolutionAftermathPreview")?;
-            guard(safe && extra_draw, "freeDrawCounts")?;
             if let Some(quote) = self.currency_aftermath_preview(actor, card, conflict)? {
                 out.insert("currencyAftermath".to_owned(), quote);
             }
@@ -339,6 +335,18 @@ impl Engine {
         }
         if let Some(quote) = self.aftermath_development_previews(actor, card, conflict, selected)? {
             out.insert("aftermathDevelopment".to_owned(), quote);
+        }
+        // extraFreeDraw
+        if selected.is_none()
+            && safe
+            && let Some(count) = behavior.aftermath.as_ref().and_then(|a| a.optional_free_draw_count)
+                .filter(|count| crate::model::js::truthy_number(count.0))
+        {
+            let (_, maximum) = self.free_draw_counts(actor)?;
+            out.insert("extraFreeDraw".to_owned(), json!({
+                "gain": super::helpers::safe_integer((count.0 - maximum).max(0.0), "extraFreeDraw: gain")?,
+                "deckCount": self.deck(actor).len(),
+            }));
         }
         if let Some(quote) = self.aftermath_mark_previews(actor, card, selected, conflict)? {
             out.insert("markDevelopmentChoices".to_owned(), quote);
