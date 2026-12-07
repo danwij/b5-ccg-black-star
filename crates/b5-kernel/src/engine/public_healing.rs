@@ -947,7 +947,7 @@ impl Engine {
                 );
             }
         }
-        self.state = MatchState::from_value(base).map_err(|error| EngineError::InvalidContent(error.to_string()))?;
+        *self.state = MatchState::from_value(base).map_err(|error| EngineError::InvalidContent(error.to_string()))?;
         let sequences = packet.pointer("/monitored/commitmentSequences").and_then(Value::as_array);
         self.prime_monitored_public_state_with(sequences.map_or(&[][..], Vec::as_slice))?;
         let mut assumptions = Vec::new();

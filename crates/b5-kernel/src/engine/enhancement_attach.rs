@@ -297,6 +297,12 @@ impl Engine {
                 "id": host.id,
                 "label": format!("{name}: {} influence", js::number_to_string(cost)),
             });
+            if !self.context.offers_only
+                && let Some(eye) = self.eye_development_previews(actor, card, Some(&host.id), false)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("eyeDevelopment".to_owned(), json!(eye));
+            }
             if let Some(quotes) = self.personal_protection_previews(actor, card, Some(&host.id), false)?
                 && let Some(fields) = option.as_object_mut()
             {
@@ -343,10 +349,7 @@ impl Engine {
             return Ok(());
         };
         guard(
-            matches!(
-                    behavior.id.as_str(),
-                    "enhancement.the-eye" | "enhancement.badge-gloves"
-                ),
+            behavior.id == "enhancement.badge-gloves",
             "an enhancement host: option previews",
         )
     }
@@ -545,6 +548,12 @@ impl Engine {
                 self.def(host)?.name.clone()
             };
             let mut option = json!({ "id": host.id, "label": label });
+            if !self.context.offers_only
+                && let Some(eye) = self.eye_development_previews(actor, source, Some(&host.id), true)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("eyeDevelopment".to_owned(), json!(eye));
+            }
             if let Some(quotes) = self.personal_protection_previews(actor, source, Some(&host.id), true)?
                 && let Some(fields) = option.as_object_mut()
             {

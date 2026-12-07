@@ -353,6 +353,16 @@ impl Engine {
                 fields.insert("assetOpportunity".to_owned(), json!(matches));
             }
         }
+        if !self.context.offers_only
+            && let Some(eye) = self.eye_development_previews(actor, card, card.sponsorship_host_id.as_deref(), false)?
+        {
+            for option in &mut options {
+                let Some(fields) = option.as_object_mut() else { continue; };
+                let id = fields.get("id").and_then(Value::as_str);
+                let matches: Vec<_> = eye.iter().filter(|quote| quote.get("sponsorRef").and_then(Value::as_str) == id).collect();
+                fields.insert("eyeDevelopment".to_owned(), json!(matches));
+            }
+        }
         if card.alternate_price.is_some() {
             options.insert(0, cancel_alternate_option());
         }

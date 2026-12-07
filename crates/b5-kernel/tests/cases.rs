@@ -302,7 +302,7 @@ fn filter_conjunction(item: &Value, conditions: &str) -> bool {
             let mut found = Some(item);
             if key != "@" {
                 for part in key.split('.') {
-                    found = found.and_then(|value| value.get(part));
+                    found = found.and_then(|value| descend(value, part));
                 }
             }
             let listed_here = found.is_some_and(|value| !value.is_null() && listed.contains(&as_text(value)));
@@ -320,7 +320,7 @@ fn filter_conjunction(item: &Value, conditions: &str) -> bool {
                         // `array.length` is the element count, as in JavaScript.
                         found = found.and_then(|value| match (&value, part) {
                             (Value::Array(items), "length") => Some(Value::from(items.len())),
-                            _ => value.get(part).cloned(),
+                            _ => descend(&value, part).cloned(),
                         });
                     }
                 }
@@ -341,7 +341,7 @@ fn filter_conjunction(item: &Value, conditions: &str) -> bool {
             let mut found = Some(item);
             if condition != "@" {
                 for part in condition.split('.') {
-                    found = found.and_then(|value| value.get(part));
+                    found = found.and_then(|value| descend(value, part));
                 }
             }
             let truthy = match found {
@@ -361,7 +361,7 @@ fn filter_conjunction(item: &Value, conditions: &str) -> bool {
         let mut found = Some(item);
         if key != "@" {
             for part in key.split('.') {
-                found = found.and_then(|value| value.get(part));
+                found = found.and_then(|value| descend(value, part));
             }
         }
         found.is_some_and(|value| {
@@ -388,6 +388,15 @@ fn descend_mut<'a>(value: &'a mut Value, segment: &str) -> Option<&'a mut Value>
         Position::Key(key) => value.get_mut(key),
         Position::Index(index) => value.get_mut(index),
     }
+}
+
+#[test]
+fn filters_read_array_indices() {
+    let plan = json!({"followups": [{"optionId": "pay"}]});
+    assert!(filter_matches(&plan, "followups.0.optionId=pay"));
+    assert!(!filter_matches(&plan, "followups.0.optionId=decline"));
+    assert!(!filter_matches(&plan, "followups.0.optionId !in pay,decline"));
+    assert!(!filter_matches(&plan, "followups.1.optionId=pay"));
 }
 
 #[test]
@@ -2626,6 +2635,21 @@ impl Run<'_> {
                         let state: Value = serde_json::from_str(state.get()).map_err(|error| Stop::Failed(format!("{method}: mutated state: {error}")))?;
                         if method == "restore" {
                             self.detach_live_conflicts(&self.current.clone())?;
+                        }
+                        // TypeScript scores the bound copy it is handed, so the binding shows the score too.
+                        // A copy that no longer matched its conflict keeps its old value.
+                        let scored = step.pointer("/args/0/$ref").and_then(Value::as_str)
+                            .filter(|_| method == "scoreConflict")
+                            .and_then(|path| path.strip_prefix('$'))
+                            .and_then(|name| {
+                                let before = self.bindings.get(name)?;
+                                let find = |state: &Value| state.get("conflicts")?.as_array()?.iter()
+                                    .find(|conflict| conflict.get("id") == before.get("id")).cloned();
+                                let current = find(&self.slots.get(&self.current)?.state)?;
+                                same(&current, before).then(|| find(&state).map(|after| (name.to_owned(), after)))?
+                            });
+                        if let Some((name, after)) = scored {
+                            self.bindings.insert(name, after);
                         }
                         let slot = self.slot_mut()?;
                         slot.state = state;

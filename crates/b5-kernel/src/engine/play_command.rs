@@ -67,6 +67,8 @@ pub(crate) struct PlayChoices {
     pub(crate) strength: Option<StrengthChoice>,
     pub(crate) mark_source_id: Option<String>,
     pub(crate) selected_conflict_id: Option<String>,
+    /// ts: `selection`, the `EventSelectionPlan` a selection event collected.
+    pub(crate) selection: Option<Value>,
 }
 
 /// What `finishPlay` settled before the payment.
@@ -437,7 +439,10 @@ impl Engine {
             let card_id = card.id.clone();
             return self.begin_sponsor_action_event(actor, &card_id, action);
         }
-        guard(event.selection.is_some(), "promptEventSelection")?;
+        if event.selection.is_some() {
+            let card_id = card.id.clone();
+            return self.prompt_event_selection(actor, &card_id, None);
+        }
         guard(set(event.choose_species), "beginPlay: a species choice")?;
         let card_id = card.id.clone();
         match event.target {
@@ -759,6 +764,7 @@ impl Engine {
         let mut generations = Map::new();
         // Each target needs its own quote, not a fresh scan of every target.
         let mark_quotes = self.mark_development_previews(actor, card)?;
+        let tactics = self.participation_tactic_previews(actor, card, None, None, None)?;
         for id in &targets {
             let target = self.instance(id)?;
             let cost = self.event_influence_cost(actor, card, Some(id))?;
@@ -784,6 +790,15 @@ impl Engine {
                     .cloned()
                     .collect();
                 fields.insert("markDevelopmentChoices".to_owned(), Value::Array(mine));
+            }
+            if let Some(quotes) = &tactics
+                && let Some(fields) = option.as_object_mut()
+            {
+                let mine: Vec<&Value> = quotes
+                    .iter()
+                    .filter(|quote| quote.get("targetRef").and_then(Value::as_str) == Some(id))
+                    .collect();
+                fields.insert("participationTactics".to_owned(), json!(mine));
             }
             if !self.context.offers_only
                 && let Some(quotes) = self.event_development_previews(actor, card, Some(id))?
@@ -856,21 +871,15 @@ impl Engine {
         let Some(behavior) = self.behavior(card)? else {
             return Ok(());
         };
+        // ts: the target options' contextualControl is readyActionControlPreviews, which only
+        // these two cards fill; Pain, Gestalt and the Drakh Entire leave it undefined here.
         guard(
-            matches!(
-                behavior.id.as_str(),
-                "event.pain"
-                    | "event.gestalt"
-                    | "event.hour-of-the-wolf"
-                    | "event.shadow-strike"
-                    | "event.ability-as-int-on-dip"
-                    | "event.obey"
-                    | "event.level-the-playing-field"
-                    | "group.drakh-entire"
-                    | "character.shal-mayan"
-            ),
-            "event target previews",
+            matches!(behavior.id.as_str(), "event.hour-of-the-wolf" | "character.shal-mayan")
+                && self.context.planning_actor.is_none()
+                && self.public_development_quote_safe(),
+            "readyActionControlPreviews",
         )?;
+        guard(behavior.id == "event.shadow-strike", "shadowStrikePreviews")?;
         let Some(event) = behavior.event.as_ref() else {
             return Ok(());
         };
@@ -1069,7 +1078,17 @@ impl Engine {
                 return rejected("The event and rotation costs are unaffordable.");
             }
         }
-        guard(event.selection.is_some(), "finishPlay: an event selection")?;
+        if event.selection.is_some() && choices.selection.is_none() {
+            return rejected("Complete the event's selections first.");
+        }
+        let selection_cost = match &choices.selection {
+            Some(plan) => self.validate_event_selection(actor, self.must_control_hand(actor, card_id)?, plan)?,
+            None => 0.0,
+        };
+        guard(
+            event.selection == Some(crate::model::EventBehaviorSelection::CoordinatedFire),
+            "finishPlay: a coordinated-fire target",
+        )?;
         // ts: Engine.damageEventTargetLegal
         if event.damage_event.is_some() && !self.damage_event_target_legal(actor, event, target_id)?
         {
@@ -1425,6 +1444,8 @@ impl Engine {
         };
         let printed = influence - effect_text;
         let mut influence = influence;
+        effect_text += selection_cost;
+        influence += selection_cost;
         if event.choose_influence.is_some()
             && event.choose_influence != Some(EventBehaviorChooseInfluence::RestoreServices)
         {
@@ -3815,6 +3836,9 @@ impl Engine {
                 "applicationPayments": refunds,
                 "effectTurn": self.state.turn,
             }))?;
+        }
+        if let Some(plan) = &choices.selection {
+            self.apply_event_selection(actor, card_id, plan)?;
         }
         if let Some(spec) = &event.ability_trade {
             let ability = wire(spec.ability)?;
