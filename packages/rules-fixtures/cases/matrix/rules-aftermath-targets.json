@@ -1,0 +1,2151 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "docs/typescript-rules-bugs.md",
+  "authored": true,
+  "templates": [
+    {
+      "id": "aftermath-own-faction",
+      "params": [
+        "subject",
+        "type",
+        "outcome"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.own",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-matrix.own",
+            "personalityKey": null,
+            "name": "Rules Matrix own",
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-matrix.own",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "own"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.rival",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-matrix.rival",
+            "personalityKey": null,
+            "name": "Rules Matrix rival",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.rules-matrix.rival",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "rival"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.ownFleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-matrix.ownFleet",
+            "personalityKey": null,
+            "name": "Rules Matrix ownFleet",
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-matrix.ownFleet",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "normalDamage": 1,
+            "lastDamageTurn": 1,
+            "lastNormalDamageTurn": 1
+          },
+          "as": "ownFleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.rivalFleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-matrix.rivalFleet",
+            "personalityKey": null,
+            "name": "Rules Matrix rivalFleet",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.rules-matrix.rivalFleet",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "normalDamage": 1,
+            "lastDamageTurn": 1,
+            "lastNormalDamageTurn": 1
+          },
+          "as": "rivalFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].homeFaction",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].homeFaction",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.operations",
+          "value": {
+            "id": "rules-matrix-gain",
+            "kind": "gainInfluence",
+            "seatId": "seat-human",
+            "amount": 3,
+            "reversible": true,
+            "reversed": false,
+            "effectTurn": 1
+          }
+        },
+        {
+          "op": "bind",
+          "value": {
+            "won": {
+              "won": true,
+              "support": 20,
+              "opposition": 0
+            },
+            "lost": {
+              "won": false,
+              "support": 0,
+              "opposition": 20
+            }
+          },
+          "as": "outcomes"
+        },
+        {
+          "op": "bind",
+          "path": "$outcomes.${outcome}",
+          "as": "result0"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "rules-matrix-conflict",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${type}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolvedTurn": 1,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${own}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "inst-91",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${rival}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${ownFleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                },
+                {
+                  "instanceId": "${rivalFleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": "${result0.won}",
+              "rewardThresholdMet": "${result0.won}",
+              "contested": true,
+              "support": "${result0.support}",
+              "opposition": "${result0.opposition}",
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "merge",
+          "path": "state",
+          "value": {
+            "phase": "resolution",
+            "substep": "aftermath",
+            "resolutionQueue": [
+              "rules-matrix-conflict"
+            ],
+            "resolvingConflictId": "rules-matrix-conflict",
+            "cursor": 0,
+            "aftermathMarks": [],
+            "initiative": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "aftermath:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "inst-91"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "${rival}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "seat:seat-narn"
+        }
+      ]
+    },
+    {
+      "id": "aftermath-any-participant",
+      "params": [
+        "subject",
+        "type",
+        "outcome"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.own",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-matrix.own",
+            "personalityKey": null,
+            "name": "Rules Matrix own",
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-matrix.own",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "own"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.rival",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-matrix.rival",
+            "personalityKey": null,
+            "name": "Rules Matrix rival",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.rules-matrix.rival",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "rival"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.ownFleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-matrix.ownFleet",
+            "personalityKey": null,
+            "name": "Rules Matrix ownFleet",
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-matrix.ownFleet",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "normalDamage": 1,
+            "lastDamageTurn": 1,
+            "lastNormalDamageTurn": 1
+          },
+          "as": "ownFleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.rivalFleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-matrix.rivalFleet",
+            "personalityKey": null,
+            "name": "Rules Matrix rivalFleet",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.rules-matrix.rivalFleet",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "normalDamage": 1,
+            "lastDamageTurn": 1,
+            "lastNormalDamageTurn": 1
+          },
+          "as": "rivalFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].homeFaction",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].homeFaction",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.operations",
+          "value": {
+            "id": "rules-matrix-gain",
+            "kind": "gainInfluence",
+            "seatId": "seat-human",
+            "amount": 3,
+            "reversible": true,
+            "reversed": false,
+            "effectTurn": 1
+          }
+        },
+        {
+          "op": "bind",
+          "value": {
+            "won": {
+              "won": true,
+              "support": 20,
+              "opposition": 0
+            },
+            "lost": {
+              "won": false,
+              "support": 0,
+              "opposition": 20
+            }
+          },
+          "as": "outcomes"
+        },
+        {
+          "op": "bind",
+          "path": "$outcomes.${outcome}",
+          "as": "result0"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "rules-matrix-conflict",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${type}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolvedTurn": 1,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${own}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "inst-91",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${rival}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${ownFleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                },
+                {
+                  "instanceId": "${rivalFleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": "${result0.won}",
+              "rewardThresholdMet": "${result0.won}",
+              "contested": true,
+              "support": "${result0.support}",
+              "opposition": "${result0.opposition}",
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "merge",
+          "path": "state",
+          "value": {
+            "phase": "resolution",
+            "substep": "aftermath",
+            "resolutionQueue": [
+              "rules-matrix-conflict"
+            ],
+            "resolvingConflictId": "rules-matrix-conflict",
+            "cursor": 0,
+            "aftermathMarks": [],
+            "initiative": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "inst-91"
+        }
+      ]
+    },
+    {
+      "id": "aftermath-named-opponent",
+      "params": [
+        "subject",
+        "type",
+        "outcome"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.own",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-matrix.own",
+            "personalityKey": null,
+            "name": "Rules Matrix own",
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-matrix.own",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "own"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.rival",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-matrix.rival",
+            "personalityKey": null,
+            "name": "Rules Matrix rival",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.rules-matrix.rival",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "rival"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.ownFleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-matrix.ownFleet",
+            "personalityKey": null,
+            "name": "Rules Matrix ownFleet",
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-matrix.ownFleet",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "normalDamage": 1,
+            "lastDamageTurn": 1,
+            "lastNormalDamageTurn": 1
+          },
+          "as": "ownFleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.rivalFleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-matrix.rivalFleet",
+            "personalityKey": null,
+            "name": "Rules Matrix rivalFleet",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.rules-matrix.rivalFleet",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "normalDamage": 1,
+            "lastDamageTurn": 1,
+            "lastNormalDamageTurn": 1
+          },
+          "as": "rivalFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].homeFaction",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].homeFaction",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.operations",
+          "value": {
+            "id": "rules-matrix-gain",
+            "kind": "gainInfluence",
+            "seatId": "seat-human",
+            "amount": 3,
+            "reversible": true,
+            "reversed": false,
+            "effectTurn": 1
+          }
+        },
+        {
+          "op": "bind",
+          "value": {
+            "won": {
+              "won": true,
+              "support": 20,
+              "opposition": 0
+            },
+            "lost": {
+              "won": false,
+              "support": 0,
+              "opposition": 20
+            }
+          },
+          "as": "outcomes"
+        },
+        {
+          "op": "bind",
+          "path": "$outcomes.${outcome}",
+          "as": "result0"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "rules-matrix-conflict",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${type}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolvedTurn": 1,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${own}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "inst-91",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${rival}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${ownFleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                },
+                {
+                  "instanceId": "${rivalFleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": "${result0.won}",
+              "rewardThresholdMet": "${result0.won}",
+              "contested": true,
+              "support": "${result0.support}",
+              "opposition": "${result0.opposition}",
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "merge",
+          "path": "state",
+          "value": {
+            "phase": "resolution",
+            "substep": "aftermath",
+            "resolutionQueue": [
+              "rules-matrix-conflict"
+            ],
+            "resolvingConflictId": "rules-matrix-conflict",
+            "cursor": 0,
+            "aftermathMarks": [],
+            "initiative": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "aftermath:${card}"
+        }
+      ]
+    },
+    {
+      "id": "duty-neutralized",
+      "params": [
+        "subject",
+        "type",
+        "outcome"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.own",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-matrix.own",
+            "personalityKey": null,
+            "name": "Rules Matrix own",
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-matrix.own",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "own"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.rival",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-matrix.rival",
+            "personalityKey": null,
+            "name": "Rules Matrix rival",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.rules-matrix.rival",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "rival"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.ownFleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-matrix.ownFleet",
+            "personalityKey": null,
+            "name": "Rules Matrix ownFleet",
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-matrix.ownFleet",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "normalDamage": 1,
+            "lastDamageTurn": 1,
+            "lastNormalDamageTurn": 1
+          },
+          "as": "ownFleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.rivalFleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-matrix.rivalFleet",
+            "personalityKey": null,
+            "name": "Rules Matrix rivalFleet",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.rules-matrix.rivalFleet",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "normalDamage": 1,
+            "lastDamageTurn": 1,
+            "lastNormalDamageTurn": 1
+          },
+          "as": "rivalFleet"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${own}",
+          "value": {
+            "neutralized": true,
+            "neutralizedAtTurn": 1
+          }
+        },
+        {
+          "op": "bind",
+          "value": {
+            "won": {
+              "won": true,
+              "support": 20,
+              "opposition": 0
+            },
+            "lost": {
+              "won": false,
+              "support": 0,
+              "opposition": 20
+            }
+          },
+          "as": "outcomes"
+        },
+        {
+          "op": "bind",
+          "path": "$outcomes.${outcome}",
+          "as": "result0"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "rules-matrix-conflict",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${type}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolvedTurn": 1,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${own}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "inst-91",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${rival}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${ownFleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                },
+                {
+                  "instanceId": "${rivalFleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": "${result0.won}",
+              "rewardThresholdMet": "${result0.won}",
+              "contested": true,
+              "support": "${result0.support}",
+              "opposition": "${result0.opposition}",
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "merge",
+          "path": "state",
+          "value": {
+            "phase": "resolution",
+            "substep": "aftermath",
+            "resolutionQueue": [
+              "rules-matrix-conflict"
+            ],
+            "resolvingConflictId": "rules-matrix-conflict",
+            "cursor": 0,
+            "aftermathMarks": [],
+            "initiative": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:117",
+          "zone": "hand",
+          "as": "holder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "aftermath:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.marks.destiny",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "duty-nobody",
+      "params": [
+        "subject",
+        "type",
+        "outcome"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.own",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-matrix.own",
+            "personalityKey": null,
+            "name": "Rules Matrix own",
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-matrix.own",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "own"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.rival",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-matrix.rival",
+            "personalityKey": null,
+            "name": "Rules Matrix rival",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.rules-matrix.rival",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "rival"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.ownFleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-matrix.ownFleet",
+            "personalityKey": null,
+            "name": "Rules Matrix ownFleet",
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-matrix.ownFleet",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "normalDamage": 1,
+            "lastDamageTurn": 1,
+            "lastNormalDamageTurn": 1
+          },
+          "as": "ownFleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.rivalFleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-matrix.rivalFleet",
+            "personalityKey": null,
+            "name": "Rules Matrix rivalFleet",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.rules-matrix.rivalFleet",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "normalDamage": 1,
+            "lastDamageTurn": 1,
+            "lastNormalDamageTurn": 1
+          },
+          "as": "rivalFleet"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "won": {
+              "won": true,
+              "support": 20,
+              "opposition": 0
+            },
+            "lost": {
+              "won": false,
+              "support": 0,
+              "opposition": 20
+            }
+          },
+          "as": "outcomes"
+        },
+        {
+          "op": "bind",
+          "path": "$outcomes.${outcome}",
+          "as": "result0"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "rules-matrix-conflict",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${type}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolvedTurn": 1,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${own}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "inst-91",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${rival}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${ownFleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                },
+                {
+                  "instanceId": "${rivalFleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": "${result0.won}",
+              "rewardThresholdMet": "${result0.won}",
+              "contested": true,
+              "support": "${result0.support}",
+              "opposition": "${result0.opposition}",
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "merge",
+          "path": "state",
+          "value": {
+            "phase": "resolution",
+            "substep": "aftermath",
+            "resolutionQueue": [
+              "rules-matrix-conflict"
+            ],
+            "resolvingConflictId": "rules-matrix-conflict",
+            "cursor": 0,
+            "aftermathMarks": [],
+            "initiative": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "aftermath:${card}"
+        }
+      ]
+    },
+    {
+      "id": "duty-ambassador",
+      "params": [
+        "subject",
+        "type",
+        "outcome"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.own",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-matrix.own",
+            "personalityKey": null,
+            "name": "Rules Matrix own",
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-matrix.own",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "own"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.rival",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.rules-matrix.rival",
+            "personalityKey": null,
+            "name": "Rules Matrix rival",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.rules-matrix.rival",
+          "zone": "support",
+          "set": {
+            "faceDown": false
+          },
+          "as": "rival"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.ownFleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-matrix.ownFleet",
+            "personalityKey": null,
+            "name": "Rules Matrix ownFleet",
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.rules-matrix.ownFleet",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "normalDamage": 1,
+            "lastDamageTurn": 1,
+            "lastNormalDamageTurn": 1
+          },
+          "as": "ownFleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.rules-matrix.rivalFleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.rules-matrix.rivalFleet",
+            "personalityKey": null,
+            "name": "Rules Matrix rivalFleet",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.rules-matrix.rivalFleet",
+          "zone": "support",
+          "set": {
+            "faceDown": false,
+            "normalDamage": 1,
+            "lastDamageTurn": 1,
+            "lastNormalDamageTurn": 1
+          },
+          "as": "rivalFleet"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.inst-1",
+          "value": {
+            "neutralized": true,
+            "neutralizedAtTurn": 1
+          }
+        },
+        {
+          "op": "bind",
+          "value": {
+            "won": {
+              "won": true,
+              "support": 20,
+              "opposition": 0
+            },
+            "lost": {
+              "won": false,
+              "support": 0,
+              "opposition": 20
+            }
+          },
+          "as": "outcomes"
+        },
+        {
+          "op": "bind",
+          "path": "$outcomes.${outcome}",
+          "as": "result0"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "rules-matrix-conflict",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${type}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolvedTurn": 1,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${own}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "inst-91",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${rival}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${type}",
+                  "asAbility": "${type}"
+                },
+                {
+                  "instanceId": "${ownFleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                },
+                {
+                  "instanceId": "${rivalFleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": "${result0.won}",
+              "rewardThresholdMet": "${result0.won}",
+              "contested": true,
+              "support": "${result0.support}",
+              "opposition": "${result0.opposition}",
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "merge",
+          "path": "state",
+          "value": {
+            "phase": "resolution",
+            "substep": "aftermath",
+            "resolutionQueue": [
+              "rules-matrix-conflict"
+            ],
+            "resolvingConflictId": "rules-matrix-conflict",
+            "cursor": 0,
+            "aftermathMarks": [],
+            "initiative": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "aftermath:${card}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Abandoned (owner:23) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:23",
+        "type": "diplomacy",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Acclaim (owner:27) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:27",
+        "type": "diplomacy",
+        "outcome": "won"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > At a Standstill (owner:101) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:101",
+        "type": "diplomacy",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Blood Oath (owner:150) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:150",
+        "type": "diplomacy",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Bread and Circuses (owner:169) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:169",
+        "type": "diplomacy",
+        "outcome": "won"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Burnt Out (owner:181) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:181",
+        "type": "psi",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Chain of Command (owner:221) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:221",
+        "type": "military",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Disarray (owner:377) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:377",
+        "type": "diplomacy",
+        "outcome": "won"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Enrage (owner:454) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:454",
+        "type": "diplomacy",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > It Will Be His Undoing (owner:723) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:723",
+        "type": "diplomacy",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Lamentations (owner:775) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:775",
+        "type": "diplomacy",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Nowhere But Down (owner:1023) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:1023",
+        "type": "diplomacy",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Pariah (owner:1066) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:1066",
+        "type": "diplomacy",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Personal Enemies (owner:1084) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:1084",
+        "type": "diplomacy",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Public Resentment (owner:1166) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:1166",
+        "type": "military",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Pushing Limits (owner:1175) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:1175",
+        "type": "diplomacy",
+        "outcome": "won"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Retribution (owner:1244) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:1244",
+        "type": "diplomacy",
+        "outcome": "won"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Stim Addiction (owner:1402) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:1402",
+        "type": "diplomacy",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Under Pressure (owner:1580) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:1580",
+        "type": "intrigue",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Universal Enemy (owner:1596) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:1596",
+        "type": "diplomacy",
+        "outcome": "won"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Walkabout (owner:1650) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:1650",
+        "type": "diplomacy",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-own-faction",
+      "name": "Bug 8 / R1 pp. 13, 19; R2:p5:e1 > Wounded (owner:1705) cannot target a faction that did not initiate",
+      "args": {
+        "subject": "owner:1705",
+        "type": "intrigue",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "aftermath-any-participant",
+      "name": "Bug 8 control / R1 p. 19 > Hunted (owner:664) says Participant and reaches the opposing faction",
+      "args": {
+        "subject": "owner:664",
+        "type": "intrigue",
+        "outcome": "won"
+      }
+    },
+    {
+      "template": "aftermath-any-participant",
+      "name": "Bug 8 control / R1 p. 19 > Skeletons in the Closet (owner:1364) says Participant and reaches the opposing faction",
+      "args": {
+        "subject": "owner:1364",
+        "type": "diplomacy",
+        "outcome": "won"
+      }
+    },
+    {
+      "template": "aftermath-named-opponent",
+      "name": "Bug 8 control / card text > Intolerable Interference (owner:710) names an opponent as its target and stays playable",
+      "args": {
+        "subject": "owner:710",
+        "type": "diplomacy",
+        "outcome": "lost"
+      }
+    },
+    {
+      "template": "duty-neutralized",
+      "name": "Bug 27 / card text > When Duty Calls (owner:1684) marks the neutralized character without offering the ambassador",
+      "args": {
+        "subject": "owner:1684",
+        "type": "diplomacy",
+        "outcome": "won"
+      }
+    },
+    {
+      "template": "duty-nobody",
+      "name": "Bug 27 / card text > When Duty Calls (owner:1684) is not playable when no participant is neutralized",
+      "args": {
+        "subject": "owner:1684",
+        "type": "diplomacy",
+        "outcome": "won"
+      }
+    },
+    {
+      "template": "duty-ambassador",
+      "name": "Bug 27 / card text > When Duty Calls (owner:1684) is not playable when only the ambassador is neutralized",
+      "args": {
+        "subject": "owner:1684",
+        "type": "diplomacy",
+        "outcome": "won"
+      }
+    }
+  ]
+}
