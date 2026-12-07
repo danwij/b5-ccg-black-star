@@ -253,10 +253,7 @@ impl Engine {
                 None,
             );
         }
-        guard(
-            rule.is_some_and(|r| r.empathy_counters == Some(true)),
-            "convertConflict: empathy counters",
-        )?;
+        let empathy = rule.is_some_and(|r| r.empathy_counters == Some(true));
         guard(
             behavior.as_ref().is_some_and(|b| {
                 b.aftermath
@@ -317,6 +314,20 @@ impl Engine {
                 .effect_counters
                 .get_or_insert_with(Default::default)
                 .insert(tokens.to_owned(), whole_margin)?;
+        }
+        if empathy {
+            let count = whole_margin.div_euclid(10);
+            let source = self.reward_source_mut(source_id)?;
+            source.effect_counters.get_or_insert_with(Default::default).insert("empathy".to_owned(), count)?;
+            let (id, generation) = (source.id.clone(), source.entry_generation);
+            if count == 0 {
+                self.remove_instance(&id, ZoneName::Discard)?;
+            } else {
+                self.record_benefit(json!({
+                    "kind":"conflictConversion","seatId":actor,"amount":1,
+                    "targetInstanceId":id,"targetEntryGeneration":generation,
+                }))?;
+            }
         }
         if let Some(host) = host_id {
             if conversion == Some(ConflictBehaviorTargetConversion::Hole) {
