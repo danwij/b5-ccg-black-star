@@ -653,6 +653,526 @@
       ]
     },
     {
+      "name": "Bug 2 / R1 p. 14: an elimination does not skip the next player's Draw Round > after an earlier player runs out of cards during the second player's turn the third still draws",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startLeagueAction"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-league",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.initiative[0]",
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "path": "state.initiative[1]",
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "path": "state.initiative[2]",
+          "as": "third"
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "rel-war",
+            "kind": "war",
+            "parties": [
+              "${first}",
+              "${third}"
+            ],
+            "duringCivilWar": false,
+            "civilWarRacesAtCreation": []
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-league].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-league].ambassadorInstanceId",
+          "as": "leagueAmbassador"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1223",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "relaxation"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${relaxation}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${leagueAmbassador}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "some": {
+            "kind": "relaxation",
+            "targetSeat": "seat-league"
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=${first}&zone=deck].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=${second}&zone=hand].$size",
+          "as": "secondHand"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=${third}&zone=hand].$size",
+          "as": "thirdHand"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "last"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${last}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-league",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-league",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-league",
+          "option": "buy"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${first}].eliminated",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-league",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "partial": {
+            "chooserSeat": "seat-narn",
+            "kind": "discard"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.turn",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=${second}&zone=hand]",
+          "length": {
+            "$add": [
+              "${secondHand}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=${third}&zone=hand]",
+          "length": {
+            "$add": [
+              "${thirdHand}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bug 2 / R1 p. 14: an elimination does not skip the next player's Draw Round > after both the first and the second player run out of cards the third still draws",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startLeagueAction"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-league",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.initiative[0]",
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "path": "state.initiative[1]",
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "path": "state.initiative[2]",
+          "as": "third"
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "rel-war",
+            "kind": "war",
+            "parties": [
+              "${first}",
+              "${third}"
+            ],
+            "duringCivilWar": false,
+            "civilWarRacesAtCreation": []
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=${first}&zone=deck].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=${second}&zone=deck].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=${second}&zone=hand].$size",
+          "as": "secondHand"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=${third}&zone=hand].$size",
+          "as": "thirdHand"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-league",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-league",
+          "option": "none"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${first}].eliminated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${second}].eliminated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "partial": {
+            "chooserSeat": "seat-narn",
+            "kind": "discard"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "none"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=${third}&zone=hand]",
+          "length": {
+            "$add": [
+              "${thirdHand}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bug 2 / R1 p. 14: an elimination does not skip the next player's Draw Round > control: a Draw Round entered at the second player goes on to the third",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startLeagueAction"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-league",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.initiative[0]",
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "path": "state.initiative[1]",
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "path": "state.initiative[2]",
+          "as": "third"
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "rel-war",
+            "kind": "war",
+            "parties": [
+              "${first}",
+              "${third}"
+            ],
+            "duringCivilWar": false,
+            "civilWarRacesAtCreation": []
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=${second}&zone=hand].$size",
+          "as": "secondHand"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=${third}&zone=hand].$size",
+          "as": "thirdHand"
+        },
+        {
+          "op": "merge",
+          "path": "state",
+          "value": {
+            "pending": null,
+            "phase": "draw",
+            "substep": "discard",
+            "cursor": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptDiscard",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-league",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-league",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "partial": {
+            "chooserSeat": "seat-narn",
+            "kind": "discard"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.turn",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=${second}&zone=hand]",
+          "length": {
+            "$add": [
+              "${secondHand}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=${third}&zone=hand]",
+          "length": {
+            "$add": [
+              "${thirdHand}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Bug 3 / R1 p. 5: the Shadow War bars Standard Victory only > 35 power against 4 is a Major Victory during the Shadow War",
       "steps": [
         {

@@ -1735,6 +1735,12 @@ impl Engine {
                 }
             }
             if options.is_empty() {
+                // The buyer moves up when a seat before them leaves `turn_order`.
+                let order = self.turn_order();
+                let place = |seat: &str| order.iter().position(|id| id == seat);
+                if place(actor) < place(&frame.return_seat) {
+                    self.state.cursor -= 1;
+                }
                 let seat = self.faction_mut(actor)?;
                 seat.eliminated = true;
                 seat.forfeit_cause = Some("deck-exhaustion".to_owned());
