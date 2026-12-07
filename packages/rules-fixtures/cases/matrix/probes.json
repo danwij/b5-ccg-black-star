@@ -28068,51 +28068,6 @@
     },
     {
       "template": "63a81448ca136ee0",
-      "name": "enabled card: 'Secondary Experience' ('owner:1293') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
-      "args": {
-        "subject": "owner:1293",
-        "peer": "owner:1021",
-        "interactionType": "fleet"
-      }
-    },
-    {
-      "template": "63a81448ca136ee0",
-      "name": "enabled card: 'Secondary Experience' ('owner:1293') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
-      "args": {
-        "subject": "owner:1293",
-        "peer": "owner:1286",
-        "interactionType": "fleet"
-      }
-    },
-    {
-      "template": "63a81448ca136ee0",
-      "name": "enabled card: 'Secondary Experience' ('owner:1293') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
-      "args": {
-        "subject": "owner:1293",
-        "peer": "owner:1307",
-        "interactionType": "fleet"
-      }
-    },
-    {
-      "template": "63a81448ca136ee0",
-      "name": "enabled card: 'Secondary Experience' ('owner:1293') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
-      "args": {
-        "subject": "owner:1293",
-        "peer": "owner:1618",
-        "interactionType": "fleet"
-      }
-    },
-    {
-      "template": "63a81448ca136ee0",
-      "name": "enabled card: 'Secondary Experience' ('owner:1293') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
-      "args": {
-        "subject": "owner:1293",
-        "peer": "owner:329",
-        "interactionType": "fleet"
-      }
-    },
-    {
-      "template": "63a81448ca136ee0",
       "name": "enabled card: 'The Great Maker' ('owner:1488') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:1488",
@@ -31757,7 +31712,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Successful Manipulation' ('owner:1421') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:1421",
@@ -31766,7 +31721,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Successful Manipulation' ('owner:1421') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
       "args": {
         "subject": "owner:1421",
@@ -31775,7 +31730,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Successful Manipulation' ('owner:1421') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
       "args": {
         "subject": "owner:1421",
@@ -31784,7 +31739,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Successful Manipulation' ('owner:1421') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
       "args": {
         "subject": "owner:1421",
@@ -31793,7 +31748,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Successful Manipulation' ('owner:1421') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
       "args": {
         "subject": "owner:1421",
@@ -32297,7 +32252,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'War Hero' ('owner:1655') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:1655",
@@ -32306,7 +32261,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'War Hero' ('owner:1655') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
       "args": {
         "subject": "owner:1655",
@@ -32315,7 +32270,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'War Hero' ('owner:1655') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
       "args": {
         "subject": "owner:1655",
@@ -32324,7 +32279,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'War Hero' ('owner:1655') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
       "args": {
         "subject": "owner:1655",
@@ -32333,7 +32288,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'War Hero' ('owner:1655') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
       "args": {
         "subject": "owner:1655",
@@ -32522,7 +32477,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Exploit Opportunities' ('owner:478') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:478",
@@ -32531,7 +32486,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Exploit Opportunities' ('owner:478') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
       "args": {
         "subject": "owner:478",
@@ -32540,7 +32495,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Exploit Opportunities' ('owner:478') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
       "args": {
         "subject": "owner:478",
@@ -32549,7 +32504,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Exploit Opportunities' ('owner:478') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
       "args": {
         "subject": "owner:478",
@@ -32558,7 +32513,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Exploit Opportunities' ('owner:478') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
       "args": {
         "subject": "owner:478",
@@ -32567,7 +32522,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Glory' ('owner:591') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:591",
@@ -32576,7 +32531,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Glory' ('owner:591') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
       "args": {
         "subject": "owner:591",
@@ -32585,7 +32540,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Glory' ('owner:591') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
       "args": {
         "subject": "owner:591",
@@ -32594,7 +32549,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Glory' ('owner:591') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
       "args": {
         "subject": "owner:591",
@@ -32603,7 +32558,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Glory' ('owner:591') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
       "args": {
         "subject": "owner:591",
