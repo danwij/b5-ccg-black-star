@@ -3,18 +3,20 @@
 
 use super::{
     Engine,
-    action_options::activated_of,
+    action_options::{activated_of, activation_choices},
     activation_options::supported,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction},
-    opportunity::control_delta,
+    opportunity::{PowerRow, control_delta},
     participation::number,
     sponsor_costs::Price,
     what_if::Recruit,
 };
-use crate::model::{AbilityName, CardInstance, ConflictStateStatus, MarkName, ZoneName, js};
+use crate::model::{
+    AbilityName, CardInstance, CardType, ConflictStateStatus, EffectOp, MarkName, PendingChoiceVisibility, PhaseName, ZoneName, js,
+};
 use serde_json::{Map, Value, json};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap, hash_map::Entry};
 
 /// Incumbent agenda mechanisms whose future value is outside this quote.
 const PASSIVE: [&str; 18] = [
@@ -130,6 +132,7 @@ impl Engine {
         let recruits = if military { initial.planning_recruitments(actor)? } else { Vec::new() };
         let spent = initial.paid_influence(actor)?;
         let mut out = Vec::new();
+        let mut council_cache = HashMap::new();
         for payment in payments.iter().take(8) {
             let mut q = initial.what_if_world(actor);
             if hand {
@@ -137,7 +140,7 @@ impl Engine {
                 q.planned(|q| q.finish_sponsor(actor, &source.id, sponsor, actor))?;
             }
             let mut emit = |done: &mut Engine, target: Option<&str>| -> EngineResult<()> {
-                let council = if military { initial.council_vote_comparisons(actor, done)? } else { Some(Vec::new()) };
+                let council = if military { initial.council_vote_comparisons(actor, done, &mut council_cache)? } else { Some(Vec::new()) };
                 let Some(council) = council else { return Ok(()) };
                 let after_fleet = if military { done.planning_recruitments(actor)? } else { Vec::new() };
                 let mut row = Map::new();
@@ -204,9 +207,14 @@ impl Engine {
         Ok(Some(out))
     }
 
-    // ts: Engine.councilVoteComparisons, up to its council vote outcomes
+    // ts: Engine.councilVoteComparisons
     /// `None` is TypeScript's `undefined` (no quote); an unchanged council voter compares nothing.
-    fn council_vote_comparisons(&self, actor: &str, after: &Engine) -> EngineResult<Option<Vec<Value>>> {
+    fn council_vote_comparisons(
+        &self,
+        actor: &str,
+        after: &Engine,
+        cache: &mut HashMap<String, SavedOutcomes>,
+    ) -> EngineResult<Option<Vec<Value>>> {
         if self.state.isa.exists
             || self.council_voter(faction(&self.state, actor)?)? == after.council_voter(faction(&after.state, actor)?)?
         {
@@ -232,7 +240,296 @@ impl Engine {
                 return Ok(None);
             }
         }
-        Err(EngineError::Unsupported("councilVoteComparisons: a changed council voter"))
+        let Some(sources) = self.known_council_vote_sources(actor)? else { return Ok(None) };
+        let mut out = Vec::new();
+        for source in &sources {
+            let mut budget = Budget::default();
+            let saved = match cache.entry(source.reference.clone()) {
+                Entry::Occupied(entry) => {
+                    budget = entry.get().budget;
+                    entry.into_mut()
+                }
+                Entry::Vacant(entry) => {
+                    let Some(rows) = self.council_vote_outcomes(actor, source, &mut budget)? else { return Ok(None) };
+                    entry.insert(SavedOutcomes { rows, budget })
+                }
+            };
+            let Some(next) = after.council_vote_outcomes(actor, source, &mut budget)? else { return Ok(None) };
+            let mut options: Vec<(String, Vec<String>)> = Vec::new();
+            for (other, _) in saved.rows.iter().chain(&next) {
+                for (key, value) in other {
+                    match options.iter_mut().find(|(name, _)| name == key) {
+                        Some((_, values)) if !values.contains(value) => values.push(value.clone()),
+                        Some(_) => {}
+                        None => options.push((key.clone(), vec![value.clone()])),
+                    }
+                }
+            }
+            let mut plans: Vec<Ballots> = vec![Vec::new()];
+            for (key, values) in &options {
+                plans = plans.iter().flat_map(|plan| values.iter().map(|value| with_ballot(plan, key, value))).collect();
+                if plans.len() > 27 {
+                    return Ok(None);
+                }
+            }
+            let compatible = |plan: &Ballots, other: &Ballots| {
+                other.iter().all(|(key, value)| plan.iter().any(|(name, chosen)| name == key && chosen == value))
+            };
+            let mut scenarios = Vec::new();
+            for plan in &plans {
+                let pick = |rows: &[(Ballots, Value)]| -> Vec<Value> {
+                    rows.iter().filter(|(other, _)| compatible(plan, other)).map(|(_, outcome)| outcome.clone()).collect()
+                };
+                let (prior, future) = (pick(&saved.rows), pick(&next));
+                if !prior.is_empty() && !future.is_empty() {
+                    scenarios.push(json!({"otherBallots": ballots_value(plan), "before": prior, "after": future}));
+                }
+            }
+            if scenarios.is_empty() {
+                return Ok(None);
+            }
+            out.push(json!({"sourceRef": source.reference, "conditional": true, "scenarios": scenarios}));
+        }
+        Ok(Some(out))
+    }
+}
+
+/// A council vote a quote can call (ts: an entry of knownCouncilVoteSources).
+struct CouncilSource {
+    reference: String,
+    actor: String,
+    conflict_id: Option<String>,
+    spec: Value,
+}
+
+/// The nodes and leaves the council outcome walks have used (ts: `budget`).
+#[derive(Clone, Copy, Default)]
+struct Budget {
+    nodes: u32,
+    leaves: u32,
+}
+
+/// Other seats' ballots, keyed `council:<ref>` or `league:<ref>`, in insertion order.
+type Ballots = Vec<(String, String)>;
+
+/// One source's outcomes before the quoted play, kept across a preview's branches with the
+/// budget they used (ts: the `councilCache` entry).
+struct SavedOutcomes {
+    rows: Vec<(Ballots, Value)>,
+    budget: Budget,
+}
+
+/// ts: `{...other, [key]: value}`
+fn with_ballot(other: &Ballots, key: &str, value: &str) -> Ballots {
+    let mut next = other.clone();
+    match next.iter_mut().find(|(name, _)| name == key) {
+        Some(entry) => entry.1 = value.to_owned(),
+        None => next.push((key.to_owned(), value.to_owned())),
+    }
+    next
+}
+
+fn ballots_value(ballots: &Ballots) -> Value {
+    Value::Object(ballots.iter().map(|(key, value)| (key.clone(), json!(value))).collect())
+}
+
+/// What the council walk compares a leaf against.
+struct CouncilBaseline<'a> {
+    actor: &'a str,
+    babylon: i64,
+    power: &'a [PowerRow],
+    margins: &'a [(String, f64)],
+}
+
+impl Engine {
+    // ts: Engine.knownCouncilVoteSources
+    fn known_council_vote_sources(&self, actor: &str) -> EngineResult<Option<Vec<CouncilSource>>> {
+        let mut out = Vec::new();
+        for card in self.state.instances.values() {
+            let held = self.zone_seat(card) == actor && card.zone == ZoneName::Hand;
+            if !held && (!self.in_play(card) || card.face_down) {
+                continue;
+            }
+            let rule = self.behavior(card)?;
+            let text = serde_json::to_string(&rule.as_deref())
+                .map_err(|error| EngineError::InvalidContent(error.to_string()))?;
+            if !text.contains("\"councilVote\"") {
+                continue;
+            }
+            let Some(rule) = rule else { continue };
+            let (mut caller, mut conflict_id) = (card.controller_seat.clone(), None);
+            let ops = if self.def(card)?.primary_type == CardType::Conflict {
+                if held {
+                    // Future declarations need their own native conflict context.
+                    return Ok(None);
+                }
+                let conflict = self.state.conflicts.iter().find(|c| c.card_instance_id.as_deref() == Some(card.id.as_str()));
+                conflict_id = conflict.map(|c| c.id.clone());
+                let Some(conflict) = conflict.filter(|c| {
+                    c.status == ConflictStateStatus::Initiated
+                        && !c.face_down
+                        && !c.declaration_blanked_at_reveal.unwrap_or(false)
+                }) else {
+                    continue;
+                };
+                if conflict.multi_side {
+                    // The eventual winning faction would own this reward.
+                    return Ok(None);
+                }
+                caller = conflict.initiator_seat.clone();
+                rule.conflict.as_ref().and_then(|c| c.on_win.clone())
+            } else if held && let Some(event) = &rule.event {
+                Some(event.ops.clone())
+            } else if !held {
+                let choices = activation_choices(&rule);
+                let [choice] = choices.as_slice() else { return Ok(None) };
+                if choice.any_player == Some(true) || choice.beneficiary_only == Some(true) {
+                    return Ok(None);
+                }
+                Some(choice.ops.clone())
+            } else {
+                None
+            };
+            let Some(ops) = ops else { return Ok(None) };
+            let votes: Vec<&EffectOp> = ops.iter().filter(|op| op.op() == "councilVote").collect();
+            let [vote] = votes.as_slice() else { return Ok(None) };
+            let vote = serde_json::to_value(vote).map_err(|error| EngineError::InvalidContent(error.to_string()))?;
+            let spec = vote.get("spec").cloned().unwrap_or(Value::Null);
+            let kinds = ["always", "pass", "fail"]
+                .iter()
+                .flat_map(|key| spec.get(key).and_then(Value::as_array).into_iter().flatten());
+            if kinds.into_iter().any(|outcome| {
+                !matches!(outcome.get("kind").and_then(Value::as_str), Some("actorInfluence" | "babylon"))
+            }) {
+                return Ok(None);
+            }
+            out.push(CouncilSource { reference: card.id.clone(), actor: caller, conflict_id, spec });
+            if out.len() > 3 {
+                return Ok(None);
+            }
+        }
+        Ok(Some(out))
+    }
+
+    // ts: Engine.councilVoteOutcomes
+    /// Every ballot is native. Order is immaterial only under the checked no-control/no-response subset.
+    fn council_vote_outcomes(
+        &self,
+        actor: &str,
+        source: &CouncilSource,
+        budget: &mut Budget,
+    ) -> EngineResult<Option<Vec<(Ballots, Value)>>> {
+        let mut q = self.what_if_world(actor);
+        q.context.conflict_reward_context_id = source.conflict_id.clone();
+        if source.conflict_id.is_some() {
+            q.state.phase = PhaseName::Resolution;
+        }
+        let babylon = q.state.babylon5_influence;
+        let power = q.opportunity_power()?;
+        let mut margins = Vec::new();
+        for conflict in q
+            .state
+            .conflicts
+            .iter()
+            .filter(|c| {
+                c.status == ConflictStateStatus::Initiated
+                    && !c.face_down
+                    && !c.multi_side
+                    && c.card_instance_id.as_deref() != Some(source.reference.as_str())
+            })
+            .take(8)
+        {
+            if let Some(strength) = q.public_conflict_strength(conflict)? {
+                margins.push((conflict.id.clone(), conflict_margin(&strength)));
+            }
+        }
+        if !q.state.instances.contains_key(&source.reference) {
+            return Ok(None);
+        }
+        let op: EffectOp = serde_json::from_value(json!({"op": "councilVote", "spec": source.spec}))
+            .map_err(|error| EngineError::InvalidContent(error.to_string()))?;
+        q.planned(|q| q.apply_ops(&source.actor, &source.reference, &[op], &[]))?;
+        let baseline = CouncilBaseline { actor, babylon, power: &power, margins: &margins };
+        let mut out = Vec::new();
+        Ok(q.walk_council_vote(&baseline, Vec::new(), 0, budget, &mut out)?.then_some(out))
+    }
+
+    // ts: walk, in Engine.councilVoteOutcomes
+    fn walk_council_vote(
+        &mut self,
+        baseline: &CouncilBaseline<'_>,
+        other: Ballots,
+        depth: u32,
+        budget: &mut Budget,
+        out: &mut Vec<(Ballots, Value)>,
+    ) -> EngineResult<bool> {
+        budget.nodes += 1;
+        if budget.nodes > 512 || depth > 24 {
+            return Ok(false);
+        }
+        let Some(pending) = self.state.pending.clone() else {
+            if self.state.council_vote_effect.is_some() || self.state.vote_round.is_some() {
+                return Ok(false);
+            }
+            budget.leaves += 1;
+            if budget.leaves > 128 || !self.state.resume_stack.is_empty() {
+                return Ok(false);
+            }
+            let mut margins = Vec::new();
+            for (id, before) in baseline.margins {
+                let Some(conflict) = self.state.conflicts.iter().find(|c| &c.id == id) else { continue };
+                if let Some(strength) = self.public_conflict_strength(conflict)? {
+                    margins.push(json!({"conflictId": id, "before": number(*before)?, "after": number(conflict_margin(&strength))?}));
+                }
+            }
+            let outcome = json!({
+                "babylon": {"before": baseline.babylon, "after": self.state.babylon5_influence},
+                "power": self.opportunity_power_delta(baseline.power)?,
+                "rating": self.opportunity_rating_delta(baseline.power)?,
+                "margins": margins,
+            });
+            out.push((other, outcome));
+            return Ok(true);
+        };
+        if pending.visibility != PendingChoiceVisibility::Public {
+            return Ok(false);
+        }
+        let flow = pending.resume.get("flow").and_then(Value::as_str);
+        if flow == Some("council-vote-order") {
+            let Some(first) = pending.options.first().map(|option| option.id.clone()) else { return Ok(false) };
+            self.state.pending = None;
+            let chooser = pending.chooser_seat.clone();
+            self.planned(|world| world.resolve_option(&chooser, pending, &[first]))?;
+            return self.walk_council_vote(baseline, other, depth + 1, budget, out);
+        }
+        if flow != Some("vote") || pending.options.iter().any(|o| !matches!(o.id.as_str(), "yes" | "no" | "abstain")) {
+            return Ok(false);
+        }
+        let index = pending.resume.get("index").and_then(Value::as_f64).unwrap_or(f64::NAN);
+        let reference = pending
+            .resume
+            .get("order")
+            .and_then(Value::as_array)
+            .and_then(|order| (index >= 0.0 && index.fract() == 0.0).then(|| order.get(index as usize)).flatten())
+            .and_then(Value::as_str)
+            .filter(|reference| !reference.is_empty());
+        let Some(reference) = reference else { return Ok(false) };
+        let league = super::zones::js_truthy(pending.resume.get("league"));
+        let ballot = format!("{}:{reference}", if league { "league" } else { "council" });
+        for option in &pending.options {
+            let mut child = Engine::new(self.state.clone(), self.content.clone());
+            child.context.planning_actor = Some(baseline.actor.to_owned());
+            child.context.conflict_reward_context_id = self.context.conflict_reward_context_id.clone();
+            let choice = child.state.pending.take().ok_or(EngineError::Invariant("a council ballot is pending"))?;
+            let chooser = choice.chooser_seat.clone();
+            let id = option.id.clone();
+            child.planned(|child| child.resolve_option(&chooser, choice, &[id]))?;
+            let next = if chooser == baseline.actor { other.clone() } else { with_ballot(&other, &ballot, &option.id) };
+            if !child.walk_council_vote(baseline, next, depth + 1, budget, out)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 }
 
