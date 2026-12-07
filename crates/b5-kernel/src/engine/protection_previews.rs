@@ -220,7 +220,6 @@ pub(super) fn integral(value: Value) -> Value {
         other @ (Value::Null | Value::Bool(_) | Value::String(_)) => other,
     }
 }
-}
 
 impl Engine {
     // ts: Engine.economyProtectionPreviews, Counterintelligence (Quadrant 14's construction is a stop)
