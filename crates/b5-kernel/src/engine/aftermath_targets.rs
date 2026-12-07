@@ -1467,6 +1467,47 @@ impl Engine {
         Ok(commitment.as_ability)
     }
 
+    // ts: Engine.participatedUsingPsi
+    fn participated_using_psi(
+        &self,
+        card: &CardInstance,
+        entry: &crate::model::Commitment,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if let Some(used) = entry.used_own_psi {
+            return Ok(used);
+        }
+        let used = if entry.role == CommitmentRole::Leader {
+            AbilityName::Leadership
+        } else {
+            self.resolved_participation_source(entry, conflict)
+        };
+        if used == AbilityName::Psi {
+            return Ok(true);
+        }
+        let reader = self.reader();
+        let definition = self.def(card)?;
+        if card.continuous.iter().any(|modifier| {
+            modifier.ability == used
+                && modifier.family.as_deref() == Some("elder-half-psi")
+                && reader.ongoing_action_active(&modifier.source_id, modifier.card_action_id.as_deref(), modifier.until)
+        }) {
+            return Ok(true);
+        }
+        for source in self.state.instances.values() {
+            let Some(boost) = source.sustained_ability.as_deref() else { continue };
+            if self.can_sustain_ability(source)?
+                && truthy(boost.spec.target_half_psi)
+                && boost.spec.ability == Some(used)
+                && boost.targets.iter().any(|target| target.id == card.id && target.generation == card.entry_generation)
+                && reader.current_ability(card, &definition, AbilityName::Psi)? > 0.0
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     fn participant_aftermath_targets(
         &self,
         actor: &str,
@@ -1705,7 +1746,11 @@ impl Engine {
         if truthy(effect.require_ability_used_not_highest) && self.used_highest_ability(card, commitment)? {
             return Ok(false);
         }
-        guard(truthy(effect.unauthorized_scan), "participatedUsingPsi")?;
+        if truthy(effect.unauthorized_scan)
+            && (conflict.r#type == "psi" || !self.participated_using_psi(card, commitment, conflict)?)
+        {
+            return Ok(false);
+        }
         if let Some(wanted) = effect.require_ability_used
             && self.used_ability(commitment)? != wanted
         {
