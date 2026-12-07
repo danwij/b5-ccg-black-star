@@ -323,11 +323,6 @@ impl Engine {
                     | "aftermath.part-psi-2" | "aftermath.part-assistant-dip-2"),
             "an aftermath option preview: abilityAftermathPreview",
         )?;
-        guard(
-            safe && matches!(id, "aftermath.amb-int-dip-1" | "aftermath.amb-int-2"
-                | "aftermath.debt-of-gratitude" | "aftermath.approval-of-the-grey"),
-            "an aftermath option preview: aftermathDevelopmentPreviews",
-        )?;
         if selected.is_none() {
             let change = behavior.aftermath.as_ref().is_some_and(|a| a.resolution_change.is_some());
             let extra_draw = behavior.aftermath.as_ref().is_some_and(|a| {
@@ -341,6 +336,9 @@ impl Engine {
         }
         if let Some(quote) = self.elder_development_previews(actor, card, conflict, selected)? {
             out.insert("elderDevelopment".to_owned(), quote);
+        }
+        if let Some(quote) = self.aftermath_development_previews(actor, card, conflict, selected)? {
+            out.insert("aftermathDevelopment".to_owned(), quote);
         }
         if let Some(quote) = self.aftermath_mark_previews(actor, card, selected, conflict)? {
             out.insert("markDevelopmentChoices".to_owned(), quote);
