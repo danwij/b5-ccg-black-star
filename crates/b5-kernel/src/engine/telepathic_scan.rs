@@ -3,10 +3,10 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, literal, safe_integer},
+    helpers::{active_factions, faction, literal, safe_integer},
     random::random_shuffle,
 };
-use crate::model::{AbilityName, DeckOrHand, IdGenerationKey, PendingChoice, PhaseName, ZoneName};
+use crate::model::{AbilityName, CardInstance, CardType, DeckOrHand, IdGenerationKey, PendingChoice, PhaseName, ZoneName};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
@@ -49,7 +49,7 @@ fn inspection_page(option: &str) -> EngineResult<usize> {
         .map_err(|_| EngineError::Rejected("Choose a hand page.".to_owned()))
 }
 
-fn is_card_type(kind: crate::model::CardType, name: &str) -> EngineResult<bool> {
+fn is_card_type(kind: CardType, name: &str) -> EngineResult<bool> {
     let value = serde_json::to_value(kind)
         .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
     Ok(value.as_str() == Some(name))
@@ -356,21 +356,68 @@ impl Engine {
     fn prompt_centauri_hand_top(
         &mut self, actor: &str, source: &str, seat: &str, entries: &[IdGenerationKey],
     ) -> EngineResult<()> {
+        self.prompt_inspected_hand_top(actor, source, seat, entries, false)
+    }
+
+    // ts: Engine.promptInspectedHandTop
+    fn prompt_inspected_hand_top(
+        &mut self, actor: &str, source: &str, seat: &str, entries: &[IdGenerationKey], paid_event_only: bool,
+    ) -> EngineResult<()> {
         let mut live = Vec::new();
         let mut options = vec![json!({"id":"decline","label":"Leave all cards in hand"})];
+        let spendable = self.payment_spendable(faction(&self.state, actor)?)? >= 1.0;
         for entry in entries.iter().filter(|entry| self.scan_entry_live(seat, entry)) {
+            let card = self.instance(&entry.id)?;
+            if paid_event_only && (!spendable || !self.truth_event_allowed(card)?) {
+                continue;
+            }
             live.push(entry.clone());
-            options.push(json!({"id":entry.id,"label":self.def(self.instance(&entry.id)?)?.name}));
+            options.push(json!({"id":entry.id,"label":self.def(card)?.name}));
         }
+        let prompt = if paid_event_only {
+            "You may apply 1 influence to put one eligible inspected Event on top of its owner’s deck."
+        } else {
+            "You may put one inspected card on top of its owner’s deck."
+        };
         let choice = self.choice(json!({
             "chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
-            "prompt":"You may put one inspected card on top of its owner’s deck.",
+            "prompt":prompt,
             "publicPrompt":format!("{} is finishing a hand inspection.",self.name(actor)),
             "options":options,"min":1,"max":1,
         }),object(json!({
-            "flow":"inspection-hand-top","sourceId":source,"deckSeat":seat,"entries":entry_refs(&live),"paidEventOnly":false,
+            "flow":"inspection-hand-top","sourceId":source,"deckSeat":seat,"entries":entry_refs(&live),"paidEventOnly":paid_event_only,
         }))?)?;
         self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.truthEventAllowed
+    fn truth_event_allowed(&self, card: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        let text = definition.effective_text_by_ruleset.get(&self.state.manifest.ruleset_id)
+            .map_or("", String::as_str);
+        Ok(definition.primary_type == CardType::Event && !definition.race_restricted
+            && !text.to_lowercase().contains("irrevocable"))
+    }
+
+    // ts: Engine.finishAbilityAction, inspect-hand-event-top: the target controller's hand
+    pub(crate) fn begin_truth_inspection(&mut self, actor: &str, source: &str, target_id: &str) -> EngineResult<()> {
+        let seat = self.instance(target_id)?.controller_seat.clone();
+        let mut entries = Vec::new();
+        let mut names = Vec::new();
+        for card in self.hand(&seat)? {
+            names.push(self.def(card)?.name.clone());
+            entries.push(IdGenerationKey { id: card.id.clone(), key: card.secret_key.clone(), generation: card.entry_generation });
+        }
+        if entries.is_empty() {
+            return Ok(());
+        }
+        self.begin_inspection_review(actor, source, &entries, &names, DeckOrHand::Hand)?;
+        if let Some(pending) = self.state.pending.as_mut() {
+            pending.resume.insert("inspectionNext".to_owned(), json!({
+                "kind": "truth-top", "deckSeat": seat, "entries": entry_refs(&entries),
+            }))?;
+        }
         Ok(())
     }
 
@@ -379,8 +426,9 @@ impl Engine {
         let field = |key| resume.get(key).and_then(Value::as_str)
             .ok_or(EngineError::Invariant("an inspected hand-top choice is incomplete"));
         let source = field("sourceId")?;
-        if resume.get("paidEventOnly").and_then(Value::as_bool) != Some(false)
-            || !self.definition_behavior(self.def(self.instance(source)?)?.as_ref())?
+        let paid = resume.get("paidEventOnly").and_then(Value::as_bool) == Some(true);
+        if !paid
+            && !self.definition_behavior(self.def(self.instance(source)?)?.as_ref())?
                 .is_some_and(|behavior| behavior.id == "character.centauri-telepath")
         {
             return Err(EngineError::Unsupported("inspection-hand-top: a different source"));
@@ -397,6 +445,15 @@ impl Engine {
         {
             return Err(EngineError::Rejected("That inspected hand card changed.".to_owned()));
         }
+        if paid {
+            if !self.truth_event_allowed(card)? {
+                return Err(EngineError::Rejected("That Event is excluded from this ability.".to_owned()));
+            }
+            if let Some(error) = self.pay_influence(actor, 1.0)? {
+                return Err(EngineError::Rejected(error));
+            }
+        }
+        let card = self.instance(option)?;
         let definition = card.definition_id.clone();
         self.move_zone(option, ZoneName::Deck)?;
         let serial = self.state.next_serial;
@@ -606,11 +663,11 @@ impl Engine {
         &mut self, actor: &str, source: &str, seat: &str, entries: &[IdGenerationKey],
     ) -> EngineResult<()> {
         let mut live = Vec::new();
-        let mut groups: Vec<(String, Vec<&crate::model::CardInstance>)> = Vec::new();
+        let mut groups: Vec<(String, Vec<&CardInstance>)> = Vec::new();
         for entry in entries.iter().filter(|entry| self.scan_entry_live(seat, entry)) {
             let card = self.instance(&entry.id)?;
             let definition = self.def(card)?;
-            if definition.primary_type != crate::model::CardType::Event {
+            if definition.primary_type != CardType::Event {
                 continue;
             }
             live.push(entry.clone());
@@ -669,7 +726,7 @@ impl Engine {
                 let def = self.def(self.instance(&entry.id)?)?;
                 if def.identity_key != identity {
                     remaining.push(entry);
-                } else if entry.id != selected && def.primary_type == crate::model::CardType::Event {
+                } else if entry.id != selected && def.primary_type == CardType::Event {
                     self.remove_instance(&entry.id, ZoneName::Discard)?;
                     self.instance_mut(&entry.id)?.face_down = false;
                     self.record_benefit(json!({
@@ -1135,6 +1192,17 @@ impl Engine {
             let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(Value::Null))?;
             if option == "done" {
                 return self.prompt_centauri_hand_top(actor, source, seat, &entries);
+            }
+            return self.prompt_inspection_review(actor, source, &entries, inspection_page(option)?, DeckOrHand::Hand, Some(context));
+        }
+        if review && context.get("kind").and_then(Value::as_str) == Some("truth-top")
+            && zone == Some(DeckOrHand::Hand)
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+            && let Some(seat) = context.get("deckSeat").and_then(Value::as_str)
+        {
+            let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(Value::Null))?;
+            if option == "done" {
+                return self.prompt_inspected_hand_top(actor, source, seat, &entries, true);
             }
             return self.prompt_inspection_review(actor, source, &entries, inspection_page(option)?, DeckOrHand::Hand, Some(context));
         }

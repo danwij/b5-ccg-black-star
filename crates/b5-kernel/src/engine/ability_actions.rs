@@ -382,16 +382,14 @@ impl Engine {
         if !self.ability_action_targets(actor, plan)?.iter().any(|id| id == target_id) {
             return rejected("That ability target is no longer legal.");
         }
-        let op: EffectOp = literal(match plan.spec.effect {
-            AbilityActionSpecEffect::Damage => json!({"op": "dealDamage", "amount": 1, "attack": false}),
-            AbilityActionSpecEffect::Rotate => json!({"op": "rotateTargetIfReady"}),
+        let op: Option<EffectOp> = match plan.spec.effect {
+            AbilityActionSpecEffect::Damage => Some(literal(json!({"op": "dealDamage", "amount": 1, "attack": false}))?),
+            AbilityActionSpecEffect::Rotate => Some(literal(json!({"op": "rotateTargetIfReady"}))?),
             AbilityActionSpecEffect::InspectContingency => {
                 return Err(EngineError::Unsupported("finishAbilityAction: a contingency inspection"));
             }
-            AbilityActionSpecEffect::InspectHandEventTop => {
-                return Err(EngineError::Unsupported("finishAbilityAction: a hand inspection"));
-            }
-        })?;
+            AbilityActionSpecEffect::InspectHandEventTop => None,
+        };
         let cost = plan.spec.influence_cost.map_or(0.0, |cost| cost.0);
         if let Some(error) = self.pay_influence(actor, cost)? {
             return Err(EngineError::Rejected(error));
@@ -399,7 +397,14 @@ impl Engine {
         self.rotate_for_activation(&plan.payer, actor)?;
         let action = self.begin_card_action(&plan.payer, &format!("activate:{}", plan.id))?;
         let previous = self.context.current_source_action_id.replace(action);
-        let result = self.apply_ops(actor, &plan.payer, &[op], &[target_id.to_owned()]);
+        let result = match op {
+            Some(op) => self.apply_ops(actor, &plan.payer, &[op], &[target_id.to_owned()]),
+            None => {
+                let source = plan.source.clone()
+                    .ok_or(EngineError::Invariant("a hand inspection without its permission source"))?;
+                self.begin_truth_inspection(actor, &source, target_id)
+            }
+        };
         self.context.current_source_action_id = previous;
         result?;
         self.note_chance(actor, true)?;
