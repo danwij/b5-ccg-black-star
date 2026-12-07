@@ -27537,7 +27537,9 @@
         "validateTargetEntries": true,
         "remainsInPlay": true,
         "uniquePerHost": true,
-        "hostGrantsPrintedMarks": true
+        "hostGrantsPrintedMarks": true,
+        "requireTargetNeutralized": true,
+        "requireNotAmbassador": true
       }
     },
     {
