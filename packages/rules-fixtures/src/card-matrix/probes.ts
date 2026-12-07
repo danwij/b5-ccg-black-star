@@ -2335,6 +2335,7 @@ export function probeMechanism(plan: CardTestPlan): void {
           Boolean(behavior.aftermath.hostLedFleetsBlockedInControllerInitiated) ||
           Boolean(behavior.aftermath.hostReadyInfluenceCost) ||
           Boolean(behavior.aftermath.requireTargetMarksAmong) ||
+          Boolean(behavior.aftermath.requireAbilityUsedNotHighest) ||
           Boolean(behavior.aftermath.requireActorPsiCorps) ||
           Boolean(behavior.aftermath.requireBoldTrait) ||
           behavior.aftermath.ops.some(

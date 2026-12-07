@@ -744,12 +744,19 @@ impl Engine {
                 .as_deref()
                 != Some("hatred")
         {
+            let aimed = if truthy(behavior.require_target_initiator_faction)
+                || behavior.target.as_ref().and_then(spelled).as_deref() == Some("initiator-faction")
+            {
+                conflict.initiator_seat.as_str()
+            } else {
+                seat_id
+            };
             for other in self.state.instances.values() {
                 if self.in_play(other)
                     && self
                         .faction_enhancement_targets(other)?
                         .iter()
-                        .any(|seat| seat == seat_id)
+                        .any(|seat| seat == aimed)
                     && self.def(other)?.identity_key == definition.identity_key
                 {
                     return Ok(false);

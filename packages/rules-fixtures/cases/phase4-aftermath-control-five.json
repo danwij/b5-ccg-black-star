@@ -299,11 +299,6 @@
      "option": "aftermath:${subject}"
     },
     {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${host}"
-    },
-    {
      "op": "expect",
      "path": "state.instances.${subject}.zone",
      "equals": "support"
@@ -1187,11 +1182,6 @@
      "option": "aftermath:${subject}"
     },
     {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${host}"
-    },
-    {
      "op": "inject",
      "seat": "seat-human",
      "definition": "owner:1166",
@@ -1871,11 +1861,6 @@
      "option": "aftermath:${subject}"
     },
     {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${host}"
-    },
-    {
      "op": "set",
      "path": "state.phase",
      "value": "action"
@@ -1975,11 +1960,6 @@
      "op": "choose",
      "actor": "seat-human",
      "option": "aftermath:${subject}"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${host}"
     },
     {
      "op": "set",
@@ -2088,11 +2068,6 @@
      "op": "choose",
      "actor": "seat-human",
      "option": "aftermath:${subject}"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${host}"
     },
     {
      "op": "set",
@@ -3046,11 +3021,6 @@
      "op": "choose",
      "actor": "seat-human",
      "option": "aftermath:${subject}"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${host}"
     },
     {
      "op": "bind",
@@ -4579,11 +4549,6 @@
      "option": "aftermath:${subject}"
     },
     {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${host}"
-    },
-    {
      "op": "set",
      "path": "state.phase",
      "value": "action"
@@ -4708,11 +4673,6 @@
      "op": "choose",
      "actor": "seat-human",
      "option": "aftermath:${subject}"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${host}"
     },
     {
      "op": "set",

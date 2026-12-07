@@ -29172,7 +29172,8 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     if (behavior.target && behavior.target !== "none" && this.aftermathTargets(seatId, conflict, behavior.target, behavior.requireBoldTrait, behavior).length === 0) return false;
     if (this.def(card).identityClass === "unique" && !this.identityAllows(this.def(card))) return false;
     if (this.def(card).identityClass === "limited" && !this.identityAllows(this.def(card))) return false;
-    if (behavior.factionAftermath && behavior.casualtySettlement!=="hatred" && Object.values(this.state.instances).some(other => this.inPlay(other) && this.factionEnhancementTargets(other).includes(seatId) && this.def(other).identityKey === this.def(card).identityKey)) return false;
+    const aimedSeat=behavior.requireTargetInitiatorFaction || behavior.target==="initiator-faction" ? conflict.initiatorSeat : seatId;
+    if (behavior.factionAftermath && behavior.casualtySettlement!=="hatred" && Object.values(this.state.instances).some(other => this.inPlay(other) && this.factionEnhancementTargets(other).includes(aimedSeat) && this.def(other).identityKey === this.def(card).identityKey)) return false;
     if (behavior.requireConflictTraitsAny && !behavior.requireConflictTraitsAny.some(trait => (conflict.initiatingCardTraits ?? (conflict.cardInstanceId && this.state.instances[conflict.cardInstanceId] ? this.effectiveBoldTraits(this.state.instances[conflict.cardInstanceId]) : [])).some(text => text.toLowerCase().includes(trait.toLowerCase())))) return false;
     if (behavior.requireOpposingCharacterNeutralized && !(conflict.neutralizedCharacterEntries ?? []).some(neutralized => conflict.commitments.some(entry => entry.instanceId === neutralized.id && entry.role === "oppose" && (entry.entryGeneration === undefined || entry.entryGeneration === neutralized.generation)))) return false;
     if (behavior.requireOpposable && conflict.multiSide) return false;

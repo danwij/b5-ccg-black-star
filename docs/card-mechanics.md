@@ -3294,8 +3294,9 @@ development until influence rating 10.
 
 Exploit Opportunities and Successful Manipulation are retained Won Intrigue
 aftermaths; their attached bonuses end when their text is blanked or they leave
-play. Debt of Gratitude targets a participant in the supporting row, including an
-opposing participant. Approval of the Grey is Minbari-only and can promote an own
+play. Any player may play them, on the initiator's ambassador (R1 pp. 18-19). Debt of
+Gratitude targets the initiator's own participant in the supporting row, including an
+opposing one. Approval of the Grey is Minbari-only and can promote an own
 supporting-row Grey Council character without participation, including a
 neutralized character. Its retained promotion responds to blanking, removal and
 control changes without undoing an independent demotion. See

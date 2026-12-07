@@ -2465,12 +2465,12 @@
         {
           "op": "set",
           "path": "state.conflicts[id=${cId}].initiatorSeat",
-          "value": "seat-human"
+          "value": "seat-narn"
         },
         {
           "op": "set",
           "path": "state.conflicts[id=${cId}].targetFactionSeat",
-          "value": "seat-narn"
+          "value": "seat-human"
         },
         {
           "op": "bind",
@@ -2484,7 +2484,7 @@
             "instanceId": "${hostId}",
             "entryGeneration": "${gen_hostId}",
             "seatId": "seat-human",
-            "sideSeat": "seat-human",
+            "sideSeat": "seat-narn",
             "role": "support",
             "sourceAbility": "diplomacy",
             "asAbility": "diplomacy"
@@ -2508,7 +2508,7 @@
             "entryGeneration": "${gen_target}",
             "seatId": "seat-narn",
             "sideSeat": "seat-narn",
-            "role": "oppose",
+            "role": "support",
             "sourceAbility": "diplomacy",
             "asAbility": "diplomacy"
           }
@@ -2533,7 +2533,7 @@
           "op": "invoke",
           "method": "applyOps",
           "args": [
-            "seat-human",
+            "seat-narn",
             {
               "$ref": "state.instances.${host}"
             },
@@ -2591,10 +2591,6 @@
         {
           "op": "choose",
           "option": "aftermath:${subjectId}"
-        },
-        {
-          "op": "choose",
-          "option": "${target}"
         },
         {
           "op": "expect",

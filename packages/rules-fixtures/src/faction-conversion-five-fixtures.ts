@@ -29,8 +29,8 @@ export function win(s:ConversionSetup){declare(s);support(s,s.definition.id==="o
 export function aftermathWindow(s:ConversionSetup,actor=HUMAN){s.engine.state.phase="resolution";s.engine.state.resolvingConflictId=s.conflict.id;s.engine.state.cursor=s.engine["turnOrder"]().indexOf(actor);s.engine.state.aftermathMarks=[];s.engine.state.pending=null;s.engine["promptAftermath"]();}
 export function protection(s:ConversionSetup){
  const third="conversion-third";if(!s.engine.state.factions.some(f=>f.seatId===third)){const f={...structuredClone(s.other),seatId:third,race:"Minbari",originalRace:"Minbari",factionId:"minbari",displayName:"Third faction",ambassadorInstanceId:null as string|null};s.engine.state.factions.push(f);s.engine.state.preferences[third]=structuredClone(s.engine.state.preferences[NARN]);s.engine.state.initiative.push(third);const ambassador=s.add(s.create("third-ambassador","character",{diplomacy:5},"Minbari"),third,"innerCircle");f.ambassadorInstanceId=ambassador.id;}const af=s.add(s.catalog.get("owner:101")!,NARN,"hand");s.conflict.status="resolved";s.conflict.won=false;s.conflict.rewardThresholdMet=false;s.conflict.type="diplomacy";
- aftermathWindow(s,NARN);must(submit(s,`aftermath:${af.id}`));expect(s.engine.state.pending?.options.some(o=>o.id===s.host.id)).toBe(false);expect(submit(s,s.host.id).ok).toBe(false);
- s.subject.suppressed=true;aftermathWindow(s,NARN);must(submit(s,`aftermath:${af.id}`));expect(s.engine.state.pending?.options.some(o=>o.id===s.host.id)).toBe(true);must(submit(s,s.host.id));expect(s.engine.state.instances[af.id].attachedTo).toBe(s.host.id);s.subject.suppressed=false;
+ aftermathWindow(s,NARN);expect(submit(s,`aftermath:${af.id}`).ok).toBe(false);
+ s.subject.suppressed=true;aftermathWindow(s,NARN);must(submit(s,`aftermath:${af.id}`));expect(s.engine.state.instances[af.id].attachedTo).toBe(s.host.id);s.subject.suppressed=false;
 }
 export function usePeerAftermath(s:ConversionSetup){
  const af=s.actual!,peer=s.peer!;

@@ -14,7 +14,7 @@ export function setup(id:string,sample?:CardDefinition){
  const hunterDef={...catalog.get("owner:1379")!,id:"fixture.soul-hunter-payer",identityKey:"fixture.soul-hunter-payer",printedAbilities:{diplomacy:6}};catalog.set(hunterDef.id,hunterDef);const hunter=injectCard(engine,HUMAN,hunterDef,"support"),hunter2=injectCard(engine,HUMAN,hunterDef,"support");
  if(id==="owner:1229" && sample)seat.ambassadorInstanceId=victim.id;
  const ambassador=engine.state.instances[seat.ambassadorInstanceId!];ambassador.marks.doom=2;
- const c=conflictFor(engine,host.id,id==="owner:1229"?"military":"diplomacy");c.initiatorSeat=id==="owner:1187"?NARN:HUMAN;c.commitments=[{instanceId:host.id,entryGeneration:host.entryGeneration,seatId:NARN,sideSeat:NARN,role:"oppose",sourceAbility:"diplomacy",asAbility:"diplomacy"},{instanceId:hunter.id,entryGeneration:hunter.entryGeneration,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:"diplomacy",asAbility:"diplomacy"}];
+ const c=conflictFor(engine,host.id,id==="owner:1229"?"military":"diplomacy");c.initiatorSeat=["owner:1187","owner:1057"].includes(id)?NARN:HUMAN;c.commitments=[{instanceId:host.id,entryGeneration:host.entryGeneration,seatId:NARN,sideSeat:NARN,role:"oppose",sourceAbility:"diplomacy",asAbility:"diplomacy"},{instanceId:hunter.id,entryGeneration:hunter.entryGeneration,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:"diplomacy",asAbility:"diplomacy"}];
  host.marks.destiny=2;engine["markNeutralized"](host);host.neutralized=false;
  return {engine,catalog,definition,subject,seat,other,host,victim,hunter,hunter2,ambassador,c,body};
 }

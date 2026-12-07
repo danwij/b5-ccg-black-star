@@ -2006,34 +2006,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "none": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}",
           "allowError": true
         },
@@ -2107,34 +2079,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "some": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
         },
         {
@@ -2851,34 +2795,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "none": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}",
           "allowError": true
         },
@@ -2952,34 +2868,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "some": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
         },
         {
@@ -3455,34 +3343,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "none": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}",
           "allowError": true
         },
@@ -3556,34 +3416,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "some": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
         },
         {
@@ -9565,34 +9397,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "none": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}",
           "allowError": true
         },
@@ -9666,34 +9470,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "some": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
         },
         {
@@ -10172,34 +9948,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "none": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}",
           "allowError": true
         },
@@ -10273,34 +10021,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "some": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
         },
         {
@@ -10853,34 +10573,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "none": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}",
           "allowError": true
         },
@@ -10954,34 +10646,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "some": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
         },
         {
@@ -11442,34 +11106,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "none": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}",
           "allowError": true
         },
@@ -11543,34 +11179,6 @@
           "op": "choose",
           "actor": "seat-narn",
           "option": "aftermath:${convertedWitness}",
-          "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
-        },
-        {
-          "op": "expect",
-          "path": "state.pending.options",
-          "some": {
-            "id": "${host}"
-          }
-        },
-        {
-          "op": "bind",
-          "path": "state.nextSerial",
-          "as": "conversionSerial"
-        },
-        {
-          "op": "bind",
-          "path": "state.pending.decisionId",
-          "as": "conversionDecision"
-        },
-        {
-          "op": "bind",
-          "path": "state.receipts.$size",
-          "as": "conversionReceipts"
-        },
-        {
-          "op": "choose",
-          "actor": "seat-narn",
-          "option": "${host}",
           "commandId": "targeted-${conversionSerial}-${conversionDecision}-${conversionReceipts}"
         },
         {
