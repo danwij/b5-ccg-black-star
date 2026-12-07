@@ -1082,3 +1082,103 @@ impl Engine {
         Ok(weapons)
     }
 }
+
+impl Engine {
+    // ts: Engine.namedRotationCandidates, for Jacob Redway's Senator
+    pub(super) fn jacob_senators(&self, actor: &str, source: &CardInstance) -> EngineResult<Vec<&CardInstance>> {
+        let mut out = Vec::new();
+        let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+        for card in super::helpers::controlled(&self.state.instances, actor) {
+            if card.id == source.id
+                || !self.in_play(card)
+                || card.rotated
+                || card.neutralized
+                || card.neutralized_at_turn == Some(self.state.turn)
+                || self.def(card)?.primary_type != CardType::Character
+                || !self.effective_bold_traits(card)?.iter().any(|t| t.to_lowercase().contains("senator"))
+                || self.action_banned(card, "activate-cost")?
+                || !self.can_rotate_card_for_cost(card)?
+                || spendable < self.host_rotate_influence_cost(card)? + self.host_rotate_influence_cost(source)?
+            {
+                continue;
+            }
+            out.push(card);
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.applySpecialistAction, "jacob"
+    pub(super) fn begin_jacob_search(&mut self, actor: &str, source_id: &str, target_id: &str) -> EngineResult<()> {
+        let target_definition = self.def(self.instance(target_id)?)?;
+        let mut cards = Vec::new();
+        for id in self.deck(actor) {
+            if self.other_character_version(&target_definition, &*self.def(self.instance(&id)?)?)? {
+                cards.push(id);
+            }
+        }
+        if cards.is_empty() {
+            return self.finish_recovery_deck_search(actor, &[]);
+        }
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for id in &cards {
+            let card = self.instance(id)?;
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+            entries.insert(id.clone(), json!(card.entry_generation));
+        }
+        let source = self.instance(source_id)?;
+        let target = self.instance(target_id)?;
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("jacob-version"));
+        if let Some(trace) = self.doomed_search_source(actor, source_id)? {
+            resume.insert("trace".to_owned(), trace);
+        }
+        resume.insert("sourceId".to_owned(), json!(source.id));
+        resume.insert("generation".to_owned(), json!(source.entry_generation));
+        resume.insert("targetId".to_owned(), json!(target.id));
+        resume.insert("targetGeneration".to_owned(), json!(target.entry_generation));
+        resume.insert("actionId".to_owned(), json!(self.context.current_source_action_id));
+        resume.insert("turn".to_owned(), json!(self.state.turn));
+        resume.insert("entries".to_owned(), Value::Object(entries));
+        let choice = self.choice(json!({
+            "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": false,
+            "visibility": "chooser", "prompt": "Choose another version of the targeted Human character.",
+            "publicPrompt": format!("{} is searching their deck.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishPermissionAction, the jacob-version answer
+    pub(super) fn finish_jacob_search(&mut self, actor: &str, pending: &crate::model::PendingChoice, option: &str) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (source_id, target_id) = (text("sourceId"), text("targetId"));
+        let live = |id: &str, key: &str| self.state.instances.get(id).is_some_and(|card| {
+            self.in_play(card) && Some(card.entry_generation) == resume.get(key).and_then(Value::as_i64)
+        });
+        if !live(&source_id, "generation")
+            || !live(&target_id, "targetGeneration")
+            || self.instance(&source_id)?.controller_seat != actor
+            || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || !super::helpers::action_active(&self.state, resume.get("actionId").and_then(Value::as_str))
+        {
+            return Err(EngineError::Rejected("That character action changed.".to_owned()));
+        }
+        let generation = resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+        let chosen = self.deck(actor).into_iter().find(|id| id == option
+            && self.state.instances.get(id).map(|card| card.entry_generation) == generation);
+        let target_definition = self.def(self.instance(&target_id)?)?;
+        let Some(chosen) = chosen else {
+            return Err(EngineError::Rejected("That other version changed.".to_owned()));
+        };
+        if !self.other_character_version(&target_definition, &*self.def(self.instance(&chosen)?)?)? {
+            return Err(EngineError::Rejected("That other version changed.".to_owned()));
+        }
+        let entry = crate::model::IdGeneration { id: chosen.clone(), generation: self.instance(&chosen)?.entry_generation };
+        self.finish_recovery_deck_search(actor, &[entry])?;
+        self.record_doomed_search(actor, &chosen, pending)?;
+        self.after_action(actor, true)
+    }
+}

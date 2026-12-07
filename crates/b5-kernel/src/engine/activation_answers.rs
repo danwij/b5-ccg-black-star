@@ -660,6 +660,13 @@ impl Engine {
             return rejected("The additional rotation source changed.");
         }
         let behavior = self.behavior(self.instance(&source)?)?;
+        if let Some(ability) = behavior.as_deref().filter(|behavior| behavior.id == "character.jacob-redway")
+            .and_then(|behavior| activated_of(behavior))
+            .filter(|ability| super::activation_options::jacob_version_search(ability))
+            .cloned()
+        {
+            return self.finish_activate_with(actor, &source, Some(&target), &ability, None, None, Some(option));
+        }
         let Some(ability) = behavior.as_deref()
             .filter(|behavior| behavior.id == "enhancement.silent-majority")
             .and_then(|behavior| activated_of(behavior))

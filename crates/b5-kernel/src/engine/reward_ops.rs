@@ -231,6 +231,21 @@ impl Engine {
             }
             "drawPerOwnSupportingCharacters" => self.draw_per_supporters(actor, op)?,
             "grantAlternateParticipation" => self.grant_alternate_participation(op, targets)?,
+            "addConflictSupport" => {
+                // ts: applyOps addConflictSupport: support strength in the targeted (or first initiated) conflict
+                let conflict = targets.first().and_then(|id| self.state.conflicts.iter().find(|c| c.id == *id))
+                    .or_else(|| self.state.conflicts.iter().find(|c| c.status == ConflictStateStatus::Initiated))
+                    .ok_or_else(|| EngineError::Rejected("Choose a conflict.".to_owned()))?;
+                let id = conflict.id.clone();
+                let mut strength = json!({"op": "conflictStrength", "role": "support", "amount": number(op, "amount")?});
+                if conflict.multi_side
+                    && let Some(fields) = strength.as_object_mut()
+                {
+                    fields.insert("sideSeat".to_owned(), json!(actor));
+                }
+                let strength: EffectOp = literal(strength)?;
+                self.apply_ops(actor, source_id, &[strength], &[id])?;
+            }
             kind @ ("blockTargetConflictParticipation" | "suppressOppositionAtResolution"
                 | "banParticipationAbilityNextAction") => {
                 self.push_participation_effect(actor, source_id, op, kind, targets)?;

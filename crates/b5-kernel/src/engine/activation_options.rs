@@ -477,6 +477,31 @@ pub(super) fn shadow_medallion_search(ability: &ActivatedBehavior) -> bool {
                 && op.count.0 == 1.0 && op.reveal.is_none())
 }
 
+/// Jacob Redway: rotate a Senator to search for another version of a Human character.
+pub(super) fn jacob_version_search(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.specialist_action == Some(crate::model::ActivatedBehaviorSpecialistAction::Jacob)
+        && ability.require_source_trait.as_deref() == Some("Senator")
+        && ability.rotate_named_cost.as_ref().is_some_and(|cost| {
+            cost.r#trait.as_deref() == Some("Senator") && cost.r#type == CardType::Character && cost.name.is_none()
+        })
+        && ability.target == ActivatedBehaviorTarget::ControlledCharacter
+        && ability.target_printed_race.as_deref() == Some("Human")
+        && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_none()
+        && ability.ops.is_empty()
+}
+
+/// Non-Aligned Aide: pay printed Diplomacy to add support to a conflict it could support.
+pub(super) fn aide_support(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.validate_targets == Some(true)
+        && ability.require_can_participate == Some(crate::model::SupportOrOppose::Support)
+        && ability.printed_payment.is_some()
+        && matches!(ability.ops.as_slice(), [op] if op.op() == "addConflictSupport")
+}
+
 /// Now He's Ready: buy out the ongoing promotion of the attached host.
 pub(super) fn promotion_buyout(ability: &ActivatedBehavior) -> bool {
     !ability.rotate
@@ -1044,6 +1069,9 @@ fields.keys().find(|&key| {
                 || matches!(key.as_str(), "beneficiaryOnly" | "attachedHostBeneficiary" | "corpsFatherSearch")
                     && corps_father_search(ability)
                 || key == "deckService" && promotion_buyout(ability)
+                || key == "requireCanParticipate" && aide_support(ability)
+                || matches!(key.as_str(), "specialistAction" | "requireSourceTrait" | "rotateNamedCost" | "targetPrintedRace")
+                    && jacob_version_search(ability)
                 || matches!(key.as_str(), "deckService" | "conflictMustTargetController" | "oppositionOnly")
                     && unity_opposition(ability)
                 || matches!(key.as_str(), "medicalService" | "otherPlayerInfluenceCost") && medical_activation(ability)
@@ -1115,6 +1143,7 @@ fields.keys().find(|&key| {
                     && (thug_mark_activation(ability) || silent_majority_activation(ability)))
                 && !(name == "medicalService" && medical_activation(ability))
                 && !(name == "filteredDeckSearch" && shadow_medallion_search(ability))
+                && !(name == "addConflictSupport" && aide_support(ability))
                 && !(name == "mercenaryBidBonus" && lise_mercenary_bid(ability))
                 && !(name == "grantActionAttackResistance" && black_omega_resistance(ability))
                 && !(name == "snapshotAbilityPenalty" && shelah_ability_penalty(ability))
@@ -2563,6 +2592,28 @@ impl Engine {
         }
         if corps_father_search(ability) && !self.father_search_legal(actor, source)? {
             return Ok(false);
+        }
+        if jacob_version_search(ability) {
+            // requireSourceTrait, the named rotation and specialistTargetLegal("jacob")
+            if !self.has_character_trait(Some(source), &*self.def(source)?, "Senator")?
+                || self.jacob_senators(actor, source)?.is_empty()
+                || !target.is_some_and(|card| card.controller_seat == actor)
+            {
+                return Ok(false);
+            }
+            let Some(target) = target else { return Ok(false) };
+            if self.def(target)?.primary_type != CardType::Character || !self.loyal_to(target, Some("Human"))? {
+                return Ok(false);
+            }
+        }
+        // ts: activatedTargetLegal, requireCanParticipate
+        if let Some(role) = ability.require_can_participate.filter(|_| aide_support(ability)) {
+            let Some(conflict) = self.state.conflicts.iter().find(|c| Some(c.id.as_str()) == target_id) else {
+                return Ok(false);
+            };
+            if !self.can_participate(source, conflict, role, actor)? {
+                return Ok(false);
+            }
         }
         if promotion_buyout(ability) {
             let host = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id));
