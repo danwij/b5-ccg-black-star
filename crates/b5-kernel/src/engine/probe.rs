@@ -4987,51 +4987,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 Some(Value::String(_)) => None,
                 Some(_) => return Err(arguments.error(2, "expected an optional conflict ID")),
             };
-            let actor = engine.character_action_seat(card)?;
-            let mut plans = Vec::new();
-            for conflict in &engine.state.conflicts {
-                if excluded.contains(&conflict.id)
-                    || only.is_some_and(|id| id != conflict.id)
-                {
-                    continue;
-                }
-                for role in [
-                    crate::model::SupportOrOppose::Support,
-                    crate::model::SupportOrOppose::Oppose,
-                ] {
-                    if (role == crate::model::SupportOrOppose::Oppose && conflict.multi_side)
-                        || !engine.can_participate(card, conflict, role, actor)?
-                    {
-                        continue;
-                    }
-                    for ability in engine.participation_plan_abilities(card, conflict, role)? {
-                        let sides: Vec<String> = if role == crate::model::SupportOrOppose::Support {
-                            if conflict.multi_side {
-                                super::helpers::active_factions(&engine.state)
-                                    .map(|seat| seat.seat_id.clone())
-                                    .collect()
-                            } else {
-                                vec![conflict.initiator_seat.clone()]
-                            }
-                        } else {
-                            vec![actor.to_owned()]
-                        };
-                        for side_seat in sides {
-                            let mut value = serde_json::Map::new();
-                            value.insert("conflictId".into(), serde_json::json!(conflict.id));
-                            value.insert("role".into(), serde_json::json!(participation::role_text(role)));
-                            value.insert("sideSeat".into(), serde_json::json!(side_seat));
-                            value.insert("source".into(), serde_json::json!(participation::ability_text(ability.source)));
-                            value.insert("as".into(), serde_json::json!(participation::ability_text(ability.counts_as)));
-                            if ability.half {
-                                value.insert("half".into(), Value::Bool(true));
-                            }
-                            plans.push(Value::Object(value));
-                        }
-                    }
-                }
-            }
-            json(plans)
+            json(engine.strength_participation_options(card, &excluded, only)?)
         }
         "zathrasNextCardCost" if (1..=2).contains(&args.len()) => {
             let definition: Option<CardDefinition> = arguments.optional_parsed(1)?;

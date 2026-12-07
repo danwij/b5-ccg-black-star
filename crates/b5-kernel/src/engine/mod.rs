@@ -70,6 +70,7 @@ pub mod error;
 mod event_costs;
 mod event_previews;
 mod event_selection;
+mod supplied_participation;
 mod what_if;
 mod deck_priority;
 mod asset_previews;
