@@ -4,10 +4,10 @@ Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expec
 
 **Nothing has been fixed.** A fix must go into TypeScript and Rust together, with a test.
 
-**Result so far:** 26 bugs, 4 questions that need a ruling or a source check, and 2 observations from games.
+**Result so far:** 26 bugs, 4 questions that need a ruling or a source check, and 1 observation from games.
 
 - Bugs 1-24 and questions A-D come from a review against the rulebook on 7 December 2026, at commit `be20ab42`. The code for 1, 3, 4, 5, 9 and 16 was read again separately and matches the description.
-- Bugs 25-26 and the observations come from the Rust port and its self-play games.
+- Bugs 25-26 and the observation come from the Rust port and its self-play games.
 
 ## How to read this
 
@@ -284,10 +284,9 @@ United Front is also attached to the ambassador, while R2:p130:e3 says it target
 
 ## Seen in games, not yet checked in TypeScript
 
-Both were seen in Rust self-play in discovery mode, which leaves out options Rust cannot handle yet, so either may be a side effect of that.
+This was seen in Rust self-play in discovery mode, which leaves out options Rust cannot handle yet, so it may be a side effect of that.
 
 - **Games without a winner.** Seven of 188 games ran to turns 35-41 and hit the 400-decision limit; finished games ended around turn 17. Five of the seven involve `centauri-shadows`, so bug 3 (the Shadow War blocks Major Victory) may be the reason. Not checked.
-- **Repeated choices.** `human-home-politics` v `narn-war` (seed 12) repeats the same conflict choice and decline. `non-aligned-coalition` v `centauri-shadows` (seed 12) keeps paging through a list.
 
 ## Questions that need a ruling or source check
 
