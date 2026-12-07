@@ -1657,6 +1657,12 @@ impl Engine {
             fields.insert("handFiltering".to_owned(), json!(quotes));
         }
         if !self.context.offers_only
+            && let Some(quotes) = self.attached_mark_previews(actor, card, None, false)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("markDevelopmentChoices".to_owned(), json!(quotes));
+        }
+        if !self.context.offers_only
             && let Some(quotes) = self.economy_protection_previews(actor, card, None)?
             && let Some(fields) = option.as_object_mut()
         {
