@@ -1,0 +1,274 @@
+//! The what-if previews an aftermath option carries: what playing the aftermath would change.
+
+use super::{
+    Engine,
+    casualty_aftermath::CasualtyChoice,
+    error::{EngineError, EngineResult},
+    helpers::{active_factions, controlled, faction, safe_integer},
+};
+use crate::model::{CardInstance, ConflictState, MarkName, ShadowOrVorlon};
+use serde_json::{Map, Value, json};
+
+/// A TypeScript `try { ... } catch { return; }`: a rejection is no preview; an untranslated path
+/// still fails the read.
+fn caught<T>(result: EngineResult<Option<T>>) -> EngineResult<Option<T>> {
+    match result {
+        Err(EngineError::Rejected(_)) => Ok(None),
+        other => other,
+    }
+}
+
+/// An own in-play card before the play: `{ref, damage, neutralized}`.
+struct Asset {
+    id: String,
+    damage: i64,
+    neutralized: bool,
+}
+
+impl Engine {
+    // ts: Engine.planningWinners
+    pub(crate) fn planning_winners(&self, actor: &str, world: &Engine) -> EngineResult<Vec<String>> {
+        let mut probe = world.clone();
+        probe.context.planning_actor = Some(actor.to_owned());
+        probe.state.pending = None;
+        if probe.offer_paid_recovery_returns()? {
+            return Err(EngineError::Rejected("Unsupported victory return choice".to_owned()));
+        }
+        probe.check_shadow_war_threshold()?;
+        Ok(probe.current_victory_candidates()?.into_iter().map(|winner| winner.seat_id).collect())
+    }
+
+    fn preview_assets(&self, actor: &str) -> Vec<Asset> {
+        controlled(&self.state.instances, actor)
+            .filter(|card| self.in_play(card))
+            .map(|card| Asset { id: card.id.clone(), damage: card.normal_damage, neutralized: card.neutralized })
+            .collect()
+    }
+
+    fn preview_losses(&self, assets: &[Asset]) -> Vec<Value> {
+        assets
+            .iter()
+            .filter_map(|before| {
+                let card = self.state.instances.get(&before.id);
+                let removed = card.is_none_or(|card| !self.in_play(card));
+                let damage = (card.map_or(before.damage, |card| card.normal_damage) - before.damage).max(0);
+                let neutralized = !before.neutralized && card.is_some_and(|card| card.neutralized);
+                (removed || damage != 0 || neutralized).then(|| {
+                    json!({"ref": before.id, "damage": damage, "neutralized": neutralized, "removed": removed})
+                })
+            })
+            .collect()
+    }
+
+    /// Plays the aftermath on a copy of `initial` and settles it with only declined responses.
+    /// `None` when no such settled world exists or a seat was eliminated.
+    fn settled_aftermath(
+        &self,
+        actor: &str,
+        initial: &Engine,
+        source: &str,
+        conflict: &str,
+        targets: &[String],
+    ) -> EngineResult<Option<Engine>> {
+        let mut q = initial.clone();
+        q.context.planning_actor = Some(actor.to_owned());
+        q.state.pending = None;
+        q.finish_aftermath_play(actor, source, conflict, targets, CasualtyChoice::default())?;
+        let mut done = None;
+        q.replacement_followup_branches(actor, 1, &mut |settled, steps| {
+            if steps.iter().all(|step| {
+                step.get("flow").and_then(Value::as_str) == Some("response")
+                    && step.get("optionId").and_then(Value::as_str) == Some("decline")
+            }) {
+                done = Some(settled.clone());
+            }
+            Ok(())
+        })?;
+        let Some(done) = done else { return Ok(None) };
+        for seat in active_factions(&initial.state) {
+            if faction(&done.state, &seat.seat_id)?.eliminated {
+                return Ok(None);
+            }
+        }
+        Ok(Some(done))
+    }
+
+    // ts: Engine.currencyAftermathPreview
+    pub(crate) fn currency_aftermath_preview(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<Option<Value>> {
+        if !self.behavior(source)?.is_some_and(|behavior| {
+            matches!(
+                behavior.id.as_str(),
+                "aftermath.loss-of-face" | "aftermath.what-were-you-thinking" | "aftermath.twisting-the-knife"
+            )
+        }) || self.context.planning_actor.is_some()
+            || !self.public_development_quote_safe()
+            || !self.aftermath_legal(actor, &source.id, &conflict.id)?
+        {
+            return Ok(None);
+        }
+        caught((|| {
+            let initial = self.planning_world(actor)?;
+            let power = initial.opportunity_power()?;
+            let before_winners = self.planning_winners(actor, &initial)?;
+            let paid = initial.paid_influence(actor)?;
+            let assets = initial.preview_assets(actor);
+            let Some(settled) = self.settled_aftermath(actor, &initial, &source.id, &conflict.id, &[])? else {
+                return Ok(None);
+            };
+            Ok(Some(json!({
+                "influenceCost": (settled.paid_influence(actor)? - paid).max(0),
+                "power": settled.opportunity_power_delta(&power)?,
+                "rating": settled.opportunity_rating_delta(&power)?,
+                "beforeWinners": before_winners,
+                "winners": self.planning_winners(actor, &settled)?,
+                "losses": settled.preview_losses(&assets),
+            })))
+        })())
+    }
+
+    /// `knownTransferOpportunities` with a current margin, quoted at that margin.
+    fn elder_opportunities(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        Ok(self
+            .known_transfer_opportunities(actor, false, false)?
+            .into_iter()
+            .filter_map(|row| {
+                let Value::Object(mut row) = row else { return None };
+                let margin = row.get("currentMargin").filter(|value| !value.is_null())?.clone();
+                row.insert("margin".to_owned(), margin);
+                row.shift_remove("contested");
+                Some(Value::Object(row))
+            })
+            .collect())
+    }
+
+    // ts: Engine.elderDevelopmentPreviews
+    pub(crate) fn elder_development_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        conflict: &ConflictState,
+        selected: Option<&str>,
+    ) -> EngineResult<Option<Value>> {
+        let behavior = self.behavior(source)?;
+        let (mark, elder, name) = match behavior.as_ref().map(|behavior| behavior.id.as_str()) {
+            Some("aftermath.the-long-night") => (MarkName::Shadow, ShadowOrVorlon::Shadow, "shadow"),
+            Some("aftermath.vorlons-ascendent") => (MarkName::Vorlon, ShadowOrVorlon::Vorlon, "vorlon"),
+            _ => return Ok(None),
+        };
+        if self.context.planning_actor.is_some()
+            || !self.public_development_quote_safe()
+            || !self.aftermath_legal(actor, &source.id, &conflict.id)?
+        {
+            return Ok(None);
+        }
+        // shortcut: a selected target's quote comes back empty where TypeScript has one
+        // (heuristic-elder-aftermaths, "keeps all native target options"); find why before lifting.
+        if selected.is_some() {
+            return Err(EngineError::Unsupported("elderDevelopmentPreviews: a selected target"));
+        }
+        let Some(effect) = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_ref()) else {
+            return Ok(None);
+        };
+        caught((|| {
+            let target_kind = super::sponsor_costs::js_name(&effect.target).unwrap_or_else(|| "none".to_owned());
+            let mut targets = Vec::new();
+            for id in self.aftermath_targets(actor, conflict, &target_kind, effect.require_bold_trait.as_deref(), Some(effect))? {
+                if self.state.instances.get(&id).is_some_and(|card| self.in_play(card))
+                    && selected.is_none_or(|chosen| chosen == id)
+                {
+                    targets.push(id);
+                }
+            }
+            if selected.is_none() {
+                targets.truncate(8);
+            }
+            let initial = self.planning_world(actor)?;
+            let power = initial.opportunity_power()?;
+            let before = initial.elder_opportunities(actor)?;
+            let assets = initial.preview_assets(actor);
+            let marks_before = safe_integer(initial.faction_mark_total(faction(&initial.state, actor)?, mark)?, "elderDevelopment: marks")?;
+            let elder_before = initial.permanent_elder(elder);
+            let paid = initial.paid_influence(actor)?;
+            let before_winners = self.planning_winners(actor, &initial)?;
+            let mut out = Vec::new();
+            for target in targets {
+                if !initial.state.instances.contains_key(&source.id)
+                    || !initial.state.conflicts.iter().any(|c| c.id == conflict.id)
+                    || !initial.state.instances.contains_key(&target)
+                {
+                    continue;
+                }
+                let measured = caught((|| {
+                    let Some(settled) =
+                        self.settled_aftermath(actor, &initial, &source.id, &conflict.id, std::slice::from_ref(&target))?
+                    else {
+                        return Ok(None);
+                    };
+                    let seat = faction(&settled.state, actor)?;
+                    let mut row = Map::new();
+                    row.insert("targetRef".to_owned(), json!(target));
+                    row.insert("mark".to_owned(), json!(name));
+                    row.insert("influenceCost".to_owned(), json!((settled.paid_influence(actor)? - paid).max(0)));
+                    row.insert("power".to_owned(), json!(settled.opportunity_power_delta(&power)?));
+                    row.insert("rating".to_owned(), json!(settled.opportunity_rating_delta(&power)?));
+                    row.insert("marksBefore".to_owned(), json!(marks_before));
+                    row.insert("marksAfter".to_owned(), json!(safe_integer(settled.faction_mark_total(seat, mark)?, "elderDevelopment: marks")?));
+                    row.insert("elderBefore".to_owned(), json!(elder_before));
+                    row.insert("elderAfter".to_owned(), json!(settled.permanent_elder(elder)));
+                    row.insert("before".to_owned(), json!(before));
+                    row.insert("after".to_owned(), json!(settled.elder_opportunities(actor)?));
+                    row.insert("losses".to_owned(), json!(settled.preview_losses(&assets)));
+                    row.insert("beforeWinners".to_owned(), json!(before_winners));
+                    row.insert("winners".to_owned(), json!(self.planning_winners(actor, &settled)?));
+                    Ok(Some(Value::Object(row)))
+                })())?;
+                out.extend(measured);
+            }
+            Ok((!out.is_empty()).then(|| Value::Array(out)))
+        })())
+    }
+
+    // ts: Engine.attachedMarkPreviews, for an aftermath (the conflict branch)
+    pub(crate) fn aftermath_mark_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        selected: Option<&str>,
+        conflict: &ConflictState,
+    ) -> EngineResult<Option<Value>> {
+        let behavior = self.behavior(source)?;
+        if !behavior.as_ref().is_some_and(|behavior| {
+            matches!(behavior.id.as_str(), "enhancement.badge-gloves" | "aftermath.be-seeing-you")
+        }) || !self.public_development_quote_safe()
+        {
+            return Ok(None);
+        }
+        let effect = behavior.as_ref().and_then(|behavior| behavior.aftermath.as_ref());
+        let target_kind = match effect {
+            Some(effect) => super::sponsor_costs::js_name(&effect.target).unwrap_or_else(|| "none".to_owned()),
+            None => "none".to_owned(),
+        };
+        let bold = effect.and_then(|effect| effect.require_bold_trait.as_deref());
+        let seat = faction(&self.state, actor)?;
+        let mut out = Vec::new();
+        for id in self.aftermath_targets(actor, conflict, &target_kind, bold, effect)? {
+            let Some(target) = self.state.instances.get(&id) else { continue };
+            if target.controller_seat != actor || target.face_down || selected.is_some_and(|chosen| chosen != id) {
+                continue;
+            }
+            let amount = i64::from(
+                self.mark_compatible(seat, MarkName::Conspiracy)? && self.mark_gain_allowed(target, MarkName::Conspiracy)?,
+            );
+            out.push(json!({
+                "targetRef": target.id, "mark": "conspiracy", "amount": amount, "influenceCost": 0,
+                "factionTotal": safe_integer(self.faction_mark_total(seat, MarkName::Conspiracy)?, "markDevelopmentChoices: total")?,
+            }));
+        }
+        Ok(Some(Value::Array(out)))
+    }
+}

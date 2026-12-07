@@ -615,8 +615,13 @@ impl Engine {
             let number = |key: &str| resume.get(key).cloned().unwrap_or(Value::Null);
             d.insert("freeDrawCount".into(), json!({"minimum": number("minimum"), "maximum": number("maximum")}));
         }
-        if flow == "personal-protection" {
-            return Err(EngineError::Unsupported("personalProtectionPreviews"));
+        if flow == "personal-protection"
+            && let Some(source) = source_of("instanceId")
+            && let Some(quotes) = self.personal_protection_previews(
+                pending.chooser_seat.as_str(), source, text(resume.get("hostId")), true,
+            )?
+        {
+            d.insert("protectionChoices".into(), json!(quotes));
         }
         if matches!(flow.as_str(), "character-search-offer" | "character-search-select" | "corps-father-deck") {
             let corps_agenda = flow == "corps-father-deck" && text(resume.get("stage")) == Some("agenda");

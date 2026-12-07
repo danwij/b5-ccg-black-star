@@ -477,6 +477,18 @@ pub(super) fn shadow_medallion_search(ability: &ActivatedBehavior) -> bool {
                 && op.count.0 == 1.0 && op.reveal.is_none())
 }
 
+/// The Corps is Father: a beneficiary's free deck search with an empty op list.
+pub(super) fn corps_father_search(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate
+        && ability.allow_rotated == Some(true)
+        && ability.any_player == Some(true)
+        && ability.beneficiary_only == Some(true)
+        && ability.attached_host_beneficiary == Some(true)
+        && ability.corps_father_search == Some(true)
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.ops.is_empty()
+}
+
 pub(super) fn lethke_retains_top(ability: &ActivatedBehavior) -> bool {
     ability.rotate
         && ability.target == ActivatedBehaviorTarget::NoneValue
@@ -1007,6 +1019,8 @@ fields.keys().find(|&key| {
                 || matches!(key.as_str(), "beneficiaryOnly" | "conflictTargetsLocation" | "paidConflictStrength")
                     && assault_troops_paid_strength(ability)
                 || key == "beneficiaryOnly" && shadow_medallion_search(ability)
+                || matches!(key.as_str(), "beneficiaryOnly" | "attachedHostBeneficiary" | "corpsFatherSearch")
+                    && corps_father_search(ability)
                 || matches!(key.as_str(), "medicalService" | "otherPlayerInfluenceCost") && medical_activation(ability)
                 || matches!(key.as_str(), "requireTargetControlled" | "requireTargetMultiple" | "rotateNamedCost")
                     && silent_majority_activation(ability)
@@ -1271,6 +1285,9 @@ impl Engine {
             && (!self.behavior(source)?.is_some_and(|behavior| behavior.id == "enhancement.assault-troops")
                 || !self.faction_enhancement_targets(source)?.iter().any(|seat| seat == actor))
         {
+            return Ok(false);
+        }
+        if corps_father_search(ability) && !self.father_beneficiary(actor, source)? {
             return Ok(false);
         }
         let own = !unstuck_placeholder(Some(source)) && source.controller_seat == actor;
@@ -2503,6 +2520,9 @@ impl Engine {
                 card.zone == ZoneName::InnerCircle && card.controller_seat == actor
             })
         {
+            return Ok(false);
+        }
+        if corps_father_search(ability) && !self.father_search_legal(actor, source)? {
             return Ok(false);
         }
         if let Some(cost) = ability.current_ability_cost.as_ref() {

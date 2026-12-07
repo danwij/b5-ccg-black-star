@@ -3768,6 +3768,10 @@ impl Engine {
                 } else {
                     actor.to_owned()
                 };
+                if let Some(draws) = self.context.priority_draws.as_mut() {
+                    draws.count(&seat, amount()?)?;
+                    return Ok(());
+                }
                 self.draw_for_effect(&seat, source_id, amount()?)?;
                 Ok(())
             }

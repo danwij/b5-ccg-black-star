@@ -1648,20 +1648,27 @@ impl Engine {
         if candidates.is_empty() {
             return rejected("A separate ready character with the required trait must rotate.");
         }
-        // `participationTacticPreviews` describes these two events.
-        guard(
-            self.behavior(self.instance(card_id)?)?.is_some_and(|b| {
-                matches!(
-                    b.id.as_str(),
-                    "event.ability-as-int-on-dip" | "event.obey"
-                )
-            }),
-            "participationTacticPreviews",
+        let tactics = self.participation_tactic_previews(
+            actor,
+            self.instance(card_id)?,
+            target_id.filter(|id| !id.is_empty()),
+            None,
+            None,
         )?;
         let mut options = Vec::with_capacity(candidates.len());
         let mut generations = Map::new();
         for entry in &candidates {
-            options.push(json!({ "id": entry.id, "label": self.def(entry)?.name }));
+            let mut option = Map::new();
+            option.insert("id".to_owned(), json!(entry.id));
+            if let Some(quotes) = &tactics {
+                let mine: Vec<&Value> = quotes
+                    .iter()
+                    .filter(|quote| quote.get("rotationRef").and_then(Value::as_str) == Some(entry.id.as_str()))
+                    .collect();
+                option.insert("participationTactics".to_owned(), json!(mine));
+            }
+            option.insert("label".to_owned(), json!(self.def(entry)?.name));
+            options.push(Value::Object(option));
             generations.insert(entry.id.clone(), Value::from(entry.entry_generation));
         }
         let sacrifice = event.damage_event;

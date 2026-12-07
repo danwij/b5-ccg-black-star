@@ -49,9 +49,6 @@ impl Engine {
             return Ok(());
         }
         let id = behavior.id.as_str();
-        let enhancement = behavior.enhancement.as_ref();
-        let group = behavior.group.as_ref();
-        let hand = source.zone == ZoneName::Hand;
         // economyProtectionPreviews
         if matches!(
             id,
@@ -59,12 +56,7 @@ impl Engine {
         ) {
             return unsupported("economyProtectionPreviews");
         }
-        // assetOpportunityPreviews: a military agenda previews only from the hand.
-        if (matches!(id, "agenda.war-footing" | "agenda.total-war") && hand)
-            || id == "group.saboteurs"
-        {
-            return unsupported("assetOpportunityPreviews");
-        }
+        // assetOpportunityPreviews is attached by the callers (asset_previews.rs).
         // fixedSupportPreviews
         if id == "group.influential-lords" {
             return unsupported("fixedSupportPreviews");
@@ -73,23 +65,11 @@ impl Engine {
         if id == "enhancement.the-eye" {
             return unsupported("eyeDevelopmentPreviews");
         }
-        // supportAssetPreviews
-        let half_psi = group
-            .and_then(|group| group.activated.as_ref())
-            .and_then(|activated| activated.sustained_boost.as_ref())
-            .is_some_and(|boost| boost.target_half_psi.is_some());
-        if enhancement.is_some_and(|e| e.initiative_ability_snapshot.is_some()) && !half_psi {
-            return unsupported("supportAssetPreviews: an initiative snapshot");
-        }
         // weaponSuppressionPreviews: only an ability that blanks participant weapons.
         if activated_of(&behavior)
             .is_some_and(|activated| activated.blank_participant_weapons.is_some())
         {
             return unsupported("weaponSuppressionPreviews");
-        }
-        // personalProtectionPreviews
-        if enhancement.is_some_and(|e| e.personal_protection.is_some()) {
-            return unsupported("personalProtectionPreviews");
         }
         // attachedMarkPreviews
         if matches!(id, "enhancement.badge-gloves" | "aftermath.be-seeing-you") {
@@ -356,10 +336,6 @@ impl Engine {
         // shadowStrikePreviews
         if id == "event.shadow-strike" && hand && safe {
             return unsupported("shadowStrikePreviews");
-        }
-        // participationTacticPreviews
-        if matches!(id, "event.ability-as-int-on-dip" | "event.obey") && hand && safe {
-            return unsupported("participationTacticPreviews");
         }
         Ok(())
     }

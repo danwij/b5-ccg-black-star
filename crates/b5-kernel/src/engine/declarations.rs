@@ -1887,6 +1887,7 @@ impl Engine {
                     | "activated-mark-payment"
                     | "activated-service-entries"
                     | "filtered-deck-search"
+                    | "corps-father-deck"
                     | "medical-service"
                     | "peace-tension-pair"
                     | "activated-healing-amount"
@@ -2211,6 +2212,9 @@ impl Engine {
         }
         if flow == Some("medical-service") {
             return self.finish_medical_service(actor, pending, option_ids);
+        }
+        if flow == Some("corps-father-deck") {
+            return self.finish_father_search(actor, pending, &option);
         }
         if flow == Some("filtered-deck-search") {
             return self.finish_shadow_medallion_search(actor, &option, pending);
