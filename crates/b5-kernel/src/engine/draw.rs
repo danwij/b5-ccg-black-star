@@ -1861,15 +1861,10 @@ impl Engine {
         if self.state.pending.is_some() {
             return Ok(());
         }
-        // `turn_order` drops eliminated seats, so count the active seats up to the one that just finished.
-        let base: Vec<&str> = if self.state.initiative.is_empty() {
-            self.state.factions.iter().map(|seat| seat.seat_id.as_str()).collect()
-        } else {
-            self.state.initiative.iter().map(String::as_str).collect()
-        };
-        let done = base.iter().position(|seat| *seat == finished).map_or(0, |index| index + 1);
-        let passed = self.turn_order().iter().filter(|seat| base.iter().take(done).any(|id| id == seat)).count();
-        self.state.cursor = length_i64(passed, "nextDrawSeat: cursor")?;
+        // An eliminated seat has left `turn_order`, so the cursor already points at the next one.
+        if self.turn_order().iter().any(|seat| seat == finished) {
+            self.state.cursor += 1;
+        }
         self.prompt_discard()
     }
 

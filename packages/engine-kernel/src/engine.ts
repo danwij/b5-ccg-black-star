@@ -10689,10 +10689,8 @@ export class Engine {
 
   private nextDrawSeat(finished: string): void {
     if (this.state.pending) return;
-    // turnOrder() drops eliminated seats, so count the active seats up to the one that just finished.
-    const base = this.state.initiative.length > 0 ? this.state.initiative : this.state.factions.map(seat => seat.seatId);
-    const done = base.slice(0, base.indexOf(finished) + 1);
-    this.state.cursor = this.turnOrder().filter(seatId => done.includes(seatId)).length;
+    // An eliminated seat has left turnOrder(), so the cursor already points at the next one.
+    if (this.turnOrder().includes(finished)) this.state.cursor += 1;
     this.promptDiscard();
   }
 
