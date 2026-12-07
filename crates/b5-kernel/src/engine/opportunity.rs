@@ -345,6 +345,12 @@ impl Engine {
         state
             .conflicts
             .retain(|conflict| !conflict.face_down || conflict.initiator_seat == viewer);
+        // TypeScript's public packet redacts a reference to a hidden card to null.
+        for conflict in &mut state.conflicts {
+            if conflict.card_instance_id.as_ref().is_some_and(|id| !state.instances.contains_key(id)) {
+                conflict.card_instance_id = None;
+            }
+        }
         for order in state.deck_order.values_mut() {
             order.clear();
         }
