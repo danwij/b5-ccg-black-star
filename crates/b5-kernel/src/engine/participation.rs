@@ -241,15 +241,11 @@ impl Engine {
         let behavior = printed_conflict(conflict)?;
         if let Some(rule) = conflict_part(&behavior) {
             guard_named(
-(rule.faction_service.is_some()
-                    || truthy(rule.psi_attack_sustain)
-                    || rule.multilateral_outcome.is_some()
-                    || rule.participant_any_traits.is_some()
-                    || truthy(rule.single_highest_participation)
+// The other outcome kinds act after participation and are guarded there.
+(rule.faction_service == Some(crate::model::ConflictBehaviorFactionService::Starfire)
+                    || rule.multilateral_outcome == Some(crate::model::ConflictBehaviorMultilateralOutcome::Serum)
                     || rule.highest_trait_participation.is_some()
-                    || rule.targeted_resolution.is_some()
-                    || truthy(rule.babylon_excalibur_military_support)
-                    || rule.civic_outcome.is_some_and(|kind| !matches!(kind, crate::model::ConflictBehaviorCivicOutcome::Agitation | crate::model::ConflictBehaviorCivicOutcome::Euphrates))).then_some(conflict.behavior_id.as_str()),
+                    || rule.targeted_resolution == Some(crate::model::ConflictBehaviorTargetedResolution::Dogfight)).then_some(conflict.behavior_id.as_str()),
 "participation: special conflict",
             )?;
         }
@@ -261,12 +257,8 @@ impl Engine {
                 continue;
             };
             let enhancement = behavior.enhancement.as_ref().is_some_and(|e| {
-                e.participant_cap_at_unrest.is_some()
-                    || truthy(e.forbid_opposed_elder_support)
-                    || e.host_participation.is_some()
-                    || e.host_cannot_oppose_controller_at_margin.is_some()
+                e.host_participation.is_some()
                     || e.half_psi_opposition_for_character_target.is_some()
-                    || truthy(e.lift_home_defense_restriction)
                     || e.continuity_policy
                         .is_some_and(|p| p != ContinuityCardPolicy::IsaPresident)
             });
@@ -613,6 +605,47 @@ impl Engine {
             }
         }
         let declared = !truthy(conflict.declaration_blanked_at_reveal);
+        if role == SupportOrOppose::Support
+            && card.controller_seat == conflict.initiator_seat
+            && declared
+            && rule.is_some_and(|r| truthy(r.psi_attack_sustain))
+            && conflict.psi_initial_support.is_none()
+            && self.def(card)?.primary_type == CardType::Character
+        {
+            let definition = self.def(card)?;
+            let refused = if rule.and_then(|r| r.continuity_policy) == Some(ContinuityCardPolicy::NuclearBluff) {
+                match self.live_conflict_card_target(conflict) {
+                    Some(target) => match self.def(target)?.printed_cost {
+                        Some(cost) => {
+                            self.reader().current_ability(card, &definition, AbilityName::Intrigue)? < (cost as f64) / 2.0
+                        }
+                        None => true,
+                    },
+                    None => true,
+                }
+            } else {
+                self.reader().current_ability(card, &definition, AbilityName::Psi)? < 5.0
+            };
+            if refused {
+                return Ok(false);
+            }
+        }
+        if role == SupportOrOppose::Oppose {
+            for source in self.reader().attached_cards(&card.id) {
+                if source.attached_to.as_deref() == Some(card.id.as_str())
+                    && source.converted_card_type == Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement)
+                    && self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && source.controller_seat == conflict.initiator_seat
+                    && let Some(margin) = self
+                        .behavior(source)?
+                        .and_then(|b| b.enhancement.as_ref()?.host_cannot_oppose_controller_at_margin)
+                    && (source.conversion_margin.unwrap_or(0) as f64) >= margin.0
+                {
+                    return Ok(false);
+                }
+            }
+        }
         let ignore_race =
             self.citizen_permission(card)? || self.mobilization_president(card, conflict)?
                 || self.ongoing_mothership_grant(card, conflict)?;
@@ -746,7 +779,12 @@ impl Engine {
                 && rule.is_some_and(|r| {
                     r.continuity_policy == Some(ContinuityCardPolicy::OnslaughtConflict)
                 });
+            let lifted = self
+                .active_host_enhancements(card)?
+                .iter()
+                .any(|effect| truthy(effect.lift_home_defense_restriction));
             if !at_war
+                && !lifted
                 && !onslaught
                 && !conflict_targets_controller(&self.state, conflict, &card.controller_seat)
             {
@@ -808,10 +846,14 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if !self
-            .contextual_participation_options(card, conflict, role)?
-            .is_empty()
+        let contextual = self.contextual_participation_options(card, conflict, role)?;
+        if !truthy(conflict.declaration_blanked_at_reveal)
+            && conflict_part(&self.conflict_behavior_for(conflict, card)?)
+                .is_some_and(|rule| truthy(rule.single_highest_participation))
         {
+            return Ok(!contextual.is_empty());
+        }
+        if !contextual.is_empty() {
             return Ok(true);
         }
         let chosen = self.participation_ability(card, conflict, role)?;
@@ -1168,6 +1210,16 @@ impl Engine {
         }
         let conflict_behavior = self.conflict_behavior_for(conflict, card)?;
         let rule = conflict_part(&conflict_behavior);
+        let primary = self.def(card)?.primary_type;
+        match rule.and_then(|rule| rule.multilateral_outcome) {
+            Some(crate::model::ConflictBehaviorMultilateralOutcome::Elections) if primary != CardType::Character => {
+                return Ok(false);
+            }
+            Some(crate::model::ConflictBehaviorMultilateralOutcome::Fight) if card.controller_seat == conflict.initiator_seat => {
+                return Ok(false);
+            }
+            _ => {}
+        }
         let ignore_race =
             self.citizen_permission(card)? || self.mobilization_president(card, conflict)?
                 || self.ongoing_mothership_grant(card, conflict)?;
@@ -1255,6 +1307,25 @@ impl Engine {
                     return Ok(false);
                 }
             }
+        }
+        if declared && let Some(traits) = rule.and_then(|r| r.participant_any_traits.as_ref()) {
+            if primary != CardType::Character {
+                return Ok(false);
+            }
+            let definition = self.def(card)?;
+            let mut any = false;
+            for r#trait in traits {
+                if self.has_character_trait(Some(card), &definition, r#trait)? {
+                    any = true;
+                    break;
+                }
+            }
+            if !any {
+                return Ok(false);
+            }
+        }
+        if !self.participant_caps_allow(card, &restricted, conflict)? {
+            return Ok(false);
         }
         if !self.narn_fleet_leaders_allow(&card.id, &restricted, conflict, joining_as_leader)? {
             return Ok(false);
@@ -1569,6 +1640,35 @@ impl Engine {
             .current_ability(previewed, &definition, ability)
     }
 
+    // ts: Engine.opposedElderSupportBlocked
+    /// R2 p62:e6: permission to use another ability does not lift a source-ability prohibition.
+    fn opposed_elder_support_blocked(&self, card: &CardInstance, conflict: &ConflictState) -> EngineResult<bool> {
+        let mut active = false;
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && !source.neutralized
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement.as_ref().is_some_and(|e| truthy(e.forbid_opposed_elder_support))
+                })
+                && !self.host_text_blanked(source)?
+            {
+                active = true;
+                break;
+            }
+        }
+        if !active {
+            return Ok(false);
+        }
+        let kind = self.def(card)?.primary_type;
+        let seat = faction(&self.state, &conflict.initiator_seat)?;
+        let elder = |race: &str, mark: MarkName| -> EngineResult<bool> {
+            Ok(kind == CardType::Fleet && self.loyal_to(card, Some(race))?
+                || kind == CardType::Character && self.mark_total(card, mark)? > 0.0)
+        };
+        Ok(elder("Vorlon", MarkName::Vorlon)? && self.faction_mark_total(seat, MarkName::Shadow)? > 0.0
+            || elder("Shadow", MarkName::Shadow)? && self.faction_mark_total(seat, MarkName::Vorlon)? > 0.0)
+    }
+
     // ts: Engine.abilityUseAllowed, for a participant
     pub(crate) fn ability_use_allowed(
         &self,
@@ -1590,6 +1690,9 @@ impl Engine {
                     .is_some_and(|h| h.generation == generation))
         {
             guard(true, "participation: a converted character")?;
+        }
+        if role == SupportOrOppose::Support && !conflict.multi_side && self.opposed_elder_support_blocked(card, conflict)? {
+            return Ok(false);
         }
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
@@ -1934,6 +2037,53 @@ impl Engine {
     ) -> EngineResult<Vec<Chosen>> {
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
+        let declared = !truthy(conflict.declaration_blanked_at_reveal);
+        let conflict_behavior = self.conflict_behavior_for(conflict, card)?;
+        let rule = conflict_part(&conflict_behavior).filter(|_| declared);
+        if rule.and_then(|r| r.targeted_resolution) == Some(crate::model::ConflictBehaviorTargetedResolution::TrialFire)
+            && let Some(seat) = conflict.target_faction_seat.as_deref()
+            && faction(&self.state, seat)?.ambassador_instance_id.as_deref() == Some(card.id.as_str())
+        {
+            let mut options = Vec::new();
+            for ability in ABILITIES {
+                if self.participation_ability_value(card, conflict, role, ability)? > 0.0
+                    && self.ability_use_allowed(card, ability, role, conflict, ability)?
+                {
+                    options.push(Chosen::plain(ability));
+                }
+            }
+            return Ok(options);
+        }
+        // A snapshot half Psi offers the plain abilities and the half before any conflict rule.
+        if let Some(options) = self.snapshot_half_options(card, conflict, role)? {
+            return Ok(options);
+        }
+        let definition = self.def(card)?;
+        if role == SupportOrOppose::Support
+            && rule.is_some_and(|r| truthy(r.babylon_excalibur_military_support))
+            && definition.primary_type == CardType::Fleet
+            && (super::traits::babylon5_fleet(&definition) || definition.name == "Excalibur")
+            && self.reader().current_ability(card, &definition, AbilityName::Military)? > 0.0
+            && self.ability_use_allowed(card, AbilityName::Military, role, conflict, AbilityName::Military)?
+        {
+            return Ok(vec![Chosen::plain(AbilityName::Military)]);
+        }
+        if rule.is_some_and(|r| truthy(r.single_highest_participation)) {
+            let mut values = Vec::new();
+            for ability in ABILITIES {
+                values.push((ability, self.participation_ability_value(card, conflict, role, ability)?));
+            }
+            let highest = values.iter().fold(0.0_f64, |high, (_, value)| high.max(*value));
+            let mut sources = values.iter().filter(|(_, value)| *value == highest).map(|(ability, _)| *ability);
+            return Ok(match (sources.next(), sources.next()) {
+                (Some(source), None)
+                    if highest > 0.0 && self.ability_use_allowed(card, source, role, conflict, source)? =>
+                {
+                    vec![Chosen::plain(source)]
+                }
+                _ => Vec::new(),
+            });
+        }
         if role == SupportOrOppose::Support
             && !blanked
             && behavior.as_ref().is_some_and(|b| {
@@ -1947,10 +2097,6 @@ impl Engine {
             } else {
                 Vec::new()
             });
-        }
-        // A snapshot half Psi offers the plain abilities and the half before any conflict rule.
-        if let Some(options) = self.snapshot_half_options(card, conflict, role)? {
-            return Ok(options);
         }
         if !truthy(conflict.declaration_blanked_at_reveal)
             && self
