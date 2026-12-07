@@ -656,7 +656,7 @@ impl HeuristicAgent {
                     PRESENT.iter().any(|key| option.at(key).truthy())
                         || LISTED.iter().any(|key| if *key == "markSearch" { option.at(key).truthy() } else { !option.at(key).arr().is_empty() })
                 });
-            if min > 0.0 && (developing || !options.iter().any(|o| ["pass", "decline", "none", "abstain"].contains(&o.at("id").s()))) {
+            if min > 0.0 && developing && !options.iter().any(|o| ["pass", "decline", "none", "abstain"].contains(&o.at("id").s())) {
                 return Ok(ids(ranked.iter().take(index(min)).map(|o| o.id.clone()).collect()));
             }
             return self.fallback.borrow_mut().decide(input);
