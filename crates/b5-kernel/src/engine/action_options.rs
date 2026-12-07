@@ -126,7 +126,7 @@ struct Performer {
 /// The collected options with the event cards that need an opportunity preview.
 #[derive(Default)]
 pub(crate) struct Collected {
-    options: Vec<Value>,
+    pub(crate) options: Vec<Value>,
     performers: Vec<Performer>,
     event_sources: Vec<(String, String)>,
 }
@@ -603,6 +603,9 @@ impl Engine {
             collected.options.extend(self.inspection_declaration_options(actor)?);
         }
         collected.options.extend(self.ongoing_counter_actions(actor)?);
+        collected.options.extend(self.martial_law_actions(actor)?);
+        self.reaction_actions(actor, mercenary, &mut collected)?;
+        self.shadowwatch_actions(actor, &mut collected)?;
         self.board_action_guards(actor)?;
         collected.options.extend(self.attachment_action_options(actor)?);
         self.zone_actions(actor, &mut collected)?;
@@ -977,15 +980,189 @@ impl Engine {
         guard(burn, "leadersWorldOptions: Let the Galaxy Burn")
     }
 
+    // ts: Engine.martialLawActions
+    pub(crate) fn martial_law_actions(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let mut options = Vec::new();
+        for source in self.continuity_sources(ContinuityCardPolicy::Martial, false)? {
+            if source.enhanced_faction_seat.as_deref() != Some(actor) {
+                continue;
+            }
+            for card in controlled(&self.state.instances, actor) {
+                if self.in_play(card)
+                    && self.def(card)?.primary_type == CardType::Fleet
+                    && !card.rotated
+                    && !card.neutralized
+                    && card.neutralized_at_turn != Some(self.state.turn)
+                    && !self.action_banned(card, "martial-law")?
+                    && self.can_rotate_card_for_cost(card)?
+                    && self.payment_spendable(faction(&self.state, actor)?)? >= self.host_rotate_influence_cost(card)?
+                {
+                    options.push(json!({
+                        "id": format!("martial-law:{}:{}:{}:{}", source.id, source.entry_generation, card.id, card.entry_generation),
+                        "label": format!("Rotate {} to enforce Martial Law", self.def(card)?.name),
+                    }));
+                }
+            }
+        }
+        Ok(options)
+    }
+
+    // ts: Engine.reactionRotators
+    pub(crate) fn reaction_rotators(&self, actor: &str, mark: Option<&str>) -> EngineResult<Vec<String>> {
+        let mut out = Vec::new();
+        for card in self.character_action_sources(actor, None)? {
+            if self.def(card)?.primary_type != CardType::Character
+                || !self.in_play(card)
+                || self.character_action_rotated(card)?
+                || card.neutralized
+                || card.neutralized_at_turn == Some(self.state.turn)
+                || self.action_banned(card, "reaction-cost")?
+                || !self.can_rotate_card_for_cost(card)?
+                || self.payment_spendable(faction(&self.state, actor)?)? < self.host_rotate_influence_cost(card)?
+            {
+                continue;
+            }
+            let marked = match mark {
+                None => true,
+                Some(kind) => self.mark_total(card, crate::model::MarkName::Conspiracy)? > 0.0
+                    || (kind == "either" && self.mark_total(card, crate::model::MarkName::Destiny)? > 0.0),
+            };
+            if marked {
+                out.push(card.id.clone());
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.reactionActions (Mindwalkers, Unity and Misdirection keep their stops)
+    pub(crate) fn reaction_actions(&self, actor: &str, mercenary: bool, collected: &mut Collected) -> EngineResult<()> {
+        if mercenary {
+            return Ok(());
+        }
+        for source in self.continuity_sources(ContinuityCardPolicy::Surprising, false)? {
+            let Some(target) = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id)) else {
+                continue;
+            };
+            if !self.in_play(target) {
+                continue;
+            }
+            let source_name = self.def(source)?.name.clone();
+            for id in self.reaction_rotators(actor, Some("either"))? {
+                let card = self.instance(&id)?;
+                if !self.action_banned(card, "surprising")? {
+                    self.character_action_offer(collected, card, json!({
+                        "id": format!("reaction-action:surprising:{}:{}:{}:{}", source.id, source.entry_generation, card.id, card.entry_generation),
+                        "label": format!("Rotate {}: add a Covert token to {source_name}", self.def(card)?.name),
+                    }), NativeCharacterActionKind::Effect, None)?;
+                }
+            }
+        }
+        if self.action_chance_ordinal(actor) == 0 {
+            for source in self.continuity_sources(ContinuityCardPolicy::MasterPlan, false)? {
+                if source.enhanced_faction_seat.as_deref() != Some(actor) {
+                    continue;
+                }
+                let opposable = self.state.conflicts.iter()
+                    .any(|c| c.status == ConflictStateStatus::Initiated && !c.multi_side);
+                let mut teep = false;
+                for id in self.reaction_rotators(actor, None)? {
+                    let card = self.instance(&id)?;
+                    if self.is_teep(card)? && !self.action_banned(card, "master-plan")? {
+                        teep = true;
+                        break;
+                    }
+                }
+                if opposable && teep {
+                    collected.options.push(json!({
+                        "id": format!("reaction-action:master-plan:{}:{}", source.id, source.entry_generation),
+                        "label": "Predict success or failure of every opposable conflict",
+                    }));
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.shadowwatchActions
+    pub(crate) fn shadowwatch_actions(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+        for source in self.continuity_sources(ContinuityCardPolicy::Shadowwatch, false)? {
+            for card in self.character_action_sources(actor, None)? {
+                let definition = self.def(card)?;
+                if self.effect_source_applies(source, card, Some(actor), &[])?
+                    && self.in_play(card)
+                    && definition.primary_type == CardType::Character
+                    && self.has_character_trait(Some(card), &definition, "Ranger")?
+                    && !self.character_action_rotated(card)?
+                    && !card.neutralized
+                    && card.neutralized_at_turn != Some(self.state.turn)
+                    && !self.action_banned(card, "shadowwatch")?
+                    && self.can_rotate_card_for_cost(card)?
+                    && self.payment_spendable(faction(&self.state, actor)?)? >= self.host_rotate_influence_cost(card)?
+                {
+                    self.character_action_offer(collected, card, json!({
+                        "id": format!("support-shadowwatch:{}:{}:{}:{}", source.id, source.entry_generation, card.id, card.entry_generation),
+                        "label": format!("Rotate {} to support Shadowwatch", definition.name),
+                    }), NativeCharacterActionKind::Effect, None)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.resolveActionNative, support-shadowwatch
+    pub(crate) fn resolve_shadowwatch(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let mut probe = Collected::default();
+        self.shadowwatch_actions(actor, &mut probe)?;
+        if !probe.options.iter().any(|o| o.get("id").and_then(Value::as_str) == Some(option)) {
+            return Err(EngineError::Rejected("That Ranger support is no longer legal.".to_owned()));
+        }
+        let parts: Vec<&str> = option.split(':').collect();
+        let (source_id, card_id) = match parts.as_slice() {
+            [_, source, _, card, ..] => ((*source).to_owned(), (*card).to_owned()),
+            _ => return Err(EngineError::Rejected("That Ranger support is no longer legal.".to_owned())),
+        };
+        self.rotate_for_cost(&card_id, actor)?;
+        let action_id = self.begin_card_action(&card_id, "shadowwatch")?;
+        let generation = self.instance(&card_id)?.entry_generation;
+        let turn = self.state.turn;
+        self.instance_mut(&source_id)?.shadowwatch_support.get_or_insert_default().push(
+            crate::model::CardInstanceShadowwatchSupport {
+                id: card_id, generation: JsNumber(generation as f64), action_id,
+                turn: JsNumber(turn as f64),
+            });
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.resolveActionNative, martial-law
+    pub(crate) fn resolve_martial_law(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if !self.martial_law_actions(actor)?.iter().any(|o| o.get("id").and_then(Value::as_str) == Some(option)) {
+            return Err(EngineError::Rejected("That Martial Law action changed.".to_owned()));
+        }
+        let parts: Vec<&str> = option.split(':').collect();
+        let (source_id, fleet_id) = match parts.as_slice() {
+            [_, source, _, fleet, ..] => ((*source).to_owned(), (*fleet).to_owned()),
+            _ => return Err(EngineError::Rejected("That Martial Law action changed.".to_owned())),
+        };
+        let source_generation = self.instance(&source_id)?.entry_generation;
+        self.rotate_for_cost(&fleet_id, actor)?;
+        let action_id = self.begin_card_action(&fleet_id, "martial-law")?;
+        let action = self.state.source_actions.iter_mut().flatten()
+            .find(|action| action.id == action_id)
+            .ok_or(EngineError::Invariant("the Martial Law card action"))?;
+        action.martial_law = Some(crate::model::CardActionRecordMartialLaw {
+            source_id, source_generation, actor: actor.to_owned(),
+        });
+        self.reconcile_martial_law()?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
     /// The families from `ongoingCounterActions` to `canReturnHostEnhancement`.
     fn board_action_guards(&self, actor: &str) -> EngineResult<()> {
         let turn = self.state.turn;
         // martialLawActions, shadowwatchActions and the reactionActions continuity sources
         for (kind, name) in [
-            (ContinuityCardPolicy::Martial, "martial"),
-            (ContinuityCardPolicy::Shadowwatch, "shadowwatch"),
-            (ContinuityCardPolicy::Surprising, "surprising"),
-            (ContinuityCardPolicy::MasterPlan, "master-plan"),
             (ContinuityCardPolicy::Misdirection, "misdirection"),
             (ContinuityCardPolicy::Mindwalkers, "mindwalkers"),
         ] {
