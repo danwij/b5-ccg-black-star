@@ -284,7 +284,7 @@ United Front is also attached to the ambassador, while R2:p130:e3 says it target
 
 ## Seen in games
 
-- **Very long games.** Seven of 188 self-play games pass turn 30 without a winner; other finished games end around turn 17. The TypeScript player does the same with the same decks and seeds, so it is not a port error. Played on in TypeScript, all seven end between turns 46 and 67. The two that were examined ended with both players out of cards and no winner. **Bug 3 is not the cause:** the Shadow War never began in any of the seven, and no player ever had a Major Victory margin. Weak play or decks are the likely reason. Whether bug 1 (neutralized cards stay rotated) plays a part has not been checked.
+- **Very long games.** Seven of 188 self-play games pass turn 30 without a winner; other finished games end around turn 17. The TypeScript player does the same with the same decks and seeds, so it is not a port error. Played on in TypeScript, all seven end between turns 46 and 67. The two that were examined ended with both players out of cards and no winner. **Bug 3 is not the cause:** the Shadow War never began in any of the seven, and no player ever had a Major Victory margin. Weak play or decks are the likely reason. **Bug 1 shows up in one of those two** (narn-war v centauri-shadows, seed 11): G'Kar, one side's ambassador, is neutralized on turn 3 and is still neutralized and rotated at the start of every later turn until the game ends on turn 66. That side stays at 7 power. This may be why nobody wins; replaying the game with bug 1 fixed will show it. The other game (drakh-pawns v minbari-home-warriors, seed 11) has no such card, so bug 1 does not explain that one.
 
 ## Questions that need a ruling or source check
 

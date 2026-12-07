@@ -115,6 +115,10 @@ fn mark_key(mark: MarkName) -> &'static str {
     }
 }
 
+fn empty_marks() -> PublicCardMarks {
+    PublicCardMarks { conspiracy: None, destiny: None, doom: None, strife: None, shadow: None, vorlon: None }
+}
+
 fn set_mark(marks: &mut PublicCardMarks, mark: MarkName, amount: i64) {
     let slot = match mark {
         MarkName::Conspiracy => &mut marks.conspiracy,
@@ -1249,15 +1253,10 @@ impl Engine {
         } else {
             None
         };
-        guard(
-            character.is_some_and(|c| {
-                c.excluded_replacement_marks
-                    .as_ref()
-                    .is_some_and(|marks| !marks.is_empty())
-                    || yes(c.bonus_transferred_mark_types)
-            }),
-            "finishReplace: mark exclusions, bonuses or treatment",
-        )?;
+        let excluded: Vec<MarkName> = character
+            .and_then(|c| c.excluded_replacement_marks.clone())
+            .unwrap_or_default();
+        let bonus_marks = character.is_some_and(|c| yes(c.bonus_transferred_mark_types));
         let successor = self.successor_terms(target, replacement)?;
         let cost = if free {
             self.agenda_round_fee(actor)?
@@ -1391,6 +1390,7 @@ impl Engine {
                 marks.push((mark, amount));
             }
         }
+        marks.retain(|(mark, _)| !excluded.contains(mark));
         let temporary = native_marks.then(|| {
             target
                 .temporary_mark_grants
@@ -1402,7 +1402,7 @@ impl Engine {
                     grant.amount = selected_count(&format!("temporary:{index}"), grant.amount);
                     grant
                 })
-                .filter(|grant| grant.amount > 0)
+                .filter(|grant| grant.amount > 0 && !excluded.contains(&grant.mark))
                 .collect::<Vec<_>>()
         });
         let purged = match (native_marks, target.purged_attached_marks.clone()) {
@@ -1509,7 +1509,12 @@ impl Engine {
                     self.remove_instance(id, ZoneName::Discard)?;
                     continue;
                 }
-                self.transfer_attachment(id, replacement_id, generation, transfer_marks)?;
+                // An active host grant follows the attachment unless it holds an excluded mark.
+                let follows = transfer_marks && self.instance(id)?.provided_host_marks_state.as_deref()
+                    .is_none_or(|grant| !grant.active || [MarkName::Conspiracy, MarkName::Destiny, MarkName::Doom,
+                        MarkName::Strife, MarkName::Shadow, MarkName::Vorlon].into_iter()
+                        .all(|mark| grant.marks.get(mark).is_none() || !excluded.contains(&mark)));
+                self.transfer_attachment(id, replacement_id, generation, follows)?;
             }
         }
         let mut carried = Vec::new();
@@ -1547,6 +1552,24 @@ impl Engine {
                 MarkName::Vorlon => &mut card.marks.vorlon,
             };
             *slot = Some(slot.unwrap_or(0) + amount);
+        }
+        for mark in &excluded {
+            let raw = self.attached_mark_total_raw(self.instance(replacement_id)?, *mark)?;
+            let raw = super::helpers::safe_integer(raw, "an excluded attached mark")?;
+            let card = self.instance_mut(replacement_id)?;
+            let purged = card.purged_attached_marks.get_or_insert_with(|| Box::new(empty_marks()));
+            set_mark(purged, *mark, raw);
+        }
+        if bonus_marks {
+            for mark in MARKS {
+                let card = self.instance(replacement_id)?;
+                let printed = self.def(card)?.printed_marks.get(mark).unwrap_or(0) as f64;
+                if self.mark_total(card, mark)? > printed && self.mark_gain_allowed(card, mark)? {
+                    let card = self.instance_mut(replacement_id)?;
+                    let next = card.marks.get(mark).unwrap_or(0) + 1;
+                    set_mark(&mut card.marks, mark, next);
+                }
+            }
         }
         self.complete_character_entry(replacement_id, controller, b.map(|b| &**b))?;
         if self.behavior(self.instance(replacement_id)?)?.is_some_and(|behavior| {
