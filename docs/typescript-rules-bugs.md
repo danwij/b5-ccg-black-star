@@ -2,7 +2,7 @@
 
 Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expect each one there too. Mistakes that were only in Rust do not belong here.
 
-**Fixed: 1-9, 27 and 28**, on branch `rules-fixes`. Every other bug is still open. A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
+**Fixed: 1-9, 27 and 28**, on branch `rules-fixes`. **The review is paused** until the Rust port is done. Bugs 10-26 are open, and 29 and 30 still have to be reproduced. A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
 
 | # | Fixed in | Rust |
 | --- | --- | --- |
@@ -18,9 +18,14 @@ Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expec
 | 27 | `791220cb` | Fixed |
 | 28 | `5c619a06` | Fixed |
 
+**Tests for the open bugs**
+
+- Bug 10: five shared cases on branch `rules-fixes-open`, one commit on top of `rules-fixes`. Three fail until it is fixed. Bidding more than 1 at once has no case yet.
+- Bugs 11-26: vitest tests in commit `7cf27c61` (`packages/rules-fixtures/src/rules-bugs.test.ts`), written as expected failures. They still have to be turned into shared cases and matrix tables (a matrix for 13, 24 and 25).
+
 The sections below describe the engine before the fixes.
 
-**Result so far:** 28 bugs, 4 questions that need a ruling or a source check, and 1 observation from games.
+**Result so far:** 28 bugs, 2 possible bugs that have not been reproduced, 4 questions that need a ruling or a source check, and 1 observation from games.
 
 - Bugs 1-24 and questions A-D come from a review against the rulebook on 7 December 2026, at commit `be20ab42`. The code for 1, 3, 4, 5, 9 and 16 was read again separately and matches the description.
 - Bugs 25-26 and the observation come from the Rust port and its self-play games.
@@ -30,7 +35,7 @@ The sections below describe the engine before the fixes.
 
 - **R1** is `rule_books/1. B5r13.md` (Psi Corps v1.3b). **R2** is `packages/card-catalog/data/rulings-r2.json`, cited by entry id.
 - Engine line numbers refer to `packages/engine-kernel/src/engine.ts` unless another file is named. Card bindings are in `packages/card-behaviors/src/card-rules.v1.json`.
-- **Reproduced** means a temporary test ran the engine and showed the wrong result. Several of those tests set up the board directly instead of playing a full game. The tests were removed afterwards.
+- **Reproduced** means a test ran the engine and showed the wrong result. Several of those tests set up the board directly instead of playing a full game. The fixed bugs keep their tests as shared cases.
 - **From code** means the conclusion comes from reading the code only.
 - The Rust port is checked for parity with TypeScript, so expect the same bugs there. I confirmed two copies by search: the unsupported-war win (`crates/b5-kernel/src/engine/conflict_scoring.rs:945`) and the single highest mercenary bid (`crates/b5-kernel/src/engine/action_end.rs:153`). Fixes need to land in both engines.
 
@@ -66,6 +71,8 @@ The sections below describe the engine before the fixes.
 | 26 | Death of a Planet is offered without a Techno-mage, then refused | Low | Reproduced |
 | 27 | When Duty Calls accepts characters that are not neutralized | Medium | Reproduced |
 | 28 | 16 Won aftermaths can only be played by the initiator | Medium | Reproduced |
+| 29 | Possible: four aftermaths ignore printed Shadow and Vorlon Marks | Not rated | From code, not reproduced |
+| 30 | Possible: a character who only led a fleet cannot be targeted as a participant | Not rated | From code, not reproduced |
 
 ## Turn structure and victory
 
@@ -275,6 +282,18 @@ United Front is also attached to the ambassador, while R2:p130:e3 says it target
 - **Cards:** Acclaim, Bread and Circuses, Death of Culture, Dedicated Assistant, Exploit Opportunities, Glory, It Stops Here, Jason's Gift, Pushing Limits, Retribution, Secondary Experience, Successful Manipulation, The One, Universal Enemy, War Hero, When Duty Calls.
 - **Result:** After Narn won a conflict, the Human player could not play Retribution on a Narn participant, which is what the card is for.
 
+### 29. Possible: printed marks are ignored
+
+- **Seen in code:** The Long Night and Vorlons Ascendent (`own-supporting-with-mark`) and Shadow Retribution and The Vorlons Respond (`requireConflictParticipantHasMark`) read only the marks a card has gained, not the marks printed on it. The last two also accept a marked character who opposed, although the cards say "supported by".
+- **To do:** Reproduce with shared cases first.
+
+### 30. Possible: fleet leaders are not participants for some aftermaths
+
+- **Rule:** A character who led a fleet that participated is a participant character (R1 pp. 14, 19).
+- **Seen in code:** `unprotectedAftermathTargets` skips leaders unless the binding has `allowParticipantLeaders`.
+- **Careful:** A leader did not "support" (clarification C18). R2:p5:e3 seems to say the opposite in its first sentence, probably a lost "not".
+- **To do:** Reproduce with shared cases first, then check each card's wording.
+
 ## Single cards
 
 ### 16. Ipsha Battleglobe pays instead of costing
@@ -326,6 +345,7 @@ United Front is also attached to the ambassador, while R2:p130:e3 says it target
 - **A. Collective healing.** R1 p. 22 heals the ambassador when *all* Inner Circle characters rotate to heal, and the ambassador belongs to the Inner Circle. `collectiveHeal`, line 32822, requires only the others. An ambassador with no other Inner Circle characters never qualifies. The specification says "all relevant" characters, which does not settle it.
 - **B. Resolve-first conflicts.** Disruption (`owner:384`), Removed from Power (1227) and Seeds of Anarchy (1312) are set to resolve first, but their catalog text does not say so. Check the physical cards.
 - **C. War reward at the minimum.** When the target is already at 3 influence, the winner of an uncontested war gains nothing (line 32804). R1 p. 24 lists the loss and the gain separately and does not call it a transfer.
+- **Debt of Gratitude.** The catalog prints "Won", and the engine follows that. An older project note said "Won Participant" without a source. If the physical card says Participant, undo its part of bug 8.
 - **D. Catalog data.** `docs/remaining-tactics-seven.md:21` calls Hidden Agent a Lost aftermath, while the catalog says Won Intrigue. Public Outcry has no printed conditions in the catalog. Check both cards before changing their bindings.
 
 ## What the review covered
@@ -334,4 +354,4 @@ United Front is also attached to the ambassador, while R2:p130:e3 says it target
 - **Scanned by script, all 1,729 enabled cards:** aftermath conditions and persistence, conflict types, and Unique, Limited and Multiple status. The status scan found no bugs.
 - **Read by eye:** a sample of the cards with short bindings, compared with their text.
 - **Not covered:** most complex card effects, contingencies, event reversal, treaty and civil-war merging, Crusade piles, and the computer players. `engine.ts` is about 34,000 lines and was not read in full, so more card-level bugs are likely.
-- **Not run:** the full test suite. No engine, binding or test file was changed.
+- **Not run during the review:** the full test suite. The fixes came later; see the table at the top.
