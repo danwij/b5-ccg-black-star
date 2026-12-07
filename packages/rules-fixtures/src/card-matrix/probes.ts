@@ -1932,7 +1932,8 @@ export function probeMechanism(plan: CardTestPlan): void {
     };
     must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
     expect(aftermath.zone).toBe("support");
-    expect(aftermath.attachedTo).toBeTruthy();
+    if (behavior.aftermath?.factionAftermath) expect(aftermath.enhancedFactionSeat).toBe(HUMAN);
+    else expect(aftermath.attachedTo).toBeTruthy();
     if (behavior.aftermath?.optionalFreeDrawCount) expect(engine["freeDrawCounts"](HUMAN).maximum).toBe(behavior.aftermath.optionalFreeDrawCount);
     if (behavior.aftermath?.boostAbilityUsedInConflict) {
       const host = engine.state.instances[aftermath.attachedTo!];

@@ -1861,7 +1861,7 @@
                   "asAbility": "diplomacy"
                 }
               ],
-              "won": true,
+              "won": false,
               "rewardThresholdMet": null,
               "contested": null,
               "support": 0,

@@ -201,7 +201,7 @@ export function probeAuditMarkAftermath(definition: CardDefinition, peer?: CardD
   const engine = funded(), source = injectCard(engine, HUMAN, definition, "hand");
   const target = injectCard(engine, HUMAN, peer ?? catalogMap().get("fixture.human.diplomat")!, "support");
   const conflict = conflictFor(engine, target.id);
-  conflict.commitments[0].role = "support"; conflict.won = true; conflict.status = "resolved";
+  conflict.commitments[0].role = "support"; conflict.won = definition.id !== "owner:997"; conflict.status = "resolved";
   const mark = markAftermathExpectations[definition.id as keyof typeof markAftermathExpectations];
   const before = target.marks[mark] ?? 0;
   assertAuditReplay(engine, () => {

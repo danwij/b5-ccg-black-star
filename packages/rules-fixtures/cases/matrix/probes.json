@@ -9385,8 +9385,8 @@
         },
         {
           "op": "expect",
-          "path": "state.instances[\"${sourceInstance}\"].attachedTo",
-          "defined": true
+          "path": "state.instances[\"${sourceInstance}\"].enhancedFactionSeat",
+          "equals": "seat-human"
         }
       ]
     },

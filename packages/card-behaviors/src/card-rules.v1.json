@@ -10169,7 +10169,7 @@
     {
       "id": "aftermath.racial-hatred",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": false,
         "needsParticipant": false,
         "needsSupported": false,
         "conflictTypes": [],
@@ -12434,11 +12434,13 @@
       "id": "aftermath.rivalry",
       "aftermath": {
         "settlement": "rivalry",
-        "target": "initiator-faction",
-        "needsWon": false,
+        "target": "any-faction",
+        "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "diplomacy"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "validateTargetEntries": true,
@@ -18368,14 +18370,15 @@
         "immediate": false,
         "useSelectedFilter": false,
         "validateTargetEntries": true,
-        "needsWon": null,
+        "needsWon": true,
         "target": "none",
         "requireBabylon4Conflict": true,
         "ops": [
           {
             "op": "offerDiscardedConflict"
           }
-        ]
+        ],
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -27346,7 +27349,10 @@
         "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "diplomacy",
+          "military"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "own-ambassador",
@@ -27363,10 +27369,12 @@
     {
       "id": "aftermath.part-dip-1",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "diplomacy"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "participant",
@@ -27382,10 +27390,12 @@
     {
       "id": "aftermath.part-int-1",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "intrigue"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "participant",
@@ -27401,7 +27411,7 @@
     {
       "id": "aftermath.part-lead-1",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
         "conflictTypes": [
@@ -27422,32 +27432,34 @@
     {
       "id": "aftermath.part-doom",
       "aftermath": {
-        "needsWon": true,
-        "needsParticipant": true,
+        "needsWon": false,
+        "needsParticipant": false,
         "needsSupported": false,
         "conflictTypes": [],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "participant",
+        "target": "any-participant",
         "ops": [
           {
             "op": "addMark",
             "mark": "doom",
             "amount": 1
           }
-        ]
+        ],
+        "requireTargetInitiatorFaction": true,
+        "validateTargetEntries": true
       }
     },
     {
       "id": "aftermath.amb-lose-dip-2",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": false,
         "needsParticipant": false,
         "needsSupported": false,
         "conflictTypes": [],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "character",
+        "target": "any-ambassador",
         "ops": [
           {
             "op": "printedAbility",
@@ -27455,7 +27467,8 @@
             "amount": -2
           }
         ],
-        "simpleAmbassadorTarget": true
+        "simpleAmbassadorTarget": true,
+        "requireTargetInitiatorFaction": true
       }
     },
     {
@@ -27483,10 +27496,12 @@
     {
       "id": "aftermath.part-psi-2",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "psi"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "any-participant",
@@ -27793,10 +27808,12 @@
     {
       "id": "aftermath.fleet-mil-2",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "military"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "damaged-fleet",
@@ -27831,10 +27848,12 @@
     {
       "id": "aftermath.part-assistant-dip-2",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "diplomacy"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "participant",
@@ -28266,10 +28285,12 @@
     {
       "id": "aftermath.wear-and-tear",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "military"
+        ],
         "immediate": true,
         "useSelectedFilter": false,
         "target": "none",
@@ -28284,10 +28305,12 @@
     {
       "id": "aftermath.heavy-losses",
       "aftermath": {
-        "needsWon": true,
+        "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "military"
+        ],
         "immediate": true,
         "useSelectedFilter": false,
         "target": "none",
@@ -28305,7 +28328,9 @@
         "needsWon": null,
         "needsParticipant": true,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "military"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "participant-fleet",
@@ -28966,13 +28991,15 @@
     {
       "id": "aftermath.united-front",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "diplomacy"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "own-ambassador",
+        "target": "none",
         "remainsInPlay": true,
         "hostAbilityWhile": {
           "ability": "diplomacy",
@@ -28981,7 +29008,7 @@
           "whileInitiatorIsController": true
         },
         "ops": [],
-        "simpleAmbassadorTarget": true
+        "factionAftermath": true
       }
     },
     {
@@ -29254,10 +29281,12 @@
     {
       "id": "aftermath.war-hero",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "military"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "own-ambassador",
@@ -29343,7 +29372,9 @@
         "needsWon": null,
         "needsParticipant": false,
         "needsSupported": false,
-        "conflictTypes": [],
+        "conflictTypes": [
+          "military"
+        ],
         "immediate": false,
         "useSelectedFilter": false,
         "target": "character",
@@ -29377,7 +29408,7 @@
     {
       "id": "aftermath.stolen-spoils",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": true,
         "needsSupported": true,
         "conflictTypes": [],
@@ -29950,7 +29981,7 @@
     {
       "id": "aftermath.shadow-retribution",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
         "conflictTypes": [],
@@ -29967,13 +29998,14 @@
             "op": "loseVorlonInfluence",
             "amount": 2
           }
-        ]
+        ],
+        "anyPlayerMayPlay": true
       }
     },
     {
       "id": "aftermath.the-vorlons-respond",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": false,
         "needsSupported": false,
         "conflictTypes": [],
@@ -29990,7 +30022,8 @@
             "op": "loseShadowInfluence",
             "amount": 2
           }
-        ]
+        ],
+        "anyPlayerMayPlay": true
       }
     },
     {
@@ -31914,7 +31947,7 @@
     {
       "id": "aftermath.in-the-spotlight",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": true,
         "needsSupported": true,
         "conflictTypes": [],
@@ -31936,7 +31969,7 @@
     {
       "id": "aftermath.to-the-victor",
       "aftermath": {
-        "needsWon": null,
+        "needsWon": true,
         "needsParticipant": true,
         "needsSupported": true,
         "conflictTypes": [],

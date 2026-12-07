@@ -1132,8 +1132,13 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if truthy(behavior.require_own_non_neutralized_participant_fleet) {
-            guard(true, "participantFleets")?;
+        if truthy(behavior.require_own_non_neutralized_participant_fleet)
+            && !self
+                .participant_fleet_cards(conflict)?
+                .iter()
+                .any(|fleet| fleet.controller_seat == seat_id && !fleet.neutralized)
+        {
+            return Ok(false);
         }
         if truthy(behavior.require_location_captured_this_conflict)
             && conflict.locations_captured_ids.is_empty()

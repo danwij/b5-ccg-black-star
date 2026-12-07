@@ -28665,6 +28665,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
       if(effect?.collarGun && (!host || !this.collarGunTarget(actor,host,conflict)))return false;
       if(effect?.conditionAftermath==="universal"&&(!host||!this.universalConflictAbility(host,conflict)))return false;
       if(effect?.vulnerableAmbassador && host?.controllerSeat!==conflict.initiatorSeat)return false;
+      if(effect?.requireTargetInitiatorFaction && this.targetSeat([id],actor)!==conflict.initiatorSeat)return false;
       if(effect?.recoveryService==="cult"&&host?.zone!=="innerCircle")return false;
       if(host && actor!==host.controllerSeat && host.id===faction(this.state,host.controllerSeat).ambassadorInstanceId && this.hostHasAftermathFlag(host,"blocksOtherPlayersAftermaths"))return false;
       if(host && this.crusadeProtected(host))return false;

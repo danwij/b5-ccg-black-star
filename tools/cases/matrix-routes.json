@@ -24579,5 +24579,28 @@
         ]
       }
     }
+  },
+  {
+    "from": "38740523c8aab233",
+    "to": "38740523c8aab233-lost",
+    "when": {
+      "args": {
+        "subject": [
+          "owner:997"
+        ]
+      },
+      "nameIncludes": "layer mechanism"
+    }
+  },
+  {
+    "from": "38740523c8aab233-character",
+    "to": "38740523c8aab233-character-lost",
+    "when": {
+      "args": {
+        "subject": [
+          "owner:997"
+        ]
+      }
+    }
   }
 ]
