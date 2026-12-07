@@ -1155,12 +1155,10 @@ impl Engine {
         if effect.first_action_only != Some(true) {
             return Ok(true);
         }
-        if self.state.immediate_declaration.is_some() || self.state.phase == PhaseName::Action {
-            return unsupported(
-                "firstActionConflictAllowed: an action-round or immediate declaration",
-            );
+        match self.state.immediate_declaration.as_ref() {
+            Some(frame) if frame.actor == actor => Ok(frame.ordinal == 0),
+            _ => Ok(self.state.phase == PhaseName::Action && self.action_chance_ordinal(actor) == 0),
         }
-        Ok(false)
     }
 
     // ts: Engine.controlConflictAdmission
