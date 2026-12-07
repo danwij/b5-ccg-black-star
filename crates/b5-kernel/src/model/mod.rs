@@ -24,6 +24,7 @@ pub use js::{ArrayIndexKey, JsNumber, JsRecord};
 
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
+use std::cell::Cell;
 
 /// Reads an optional field that is present. A missing field takes the `default` instead, so only
 /// a present value reaches this function, and `null` is read as the inner type's `null` (an error
@@ -33,7 +34,38 @@ where
     D: Deserializer<'de>,
     T: Deserialize<'de>,
 {
-    T::deserialize(deserializer).map(Some)
+    if !REDACTED_NULLS.with(Cell::get) {
+        return T::deserialize(deserializer).map(Some);
+    }
+    // A redacted `null` in a field that cannot hold one reads as missing; a nullable field keeps it.
+    let value = Value::deserialize(deserializer)?;
+    let null = value.is_null();
+    match T::deserialize(value) {
+        Ok(read) => Ok(Some(read)),
+        Err(_) if null => Ok(None),
+        Err(error) => Err(serde::de::Error::custom(error)),
+    }
+}
+
+thread_local! {
+    /// Set only while [`MatchState::from_redacted_value`] reads a public reconstruction.
+    static REDACTED_NULLS: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Read `T` with [`MatchState::from_redacted_value`]'s treatment of redacted `null`s.
+pub fn read_redacted<T: serde::de::DeserializeOwned>(value: Value) -> Result<T, serde_json::Error> {
+    REDACTED_NULLS.with(|flag| flag.set(true));
+    let _reset = RedactedNulls;
+    serde_json::from_value(value)
+}
+
+/// Clears [`REDACTED_NULLS`] when the read ends, also on an error.
+struct RedactedNulls;
+
+impl Drop for RedactedNulls {
+    fn drop(&mut self) {
+        REDACTED_NULLS.with(|flag| flag.set(false));
+    }
 }
 
 /// Reads a required nullable field. Naming a function here also stops serde from treating the
@@ -93,6 +125,13 @@ impl MatchState {
     /// Read a checkpoint as produced by the TypeScript `Engine.snapshot()`.
     pub fn from_value(value: Value) -> Result<Self, serde_json::Error> {
         serde_json::from_value(value)
+    }
+
+    /// Read a public reconstruction (ts: nativePublicState), where the redactor has replaced
+    /// hidden references with `null`: in an optional field that cannot hold `null` it reads as
+    /// missing, as TypeScript's optional reads see no value. Required fields still fail.
+    pub fn from_redacted_value(value: Value) -> Result<Self, serde_json::Error> {
+        read_redacted(value)
     }
 
     /// Write the checkpoint back to JSON. Struct fields come out in declaration order, record

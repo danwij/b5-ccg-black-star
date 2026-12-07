@@ -2148,7 +2148,7 @@ impl Engine {
             if let Some(receipt) = recycle_receipt
                 && let Some(operation) = self.state.operations.iter_mut().find(|op| op.id == receipt)
             {
-                operation.retrieval_hand_key = Some(card.secret_key.clone());
+                operation.retrieval_hand_key = Some(Some(card.secret_key.clone()));
             }
             if let Some(queue) = &self.state.aftermath_recovery_queue
                 && let Some(receipt) = self.state.operations.iter_mut().rev().find(|op| {
@@ -2157,12 +2157,12 @@ impl Engine {
                         && op.aftermath_play_id == queue.play_id && !op.reversed
                 })
             {
-                receipt.retrieval_hand_key = Some(card.secret_key.clone());
+                receipt.retrieval_hand_key = Some(Some(card.secret_key.clone()));
             }
             if let Some(duel) = &retrieval.after_duel
                 && let Some(receipt) = self.state.operations.iter_mut().find(|op| op.id == duel.operation_id)
             {
-                receipt.retrieval_hand_key = Some(card.secret_key.clone());
+                receipt.retrieval_hand_key = Some(Some(card.secret_key.clone()));
             }
         }
         self.state.pending_discard_retrieval = None;

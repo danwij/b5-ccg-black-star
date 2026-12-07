@@ -12714,7 +12714,7 @@ pub struct OperationRecord {
     #[serde(rename = "restoredHostGeneration", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub restored_host_generation: Option<i64>,
     #[serde(rename = "retrievalHandKey", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub retrieval_hand_key: Option<String>,
+    pub retrieval_hand_key: Option<Option<String>>,
     #[serde(rename = "cardReturn", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub card_return: Option<OperationRecordCardReturn>,
     #[serde(rename = "removedRelation", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]

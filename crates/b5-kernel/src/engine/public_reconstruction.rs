@@ -332,6 +332,18 @@ fn trailing_serial(id: &str) -> i64 {
     id.get(id.len() - digits..).and_then(|tail| tail.parse().ok()).unwrap_or(0)
 }
 
+/// A reconstructed world, read with redacted `null`s missing from optional fields that cannot
+/// hold `null`; a `null` a required field or array cannot hold is a named stop.
+fn read_reconstruction<T: serde::de::DeserializeOwned>(base: Value) -> EngineResult<T> {
+    crate::model::read_redacted(base).map_err(|error| {
+        if error.to_string().starts_with("invalid type: null") {
+            EngineError::Unsupported("reconstruction: a redacted required reference")
+        } else {
+            EngineError::InvalidContent(error.to_string())
+        }
+    })
+}
+
 impl Engine {
     fn agenda_hidden(&self, reference: Option<&String>) -> EngineResult<bool> {
         let Some(behavior) = get_behavior(reference.map(String::as_str))? else {
@@ -582,7 +594,7 @@ impl Engine {
                 );
             }
         }
-        *self.state = MatchState::from_value(base).map_err(|error| EngineError::InvalidContent(error.to_string()))?;
+        *self.state = read_reconstruction(base)?;
         self.prime_monitored_public_state_with(&sequences)?;
         let world = to_value(&self.state)?;
         let ids = ["/conflicts", "/sourceActions", "/operations"]
@@ -646,5 +658,38 @@ impl Engine {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::OperationRecord;
+
+    fn operation(source: Value) -> Value {
+        json!({"id": "op-1", "kind": "damage", "seatId": "seat-1", "amount": 1, "reversible": true,
+            "reversed": false, "sourceInstanceId": source, "retrievalHandKey": null})
+    }
+
+    #[test]
+    fn a_redacted_operation_source_reads_as_missing() -> EngineResult<()> {
+        assert!(serde_json::from_value::<OperationRecord>(operation(Value::Null)).is_err());
+        let read: OperationRecord = read_reconstruction(operation(Value::Null))?;
+        assert_eq!(read.source_instance_id, None);
+        assert_eq!(read.retrieval_hand_key, Some(None));
+        let kept: OperationRecord = read_reconstruction(operation(json!("inst-3")))?;
+        assert_eq!(kept.source_instance_id.as_deref(), Some("inst-3"));
+        Ok(())
+    }
+
+    #[test]
+    fn a_redacted_required_reference_stops() {
+        let mut value = operation(json!("inst-3"));
+        value["id"] = Value::Null;
+        let read = read_reconstruction::<OperationRecord>(value);
+        assert!(
+            matches!(read, Err(EngineError::Unsupported("reconstruction: a redacted required reference"))),
+            "{read:?}"
+        );
     }
 }

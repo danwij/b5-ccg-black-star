@@ -1065,7 +1065,7 @@ impl Engine {
                     card.zone == ZoneName::Hand
                         && card.owner_seat == op.seat_id
                         && any_entry(card)
-                        && op.retrieval_hand_key.as_ref().is_none_or(|key| key == &card.secret_key)
+                        && op.retrieval_hand_key.as_ref().is_none_or(|key| key.as_ref() == Some(&card.secret_key))
                 }) {
                     let card_id = card.id.clone();
                     let name = self.def(card)?.name.clone();
