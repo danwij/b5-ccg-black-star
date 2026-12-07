@@ -58,9 +58,8 @@ impl Engine {
         conflict: &str,
         targets: &[String],
     ) -> EngineResult<Option<Engine>> {
-        let mut q = initial.clone();
-        q.context.planning_actor = Some(actor.to_owned());
-        q.state.pending = None;
+        // TypeScript builds a new planning engine over a copy of the base.
+        let mut q = initial.what_if_world(actor);
         q.finish_aftermath_play(actor, source, conflict, targets, CasualtyChoice::default())?;
         let mut done = None;
         q.replacement_followup_branches(actor, 1, &mut |settled, steps| {
