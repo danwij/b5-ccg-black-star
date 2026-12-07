@@ -735,16 +735,10 @@ impl Engine {
         if truthy(commitment.half_contribution) && !substitute_psi {
             value = (value / 2.0).ceil();
         }
-        guard(
-            source == AbilityName::Psi
-                && self
-                    .state
-                    .source_actions
-                    .iter()
-                    .flatten()
-                    .any(|action| action.boost.is_some()),
-            "sustainedPsiModifier",
-        )?;
+        // The role is support or oppose: other entries returned 0 above.
+        if source == AbilityName::Psi {
+            value += self.sustained_psi_modifier(card, true);
+        }
         if conflict.status == ConflictStateStatus::Canceled {
             return Ok(0.0);
         }

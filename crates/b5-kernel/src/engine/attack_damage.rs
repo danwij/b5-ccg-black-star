@@ -381,6 +381,35 @@ impl Engine {
             + self.attached_mark_total(card, mark)?)
     }
 
+    // ts: Engine.sustainedPsiModifier
+    /// `contribution` reads psiContribution, otherwise psiAttackedPenalty.
+    pub(crate) fn sustained_psi_modifier(&self, target: &CardInstance, contribution: bool) -> f64 {
+        let mut sum = 0.0;
+        for action in self.state.source_actions.iter().flatten() {
+            let Some(boost) = action.boost.as_ref() else { continue };
+            if action.stopped == Some(true)
+                || !self.in_play(target)
+                || !action_active(&self.state, Some(&action.id))
+                || !boost.targets.iter().any(|entry| entry.id == target.id && entry.generation == target.entry_generation)
+            {
+                continue;
+            }
+            let source = self.state.instances.get(&action.source_id);
+            let sustained = source.is_some_and(|source| {
+                source.entry_generation == action.generation
+                    && source.sustained_ability.as_ref().is_some_and(|ability| ability.id == boost.id)
+                    && source.rotated
+                    && self.in_play(source)
+            });
+            if action.boost_until_turn.unwrap_or(action.turn) != self.state.turn && !sustained {
+                continue;
+            }
+            let value = if contribution { boost.spec.psi_contribution } else { boost.spec.psi_attacked_penalty };
+            sum += value.unwrap_or(0) as f64;
+        }
+        sum
+    }
+
     // ts: Engine.attachedMarkTotal, without `raw`
     pub(crate) fn attached_mark_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
         let total = self.attached_mark_total_raw(card, mark)?;
@@ -641,18 +670,11 @@ impl Engine {
                 .filter(|context| !context.outside_conflict.unwrap_or(false))
                 .map(|context| context.conflict_id.as_str())
         });
-        // `sustainedPsiModifier`
-        guard(
-            was_attacked
-                && attack_ability == Some(AbilityName::Psi)
-                && self
-                    .state
-                    .source_actions
-                    .iter()
-                    .flatten()
-                    .any(|action| action.boost.is_some()),
-            "sustainedPsiModifier",
-        )?;
+        let amount = if was_attacked && attack_ability == Some(AbilityName::Psi) {
+            amount + self.sustained_psi_modifier(card, false)
+        } else {
+            amount
+        };
         let ignore_reductions = self.ignores_attack_damage_reductions(card)?;
         let definition = self.def(card)?;
         let blanked = self.host_text_blanked(card)?;
