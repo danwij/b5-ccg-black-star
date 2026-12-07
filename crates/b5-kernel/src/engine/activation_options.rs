@@ -1532,20 +1532,10 @@ impl Engine {
                     return Ok(false);
                 }
             }
-            // An immediate declaration is not translated, but it needs a conflict card.
-            if flag(character.initiate_hand_conflict_extra) {
-                let mut conflict = false;
-                for card in self.state.instances.values() {
-                    conflict |= (card.zone == ZoneName::Discard
-                        || card.zone == ZoneName::Hand && self.zone_seat(card) == actor)
-                        && self.behavior(card)?.is_some_and(|b| b.conflict.is_some());
-                }
-                if !conflict {
-                    return Ok(false);
-                }
-                return Err(EngineError::Unsupported(
-                    "activatedTargetLegal: an extra conflict",
-                ));
+            if flag(character.initiate_hand_conflict_extra)
+                && !self.extra_hand_conflict_target_legal(actor, source)?
+            {
+                return Ok(false);
             }
         }
         // `shadowShipReturnPairs` needs the named ship in the discard pile.
@@ -3827,13 +3817,6 @@ impl Engine {
                 && !matches!(id, "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original"),
             "activation preview: an additional Psi inspection",
         )?;
-        guard(
-            behavior
-                .character
-                .as_ref()
-                .is_some_and(|c| c.initiate_hand_conflict_extra.is_some()),
-            "activation label: an extra hand conflict",
-        )?;
         // recoveryChoices
         guard(
             activation_choices(behavior)
@@ -4220,9 +4203,8 @@ impl Engine {
         collected: &mut Collected,
     ) -> EngineResult<()> {
         self.activation_preview_guards(behavior)?;
-        let name = self.def(card)?.name.clone();
-        let mut option =
-            json!({ "id": format!("activate:{}", card.id), "label": format!("Use ability on {name}.") });
+        let label = self.activation_label(actor, card, behavior)?;
+        let mut option = json!({ "id": format!("activate:{}", card.id), "label": label });
         if !self.context.offers_only
             && self.context.planning_actor.is_none()
             && self.public_development_quote_safe()
