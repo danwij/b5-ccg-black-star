@@ -756,12 +756,27 @@ impl Engine {
 
     // ts: Engine.addParticipationEventPolicy, for Above It All
     fn add_above_policy(&mut self, actor: &str, source_id: &str, target_id: &str, conflict_id: Option<&str>) -> EngineResult<()> {
+        self.add_participation_event_policy(actor, source_id, "above-it-all", Some(target_id), conflict_id)
+    }
+
+    // ts: Engine.addParticipationEventPolicy
+    pub(crate) fn add_participation_event_policy(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        kind: &str,
+        target_id: Option<&str>,
+        conflict_id: Option<&str>,
+    ) -> EngineResult<()> {
         let id = format!("participation-policy-{}", self.state.next_serial);
         self.state.next_serial += 1;
-        let generation = self.state.instances.get(target_id).map(|card| card.entry_generation);
-        let mut policy = json!({"id": id, "kind": "above-it-all", "actorSeat": actor, "turn": self.state.turn,
-            "sourceId": source_id, "targetId": target_id});
+        let generation = target_id.and_then(|target| self.state.instances.get(target)).map(|card| card.entry_generation);
+        let mut policy = json!({"id": id, "kind": kind, "actorSeat": actor, "turn": self.state.turn,
+            "sourceId": source_id});
         if let Some(fields) = policy.as_object_mut() {
+            if let Some(target) = target_id {
+                fields.insert("targetId".to_owned(), json!(target));
+            }
             if let Some(generation) = generation {
                 fields.insert("generation".to_owned(), json!(generation));
             }

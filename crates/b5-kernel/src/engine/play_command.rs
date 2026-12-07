@@ -16,6 +16,7 @@ use super::{
     stat_reads::leaders_for_fleet,
 };
 use crate::model::{
+    EventBehaviorParticipationEvent,
     IdGeneration,
     ActWarOrRamming, OperationKind, ShadowOrVorlon,
     AbilityName, ApplicationPaymentRefund, CardInstance, CardType, CommitmentRole, ConflictStateStatus,
@@ -54,13 +55,14 @@ fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
 }
 
 /// The side of an applied strength a play chose.
+#[derive(Clone)]
 pub(crate) struct StrengthChoice {
     pub(crate) role: SupportOrOppose,
     pub(crate) side_seat: Option<String>,
 }
 
 /// The arguments of `finishPlay` after its target that answers fill in.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub(crate) struct PlayChoices {
     pub(crate) rotation_cost_id: Option<String>,
     pub(crate) variable_amount: Option<f64>,
@@ -546,12 +548,10 @@ impl Engine {
             {
                 continue;
             }
-            if event.participation_event == Some(crate::model::EventBehaviorParticipationEvent::Vip) {
-                if !self.vip_conflict_legal(conflict)? {
-                    continue;
-                }
-            } else {
-                guard(event.participation_event.is_some(), "conflict options: a participation event")?;
+            if event.participation_event == Some(EventBehaviorParticipationEvent::Vip)
+                && !self.vip_conflict_legal(conflict)?
+            {
+                continue;
             }
             if set(event.require_war_or_shadow_military) && !super::events::eyes_conflict_legal(conflict)? {
                 continue;
@@ -1330,7 +1330,21 @@ impl Engine {
             return rejected("That ability-ban conflict is no longer legal.");
         }
         guard(set(event.choose_participant_role), "finishPlay: a participant role")?;
-        guard(event.participation_event.is_some(), "finishPlay: a participation event")?;
+        match event.participation_event {
+            Some(EventBehaviorParticipationEvent::Vip) => {
+                let mut legal = false;
+                for conflict in &self.state.conflicts {
+                    legal = legal || Some(conflict.id.as_str()) == target_id && self.vip_conflict_legal(conflict)?;
+                }
+                if !legal {
+                    return rejected("Choose an unrestricted opposable conflict with at least three VIP supporters.");
+                }
+            }
+            Some(EventBehaviorParticipationEvent::SacrificePlay) => {
+                return Err(EngineError::unsupported_named("finishPlay: a participation event", "sacrifice-play"));
+            }
+            _ => {}
+        }
         if let Some(mark) = event.purge_mark_cost {
             // The answer to another cost prompt does not carry the mark source.
             guard(
@@ -3052,6 +3066,14 @@ impl Engine {
                 ..PlayChoices::default()
             });
         let choices = transforming.as_ref().unwrap_or(choices);
+        // ts: Fight the Legends purges its cost from its own target.
+        let legends = match self.state.instances.get(instance_id) {
+            Some(card) => self.behavior(card)?.and_then(|behavior| behavior.event.as_ref()?.participation_event)
+                == Some(EventBehaviorParticipationEvent::FightLegends),
+            None => false,
+        };
+        let legends = legends.then(|| PlayChoices { mark_source_id: target_id.map(str::to_owned), ..choices.clone() });
+        let choices = legends.as_ref().unwrap_or(choices);
         self.with_event_payment_source(actor, instance_id, target_id, |engine| {
             if let Some(reached) = engine.context.spatial_preview.as_mut() {
                 *reached = Some(target_id.map(str::to_owned));
@@ -3997,6 +4019,17 @@ impl Engine {
                 "amount": printed.max(0).div_euclid(5),
             }))?;
             self.apply_ops(actor, card_id, &[gain], &[])?;
+        }
+        if let Some(kind) = event.participation_event.filter(|kind| *kind != EventBehaviorParticipationEvent::AboveItAll) {
+            let (target, conflict) = match kind {
+                EventBehaviorParticipationEvent::Abyss => (None, None),
+                EventBehaviorParticipationEvent::Vip => (None, targets.first().map(String::as_str)),
+                _ => (targets.first().map(String::as_str), choices.selected_conflict_id.as_deref()),
+            };
+            self.add_participation_event_policy(actor, card_id, wire(kind)?.as_str(), target, conflict)?;
+            if kind == EventBehaviorParticipationEvent::SacrificePlay {
+                return Err(EngineError::unsupported_named("finishPlay: a participation event", "sacrifice-play"));
+            }
         }
         if let Some(kind) = event.damage_event {
             self.apply_damage_event(actor, card_id, kind, targets, choices)?;
