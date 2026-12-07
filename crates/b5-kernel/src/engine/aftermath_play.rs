@@ -381,6 +381,8 @@ impl Engine {
                 | AftermathBehaviorRecovery::LoyalCharacter | AftermathBehaviorRecovery::ReplacementCharacter)),
             "finishAftermathPlay: a recovery")?;
         guard(effect.settlement.is_some(), "prepareSettlement")?;
+        // Rules bug 7: Focus Your Efforts and News of Defeat change the ability while they are in play
+        // (`continuousAbility`, `whileSourceInPlay`), and Focus cannot raise Psi from zero (R2:p43:e3).
         guard(
             effect.ops.iter().any(|op| {
                 matches!(
@@ -404,6 +406,7 @@ impl Engine {
             effect.losing_led_fleet_threshold_reduction.is_some(),
             "finishAftermathPlay: a threshold reduction",
         )?;
+        // Rules bug 7: Secondary Experience stays on its target; its row in matrix/rules-aftermath-lasting.json checks it.
         guard(
             effect.boost_ability_used_in_conflict.is_some(),
             "finishAftermathPlay: a used ability boost",
