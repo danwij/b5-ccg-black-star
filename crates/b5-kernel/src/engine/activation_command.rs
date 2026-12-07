@@ -1086,8 +1086,13 @@ fields
                 } else {
                     "character"
                 };
+                // TypeScript filters by activatedTargetLegal for validated, fleet and rotateTarget abilities.
+                let filtered = ability.sustained_boost.is_some()
+                    || validates
+                    || fleet_ability
+                    || ability.ops.iter().any(|op| op.op() == "rotateTarget");
                 for target in self.targets_for(actor, kind)? {
-                    if (ability.sustained_boost.is_some() || validates)
+                    if filtered
                         && !self.activation_target_legal(
                             actor,
                             source,

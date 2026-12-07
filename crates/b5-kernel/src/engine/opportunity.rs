@@ -2087,14 +2087,7 @@ impl ActivationWalk<'_> {
                         pick.insert("mark".to_owned(), json!(option.id));
                     }
                 }
-                // A prompt option the port refuses (Hedronn targeting itself) is answered in
-                // TypeScript; keep that difference a stop rather than drop the whole quote.
-                match q.resolve_option(self.actor, pending.clone(), std::slice::from_ref(&option.id)) {
-                    Err(EngineError::Rejected(_)) => {
-                        return unsupported("actionOpportunityPreview: a refused activation option");
-                    }
-                    other => other?,
-                }
+                q.resolve_option(self.actor, pending.clone(), std::slice::from_ref(&option.id))?;
                 if !self.step(q, pick, depth + 1)? {
                     return Ok(false);
                 }
