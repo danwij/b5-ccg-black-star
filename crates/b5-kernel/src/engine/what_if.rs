@@ -250,3 +250,73 @@ impl Engine {
         }
     }
 }
+
+impl Engine {
+    // ts: Engine.planningRecruitments with `types` and `extraDefinitions`, every field
+    /// `{card, cost?, price?, future}` per hand card of `types`, then per extra definition as a
+    /// virtual hand card (`future`). `price` is the nominal least price over healthy Inner Circle
+    /// sponsors and the faction; `cost` needs native legality now.
+    pub(crate) fn planning_recruitment_quotes(
+        &self,
+        actor: &str,
+        types: &[CardType],
+        extra_definitions: &[String],
+    ) -> EngineResult<Vec<Value>> {
+        let mut out = Vec::new();
+        for card in self.hand(actor)? {
+            if types.contains(&self.def(card)?.primary_type) {
+                out.push(self.recruitment_quote(actor, card, false)?);
+            }
+        }
+        for definition in extra_definitions {
+            let mut probe = self.clone();
+            let id = probe.make_instance(actor, definition, ZoneName::Hand)?;
+            out.push(probe.recruitment_quote(actor, probe.instance(&id)?, true)?);
+        }
+        Ok(out)
+    }
+
+    fn recruitment_quote(&self, actor: &str, card: &CardInstance, future: bool) -> EngineResult<Value> {
+        let seat = faction(&self.state, actor)?;
+        let definition = self.def(card)?;
+        let (mut prices, mut costs) = (Vec::new(), Vec::new());
+        if self.can_sponsor(seat, card, false, true)? {
+            for sponsor in controlled(&self.state.instances, actor)
+                .filter(|c| c.zone == ZoneName::InnerCircle && self.in_play(c) && !c.neutralized)
+            {
+                if let Price::Cost(price) = self.sponsor_instance_cost(seat, card, None, Some(&sponsor.id), 0.0)? {
+                    prices.push(self.sponsor_payable(seat, &definition, price)? + self.sponsor_rotation_cost(sponsor, card)?);
+                }
+            }
+            if self.can_sponsor(seat, card, false, false)? {
+                for sponsor in self.sponsorship_sponsors(seat, card)? {
+                    let quote = self.sponsor_instance_cost(seat, card, None, Some(&sponsor.id), 0.0)?;
+                    if let Price::Cost(price) = quote
+                        && self.sponsor_affordable(seat, card, sponsor, Some(quote))?
+                    {
+                        costs.push(self.sponsor_payable(seat, &definition, price)? + self.sponsor_rotation_cost(sponsor, card)?);
+                    }
+                }
+            }
+            if let Price::Cost(price) = self.sponsor_instance_cost(seat, card, None, Some("faction"), 0.0)?
+                && self.faction_may_sponsor(seat, card)?
+            {
+                let payable = self.sponsor_payable(seat, &definition, price)?;
+                prices.push(payable);
+                if self.can_sponsor(seat, card, false, false)? && payable <= self.payment_spendable(seat)? {
+                    costs.push(payable);
+                }
+            }
+        }
+        let mut row = serde_json::Map::new();
+        row.insert("card".to_owned(), self.planning_card_view(card)?);
+        if let Some(cost) = least(&costs) {
+            row.insert("cost".to_owned(), number(cost)?);
+        }
+        if let Some(price) = least(&prices) {
+            row.insert("price".to_owned(), number(price)?);
+        }
+        row.insert("future".to_owned(), json!(future));
+        Ok(Value::Object(row))
+    }
+}
