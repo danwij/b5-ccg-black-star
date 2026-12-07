@@ -1053,6 +1053,7 @@ fields.keys().find(|&key| {
                     && stephen_healing(ability)
                 || (key == "requireLeadingFleet" && lennan_repair(ability))
                 || (key == "requireFactionEnhancement" && looking_ahead_inspection(ability))
+                || key == "suppliedParticipation"
                 || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf") && abbut_conversion(ability)
                 || key == "endReadyInfluenceCost"
                     && ability.ordered_discard == Some(ActivatedBehaviorOrderedDiscard::TopToDeck)
@@ -1110,7 +1111,8 @@ fields.keys().find(|&key| {
                 && !(name == "discardTarget" && dodger_lost_aftermath(ability))
                 && !(name == "grantAlternateOpposition" && gobel_opposition(ability))
                 && !(name == "suppressOppositionAtResolution" && milashi_suppression(ability))
-                && !(name == "loseInfluence" && kullenbrak_event_gain(ability)))
+                && !(name == "loseInfluence" && kullenbrak_event_gain(ability))
+                && !(name == "skipNextReady" && ability.supplied_participation == Some(true)))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true))).then_some(name),
 "activation options: an untranslated effect op",
         )?;
@@ -1646,6 +1648,18 @@ impl Engine {
                 || self.def(fleet)?.primary_type != CardType::Fleet
                 || has_op(ability, "repairLedFleet")? && self.fleet_repair_blocked(fleet)?
             {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, suppliedParticipation
+        if ability.supplied_participation == Some(true) {
+            let mut allowed = false;
+            for conflict in self.state.conflicts.iter().filter(|conflict| Some(conflict.id.as_str()) == target_id) {
+                for role in [crate::model::SupportOrOppose::Support, crate::model::SupportOrOppose::Oppose] {
+                    allowed = allowed || self.can_participate(source, conflict, role, &source.controller_seat)?;
+                }
+            }
+            if !allowed {
                 return Ok(false);
             }
         }

@@ -240,6 +240,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "grantAlternateOpposition" && super::activation_options::gobel_opposition(ability))
                 && !(name == "suppressOppositionAtResolution" && super::activation_options::milashi_suppression(ability))
                 && !(name == "loseInfluence" && super::activation_options::kullenbrak_event_gain(ability))
+                && !(name == "skipNextReady" && ability.supplied_participation == Some(true))
                 && !(name == "readyAction" && (super::activation_options::sector_90_ready(ability).is_some()
                     || super::activation_options::repeating_lasers_ready(ability).is_some()
                     || super::activation_options::katai_ready(ability).is_some()
@@ -807,6 +808,7 @@ fields
                     || (key == "requireLeadingFleet" && super::activation_options::lennan_repair(ability))
                     || (key == "requireFactionEnhancement"
                         && super::activation_options::looking_ahead_inspection(ability))
+                    || key == "suppliedParticipation"
                     || matches!(key.as_str(), "currentAbilityCost" | "opsTargetSelf")
                         && super::activation_options::abbut_conversion(ability)
                     || key == "allowSelfFactionTarget" && (super::activation_options::abbut_inspection(ability)
@@ -1488,6 +1490,9 @@ fields
             }))?)?;
             self.prompt(pending);
             return Ok(());
+        }
+        if activated.supplied_participation == Some(true) {
+            return self.strength_participation(actor, instance_id, Vec::new(), false, target_id.map(str::to_owned));
         }
         if activated.peace_tension == Some(true) && self.prepare_peace_tension(actor, instance_id)? {
             return Ok(());
