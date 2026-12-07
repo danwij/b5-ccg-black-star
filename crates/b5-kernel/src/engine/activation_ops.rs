@@ -751,14 +751,66 @@ impl Engine {
         }
     }
 
+    // ts: Engine.agendaConflictBlocked
+    fn agenda_conflict_blocked(&self, source_id: &str) -> EngineResult<bool> {
+        for aftermath in self.state.instances.values() {
+            if aftermath.attached_to.as_deref() != Some(source_id)
+                || !self.in_play(aftermath)
+                || self.host_text_blanked(aftermath)?
+                || !self.behavior(aftermath)?.is_some_and(|behavior| {
+                    behavior.aftermath.as_ref().is_some_and(|effect| effect.led_astray == Some(true))
+                })
+            {
+                continue;
+            }
+            let Some(start) = aftermath.effect_counters.as_ref().and_then(|counters| counters.get("ledAstrayStart")).copied()
+            else {
+                continue;
+            };
+            if self.state.turn >= start
+                && self.state.turn <= aftermath.discard_at_end_of_turn_number.flatten().unwrap_or(-1)
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.applyContinuityCard, maintain-create
+    fn maintain_peace_create(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let target = targets.first().and_then(|id| self.state.conflicts.iter().find(|c| &c.id == id));
+        let legal = match target {
+            Some(conflict) => conflict.status == ConflictStateStatus::Initiated
+                && conflict.r#type == "military"
+                && !self.agenda_conflict_blocked(source_id)?
+                && !self.no_conflicts_rule()
+                && self.isa_declaration_allowed(actor, "military", "conflict.maintain-peace", None, None)?,
+            None => false,
+        };
+        let Some(target_id) = target.filter(|_| legal).map(|conflict| conflict.id.clone()) else {
+            return rejected("Choose an available Military conflict.");
+        };
+        let op = literal(json!({"op": "generateConflict", "conflictType": "military",
+            "behaviorId": "conflict.maintain-peace", "multiSide": false, "automaticOpposition": 0}))?;
+        self.apply_ops(actor, source_id, &[op], &[])?;
+        let last = self.state.conflicts.last_mut()
+            .ok_or(EngineError::Invariant("a generated Maintain the Peace conflict"))?;
+        last.target_conflict_id = Some(target_id);
+        Ok(())
+    }
+
     // ts: Engine.applyContinuityCard, for `legend`
     pub(super) fn apply_continuity_card(
         &mut self,
         actor: &str,
         source_id: &str,
         op: &Value,
+        targets: &[String],
     ) -> EngineResult<()> {
         let kind = op.get("kind").and_then(Value::as_str);
+        if kind == Some("maintain-create") {
+            return self.maintain_peace_create(actor, source_id, targets);
+        }
         if kind == Some("martial") {
             let before = faction(&self.state, actor)?.unrest;
             self.set_unrest(actor, 5.0, source_id, actor)?;
@@ -923,6 +975,9 @@ impl Engine {
         let kind = text("kind");
         if matches!(kind, "observer-target" | "observer-agree") {
             return self.answer_observer_consent(actor, kind, option, pending);
+        }
+        if kind == "meddle-type" {
+            return self.finish_meddle_type(actor, option, pending);
         }
         if kind == "carnage" {
             return self.answer_mass_carnage(actor, option, pending);

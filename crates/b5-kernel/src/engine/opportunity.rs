@@ -350,6 +350,12 @@ impl Engine {
         state
             .conflicts
             .retain(|conflict| !conflict.face_down || conflict.initiator_seat == viewer);
+        // TypeScript's public packet redacts a reference to a hidden card to null.
+        for conflict in &mut state.conflicts {
+            if conflict.card_instance_id.as_ref().is_some_and(|id| !state.instances.contains_key(id)) {
+                conflict.card_instance_id = None;
+            }
+        }
         for order in state.deck_order.values_mut() {
             order.clear();
         }
@@ -1063,6 +1069,271 @@ impl Engine {
         Ok((complete && !walk.plans.is_empty()).then(|| {
             json!({"kind": kind, "sourceRef": source.id, "before": context.before, "plans": walk.plans})
         }))
+    }
+
+    // ts: Engine.characterOpportunityPreview (one source of characterOpportunityPreviews)
+    /// Narn Agitator, Khamak and Jeffrey Sinclair (with known Minbari wars): what the action changes.
+    pub(crate) fn character_opportunity(&self, actor: &str, source: &CardInstance) -> EngineResult<Option<Value>> {
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        if self.behavior(source)?.is_some_and(|b| b.id == "character.jeffrey-sinclair")
+            && self.known_jeffrey_war_tensions()?.len() > 8
+        {
+            return Ok(None);
+        }
+        let Some(context) = caught(self.character_opportunity_context(actor))? else {
+            return Ok(None);
+        };
+        Ok(caught(self.measure_character(actor, source, &context))?.flatten())
+    }
+
+    // ts: Engine.characterOpportunityPreviews
+    /// By source ID; a source without a preview has no entry.
+    pub(crate) fn character_opportunity_previews(
+        &self,
+        actor: &str,
+        sources: &[&CardInstance],
+    ) -> EngineResult<Map<String, Value>> {
+        let mut out = Map::new();
+        if self.context.planning_actor.is_some() {
+            return Ok(out);
+        }
+        let mut eligible = Vec::new();
+        for source in sources {
+            if source.controller_seat != actor || !matches!(source.zone, ZoneName::Support | ZoneName::InnerCircle) {
+                continue;
+            }
+            let behavior = self.behavior(source)?;
+            let Some(behavior) = behavior.as_ref().filter(|b| {
+                matches!(b.id.as_str(), "character.narn-agitator" | "character.khamak" | "character.jeffrey-sinclair")
+            }) else {
+                continue;
+            };
+            if let Some(ability) = super::action_options::activated_of(behavior)
+                && self.shared_activation_available(actor, source, ability)?
+            {
+                eligible.push((*source, behavior.id == "character.jeffrey-sinclair"));
+            }
+        }
+        if eligible.is_empty() || !self.public_development_quote_safe() {
+            return Ok(out);
+        }
+        let mut measured = Vec::new();
+        for (source, sinclair) in eligible {
+            if !sinclair {
+                measured.push(source);
+                continue;
+            }
+            let wars = self.known_jeffrey_war_tensions()?;
+            if wars.is_empty() {
+                out.insert(source.id.clone(), json!({"kind": "no-war-tension", "sourceRef": source.id}));
+            } else if wars.len() <= 8 {
+                measured.push(source);
+            }
+        }
+        if measured.is_empty() {
+            return Ok(out);
+        }
+        let Some(context) = caught(self.character_opportunity_context(actor))? else {
+            return Ok(out);
+        };
+        for source in measured {
+            if let Some(preview) = caught(self.measure_character(actor, source, &context))?.flatten() {
+                out.insert(source.id.clone(), preview);
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.knownJeffreyWarTensions
+    pub(super) fn known_jeffrey_war_tensions(&self) -> EngineResult<Vec<String>> {
+        let mut out = Vec::new();
+        for c in &self.state.conflicts {
+            let Some(target) = c.target_faction_seat.as_deref().filter(|t| !t.is_empty()) else { continue };
+            if c.status == ConflictStateStatus::Initiated
+                && !c.face_down
+                && c.war
+                && faction(&self.state, target)?.race == "Minbari"
+                && faction(&self.state, &c.initiator_seat)?.race == "Human"
+            {
+                out.push(c.id.clone());
+            }
+        }
+        Ok(out)
+    }
+
+    fn character_measure(&self, actor: &str, source: &str, context: &Context) -> EngineResult<Value> {
+        let covered: BTreeSet<String> = context
+            .before
+            .iter()
+            .filter_map(|row| row.get("id").and_then(Value::as_str).map(str::to_owned))
+            .collect();
+        let seat = faction(&self.state, actor)?;
+        Ok(json!({
+            "influenceCost": (seat.applied_influence - seat.temporary_influence - context.paid).max(0),
+            "power": self.opportunity_power_delta(&context.power)?,
+            "rating": self.opportunity_rating_delta(&context.power)?,
+            "after": self.known_transfers_with_war_agenda(actor)?,
+            "impact": control_delta(&context.control, &self.opportunity_control(actor, &covered)?, source)?,
+        }))
+    }
+
+    fn measure_character(&self, actor: &str, source: &CardInstance, context: &Context) -> EngineResult<Option<Value>> {
+        let kind = match self.behavior(source)?.as_ref().map(|b| b.id.as_str()) {
+            Some("character.narn-agitator") => "agitator",
+            Some("character.khamak") => "recruit-discount",
+            Some("character.jeffrey-sinclair") => "tension-protection",
+            _ => return Ok(None),
+        };
+        if source.zone == ZoneName::Hand {
+            return Ok(None);
+        }
+        let initial = &context.initial;
+        let mut q = initial.what_if_world(actor);
+        let Some(card) = q.state.instances.get(&source.id).cloned() else { return Ok(None) };
+        let behavior = q.behavior(&card)?;
+        let Some(ability) = behavior.as_ref().and_then(|b| super::action_options::activated_of(b)) else {
+            return Ok(None);
+        };
+        if !q.shared_activation_available(actor, &card, ability)? {
+            return Ok(None);
+        }
+        q.finish_activate(actor, &source.id, None, ability, None)?;
+        let mut settled: Option<Engine> = None;
+        q.replacement_followup_branches(actor, 1, &mut |done, _| {
+            settled = Some(done.clone());
+            Ok(())
+        })?;
+        let Some(active) = settled else { return Ok(None) };
+        let mut out = Map::new();
+        out.insert("kind".to_owned(), json!(kind));
+        out.insert("sourceRef".to_owned(), json!(source.id));
+        out.insert("before".to_owned(), json!(context.before));
+        out.insert("activation".to_owned(), active.character_measure(actor, &source.id, context)?);
+        let mut recruits = Vec::new();
+        if kind == "tension-protection" {
+            let wars = initial.known_jeffrey_war_tensions()?;
+            if wars.len() > 8 {
+                return Ok(None);
+            }
+            if !wars.is_empty() {
+                let mut prior = initial.what_if_world(actor);
+                let mut next = active.what_if_world(actor);
+                for id in &wars {
+                    prior.bump_war_tension(id)?;
+                    next.bump_war_tension(id)?;
+                }
+                out.insert("tensionProtection".to_owned(), json!({
+                    "conditional": true, "conflictRefs": wars,
+                    "before": prior.character_measure(actor, &source.id, context)?,
+                    "after": next.character_measure(actor, &source.id, context)?,
+                }));
+            }
+        }
+        if kind == "recruit-discount" {
+            let old = initial.planning_recruitment_quotes(actor, &[CardType::Character], &[])?;
+            let next = active.planning_recruitment_quotes(actor, &[CardType::Character], &[])?;
+            let view = |row: &Value| row.get("card").and_then(|c| c.get("viewRef")).and_then(Value::as_str).map(str::to_owned);
+            let cost = |row: &Value| row.get("cost").and_then(Value::as_f64);
+            let old_cost = |reference: &Option<String>| old.iter().find(|row| view(row) == *reference).and_then(cost);
+            let mut candidates: Vec<&Value> = next
+                .iter()
+                .filter(|a| {
+                    cost(a).is_some_and(|after| {
+                        old.iter().any(|b| view(b) == view(a) && cost(b).is_none_or(|before| before > after))
+                    })
+                })
+                .collect();
+            let saving = |row: &Value| old_cost(&view(row)).unwrap_or(30.0) - cost(row).unwrap_or(0.0);
+            candidates.sort_by(|a, b| saving(b).partial_cmp(&saving(a)).unwrap_or(std::cmp::Ordering::Equal));
+            candidates.truncate(4);
+            let people = initial.clone().control_measure(actor, true)?;
+            for candidate in candidates {
+                let Some(reference) = view(candidate) else { continue };
+                let prior_cost = old_cost(&Some(reference.clone()));
+                let before = if prior_cost.is_some() {
+                    self.recruit_purchases(actor, initial, &reference, &people, context, &source.id)?
+                } else {
+                    Vec::new()
+                };
+                if prior_cost.is_some() && before.is_empty() {
+                    continue;
+                }
+                let after = self.recruit_purchases(actor, &active, &reference, &people, context, &source.id)?;
+                if !after.is_empty() {
+                    recruits.push(json!({"cardRef": reference, "before": before, "after": after}));
+                }
+            }
+        }
+        out.insert("recruits".to_owned(), Value::Array(recruits));
+        Ok(Some(Value::Object(out)))
+    }
+
+    /// `purchases` of characterOpportunityPreview: the two cheapest native sponsorships of a card.
+    fn recruit_purchases(
+        &self,
+        actor: &str,
+        world: &Engine,
+        reference: &str,
+        people: &Value,
+        context: &Context,
+        source: &str,
+    ) -> EngineResult<Vec<Value>> {
+        let card = world.instance(reference)?;
+        let seat = faction(&world.state, actor)?;
+        let definition = world.def(card)?;
+        let spendable = self.payment_spendable(seat)?;
+        let mut payments: Vec<(String, f64, f64)> = Vec::new();
+        for sponsor in world.sponsorship_sponsors(seat, card)? {
+            let price = world.sponsor_cost(seat, &definition, None, Some(&sponsor.id), 0.0)?;
+            let Some(cost) = price.cost() else { continue };
+            if !world.sponsor_affordable(seat, card, sponsor, Some(price))? {
+                continue;
+            }
+            let named = world.named_sponsor_discount(sponsor, &definition)? != 0.0;
+            let fee = if named { 0.0 } else { world.host_rotate_influence_cost(sponsor)? };
+            let rotation = if named {
+                0.0
+            } else {
+                people.get("margins").and_then(Value::as_array).into_iter().flatten().map(|margin| {
+                    margin.get("people").and_then(Value::as_array).into_iter().flatten()
+                        .filter(|p| p.get("ref").and_then(Value::as_str) == Some(sponsor.id.as_str()))
+                        .filter_map(|p| p.get("strength").and_then(Value::as_f64))
+                        .fold(0.0_f64, f64::max)
+                }).sum()
+            };
+            payments.push((sponsor.id.clone(), world.sponsor_payable(seat, &definition, cost)? + fee, rotation));
+        }
+        if let Some(cost) = world.sponsor_cost(seat, &definition, None, Some("faction"), 0.0)?.cost()
+            && world.faction_may_sponsor(seat, card)?
+            && world.sponsor_payable(seat, &definition, cost)? <= spendable
+        {
+            payments.push(("faction".to_owned(), world.sponsor_payable(seat, &definition, cost)?, 0.0));
+        }
+        payments.retain(|(_, cost, _)| *cost <= spendable);
+        payments.sort_by(|a, b| {
+            a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal)
+                .then(a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal))
+        });
+        payments.truncate(2);
+        let mut plans = Vec::new();
+        for (sponsor, _, _) in payments {
+            let mut native = world.what_if_world(actor);
+            match native.finish_sponsor_phased(actor, reference, &sponsor, actor, true) {
+                Err(EngineError::Rejected(_)) => continue,
+                other => other?,
+            }
+            let walked = native.replacement_followup_branches(actor, 1, &mut |done, _| {
+                plans.push(done.character_measure(actor, source, context)?);
+                Ok(())
+            });
+            match walked {
+                Err(EngineError::Rejected(_)) => {}
+                other => other?,
+            }
+        }
+        Ok(plans)
     }
 
     fn fleet_opportunity_plan(

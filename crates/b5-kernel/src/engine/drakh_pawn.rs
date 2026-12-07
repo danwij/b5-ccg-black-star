@@ -42,14 +42,14 @@ impl Engine {
         Ok(true)
     }
 
-    fn pawn_live(&self, actor: &str, target: &CardInstance) -> bool {
+    pub(crate) fn pawn_live(&self, actor: &str, target: &CardInstance) -> bool {
         self.in_play(target) && self.state.pawn_permissions.iter().flatten().any(|grant| {
             grant.actor == actor && !grant.canceled.unwrap_or(false)
                 && grant.target_id == target.id && grant.generation == target.entry_generation
         })
     }
 
-    fn pawn_conflict_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+    pub(crate) fn pawn_conflict_targets(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
         let behavior = get_behavior(Some(PAWN_CONFLICT))?;
         let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref())
             .ok_or(EngineError::Invariant("The Secret Masters conflict behavior"))?;
@@ -67,24 +67,21 @@ impl Engine {
         Ok(targets)
     }
 
-    pub(super) fn drakh_pawn_conflict_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
-        let mut options = Vec::new();
-        for source in self.state.instances.values() {
-            if !self.secret_masters_ready(actor, source)? {
-                continue;
-            }
-            let targets = self.pawn_conflict_targets(actor)?;
-            if !targets.is_empty() {
-                let refs: Vec<_> = targets.into_iter().filter(|target| !self.pawn_live(actor, target))
-                    .map(|target| &target.id).collect();
-                options.push(json!({
-                    "id": format!("drakh-pawn-conflict:{}:{}", source.id, source.entry_generation),
-                    "targetRefs": refs,
-                    "label": format!("Rotate {}: initiate a Pawn conflict", self.def(source)?.name),
-                }));
-            }
+    pub(super) fn drakh_pawn_conflict_option(&self, actor: &str, source: &CardInstance) -> EngineResult<Option<Value>> {
+        if !self.secret_masters_ready(actor, source)? {
+            return Ok(None);
         }
-        Ok(options)
+        let targets = self.pawn_conflict_targets(actor)?;
+        if targets.is_empty() {
+            return Ok(None);
+        }
+        let refs: Vec<_> = targets.into_iter().filter(|target| !self.pawn_live(actor, target))
+            .map(|target| &target.id).collect();
+        Ok(Some(json!({
+            "id": format!("drakh-pawn-conflict:{}:{}", source.id, source.entry_generation),
+            "targetRefs": refs,
+            "label": format!("Rotate {}: initiate a Pawn conflict", self.def(source)?.name),
+        })))
     }
 
     pub(super) fn begin_drakh_pawn_conflict(&mut self, actor: &str, option: &str) -> EngineResult<()> {

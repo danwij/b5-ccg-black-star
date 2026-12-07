@@ -671,6 +671,24 @@ pub(super) fn med_lab_healing(ability: &ActivatedBehavior) -> bool {
         )
 }
 
+// Dr. Sarah Chambers: rotate to remove all normal damage, one severe damage, or to unneutralize
+// a character with no severe damage, on your own characters.
+pub(super) fn chambers_healing(ability: &ActivatedBehavior) -> bool {
+    use crate::model::ActivatedBehaviorHealing as Healing;
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::Character
+        && ability.validate_targets == Some(true)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && !flag(ability.any_player)
+        && matches!(
+            (ability.choice_id.as_deref(), ability.healing),
+            (Some("normal"), Some(Healing::Normal))
+                | (Some("severe"), Some(Healing::Severe))
+                | (Some("unneutralize"), Some(Healing::Unneutralize))
+        )
+}
+
 pub(super) fn hobbs_variable_healing(ability: &ActivatedBehavior) -> bool {
     ability.rotate && ability.target == ActivatedBehaviorTarget::Character
         && ability.validate_targets == Some(true) && ability.choice_id.is_none()
@@ -1099,6 +1117,7 @@ fields.keys().find(|&key| {
                     && ability.target == ActivatedBehaviorTarget::ControlledCharacter
                 || matches!(key.as_str(), "healing" | "chooseNormalHealing") && matheson_healing(ability)
                 || key == "healing" && doctor_standard_healing(ability)
+                || key == "healing" && chambers_healing(ability)
                 || matches!(key.as_str(), "healing" | "healingNoElderMarks" | "healingReadyTarget")
                     && med_lab_healing(ability)
                 || matches!(key.as_str(), "healing" | "targetActorAmbassadorInjured")
@@ -1854,6 +1873,17 @@ impl Engine {
                 return Ok(false);
             }
             guard(self.healing_influence_cost(target, 1.0)? > 0.0, "Med Lab: an additional healing fee")?;
+        }
+        if chambers_healing(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !self.behavior(source)?.is_some_and(|behavior| behavior.id == "character.dr-sarah-chambers")
+                || !self.in_play(target) || self.def(target)?.primary_type != CardType::Character
+                || (ability.healing == Some(crate::model::ActivatedBehaviorHealing::Unneutralize)
+                    && (!target.neutralized || target.severe_damage != 0))
+            {
+                return Ok(false);
+            }
+            guard(self.healing_influence_cost(target, 1.0)? != 0.0, "Sarah Chambers: a paid healing target")?;
         }
         if matheson_healing(ability) {
             let Some(target) = target else { return Ok(false); };
@@ -3564,6 +3594,62 @@ impl Engine {
         Ok((!quotes.is_empty()).then_some(Value::Array(quotes)))
     }
 
+    // ts: Engine.doctorRecoveryChoices for Dr. Sarah Chambers' three treatments.
+    pub(super) fn chambers_recovery_choices(
+        &self, actor: &str, source: &CardInstance, selected: Option<&ActivatedBehavior>,
+        target_id: Option<&str>,
+    ) -> EngineResult<Option<Value>> {
+        use crate::model::ActivatedBehaviorHealing as Healing;
+        if source.face_down || source.neutralized || !self.in_play(source) || self.host_text_blanked(source)? {
+            return Ok(None);
+        }
+        let behavior = self.behavior(source)?;
+        let Some(behavior) = behavior.as_deref().filter(|behavior| behavior.id == "character.dr-sarah-chambers")
+        else { return Ok(None); };
+        let choices = selected.map_or_else(|| activation_choices(behavior), |choice| vec![choice]);
+        let mut quotes = Vec::new();
+        for ability in choices {
+            if !chambers_healing(ability)
+                || !self.activation_actor_allowed(actor, source, ability)?
+                || !self.shared_activation_available(actor, source, ability)?
+            {
+                continue;
+            }
+            let revival = ability.healing == Some(Healing::Unneutralize);
+            let severe = ability.healing == Some(Healing::Severe);
+            let checked = supported(ability)?;
+            for target in self.state.instances.values() {
+                if target.controller_seat != actor || target.face_down || target_id.is_some_and(|id| id != target.id)
+                    || (revival && target.normal_damage > 0)
+                    || !self.activation_target_legal(actor, source, checked, Some(target), Some(&target.id))?
+                {
+                    continue;
+                }
+                let blocked = self.fleet_damage_removal_blocked(target)?;
+                let amount = if revival || blocked {
+                    0.0
+                } else if severe {
+                    (target.severe_damage as f64).min(1.0)
+                } else {
+                    js::max(0.0, target.normal_damage as f64 - self.normal_damage_floor(target)?)
+                };
+                // The source's rotation can change a live conflict even when nothing is healed.
+                guard(self.state.conflicts.iter().any(|conflict| {
+                    !conflict.face_down && !conflict.multi_side && conflict.status == ConflictStateStatus::Initiated
+                }), "doctorRecoveryChoices: live conflict deltas")?;
+                quotes.push(json!({
+                    "sourceRef": source.id, "targetRef": target.id, "rotatesSource": true,
+                    "survivalThreatsAvoided": 0, "conflictGains": [],
+                    "normalRemoved": crate::model::JsNumber(if severe { 0.0 } else { amount }),
+                    "severeRemoved": crate::model::JsNumber(if severe { amount } else { 0.0 }),
+                    "unneutralizes": revival,
+                    "influenceCost": crate::model::JsNumber(self.host_rotate_influence_cost(source)?),
+                }));
+            }
+        }
+        Ok((!quotes.is_empty()).then_some(Value::Array(quotes)))
+    }
+
     // ts: Engine.doctorRecoveryChoices, standard healing outside a live ordinary conflict.
     pub(super) fn doctor_standard_recovery_choices(
         &self, actor: &str, source: &CardInstance, target_id: Option<&str>,
@@ -3727,7 +3813,6 @@ impl Engine {
                 && matches!(
                     id,
                     "event.pain"
-                        | "group.drakh-entire"
                         | "event.gestalt"
                 ),
             "activation preview: a planned quote",
@@ -3757,7 +3842,8 @@ impl Engine {
                     && (id != "character.doctor-franklin" || !doctor_standard_healing(choice))
                     && (id != "character.john-matheson" || !matheson_healing(choice))
                     && (id != "character.stephen-franklin" || !stephen_healing(choice))
-                    && (id != "enhancement.med-lab" || !med_lab_healing(choice))),
+                    && (id != "enhancement.med-lab" || !med_lab_healing(choice))
+                    && (id != "character.dr-sarah-chambers" || !chambers_healing(choice))),
             "doctorRecoveryChoices",
         )?;
         if let Some(activated) = activated_of(behavior) {
@@ -4141,13 +4227,17 @@ impl Engine {
             && self.context.planning_actor.is_none()
             && self.public_development_quote_safe()
             && self.character_opportunity_eligible(actor, card)?
-            && self.no_war_tension(card)?
-            && let Some(fields) = option.as_object_mut()
         {
-            fields.insert(
-                "characterOpportunity".to_owned(),
-                json!({"kind": "no-war-tension", "sourceRef": card.id}),
-            );
+            let preview = if self.no_war_tension(card)? {
+                Some(json!({"kind": "no-war-tension", "sourceRef": card.id}))
+            } else {
+                self.character_opportunity(actor, card)?
+            };
+            if let Some(preview) = preview
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("characterOpportunity".to_owned(), preview);
+            }
         }
         if !self.context.offers_only
             && matches!(behavior.id.as_str(),
@@ -4185,6 +4275,12 @@ impl Engine {
         {
             fields.insert("recoveryChoices".to_owned(), recovery);
         }
+        if !self.context.offers_only
+            && let Some(recovery) = self.chambers_recovery_choices(actor, card, None, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("recoveryChoices".to_owned(), recovery);
+        }
         if !self.context.offers_only && behavior.id == "agenda.servants-of-order"
             && activated_of(behavior).is_some_and(servants_mark_search)
             && let Some(quote) = self.servants_mark_quote(actor, &card.id, None)?
@@ -4205,7 +4301,7 @@ impl Engine {
             fields.insert("assetOpportunity".to_owned(), json!(quotes));
         }
         if !self.context.offers_only
-            && let Some(quotes) = self.ready_action_control_previews(actor, card, None)?
+            && let Some(quotes) = self.contextual_control_previews(actor, card, None)?
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("contextualControl".to_owned(), json!(quotes));
@@ -4403,32 +4499,8 @@ impl Engine {
                 cards.push(card);
             }
         }
-        self.character_opportunity_guard(actor, &cards)?;
         for card in cards {
             self.activation_option(actor, card, collected)?;
-        }
-        Ok(())
-    }
-
-    /// `characterOpportunityPreviews` has an entry only for these three characters, and only
-    /// Sinclair's "no war tension" answer is translated.
-    fn character_opportunity_guard(
-        &self,
-        actor: &str,
-        cards: &[&CardInstance],
-    ) -> EngineResult<()> {
-        if self.context.offers_only
-            || self.context.planning_actor.is_some()
-            || !self.public_development_quote_safe()
-        {
-            return Ok(());
-        }
-        for card in cards {
-            if self.character_opportunity_eligible(actor, card)?
-                && !self.no_war_tension(card)?
-            {
-                return Err(EngineError::Unsupported("characterOpportunityPreview"));
-            }
         }
         Ok(())
     }

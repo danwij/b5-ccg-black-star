@@ -1587,36 +1587,86 @@ impl Engine {
                 "recordAgendaConflictOutcomes: a response card",
             )?;
         }
-        guard(
-            self.any_in_play(|_, behavior| {
-                behavior
-                    .aftermath
-                    .as_ref()
-                    .is_some_and(|a| truthy(a.promotion_buyout))
-            })?,
-            "recordAgendaConflictOutcomes: a promotion buyout",
-        )?;
-        let key = format!("outcome:{id}");
-        for agenda in self.state.instances.values() {
-            if agenda.zone != ZoneName::Agenda || agenda.face_down {
+        let conflict = self.conflict(id)?.clone();
+        let mut buyouts = Vec::new();
+        for source in self.state.instances.values() {
+            if !self.in_play(source)
+                || !self.behavior(source)?.is_some_and(|b| b.aftermath.as_ref().is_some_and(|a| truthy(a.promotion_buyout)))
+                || self.host_text_blanked(source)?
+            {
                 continue;
             }
-            let counts = self.behavior(agenda)?.is_some_and(|behavior| {
-                behavior.agenda.as_ref().is_some_and(|policy| {
-                    policy.psi_win_counter.is_some()
-                        || truthy(policy.opposition_loss_permanent_power)
-                        || truthy(policy.foment_discord)
-                })
-            });
-            let recorded = agenda
-                .effect_counters
-                .as_ref()
-                .and_then(|counters| counters.get(&key))
-                .is_some_and(|count| *count != 0);
-            guard(
-                counts && !recorded && !self.host_text_blanked(agenda)?,
-                "recordAgendaConflictOutcomes: an agenda counter",
-            )?;
+            let Some(host) = source.attached_to.as_deref().and_then(|host| self.state.instances.get(host)) else {
+                continue;
+            };
+            if conflict.commitments.iter().any(|c| {
+                c.instance_id == host.id
+                    && c.entry_generation.is_none_or(|generation| generation == host.entry_generation)
+                    && action_active(&self.state, c.card_action_id.as_deref())
+                    && ((c.role == CommitmentRole::Support && conflict.won == Some(false))
+                        || (c.role == CommitmentRole::Oppose && conflict.won == Some(true)))
+            }) {
+                buyouts.push(source.id.clone());
+            }
+        }
+        for source in buyouts {
+            self.remove_instance(&source, ZoneName::Discard)?;
+        }
+        let key = format!("outcome:{id}");
+        let agendas: Vec<String> = self.state.instances.values()
+            .filter(|card| card.zone == ZoneName::Agenda && !card.face_down)
+            .map(|card| card.id.clone())
+            .collect();
+        for agenda_id in agendas {
+            let agenda = self.instance(&agenda_id)?;
+            if self.host_text_blanked(agenda)? {
+                continue;
+            }
+            let Some(policy) = self.behavior(agenda)?.and_then(|b| b.agenda.clone()) else {
+                continue;
+            };
+            let counter = policy.psi_win_counter.clone().filter(|name| !name.is_empty());
+            let permanent = truthy(policy.opposition_loss_permanent_power);
+            let discord = truthy(policy.foment_discord);
+            if counter.is_none() && !permanent && !discord {
+                continue;
+            }
+            if agenda.effect_counters.as_ref().and_then(|c| c.get(&key)).is_some_and(|count| *count != 0) {
+                continue;
+            }
+            let controller = agenda.controller_seat.clone();
+            let lost = conflict.won == Some(false) && conflict.initiator_seat != controller;
+            let psi_win = truthy(conflict.won) && conflict.r#type == "psi" && conflict.initiator_seat == controller;
+            let counters = self.instance_mut(&agenda_id)?.effect_counters.get_or_insert_default();
+            counters.insert(key.clone(), 1)?;
+            if discord && lost {
+                let next = counters.get("discord").copied().unwrap_or(0) + 1;
+                counters.insert("discord".to_owned(), next)?;
+            }
+            if let Some(counter) = counter.filter(|_| psi_win) {
+                let next = counters.get(&counter).copied().unwrap_or(0) + 1;
+                counters.insert(counter, next)?;
+            }
+            let supplied = conflict.resolved_opposition_by_seat.as_ref()
+                .and_then(|by_seat| by_seat.get(&controller)).copied().unwrap_or(0);
+            if permanent && !conflict.multi_side && lost && supplied > 0 && supplied * 2 >= conflict.opposition {
+                let agenda = self.instance(&agenda_id)?;
+                let definition = self.def(agenda)?;
+                let receipt = crate::model::FactionStatePermanentAgendaPower {
+                    definition_id: agenda.definition_id.clone(),
+                    amount: crate::model::JsNumber(1.0),
+                    source_id: Some(agenda.id.clone()),
+                    source_generation: Some(crate::model::JsNumber(agenda.entry_generation as f64)),
+                    printed_race: Some(definition.printed_race.clone()),
+                };
+                let name = definition.name.clone();
+                let seat = self.faction_mut(&controller)?;
+                seat.power_bonus += 1;
+                seat.permanent_agenda_power.get_or_insert_default().push(receipt);
+                let message = format!("{} gains 1 permanent power from {name} after {} fails.",
+                    self.name(&controller), self.conflict_short_name(&conflict, "")?);
+                self.log("public", &message, None)?;
+            }
         }
         Ok(())
     }

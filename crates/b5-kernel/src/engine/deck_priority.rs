@@ -24,6 +24,15 @@ const ALLOWED: [&str; 18] = [
     "promotion-fleet-discount", "entry-mark-purge", "chaos",
 ];
 
+/// ts: Engine.deck throws inside a planning world; Rust's `deck` only marks the read, checked after
+/// each command the walk runs.
+fn known_piles(world: &Engine) -> EngineResult<()> {
+    if world.context.crossed_deck.get() {
+        return Err(EngineError::Rejected("Replacement planning cannot cross an unknown deck boundary.".to_owned()));
+    }
+    Ok(())
+}
+
 /// A TypeScript `catch` that ends a branch: a rejection is `false`, anything untranslated fails.
 fn caught(result: EngineResult<bool>) -> EngineResult<bool> {
     match result {
@@ -85,6 +94,7 @@ impl Walk<'_> {
                 let mut child = self.fork(&q);
                 let seat = p.chooser_seat.clone();
                 child.resolve_option(&seat, p, &["decline".to_owned()])?;
+                known_piles(&child)?;
                 return self.walk(child, depth + 1, followup);
             }
             if p.chooser_seat != actor || p.min != 1 || p.max != 1 || !ALLOWED.contains(&flow) {
@@ -114,6 +124,7 @@ impl Walk<'_> {
             for pick in picks {
                 let mut child = self.fork(&q);
                 child.resolve_option(actor, p.clone(), &[pick])?;
+                known_piles(&child)?;
                 if !self.walk(child, depth + 1, followup)? {
                     return Ok(false);
                 }
@@ -130,6 +141,7 @@ impl Walk<'_> {
             }
             q.state.resume_stack.pop();
             q.after_action(actor, next.substantive)?;
+            known_piles(&q)?;
             if q.state.pending.is_some() {
                 return self.walk(q, depth + 1, followup);
             }
@@ -140,6 +152,7 @@ impl Walk<'_> {
             return Ok(false);
         }
         self.record(&q)?;
+        known_piles(&q)?;
         if !followup {
             let actions = self.followups(&q)?;
             if actions.len() > 8 {
@@ -151,6 +164,7 @@ impl Walk<'_> {
                 child.state.substep = "actions".to_owned();
                 let walked = caught((|| {
                     child.resolve_action(actor, &action)?;
+                    known_piles(&child)?;
                     self.walk(child, depth + 1, true)
                 })())?;
                 if !walked {
@@ -362,6 +376,7 @@ impl Engine {
                 let mut q = walk.fork(&initial);
                 if flow != "flagship-transfer" || *option_id != "done" {
                     q.resolve_option(actor, pending.clone(), &[(*option_id).to_owned()])?;
+                    known_piles(&q)?;
                 }
                 walk.walk(q, 0, false)
             })())?;
