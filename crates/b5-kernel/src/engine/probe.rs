@@ -4613,6 +4613,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 None => json(serde_json::json!({"$undefined": true})),
             }
         }
+        "secretMastersVictory" if args.len() == 1 => json(engine.secret_masters_victory(arguments.text(0)?)?),
         "applyWarAgendaRewards" if args.len() == 1 => {
             let id = args.first().and_then(|conflict| conflict.get("id").unwrap_or(conflict).as_str())
                 .ok_or_else(|| arguments.error(0, "expected a conflict"))?;
