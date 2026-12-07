@@ -464,11 +464,12 @@ impl Engine {
         {
             return rejected("That fleet cannot use its ability.");
         }
+        if behavior.character.as_ref().is_some_and(|c| flag(c.initiate_hand_conflict_extra)) {
+            return self.begin_extra_hand_conflict(actor, instance_id);
+        }
         guard(
-            behavior.character.as_ref().is_some_and(|c| {
-                c.initiate_hand_conflict_extra.is_some() || c.initiate_conflict_extra.is_some()
-            }),
-            "beginActivate: an extra conflict",
+            behavior.character.as_ref().is_some_and(|c| c.initiate_conflict_extra.is_some()),
+            "beginActivate: beginInitiateConflictExtra",
         )?;
         // A `policyAction` is not a supported field, so `supported` refuses one.
         if let Some(initial) = check {

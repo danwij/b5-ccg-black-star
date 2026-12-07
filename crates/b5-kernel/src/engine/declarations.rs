@@ -1928,6 +1928,7 @@ impl Engine {
                     | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"
+                    | "immediate-declaration-source"
             )
         ) {
             return Err(match flow {
@@ -1943,6 +1944,9 @@ impl Engine {
         }
         if matches!(flow, Some("elder-cancel-target" | "elder-cancel-pay")) {
             return self.finish_elder_cancel(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("immediate-declaration-source") {
+            return self.finish_immediate_declaration_source(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("find-focus-agenda") {
             return self.finish_find_focus(actor, pending, option_ids.first().map_or("", String::as_str));
