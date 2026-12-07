@@ -24604,14 +24604,47 @@
     }
   },
   {
-    "from": "b21f75ff2945342b-beta-aftermath",
-    "to": "b21f75ff2945342b-beta-aftermath-leader",
+    "from": "2a7036fe3c1104a9",
+    "to": "2a7036fe3c1104a9-lasting",
     "when": {
       "args": {
-        "peer": [
-          "owner:247"
+        "subject": [
+          "owner:122",
+          "owner:96",
+          "owner:1655",
+          "owner:591",
+          "owner:1495",
+          "owner:1646"
         ]
       }
+    }
+  },
+  {
+    "from": "9c0cc578c14ef821-behavior",
+    "to": "13d40fe8d820753c-ability-boost",
+    "when": {
+      "args": {
+        "subject": [
+          "owner:1293"
+        ]
+      }
+    }
+  },
+  {
+    "from": "4700d7bca85f491b",
+    "to": "4700d7bca85f491b-aftermath-ineligible",
+    "when": {
+      "args": {
+        "subject": [
+          "owner:214"
+        ],
+        "interactionType": [
+          "aftermath"
+        ]
+      },
+      "hasArgs": [
+        "peer"
+      ]
     }
   }
 ]

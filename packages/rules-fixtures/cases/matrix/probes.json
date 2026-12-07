@@ -1824,43 +1824,6 @@
       ]
     },
     {
-      "id": "9c0cc578c14ef821-lost-fleet-aftermath",
-      "params": [
-        "subject"
-      ],
-      "steps": [
-        {
-          "op": "base",
-          "base": "action/human-narn"
-        },
-        {
-          "op": "bind",
-          "path": "catalog.${subject}.behaviorRefsByRuleset.published-original-v1",
-          "as": "behaviorId"
-        },
-        {
-          "op": "call",
-          "function": "card-behaviors.getBehavior",
-          "args": [
-            "${behaviorId}"
-          ],
-          "as": "behavior"
-        },
-        {
-          "op": "expect",
-          "path": "$behavior.aftermath.target",
-          "equals": "other-faction"
-        },
-        {
-          "op": "expect",
-          "path": "$behavior.aftermath.ops",
-          "some": {
-            "op": "reduceAmbassadorPrintedAbilityChosen"
-          }
-        }
-      ]
-    },
-    {
       "id": "9c0cc578c14ef821-forbid-event-and-sponsor",
       "params": [
         "subject"
@@ -2642,51 +2605,6 @@
           "op": "expect",
           "path": "$behavior.aftermath.target",
           "equals": "other-faction"
-        }
-      ]
-    },
-    {
-      "id": "13d40fe8d820753c-mark-target",
-      "params": [
-        "subject"
-      ],
-      "steps": [
-        {
-          "op": "base",
-          "base": "action/human-narn"
-        },
-        {
-          "op": "bind",
-          "path": "catalog.${subject}.behaviorRefsByRuleset.published-original-v1",
-          "as": "behaviorId"
-        },
-        {
-          "op": "call",
-          "function": "card-behaviors.getBehavior",
-          "args": [
-            "${behaviorId}"
-          ],
-          "as": "behavior"
-        },
-        {
-          "op": "bind",
-          "path": "$behavior.aftermath.requireTargetMark",
-          "as": "check0",
-          "default": false
-        },
-        {
-          "op": "bind",
-          "value": [
-            {
-              "value": "${check0}"
-            }
-          ],
-          "as": "checks"
-        },
-        {
-          "op": "expect",
-          "path": "$checks[*value].length",
-          "greaterThan": 0
         }
       ]
     },
@@ -9387,6 +9305,448 @@
           "op": "expect",
           "path": "state.instances[\"${sourceInstance}\"].enhancedFactionSeat",
           "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "id": "2a7036fe3c1104a9-lasting",
+      "params": [
+        "subject",
+        "subjectKey"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "owner:96": {
+              "won": false,
+              "type": "diplomacy",
+              "host": "ambassador"
+            },
+            "owner:122": {
+              "won": true,
+              "type": "military",
+              "host": "fleet"
+            },
+            "owner:591": {
+              "won": true,
+              "type": "diplomacy",
+              "host": "ambassador"
+            },
+            "owner:1495": {
+              "won": true,
+              "type": "diplomacy",
+              "host": "ambassador"
+            },
+            "owner:1646": {
+              "won": true,
+              "type": "diplomacy",
+              "host": "ambassador"
+            },
+            "owner:1655": {
+              "won": true,
+              "type": "military",
+              "host": "ambassador"
+            }
+          },
+          "as": "lastingBoards"
+        },
+        {
+          "op": "bind",
+          "path": "$lastingBoards[\"${subject}\"]",
+          "as": "lasting"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "place"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "set": {
+            "normalDamage": 1,
+            "neutralized": false
+          },
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "mech-uf-${subjectKey}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${lasting.type}",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${ambassador}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${fleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": "${lasting.won}",
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 1,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [
+                "${place}"
+              ],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "mech-uf-${subjectKey}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "sourceInstance"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].name",
+          "as": "sourceName"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "aft-uf-${subjectKey}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "aftermath",
+            "options": [
+              {
+                "id": "pass",
+                "label": "Pass"
+              },
+              {
+                "id": "aftermath:${sourceInstance}",
+                "label": "${sourceName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${sourceInstance}"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "ambassador": "${ambassador}",
+            "fleet": "${fleet}"
+          },
+          "as": "hosts"
+        },
+        {
+          "op": "bind",
+          "path": "$hosts.${lasting.host}",
+          "as": "expectedHost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sourceInstance}\"]",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${expectedHost}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d6800843a41d07e6",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "owner:992": {
+              "won": true,
+              "type": "military"
+            }
+          },
+          "as": "lastingBoards"
+        },
+        {
+          "op": "bind",
+          "path": "$lastingBoards[\"${subject}\"]",
+          "as": "lasting"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "place"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "set": {
+            "normalDamage": 1,
+            "neutralized": true
+          },
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "mech-uf-lasting",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${lasting.type}",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${ambassador}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${fleet}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": "${lasting.won}",
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 1,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [
+                "${place}"
+              ],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "mech-uf-lasting"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "sourceInstance"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].name",
+          "as": "sourceName"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "aft-uf-lasting",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "aftermath",
+            "options": [
+              {
+                "id": "pass",
+                "label": "Pass"
+              },
+              {
+                "id": "aftermath:${sourceInstance}",
+                "label": "${sourceName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${sourceInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ability:diplomacy"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "defeated"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sourceInstance}\"]",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${defeated}"
+          }
         }
       ]
     },
@@ -31262,7 +31622,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Older but Wiser' ('owner:1035') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:1035",
@@ -31271,7 +31631,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Older but Wiser' ('owner:1035') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
       "args": {
         "subject": "owner:1035",
@@ -31280,7 +31640,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Older but Wiser' ('owner:1035') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
       "args": {
         "subject": "owner:1035",
@@ -31289,7 +31649,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Older but Wiser' ('owner:1035') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
       "args": {
         "subject": "owner:1035",
@@ -31298,7 +31658,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Older but Wiser' ('owner:1035') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
       "args": {
         "subject": "owner:1035",
@@ -31307,7 +31667,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Into Their Own' ('owner:709') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:709",
@@ -31316,7 +31676,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Into Their Own' ('owner:709') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
       "args": {
         "subject": "owner:709",
@@ -31325,7 +31685,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Into Their Own' ('owner:709') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
       "args": {
         "subject": "owner:709",
@@ -31334,7 +31694,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Into Their Own' ('owner:709') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
       "args": {
         "subject": "owner:709",
@@ -31343,7 +31703,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Into Their Own' ('owner:709') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
       "args": {
         "subject": "owner:709",
@@ -31577,7 +31937,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Secondary Experience' ('owner:1293') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:1293",
@@ -31586,7 +31946,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Secondary Experience' ('owner:1293') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
       "args": {
         "subject": "owner:1293",
@@ -31595,7 +31955,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Secondary Experience' ('owner:1293') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
       "args": {
         "subject": "owner:1293",
@@ -31604,7 +31964,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Secondary Experience' ('owner:1293') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
       "args": {
         "subject": "owner:1293",
@@ -31613,7 +31973,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Secondary Experience' ('owner:1293') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
       "args": {
         "subject": "owner:1293",
@@ -31847,7 +32207,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Assigning Blame' ('owner:96') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:96",
@@ -31856,7 +32216,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Assigning Blame' ('owner:96') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
       "args": {
         "subject": "owner:96",
@@ -31865,7 +32225,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Assigning Blame' ('owner:96') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
       "args": {
         "subject": "owner:96",
@@ -31874,7 +32234,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Assigning Blame' ('owner:96') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
       "args": {
         "subject": "owner:96",
@@ -31883,7 +32243,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Assigning Blame' ('owner:96') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
       "args": {
         "subject": "owner:96",
@@ -32027,7 +32387,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Learning Experience' ('owner:785') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:785",
@@ -32036,7 +32396,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Learning Experience' ('owner:785') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
       "args": {
         "subject": "owner:785",
@@ -32045,7 +32405,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Learning Experience' ('owner:785') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
       "args": {
         "subject": "owner:785",
@@ -32054,7 +32414,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Learning Experience' ('owner:785') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
       "args": {
         "subject": "owner:785",
@@ -32063,7 +32423,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Learning Experience' ('owner:785') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
       "args": {
         "subject": "owner:785",
@@ -32072,7 +32432,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "4caef86a8918ac7f",
       "name": "enabled card: 'United Front' ('owner:1593') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:1593",
@@ -32081,7 +32441,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "4caef86a8918ac7f",
       "name": "enabled card: 'United Front' ('owner:1593') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
       "args": {
         "subject": "owner:1593",
@@ -32090,7 +32450,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "4caef86a8918ac7f",
       "name": "enabled card: 'United Front' ('owner:1593') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
       "args": {
         "subject": "owner:1593",
@@ -32099,7 +32459,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "4caef86a8918ac7f",
       "name": "enabled card: 'United Front' ('owner:1593') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
       "args": {
         "subject": "owner:1593",
@@ -32108,7 +32468,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "4caef86a8918ac7f",
       "name": "enabled card: 'United Front' ('owner:1593') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
       "args": {
         "subject": "owner:1593",
@@ -32117,7 +32477,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Combat Experience' ('owner:247') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
       "args": {
         "subject": "owner:247",
@@ -32126,7 +32486,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Combat Experience' ('owner:247') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
       "args": {
         "subject": "owner:247",
@@ -32135,7 +32495,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Combat Experience' ('owner:247') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
       "args": {
         "subject": "owner:247",
@@ -32144,7 +32504,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Combat Experience' ('owner:247') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
       "args": {
         "subject": "owner:247",
@@ -32153,7 +32513,7 @@
       }
     },
     {
-      "template": "5b94cbb9172e70a3-default-peer",
+      "template": "63a81448ca136ee0",
       "name": "enabled card: 'Combat Experience' ('owner:247') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
       "args": {
         "subject": "owner:247",
@@ -32610,10 +32970,11 @@
       }
     },
     {
-      "template": "9c0cc578c14ef821-materialization",
-      "name": "enabled card: 'Glory' ('owner:591') > layer mechanism — behavior:aftermath.amb-destiny, op:addMark",
+      "template": "2a7036fe3c1104a9-lasting",
+      "name": "enabled card: 'Glory' ('owner:591') > layer mechanism — behavior:aftermath.amb-destiny",
       "args": {
-        "subject": "owner:591"
+        "subject": "owner:591",
+        "subjectKey": "owner-591"
       }
     },
     {
@@ -32792,7 +33153,7 @@
       }
     },
     {
-      "template": "9c0cc578c14ef821-lost-fleet-aftermath",
+      "template": "d6800843a41d07e6",
       "name": "enabled card: 'News of Defeat' ('owner:992') > layer mechanism — behavior:aftermath.news-of-defeat, op:reduceAmbassadorPrintedAbilityChosen",
       "args": {
         "subject": "owner:992"
@@ -32974,17 +33335,19 @@
       }
     },
     {
-      "template": "13d40fe8d820753c-mark-target",
-      "name": "enabled card: 'The Long Night' ('owner:1495') > layer mechanism — behavior:aftermath.the-long-night, op:addMark, op:gainShadowInfluence",
+      "template": "2a7036fe3c1104a9-lasting",
+      "name": "enabled card: 'The Long Night' ('owner:1495') > layer mechanism — behavior:aftermath.the-long-night, op:gainShadowInfluence",
       "args": {
-        "subject": "owner:1495"
+        "subject": "owner:1495",
+        "subjectKey": "owner-1495"
       }
     },
     {
-      "template": "13d40fe8d820753c-mark-target",
-      "name": "enabled card: 'Vorlons Ascendent' ('owner:1646') > layer mechanism — behavior:aftermath.vorlons-ascendent, op:addMark, op:gainVorlonInfluence",
+      "template": "2a7036fe3c1104a9-lasting",
+      "name": "enabled card: 'Vorlons Ascendent' ('owner:1646') > layer mechanism — behavior:aftermath.vorlons-ascendent, op:gainVorlonInfluence",
       "args": {
-        "subject": "owner:1646"
+        "subject": "owner:1646",
+        "subjectKey": "owner-1646"
       }
     },
     {
@@ -34162,14 +34525,18 @@
       "args": {}
     },
     {
-      "template": "7964c6810b37a797",
-      "name": "enabled card: 'Older but Wiser' ('owner:1035') > layer mechanism — behavior:aftermath.part-dip-1, op:printedAbility",
-      "args": {}
+      "template": "13d40fe8d820753c",
+      "name": "enabled card: 'Older but Wiser' ('owner:1035') > layer mechanism — behavior:aftermath.part-dip-1",
+      "args": {
+        "subject": "owner:1035"
+      }
     },
     {
-      "template": "7964c6810b37a797",
-      "name": "enabled card: 'Into Their Own' ('owner:709') > layer mechanism — behavior:aftermath.part-assistant-dip-2, op:printedAbility",
-      "args": {}
+      "template": "13d40fe8d820753c",
+      "name": "enabled card: 'Into Their Own' ('owner:709') > layer mechanism — behavior:aftermath.part-assistant-dip-2",
+      "args": {
+        "subject": "owner:709"
+      }
     },
     {
       "template": "7964c6810b37a797",
@@ -34187,9 +34554,12 @@
       "args": {}
     },
     {
-      "template": "7964c6810b37a797",
-      "name": "enabled card: 'Battle Hardened' ('owner:122') > layer mechanism — behavior:aftermath.fleet-mil-2, op:printedAbility",
-      "args": {}
+      "template": "2a7036fe3c1104a9-lasting",
+      "name": "enabled card: 'Battle Hardened' ('owner:122') > layer mechanism — behavior:aftermath.fleet-mil-2",
+      "args": {
+        "subject": "owner:122",
+        "subjectKey": "owner-122"
+      }
     },
     {
       "template": "7964c6810b37a797",
@@ -34207,19 +34577,27 @@
       "args": {}
     },
     {
-      "template": "7964c6810b37a797",
-      "name": "enabled card: 'Assigning Blame' ('owner:96') > layer mechanism — behavior:aftermath.amb-lose-dip-2, op:printedAbility",
-      "args": {}
+      "template": "2a7036fe3c1104a9-lasting",
+      "name": "enabled card: 'Assigning Blame' ('owner:96') > layer mechanism — behavior:aftermath.amb-lose-dip-2, op:continuousAbility",
+      "args": {
+        "subject": "owner:96",
+        "subjectKey": "owner-96"
+      }
     },
     {
-      "template": "7964c6810b37a797",
-      "name": "enabled card: 'War Hero' ('owner:1655') > layer mechanism — behavior:aftermath.war-hero, op:printedAbility",
-      "args": {}
+      "template": "2a7036fe3c1104a9-lasting",
+      "name": "enabled card: 'War Hero' ('owner:1655') > layer mechanism — behavior:aftermath.war-hero",
+      "args": {
+        "subject": "owner:1655",
+        "subjectKey": "owner-1655"
+      }
     },
     {
-      "template": "7964c6810b37a797",
-      "name": "enabled card: 'Learning Experience' ('owner:785') > layer mechanism — behavior:aftermath.part-int-1, op:printedAbility",
-      "args": {}
+      "template": "13d40fe8d820753c",
+      "name": "enabled card: 'Learning Experience' ('owner:785') > layer mechanism — behavior:aftermath.part-int-1",
+      "args": {
+        "subject": "owner:785"
+      }
     },
     {
       "template": "7964c6810b37a797",
@@ -34227,9 +34605,11 @@
       "args": {}
     },
     {
-      "template": "7964c6810b37a797",
-      "name": "enabled card: 'Combat Experience' ('owner:247') > layer mechanism — behavior:aftermath.part-lead-1, op:printedAbility",
-      "args": {}
+      "template": "13d40fe8d820753c",
+      "name": "enabled card: 'Combat Experience' ('owner:247') > layer mechanism — behavior:aftermath.part-lead-1",
+      "args": {
+        "subject": "owner:247"
+      }
     },
     {
       "template": "7964c6810b37a797",

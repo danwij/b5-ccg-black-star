@@ -7776,7 +7776,7 @@
       ]
     },
     {
-      "id": "296575687d8fc06a",
+      "id": "7436b7208e1e363c",
       "params": [
         "subject",
         "peer"
@@ -8983,7 +8983,7 @@
       }
     },
     {
-      "template": "296575687d8fc06a",
+      "template": "7436b7208e1e363c",
       "name": "enabled card: 'Lise Hampton Edgars Garibaldi' ('owner:810') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
       "args": {
         "subject": "owner:810",
@@ -8991,7 +8991,7 @@
       }
     },
     {
-      "template": "296575687d8fc06a",
+      "template": "7436b7208e1e363c",
       "name": "enabled card: 'Lise Hampton Edgars' ('owner:811') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
       "args": {
         "subject": "owner:811",
@@ -8999,7 +8999,7 @@
       }
     },
     {
-      "template": "296575687d8fc06a",
+      "template": "7436b7208e1e363c",
       "name": "enabled card: 'Disillusioned Garibaldi' ('owner:382') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
       "args": {
         "subject": "owner:382",

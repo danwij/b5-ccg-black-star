@@ -17965,14 +17965,14 @@
     },
     {
       "template": "38740523c8aab233-lost",
-      "name": "enabled card: 'Nightmares' ('owner:997') > layer mechanism — behavior:aftermath.part-doom, op:addMark",
+      "name": "enabled card: 'Nightmares' ('owner:997') > layer mechanism — behavior:aftermath.part-doom",
       "args": {
         "subject": "owner:997"
       }
     },
     {
       "template": "38740523c8aab233",
-      "name": "enabled card: 'When Duty Calls' ('owner:1684') > layer mechanism — behavior:aftermath.part-destiny, op:addMark",
+      "name": "enabled card: 'When Duty Calls' ('owner:1684') > layer mechanism — behavior:aftermath.part-destiny",
       "args": {
         "subject": "owner:1684"
       }
@@ -18455,46 +18455,6 @@
       "args": {
         "subject": "owner:1602",
         "peer": "owner:34"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
-      "args": {
-        "subject": "owner:997",
-        "peer": "owner:1021"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
-      "args": {
-        "subject": "owner:997",
-        "peer": "owner:1286"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
-      "args": {
-        "subject": "owner:997",
-        "peer": "owner:1307"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
-      "args": {
-        "subject": "owner:997",
-        "peer": "owner:1618"
-      }
-    },
-    {
-      "template": "f4547d0da9d8b956-fleet-rejection",
-      "name": "enabled card: 'Nightmares' ('owner:997') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
-      "args": {
-        "subject": "owner:997",
-        "peer": "owner:329"
       }
     },
     {
