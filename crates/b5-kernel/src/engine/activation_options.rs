@@ -555,6 +555,53 @@ pub(super) fn corps_father_search(ability: &ActivatedBehavior) -> bool {
         && ability.ops.is_empty()
 }
 
+/// Emperor Refa: rotate to return a face-down contingency of another faction to the top of its
+/// controller's deck.
+pub(super) fn refa_return_contingency(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::AnyInPlay
+        && ability.validate_targets == Some(true)
+        && ability.hidden_card_action == Some(crate::model::ActivatedBehaviorHiddenCardAction::ReturnContingency)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
+/// The Tech: rotate to put a Techno-mage contingency or event from the discard pile under a pile.
+pub(super) fn tech_mage_recovery(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.validate_targets == Some(true)
+        && ability.deck_service == Some(crate::model::ActivatedBehaviorDeckService::MageRecovery)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
+/// Ranger Strike Team: rotate a fleet you control for Babylon 5 influence per 5 Military.
+pub(super) fn ranger_strike(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate
+        && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::Fleet
+        && ability.validate_targets == Some(true)
+        && ability.rotate_target_cost == Some(true)
+        && ability.policy_action == Some(crate::model::ActivatedBehaviorPolicyAction::RangerStrike)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
+/// Suarez: rotate to rotate a group and blank it until it readies.
+pub(super) fn suarez_group_blank(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::Group
+        && ability.validate_targets == Some(true)
+        && ability.specialist_action == Some(crate::model::ActivatedBehaviorSpecialistAction::Suarez)
+        && ability.ops.is_empty()
+        && ability.influence_cost.is_none()
+        && ability.choice_id.is_none()
+}
+
 pub(super) fn lethke_retains_top(ability: &ActivatedBehavior) -> bool {
     ability.rotate
         && ability.target == ActivatedBehaviorTarget::NoneValue
@@ -1149,6 +1196,10 @@ fields.keys().find(|&key| {
                 || key == "targetSharesHostConflict" && first_squadron_activation(ability)
                 || key == "targetParticipatingConflictType" && lurkers_activation(ability)
                 || key == "hiddenCardAction" && lethke_retains_top(ability)
+                || key == "hiddenCardAction" && refa_return_contingency(ability)
+                || key == "deckService" && tech_mage_recovery(ability)
+                || matches!(key.as_str(), "policyAction" | "rotateTargetCost") && ranger_strike(ability)
+                || key == "specialistAction" && suarez_group_blank(ability)
                 || matches!(key.as_str(), "beneficiaryOnly" | "conflictTargetsLocation" | "paidConflictStrength")
                     && assault_troops_paid_strength(ability)
                 || key == "beneficiaryOnly" && shadow_medallion_search(ability)
@@ -2152,6 +2203,53 @@ impl Engine {
                 || target.controller_seat != actor
                 || self.def(target)?.identity_class != IdentityClass::Multiple
                 || self.silent_majority_payers(actor, source)?.is_empty()
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, hiddenCardAction return-contingency
+        if refa_return_contingency(ability) {
+            if self.payment_spendable(faction(&self.state, actor)?)? < self.host_rotate_influence_cost(source)? {
+                return Ok(false);
+            }
+            let Some(target) = target else { return Ok(false); };
+            return Ok(behavior.is_some_and(|behavior| behavior.id == "character.emperor-refa")
+                && self.in_play(target)
+                && self.def(target)?.primary_type == CardType::Contingency
+                && target.face_down
+                && target.controller_seat != actor);
+        }
+        // ts: Engine.activatedTargetLegal, deckService mage-recovery
+        if tech_mage_recovery(ability)
+            && (!behavior.is_some_and(|behavior| behavior.id == "enhancement.the-tech")
+                || self.mage_recovery_cards(actor)?.is_empty())
+        {
+            return Ok(false);
+        }
+        // ts: Engine.policyTargetLegal, ranger-strike, with the rotateTargetCost check
+        if ranger_strike(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "group.ranger-strike-team")
+                || !self.in_play(target)
+                || target.controller_seat != actor
+                || target.rotated
+                || target.neutralized
+                || target.neutralized_at_turn == Some(self.state.turn)
+                || !self.can_rotate_card_for_cost(target)?
+                || self.action_banned(target, "media-restore")?
+                || self.payment_spendable(faction(&self.state, actor)?)? < self.host_rotate_influence_cost(target)?
+                || self.def(target)?.primary_type != CardType::Fleet
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.specialistTargetLegal, suarez
+        if suarez_group_blank(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "character.suarez")
+                || !self.in_play(target)
+                || source.zone != ZoneName::InnerCircle
+                || self.def(target)?.primary_type != CardType::Group
             {
                 return Ok(false);
             }
@@ -3781,6 +3879,34 @@ impl Engine {
             }
         }
         Ok(out)
+    }
+
+    // ts: Engine.mageRecoveryCards
+    pub(super) fn mage_recovery_cards(&self, actor: &str) -> EngineResult<Vec<String>> {
+        let mut cards = Vec::new();
+        for card in self.state.instances.values() {
+            if card.zone != ZoneName::Discard || card.owner_seat != actor {
+                continue;
+            }
+            let primary = self.def(card)?.primary_type;
+            let behavior = self.behavior(card)?;
+            let mage = |name: Option<&str>| name == Some("Techno-mage");
+            let eligible = match primary {
+                CardType::Contingency => behavior.as_ref()
+                    .and_then(|b| b.contingency.as_ref())
+                    .is_some_and(|c| mage(c.require_host_trait.as_deref())),
+                CardType::Event => behavior.as_ref().and_then(|b| b.event.as_ref()).is_some_and(|event| {
+                    mage(event.rotate_controlled_character.as_ref().and_then(|spec| spec.r#trait.as_deref()))
+                        || mage(event.rotate_controlled_trait.as_deref())
+                        || mage(event.rotate_ambassador_and_trait.as_deref())
+                }),
+                CardType::Character | CardType::Group | CardType::Fleet | CardType::Location | CardType::Enhancement | CardType::Agenda | CardType::Conflict | CardType::Aftermath => false,
+            };
+            if eligible {
+                cards.push(card.id.clone());
+            }
+        }
+        Ok(cards)
     }
 
     // ts: Engine.doctorRecoveryChoices for Dr. Sarah Chambers' three treatments.

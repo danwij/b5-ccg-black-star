@@ -80,6 +80,9 @@ impl Engine {
         actor: &str,
         option: &str,
     ) -> EngineResult<()> {
+        if !option.starts_with("loyalty-bid:") && !option.starts_with("weakness-aid:") {
+            self.feint_option_allowed(actor, option)?;
+        }
         let duties = self.krantz_duties(actor)?;
         if !duties.is_empty() {
             self.next_action_duties_guard(actor)?;
@@ -518,7 +521,6 @@ impl Engine {
     /// Other untranslated duties that bind a seat's next action.
     pub(crate) fn next_action_duties_guard(&self, actor: &str) -> EngineResult<()> {
         let acting = self.state.phase == PhaseName::Action;
-        self.feint_sheridans_guard(actor)?;
         let turn = self.state.turn;
         guard(
             acting

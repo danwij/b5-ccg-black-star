@@ -15,6 +15,9 @@ use crate::model::{
 use serde_json::{Map, Value, json};
 use std::collections::HashSet;
 
+/// (vorlon, shadow, Vorlon contacts, (mage, damage)).
+type MarkedPlaySides = (bool, bool, Vec<String>, Vec<(String, f64)>);
+
 /// ts: a `markedPlayRecords` entry.
 struct PlayRecord {
     key: String,
@@ -166,22 +169,25 @@ impl Engine {
             }
             if play.turn == Some(self.state.turn) {
                 let reacted = known.contains(&format!("reacted:{}", play.key));
-                let (vorlon, shadow) = self.marked_play_sides(&play.definition_id, reacted)?;
-                known.insert(format!("reacted:{}", play.key));
+                let (vorlon, shadow, contacts, mages) = self.marked_play_sides(&play.definition_id)?;
                 let granted = format!("granted:{}", play.key);
                 // These reactions are not direct effects of the card that caused them.
                 let recording = self.context.recording_event_effects;
                 let conflict = self.context.conflict_reward_context_id.take();
+                let aftermath = self.context.aftermath_play_context_id.take();
                 let action = self.context.current_source_action_id.take();
                 self.context.recording_event_effects = false;
-                let offer = self.offer_elder_location_rotate(
+                let reactions = if reacted { Ok(()) } else { self.react_to_marked_play(&contacts, &mages) };
+                known.insert(format!("reacted:{}", play.key));
+                let offer = reactions.and_then(|()| self.offer_elder_location_rotate(
                     &play.key,
                     &play.player_seat,
                     (vorlon, shadow),
                     !known.contains(&granted),
-                );
+                ));
                 self.context.recording_event_effects = recording;
                 self.context.conflict_reward_context_id = conflict;
+                self.context.aftermath_play_context_id = aftermath;
                 self.context.current_source_action_id = action;
                 known.insert(granted);
                 if offer? != ElderOffer::Done {
@@ -239,13 +245,12 @@ impl Engine {
         self.state.observed_marked_plays = Some(sorted);
     }
 
-    /// The Vorlon and Shadow sides a play touches, after refusing the contacts and mages that
-    /// would answer it.
+    /// The Vorlon and Shadow sides a play touches, with the Vorlon contacts and the mages that
+    /// react to it.
     fn marked_play_sides(
         &self,
         definition_id: &str,
-        reacted: bool,
-    ) -> EngineResult<(bool, bool)> {
+    ) -> EngineResult<MarkedPlaySides> {
         let definition = self.content.definition(definition_id);
         let requires_vorlon = self.definition_played_mark(definition, MarkName::Vorlon)?;
         let requires_shadow = self.definition_played_mark(definition, MarkName::Shadow)?;
@@ -253,27 +258,43 @@ impl Engine {
             || self.definition_provides_mark(definition_id, MarkName::Vorlon)?;
         let shadow = requires_shadow
             || self.definition_provides_mark(definition_id, MarkName::Shadow)?;
-        if !reacted && (requires_vorlon || requires_shadow) {
+        let mut contacts = Vec::new();
+        let mut mages = Vec::new();
+        if requires_vorlon || requires_shadow {
             for source in self.state.instances.values() {
-                if !self.in_play(source) || source.face_down {
+                if !self.in_play(source) || source.face_down || self.host_text_blanked(source)? {
                     continue;
                 }
                 let Some(behavior) = self.behavior(source)? else {
                     continue;
                 };
-                let character = behavior.character.as_ref();
-                let contact = requires_vorlon
-                    && !source.rotated
-                    && character.is_some_and(|c| c.ready_vorlon_requirement_increase.is_some());
-                let mage = character.is_some_and(|c| c.damage_on_elder_marked_play.is_some());
-                if (contact || mage) && !self.host_text_blanked(source)? {
-                    return Err(EngineError::Unsupported(
-                        "observeMarkedCardPlays: a reaction to a marked play",
-                    ));
+                let Some(character) = behavior.character.as_ref() else { continue };
+                if requires_vorlon && character.ready_vorlon_requirement_increase.is_some() {
+                    contacts.push(source.id.clone());
+                }
+                if let Some(damage) = character.damage_on_elder_marked_play {
+                    mages.push((source.id.clone(), damage.0));
                 }
             }
         }
-        Ok((vorlon, shadow))
+        Ok((vorlon, shadow, contacts, mages))
+    }
+
+    // ts: Engine.observeMarkedCardPlays, the reactions: contacts rotate, mages take damage
+    fn react_to_marked_play(&mut self, contacts: &[String], mages: &[(String, f64)]) -> EngineResult<()> {
+        for id in contacts {
+            if !self.instance(id)?.rotated {
+                self.mark_rotated_for_cost(id)?;
+            }
+        }
+        for (id, amount) in mages {
+            let controller = self.instance(id)?.controller_seat.clone();
+            let op = super::helpers::literal(json!({
+                "op": "dealDamage", "amount": crate::model::JsNumber(*amount), "attack": false,
+            }))?;
+            self.apply_ops(&controller, id, &[op], std::slice::from_ref(id))?;
+        }
+        Ok(())
     }
 
     // ts: Engine.elderLocations

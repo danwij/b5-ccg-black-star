@@ -1511,25 +1511,6 @@ impl Engine {
         })
     }
 
-    // ts: Engine.feintSheridans
-    /// Always empty here; the immediate declaration a Sheridan could make is not translated.
-    pub(crate) fn feint_sheridans_guard(&self, actor: &str) -> EngineResult<()> {
-        if self.state.phase != PhaseName::Action || self.state.substep == "mercenary"
-            || self.feint_duty(actor).is_none()
-        {
-            return Ok(());
-        }
-        for card in controlled(&self.state.instances, actor) {
-            if self.in_play(card)
-                && self.behavior(card)?.is_some_and(|b| {
-                    b.character.as_ref().is_some_and(|c| c.initiate_hand_conflict_extra == Some(true))
-                })
-            {
-                return unsupported("feintSheridans");
-            }
-        }
-        Ok(())
-    }
 
     // ts: Engine.offerUnexpectedActivity
     /// Only a live Unexpected Activity grant for this seat offers anything; that is not
@@ -1891,6 +1872,7 @@ impl Engine {
                     | "tualakh-ability"
                     | "jacob-version"
                     | "alwyn-ability"
+                    | "mage-recovery"
                     | "dagool-transfer"
                     | "personal-protection"
                     | "medical-service"
@@ -2244,6 +2226,9 @@ impl Engine {
         }
         if flow == Some("dagool-transfer") {
             return self.finish_dagool_transfer(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("mage-recovery") {
+            return self.finish_mage_recovery(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("alwyn-ability") {
             return self.finish_alwyn_ability(actor, pending, option_ids.first().map_or("", String::as_str));
