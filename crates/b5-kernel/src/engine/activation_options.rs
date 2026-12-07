@@ -2602,10 +2602,30 @@ impl Engine {
             if self.effect_untargetable(target)? {
                 return Ok(false);
             }
-            guard(
-                self.healing_influence_cost(target, 1.0)? != 0.0,
-                "activatedTargetLegal: a paid healing target",
-            )?;
+            // ts: Engine.activatedTargetLegal, the healing points the target's controller can pay
+            if self.healing_influence_cost(target, 1.0)? != 0.0 {
+                use crate::model::ActivatedBehaviorHealing as Healing;
+                let reserve = self.activation_cost(source, activated)?
+                    + if ability.rotate { self.host_rotate_influence_cost(source)? } else { 0.0 };
+                let normal = (target.normal_damage as f64 - self.normal_damage_floor(target)?).max(0.0);
+                let healed = if ability.choose_normal_healing.is_some()
+                    || (ability.healing == Some(Healing::Stephen) && target.neutralized)
+                {
+                    0.0
+                } else {
+                    match ability.healing {
+                        Some(Healing::Normal | Healing::Stephen) => normal,
+                        Some(Healing::Severe) => (target.severe_damage as f64).min(1.0),
+                        // ts: Engine.naturalHealingAmount
+                        Some(Healing::Standard) => if target.neutralized && target.severe_damage > 0 { 1.0 } else { normal },
+                        Some(Healing::Unneutralize) | None => 0.0,
+                    }
+                };
+                let points = self.healing_points_in_ops(target, &ability.ops)? + healed;
+                if points > self.healing_point_budget(target, actor, reserve)? {
+                    return Ok(false);
+                }
+            }
         }
         if flag(ability.target_non_irrevocable_enhancement) {
             let Some(target) = target else {
