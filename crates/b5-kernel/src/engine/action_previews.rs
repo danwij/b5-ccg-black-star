@@ -61,10 +61,6 @@ impl Engine {
         {
             return unsupported("weaponSuppressionPreviews");
         }
-        // attachedMarkPreviews
-        if matches!(id, "enhancement.badge-gloves" | "aftermath.be-seeing-you") {
-            return unsupported("attachedMarkPreviews");
-        }
         Ok(())
     }
 
