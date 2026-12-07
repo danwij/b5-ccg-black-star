@@ -177,6 +177,21 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
                         b5_kernel::agent::AgentError::Rejected(message) => EngineError::Rejected(message),
                     })?;
             }
+            // `B5_SELFPLAY_PLAN_OUT=file` with `B5_SELFPLAY_PLAN_FROM=n` appends the planner's state after
+            // each decision from n on, for parity triage.
+            if let (Ok(path), Some(from)) = (
+                std::env::var("B5_SELFPLAY_PLAN_OUT"),
+                std::env::var("B5_SELFPLAY_PLAN_FROM").ok().and_then(|n| n.parse::<usize>().ok()),
+            ) && played.decisions >= from
+            {
+                let row = json!({"index": played.decisions, "seat": seat, "path": decided.path, "command": decided.command,
+                    "revisions": agent.revisions, "failures": agent.failures, "plan": agent.plan(), "diagnostics": agent.diagnostics});
+                let mut file = fs::OpenOptions::new().create(true).append(true).open(path)
+                    .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+                file.write_all(format!("{row}
+").as_bytes())
+                    .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+            }
             let diagnostics = agent
                 .diagnostics
                 .as_ref()

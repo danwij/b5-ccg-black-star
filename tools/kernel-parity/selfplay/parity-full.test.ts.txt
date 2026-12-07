@@ -2,7 +2,7 @@
 // B5_SELFPLAY_JSONL: selfplay output (run with --trace N). B5_PARITY_OUT: report path.
 // B5_PARITY_ONLY: substring of the game name. B5_PARITY_LIMIT: games to check. B5_PARITY_MAX: decisions per game.
 // Per game: every decision's command kind and args, then the winners when both sides finish. Compares until the first difference.
-import { readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { catalogMap } from "@b5/card-catalog";
 import { TurnPlanningAgent, type Engine } from "@b5/engine-kernel";
 import { expect, it, vi } from "vitest";
@@ -29,6 +29,9 @@ it("compares the games", async () => {
         const got = await agent.decide(structuredClone({ observation, planningState: engine.exportPublicReconstruction(seat),
           decision: observation.pending?.decision ?? null, rememberedEvents: observation.log, budget: { maxSteps: 192, deadlineMs: 1000 } }));
         clock.mockRestore();
+        // B5_PARITY_PLAN_OUT with B5_PARITY_PLAN_FROM: the TS planner's state after each decision from that index.
+        if (process.env.B5_PARITY_PLAN_OUT && index >= Number(process.env.B5_PARITY_PLAN_FROM ?? 0))
+          appendFileSync(process.env.B5_PARITY_PLAN_OUT, JSON.stringify({ game: line.game, index, seat, command: got.command, ...(agent.inspectPlan() as object) }) + "\n");
         const same = got.command.kind === expected.kind && seat === expected.seat && JSON.stringify(got.command.args) === JSON.stringify(expected.args);
         if (!same) {
           row.firstDiff = { index, seat, rust: { kind: expected.kind, args: expected.args }, ts: { kind: got.command.kind, args: got.command.args },
