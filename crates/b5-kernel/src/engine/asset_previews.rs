@@ -505,12 +505,13 @@ impl Engine {
         if flow != Some("vote") || pending.options.iter().any(|o| !matches!(o.id.as_str(), "yes" | "no" | "abstain")) {
             return Ok(false);
         }
-        let index = pending.resume.get("index").and_then(Value::as_f64).unwrap_or(f64::NAN);
+        let index = pending.resume.get("index").and_then(Value::as_u64).and_then(|index| usize::try_from(index).ok());
         let reference = pending
             .resume
             .get("order")
             .and_then(Value::as_array)
-            .and_then(|order| (index >= 0.0 && index.fract() == 0.0).then(|| order.get(index as usize)).flatten())
+            .zip(index)
+            .and_then(|(order, index)| order.get(index))
             .and_then(Value::as_str)
             .filter(|reference| !reference.is_empty());
         let Some(reference) = reference else { return Ok(false) };
