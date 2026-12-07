@@ -319,7 +319,7 @@ impl ExtraWalk<'_> {
             }
             for option in &pending.options {
                 let mut q = world.what_if_world(actor);
-                q.resolve_option(actor, pending.clone(), std::slice::from_ref(&option.id))?;
+                q.planned(|q| q.resolve_option(actor, pending.clone(), std::slice::from_ref(&option.id)))?;
                 if !self.step(q, depth + 1)? {
                     return Ok(false);
                 }
@@ -333,7 +333,7 @@ impl ExtraWalk<'_> {
                 return Ok(false);
             }
             world.state.resume_stack.pop();
-            world.after_action(actor, next.substantive)?;
+            world.planned(|w| w.after_action(actor, next.substantive))?;
             if world.state.pending.is_some() {
                 return Ok(false);
             }
@@ -411,7 +411,7 @@ impl ExtraWalk<'_> {
             c.reward_threshold_met = Some(margin > 0.0 && margin >= required_margin);
         }
         reward.context.conflict_reward_context_id = Some(conflict.id.clone());
-        reward.apply_conflict_card_rewards(&conflict.id)?;
+        reward.planned(|r| r.apply_conflict_card_rewards(&conflict.id))?;
         let additional = json!({
             "id": conflict.id, "seatId": actor, "influenceCost": participation_cost, "margin": number(margin)?,
             "requiredMargin": number(required_margin)?,
@@ -517,7 +517,7 @@ fn commit(
         {
             continue;
         }
-        query.participate(seat, &id)?;
+        query.planned(|q| q.participate(seat, &id))?;
         if query.state.pending.is_some()
             || !query.state.resume_stack.is_empty()
             || query.state.random_state != random.0
@@ -710,9 +710,9 @@ impl Engine {
                 fields.insert("resume".to_owned(), resume);
             }
             let choice: PendingChoice = serde_json::from_value(choice).map_err(|error| EngineError::InvalidContent(error.to_string()))?;
-            q.resolve_option(actor, choice, &[option_id.to_owned()])?;
+            q.planned(|q| q.resolve_option(actor, choice, &[option_id.to_owned()]))?;
         } else {
-            q.resolve_action(actor, &format!("activate:{}", source.id))?;
+            q.planned(|q| q.resolve_action(actor, &format!("activate:{}", source.id)))?;
         }
         let mut walk = ExtraWalk {
             actor,
@@ -813,7 +813,7 @@ impl CouncilWalk {
             let Some(first) = pending.options.first().map(|o| o.id.clone()) else { return Ok(None) };
             world.state.pending = None;
             let chooser = pending.chooser_seat.clone();
-            world.resolve_option(&chooser, pending, &[first])?;
+            world.planned(|w| w.resolve_option(&chooser, pending, &[first]))?;
             return self.step(world, depth + 1);
         }
         if flow != "vote" || pending.options.is_empty()
@@ -828,7 +828,7 @@ impl CouncilWalk {
             child.context.conflict_reward_context_id.clone_from(&world.context.conflict_reward_context_id);
             let choice = child.state.pending.take().ok_or(EngineError::Invariant("a council ballot"))?;
             let chooser = choice.chooser_seat.clone();
-            child.resolve_option(&chooser, choice, std::slice::from_ref(&option.id))?;
+            child.planned(|c| c.resolve_option(&chooser, choice, std::slice::from_ref(&option.id)))?;
             let Some(quote) = self.step(&mut child, depth + 1)? else { return Ok(None) };
             responses.push(json!({"optionId": option.id, "quote": quote}));
         }
