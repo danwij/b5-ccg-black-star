@@ -84,6 +84,7 @@ mod control_previews;
 mod immediate_declarations;
 mod extra_conflict;
 mod paid_cycle;
+mod racial_choice;
 mod drakh_activations;
 mod paid_inspection;
 mod chaos_reigns;

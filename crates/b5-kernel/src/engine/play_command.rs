@@ -1467,7 +1467,11 @@ impl Engine {
         {
             return Ok(None);
         }
-        guard(event.racial_choice.is_some(), "finishPlay: a racial choice")?;
+        if let Some(kind) = event.racial_choice
+            && !self.racial_choice_stage(actor, card_id, kind, target_id)?
+        {
+            return Ok(None);
+        }
         let policy = event.ops.iter().find_map(|op| {
             if let EffectOp::Object84(policy) = op { Some(policy.kind) } else { None }
         });
@@ -3262,6 +3266,11 @@ impl Engine {
             let amount = grant.remaining - remaining;
             (amount > 0).then_some(IdAmount {id: grant.id, amount: crate::model::JsNumber(amount as f64)})
         }).collect();
+        let fleets: Vec<String> = self.instance(card_id)?.racial_event_choice.as_ref()
+            .and_then(|choice| choice.fleets.as_ref()).into_iter().flatten().map(|fleet| fleet.id.clone()).collect();
+        for id in fleets {
+            self.rotate_by_controller(&id, actor, super::sponsor_sources::RotationPurpose::Effect)?;
+        }
         if set(event.require_free_trade) && !self.has_free_trade(actor)? {
             return rejected("Requires a state of Free Trade.");
         }

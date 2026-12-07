@@ -1742,6 +1742,7 @@ impl Engine {
                     | "shadow-refresh-offer"
                     | "shadow-refresh-exhaustion"
                     | "cycle-hand-return"
+                    | "racial-event-options"
                     | "inspection-payment"
                     | "inspection-paid-offer"
                     | "inspection-order"
@@ -1931,6 +1932,9 @@ impl Engine {
                     other.unwrap_or("none"),
                 ),
             });
+        }
+        if flow == Some("racial-event-options") {
+            return self.answer_racial_event_options(actor, pending, option_ids);
         }
         if flow == Some("cycle-hand-return") {
             return self.answer_cycle_hand_return(actor, pending, option_ids);
