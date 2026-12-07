@@ -117,9 +117,7 @@ impl Engine {
             else {
                 continue;
             };
-            let card = state.instances.get(card_id).ok_or(EngineError::Unsupported(
-                "markedPlayRecords: a missing conflict card",
-            ))?;
+            let card = state.instances.get(card_id).ok_or_else(|| EngineError::unsupported_named("markedPlayRecords: a missing conflict card", &conflict.id))?;
             records.push(record(
                 format!("conflict:{}", conflict.id),
                 &card.definition_id,
