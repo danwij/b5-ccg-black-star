@@ -802,6 +802,12 @@ impl Engine {
                     .collect();
                 fields.insert("markDevelopmentChoices".to_owned(), Value::Array(mine));
             }
+            if !self.context.offers_only
+                && let Some(quotes) = self.shadow_strike_previews(actor, card, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("shadowStrike".to_owned(), Value::Array(quotes));
+            }
             if let Some(quotes) = &tactics
                 && let Some(fields) = option.as_object_mut()
             {
@@ -884,7 +890,6 @@ impl Engine {
         };
         // The target options' contextualControl is readyActionControlPreviews, attached by the
         // prompts; Pain, Gestalt and the Drakh Entire leave it undefined here.
-        guard(behavior.id == "event.shadow-strike", "shadowStrikePreviews")?;
         let Some(event) = behavior.event.as_ref() else {
             return Ok(());
         };

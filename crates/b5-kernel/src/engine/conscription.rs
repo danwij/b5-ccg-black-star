@@ -16,8 +16,19 @@ fn rejected<T>(message: &str) -> EngineResult<T> {
 }
 
 impl Engine {
+    // ts: Engine.deck, with the "conscription" purpose
+    /// A planning world may read the deck of the seat named by `public_conscription_deck`.
+    fn conscription_deck(&self, actor: &str) -> Vec<String> {
+        let crossed = self.context.crossed_deck.get();
+        let deck = self.deck(actor);
+        if self.context.public_conscription_deck.as_deref() == Some(actor) {
+            self.context.crossed_deck.set(crossed);
+        }
+        deck
+    }
+
     // ts: Engine.conscriptionEligible
-    fn conscription_eligible(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn conscription_eligible(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
         let seat = faction(&self.state, actor)?;
         let definition = self.def(card)?;
         if definition.printed_race.as_deref() != Some(seat.race.as_str())
@@ -46,7 +57,7 @@ impl Engine {
     // ts: Engine.beginConscription
     pub(crate) fn begin_conscription(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
         let mut found = None;
-        for id in self.deck(actor) {
+        for id in self.conscription_deck(actor) {
             if self.conscription_eligible(actor, self.instance(&id)?)? {
                 found = Some(id);
                 break;
@@ -230,8 +241,8 @@ impl Engine {
             conflict.irreversible_effect_reason =
                 Some("A printed conflict effect shuffled a deck (REV01).".to_owned());
         }
+        let deck = if label == "conscription" { self.conscription_deck(actor) } else { self.deck(actor) };
         let label = format!("{label}:{actor}:{}", self.state.sequence);
-        let deck = self.deck(actor);
         let order = random_shuffle(&mut self.state, deck, &label)?;
         let order = self.set_deck_order(actor, order)?;
         for id in order {

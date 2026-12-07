@@ -254,6 +254,8 @@ pub(crate) struct CommandContext {
     pub(crate) agenda_round_immediate_quote: bool,
     /// ts: Engine.replacementPlanningActor: the seat whose what-if world this engine is.
     pub(crate) planning_actor: Option<String>,
+    /// ts: Engine.publicConscriptionDeck: the seat whose deck a Conscription preview may read.
+    pub(crate) public_conscription_deck: Option<String>,
     /// ts: Engine.opportunityDeclarationBoundary: a declaration preview stops after this seat declares.
     pub(crate) opportunity_declaration_boundary: Option<String>,
     /// ts: Engine.priorityTransferBoundary: a priority walk stops before flagship transfers.
