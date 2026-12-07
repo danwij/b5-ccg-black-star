@@ -188,7 +188,7 @@ impl Engine {
         };
         // The ordinary non-neutralizing rotation does not need damage-source-aware followups.
         if stim_damage > 0.0 {
-            self.command_damage_protection_guard(id)?;
+            self.command_damage_protection_guard(id, stim_damage, crate::model::SevereOrNormal::Normal)?;
             self.sanctuary_guard(id)?;
             guard(!character || card.neutralized || card.medical_treatment.is_some()
                 || card.normal_damage as f64 + stim_damage >= self.neutralization_threshold(card)?,

@@ -4,7 +4,6 @@
 
 use super::{
     Engine,
-    action_options::activated_of,
     error::{EngineError, EngineResult},
     helpers::{active_factions, controlled, faction, safe_integer},
     participation::number,
@@ -55,7 +54,7 @@ fn strength(options: &[(Value, String)], prefix: &str) -> f64 {
 
 impl Engine {
     // ts: Engine.agendaDeclarationCost
-    fn agenda_declaration_cost(&self, source: &CardInstance) -> EngineResult<f64> {
+    pub(super) fn agenda_declaration_cost(&self, source: &CardInstance) -> EngineResult<f64> {
         let base = self
             .behavior(source)?
             .and_then(|b| b.agenda.as_ref().and_then(|a| a.declaration_conflict.as_ref()).map(|d| d.cost.0))
@@ -181,28 +180,15 @@ impl Engine {
     }
 
     // ts: Engine.knownTransferOpportunities(observer, false, false, true)
-    /// The known conflict rewards with the war agenda read. A war agenda only changes the answer
-    /// when an initiator controls one that adds war rewards or fixed support; that is a named stop.
+    /// The known conflict rewards with the war agenda read.
     pub(crate) fn known_transfers_with_war_agenda(&self, observer: &str) -> EngineResult<Vec<Value>> {
-        for conflict in self.state.conflicts.iter().filter(|c| {
-            c.status == ConflictStateStatus::Initiated
-                && !c.face_down
-                && !c.multi_side
-                && (c.declaration_blanked_at_reveal != Some(true) || c.war)
-        }).take(8) {
-            for agenda in controlled(&self.state.instances, &conflict.initiator_seat).filter(|c| c.zone == ZoneName::Agenda) {
-                let Some(behavior) = self.behavior(agenda)? else { continue };
-                let war = behavior
-                    .agenda
-                    .as_ref()
-                    .is_some_and(|a| a.war_win_margin_influence.is_some() || a.total_war == Some(true));
-                let support = activated_of(&behavior).is_some_and(|a| a.fixed_reward_support.is_some());
-                if (war && conflict.war) || support {
-                    return Err(EngineError::Unsupported("knownTransferOpportunities: a war agenda"));
-                }
-            }
-        }
-        self.known_transfer_opportunities(observer, false, false)
+        self.known_transfer_opportunities_with(observer, super::event_previews::TransferQuery {
+            transfers_only: false,
+            public_actions: false,
+            war_agenda: true,
+            potential_contest: true,
+            committed_only: false,
+        })
     }
 
     // ts: Engine.planningRecruitments, for characters and fleets with no extra definitions

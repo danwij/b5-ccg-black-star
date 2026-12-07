@@ -924,6 +924,9 @@ impl Engine {
         if matches!(kind, "observer-target" | "observer-agree") {
             return self.answer_observer_consent(actor, kind, option, pending);
         }
+        if kind == "meddle-type" {
+            return self.finish_meddle_type(actor, option, pending);
+        }
         if kind == "carnage" {
             return self.answer_mass_carnage(actor, option, pending);
         }
