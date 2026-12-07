@@ -983,6 +983,175 @@ impl Engine {
         self.apply_ops(actor, source_id, &[lower], &[format!("seat:{defender}")])
     }
 
+    /// `continuityPrompt` with non-card options and extra resume data after the standard fields.
+    fn continuity_prompt_with(
+        &mut self, actor: &str, source_id: &str, kind: &str, options: Vec<Value>, data: Map<String, Value>,
+    ) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let name = self.def(source)?.name.clone();
+        let generation = source.entry_generation;
+        let partial = json!({
+            "questionSourceId": source_id, "chooserSeat": actor, "kind": "list", "optional": false,
+            "visibility": "public", "prompt": format!("Choose an effect of {name}."),
+            "publicPrompt": format!("{} is resolving {name}.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("continuity-card"));
+        resume.insert("kind".to_owned(), json!(kind));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("generation".to_owned(), json!(generation));
+        resume.insert("turn".to_owned(), json!(self.state.turn));
+        if let Some(play) = self.context.aftermath_play_context_id.as_ref() {
+            resume.insert("aftermathPlayId".to_owned(), json!(play));
+        }
+        resume.extend(data);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.beginReactionAction (surprising and master-plan)
+    pub(crate) fn begin_reaction_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if option.starts_with("reaction-action:unity:") || option.starts_with("reaction-action:mindwalkers:") {
+            return unsupported("beginReactionAction: unity or mindwalkers");
+        }
+        let mut probe = super::action_options::Collected::default();
+        self.reaction_actions(actor, false, &mut probe)?;
+        if !probe.options.iter().any(|o| o.get("id").and_then(Value::as_str) == Some(option)) {
+            return rejected("That reaction action changed.");
+        }
+        let parts: Vec<String> = option.split(':').map(str::to_owned).collect();
+        let kind = parts.get(1).cloned().unwrap_or_default();
+        let source_id = parts.get(2).cloned().unwrap_or_default();
+        if kind == "surprising" {
+            let card_id = parts.get(4).cloned().unwrap_or_default();
+            self.rotate_for_cost(&card_id, actor)?;
+            self.begin_card_action(&card_id, "surprising")?;
+            let counters = self.instance_mut(&source_id)?.effect_counters.get_or_insert_default();
+            let covert = counters.get("covert").copied().unwrap_or(0) + 1;
+            counters.insert("covert".to_owned(), covert)?;
+            let source = self.instance(&source_id)?;
+            let target_id = source.attached_to.clone()
+                .ok_or(EngineError::Invariant("a Surprising source without a host"))?;
+            let beneficiary = source.sponsored_by_seat.clone().unwrap_or_else(|| source.controller_seat.clone());
+            let target = self.instance(&target_id)?;
+            let definition = self.def(target)?;
+            if let Some(cost) = definition.printed_cost.filter(|_| definition.undefined_influence_cost != Some(true)) {
+                let single = self.loyal_to(target, Some("Neutral"))? || self.race(target)?.is_none();
+                if covert as f64 > cost as f64 * if single { 1.0 } else { 2.0 } {
+                    let take = literal(json!({"op": "takeSupportingControl"}))?;
+                    self.apply_ops(&beneficiary, &source_id, &[take], &[target_id])?;
+                    self.remove_instance(&source_id, ZoneName::Discard)?;
+                }
+            }
+            self.note_chance(actor, true)?;
+            return self.after_action(actor, true);
+        }
+        // master-plan: pay a ready Teep
+        let mut cards = Vec::new();
+        for id in self.reaction_rotators(actor, None)? {
+            let card = self.instance(&id)?;
+            if self.is_teep(card)? && !self.action_banned(card, "master-plan")? {
+                cards.push((id.clone(), self.def(card)?.name.clone()));
+            }
+        }
+        self.card_effect_prompt(actor, &source_id, "continuity-card", "react-master-plan-cost", &cards, false)
+    }
+
+    /// `finishContinuityCard`'s check that the source entry and turn still match.
+    fn continuity_answer_source(&self, pending: &crate::model::PendingChoice) -> EngineResult<String> {
+        let resume = &pending.resume;
+        resume.get("sourceId").and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id))
+            .filter(|source| resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+                && resume.get("turn").and_then(Value::as_i64) == Some(self.state.turn))
+            .map(|source| source.id.clone())
+            .ok_or_else(|| EngineError::Rejected("That effect entry expired.".to_owned()))
+    }
+
+    // ts: Engine.reactionChoice, react-master-plan-cost
+    fn answer_master_plan_cost(&mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice) -> EngineResult<()> {
+        let source_id = self.continuity_answer_source(pending)?;
+        let changed = || EngineError::Rejected("Those rotation costs changed.".to_owned());
+        let card = self.state.instances.get(option).ok_or_else(changed)?;
+        if pending.resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64)
+            != Some(card.entry_generation)
+            || !self.reaction_rotators(actor, None)?.iter().any(|id| id == option)
+            || !self.is_teep(card)?
+        {
+            return Err(changed());
+        }
+        self.rotate_for_cost(option, actor)?;
+        self.begin_card_action(option, "master-plan")?;
+        let conflicts: Vec<String> = self.state.conflicts.iter()
+            .filter(|c| c.status == ConflictStateStatus::Initiated && !c.multi_side)
+            .map(|c| c.id.clone())
+            .collect();
+        self.reaction_prediction_prompt(actor, &source_id, conflicts, Vec::new())
+    }
+
+    // ts: Engine.reactionPredictionPrompt
+    fn reaction_prediction_prompt(
+        &mut self, actor: &str, source_id: &str, conflicts: Vec<String>, answers: Vec<Value>,
+    ) -> EngineResult<()> {
+        if answers.len() == conflicts.len() {
+            let source_generation = self.instance(source_id)?.entry_generation;
+            let mut recorded = Vec::new();
+            for answer in &answers {
+                recorded.push(crate::model::ReactionPredictionsAnswers {
+                    id: answer.get("id").and_then(Value::as_str).unwrap_or_default().to_owned(),
+                    success: answer.get("success").and_then(Value::as_bool) == Some(true),
+                });
+            }
+            let turn = self.state.turn;
+            self.state.reaction_predictions.get_or_insert_default().push(crate::model::ReactionPredictions {
+                actor: actor.to_owned(), source_id: source_id.to_owned(),
+                source_generation: crate::model::JsNumber(source_generation as f64), turn: crate::model::JsNumber(turn as f64),
+                answers: recorded, settled: None,
+            });
+            self.state.pending = None;
+            self.note_chance(actor, true)?;
+            return self.after_action(actor, true);
+        }
+        let conflict = conflicts.get(answers.len()).and_then(|id| self.state.conflicts.iter().find(|c| &c.id == id));
+        let conflict_id = conflict.map(|c| c.id.clone());
+        let name = match conflict {
+            Some(c) => match c.card_instance_id.as_deref() {
+                Some(card) => self.def(self.instance(card)?)?.name.clone(),
+                None => c.r#type.clone(),
+            },
+            None => "conflict".to_owned(),
+        };
+        let mut data = Map::new();
+        data.insert("conflicts".to_owned(), json!(conflicts));
+        data.insert("answers".to_owned(), json!(answers));
+        if let Some(id) = conflict_id {
+            data.insert("conflictId".to_owned(), json!(id));
+        }
+        self.continuity_prompt_with(actor, source_id, "react-prediction",
+            vec![json!({"id": "success", "label": "Predict success"}), json!({"id": "failure", "label": "Predict failure"})], data)?;
+        if let Some(pending) = self.state.pending.as_mut() {
+            pending.prompt = format!("Predict {name}");
+        }
+        Ok(())
+    }
+
+    // ts: Engine.reactionChoice, react-prediction
+    fn answer_prediction(&mut self, actor: &str, option: &str, pending: &crate::model::PendingChoice) -> EngineResult<()> {
+        let source_id = self.continuity_answer_source(pending)?;
+        let conflicts: Vec<String> = pending.resume.get("conflicts").and_then(Value::as_array)
+            .map(|list| list.iter().filter_map(Value::as_str).map(str::to_owned).collect())
+            .unwrap_or_default();
+        let mut answers: Vec<Value> = pending.resume.get("answers").and_then(Value::as_array).cloned().unwrap_or_default();
+        if option != "success" && option != "failure" {
+            return rejected("Predict success or failure.");
+        }
+        let id = conflicts.get(answers.len()).cloned();
+        answers.push(json!({"id": id, "success": option == "success"}));
+        self.reaction_prediction_prompt(actor, &source_id, conflicts, answers)
+    }
+
     // ts: Engine.agendaConflictBlocked
     fn agenda_conflict_blocked(&self, source_id: &str) -> EngineResult<bool> {
         for aftermath in self.state.instances.values() {
@@ -1227,6 +1396,12 @@ impl Engine {
         let kind = text("kind");
         if matches!(kind, "observer-target" | "observer-agree") {
             return self.answer_observer_consent(actor, kind, option, pending);
+        }
+        if kind == "react-master-plan-cost" {
+            return self.answer_master_plan_cost(actor, option, pending);
+        }
+        if kind == "react-prediction" {
+            return self.answer_prediction(actor, option, pending);
         }
         if matches!(kind, "fast-fleet" | "fast-leader") {
             return self.answer_fast_transport(actor, kind, option, pending);

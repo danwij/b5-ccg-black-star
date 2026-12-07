@@ -313,6 +313,18 @@ impl Engine {
             }
             return Err(EngineError::Rejected("That duplicate search is unavailable.".to_owned()));
         }
+        if option.starts_with("reaction-action:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_reaction_action(actor, option);
+        }
+        if option.starts_with("support-shadowwatch:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.resolve_shadowwatch(actor, option);
+        }
+        if option.starts_with("martial-law:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.resolve_martial_law(actor, option);
+        }
         if option.starts_with("recovery-service:") {
             self.action_answer_preamble(actor, option)?;
             return self.natchok_var_recovery(actor, option);
