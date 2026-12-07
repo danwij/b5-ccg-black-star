@@ -1920,6 +1920,7 @@ impl Engine {
                     | "find-focus-agenda"
                     | "settlement-partner"
                     | "conference-outcome"
+                    | "event-selection"
                     | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"
@@ -2151,6 +2152,9 @@ impl Engine {
         }
         if flow == Some("resolution-reaction-tension") {
             return self.finish_treachery_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("event-selection") {
+            return self.finish_event_selection(actor, option_ids, pending);
         }
         if flow == Some("conference-outcome") {
             return self.finish_conference_outcome(actor, option_ids, pending);

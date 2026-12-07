@@ -2859,10 +2859,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             if let Some(id) = args.first().and_then(Value::as_str) {
                 let play = engine.state.event_plays.iter().find(|play| play.id == id)
                     .ok_or_else(|| arguments.error(0, format!("no event play {id}")))?;
-                json(engine.event_irreversible_reason(play)?)
+                match engine.event_irreversible_reason(play)? {
+                    Some(reason) => json(reason),
+                    None => json(serde_json::json!({"$undefined": true})),
+                }
             } else {
                 let play: crate::model::EventPlayRecord = arguments.parsed(0)?;
-                json(engine.event_irreversible_reason(&play)?)
+                match engine.event_irreversible_reason(&play)? {
+                    Some(reason) => json(reason),
+                    None => json(serde_json::json!({"$undefined": true})),
+                }
             }
         }
         "reverseBenefit" if args.len() == 1 => {

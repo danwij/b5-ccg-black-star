@@ -1780,6 +1780,11 @@ impl Engine {
         let mut option = Map::new();
         option.insert("id".to_owned(), Value::from(format!("play:{}", card.id)));
         if !self.context.offers_only
+            && let Some(offer) = self.ambassador_offer_previews(actor, card, None, None)?
+        {
+            option.insert("ambassadorOffer".to_owned(), offer);
+        }
+        if !self.context.offers_only
             && let Some(plan) = self.next_conflict_preview(actor, card)?
         {
             option.insert("nextConflictPlan".to_owned(), plan);

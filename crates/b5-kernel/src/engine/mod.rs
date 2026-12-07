@@ -72,6 +72,7 @@ mod event_previews;
 mod what_if;
 mod deck_priority;
 mod asset_previews;
+mod event_selection;
 mod events;
 mod faction_event;
 mod father_search;
