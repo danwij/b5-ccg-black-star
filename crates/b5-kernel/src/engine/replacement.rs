@@ -1350,7 +1350,7 @@ impl Engine {
             match selected {
                 Some(selection) => (0..maximum.max(0))
                     .filter(|index| selection.contains(&format!("{prefix}:{index}")))
-                    .count() as i64,
+                    .fold(0, |count, _| count + 1),
                 None => maximum,
             }
         };

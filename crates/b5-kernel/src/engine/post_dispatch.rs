@@ -555,7 +555,7 @@ impl Engine {
                 if kept.fract() != 0.0 {
                     return Err(EngineError::Invariant("a fractional attached mark total"));
                 }
-                set_mark(&mut clamped, mark, kept as i64);
+                set_mark(&mut clamped, mark, super::helpers::safe_integer(kept, "a purged attached mark")?);
             }
             self.instance_mut(&id)?.purged_attached_marks = Some(Box::new(clamped));
         }

@@ -200,10 +200,7 @@ impl Engine {
     // ts: Engine.finishDrakhExchange
     pub(crate) fn finish_drakh_exchange(&mut self, actor: &str, id: &str, pending: &PendingChoice) -> EngineResult<()> {
         let data = &pending.resume;
-        let source_id = data.get("sourceId").map(|value| match value {
-            Value::String(text) => text.clone(),
-            other => other.to_string(),
-        }).unwrap_or_default();
+        let source_id = data.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
         let Some(source) = self.state.instances.get(&source_id).cloned() else {
             return rejected("That exchange source changed.");
         };
@@ -298,7 +295,7 @@ impl Engine {
             let Some(payer) = payer.filter(|_| valid) else {
                 return rejected("That Chaos payment changed.");
             };
-            paid.push((payer.id.clone(), payer.entry_generation, n.map_or(0, |n| n as i64)));
+            paid.push((payer.id.clone(), payer.entry_generation, super::helpers::safe_integer(n.unwrap_or(0.0), "a Chaos payment")?));
         }
         for (payer_id, generation, _) in &paid {
             let valid = self.state.instances.get(payer_id).is_some_and(|payer| {
@@ -562,7 +559,7 @@ impl Engine {
                 };
                 let source_ref = match &plan {
                     DrakhPlan::Chaos(option) => option.split(':').next().unwrap_or("").to_owned(),
-                    _ => source.id.clone(),
+                    DrakhPlan::Boost(_) | DrakhPlan::Exchange(..) => source.id.clone(),
                 };
                 let target = match &plan {
                     DrakhPlan::Boost(target) | DrakhPlan::Chaos(target) => target.clone(),
