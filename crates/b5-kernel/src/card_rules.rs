@@ -170,6 +170,7 @@ impl CardRulePack {
     }
 }
 
+#[cfg(feature = "resident")]
 /// Borrow canonical sections and move sections out of dynamically resolved documents.
 pub(crate) fn take_rule_field<'a>(rule: Cow<'a, Value>, field: &str) -> Option<Cow<'a, Value>> {
     match rule {
