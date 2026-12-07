@@ -835,12 +835,13 @@ impl Engine {
             true;
         if option != "decline" {
             self.pay_standstill_initiate_cost(actor)?;
+            if option.starts_with("declare-table-agenda:") {
+                return self.begin_table_agenda(actor, option);
+            }
+            if option.starts_with("declare-first-one:") {
+                return self.begin_first_one_declaration(actor, option);
+            }
             for (prefix, path) in [
-                ("declare-table-agenda:", "resolveDeclare: a table agenda"),
-                (
-                    "declare-first-one:",
-                    "resolveDeclare: a First One declaration",
-                ),
                 (
                     "declare-discard:",
                     "resolveDeclare: a generated discard conflict",

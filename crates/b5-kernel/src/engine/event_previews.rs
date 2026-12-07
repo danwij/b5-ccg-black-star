@@ -5,7 +5,9 @@ use super::{
     Engine,
     error::{EngineError, EngineResult},
     content::get_behavior,
-    helpers::{active_factions, controlled, faction},
+    action_options::activated_of,
+    activation_options::supported as supported_ability,
+    helpers::{active_factions, controlled, faction, literal},
     opportunity::PowerRow,
     participation::number,
     sponsor_costs::Price,
@@ -15,7 +17,7 @@ use crate::model::{
     ParticipationPolicies, ParticipationPolicyKind, PendingChoiceVisibility, PhaseName,
     PremonitionReplaysResumeStackType, SupportOrOppose, TurnRuleKind, ZoneName, JsRecord,
 };
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 
 impl Engine {
@@ -240,7 +242,7 @@ impl Engine {
                 narrowed.insert("conflicts".to_owned(), Value::Array(conflicts));
                 let mut shown = development.as_object().cloned().unwrap_or_default();
                 shown.insert("targets".to_owned(), json!([Value::Object(narrowed)]));
-                let mut entry = serde_json::Map::new();
+                let mut entry = Map::new();
                 entry.insert("targetRef".to_owned(), target.get("targetRef").cloned().unwrap_or(Value::Null));
                 entry.insert("influenceCost".to_owned(), json!(JsNumber(*price)));
                 entry.insert("sponsorRef".to_owned(), json!(sponsor_ref));
@@ -336,7 +338,7 @@ impl Engine {
                         }
                     }
                 }
-                let mut entry = serde_json::Map::new();
+                let mut entry = Map::new();
                 entry.insert("targetRef".to_owned(), json!(host.id));
                 entry.insert("influenceCost".to_owned(), number(self.sponsor_payable(seat, &definition, cost)? + rotation_fee(sponsor)?)?);
                 entry.insert("sponsorRef".to_owned(), json!(sponsor.id));
@@ -587,6 +589,22 @@ impl Engine {
         transfers_only: bool,
         public_actions: bool,
     ) -> EngineResult<Vec<Value>> {
+        self.known_transfer_opportunities_with(observer, TransferQuery {
+            transfers_only,
+            public_actions,
+            war_agenda: false,
+            potential_contest: true,
+            committed_only: false,
+        })
+    }
+
+    // ts: Engine.knownTransferOpportunities
+    pub(crate) fn known_transfer_opportunities_with(
+        &self,
+        observer: &str,
+        query: TransferQuery,
+    ) -> EngineResult<Vec<Value>> {
+        let public_actions = query.public_actions;
         if self.context.planning_actor.is_none() {
             return Err(EngineError::Rejected("Opportunity queries require a redacted planning world.".to_owned()));
         }
@@ -600,11 +618,11 @@ impl Engine {
                 c.status == ConflictStateStatus::Initiated
                     && !c.face_down
                     && !c.multi_side
-                    && c.declaration_blanked_at_reveal != Some(true)
+                    && (c.declaration_blanked_at_reveal != Some(true) || query.war_agenda && c.war)
             })
             .take(8)
         {
-            if let Some(row) = caught_row(self.transfer_conflict_row(observer, conflict, transfers_only, &baseline))? {
+            if let Some(row) = caught_row(self.transfer_conflict_row(observer, conflict, query, &baseline))? {
                 out.push(row);
             }
         }
@@ -679,25 +697,37 @@ impl Engine {
         &self,
         observer: &str,
         conflict: &ConflictState,
-        transfers_only: bool,
+        query: TransferQuery,
         baseline: &[PowerRow],
     ) -> EngineResult<Option<Value>> {
+        let initiator = conflict.initiator_seat.as_str();
         let behavior = get_behavior(Some(&conflict.behavior_id))?;
         let rule = behavior.as_ref().and_then(|behavior| behavior.conflict.as_ref());
-        let ops: Vec<EffectOp> = rule.and_then(|rule| rule.on_win.clone()).unwrap_or_default();
-        if ops.is_empty()
-            || (transfers_only
+        let blanked = conflict.declaration_blanked_at_reveal == Some(true);
+        let ops: Vec<EffectOp> = if blanked { Vec::new() } else { rule.and_then(|rule| rule.on_win.clone()).unwrap_or_default() };
+        let mut war_agenda_held = false;
+        for agenda in controlled(&self.state.instances, initiator).filter(|c| c.zone == ZoneName::Agenda) {
+            war_agenda_held |= self.behavior(agenda)?.is_some_and(|b| {
+                b.agenda.as_ref().is_some_and(|a| a.war_win_margin_influence.is_some() || a.total_war == Some(true))
+            });
+        }
+        if (ops.is_empty() && !(query.war_agenda && conflict.war && war_agenda_held))
+            || (query.transfers_only
                 && !ops.iter().any(|op| matches!(op.op(), "transferInfluence" | "transferInfluenceFromTarget")))
             || !ops.iter().all(|op| reward_op_known(op.op(), false))
         {
             return Ok(None);
         }
         let mut q = self.what_if_world(observer);
-        let Some(source) = conflict.card_instance_id.as_deref().filter(|id| q.state.instances.contains_key(*id)) else {
+        let source = conflict
+            .card_instance_id
+            .as_deref()
+            .filter(|id| q.state.instances.contains_key(*id))
+            .map(str::to_owned);
+        if source.is_none() && !ops.is_empty() {
             return Ok(None);
-        };
-        let source = source.to_owned();
-        let Some(strength) = q.public_conflict_strength(q.conflict(&conflict.id)?)? else {
+        }
+        let Some(mut strength) = q.public_conflict_strength(q.conflict(&conflict.id)?)? else {
             return Ok(None);
         };
         let rule_keys_known = match rule {
@@ -712,38 +742,259 @@ impl Engine {
                 }),
             None => false,
         };
-        let simple = !conflict.war && rule_keys_known && ops.iter().all(|op| reward_op_known(op.op(), true));
+        let simple = !conflict.war
+            && rule_keys_known
+            && !ops.is_empty()
+            && ops.iter().all(|op| reward_op_known(op.op(), true));
+        let current_margin = simple
+            .then(|| strength_of(&strength, "support") - strength_of(&strength, "opposition"));
+        let mut supported = false;
+        if query.war_agenda && !query.committed_only {
+            let agendas: Vec<String> = controlled(&q.state.instances, initiator)
+                .filter(|c| c.zone == ZoneName::Agenda)
+                .map(|c| c.id.clone())
+                .collect();
+            for agenda_id in agendas {
+                let agenda = q.instance(&agenda_id)?.clone();
+                let behavior = q.behavior(&agenda)?;
+                let Some(activation) = behavior.as_ref().and_then(|b| activated_of(b))
+                    .filter(|a| a.fixed_reward_support.is_some())
+                else {
+                    continue;
+                };
+                if !q.shared_activation_available(initiator, &agenda, activation)?
+                    || !q.activation_target_legal(initiator, &agenda, supported_ability(activation)?, None, Some(&conflict.id))?
+                {
+                    continue;
+                }
+                q.finish_activate(initiator, &agenda_id, Some(&conflict.id), activation, None)?;
+                let mut settled: Option<Engine> = None;
+                q.replacement_followup_branches(initiator, 1, &mut |done, _| {
+                    settled = Some(done.clone());
+                    Ok(())
+                })?;
+                q = settled.ok_or_else(|| EngineError::Rejected("Unsupported agenda support continuation".to_owned()))?;
+                supported = true;
+            }
+        }
+        let live = q.conflict(&conflict.id)?.clone();
+        if supported {
+            let Some(current) = q.public_conflict_strength(&live)? else {
+                return Ok(None);
+            };
+            strength = current;
+        }
+        let (capacity, rivals) = if query.committed_only {
+            (0.0, Vec::new())
+        } else {
+            let capacity = option_strength(&q.participation_options(initiator, conflict)?, "support:");
+            let mut rivals = Vec::new();
+            for rival in active_factions(&q.state).filter(|f| f.seat_id != initiator) {
+                let options: Vec<(Value, String)> = q
+                    .participation_options(&rival.seat_id, conflict)?
+                    .into_iter()
+                    .filter(|(o, _)| o.get("id").and_then(Value::as_str).is_some_and(|id| id.starts_with("oppose:")))
+                    .collect();
+                rivals.push((rival.seat_id.clone(), options));
+            }
+            (capacity, rivals)
+        };
+        let opposition = rivals.iter().map(|(_, options)| option_strength(options, "oppose:")).fold(0.0_f64, f64::max);
+        let mut potential = query.war_agenda
+            && query.potential_contest
+            && conflict.war
+            && !q.conflict_is_contested(&live, q.conflict_opposing_participants(&live)?)?;
+        if potential {
+            let mut total_war = false;
+            for agenda in controlled(&q.state.instances, initiator).filter(|c| c.zone == ZoneName::Agenda && !c.face_down) {
+                total_war |= !q.host_text_blanked(agenda)?
+                    && q.behavior(agenda)?.is_some_and(|b| b.agenda.as_ref().is_some_and(|a| a.total_war == Some(true)));
+            }
+            potential = total_war;
+        }
+        let opposing = if potential {
+            let mut best: Option<(String, Value)> = None;
+            for (seat, options) in &rivals {
+                for (option, _) in options {
+                    let value = option.get("participationStrength").and_then(Value::as_f64).unwrap_or(0.0);
+                    let current = best.as_ref()
+                        .map_or(f64::NEG_INFINITY, |(_, o)| o.get("participationStrength").and_then(Value::as_f64).unwrap_or(0.0));
+                    if best.is_none() || value > current {
+                        best = Some((seat.clone(), option.clone()));
+                    }
+                }
+            }
+            best
+        } else {
+            None
+        };
+        let mut contested: Option<Value> = None;
+        if let Some((seat, option)) = &opposing {
+            let mut branch = q.what_if_world(observer);
+            let id = option.get("id").and_then(Value::as_str).unwrap_or("").to_owned();
+            branch.participate(seat, &id)?;
+            branch.replacement_followup_branches(seat, 1, &mut |done, _| {
+                let rows = done.known_transfer_opportunities_with(observer, TransferQuery {
+                    transfers_only: false,
+                    public_actions: false,
+                    war_agenda: true,
+                    potential_contest: false,
+                    committed_only: false,
+                })?;
+                if let Some(row) = rows.into_iter().find(|row| row.get("id").and_then(Value::as_str) == Some(conflict.id.as_str())) {
+                    contested = Some(json!({"probability": 0.5, "margin": row.get("margin"),
+                        "requiredMargin": row.get("requiredMargin"), "power": row.get("power"), "rating": row.get("rating")}));
+                }
+                Ok(())
+            })?;
+        }
+        q.context.conflict_reward_context_id = Some(conflict.id.clone());
+        if let Some(source) = &source
+            && !ops.is_empty()
+        {
+            let target = conflict
+                .target_card_id
+                .clone()
+                .or_else(|| conflict.target_faction_seat.clone())
+                .unwrap_or_else(|| observer.to_owned());
+            q.apply_ops(initiator, source, &ops, &[target])?;
+        }
+        if q.state.pending.is_some() {
+            return Ok(None);
+        }
         let (support, opposition_now, required) = (
             strength_of(&strength, "support"),
             strength_of(&strength, "opposition"),
             strength_of(&strength, "requiredMargin"),
         );
-        let capacity = option_strength(&q.participation_options(&conflict.initiator_seat, conflict)?, "support:");
-        let mut opposition = 0.0_f64;
-        for rival in active_factions(&q.state).filter(|f| f.seat_id != conflict.initiator_seat) {
-            opposition = opposition.max(option_strength(&q.participation_options(&rival.seat_id, conflict)?, "oppose:"));
+        if query.war_agenda {
+            let forecast_support = support + capacity;
+            let forecast_opposition = opposition_now + (opposition * 0.5).ceil();
+            {
+                let forecast = q.conflict_mut(&conflict.id)?;
+                forecast.support = js_int(forecast_support, "a forecast support")?;
+                forecast.opposition = js_int(forecast_opposition, "a forecast opposition")?;
+            }
+            let snapshot = q.conflict(&conflict.id)?.clone();
+            let contested_now = q.conflict_is_contested(&snapshot, q.conflict_opposing_participants(&snapshot)?)?;
+            {
+                let forecast = q.conflict_mut(&conflict.id)?;
+                forecast.contested = Some(contested_now);
+                forecast.won = Some(forecast.war && !contested_now || forecast_support > forecast_opposition);
+            }
+            q.apply_war_agenda_rewards(&conflict.id)?;
+            if q.state.pending.is_some() {
+                return Ok(None);
+            }
         }
-        q.context.conflict_reward_context_id = Some(conflict.id.clone());
-        let target = conflict
-            .target_card_id
-            .clone()
-            .or_else(|| conflict.target_faction_seat.clone())
-            .unwrap_or_else(|| observer.to_owned());
-        q.apply_ops(&conflict.initiator_seat, &source, &ops, &[target])?;
-        if q.state.pending.is_some() {
-            return Ok(None);
+        let margin = if query.committed_only
+            && conflict.war
+            && !self.conflict_is_contested(conflict, self.conflict_opposing_participants(conflict)?)?
+        {
+            required.max(support - opposition_now)
+        } else {
+            support - opposition_now + capacity - (opposition * 0.5).ceil()
+        };
+        let mut row = Map::new();
+        row.insert("id".to_owned(), json!(conflict.id));
+        row.insert("seatId".to_owned(), json!(conflict.initiator_seat));
+        row.insert("influenceCost".to_owned(), json!(0));
+        row.insert("margin".to_owned(), number(margin)?);
+        row.insert("requiredMargin".to_owned(), number(required)?);
+        row.insert("power".to_owned(), json!(q.opportunity_power_delta(baseline)?));
+        row.insert("rating".to_owned(), json!(q.opportunity_rating_delta(baseline)?));
+        if let Some(contested) = contested {
+            row.insert("contested".to_owned(), contested);
         }
-        let mut row = json!({
-            "id": conflict.id, "seatId": conflict.initiator_seat, "influenceCost": 0,
-            "margin": number(support - opposition_now + capacity - (opposition * 0.5).ceil())?,
-            "requiredMargin": number(required)?,
-            "power": q.opportunity_power_delta(baseline)?, "rating": q.opportunity_rating_delta(baseline)?,
-        });
-        if simple && let Some(map) = row.as_object_mut() {
-            map.insert("currentMargin".to_owned(), number(support - opposition_now)?);
+        if let Some(current) = current_margin {
+            row.insert("currentMargin".to_owned(), number(current)?);
         }
-        Ok(Some(row))
+        Ok(Some(Value::Object(row)))
     }
+
+    // ts: Engine.applyWarAgendaRewards and Engine.applyWarFootingRewards, for a forecast conflict
+    pub(crate) fn apply_war_agenda_rewards(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?.clone();
+        let won = conflict.war && conflict.won == Some(true);
+        let agendas: Vec<String> = controlled(&self.state.instances, &conflict.initiator_seat)
+            .filter(|c| c.zone == ZoneName::Agenda)
+            .map(|c| c.id.clone())
+            .collect();
+        let context = self.context.conflict_reward_context_id.take();
+        let result = (|| -> EngineResult<()> {
+            if won && conflict.contested == Some(true) {
+                let mut total_war = None;
+                for agenda_id in &agendas {
+                    let agenda = self.instance(agenda_id)?;
+                    if !agenda.face_down
+                        && !self.host_text_blanked(agenda)?
+                        && self.behavior(agenda)?.is_some_and(|b| b.agenda.as_ref().is_some_and(|a| a.total_war == Some(true)))
+                    {
+                        total_war = Some(agenda_id.clone());
+                        break;
+                    }
+                }
+                if let Some(agenda) = total_war {
+                    self.apply_ops(&conflict.initiator_seat, &agenda, &[literal(json!({"op": "gainInfluence", "amount": 1}))?], &[])?;
+                    let target = conflict.target_faction_seat.clone().or_else(|| {
+                        conflict.target_location_id.as_ref().or(conflict.target_card_id.as_ref())
+                            .and_then(|card| self.state.instances.get(card))
+                            .map(|card| card.controller_seat.clone())
+                    });
+                    let targets: Vec<String> = match target {
+                        Some(target) => vec![target],
+                        None => active_factions(&self.state)
+                            .filter(|seat| conflict.target_race.as_deref() == Some(seat.race.as_str()))
+                            .map(|seat| seat.seat_id.clone())
+                            .collect(),
+                    };
+                    for seat in targets {
+                        self.apply_ops(&seat, &agenda, &[literal(json!({"op": "loseInfluence", "amount": 1}))?], &[])?;
+                    }
+                }
+            }
+            Ok(())
+        })();
+        self.context.conflict_reward_context_id = context;
+        result?;
+        if won {
+            for agenda_id in &agendas {
+                let agenda = self.instance(agenda_id)?;
+                if agenda.face_down || self.host_text_blanked(agenda)? {
+                    continue;
+                }
+                let grant = self.behavior(agenda)?.and_then(|b| b.agenda.as_ref().and_then(|a| a.war_win_margin_influence.clone()));
+                let current = self.conflict(id)?;
+                if let Some(grant) = grant
+                    && (current.support - current.opposition) as f64 >= grant.minimum.0
+                {
+                    let context = self.context.conflict_reward_context_id.take();
+                    let result = self.apply_ops(
+                        &conflict.initiator_seat, agenda_id,
+                        &[literal(json!({"op": "gainInfluence", "amount": number(grant.amount.0)?}))?], &[],
+                    );
+                    self.context.conflict_reward_context_id = context;
+                    result?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Which rows `knownTransferOpportunities` reads, as its optional parameters.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct TransferQuery {
+    pub(crate) transfers_only: bool,
+    pub(crate) public_actions: bool,
+    pub(crate) war_agenda: bool,
+    pub(crate) potential_contest: bool,
+    pub(crate) committed_only: bool,
+}
+
+/// A forecast strength stored into the conflict's integer field.
+fn js_int(value: f64, what: &str) -> EngineResult<i64> {
+    super::helpers::safe_integer(value, what)
 }
 
 impl Engine {
