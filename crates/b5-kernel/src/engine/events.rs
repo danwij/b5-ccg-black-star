@@ -2247,6 +2247,46 @@ impl Engine {
         self.record_benefit(json!({"kind": "turnRule", "seatId": actor, "amount": 1, "ruleEffectId": id}))
     }
 
+    // ts: Engine.applyExpendable
+    fn apply_expendable(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let candidates = self.expendable_candidates(actor)?;
+        let old = self
+            .ambassador_card(faction(&self.state, actor)?)
+            .map(|card| (card.id.clone(), card.entry_generation));
+        let Some((old_id, old_generation)) = old.filter(|_| !candidates.is_empty()) else {
+            return Err(EngineError::Rejected("No eligible Drakh Ambassador can replace this ambassador.".to_owned()));
+        };
+        let generation = self.instance(source_id)?.entry_generation;
+        let mut listed = Vec::new();
+        let mut options = Vec::new();
+        for id in &candidates {
+            let card = self.instance(id)?;
+            listed.push(json!([card.id, card.entry_generation, card.secret_key]));
+            options.push(json!({"id": card.id, "label": self.def(card)?.name}));
+        }
+        let parts = vec![json!(generation), json!(old_id), json!(old_generation), json!(listed)];
+        let chosen = self.continuity_rule_decision(actor, source_id, "expendable-search", parts, options, true)?;
+        let Some(replacement) = chosen.filter(|id| candidates.contains(id)) else {
+            return Err(EngineError::Rejected("Choose an eligible Drakh Ambassador from your deck.".to_owned()));
+        };
+        self.move_zone(&replacement, ZoneName::Hand)?;
+        self.instance_mut(&replacement)?.face_down = false;
+        let seat = self.faction_mut(actor)?;
+        seat.drakh = true;
+        seat.standard_victory_eligible = false;
+        if !seat.designations.iter().any(|entry| entry == "drakh") {
+            seat.designations.push("drakh".to_owned());
+        }
+        let opts = super::replacement::ReplaceOptions {
+            free: true,
+            transfer_marks: false,
+            permission: Some(super::replacement::ReplacePermission::Expendable),
+            expendable_source: Some(crate::model::IdGeneration { id: source_id.to_owned(), generation }),
+            ..Default::default()
+        };
+        self.finish_replace(actor, &old_id, &replacement, &opts)
+    }
+
     // ts: Engine.applyRemainingTactics, the ISA kind
     pub(super) fn apply_remaining_tactics(
         &mut self,
@@ -2258,8 +2298,8 @@ impl Engine {
         match op.get("kind").and_then(Value::as_str) {
             Some("world") => return self.apply_world_gone_mad(actor, source_id, targets.first()),
             Some("isa") => {}
-            // finishReplace has no `permission`/`expendableSource` options yet (replacement.rs).
-            _ => return Err(EngineError::Unsupported("applyRemainingTactics: expendable")),
+            Some("expendable") => return self.apply_expendable(actor, source_id),
+            _ => return Err(EngineError::Unsupported("applyRemainingTactics: another kind")),
         }
         if !self.remaining_tactics_event_allowed(actor, self.instance(source_id)?)? {
             return Err(EngineError::Rejected("The ISA already exists or this player cannot found it.".to_owned()));

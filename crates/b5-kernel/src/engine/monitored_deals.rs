@@ -1190,7 +1190,7 @@ impl Engine {
 
     /// A command in progress, so a voluntary action is assessed as it would be inside `apply`.
     fn probe_command_context(&mut self, actor: &str) {
-        self.context.command_checkpoint = Some(Box::new(self.state.clone()));
+        self.context.command_checkpoint = Some(self.state.clone());
         self.context.executing_command = Some(super::ExecutingCommand {
             actor: actor.to_owned(),
             command: crate::model::MatchCommand {

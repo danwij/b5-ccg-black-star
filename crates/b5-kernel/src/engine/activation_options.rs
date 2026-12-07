@@ -976,6 +976,7 @@ fields.keys().find(|&key| {
                 || matches!(key.as_str(), "requireTargetEventInfluenceGain" | "oncePerTargetPerTurn")
                     && kullenbrak_event_gain(ability)
                 || key == "variableInfluence" && hobbs_variable_healing(ability)
+                || key == "variableInfluence" && variable_ability_gain(ability).is_some()
                 || key == "requireOpposingOwnConflict" && milashi_suppression(ability)
                 || matches!(key.as_str(), "conflictTargetsNonCorpsTeep" | "oppositionOnly")
                     && underground_leader_opposition(ability)
@@ -3664,7 +3665,8 @@ impl Engine {
         )?;
         if let Some(activated) = activated_of(behavior) {
             guard(
-                activated.variable_influence.is_some() && !activated.rotate,
+                activated.variable_influence.is_some() && !activated.rotate
+                    && variable_ability_gain(activated).is_none(),
                 "paidAbilityDevelopmentPreviews",
             )?;
             guard(
@@ -4120,6 +4122,12 @@ impl Engine {
             && let Some(fields) = option.as_object_mut()
         {
             fields.insert("markSearch".to_owned(), quote);
+        }
+        if !self.context.offers_only
+            && let Some(quotes) = self.paid_ability_development_previews(actor, card)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("developmentChoices".to_owned(), Value::Array(quotes));
         }
         if !self.context.offers_only
             && let Some(development) = self.ability_development_preview(actor, card, None)?
@@ -4605,5 +4613,91 @@ impl Engine {
         // An ability without validation is offered whatever its fields: TypeScript checks nothing
         // more before the option.
         self.push_activation(actor, card, behavior, collected)
+    }
+}
+
+/// Miagi Hidoshi: a free, rotation-less paid ability gain on the source itself.
+pub(super) fn variable_ability_gain(ability: &ActivatedBehavior) -> Option<&crate::model::VariableInfluenceSpecAbility> {
+    let crate::model::VariableInfluenceSpec::Ability(spec) = ability.variable_influence.as_ref()? else {
+        return None;
+    };
+    let fields = serde_json::to_value(ability).ok()?;
+    (!ability.rotate
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.ops.is_empty()
+        && spec.direction.0 == 1.0
+        && fields.as_object()?.keys().all(|key| {
+            matches!(key.as_str(), "rotate" | "allowRotated" | "target" | "validateTargets" | "variableInfluence" | "ops")
+        }))
+    .then_some(spec)
+}
+
+impl Engine {
+    // ts: Engine.variableMax, for an ability gain
+    pub(super) fn variable_ability_max(
+        &self,
+        actor: &str,
+        spec: &crate::model::VariableInfluenceSpecAbility,
+        target: &CardInstance,
+    ) -> EngineResult<f64> {
+        let mut maximum = self.payment_spendable(faction(&self.state, actor)?)?.floor();
+        if let Some(cap) = spec.cap {
+            let current = self.reader().current_ability(target, &*self.def(target)?, spec.ability)?;
+            maximum = maximum.min((cap.0 - current).max(0.0) * spec.per_point.0);
+        }
+        Ok(maximum)
+    }
+
+    // ts: Engine.variableInfluenceOps, for an ability gain
+    pub(super) fn variable_ability_op(
+        &self,
+        spec: &crate::model::VariableInfluenceSpecAbility,
+        target: &CardInstance,
+        paid: f64,
+    ) -> EngineResult<f64> {
+        let amount = (paid / spec.per_point.0).floor();
+        let current = self.reader().current_ability(target, &*self.def(target)?, spec.ability)?;
+        Ok(if spec.direction.0 > 0.0 {
+            amount.min((spec.cap.map_or(f64::INFINITY, |cap| cap.0) - current).max(0.0))
+        } else {
+            -amount.min((current - spec.floor.map_or(0.0, |floor| floor.0)).max(0.0))
+        })
+    }
+
+    // ts: Engine.paidAbilityDevelopmentPreviews
+    pub(super) fn paid_ability_development_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        let Some(behavior) = self.behavior(source)? else { return Ok(None) };
+        let Some(activated) = activated_of(&behavior) else { return Ok(None) };
+        let Some(spec) = variable_ability_gain(activated) else { return Ok(None) };
+        if source.controller_seat != actor
+            || !self.in_play(source)
+            || source.face_down
+            || source.neutralized
+            || self.host_text_blanked(source)?
+            || (source.rotated && !flag(activated.allow_rotated))
+            || character_activated_choices(&behavior).len() > 1
+            || self.def(source)?.primary_type != CardType::Character
+        {
+            return Ok(None);
+        }
+        let maximum = self.variable_ability_max(actor, spec, source)?;
+        let step = spec.per_point.0;
+        let count = super::helpers::safe_integer((maximum / step).floor(), "a variable payment count")?;
+        let mut out = Vec::new();
+        for index in 0..=count {
+            let paid = index as f64 * step;
+            let amount = self.variable_ability_op(spec, source, paid)?;
+            let target = self.development_target_with(source, source, spec.ability, amount, false)?;
+            out.push(serde_json::json!({
+                "sourceRef": source.id, "rotatesSource": false,
+                "paymentAmount": super::participation::number(paid)?,
+                "influenceCost": super::participation::number(paid)?, "targets": [target],
+            }));
+        }
+        Ok(Some(out))
     }
 }

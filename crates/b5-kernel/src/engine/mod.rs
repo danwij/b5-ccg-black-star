@@ -78,6 +78,7 @@ mod asset_previews;
 mod events;
 mod faction_event;
 mod father_search;
+mod immediate_declarations;
 mod chaos_reigns;
 mod character_search;
 mod council_outcomes;
@@ -193,7 +194,8 @@ use std::{
 /// what-if engine is a clone; the content is shared.
 #[derive(Debug, Clone)]
 pub struct Engine {
-    pub state: MatchState,
+    /// Boxed: a match state is about 22 KB, and what-if reads nest many engines on the stack.
+    pub state: Box<MatchState>,
     pub content: Arc<Content>,
     pub(crate) context: CommandContext,
     /// The performer records `actionOptions` keeps beside the state.
@@ -385,9 +387,9 @@ pub(crate) struct ExecutingCommand {
 }
 
 impl Engine {
-    pub fn new(state: MatchState, content: Arc<Content>) -> Self {
+    pub fn new(state: impl Into<Box<MatchState>>, content: Arc<Content>) -> Self {
         Self {
-            state,
+            state: state.into(),
             content,
             context: CommandContext::default(),
             offers: NativeOffers::default(),

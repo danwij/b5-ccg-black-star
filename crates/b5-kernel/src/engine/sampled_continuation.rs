@@ -346,12 +346,12 @@ impl Engine {
                 observers.insert(recipient.clone(), Value::Object(knowledge));
                 state.insert("deckObservations".into(), Value::Object(observers));
             }
-            engine.state = MatchState::from_value(base).map_err(invalid)?;
+            *engine.state = MatchState::from_value(base).map_err(invalid)?;
         }
         let replayed = engine.project(&recipient)?;
         if let Some(path) = first_difference(&observation(view), &observation(&replayed), "observation") {
             return reject(format!("Reconstructed view differs at {path}."));
         }
-        Ok(engine.state)
+        Ok(*engine.state)
     }
 }

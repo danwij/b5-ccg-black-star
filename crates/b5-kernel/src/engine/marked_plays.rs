@@ -44,7 +44,7 @@ impl Engine {
         &mut self,
         snapshot: crate::model::MatchState,
     ) -> EngineResult<()> {
-        self.state = snapshot;
+        *self.state = snapshot;
         // The performer records belong to the old state object.
         self.offers = super::NativeOffers::default();
         if self.state.observed_marked_plays.is_none() {

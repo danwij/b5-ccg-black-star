@@ -740,7 +740,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaRoundConflictCards
-    fn agenda_round_conflict_cards(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+    pub(super) fn agenda_round_conflict_cards(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
         let mut cards = self.hand(actor)?;
         let seizing = !self
             .agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Seizing, Some(actor))?
@@ -1888,6 +1888,7 @@ impl Engine {
                     | "activated-service-entries"
                     | "filtered-deck-search"
                     | "corps-father-deck"
+                    | "tualakh-ability"
                     | "medical-service"
                     | "peace-tension-pair"
                     | "activated-healing-amount"
@@ -2012,7 +2013,7 @@ impl Engine {
             let result = candidate.finish_host_tool(actor, pending, option);
             if matches!(&result, Err(EngineError::Unsupported(_))) {
                 if let Some(checkpoint) = self.context.command_checkpoint.as_deref() {
-                    self.state = checkpoint.clone();
+                    *self.state = checkpoint.clone();
                 }
             } else {
                 *self = candidate;
@@ -2218,6 +2219,9 @@ impl Engine {
         }
         if flow == Some("medical-service") {
             return self.finish_medical_service(actor, pending, option_ids);
+        }
+        if flow == Some("tualakh-ability") {
+            return self.finish_tualakh_ability(pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("corps-father-deck") {
             return self.finish_father_search(actor, pending, &option);

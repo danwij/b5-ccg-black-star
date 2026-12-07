@@ -582,7 +582,7 @@ impl Engine {
                 );
             }
         }
-        self.state = MatchState::from_value(base).map_err(|error| EngineError::InvalidContent(error.to_string()))?;
+        *self.state = MatchState::from_value(base).map_err(|error| EngineError::InvalidContent(error.to_string()))?;
         self.prime_monitored_public_state_with(&sequences)?;
         let world = to_value(&self.state)?;
         let ids = ["/conflicts", "/sourceActions", "/operations"]
@@ -611,7 +611,7 @@ impl Engine {
                 serde_json::from_value(pending).map_err(|error| EngineError::InvalidContent(error.to_string()))?,
             );
         }
-        Ok(self.state)
+        Ok(*self.state)
     }
 
     // ts: Engine.primeMonitoredPublicState, with the recipient's public commitment timing

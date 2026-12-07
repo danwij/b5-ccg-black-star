@@ -1009,6 +1009,20 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.planningWinners
+    pub(crate) fn planning_winners(&self, actor: &str, world: &Engine) -> EngineResult<Vec<String>> {
+        let mut probe = world.what_if_world(actor);
+        if probe.offer_paid_recovery_returns()? {
+            return rejected("Unsupported victory return choice");
+        }
+        probe.check_shadow_war_threshold()?;
+        Ok(probe
+            .current_victory_candidates()?
+            .into_iter()
+            .map(|winner| winner.seat_id)
+            .collect())
+    }
+
     // ts: Engine.ambassadorOfferPreviews
     pub(crate) fn ambassador_offer_previews(
         &self,

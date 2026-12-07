@@ -306,7 +306,7 @@ impl Engine {
         if let Some(prior) = self.state.receipts.get(&command.command_id) {
             return Ok(prior.clone());
         }
-        let backup = self.state.clone();
+        let backup = (*self.state).clone();
         if self.state.version != command.expected_version {
             return self.fail(
                 backup,
@@ -346,7 +346,7 @@ impl Engine {
                 self.succeed(command)
             }
             Err(error) if foreign_sponsor_unrest_started => {
-                self.state = backup;
+                *self.state = backup;
                 self.offers = super::NativeOffers::default();
                 Err(error)
             }
@@ -487,7 +487,7 @@ impl Engine {
                         .is_some_and(|effect| effect.mines == Some(true)))
                 }))
         });
-        if std::ptr::eq(state, &self.state) {
+        if std::ptr::eq(state, &*self.state) {
             has_mines(self)
         } else {
             has_mines(&Engine::new(state.clone(), self.content.clone()))
@@ -502,7 +502,7 @@ impl Engine {
         code: &str,
         message: &str,
     ) -> EngineResult<CommandResult> {
-        self.state = backup;
+        *self.state = backup;
         // A new state object has no performer records.
         self.offers = super::NativeOffers::default();
         let result = CommandResult {
