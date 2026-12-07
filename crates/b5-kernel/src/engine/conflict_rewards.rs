@@ -2032,6 +2032,10 @@ impl Engine {
                 self.begin_hand_entry_inspection(actor, source_id, &seat, entry)?;
                 continue;
             }
+            if op.op() == "inspectPaidDecks" {
+                self.inspect_paid_decks(actor, source_id)?;
+                continue;
+            }
             if let EffectOp::Object27(cycle) = op {
                 self.apply_paid_deck_cycle(actor, source_id, cycle)?;
                 continue;

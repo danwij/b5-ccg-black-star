@@ -1468,6 +1468,12 @@ impl Engine {
         )?;
         guard(set(event.sortie), "finishPlay: the sortie-conflict prompt")?;
         let variable = choices.variable_amount;
+        if event.choose_influence.is_some_and(|mode| wire(mode).is_ok_and(|mode| mode == "per-player-inspection"))
+            && variable.is_none()
+        {
+            self.prompt_inspection_payment(actor, card_id, Vec::new())?;
+            return Ok(None);
+        }
         if event.choose_influence.is_some() && variable.is_none() {
             let rotation = choices.rotation_cost_id.as_deref();
             self.prompt_event_chosen_influence(
@@ -1834,6 +1840,7 @@ impl Engine {
                     | "restore-services"
                     | "draw-return"
                     | "return-half"
+                    | "per-player-inspection"
             )).then_some(mode.as_str()),
 "finishPlay: a chosen influence",
         )?;
@@ -1845,6 +1852,15 @@ impl Engine {
         }
         if mode == "hire-raiders" && amount > self.rotation_intrigue(rotation_cost_id)? {
             return rejected("The payment exceeds the character's Intrigue.");
+        }
+        if mode == "per-player-inspection" {
+            let allocations = self.instance(card_id)?.inspection_allocations.as_ref();
+            if allocations.is_none_or(|entries| {
+                entries.iter().map(|entry| entry.amount).sum::<i64>() as f64 != amount
+                    || entries.iter().any(|entry| entry.amount < 0 || entry.amount > 5)
+            }) {
+                return rejected("That inspection allocation changed.");
+            }
         }
         if mode == "return-half" {
             let hand = self.hand(actor)?.iter().filter(|card| card.id != card_id).count() as f64;
@@ -2605,8 +2621,7 @@ impl Engine {
         guard_named(
 (matches!(
                 mode.as_str(),
-                "per-player-inspection"
-                    | "first-one"
+                "first-one"
                     | "reveal-agendas"
                     | "retributive"
             )).then_some(mode.as_str()),

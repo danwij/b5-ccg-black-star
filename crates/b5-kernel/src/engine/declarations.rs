@@ -1740,6 +1740,8 @@ impl Engine {
                     | "shadow-refresh-offer"
                     | "shadow-refresh-exhaustion"
                     | "cycle-hand-return"
+                    | "inspection-payment"
+                    | "inspection-paid-offer"
                     | "inspection-order"
                     | "third-age-order"
                     | "revealed-prefix-restore"
@@ -1929,6 +1931,12 @@ impl Engine {
         }
         if flow == Some("cycle-hand-return") {
             return self.answer_cycle_hand_return(actor, pending, option_ids);
+        }
+        if flow == Some("inspection-payment") {
+            return self.answer_inspection_payment(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("inspection-paid-offer") {
+            return self.answer_inspection_paid_offer(actor, option_ids.first().map_or("", String::as_str));
         }
         if matches!(flow, Some("character-search-offer" | "character-search-select")) {
             return self.finish_character_search(actor, pending, option_ids);
