@@ -1102,7 +1102,7 @@ impl Engine {
     ) -> EngineResult<()> {
         let mut fees = Vec::new();
         for host in self.state.instances.values() {
-            if host.rotated && self.in_play(host) && !host.neutralized
+            if host.rotated && self.in_play(host)
                 && let Some(cost) = self.fame_ready_fee(host)?.filter(|cost| *cost > 0.0)
                 && !self.host_readying_blocked(host)?
             {
@@ -1223,7 +1223,7 @@ impl Engine {
             {
                 return unsupported("ledFleetWouldNeutralizeOnReady");
             }
-            if source.rotated && self.in_play(source) && !source.neutralized {
+            if source.rotated && self.in_play(source) {
                 guard(
                     self.reader().has_active_group_suppression(source),
                     "promptReadyRoundFees: group suppression",
@@ -1309,7 +1309,7 @@ impl Engine {
             .iter()
             .flatten()
             .any(|skip| skip.generation == card.entry_generation && skip.turn == turn);
-        if card.rotated && !card.neutralized && !skips_ready && !self.host_readying_blocked(card)? {
+        if card.rotated && !skips_ready && !self.host_readying_blocked(card)? {
             if let Some(cost) = self.fame_ready_fee(card)? {
                 let controller = card.controller_seat.clone();
                 let name = self.def(card)?.name.clone();

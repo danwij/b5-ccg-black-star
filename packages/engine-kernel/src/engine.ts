@@ -5154,7 +5154,7 @@ export class Engine {
   /** Admission sandbox stop; unlike conditional Ready, this may inspect the actor's own hand. */
   private timeJumpForecastStop=false;
   private timeJumpForecastReadyCard(card:CardInstance):boolean{
-    if(!card.rotated||!this.inPlay(card)||card.neutralized||this.reactionCardReadySkip(card)||(card.readySkips??[]).some(skip=>skip.generation===card.entryGeneration&&skip.turn===this.state.turn)||this.hostReadyingBlocked(card))return false;
+    if(!card.rotated||!this.inPlay(card)||this.reactionCardReadySkip(card)||(card.readySkips??[]).some(skip=>skip.generation===card.entryGeneration&&skip.turn===this.state.turn)||this.hostReadyingBlocked(card))return false;
     const cost=this.hostReadyInfluenceCost(card),seat=faction(this.state,card.controllerSeat);if(!Number.isFinite(cost)||cost>this.paymentSpendable(seat))return false;
     if(cost>0&&this.payInfluence(seat,cost))return false;
     card.rotated=false;this.discardPaidReadyAftermaths(card);card.leaderOf=null;card.additionalLeaderOf=undefined;card.sustainLeadership=false;
@@ -11171,7 +11171,7 @@ export class Engine {
       keep.add(source.id);
       if(keptActions)for(const action of this.state.sourceActions??[])if(action.sourceId===source.id && action.generation===source.entryGeneration && action.leadingFleetId && actionActive(this.state,action.id))keptActions.add(action.id);
     }
-    if(!readyFeesChosen){const fees=Object.values(this.state.instances).filter(card=>card.rotated && this.inPlay(card) && !card.neutralized && !keep.has(card.id) && !this.hostReadyingBlocked(card) && (activeGroupSuppressions(this.state,card).length>0 || this.liveHostEnhancements(card).some(source=>(this.behavior(source)?.enhancement?.hostReadyRoundCost??0)>0 || this.behavior(source)?.aftermath?.recoveryConstraint==="fame" && this.markTotal(card,"destiny")>0))).map(card=>({id:card.id,generation:card.entryGeneration,controller:card.controllerSeat,cost:this.hostReadyInfluenceCost(card)}));if(fees.length){this.promptReadyRoundFees(fees,[...keep],keptActions?[...keptActions]:undefined);return;}}
+    if(!readyFeesChosen){const fees=Object.values(this.state.instances).filter(card=>card.rotated && this.inPlay(card) && !keep.has(card.id) && !this.hostReadyingBlocked(card) && (activeGroupSuppressions(this.state,card).length>0 || this.liveHostEnhancements(card).some(source=>(this.behavior(source)?.enhancement?.hostReadyRoundCost??0)>0 || this.behavior(source)?.aftermath?.recoveryConstraint==="fame" && this.markTotal(card,"destiny")>0))).map(card=>({id:card.id,generation:card.entryGeneration,controller:card.controllerSeat,cost:this.hostReadyInfluenceCost(card)}));if(fees.length){this.promptReadyRoundFees(fees,[...keep],keptActions?[...keptActions]:undefined);return;}}
     // The enhancement sustains its host's performed action without rotating that host.
     if (keptActions) for (const source of Object.values(this.state.instances)) {
       const net = source.changelingNet;
@@ -11191,7 +11191,7 @@ export class Engine {
         card.leaderOf=null;card.additionalLeaderOf=undefined;
       }
       const skipsReady = (card.readySkips ?? []).some(skip => skip.generation === card.entryGeneration && skip.turn === this.state.turn);
-      if (card.rotated && !keep.has(card.id) && !card.neutralized && !skipsReady && !this.hostReadyingBlocked(card)) {
+      if (card.rotated && !keep.has(card.id) && !skipsReady && !this.hostReadyingBlocked(card)) {
         const readyCost = this.hostReadyInfluenceCost(card);
         if (readyCost > 0) {
           const seat = faction(this.state, card.controllerSeat);
