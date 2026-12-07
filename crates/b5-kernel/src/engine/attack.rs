@@ -449,6 +449,33 @@ impl Engine {
     }
 
     // ts: Engine.cannotBeAttacked, with an attacker
+    // ts: Engine.factionAttackWardRaces, for one seat
+    /// The races a rotated source still in play protects from attack on its controller's behalf.
+    fn faction_attack_ward_races(&self, seat: &str) -> EngineResult<Vec<&str>> {
+        let mut races = Vec::new();
+        for action in self.state.source_actions.iter().flatten() {
+            let Some(race) = action.faction_attack_ward_race.as_deref().filter(|race| !race.is_empty()) else {
+                continue;
+            };
+            if action.canceled || action.stopped == Some(true) {
+                continue;
+            }
+            let Some(source) = self.state.instances.get(&action.source_id) else { continue };
+            if source.controller_seat != seat
+                || source.uncontrolled_global == Some(true)
+                || !self.in_play(source)
+                || !source.rotated
+                || action.generation != source.entry_generation
+                || action.rotation_sequence != source.rotation_sequence
+                || self.host_text_blanked(source)?
+            {
+                continue;
+            }
+            races.push(race);
+        }
+        Ok(races)
+    }
+
     pub(crate) fn cannot_be_attacked(
         &self,
         card: &CardInstance,
@@ -537,18 +564,18 @@ impl Engine {
                 }),
             "attackTargets: a protected Neutral psi",
         )?;
-        guard(
-            definition.primary_type == CardType::Character
-                && self.state.source_actions.iter().flatten().any(|action| {
-                    action
-                        .faction_attack_ward_race
-                        .as_deref()
-                        .is_some_and(|race| !race.is_empty())
-                        && !action.canceled
-                        && action.stopped != Some(true)
-                }),
-            "factionAttackWardRaces",
-        )?;
+        if definition.primary_type == CardType::Character {
+            let wards = self.faction_attack_ward_races(&card.controller_seat)?;
+            if !wards.is_empty()
+                && self
+                    .reader()
+                    .effective_loyalties(card, definition.as_ref())?
+                    .iter()
+                    .any(|race| race.as_deref().is_some_and(|race| wards.contains(&race)))
+            {
+                return Ok(true);
+            }
+        }
         if let (Some(attacker), Some(attacker_definition)) = (attacker, attacker_definition.as_ref())
             && self.war_fleet_attack_entry(card)?
                 && (attacker_definition.primary_type != CardType::Fleet

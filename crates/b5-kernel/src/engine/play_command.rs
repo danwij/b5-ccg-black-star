@@ -1840,6 +1840,7 @@ impl Engine {
                     | "restore-services"
                     | "draw-return"
                     | "return-half"
+                    | "reveal-agendas"
                     | "per-player-inspection"
             )).then_some(mode.as_str()),
 "finishPlay: a chosen influence",
@@ -1868,7 +1869,7 @@ impl Engine {
                 return rejected("Choose an even payment with enough hand cards.");
             }
         }
-        if mode == "draw-return" && amount > self.deck(actor).len() as f64 {
+        if (mode == "draw-return" || mode == "reveal-agendas") && amount > self.deck(actor).len() as f64 {
             return rejected("Choose no more cards than the current deck contains.");
         }
         let seat = faction(&self.state, actor)?;
@@ -2622,7 +2623,6 @@ impl Engine {
 (matches!(
                 mode.as_str(),
                 "first-one"
-                    | "reveal-agendas"
                     | "retributive"
             )).then_some(mode.as_str()),
 "finishPlay: a chosen influence",
@@ -2632,7 +2632,7 @@ impl Engine {
             "fireball" => self.techno_mage_count(actor)?,
             "hire-raiders" => self.rotation_intrigue(rotation_cost_id)?,
             "return-half" => 2.0 * self.hand(actor)?.iter().filter(|card| card.id != card_id).count() as f64,
-            "draw-return" => self.deck(actor).len() as f64,
+            "draw-return" | "reveal-agendas" => self.deck(actor).len() as f64,
             _ => f64::INFINITY,
         };
         let maximum = if mode == "restore-services" {
@@ -2672,7 +2672,7 @@ impl Engine {
         if options.is_empty() {
             return rejected("No affordable payment can begin the Shadow War.");
         }
-        if mode == "return-half" || mode == "draw-return" {
+        if mode == "return-half" || mode == "draw-return" || mode == "reveal-agendas" {
             let half = mode == "return-half";
             options.retain(|option| !half || option["id"].as_str().and_then(|id| id.parse::<i64>().ok()).is_some_and(|n| n % 2 == 0));
             for option in &mut options {
@@ -4214,7 +4214,7 @@ impl Engine {
             }
             "aid-shadow" => self.apply_elder_aid(actor, card_id, ShadowOrVorlon::Shadow, paid),
             "aid-vorlon" => self.apply_elder_aid(actor, card_id, ShadowOrVorlon::Vorlon, paid),
-            kind @ ("draw-return" | "return-half") => {
+            kind @ ("draw-return" | "return-half" | "reveal-agendas") => {
                 let op = literal(json!({ "op": "paidDeckCycle", "kind": kind, "amount": paid }))?;
                 self.apply_ops(actor, card_id, &[op], &[])
             }
