@@ -1858,6 +1858,7 @@ impl Engine {
                     | "activated-conflict-strength"
                     | "activate-own-tension-race"
                     | "signed-delta"
+                    | "flagship-transfer"
                     | "tension-destination"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
                     | "activated-service-restore"
@@ -1871,6 +1872,7 @@ impl Engine {
                     | "tualakh-ability"
                     | "jacob-version"
                     | "alwyn-ability"
+                    | "mage-recovery"
                     | "dagool-transfer"
                     | "personal-protection"
                     | "medical-service"
@@ -2225,6 +2227,9 @@ impl Engine {
         if flow == Some("dagool-transfer") {
             return self.finish_dagool_transfer(actor, pending, option_ids.first().map_or("", String::as_str));
         }
+        if flow == Some("mage-recovery") {
+            return self.finish_mage_recovery(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
         if flow == Some("alwyn-ability") {
             return self.finish_alwyn_ability(actor, pending, option_ids.first().map_or("", String::as_str));
         }
@@ -2276,6 +2281,9 @@ impl Engine {
             && self.nightwatch_tension_pending(pending)?
         {
             return self.answer_nightwatch_tension(actor, &option, pending);
+        }
+        if flow == Some("flagship-transfer") {
+            return self.finish_flagship_transfer(actor, &option, pending);
         }
         if matches!(flow, Some("signed-delta" | "tension-destination")) {
             if self.signed_tension_pending(pending)? {

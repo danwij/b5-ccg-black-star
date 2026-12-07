@@ -134,7 +134,7 @@ impl Engine {
             let mut q = initial.what_if_world(actor);
             if hand {
                 let sponsor = payment.sponsor.as_deref().unwrap_or("faction");
-                q.finish_sponsor(actor, &source.id, sponsor, actor)?;
+                q.planned(|q| q.finish_sponsor(actor, &source.id, sponsor, actor))?;
             }
             let mut emit = |done: &mut Engine, target: Option<&str>| -> EngineResult<()> {
                 let council = if military { initial.council_vote_comparisons(actor, done)? } else { Some(Vec::new()) };
@@ -195,7 +195,7 @@ impl Engine {
                         continue;
                     }
                     let mut native = settled.what_if_world(actor);
-                    native.finish_activate(actor, &source.id, Some(&conflict), &choice, None)?;
+                    native.planned(|native| native.finish_activate(actor, &source.id, Some(&conflict), &choice, None))?;
                     native.replacement_followup_branches(actor, 1, &mut |done, _| emit(done, Some(&conflict)))?;
                 }
                 Ok(())
@@ -309,11 +309,11 @@ impl Engine {
                 continue;
             }
             let mut query = base.what_if_world(actor);
-            if query.pay_influence(actor, influence_cost)?.is_some() {
+            if query.planned(|query| query.pay_influence(actor, influence_cost))?.is_some() {
                 continue;
             }
-            query.apply_state_treatment(actor, &source.id, &json!({"kind": "shadow-strike"}), std::slice::from_ref(target))?;
-            query.move_zone(&source.id, ZoneName::Discard)?;
+            query.planned(|query| query.apply_state_treatment(actor, &source.id, &json!({"kind": "shadow-strike"}), std::slice::from_ref(target)))?;
+            query.planned(|query| query.move_zone(&source.id, ZoneName::Discard))?;
             query.replacement_followup_branches(actor, 1, &mut |settled, _| {
                 let neutralized: Vec<&String> = cards
                     .iter()

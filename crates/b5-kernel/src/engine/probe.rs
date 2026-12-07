@@ -1122,6 +1122,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             }
             json(engine.supporting_sponsors_active(arguments.text(0)?)?)
         }
+        "promptFlagshipTransfers" if args.len() == 2 => {
+            let timing = arguments.text(0)?.to_owned();
+            let seats: Vec<String> = arguments.parsed(1)?;
+            mutate(engine, |copy| copy.probe_flagship_transfers(&timing, &seats))
+        }
         "drakhBatchActions" if args.len() == 1 => json(engine.drakh_batch_actions(arguments.text(0)?, true)?),
         "drakhExchangePairs" if args.len() == 1 => {
             let mut pairs = Vec::new();

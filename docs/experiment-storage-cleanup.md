@@ -7,6 +7,21 @@ entries they reference.
 
 Tool: `tools/import/src/experiment-cleanup.mjs` (tested in `experiment-cleanup.test.ts`).
 
+## Quick build cleanup
+
+Old Cargo output in the worktrees grows fastest. This command reads only `crates/*/target` in every
+git worktree, so it is quick and can run while workers are building:
+
+```
+node tools/import/src/experiment-cleanup.mjs builds --apply
+```
+
+It removes build profiles other than `release` that have been idle for 24 hours (`--hours N`), and idle
+incremental caches inside profiles still in use. Folders a running build has open are skipped. Without
+`--apply` it only lists them. Removals are logged to `.b5-storage-audits/builds.jsonl`.
+
+The steps below are the full protocol for everything else.
+
 ## Steps
 
 1. **Quiet machine.** Wait until no evaluation, gate or validation run is going. The planner protects

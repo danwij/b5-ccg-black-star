@@ -61,7 +61,7 @@ impl Engine {
     ) -> EngineResult<Option<Engine>> {
         // TypeScript builds a new planning engine over a copy of the base.
         let mut q = initial.what_if_world(actor);
-        q.finish_aftermath_play(actor, source, conflict, targets, CasualtyChoice::default())?;
+        q.planned(|q| q.finish_aftermath_play(actor, source, conflict, targets, CasualtyChoice::default()))?;
         let mut done = None;
         q.replacement_followup_branches(actor, 1, &mut |settled, steps| {
             if steps.iter().all(|step| {
@@ -316,7 +316,7 @@ impl Engine {
                     abilities.push((ability, q.reader().pre_damage_ability(host, &definition, ability, &[])?));
                 }
                 let spent = q.paid_influence(actor)?;
-                let walked = q.finish_aftermath_play(actor, &source.id, &conflict.id, std::slice::from_ref(&id), CasualtyChoice::default())
+                let walked = q.planned(|q| q.finish_aftermath_play(actor, &source.id, &conflict.id, std::slice::from_ref(&id), CasualtyChoice::default()))
                     .and_then(|()| q.replacement_followup_branches(actor, 1, &mut |settled, _| {
                         let Some(target) = settled.state.instances.get(&id).filter(|card| settled.in_play(card)) else {
                             return Ok(());

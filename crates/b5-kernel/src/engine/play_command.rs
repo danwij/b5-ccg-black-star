@@ -934,7 +934,7 @@ impl Engine {
     }
 
     // ts: Engine.healingPointsInOps
-    fn healing_points_in_ops(&self, card: &CardInstance, ops: &[EffectOp]) -> EngineResult<f64> {
+    pub(crate) fn healing_points_in_ops(&self, card: &CardInstance, ops: &[EffectOp]) -> EngineResult<f64> {
         let mut normal = (card.normal_damage as f64 - self.normal_damage_floor(card)?).max(0.0);
         let mut severe = card.severe_damage as f64;
         let mut total = 0.0;
@@ -3422,17 +3422,10 @@ impl Engine {
             return self.prompt_monitored_opening();
         }
         guard(event.required_draw_cards.is_some(), "continueDrawAwards")?;
-        if self.state.pending_discard_retrieval.is_some()
-            && self.behavior(self.instance(card_id)?)?.is_some_and(|behavior| behavior.id == "event.recalled-to-service" || behavior.event.as_ref().is_some_and(|event| {
-                    event.assembly.is_some() || event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Soul)
-                }))
-        {
+        if self.state.pending_discard_retrieval.is_some() {
             return self.open_discard_retrieve_responses();
         }
-        guard(
-            self.state.pending_discard_retrieval.is_some(),
-            "openResponses: discardRetrieve",
-        )
+        Ok(())
     }
 
     /// The irrevocable test of `offerCardPlayNegation`.

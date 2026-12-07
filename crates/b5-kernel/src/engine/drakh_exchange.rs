@@ -477,7 +477,7 @@ impl Engine {
             let mut entry_followups: Vec<Value> = Vec::new();
             if hand {
                 let sponsor = payment.sponsor.as_deref().unwrap_or("");
-                prepared.finish_sponsor(actor, &source.id, sponsor, actor)?;
+                prepared.planned(|prepared| prepared.finish_sponsor(actor, &source.id, sponsor, actor))?;
                 let mut entered: Option<Engine> = None;
                 prepared.replacement_followup_branches(actor, 1, &mut |settled, steps| {
                     entered = Some(settled.clone());
@@ -542,19 +542,19 @@ impl Engine {
                 let mut rotations: Vec<String> = payment.rotation.iter().cloned().collect();
                 let mut payment_ids: Vec<String> = Vec::new();
                 let started = match &plan {
-                    DrakhPlan::Chaos(option) => q.finish_chaos(option),
+                    DrakhPlan::Chaos(option) => q.planned(|q| q.finish_chaos(option)),
                     DrakhPlan::Boost(target) => {
                         rotations.push(source.id.clone());
                         let card = q.instance(&source.id)?.clone();
                         let behavior = q.behavior(&card)?;
                         match behavior.as_deref().and_then(|b| activated_of(b)).cloned() {
-                            Some(activation) => q.finish_activate(actor, &source.id, Some(target), &activation, None),
+                            Some(activation) => q.planned(|q| q.finish_activate(actor, &source.id, Some(target), &activation, None)),
                             None => rejected("The Drakh boost changed."),
                         }
                     }
                     DrakhPlan::Exchange(down, up) => {
                         rotations.push(source.id.clone());
-                        q.walk_drakh_exchange(actor, &source.id, down, up, &mut payment_ids)
+                        q.planned(|q| q.walk_drakh_exchange(actor, &source.id, down, up, &mut payment_ids))
                     }
                 };
                 let source_ref = match &plan {

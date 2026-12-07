@@ -340,7 +340,7 @@ impl Engine {
         for (sponsor_ref, rotations) in payments.into_iter().take(8) {
             let mut q = initial.what_if_world(actor);
             if hand {
-                q.finish_sponsor_phased(actor, &source.id, sponsor_ref.as_deref().unwrap_or("faction"), actor, true)?;
+                q.planned(|q| q.finish_sponsor_phased(actor, &source.id, sponsor_ref.as_deref().unwrap_or("faction"), actor, true))?;
             }
             let mut entered = false;
             q.replacement_followup_branches(actor, 1, &mut |settled, _| {
@@ -372,7 +372,7 @@ impl Engine {
                 }
                 for target in targets {
                     let mut native = settled.what_if_world(actor);
-                    native.finish_activate(actor, &source.id, target.as_deref(), choice, None)?;
+                    native.planned(|native| native.finish_activate(actor, &source.id, target.as_deref(), choice, None))?;
                     let mut completed = false;
                     native.replacement_followup_branches(actor, 1, &mut |done, _| {
                         completed = true;
@@ -561,7 +561,7 @@ impl Engine {
                 leader.leader_of = Some(fleet.id.clone());
                 leader.additional_leader_of = None;
             }
-            let action = world.begin_card_action(&target.id, "lead")?;
+            let action = world.planned(|world| world.begin_card_action(&target.id, "lead"))?;
             for record in world.state.source_actions.iter_mut().flatten() {
                 if record.id == action {
                     record.leading_fleet_id = Some(fleet.id.clone());

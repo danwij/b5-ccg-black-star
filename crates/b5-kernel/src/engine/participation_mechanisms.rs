@@ -46,6 +46,96 @@ impl Engine {
         Ok(false)
     }
 
+    /// The participant caps of `participationTextAllows` (Internal Disruptions): `participants`
+    /// are the card and its fleet leaders.
+    pub(crate) fn participant_caps_allow(
+        &self,
+        card: &CardInstance,
+        participants: &[&CardInstance],
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        let reader = self.reader();
+        let mut caps = Vec::new();
+        for source in reader.active_stat_sources() {
+            if let Some(cap) = self.behavior(source)?.and_then(|b| b.enhancement.as_ref()?.participant_cap_at_unrest.clone())
+                && self.in_play(source)
+                && !source.neutralized
+                && !self.host_text_blanked(source)?
+            {
+                caps.push(cap);
+            }
+        }
+        if caps.is_empty() {
+            return Ok(true);
+        }
+        let mut existing: Vec<&str> = Vec::new();
+        for entry in &conflict.commitments {
+            let Some(member) = self.state.instances.get(&entry.instance_id) else {
+                continue;
+            };
+            if !self.in_play(member)
+                || entry.entry_generation.is_some_and(|generation| generation != member.entry_generation)
+                || !action_active(&self.state, entry.card_action_id.as_deref())
+            {
+                continue;
+            }
+            if entry.role == CommitmentRole::Leader {
+                let led = led_fleet_ids(&self.state, member);
+                let leads = match entry.leading_fleet_id.as_deref().filter(|id| !id.is_empty()) {
+                    Some(fleet) => led.contains(&fleet),
+                    None => led.iter().any(|id| {
+                        conflict.commitments.iter().any(|other| other.instance_id == *id && other.role != CommitmentRole::Leader)
+                    }),
+                };
+                if !leads {
+                    continue;
+                }
+            }
+            if !existing.contains(&entry.instance_id.as_str()) {
+                existing.push(entry.instance_id.as_str());
+            }
+        }
+        let coordinated = self.state.coordinated_attack.as_ref();
+        for cap in caps {
+            let mut seats: Vec<&str> = Vec::new();
+            for participant in participants {
+                if !seats.contains(&participant.controller_seat.as_str()) {
+                    seats.push(participant.controller_seat.as_str());
+                }
+            }
+            for seat in seats {
+                if cap.unrest > faction(&self.state, seat)?.unrest {
+                    continue;
+                }
+                let mut current = 0_usize;
+                for id in &existing {
+                    if self.state.instances.get(*id).is_some_and(|member| member.controller_seat == seat) {
+                        current += 1;
+                    }
+                }
+                let extra = participants
+                    .iter()
+                    .filter(|p| p.controller_seat == seat && !existing.contains(&p.id.as_str()))
+                    .count();
+                let same_not_alone = coordinated.is_some_and(|attack| {
+                    attack.not_alone.is_some()
+                        && attack.phase == crate::model::CoordinatedAttackPhase::Register
+                        && extra == 0
+                        && existing.contains(&card.id.as_str())
+                        && usize::try_from(attack.index - 1)
+                            .ok()
+                            .and_then(|index| attack.attackers.get(index))
+                            .is_some_and(|attacker| attacker.id == card.id)
+                });
+                let limit = cap.cap.0;
+                if !same_not_alone && (current as f64 >= limit || (current + extra) as f64 > limit) {
+                    return Ok(false);
+                }
+            }
+        }
+        Ok(true)
+    }
+
     /// The `blockNarnFleetLeaders` part of `participationTextAllows`: `participants` are the card
     /// and its fleet leaders.
     pub(crate) fn narn_fleet_leaders_allow(

@@ -44,6 +44,14 @@ fn counter(card: &CardInstance, key: &str) -> Option<i64> {
     card.effect_counters.as_ref()?.get(key).copied()
 }
 
+fn timing_name(timing: TransferTiming) -> &'static str {
+    match timing {
+        TransferTiming::ReadyStart => "readyStart",
+        TransferTiming::Ready => "ready",
+        TransferTiming::EndReady => "endReady",
+    }
+}
+
 /// The Flagship transfer windows of one Ready Round, in order.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum TransferTiming {
@@ -462,32 +470,74 @@ impl Engine {
     }
 
     // ts: Engine.promptFlagshipTransfers
-    /// Moving a transferable enhancement is not translated: a seat that has one with another card
-    /// to move it to stops here.
+    /// Each seat in turn may move its transferable enhancements, then the window's next step runs.
     fn prompt_flagship_transfers(
         &mut self,
         timing: TransferTiming,
         seats: &[String],
     ) -> EngineResult<()> {
+        let seats: Vec<String> = seats.iter().filter(|actor| !self.reaction_ready_skip(actor)).cloned().collect();
         // ts: priorityTransferBoundary: a priority walk ends at the transfers.
         if self.context.priority_transfer_boundary {
             return Ok(());
         }
-        for actor in seats {
-            if self.reaction_ready_skip(actor) {
-                continue;
+        let Some(actor) = seats.first().cloned() else {
+            return match timing {
+                TransferTiming::ReadyStart => self.apply_ready_effects(),
+                TransferTiming::Ready => self.continue_ready_sustain(),
+                TransferTiming::EndReady => self.prompt_ordered_discard_end_ready(None),
+            };
+        };
+        let moves = self.flagship_moves(timing, &actor)?;
+        if moves.is_empty() {
+            return self.prompt_flagship_transfers(timing, seats.get(1..).unwrap_or_default());
+        }
+        let mut options = vec![json!({"id": "done", "label": "Finish moving enhancements"})];
+        let mut sources: Vec<&str> = Vec::new();
+        for (index, entry) in moves.iter().enumerate() {
+            let source = entry.get("sourceId").and_then(serde_json::Value::as_str).unwrap_or_default();
+            let host = entry.get("hostId").and_then(serde_json::Value::as_str).unwrap_or_default();
+            if !sources.contains(&source) {
+                sources.push(source);
             }
-            self.flagship_transfer_guard(timing, actor)?;
+            options.push(json!({
+                "id": format!("move:{index}"),
+                "label": format!("Move {} to {}", self.def(self.ready_card(source)?)?.name, self.def(self.ready_card(host)?)?.name),
+            }));
         }
-        match timing {
-            TransferTiming::ReadyStart => self.apply_ready_effects(),
-            TransferTiming::Ready => self.continue_ready_sustain(),
-            TransferTiming::EndReady => self.prompt_ordered_discard_end_ready(None),
+        let mut partial = json!({
+            "chooserSeat": actor, "kind": "target", "optional": true, "visibility": "public",
+            "prompt": "Move a transferable enhancement, or finish.",
+            "publicPrompt": format!("{} may move an enhancement.", self.name(&actor)),
+            "options": options, "min": 1, "max": 1,
+        });
+        if let ([only], Some(fields)) = (sources.as_slice(), partial.as_object_mut()) {
+            fields.insert("questionSourceId".to_owned(), json!(only));
         }
+        let resume = literal(json!({
+            "flow": "flagship-transfer", "timing": timing_name(timing), "seats": seats, "moves": moves,
+        }))?;
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
     }
 
-    fn flagship_transfer_guard(&self, timing: TransferTiming, actor: &str) -> EngineResult<()> {
+    /// The case harness's direct `promptFlagshipTransfers(timing, seats)` call.
+    pub(crate) fn probe_flagship_transfers(&mut self, timing: &str, seats: &[String]) -> EngineResult<()> {
+        let timing = match timing {
+            "readyStart" => TransferTiming::ReadyStart,
+            "ready" => TransferTiming::Ready,
+            "endReady" => TransferTiming::EndReady,
+            _ => return Err(EngineError::Unsupported("promptFlagshipTransfers: an unknown timing")),
+        };
+        self.prompt_flagship_transfers(timing, seats)
+    }
+
+    /// The Flagship moves `actor` may make in this window: each transferable enhancement to each
+    /// other legal host the actor controls.
+    fn flagship_moves(&self, timing: TransferTiming, actor: &str) -> EngineResult<Vec<serde_json::Value>> {
         let turn = self.state.turn;
+        let mut moves = Vec::new();
         for source in controlled(&self.state.instances, actor) {
             let Some(behavior) = self.behavior(source)? else {
                 continue;
@@ -511,7 +561,7 @@ impl Engine {
             {
                 continue;
             }
-            let Some(host) = source
+            let Some(old) = source
                 .attached_to
                 .as_deref()
                 .and_then(|host| self.state.instances.get(host))
@@ -519,12 +569,97 @@ impl Engine {
             else {
                 continue;
             };
-            guard(
-                controlled(&self.state.instances, actor).any(|other| other.id != host.id),
-                "promptFlagshipTransfers: a transferable enhancement",
-            )?;
+            for host in controlled(&self.state.instances, actor) {
+                if host.id != old.id && self.enhancement_attachment_legal(source, host)? {
+                    moves.push(json!({
+                        "sourceId": source.id, "sourceGeneration": source.entry_generation,
+                        "hostId": host.id, "hostGeneration": host.entry_generation,
+                        "oldHostId": old.id, "oldHostGeneration": old.entry_generation,
+                    }));
+                }
+            }
         }
-        Ok(())
+        Ok(moves)
+    }
+
+    // ts: Engine.finishFlagshipTransfer
+    pub(crate) fn finish_flagship_transfer(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let timing = match resume.get("timing").and_then(serde_json::Value::as_str) {
+            Some("readyStart") => TransferTiming::ReadyStart,
+            Some("ready") => TransferTiming::Ready,
+            _ => TransferTiming::EndReady,
+        };
+        let seats: Vec<String> = literal(resume.get("seats").cloned().unwrap_or(json!([])))?;
+        if self.state.phase != PhaseName::Ready || seats.first().map(String::as_str) != Some(actor) {
+            return Err(EngineError::Rejected("That Flagship transfer window has ended.".to_owned()));
+        }
+        if option == "done" {
+            return self.prompt_flagship_transfers(timing, seats.get(1..).unwrap_or_default());
+        }
+        let entry = option.strip_prefix("move:").and_then(|index| index.parse::<usize>().ok())
+            .and_then(|index| resume.get("moves").and_then(serde_json::Value::as_array).and_then(|moves| moves.get(index)))
+            .ok_or_else(|| EngineError::Rejected("Choose a valid Flagship destination.".to_owned()))?;
+        let text = |key: &str| entry.get(key).and_then(serde_json::Value::as_str).unwrap_or_default().to_owned();
+        let number = |key: &str| entry.get(key).and_then(serde_json::Value::as_i64);
+        let (source_id, host_id, old_id) = (text("sourceId"), text("hostId"), text("oldHostId"));
+        let changed = || EngineError::Rejected("That Flagship destination is no longer legal.".to_owned());
+        let source = self.state.instances.get(&source_id);
+        let behavior = match source {
+            Some(source) => self.behavior(source)?,
+            None => None,
+        };
+        let enhancement = behavior.as_ref().and_then(|behavior| behavior.enhancement.as_ref());
+        let league = enhancement.is_some_and(|e| e.league_spokesbeing == Some(true));
+        if let Some(source) = source
+            && league
+            && (timing != TransferTiming::EndReady || counter(source, "leagueMoveTurn") == Some(self.state.turn))
+        {
+            return Err(EngineError::Rejected("League Spokesbeing has already moved this turn.".to_owned()));
+        }
+        let permission = enhancement.and_then(|e| e.flagship_transfer);
+        let (Some(source), Some(host), Some(old), Some(permission)) = (
+            source, self.state.instances.get(&host_id), self.state.instances.get(&old_id), permission,
+        ) else {
+            return Err(changed());
+        };
+        if (timing != TransferTiming::EndReady && permission != ReadyOrEndReady::Ready)
+            || Some(source.entry_generation) != number("sourceGeneration")
+            || Some(host.entry_generation) != number("hostGeneration")
+            || Some(old.entry_generation) != number("oldHostGeneration")
+            || !self.in_play(source)
+            || source.neutralized
+            || self.host_text_blanked(source)?
+            || !self.in_play(old)
+            || source.attached_to.as_deref() != Some(old.id.as_str())
+            || source.controller_seat != actor
+            || host.controller_seat != actor
+            || !self.enhancement_attachment_legal(source, host)?
+        {
+            return Err(changed());
+        }
+        let turn = self.state.turn;
+        let card = self.ready_card_mut(&source_id)?;
+        card.attached_to = Some(host_id.clone());
+        if league {
+            card.effect_counters.get_or_insert_default().insert("leagueMoveTurn".to_owned(), turn)
+                .map_err(|_| EngineError::Invariant("an effect counter key"))?;
+            self.assign_ambassador(actor, &host_id)?;
+        }
+        self.check_neutralization(&old_id)?;
+        self.check_neutralization(&host_id)?;
+        let summary = format!(
+            "{} moves to {}.",
+            self.def(self.ready_card(&source_id)?)?.name,
+            self.def(self.ready_card(&host_id)?)?.name,
+        );
+        self.log("public", &summary, None)?;
+        self.prompt_flagship_transfers(timing, &seats)
     }
 
     // ts: Engine.applyReadyEffects

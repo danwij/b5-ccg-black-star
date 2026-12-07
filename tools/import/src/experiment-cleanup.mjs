@@ -3,11 +3,12 @@
 //
 //   node tools/import/src/experiment-cleanup.mjs plan [--keep-days 3] [--workspace-days 14]
 //   node tools/import/src/experiment-cleanup.mjs apply <plan.json> --classes build-cache,installed-deps
+//   node tools/import/src/experiment-cleanup.mjs builds [--hours 24] [--apply]   (quick: only crate build folders, all worktrees)
 //
 // Links (junctions, symlinks) are never followed: they are measured as zero bytes and removing one
 // removes only the link. Frozen snapshots, results and evidence are never candidates.
 import {createHash} from "node:crypto";
-import {existsSync,readFileSync,readdirSync,mkdirSync,writeFileSync,appendFileSync,lstatSync,readlinkSync,rmdirSync,unlinkSync,chmodSync,openSync,readSync,closeSync} from "node:fs";
+import {existsSync,readFileSync,readdirSync,mkdirSync,writeFileSync,appendFileSync,lstatSync,renameSync,readlinkSync,rmdirSync,unlinkSync,chmodSync,openSync,readSync,closeSync} from "node:fs";
 import {resolve,join,relative,dirname,sep,isAbsolute} from "node:path";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
@@ -200,6 +201,30 @@ export function plan(root,{keepDays=3,workspaceDays=14}={}){
   storeReferenced:storeRefs.size,largeEvidence:evidence.sort((a,b)=>b.bytes-a.bytes).slice(0,40),docReferences:refs.size};
 }
 
+/** Idle Cargo output in every worktree of root: whole profiles except release, else single incremental caches. Reads no evidence. */
+export function pruneBuilds(root,{hours=24,remove=false}={}){
+ const cutoff=Date.now()-hours*3600000,rows=[];
+ const worktrees=execFileSync("git",["worktree","list","--porcelain"],{cwd:root,encoding:"utf8"}).split(/\r?\n/).filter(l=>l.startsWith("worktree ")).map(l=>resolve(l.slice(9)));
+ const folders=dir=>existsSync(dir)?readdirSync(dir,{withFileTypes:true}).filter(e=>e.isDirectory()&&!e.isSymbolicLink()).map(e=>join(dir,e.name)):[];
+ const prune=(path,target)=>{
+  let size;try{size=measure(path);}catch(error){rows.push({path,bytes:0,result:"in-use",error:error.code});return true;}
+  if(!size.files)return true;
+  if(Math.max(size.newest,lstatSync(path).mtimeMs)>=cutoff)return false;
+  if(!remove){rows.push({path,bytes:size.bytes,result:"would-remove"});return true;}
+  // Windows refuses to rename a folder with open files, so a running build keeps its whole cache.
+  const doomed=join(target,".cleanup-"+process.pid+"-"+rows.length);
+  try{renameSync(path,doomed);}catch(error){rows.push({path,bytes:0,result:"in-use",error:error.code});return true;}
+  try{removeTree(doomed);rows.push({path,bytes:size.bytes,result:"removed"});}catch(error){rows.push({path,bytes:0,result:"partly-removed",left:doomed,error:error.code});}
+  return true;
+ };
+ for(const worktree of worktrees)for(const crate of folders(join(worktree,"crates"))){
+  const target=join(crate,"target");
+  if(!existsSync(target)||lstatSync(target).isSymbolicLink()||!cacheTagged(target))continue;
+  for(const profile of folders(target))if(!profile.endsWith(sep+"release")&&!prune(profile,target))for(const cache of folders(join(profile,"incremental")))prune(cache,target);
+ }
+ return rows;
+}
+
 const gb=n=>(n/2**30).toFixed(2)+" GB";
 export function report(p){
  const byClass={};for(const c of p.candidates)byClass[c.class]=(byClass[c.class]??0)+(c.netBytes??c.bytes);
@@ -312,7 +337,14 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   if(!rest[0]||!classes.length)throw new Error("Usage: apply <plan.json> --classes <class,...>");
   const result=apply(resolve(rest[0]),classes);
   console.log(`Freed ${gb(result.freed)}. Log: ${result.log}`);
+ }else if(command==="builds"){
+  const main=projectRoot(process.cwd()),remove=rest.includes("--apply"),hours=Number(option("hours",24));
+  if(!(hours>=1))throw new Error("--hours must be at least 1.");
+  const rows=pruneBuilds(main,{hours,remove});
+  if(remove){mkdirSync(join(main,".b5-storage-audits"),{recursive:true});appendFileSync(join(main,".b5-storage-audits","builds.jsonl"),JSON.stringify({at:new Date().toISOString(),hours,rows})+"\n");}
+  for(const r of rows)console.log(r.result+" "+gb(r.bytes)+" "+r.path);
+  console.log((remove?"Freed ":"Would free ")+gb(rows.reduce((s,r)=>s+r.bytes,0)));
  }else{
-  console.log("Usage: plan [--root <checkout>] [--keep-days N] [--workspace-days N] | apply <plan.json> --classes "+Object.keys(CLASSES).join(","));
+  console.log("Usage: builds [--hours N] [--apply] | plan [--root <checkout>] [--keep-days N] [--workspace-days N] | apply <plan.json> --classes "+Object.keys(CLASSES).join(","));
  }
 }
