@@ -1638,14 +1638,14 @@ impl Engine {
             let lost = conflict.won == Some(false) && conflict.initiator_seat != controller;
             let psi_win = truthy(conflict.won) && conflict.r#type == "psi" && conflict.initiator_seat == controller;
             let counters = self.instance_mut(&agenda_id)?.effect_counters.get_or_insert_default();
-            counters.insert(key.clone(), 1);
+            counters.insert(key.clone(), 1)?;
             if discord && lost {
                 let next = counters.get("discord").copied().unwrap_or(0) + 1;
-                counters.insert("discord".to_owned(), next);
+                counters.insert("discord".to_owned(), next)?;
             }
             if let Some(counter) = counter.filter(|_| psi_win) {
                 let next = counters.get(&counter).copied().unwrap_or(0) + 1;
-                counters.insert(counter, next);
+                counters.insert(counter, next)?;
             }
             let supplied = conflict.resolved_opposition_by_seat.as_ref()
                 .and_then(|by_seat| by_seat.get(&controller)).copied().unwrap_or(0);
