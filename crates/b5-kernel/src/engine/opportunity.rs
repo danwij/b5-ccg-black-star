@@ -279,7 +279,7 @@ impl Engine {
             quotes.push((id, caught(self.measure_lennan(actor, card, None, &context))?.flatten()));
         }
         for (id, card, kind) in activations {
-            quotes.push((id, caught(self.measure_activation(actor, card, kind, &context))?.flatten()));
+            quotes.push((id, caught(self.measure_activation(actor, card, kind, &Selection::default(), &context))?.flatten()));
         }
         for id in &leads {
             let mut parts = id.split(':').skip(1);
@@ -497,7 +497,7 @@ impl Engine {
         let mut results = Vec::new();
         for (sponsor, rotations) in payments.into_iter().take(8) {
             let mut world = initial.clone();
-            world.finish_sponsor_phased(actor, &source.id, &sponsor, actor, true)?;
+            world.planned(|world| world.finish_sponsor_phased(actor, &source.id, &sponsor, actor, true))?;
             guard(world.state.pending.is_some() || !world.state.resume_stack.is_empty()
                 || !world.state.response_queue.is_empty(), "handFilteringPreviews: a sponsorship follow-up branch")?;
             if let Some(quote) = self.measure_imperial_filter(
@@ -524,7 +524,7 @@ impl Engine {
             return Ok(None);
         }
         world.context.imperial_filtering_source = Some(source.to_owned());
-        world.finish_activate(actor, source, None, &ability, None)?;
+        world.planned(|world| world.finish_activate(actor, source, None, &ability, None))?;
         if world.context.imperial_filtering_amounts != Some((2.0, 3.0)) {
             return Ok(None);
         }
@@ -597,7 +597,7 @@ impl Engine {
         let mut future = Engine::new(self.state.clone(), self.content.clone());
         future.context.planning_actor = Some(actor.to_owned());
         future.state.pending = None;
-        future.expire_end_of_turn()?;
+        future.planned(|future| future.expire_end_of_turn())?;
         if future.state.pending.is_some() {
             return rejected("Unknown end-turn continuation");
         }
@@ -953,7 +953,7 @@ impl Engine {
         else {
             return Ok(None);
         };
-        world.resolve_lead(actor, &character, &fleet)?;
+        world.planned(|world| world.resolve_lead(actor, &character, &fleet))?;
         if let Some(pending) = world.state.pending.as_ref() {
             // The preview walks only a lead's own prompts; any other flow ends it.
             let flow = pending.flow().unwrap_or("");
@@ -989,7 +989,13 @@ impl Engine {
         let Some(context) = caught(self.character_opportunity_context(actor))? else {
             return Ok(None);
         };
-        Ok(caught(self.measure_lennan(actor, source, selected, &context))?.flatten())
+        self.lennan_opportunity_with(actor, source, selected, &context)
+    }
+
+    fn lennan_opportunity_with(
+        &self, actor: &str, source: &CardInstance, selected: Option<&str>, context: &Context,
+    ) -> EngineResult<Option<Value>> {
+        Ok(caught(self.measure_lennan(actor, source, selected, context))?.flatten())
     }
 
     fn measure_lennan(
@@ -1016,7 +1022,7 @@ impl Engine {
         for fleet in targets {
             let before = initial.planning_card_view(initial.instance(&fleet)?)?;
             let mut world = initial.clone();
-            world.finish_activate(actor, &source.id, Some(&fleet), ability, None)?;
+            world.planned(|world| world.finish_activate(actor, &source.id, Some(&fleet), ability, None))?;
             guard(world.state.pending.is_some() || !world.state.response_queue.is_empty()
                 || !world.state.resume_stack.is_empty(), "actionOpportunityPreview: a led-fleet repair continuation")?;
             if world.state.random_state != initial.state.random_state || !world.state.random_log.is_empty() {
@@ -1033,12 +1039,98 @@ impl Engine {
         })))
     }
 
-    // ts: Engine.actionOpportunityPreview, for an activation without a selection
+    // ts: Engine.actionOpportunityPreview
+    /// One quote: a lead when `lead` names the fleet, else the source's activation.
+    pub(crate) fn action_opportunity_preview(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        selection: &Selection,
+        lead: Option<&str>,
+    ) -> EngineResult<Option<Value>> {
+        let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
+        let kind = match lead {
+            Some(_) => "lead",
+            None => match id.as_deref().and_then(activation_opportunity_kind) {
+                Some(kind) => kind,
+                None => return Ok(None),
+            },
+        };
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        if kind == "extra-conflict" {
+            return unsupported("extraConflictOpportunityPreview");
+        }
+        let Some(context) = caught(self.character_opportunity_context(actor))? else {
+            return Ok(None);
+        };
+        match (kind, lead) {
+            ("lead", Some(fleet)) => self.lead_opportunity_preview(actor, source, fleet, &context),
+            ("repair-led-fleet", _) => self.lennan_opportunity_with(actor, source, selection.target.as_deref(), &context),
+            _ => Ok(caught(self.measure_activation(actor, source, kind, selection, &context))?.flatten()),
+        }
+    }
+
+    // ts: Engine.actionOpportunityChoices
+    /// Each option of an activation's own prompt gets the quote of its stage's selection. A
+    /// rejected context leaves the options as they are; a rejected quote leaves that option
+    /// without one.
+    pub(crate) fn action_opportunity_choices(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        options: &mut [Value],
+        selection: &Selection,
+        stage: Stage,
+    ) -> EngineResult<()> {
+        let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
+        let Some(kind) = id.as_deref().and_then(activation_opportunity_kind) else { return Ok(()) };
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(());
+        }
+        let Some(context) = caught(self.character_opportunity_context(actor))? else {
+            return Ok(());
+        };
+        let mut quotes = Vec::with_capacity(options.len());
+        for option in options.iter() {
+            let id = option_id(option);
+            let mut pick = selection.clone();
+            match stage {
+                Stage::Target => pick.target = Some(id.to_owned()),
+                Stage::Sign => pick.signed = Some(id.get(6..).unwrap_or("").parse().unwrap_or(f64::NAN)),
+                Stage::Destination => pick.destination = Some(id.get(5..).unwrap_or("").to_owned()),
+                Stage::Mark => pick.mark = Some(id.to_owned()),
+            }
+            let quote = match kind {
+                "extra-conflict" => return unsupported("extraConflictOpportunityPreview"),
+                "repair-led-fleet" => self.lennan_opportunity_with(actor, source, pick.target.as_deref(), &context)?,
+                _ => caught(self.measure_activation(actor, source, kind, &pick, &context))?.flatten(),
+            };
+            quotes.push(quote);
+        }
+        for (option, quote) in options.iter_mut().zip(quotes) {
+            if let Some(fields) = option.as_object_mut() {
+                match quote {
+                    Some(quote) => {
+                        fields.insert("actionOpportunity".to_owned(), quote);
+                    }
+                    None => {
+                        fields.shift_remove("actionOpportunity");
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.actionOpportunityPreview, for an activation
     fn measure_activation(
         &self,
         actor: &str,
         source: &CardInstance,
         kind: &str,
+        selection: &Selection,
         context: &Context,
     ) -> EngineResult<Option<Value>> {
         let initial = &context.initial;
@@ -1053,7 +1145,25 @@ impl Engine {
         if !q.shared_activation_available(actor, &card, ability)? {
             return Ok(None);
         }
-        q.resolve_action(actor, &format!("activate:{}", source.id))?;
+        let ability = ability.clone();
+        if let Some(target) = selection.target.as_deref() {
+            let supported = super::activation_options::supported(&ability)?;
+            if !q.activation_target_legal(actor, &card, supported, q.state.instances.get(target), Some(target))? {
+                return Ok(None);
+            }
+            q.context.signed_amount = match selection.signed {
+                Some(amount) => Some(super::helpers::safe_integer(amount, "actionOpportunityPreview: a signed amount")?),
+                None => None,
+            };
+            let finished = q.planned(|q| q.finish_activate_with_destination(
+                actor, &source.id, Some(target), &ability, None, None, selection.mark.as_deref(),
+                selection.destination.as_deref(),
+            ));
+            q.context.signed_amount = None;
+            finished?;
+        } else {
+            q.planned(|q| q.resolve_action(actor, &format!("activate:{}", source.id)))?;
+        }
         let mut walk = ActivationWalk {
             actor,
             source: &source.id,
@@ -1065,7 +1175,7 @@ impl Engine {
             max_plans: if player_tension { 32 } else { 16 },
             plans: Vec::new(),
         };
-        let complete = walk.step(q, Map::new(), 0)?;
+        let complete = walk.step(q, selection.fields()?, 0)?;
         Ok((complete && !walk.plans.is_empty()).then(|| {
             json!({"kind": kind, "sourceRef": source.id, "before": context.before, "plans": walk.plans})
         }))
@@ -1199,7 +1309,7 @@ impl Engine {
         if !q.shared_activation_available(actor, &card, ability)? {
             return Ok(None);
         }
-        q.finish_activate(actor, &source.id, None, ability, None)?;
+        q.planned(|q| q.finish_activate(actor, &source.id, None, ability, None))?;
         let mut settled: Option<Engine> = None;
         q.replacement_followup_branches(actor, 1, &mut |done, _| {
             settled = Some(done.clone());
@@ -1320,7 +1430,7 @@ impl Engine {
         let mut plans = Vec::new();
         for (sponsor, _, _) in payments {
             let mut native = world.what_if_world(actor);
-            match native.finish_sponsor_phased(actor, reference, &sponsor, actor, true) {
+            match native.planned(|native| native.finish_sponsor_phased(actor, reference, &sponsor, actor, true)) {
                 Err(EngineError::Rejected(_)) => continue,
                 other => other?,
             }
@@ -2303,6 +2413,43 @@ pub(super) fn control_delta(before: &Control, after: &Control, target: &str) -> 
     Ok(json!({ "conflicts": conflicts, "threats": threats, "losses": losses }))
 }
 
+/// `ActionOpportunitySelection`: what an activation's earlier prompts already chose.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Selection {
+    pub(crate) target: Option<String>,
+    pub(crate) signed: Option<f64>,
+    pub(crate) destination: Option<String>,
+    pub(crate) mark: Option<String>,
+}
+
+impl Selection {
+    fn fields(&self) -> EngineResult<Map<String, Value>> {
+        let mut fields = Map::new();
+        if let Some(target) = &self.target {
+            fields.insert("targetRef".to_owned(), json!(target));
+        }
+        if let Some(amount) = self.signed {
+            fields.insert("signedAmount".to_owned(), number(amount)?);
+        }
+        if let Some(seat) = &self.destination {
+            fields.insert("destinationFactionSeat".to_owned(), json!(seat));
+        }
+        if let Some(mark) = &self.mark {
+            fields.insert("mark".to_owned(), json!(mark));
+        }
+        Ok(fields)
+    }
+}
+
+/// The prompt stage of `actionOpportunityChoices`.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Stage {
+    Target,
+    Sign,
+    Destination,
+    Mark,
+}
+
 /// The state of `actionOpportunityPreview`'s walk over an activation's own prompts.
 struct ActivationWalk<'a> {
     actor: &'a str,
@@ -2358,7 +2505,7 @@ impl ActivationWalk<'_> {
                         pick.insert("mark".to_owned(), json!(option.id));
                     }
                 }
-                q.resolve_option(self.actor, pending.clone(), std::slice::from_ref(&option.id))?;
+                q.planned(|q| q.resolve_option(self.actor, pending.clone(), std::slice::from_ref(&option.id)))?;
                 if !self.step(q, pick, depth + 1)? {
                     return Ok(false);
                 }

@@ -82,6 +82,7 @@ mod faction_event;
 mod father_search;
 mod control_previews;
 mod immediate_declarations;
+mod extra_conflict;
 mod chaos_reigns;
 mod character_search;
 mod council_outcomes;

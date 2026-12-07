@@ -80,6 +80,9 @@ impl Engine {
         actor: &str,
         option: &str,
     ) -> EngineResult<()> {
+        if !option.starts_with("loyalty-bid:") && !option.starts_with("weakness-aid:") {
+            self.feint_option_allowed(actor, option)?;
+        }
         let duties = self.krantz_duties(actor)?;
         if !duties.is_empty() {
             self.next_action_duties_guard(actor)?;
@@ -313,6 +316,18 @@ impl Engine {
             }
             return Err(EngineError::Rejected("That duplicate search is unavailable.".to_owned()));
         }
+        if option.starts_with("reaction-action:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_reaction_action(actor, option);
+        }
+        if option.starts_with("support-shadowwatch:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.resolve_shadowwatch(actor, option);
+        }
+        if option.starts_with("martial-law:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.resolve_martial_law(actor, option);
+        }
         if option.starts_with("recovery-service:") {
             self.action_answer_preamble(actor, option)?;
             return self.natchok_var_recovery(actor, option);
@@ -506,7 +521,6 @@ impl Engine {
     /// Other untranslated duties that bind a seat's next action.
     pub(crate) fn next_action_duties_guard(&self, actor: &str) -> EngineResult<()> {
         let acting = self.state.phase == PhaseName::Action;
-        self.feint_sheridans_guard(actor)?;
         let turn = self.state.turn;
         guard(
             acting

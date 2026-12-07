@@ -1040,8 +1040,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.event_modes(arguments.text(0)?, arguments.card(1)?)?)
         }
         "feintSheridans" if args.len() == 1 => {
-            engine.feint_sheridans_guard(arguments.text(0)?)?;
-            json(Vec::<String>::new())
+            json(engine.feint_sheridans(arguments.text(0)?)?)
         }
         "hiddenAgentSources" if args.len() == 1 => {
             json(engine.hidden_agent_sources(arguments.text(0)?)?)
@@ -1305,16 +1304,19 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             let actor = arguments.text(0)?;
             let source = arguments.card(1)?;
             let selection: Value = arguments.parsed(2)?;
-            if !selection.as_object().is_some_and(serde_json::Map::is_empty) {
-                return Err(EngineError::Unsupported("actionOpportunityPreview: selected option").into());
+            let fields = selection.as_object().ok_or_else(|| arguments.error(2, "expected a selection"))?;
+            let text = |key: &str| fields.get(key).and_then(Value::as_str).map(str::to_owned);
+            if fields.keys().any(|key| !matches!(key.as_str(), "targetRef" | "signedAmount" | "destinationFactionSeat" | "mark" | "leadRef")) {
+                return Err(EngineError::Unsupported("actionOpportunityPreview: a selection field").into());
             }
-            let is_lennan_repair = engine.behavior(source)?.as_deref()
-                .and_then(|behavior| super::action_options::activated_of(behavior))
-                .is_some_and(super::activation_options::lennan_repair);
-            if !is_lennan_repair {
-                return Err(EngineError::Unsupported("actionOpportunityPreview: a non-Lennan opportunity").into());
-            }
-            match engine.lennan_opportunity(actor, source, None)? {
+            let picked = super::opportunity::Selection {
+                target: text("targetRef"),
+                signed: fields.get("signedAmount").and_then(Value::as_f64),
+                destination: text("destinationFactionSeat"),
+                mark: text("mark"),
+            };
+            let lead = text("leadRef");
+            match engine.action_opportunity_preview(actor, source, &picked, lead.as_deref())? {
                 Some(quote) => json(quote),
                 None => json(serde_json::json!({"$undefined": true})),
             }

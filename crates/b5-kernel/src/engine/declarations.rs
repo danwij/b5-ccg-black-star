@@ -1511,25 +1511,6 @@ impl Engine {
         })
     }
 
-    // ts: Engine.feintSheridans
-    /// Always empty here; the immediate declaration a Sheridan could make is not translated.
-    pub(crate) fn feint_sheridans_guard(&self, actor: &str) -> EngineResult<()> {
-        if self.state.phase != PhaseName::Action || self.state.substep == "mercenary"
-            || self.feint_duty(actor).is_none()
-        {
-            return Ok(());
-        }
-        for card in controlled(&self.state.instances, actor) {
-            if self.in_play(card)
-                && self.behavior(card)?.is_some_and(|b| {
-                    b.character.as_ref().is_some_and(|c| c.initiate_hand_conflict_extra == Some(true))
-                })
-            {
-                return unsupported("feintSheridans");
-            }
-        }
-        Ok(())
-    }
 
     // ts: Engine.offerUnexpectedActivity
     /// Only a live Unexpected Activity grant for this seat offers anything; that is not
@@ -1934,6 +1915,7 @@ impl Engine {
                     | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"
+                    | "immediate-declaration-source"
             )
         ) {
             return Err(match flow {
@@ -1949,6 +1931,9 @@ impl Engine {
         }
         if matches!(flow, Some("elder-cancel-target" | "elder-cancel-pay")) {
             return self.finish_elder_cancel(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("immediate-declaration-source") {
+            return self.finish_immediate_declaration_source(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("find-focus-agenda") {
             return self.finish_find_focus(actor, pending, option_ids.first().map_or("", String::as_str));

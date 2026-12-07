@@ -7,6 +7,7 @@
 
 use crate::model::PhaseName;
 use super::error::guard_named;
+use super::opportunity::{Selection, Stage};
 use super::{
     Engine, NativeOffer,
     activation_options::Supported,
@@ -471,11 +472,12 @@ impl Engine {
         {
             return rejected("That fleet cannot use its ability.");
         }
+        if behavior.character.as_ref().is_some_and(|c| flag(c.initiate_hand_conflict_extra)) {
+            return self.begin_extra_hand_conflict(actor, instance_id);
+        }
         guard(
-            behavior.character.as_ref().is_some_and(|c| {
-                c.initiate_hand_conflict_extra.is_some() || c.initiate_conflict_extra.is_some()
-            }),
-            "beginActivate: an extra conflict",
+            behavior.character.as_ref().is_some_and(|c| c.initiate_conflict_extra.is_some()),
+            "beginActivate: beginInitiateConflictExtra",
         )?;
         // A `policyAction` is not a supported field, so `supported` refuses one.
         if let Some(initial) = check {
@@ -1209,6 +1211,7 @@ fields
             }
             listed.push(option);
         }
+        self.action_opportunity_choices(actor, card, &mut listed, &Selection::default(), Stage::Target)?;
         let partial = json!({
             "chooserSeat": actor,
             "kind": "target",
@@ -1268,7 +1271,6 @@ fields
             "an activation: the source's behavior",
         ))?;
         self.activation_preview_guards(behavior)?;
-        self.action_opportunity_guard(behavior)?;
         let fleet_ability = behavior
             .fleet
             .as_ref()
@@ -1562,24 +1564,6 @@ fields
         self.after_action(actor, true)
     }
 
-    /// `actionOpportunityChoices` adds previews for these cards only.
-    fn action_opportunity_guard(&self, behavior: &Behavior) -> EngineResult<()> {
-        guard(
-            self.context.planning_actor.is_none()
-                && self.public_development_quote_safe()
-                && matches!(
-                    behavior.id.as_str(),
-                    "character.rotate-minbari-target"
-                        | "character.tension-signed-1"
-                        | "character.player-tension-signed-1"
-                        | "character.lord-valo"
-                        | "character.lennan"
-                        | "character.john-sheridan"
-                ),
-            "actionOpportunityPreview: an activation",
-        )
-    }
-
     // ts: Engine.finishActivate, its generic path
     /// Every branch of TypeScript's method that reads a field outside [`COMMAND_KEYS`] is absent:
     /// the caller's [`Engine::command_ability`] refused such abilities.
@@ -1629,7 +1613,7 @@ fields
     }
 
     #[expect(clippy::too_many_arguments, reason = "mirrors the TypeScript signature")]
-    fn finish_activate_with_destination(
+    pub(super) fn finish_activate_with_destination(
         &mut self,
         actor: &str,
         instance_id: &str,
@@ -2229,7 +2213,9 @@ fields
             let target = self.instance(target_id.ok_or_else(|| EngineError::Rejected("Choose a character.".to_owned()))?)?;
             let marks = self.removable_marks(target)?;
             let Some(chosen) = named_payer else {
-                let options: Vec<Value> = marks.iter().map(|mark| json!({"id": mark, "label": mark})).collect();
+                let mut options: Vec<Value> = marks.iter().map(|mark| json!({"id": mark, "label": mark})).collect();
+                let selection = Selection { target: Some(target.id.clone()), ..Selection::default() };
+                self.action_opportunity_choices(actor, self.instance(instance_id)?, &mut options, &selection, Stage::Mark)?;
                 let choice = self.choice(json!({
                     "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
                     "prompt": "Choose one mark to remove.",
@@ -2687,11 +2673,6 @@ fields
     ) -> EngineResult<bool> {
         let card = self.instance(instance_id)?;
         let generation = card.entry_generation;
-        {
-            let behavior = self.behavior(card)?.ok_or(EngineError::Invariant("a tension source behavior"))?;
-            // actionOpportunityChoices previews these prompts on a public board.
-            self.action_opportunity_guard(&behavior)?;
-        }
         if flag(activated.pick_tension_destination_faction) && destination.is_none()
             && let Some(target) = target_id
         {
@@ -2708,9 +2689,11 @@ fields
                 }
                 _ => {}
             }
-            let options: Vec<Value> = destinations.iter()
+            let mut options: Vec<Value> = destinations.iter()
                 .map(|seat| json!({"id": format!("seat:{seat}"), "label": self.name(seat)}))
                 .collect();
+            let selection = Selection { target: Some(target.to_owned()), ..Selection::default() };
+            self.action_opportunity_choices(actor, self.instance(instance_id)?, &mut options, &selection, Stage::Destination)?;
             let choice = self.choice(json!({
                 "chooserSeat":actor,"kind":"tension-destination","optional":false,"visibility":"public",
                 "prompt":"Choose the faction that tension is directed toward.",
@@ -2725,11 +2708,18 @@ fields
         if self.context.signed_amount.is_some() {
             return Ok(true);
         }
+        let mut options = vec![json!({"id":"delta:+1","label":"+1"}), json!({"id":"delta:-1","label":"−1"})];
+        let selection = Selection {
+            target: target_id.map(str::to_owned),
+            destination: destination.map(str::to_owned),
+            ..Selection::default()
+        };
+        self.action_opportunity_choices(actor, self.instance(instance_id)?, &mut options, &selection, Stage::Sign)?;
         let choice = self.choice(json!({
             "chooserSeat":actor,"kind":"signed-delta","optional":false,"visibility":"public",
             "prompt":"Choose +1 or −1.",
             "publicPrompt":format!("{} is choosing a signed amount.", self.name(actor)),
-            "options":[{"id":"delta:+1","label":"+1"},{"id":"delta:-1","label":"−1"}],
+            "options":options,
             "min":1,"max":1,
         }), super::helpers::literal(json!({
             "flow":"signed-delta","instanceId":instance_id,"targetId":target_id.unwrap_or(""),"mode":"activate",
