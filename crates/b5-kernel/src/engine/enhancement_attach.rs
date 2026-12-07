@@ -10,7 +10,7 @@ use super::{
     sponsor_costs::{Price, js_name},
 };
 use crate::model::{
-    AbilityName, CardInstance, CardInstanceSeasonsExclusions, ConflictStateStatus, IdGeneration,
+    AbilityName, CardInstanceSeasonsExclusions, ConflictStateStatus, IdGeneration,
     ImmediateActionBurst, JsNumber, ZoneName, CardInstanceHostAbilitySelection, CardType, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy,
     OngoingCardPolicy, PendingChoice, js,
     js::contains_word_ignore_ascii_case,
@@ -287,7 +287,6 @@ impl Engine {
             if self.payment_spendable(seat)? < cost {
                 continue;
             }
-            self.host_preview_guard(card)?;
             let name = if host.face_down {
                 "Face-down card".to_owned()
             } else {
@@ -312,6 +311,11 @@ impl Engine {
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("supportAssets".to_owned(), json!(quotes));
+            }
+            if let Some(quotes) = self.attached_mark_previews(actor, card, Some(&host.id), false)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("markDevelopmentChoices".to_owned(), json!(quotes));
             }
             options.push(option);
             generations.insert(host.id.clone(), json!(host.entry_generation));
@@ -340,18 +344,6 @@ impl Engine {
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
         Ok(true)
-    }
-
-    /// The previews a host option would carry: `eyeDevelopmentPreviews`, `supportAssetPreviews`,
-    /// `personalProtectionPreviews` and `attachedMarkPreviews`.
-    fn host_preview_guard(&self, source: &CardInstance) -> EngineResult<()> {
-        let Some(behavior) = self.behavior(source)? else {
-            return Ok(());
-        };
-        guard(
-            behavior.id == "enhancement.badge-gloves",
-            "an enhancement host: option previews",
-        )
     }
 
     /// `ongoingConsent` for the two host flows: only another seat's Exodus fleet asks.
@@ -538,7 +530,6 @@ impl Engine {
             }
             _ => {}
         }
-        self.host_preview_guard(source)?;
         let mut options = Vec::new();
         let mut generations = Map::new();
         for host in hosts {
@@ -563,6 +554,11 @@ impl Engine {
                 && let Some(fields) = option.as_object_mut()
             {
                 fields.insert("supportAssets".to_owned(), json!(quotes));
+            }
+            if let Some(quotes) = self.attached_mark_previews(actor, source, Some(&host.id), true)?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("markDevelopmentChoices".to_owned(), json!(quotes));
             }
             options.push(option);
             generations.insert(host.id.clone(), json!(host.entry_generation));

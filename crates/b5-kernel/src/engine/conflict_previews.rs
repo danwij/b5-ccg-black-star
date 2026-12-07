@@ -117,6 +117,7 @@ impl Engine {
         &self,
         actor: &str,
         source: &CardInstance,
+        selected: Option<&str>,
     ) -> EngineResult<Option<Vec<Value>>> {
         let Some(event) = self.behavior(source)?.and_then(|behavior| behavior.event.clone()) else {
             return Ok(None);
@@ -147,10 +148,13 @@ impl Engine {
         let mut result = Vec::new();
         for target in targets {
             let id = target.definition_id.as_str();
-            if !definitions.contains(&id) || seen.contains(&id) {
+            if !definitions.contains(&id) || selected.is_none() && seen.contains(&id) {
                 continue;
             }
             seen.push(id);
+            if selected.is_some_and(|chosen| target.id != chosen) {
+                continue;
+            }
             if self
                 .behavior(target)?
                 .and_then(|behavior| behavior.event.clone())

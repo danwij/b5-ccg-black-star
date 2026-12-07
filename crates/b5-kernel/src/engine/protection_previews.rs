@@ -9,7 +9,7 @@ use super::{
     participation::number,
     sponsor_costs::Price,
 };
-use crate::model::{CardInstance, CardType, ConflictStateStatus, ZoneName};
+use crate::model::{CardInstance, CardType, ConflictStateStatus, MarkName, ZoneName};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -435,5 +435,76 @@ impl Engine {
             }
         }
         Ok(if !out.is_empty() || !unsettled { Some(out) } else { None })
+    }
+}
+
+impl Engine {
+    // ts: Engine.attachedMarkPreviews, without a conflict (aftermath_previews.rs has that branch)
+    /// `None` is `undefined`: not Badge Gloves or Be Seeing You, or the board is not public.
+    pub(crate) fn attached_mark_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        selected: Option<&str>,
+        paid: bool,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
+        if !matches!(id.as_deref(), Some("enhancement.badge-gloves" | "aftermath.be-seeing-you"))
+            || !self.public_development_quote_safe()
+        {
+            return Ok(None);
+        }
+        let seat = faction(&self.state, actor)?;
+        let mark = MarkName::Conspiracy;
+        let definition = self.def(source)?;
+        let mut out = Vec::new();
+        for target in self.state.instances.values() {
+            if target.controller_seat != actor
+                || target.face_down
+                || selected.is_some_and(|id| target.id != id)
+                || !self.enhancement_attachment_legal(source, target)?
+            {
+                continue;
+            }
+            let amount = i64::from(self.mark_compatible(seat, mark)? && self.mark_gain_allowed(target, mark)?);
+            let total = number(self.faction_mark_total(seat, mark)?)?;
+            let quote = |cost: Value, rotation: Option<&str>| {
+                let mut row = Map::new();
+                row.insert("targetRef".to_owned(), json!(target.id));
+                row.insert("mark".to_owned(), json!(mark));
+                row.insert("amount".to_owned(), json!(amount));
+                row.insert("influenceCost".to_owned(), cost);
+                row.insert("factionTotal".to_owned(), total.clone());
+                if let Some(rotation) = rotation {
+                    row.insert("rotationRef".to_owned(), json!(rotation));
+                }
+                Value::Object(row)
+            };
+            if paid {
+                out.push(quote(json!(0), None));
+                continue;
+            }
+            let mut candidate = source.clone();
+            candidate.sponsorship_host_id = Some(target.id.clone());
+            for sponsor in self.sponsorship_sponsors(seat, &candidate)? {
+                if !self.enhancement_sponsor_legal(&candidate, sponsor)? {
+                    continue;
+                }
+                let price = self.sponsor_instance_cost(seat, source, Some(&target.id), Some(&sponsor.id), 0.0)?;
+                if let Price::Cost(cost) = price
+                    && self.sponsor_affordable(seat, &candidate, sponsor, Some(price))?
+                {
+                    out.push(quote(number(cost)?, Some(&sponsor.id)));
+                }
+            }
+            let price = self.sponsor_instance_cost(seat, source, Some(&target.id), Some("faction"), 0.0)?;
+            if self.faction_may_sponsor(seat, &candidate)?
+                && let Price::Cost(cost) = price
+                && self.sponsor_payable(seat, &definition, cost)? <= self.payment_spendable(seat)?
+            {
+                out.push(quote(number(cost)?, Some("")));
+            }
+        }
+        Ok(Some(out))
     }
 }

@@ -776,6 +776,7 @@ impl Engine {
         // Each target needs its own quote, not a fresh scan of every target.
         let mark_quotes = self.mark_development_previews(actor, card)?;
         let tactics = self.participation_tactic_previews(actor, card, None, None, None)?;
+        let retrievals = self.discard_retrieval_previews(actor, card)?;
         for id in &targets {
             let target = self.instance(id)?;
             let cost = self.event_influence_cost(actor, card, Some(id))?;
@@ -806,6 +807,26 @@ impl Engine {
                     .cloned()
                     .collect();
                 fields.insert("markDevelopmentChoices".to_owned(), Value::Array(mine));
+            }
+            if let Some(quotes) = &retrievals
+                && let Some(fields) = option.as_object_mut()
+            {
+                let mine: Vec<&Value> = quotes
+                    .iter()
+                    .filter(|quote| quote.get("targetRef").and_then(Value::as_str) == Some(id))
+                    .collect();
+                fields.insert("retrievalChoices".to_owned(), json!(mine));
+            }
+            if let Some(quotes) = self.event_retrieval_previews(actor, card, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("eventRetrieval".to_owned(), Value::Array(quotes));
+            }
+            if !self.context.offers_only
+                && let Some(quotes) = self.shadow_strike_previews(actor, card, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("shadowStrike".to_owned(), Value::Array(quotes));
             }
             if let Some(quotes) = &tactics
                 && let Some(fields) = option.as_object_mut()
@@ -889,7 +910,6 @@ impl Engine {
         };
         // The target options' contextualControl is readyActionControlPreviews, attached by the
         // prompts; Pain, Gestalt and the Drakh Entire leave it undefined here.
-        guard(behavior.id == "event.shadow-strike", "shadowStrikePreviews")?;
         let Some(event) = behavior.event.as_ref() else {
             return Ok(());
         };
@@ -897,13 +917,6 @@ impl Engine {
             event.variable_influence.is_some()
                 && !matches!(behavior.id.as_str(), "event.emergency-repairs" | "event.uncertain-futures"),
             "eventRecoveryChoices",
-        )?;
-        guard(
-            matches!(
-                wire(event.target)?.as_str(),
-                "discard-character" | "discard-event"
-            ),
-            "discardRetrievalPreviews",
         )?;
         Ok(())
     }
