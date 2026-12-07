@@ -523,7 +523,7 @@ impl Engine {
             return Ok(Vec::new());
         }
         // (targetRef, payerRef, grantId)
-        let mut plans: Vec<(String, Option<String>, Option<String>)> = Vec::new();
+        let mut plans: Vec<ControlPlan> = Vec::new();
         if pain {
             for plan in prepared.ability_action_plans(actor)? {
                 let wanted = match mode {
@@ -561,7 +561,7 @@ impl Engine {
         let float = |value: &Value, key: &str| value.get(key).and_then(Value::as_f64).unwrap_or(0.0);
         if pain && plan_limit.is_none() && target_id.is_none() {
             let victory = self.state.manifest.victory_power as f64;
-            let mut best: Vec<(Option<String>, (String, Option<String>, Option<String>), f64)> = Vec::new();
+            let mut best: Vec<(Option<String>, ControlPlan, f64)> = Vec::new();
             for plan in &plans {
                 let (target, payer_ref, _) = plan;
                 let (mut gain, mut lost) = (0.0_f64, 0.0_f64);
@@ -691,6 +691,9 @@ impl Engine {
         Ok(out)
     }
 }
+
+/// A contextual control plan: (targetRef, payerRef, grantId).
+type ControlPlan = (String, Option<String>, Option<String>);
 
 /// Which `contextualControlPreviews` walk a quote takes.
 enum ControlMode<'a> {
