@@ -95,7 +95,7 @@ impl Engine {
         }
         if is_participation(option) || option.starts_with("lead:") {
             self.next_action_duties_guard(actor)?;
-            self.participation_bans_guard(actor)?;
+            self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
                     "That canceled action cannot be repeated this turn.".to_owned(),
@@ -117,7 +117,7 @@ impl Engine {
         }
         if let Some(id) = option.strip_prefix("promote-lorien:") {
             self.next_action_duties_guard(actor)?;
-            self.participation_bans_guard(actor)?;
+            self.activate_participation_bans(actor)?;
             if self.bogged_down(actor) {
                 return Err(EngineError::Rejected("You can only pass for the rest of this turn (Bogged Down).".to_owned()));
             }
@@ -128,7 +128,7 @@ impl Engine {
             if self.prepare_dark_legacy(actor, id, "action", option)? {
                 return Ok(());
             }
-            self.participation_bans_guard(actor)?;
+            self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
                     "That canceled action cannot be repeated this turn.".to_owned(),
@@ -150,7 +150,7 @@ impl Engine {
             if self.prepare_dark_legacy(actor, id, "action", option)? {
                 return Ok(());
             }
-            self.participation_bans_guard(actor)?;
+            self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
                     "That canceled action cannot be repeated this turn.".to_owned(),
@@ -167,7 +167,7 @@ impl Engine {
             && option.starts_with("declare-inspection:")
         {
             self.next_action_duties_guard(actor)?;
-            self.participation_bans_guard(actor)?;
+            self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
                     "That canceled action cannot be repeated this turn.".to_owned(),
@@ -182,7 +182,7 @@ impl Engine {
         }
         if option.starts_with("foreign-character:") {
             self.next_action_duties_guard(actor)?;
-            self.participation_bans_guard(actor)?;
+            self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
                     "That canceled action cannot be repeated this turn.".to_owned(),
@@ -201,7 +201,7 @@ impl Engine {
         }
         if option.starts_with("host-boost:") {
             self.next_action_duties_guard(actor)?;
-            self.participation_bans_guard(actor)?;
+            self.activate_participation_bans(actor)?;
             if self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
@@ -211,7 +211,7 @@ impl Engine {
         }
         if let Some(hosted) = option.strip_prefix("host-tool:") {
             self.next_action_duties_guard(actor)?;
-            self.participation_bans_guard(actor)?;
+            self.activate_participation_bans(actor)?;
             if self.bogged_down(actor) {
                 return Err(EngineError::Rejected(
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
@@ -221,7 +221,7 @@ impl Engine {
         }
         if let Some(id) = option.strip_prefix("activate:") {
             self.next_action_duties_guard(actor)?;
-            self.participation_bans_guard(actor)?;
+            self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
                     "That canceled action cannot be repeated this turn.".to_owned(),
@@ -240,7 +240,7 @@ impl Engine {
         }
         if option.starts_with("retrieve-card:") {
             self.next_action_duties_guard(actor)?;
-            self.participation_bans_guard(actor)?;
+            self.activate_participation_bans(actor)?;
             if self.action_option_banned(option)? {
                 return Err(EngineError::Rejected(
                     "That canceled action cannot be repeated this turn.".to_owned(),
@@ -320,6 +320,10 @@ impl Engine {
         if let Some(recovery) = option.strip_prefix("recovery:") {
             self.action_answer_preamble(actor, option)?;
             return self.begin_self_discard_recovery(actor, recovery);
+        }
+        if option.starts_with("drakh-first-conflict:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_drakh_first_conflict(actor, option);
         }
         if option.starts_with("drakh-pawn-conflict:") {
             self.action_answer_preamble(actor, option)?;
@@ -463,16 +467,32 @@ impl Engine {
             .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {seat_id}")))
     }
 
-    /// `activateParticipationBans`: a ban this seat announced would become active.
-    pub(crate) fn participation_bans_guard(&self, actor: &str) -> EngineResult<()> {
-        guard(
-            self.state
-                .participation_effects
-                .iter()
-                .flatten()
-                .any(|effect| effect.source_seat == actor && !self.milashi_participation_effect(effect)),
-            "activateParticipationBans",
-        )
+    // ts: Engine.activateParticipationBans. No effect recipient is in scope when an action
+    // starts, so activeParticipationEffects is this turn's effects with a live action.
+    pub(crate) fn activate_participation_bans(&mut self, actor: &str) -> EngineResult<()> {
+        // shortcut: the seat's other participation effects (a global participant-entry ban in
+        // phase4-participation-controls-five, 554 R2:p76:e6) then fail participation legality;
+        // lift this stop once participation reads them as TypeScript does.
+        if self.state.participation_effects.iter().flatten().any(|effect| {
+            effect.source_seat == actor
+                && effect.kind != crate::model::ParticipationEffectKind::BanAbility
+                && !self.milashi_participation_effect(effect)
+        }) {
+            return Err(EngineError::Unsupported("activateParticipationBans: another participation effect"));
+        }
+        let turn = self.state.turn;
+        let live: Vec<bool> = self.state.participation_effects.iter().flatten().map(|effect| {
+            effect.turn == turn
+                && super::helpers::action_active(&self.state, effect.action_id.as_deref())
+                && effect.kind == crate::model::ParticipationEffectKind::BanAbility
+                && effect.source_seat == actor
+        }).collect();
+        for (effect, live) in self.state.participation_effects.iter_mut().flatten().zip(live) {
+            if live {
+                effect.active = Some(true);
+            }
+        }
+        Ok(())
     }
 
     /// Other untranslated duties that bind a seat's next action.

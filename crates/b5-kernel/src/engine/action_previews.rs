@@ -49,13 +49,6 @@ impl Engine {
             return Ok(());
         }
         let id = behavior.id.as_str();
-        // economyProtectionPreviews
-        if matches!(
-            id,
-            "group.half-damage-chars-in-int-conflict" | "location.quadrant-14"
-        ) {
-            return unsupported("economyProtectionPreviews");
-        }
         // assetOpportunityPreviews is attached by the callers (asset_previews.rs).
         // fixedSupportPreviews
         if id == "group.influential-lords" {

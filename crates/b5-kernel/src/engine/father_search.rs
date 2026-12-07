@@ -200,3 +200,25 @@ impl Engine {
         Ok(())
     }
 }
+
+impl Engine {
+    // ts: the tualakh-ability branch of Engine.resolveOptionNative
+    pub(super) fn finish_tualakh_ability(&mut self, pending: &PendingChoice, keep: &str) -> EngineResult<()> {
+        let id = pending.resume.get("instanceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        if let Some(card) = self.state.instances.get(&id) {
+            let definition = self.def(card)?;
+            let printed = definition.printed_abilities.clone();
+            let name = definition.name.clone();
+            let card = self.instance_mut(&id)?;
+            let zeroed = |ability: &str, value: Option<i64>| Some(if ability == keep { 0 } else { -value.unwrap_or(0) });
+            card.printed_delta.diplomacy = zeroed("diplomacy", printed.diplomacy);
+            card.printed_delta.intrigue = zeroed("intrigue", printed.intrigue);
+            card.printed_delta.leadership = zeroed("leadership", printed.leadership);
+            self.log("public", &format!("{name} keeps printed {keep}; other abilities become zero."), None)?;
+        }
+        if pending.resume.get("openResponses").and_then(Value::as_bool) == Some(true) {
+            self.open_character_sponsored_responses()?;
+        }
+        Ok(())
+    }
+}

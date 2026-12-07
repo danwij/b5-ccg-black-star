@@ -713,6 +713,7 @@ fields
                     || (matches!(key.as_str(), "requireTargetEventInfluenceGain" | "oncePerTargetPerTurn")
                         && super::activation_options::kullenbrak_event_gain(ability))
                     || (key == "variableInfluence" && super::activation_options::hobbs_variable_healing(ability))
+                    || (key == "variableInfluence" && super::activation_options::variable_ability_gain(ability).is_some())
                     || (matches!(key.as_str(), "healing" | "healingNoElderMarks" | "healingReadyTarget")
                         && super::activation_options::med_lab_healing(ability))
                     || (key == "requireOpposingOwnConflict" && super::activation_options::milashi_suppression(ability))
@@ -1565,6 +1566,49 @@ fields
         } else {
             None
         };
+        // ts: the variableInfluence branch of Engine.finishActivate, for an ability gain on the source
+        let variable_gain = if let Some(spec) = super::activation_options::variable_ability_gain(activated) {
+            if target_id.is_some() || self.def(card)?.primary_type != CardType::Character || !self.in_play(card) {
+                return rejected("Choose a legal target.");
+            }
+            let Some(paid) = variable_amount else {
+                let (card_id, generation) = (card.id.clone(), card.entry_generation);
+                let maximum = self.variable_ability_max(actor, spec, card)?;
+                let step = spec.per_point.0;
+                let count = super::helpers::safe_integer((maximum / step).floor(), "a variable payment count")?;
+                let previews = self.paid_ability_development_previews(actor, card)?.unwrap_or_default();
+                let mut options = Vec::new();
+                for index in 0..=count {
+                    let amount = index as f64 * step;
+                    let mut option = Map::new();
+                    option.insert("id".to_owned(), json!(js::number_to_string(amount)));
+                    if let Some(preview) = previews.iter().find(|preview| preview["paymentAmount"].as_f64() == Some(amount)) {
+                        option.insert("development".to_owned(), preview.clone());
+                    }
+                    option.insert("label".to_owned(), json!(format!("Apply {} influence", js::number_to_string(amount))));
+                    options.push(Value::Object(option));
+                }
+                let choice = self.choice(json!({
+                    "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                    "prompt":"Choose influence to apply.",
+                    "publicPrompt":format!("{} is choosing an influence payment.", self.name(actor)),
+                    "options":options,"min":1,"max":1,
+                }),super::helpers::literal(json!({
+                    "flow":"variable-influence","instanceId":card_id,"targetId":"",
+                    "sourceGeneration":generation,"targetGeneration":generation,"mode":"activate",
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            };
+            if paid.fract() != 0.0 || paid < 0.0 || paid % spec.per_point.0 != 0.0
+                || paid > self.variable_ability_max(actor, spec, card)?
+            {
+                return rejected("That influence amount cannot be applied.");
+            }
+            Some((spec.clone(), paid))
+        } else {
+            None
+        };
         let doctor_target = if super::activation_options::doctor_standard_healing(activated) {
             if !behavior.as_deref().is_some_and(|behavior| behavior.id == "character.doctor-franklin") {
                 return Err(EngineError::Unsupported("standard healing: a different source"));
@@ -1878,6 +1922,11 @@ fields
         {
             return rejected(&error);
         }
+        if let Some((_, paid)) = variable_gain.as_ref()
+            && let Some(error) = self.pay_influence(actor, *paid)?
+        {
+            return rejected(&error);
+        }
         let variable_amount = if super::activation_options::justin_mark_doubling(activated) {
             let target = self.instance(target_id.ok_or(EngineError::Invariant("Justin: a target"))?)?;
             let marks = self.mark_total(target,crate::model::MarkName::Shadow)?;
@@ -2054,6 +2103,15 @@ fields
                     "op":"removeDamage","kind":"severe","amount":(paid / 3.0).floor(),"repair":false,
                 }))?;
                 self.apply_ops(actor, instance_id, &[op], &[id])?;
+            }
+            if let Some((spec, paid)) = variable_gain.as_ref() {
+                let amount = self.variable_ability_op(spec, self.instance(instance_id)?, *paid)?;
+                let ability = serde_json::to_value(spec.ability)
+                    .map_err(|error| EngineError::Unrepresentable(format!("an ability name: {error}")))?;
+                let op = super::helpers::literal(json!({
+                    "op":"continuousAbility","ability":ability,"amount":super::participation::number(amount)?,"until":"endOfTurn",
+                }))?;
+                self.apply_ops(actor, instance_id, &[op], &[instance_id.to_owned()])?;
             }
             if let Some((id, generation)) = doctor_target {
                 self.finish_doctor_standard_healing(actor, instance_id, id, generation)?;
