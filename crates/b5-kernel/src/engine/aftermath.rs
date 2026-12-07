@@ -317,6 +317,7 @@ impl Engine {
         };
         let safe = self.public_development_quote_safe();
         let id = behavior.id.as_str();
+        // Rules bug 6: once this is ported, ten rows of matrix/rules-aftermath-conditions.json check the fix.
         guard(
             safe && self.context.planning_actor.is_none() && selected.is_none()
                 && matches!(id, "aftermath.part-lead-1" | "aftermath.part-int-1" | "aftermath.part-dip-1"

@@ -2,15 +2,16 @@
 
 Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expect each one there too. Mistakes that were only in Rust do not belong here.
 
-**Fixed: 1, 2, 3, 4, 5 and 9**, on branch `rules-fixes`. Every other bug is still open. A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
+**Fixed: 1, 2, 3, 4, 5, 6 and 9**, on branch `rules-fixes`. Every other bug is still open. A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
 
 | # | Fixed in | Rust |
 | --- | --- | --- |
 | 1 | `e783f736` | Fixed |
-| 2 | `ad9668be` | Same change made, but no case proves it: Rust cannot yet play a surrender (`applyUnconditionalSurrender`) or a deck running out (`requiredDraw: deck-exhaustion forfeit`) |
+| 2 | `ad9668be`, `a062a063` | Same change made, but no case proves it: Rust cannot yet play a surrender (`applyUnconditionalSurrender`) or a deck running out (`requiredDraw: deck-exhaustion forfeit`) |
 | 3 | `279c0fa8` | Fixed |
 | 4 | `9b6c0191`, `eebad877` (Rust war forecast) | Fixed |
 | 5 | `6795d2c6` | Fixed |
+| 6 | `08873b1d` | Fixed: 52 of the 62 rows pass. The other 10 (five experience cards) stop at `abilityAftermathPreview`, the computer player's preview. Hidden Agent and Public Outcry wait for question D |
 | 9 | `718feff2` | Fixed |
 
 The sections below describe the engine before the fixes.
