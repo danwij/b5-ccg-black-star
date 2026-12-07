@@ -139,7 +139,7 @@ impl Engine {
     }
 
     // ts: Engine.reactionProtectionHost
-    fn reaction_protection_host(&self, host: &CardInstance, actor: &str) -> EngineResult<bool> {
+    pub(crate) fn reaction_protection_host(&self, host: &CardInstance, actor: &str) -> EngineResult<bool> {
         let Some(context) = self.state.attack_context.as_ref() else {
             return Ok(false);
         };

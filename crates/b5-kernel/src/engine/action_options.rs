@@ -981,17 +981,18 @@ impl Engine {
     fn board_action_guards(&self, actor: &str) -> EngineResult<()> {
         let turn = self.state.turn;
         // martialLawActions, shadowwatchActions and the reactionActions continuity sources
-        guard(
-            self.any_continuity_source(&[
-                ContinuityCardPolicy::Martial,
-                ContinuityCardPolicy::Shadowwatch,
-                ContinuityCardPolicy::Surprising,
-                ContinuityCardPolicy::MasterPlan,
-                ContinuityCardPolicy::Misdirection,
-                ContinuityCardPolicy::Mindwalkers,
-            ])?,
-            "continuity actions",
-        )?;
+        for (kind, name) in [
+            (ContinuityCardPolicy::Martial, "martial"),
+            (ContinuityCardPolicy::Shadowwatch, "shadowwatch"),
+            (ContinuityCardPolicy::Surprising, "surprising"),
+            (ContinuityCardPolicy::MasterPlan, "master-plan"),
+            (ContinuityCardPolicy::Misdirection, "misdirection"),
+            (ContinuityCardPolicy::Mindwalkers, "mindwalkers"),
+        ] {
+            if self.any_continuity_source(&[kind])? {
+                return Err(EngineError::unsupported_named("continuity actions", name));
+            }
+        }
         // reactionActions: Unity in the discard pile
         for card in self.state.instances.values() {
             if card.zone == ZoneName::Discard && card.owner_seat == actor {

@@ -926,6 +926,62 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.reactionOperation, nexus
+    fn continuity_nexus(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let target = targets.first().and_then(|id| self.state.instances.get(id));
+        let ambassador = self.ambassador_card(faction(&self.state, actor)?);
+        let legal = match (target, ambassador) {
+            (Some(target), Some(ambassador)) => self.in_play(target)
+                && self.mark_total(target, crate::model::MarkName::Destiny)? >= 1.0
+                && self.mark_gain_allowed(ambassador, crate::model::MarkName::Destiny)?,
+            _ => false,
+        };
+        let Some(target) = target.filter(|_| legal) else {
+            return rejected("A Destiny-marked character and an eligible ambassador are required.");
+        };
+        let (target_id, target_generation) = (target.id.clone(), target.entry_generation);
+        let generated = self.conflict_source(self.instance(source_id)?)?;
+        let partial: Map<String, Value> = literal(json!({
+            "generatedSource": generated, "origin": "agenda", "initiatorSeat": actor, "type": "intrigue",
+            "cardInstanceId": null, "behaviorId": "conflict.subvert-nexus", "faceDown": false, "status": "initiated",
+            "resolveFirst": false, "rewardMargin": null, "multiSide": false, "war": false, "automaticOpposition": 0,
+        }))?;
+        let id = self.add_conflict(&partial)?;
+        let conflict = self.conflict_mut(&id)?;
+        conflict.target_card_id = Some(target_id);
+        conflict.target_card_generation = Some(target_generation);
+        Ok(())
+    }
+
+    // ts: Engine.reactionOperation, under-protection
+    fn continuity_under_protection(&mut self, actor: &str, source_id: &str, targets: &[String]) -> EngineResult<()> {
+        let host = targets.first().and_then(|id| self.state.instances.get(id));
+        let Some(context) = self.state.attack_context.as_ref() else {
+            return rejected("That fleet protection opportunity changed.");
+        };
+        let legal = match host {
+            Some(host) => self.reaction_protection_host(host, actor)?,
+            None => false,
+        };
+        let Some(host) = host.filter(|_| legal) else {
+            return rejected("That fleet protection opportunity changed.");
+        };
+        let attacker = self.instance(&context.attacker_id)?.controller_seat.clone();
+        let defender = self.instance(&context.target_id)?.controller_seat.clone();
+        let definition = self.def(host)?;
+        let amount = self.reader().current_ability(host, &definition, crate::model::AbilityName::Military)?;
+        let host_id = host.id.clone();
+        self.rotate_for_cost(&host_id, actor)?;
+        self.begin_card_action(&host_id, "under-protection")?;
+        let context = self.state.attack_context.as_mut()
+            .ok_or(EngineError::Invariant("an attack context for Under Our Protection"))?;
+        context.reaction_protection = Some(context.reaction_protection.unwrap_or(0) + amount as i64);
+        let raise = literal(json!({"op": "adjustTension", "amount": 1, "mutual": true}))?;
+        self.apply_ops(actor, source_id, &[raise], &[format!("seat:{attacker}")])?;
+        let lower = literal(json!({"op": "adjustTension", "amount": -1, "mutual": true}))?;
+        self.apply_ops(actor, source_id, &[lower], &[format!("seat:{defender}")])
+    }
+
     // ts: Engine.agendaConflictBlocked
     fn agenda_conflict_blocked(&self, source_id: &str) -> EngineResult<bool> {
         for aftermath in self.state.instances.values() {
@@ -983,6 +1039,12 @@ impl Engine {
         targets: &[String],
     ) -> EngineResult<()> {
         let kind = op.get("kind").and_then(Value::as_str);
+        if kind == Some("nexus") {
+            return self.continuity_nexus(actor, source_id, targets);
+        }
+        if kind == Some("under-protection") {
+            return self.continuity_under_protection(actor, source_id, targets);
+        }
         if kind == Some("fast-transport") {
             return self.continuity_fast_transport(actor, source_id);
         }
@@ -1026,7 +1088,7 @@ impl Engine {
             return self.refresh_continuity_applications();
         }
         if kind != Some("legend") {
-            return unsupported("applyContinuityCard: another kind");
+            return Err(EngineError::unsupported_named("applyContinuityCard: another kind", kind.unwrap_or("none")));
         }
         let mut cards = Vec::new();
         for card in self.state.instances.values() {
