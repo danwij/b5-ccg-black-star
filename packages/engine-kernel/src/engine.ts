@@ -23534,21 +23534,32 @@ export class Engine {
     this.log("public",`${this.name(actor)} installs a Drakh ambassador. Original race ${seat.originalRace} remains.`);this.noteChance(actor,true);this.afterAction(actor,true);
   }
 
+  /** R1 p. 22 / R2:p50:e3: could this agenda be sponsored now? Its own entry is not a copy that blocks it. */
+  private agendaRevealQualified(agenda: CardInstance): boolean {
+    const zone = agenda.zone, usedUnique = this.state.usedUnique, identity = this.def(agenda).identityKey;
+    agenda.zone = "hand";
+    this.state.usedUnique = usedUnique.filter(key => key !== identity);
+    try { return this.agendaSponsorQualified(agenda); }
+    finally { agenda.zone = zone; this.state.usedUnique = usedUnique; }
+  }
+
   private revealAgenda(actor: string, instanceId: string): void {
     const card = this.state.instances[instanceId];
     const behavior = this.behavior(card);
     if (!card || card.controllerSeat !== actor || !behavior?.agenda) throw new Error("That agenda cannot be revealed.");
     this.agendaRoundReveal(card,actor);
+    let unmet = false;
     if (behavior.agenda.requireMark) {
       const ambassador = this.ambassadorCard(faction(this.state, actor));
-      if ((ambassador?.marks[behavior.agenda.requireMark] ?? 0) < 1) {
-        this.moveZone(card, "discard");
-        card.faceDown = false;
-        this.log("public", `${this.def(card).name} is discarded because its reveal requirement failed.`);
-        this.noteChance(actor, true);
-        this.afterAction(actor, true);
-        return;
-      }
+      unmet = (ambassador?.marks[behavior.agenda.requireMark] ?? 0) < 1;
+    }
+    if (unmet || !this.agendaRevealQualified(card)) {
+      this.moveZone(card, "discard");
+      card.faceDown = false;
+      this.log("public", `${this.def(card).name} is discarded because its reveal requirement failed.`);
+      this.noteChance(actor, true);
+      this.afterAction(actor, true);
+      return;
     }
     card.faceDown = false;this.agendaRoundEnter(card);this.agendaVictoryEntry(card);
     if (behavior.agenda.onReveal) this.applyOps(actor, card, behavior.agenda.onReveal, []);
