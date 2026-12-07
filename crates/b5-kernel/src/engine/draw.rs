@@ -545,6 +545,7 @@ impl Engine {
             option.starts_with("cancel-neutrality:"),
             "finishDiscard: cancel neutrality",
         )?;
+        // Rules bug 2: once this is ported, the case "after surrender by the first player" checks the fix.
         guard(
             option.starts_with("surrender:"),
             "applyUnconditionalSurrender",
@@ -841,6 +842,7 @@ impl Engine {
             .map(|card| Ok((card.id.clone(), self.def(card)?.name.clone())))
             .collect::<EngineResult<_>>()?;
         if sacrifices.is_empty() {
+            // Rules bug 2: once this is ported, the case "after exhaustion by the first player" checks the fix.
             return unsupported("requiredDraw: deck-exhaustion forfeit");
         }
         let options: Vec<Value> = sacrifices
@@ -1596,7 +1598,7 @@ impl Engine {
             && self.payment_spendable(faction(&self.state, actor)?)?
                 >= self.paid_draw_cost(actor)?;
         if !can_buy && services.is_empty() {
-            return self.next_draw_seat();
+            return self.next_draw_seat(actor);
         }
         let cost = js::number_to_string(self.paid_draw_cost(actor)?);
         let mut options = vec![json!({ "id": "decline", "label": "Decline" })];
@@ -1628,7 +1630,7 @@ impl Engine {
             return Ok(());
         }
         if option != "buy" {
-            return self.next_draw_seat();
+            return self.next_draw_seat(actor);
         }
         let cost = self.paid_draw_cost(actor)?;
         if let Some(error) = self.pay_influence_outside_actions(actor, cost)? {
@@ -1855,11 +1857,19 @@ impl Engine {
     }
 
     // ts: Engine.nextDrawSeat
-    pub(crate) fn next_draw_seat(&mut self) -> EngineResult<()> {
+    pub(crate) fn next_draw_seat(&mut self, finished: &str) -> EngineResult<()> {
         if self.state.pending.is_some() {
             return Ok(());
         }
-        self.state.cursor += 1;
+        // `turn_order` drops eliminated seats, so count the active seats up to the one that just finished.
+        let base: Vec<&str> = if self.state.initiative.is_empty() {
+            self.state.factions.iter().map(|seat| seat.seat_id.as_str()).collect()
+        } else {
+            self.state.initiative.iter().map(String::as_str).collect()
+        };
+        let done = base.iter().position(|seat| *seat == finished).map_or(0, |index| index + 1);
+        let passed = self.turn_order().iter().filter(|seat| base.iter().take(done).any(|id| id == seat)).count();
+        self.state.cursor = length_i64(passed, "nextDrawSeat: cursor")?;
         self.prompt_discard()
     }
 
@@ -1882,6 +1892,6 @@ impl Engine {
         self.move_zone(option, ZoneName::Discard)?;
         let message = format!("{} discards {name} for a failed draw.", self.name(actor));
         self.log("public", &message, None)?;
-        self.next_draw_seat()
+        self.next_draw_seat(actor)
     }
 }

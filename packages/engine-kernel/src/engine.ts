@@ -10512,7 +10512,7 @@ export class Engine {
     );
     this.politicsAsylum(actor,recipientSeat);
     if (this.checkLastSurvivorSurrenderVictory()) return;
-    if(advanceDraw)this.nextDrawSeat();
+    if(advanceDraw)this.nextDrawSeat(actor);
   }
 
   /**
@@ -10600,7 +10600,7 @@ export class Engine {
         seat.forfeitCause = "deck-exhaustion";
         this.log("public", `${this.name(actor)} cannot draw and has no Inner Circle character to discard. The ambassador stays. This forfeit is not a surrender.`);
         // D05: do not award last-survivor Major Victory for deck-exhaustion.
-        this.nextDrawSeat();
+        this.nextDrawSeat(actor);
         return;
       }
       this.prompt(this.choice({
@@ -10627,7 +10627,7 @@ export class Engine {
     if (!card || card.controllerSeat !== actor || card.zone !== "innerCircle" || card.id === faction(this.state, actor).ambassadorInstanceId) throw new Error("Choose a current Inner Circle character other than the ambassador.");
     this.moveZone(card, "discard");
     this.log("public", `${this.name(actor)} discards ${this.def(card).name} for a failed draw.`);
-    this.nextDrawSeat();
+    this.nextDrawSeat(actor);
   }
 
   private paidDrawCost(actor: string): number {
@@ -10652,7 +10652,7 @@ export class Engine {
     const seat = faction(this.state, actor);
     const services=this.drawServiceOptions(actor),canBuy=!this.drawsForbidden(actor) && this.deck(actor).length>0 && this.paymentSpendable(seat)>=this.paidDrawCost(actor);
     if (!canBuy && !services.length) {
-      this.nextDrawSeat();
+      this.nextDrawSeat(actor);
       return;
     }
     this.prompt(this.choice({
@@ -10684,12 +10684,15 @@ export class Engine {
       this.offerBuy(actor);
       return;
     }
-    this.nextDrawSeat();
+    this.nextDrawSeat(actor);
   }
 
-  private nextDrawSeat(): void {
+  private nextDrawSeat(finished: string): void {
     if (this.state.pending) return;
-    this.state.cursor += 1;
+    // turnOrder() drops eliminated seats, so count the active seats up to the one that just finished.
+    const base = this.state.initiative.length > 0 ? this.state.initiative : this.state.factions.map(seat => seat.seatId);
+    const done = base.slice(0, base.indexOf(finished) + 1);
+    this.state.cursor = this.turnOrder().filter(seatId => done.includes(seatId)).length;
     this.promptDiscard();
   }
 
