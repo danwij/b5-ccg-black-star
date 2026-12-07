@@ -705,8 +705,8 @@ impl Engine {
                 return self.prompt_motive_payment(actor, &source_id);
             }
         }
-        if option.starts_with("team-player:") {
-            return unsupported("resolveDeclare: a team player rotation");
+        if let Some(rest) = option.strip_prefix("team-player:") {
+            return self.declare_team_player(actor, rest);
         }
         if let Some(id) = option.strip_prefix("declare:")
             && self.prompt_initiation_rotation(actor, id, option)?

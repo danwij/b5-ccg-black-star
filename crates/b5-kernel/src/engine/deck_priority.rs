@@ -12,7 +12,7 @@ use super::{
     what_if::PriorityDraws,
 };
 use crate::model::{
-    CardInstance, CardType, PendingChoice, PendingChoiceVisibility, PhaseName, ZoneName,
+    ABILITIES, CardInstance, CardInstanceTeamPlayerDiscount, CardType, JsNumber, PendingChoice, PendingChoiceVisibility, PhaseName, ZoneName,
 };
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -157,10 +157,15 @@ impl Walk<'_> {
             }
             for action in actions {
                 let mut child = self.fork(&q);
-                child.state.phase = PhaseName::Action;
+                let team_player = action.starts_with("team-player:");
+                child.state.phase = if team_player { PhaseName::Conflict } else { PhaseName::Action };
                 child.state.substep = "actions".to_owned();
                 let walked = caught((|| {
-                    child.planned(|child| child.resolve_action(actor, &action))?;
+                    if team_player {
+                        child.planned(|child| child.resolve_declare(actor, &action))?;
+                    } else {
+                        child.planned(|child| child.resolve_action(actor, &action))?;
+                    }
                     self.walk(child, depth + 1, true)
                 })())?;
                 if !walked {
@@ -298,11 +303,108 @@ impl Walk<'_> {
                 }
             }
         }
-        if in_hand && enhancement.is_some_and(|e| e.team_player == Some(true)) {
-            // teamPlayerSources and the team-player declaration are not translated.
-            return Err(EngineError::Unsupported("deckPriorityChoices: a team-player follow-up"));
+        if in_hand
+            && let Some(active) = active
+            && enhancement.is_some_and(|e| e.team_player == Some(true))
+            && q.team_player_sources(actor)?.iter().any(|card| card.id == active.id)
+        {
+            actions.push(format!("team-player:{}:{}", active.id, active.entry_generation));
         }
         Ok(actions)
+    }
+}
+
+impl Engine {
+    // ts: Engine.teamPlayerSources
+    /// The actor's in-play Team Player enhancements on a declaring agenda whose ambassador could
+    /// rotate to reduce that conflict's cost.
+    pub(crate) fn team_player_sources(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let ambassador = self.ambassador_card(faction(&self.state, actor)?);
+        let mut out = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card)
+                || self.host_text_blanked(card)?
+                || !self.behavior(card)?.is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| e.team_player == Some(true)))
+            {
+                continue;
+            }
+            let Some(host) = card.attached_to.as_deref().filter(|id| !id.is_empty()).and_then(|id| self.state.instances.get(id))
+            else {
+                continue;
+            };
+            if host.zone != ZoneName::Agenda
+                || self.host_text_blanked(host)?
+                || !self.behavior(host)?.is_some_and(|b| b.agenda.as_ref().is_some_and(|a| a.declaration_conflict.is_some()))
+            {
+                continue;
+            }
+            let Some(ambassador) = ambassador else { continue };
+            if ambassador.rotated || ambassador.neutralized || ambassador.neutralized_at_turn == Some(self.state.turn) {
+                continue;
+            }
+            if actor != ambassador.controller_seat {
+                return Err(EngineError::Unsupported("teamPlayerSources: another seat's ambassador"));
+            }
+            if !self.can_rotate_card_for_cost(ambassador)? {
+                continue;
+            }
+            let definition = self.def(ambassador)?;
+            let mut positive = false;
+            for ability in ABILITIES {
+                if self.reader().current_ability(ambassador, &definition, ability)? > 0.0 {
+                    positive = true;
+                    break;
+                }
+            }
+            if positive {
+                out.push(card);
+            }
+        }
+        Ok(out)
+    }
+
+    // ts: Engine.resolveDeclare, for a `team-player:` option
+    /// Rotates the ambassador to reduce the host agenda's conflict cost by its highest ability.
+    pub(crate) fn declare_team_player(&mut self, actor: &str, rest: &str) -> EngineResult<()> {
+        let mut parts = rest.split(':');
+        let id = parts.next().unwrap_or_default();
+        let generation = parts.next().and_then(|g| g.parse::<i64>().ok());
+        let found = self
+            .team_player_sources(actor)?
+            .into_iter()
+            .find(|card| card.id == id && Some(card.entry_generation) == generation)
+            .map(|card| (card.id.clone(), card.entry_generation, card.attached_to.clone()));
+        let (true, Some((source_id, source_generation, Some(host_id)))) = (self.state.phase == PhaseName::Conflict, found) else {
+            return Err(EngineError::Rejected("That Team Player rotation is no longer available.".to_owned()));
+        };
+        let ambassador = self
+            .ambassador_card(faction(&self.state, actor)?)
+            .ok_or(EngineError::Invariant("a Team Player source has an ambassador"))?;
+        let definition = self.def(ambassador)?;
+        let mut highest = f64::NEG_INFINITY;
+        for ability in ABILITIES {
+            highest = highest.max(self.reader().current_ability(ambassador, &definition, ability)?);
+        }
+        let amount = JsNumber(highest)
+            .to_safe_integer()
+            .ok_or(EngineError::Unsupported("declareTeamPlayer: a fractional ability"))?;
+        let ambassador_id = ambassador.id.clone();
+        let host_generation = self.instance(&host_id)?.entry_generation;
+        self.rotate_for_cost(&ambassador_id, actor)?;
+        let turn = self.state.turn;
+        let source = self
+            .state
+            .instances
+            .get_mut(&source_id)
+            .ok_or(EngineError::Invariant("a Team Player source"))?;
+        source.team_player_discount = Some(Box::new(CardInstanceTeamPlayerDiscount {
+            generation: source_generation,
+            host_id,
+            host_generation,
+            turn,
+            amount,
+        }));
+        self.prompt_conflict()
     }
 }
 
