@@ -270,6 +270,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -556,6 +559,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -844,6 +850,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -1132,6 +1141,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -1423,6 +1435,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -1714,6 +1729,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -2034,6 +2052,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -2354,6 +2375,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -2675,6 +2699,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -2996,6 +3023,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -3301,6 +3331,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -3606,6 +3639,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -3911,6 +3947,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -4216,6 +4255,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -4516,6 +4558,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -4816,6 +4861,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -5116,6 +5164,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -5416,6 +5467,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -5761,6 +5815,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -6106,6 +6163,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -6451,6 +6511,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -6796,6 +6859,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -7099,6 +7165,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {

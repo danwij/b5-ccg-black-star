@@ -471,6 +471,12 @@ impl Engine {
             }
         }
         let Some(host) = host else {
+            if truthy(effect.unique_per_host)
+                && let Some(ambassador) = self.ambassador_card(faction(&self.state, &seat)?)
+                && self.holds_same_aftermath(&ambassador.id, effect)?
+            {
+                return Ok(false);
+            }
             return Ok(true);
         };
         self.aftermath_host_allowed(actor, conflict, host, effect)
@@ -1122,7 +1128,7 @@ impl Engine {
             }
             "participant-fleet" => self.participant_fleet_targets(actor, conflict, effect),
             "participant" => {
-                self.participant_aftermath_targets(actor, conflict, require_bold_trait, effect)
+                self.participant_aftermath_targets(actor, conflict, require_bold_trait)
             }
             _ => {
                 if target == "character"
@@ -1466,7 +1472,6 @@ impl Engine {
         actor: &str,
         conflict: &ConflictState,
         require_bold_trait: Option<&str>,
-        effect: Option<&AftermathBehavior>,
     ) -> EngineResult<Vec<String>> {
         for commitment in &conflict.commitments {
             if commitment.seat_id != actor || commitment.role == CommitmentRole::Leader {
@@ -1486,22 +1491,21 @@ impl Engine {
             if !self.has_bold_trait_text(card, require_bold_trait)? {
                 continue;
             }
-            if effect.is_some_and(|e| truthy(e.require_ability_used_not_highest)) {
-                let used = self.used_ability(commitment)?;
-                let definition = self.def(card)?;
-                let reader = self.reader();
-                let value = reader.current_ability(card, &definition, used)?;
-                let mut highest = f64::NEG_INFINITY;
-                for ability in ABILITIES {
-                    highest = highest.max(reader.current_ability(card, &definition, ability)?);
-                }
-                if value >= highest {
-                    continue;
-                }
-            }
             return Ok(vec![commitment.instance_id.clone()]);
         }
         Ok(Vec::new())
+    }
+
+    // ts: Engine.usedHighestAbility
+    fn used_highest_ability(&self, card: &CardInstance, commitment: &crate::model::Commitment) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        let reader = self.reader();
+        let value = reader.current_ability(card, &definition, self.used_ability(commitment)?)?;
+        let mut highest = f64::NEG_INFINITY;
+        for ability in ABILITIES {
+            highest = highest.max(reader.current_ability(card, &definition, ability)?);
+        }
+        Ok(value >= highest)
     }
 
     fn has_bold_trait_text(
@@ -1696,6 +1700,9 @@ impl Engine {
             }
         }
         if truthy(effect.require_target_printed_psi) && psi <= 0 {
+            return Ok(false);
+        }
+        if truthy(effect.require_ability_used_not_highest) && self.used_highest_ability(card, commitment)? {
             return Ok(false);
         }
         guard(truthy(effect.unauthorized_scan), "participatedUsingPsi")?;

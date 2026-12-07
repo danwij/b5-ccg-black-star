@@ -1814,7 +1814,10 @@
           "seat": "seat-human",
           "definition": "owner:997",
           "zone": "hand",
-          "as": "source"
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
         },
         {
           "op": "inject",
@@ -1950,14 +1953,28 @@
           "commandId": "mark-cmd-0"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.doom",
+          "path": "$markCount",
           "equals": 1
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -2049,14 +2066,28 @@
           "commandId": "mark-cmd-0"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.doom",
+          "path": "$markCount",
           "equals": 1
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "expect",
@@ -2125,14 +2156,20 @@
           "seat": "seat-human",
           "definition": "owner:1684",
           "zone": "hand",
-          "as": "source"
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
         },
         {
           "op": "inject",
           "seat": "seat-human",
           "definition": "fixture.human.diplomat",
-          "zone": "support",
-          "as": "target"
+          "zone": "innerCircle",
+          "as": "target",
+          "set": {
+            "neutralized": true
+          }
         },
         {
           "op": "serial",
@@ -2261,14 +2298,28 @@
           "commandId": "mark-cmd-0"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.destiny",
+          "path": "$markCount",
           "equals": 1
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -2360,14 +2411,28 @@
           "commandId": "mark-cmd-0"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.destiny",
+          "path": "$markCount",
           "equals": 1
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "expect",

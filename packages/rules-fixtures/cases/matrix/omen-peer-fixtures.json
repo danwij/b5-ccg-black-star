@@ -2904,8 +2904,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${actualAftermath}.zone",
-          "equals": "discard"
+          "path": "state.instances.${actualAftermath}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${member}"
+          }
         },
         {
           "op": "expect",
@@ -2934,7 +2937,7 @@
         {
           "op": "expect",
           "path": "state.instances.${actualAftermath}.attachedTo",
-          "equals": null
+          "equals": "${member}"
         },
         {
           "op": "call",

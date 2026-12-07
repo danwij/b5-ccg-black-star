@@ -203,19 +203,21 @@ export function probeAuditMarkAftermath(definition: CardDefinition, peer?: CardD
   const conflict = conflictFor(engine, target.id);
   conflict.commitments[0].role = "support"; conflict.won = definition.id !== "owner:997"; conflict.status = "resolved";
   const mark = markAftermathExpectations[definition.id as keyof typeof markAftermathExpectations];
-  const before = target.marks[mark] ?? 0;
+  source.marks = {};
+  if (definition.id === "owner:1684" && peer?.primaryType !== "fleet") { target.zone = "innerCircle"; target.neutralized = true; }
+  const before = engine["markTotal"](target, mark);
   assertAuditReplay(engine, () => {
     aftermathWindow(engine, source.id, conflict.id);
     if (peer && peer.primaryType !== "character") {
       expect(auditChoice(engine, `aftermath:${source.id}`).ok).toBe(false);
-      expect(engine.state.instances[target.id].marks[mark] ?? 0).toBe(before);
+      expect(engine["markTotal"](engine.state.instances[target.id], mark)).toBe(before);
       expect(engine.state.instances[source.id].zone).toBe("hand");
       return;
     }
     must(auditChoice(engine, `aftermath:${source.id}`));
     if (engine.state.pending?.resume.flow === "aftermath-target") must(auditChoice(engine, target.id));
-    expect(engine.state.instances[target.id].marks[mark]).toBe(before + 1);
-    expect(engine.state.instances[source.id].zone).toBe("discard");
+    expect(engine["markTotal"](engine.state.instances[target.id], mark)).toBe(before + 1);
+    expect(engine.state.instances[source.id]).toMatchObject({ zone: "support", attachedTo: target.id });
   });
 }
 

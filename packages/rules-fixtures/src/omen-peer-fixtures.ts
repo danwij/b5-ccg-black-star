@@ -236,14 +236,14 @@ export function probeOmenPeer(d:CardDefinition,peer?:CardDefinition){if(!peer)re
   else if(peer.id==="owner:247"){expect(c.type).toBe("intrigue");expect(s.catalog.get(member.definitionId)!.printedAbilities.intrigue).toBe(8);
    // A valid result after Strange Happenings: earlier Intrigue participants
    // remain participants when the conflict changes to Military (owner:1409).
-   c.type="military";expected="discard";}
+   c.type="military";}
   else if(peer.id==="owner:27"){c.type="diplomacy";}
   else if(peer.id==="owner:1544"){
    // Actual earlier native reward receipt is the historical conflict precondition.
    c.initiatorSeat=NARN;c.targetFactionSeat=HUMAN;c.resolvedSupportBySeat={[HUMAN]:8,[NARN]:0};s.host.marks.shadow=3;const printed=[...s.catalog.values()].find(d=>d.behaviorRefsByRuleset["published-original-v1"]==="conflict.pull-from-behind")!,source=put(s,NARN,printed);c.cardInstanceId=source.id;c.behaviorId="conflict.pull-from-behind";c.type="diplomacy";c.targetFactionSeat=null;c.commitments=c.commitments.filter(e=>e.instanceId===member.id).map(e=>({...e,sourceAbility:"diplomacy",asAbility:"diplomacy"}));s.catalog.set(member.definitionId,{...s.catalog.get(member.definitionId)!,printedRace:"Narn",printedAbilities:{diplomacy:8}});s.engine["withConflictBenefit"](c,()=>s.engine["applyOps"](NARN,source,[{op:"powerBonus",amount:1}],[]));expected="discard";
   }else throw new Error("Review Inevitable Destiny paired aftermath prerequisites: "+peer.name);
   delete c.aftermathOutcome;const before=s.other.powerBonus;pick(s,`aftermath:${s.subjectId}`);omenDrive(s,false,{},[member.id,s.hostId,`seat:${HUMAN}`,`seat:${NARN}`]);expect(owned(s,sample.id).zone).toBe(expected);if(peer.id==="owner:1544")expect(s.engine.state.specialCardPlayHistory?.some(p=>p.definitionId===peer.id)).toBe(true);else expect(s.engine.state.aftermathPlays.some(p=>p.definitionId===peer.id&&p.conflictId===c.id)).toBe(true);expect(s.subject.zone).toBe("discard");expect(s.engine.state.omenInevitable??[]).toEqual([]);
-  if(peer.id==="owner:1003")expect(owned(s,fleet.id).zone).toBe("discard");if(peer.id==="owner:1544"){expect(s.other.powerBonus).toBe(before-1);expect(s.seat.powerBonus).toBeGreaterThanOrEqual(1);}if(peer.id==="owner:27")expect(owned(s,sample.id).attachedTo).toBe(member.id);if(peer.id==="owner:247")expect(owned(s,sample.id).attachedTo).toBeNull();if(peer.id==="owner:247")expect(currentAbility(s.engine.state,owned(s,member.id),s.catalog.get(member.definitionId)!,"leadership",s.catalog)).toBe(1);return s;
+  if(peer.id==="owner:1003")expect(owned(s,fleet.id).zone).toBe("discard");if(peer.id==="owner:1544"){expect(s.other.powerBonus).toBe(before-1);expect(s.seat.powerBonus).toBeGreaterThanOrEqual(1);}if(["owner:27","owner:247"].includes(peer.id))expect(owned(s,sample.id).attachedTo).toBe(member.id);if(peer.id==="owner:247")expect(currentAbility(s.engine.state,owned(s,member.id),s.catalog.get(member.definitionId)!,"leadership",s.catalog)).toBe(1);return s;
  }
  return runOmen(omenSetup(d.id),false,peer);
 }

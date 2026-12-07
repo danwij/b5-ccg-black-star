@@ -8059,13 +8059,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${attachmentInstance}.zone",
-          "equals": "discard"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${attachmentInstance}.attachedTo",
-          "equals": null
+          "path": "state.instances.${attachmentInstance}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${priorId}"
+          }
         },
         {
           "op": "call",
@@ -8242,7 +8240,7 @@
         {
           "op": "expect",
           "path": "state.instances.${attachmentInstance}.attachedTo",
-          "equals": null
+          "equals": "${priorId}"
         },
         {
           "op": "bind",
@@ -8274,19 +8272,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${attachmentInstance}.zone",
-          "equals": "discard"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${attachmentInstance}.attachedTo",
-          "equals": null
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${successorInstance}.printedDelta.leadership",
-          "equals": 0,
-          "default": 0
+          "path": "state.instances.${attachmentInstance}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${successorInstance}"
+          }
         },
         {
           "op": "bind",

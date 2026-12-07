@@ -14628,8 +14628,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${aftermath}.zone",
-          "equals": "discard"
+          "path": "state.instances.${aftermath}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${host}"
+          }
         }
       ]
     },

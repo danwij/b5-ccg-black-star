@@ -24602,5 +24602,16 @@
         ]
       }
     }
+  },
+  {
+    "from": "b21f75ff2945342b-beta-aftermath",
+    "to": "b21f75ff2945342b-beta-aftermath-leader",
+    "when": {
+      "args": {
+        "peer": [
+          "owner:247"
+        ]
+      }
+    }
   }
 ]

@@ -336,8 +336,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${host}"
+          }
         },
         {
           "op": "for",
@@ -4953,7 +4956,7 @@
       ]
     },
     {
-      "name": "owner:247 contextual permanent participant ability > quotes the native assigned participant without inventing a target choice",
+      "name": "owner:247 contextual permanent participant ability > withholds the quote when several participants are eligible, because the player then chooses",
       "steps": [
         {
           "op": "base",
@@ -5209,27 +5212,13 @@
         },
         {
           "op": "invoke",
-          "method": "abilityAftermathPreview",
-          "args": [
-            "seat-human",
-            {
-              "$ref": "state.instances.${source}"
-            },
-            {
-              "$ref": "state.conflicts[id=${cid}]"
-            }
-          ],
-          "as": "q"
-        },
-        {
-          "op": "invoke",
           "method": "aftermathTargets",
           "args": [
             "seat-human",
             {
               "$ref": "state.conflicts[id=${cid}]"
             },
-            "participant",
+            "any-participant",
             {
               "$undefined": true
             },
@@ -5249,13 +5238,30 @@
         },
         {
           "op": "expect",
-          "path": "$q.targetRef",
-          "equals": "${targets[0]}"
+          "path": "$targets",
+          "equals": [
+            "${host}",
+            "${other}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "abilityAftermathPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q"
         },
         {
           "op": "expect",
-          "path": "$q.targetRef",
-          "notEquals": "${other}"
+          "path": "$q",
+          "absent": true
         }
       ]
     },
@@ -7023,8 +7029,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${host}"
+          }
         },
         {
           "op": "for",
@@ -11101,7 +11110,7 @@
       ]
     },
     {
-      "name": "owner:785 contextual permanent participant ability > quotes the native assigned participant without inventing a target choice",
+      "name": "owner:785 contextual permanent participant ability > withholds the quote when several participants are eligible, because the player then chooses",
       "steps": [
         {
           "op": "base",
@@ -11357,27 +11366,13 @@
         },
         {
           "op": "invoke",
-          "method": "abilityAftermathPreview",
-          "args": [
-            "seat-human",
-            {
-              "$ref": "state.instances.${source}"
-            },
-            {
-              "$ref": "state.conflicts[id=${cid}]"
-            }
-          ],
-          "as": "q"
-        },
-        {
-          "op": "invoke",
           "method": "aftermathTargets",
           "args": [
             "seat-human",
             {
               "$ref": "state.conflicts[id=${cid}]"
             },
-            "participant",
+            "any-participant",
             {
               "$undefined": true
             },
@@ -11397,13 +11392,30 @@
         },
         {
           "op": "expect",
-          "path": "$q.targetRef",
-          "equals": "${targets[0]}"
+          "path": "$targets",
+          "equals": [
+            "${host}",
+            "${other}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "abilityAftermathPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q"
         },
         {
           "op": "expect",
-          "path": "$q.targetRef",
-          "notEquals": "${other}"
+          "path": "$q",
+          "absent": true
         }
       ]
     },
@@ -13075,8 +13087,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${host}"
+          }
         },
         {
           "op": "for",
@@ -17148,7 +17163,7 @@
       ]
     },
     {
-      "name": "owner:1035 contextual permanent participant ability > quotes the native assigned participant without inventing a target choice",
+      "name": "owner:1035 contextual permanent participant ability > withholds the quote when several participants are eligible, because the player then chooses",
       "steps": [
         {
           "op": "base",
@@ -17404,27 +17419,13 @@
         },
         {
           "op": "invoke",
-          "method": "abilityAftermathPreview",
-          "args": [
-            "seat-human",
-            {
-              "$ref": "state.instances.${source}"
-            },
-            {
-              "$ref": "state.conflicts[id=${cid}]"
-            }
-          ],
-          "as": "q"
-        },
-        {
-          "op": "invoke",
           "method": "aftermathTargets",
           "args": [
             "seat-human",
             {
               "$ref": "state.conflicts[id=${cid}]"
             },
-            "participant",
+            "any-participant",
             {
               "$undefined": true
             },
@@ -17444,13 +17445,30 @@
         },
         {
           "op": "expect",
-          "path": "$q.targetRef",
-          "equals": "${targets[0]}"
+          "path": "$targets",
+          "equals": [
+            "${host}",
+            "${other}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "abilityAftermathPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q"
         },
         {
           "op": "expect",
-          "path": "$q.targetRef",
-          "notEquals": "${other}"
+          "path": "$q",
+          "absent": true
         }
       ]
     },

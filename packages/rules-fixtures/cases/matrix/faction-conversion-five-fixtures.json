@@ -10729,13 +10729,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${actual}.zone",
-          "equals": "discard"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${actual}.attachedTo",
-          "equals": null
+          "path": "state.instances.${actual}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${member}"
+          }
         },
         {
           "op": "call",
@@ -10840,13 +10838,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${actual}.zone",
-          "equals": "discard"
-        },
-        {
-          "op": "expect",
-          "path": "state.instances.${actual}.attachedTo",
-          "equals": null
+          "path": "state.instances.${actual}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${member}"
+          }
         },
         {
           "op": "bind",

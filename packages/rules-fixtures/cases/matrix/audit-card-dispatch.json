@@ -5958,14 +5958,20 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
-          "as": "source"
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
         },
         {
           "op": "inject",
           "seat": "seat-human",
           "definition": "fixture.human.diplomat",
-          "zone": "support",
-          "as": "target"
+          "zone": "innerCircle",
+          "as": "target",
+          "set": {
+            "neutralized": true
+          }
         },
         {
           "op": "serial",
@@ -6033,10 +6039,15 @@
           "path": "$subjectMarks.${subject}"
         },
         {
-          "op": "bind",
-          "as": "startingMark",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
-          "default": 0
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "startingMark"
         },
         {
           "op": "save",
@@ -6128,8 +6139,19 @@
           "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
+          "path": "$markCount",
           "equals": {
             "$add": [
               "${startingMark}",
@@ -6139,8 +6161,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -6256,8 +6281,19 @@
           "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
+          "path": "$markCount",
           "equals": {
             "$add": [
               "${startingMark}",
@@ -6267,8 +6303,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -6354,7 +6393,10 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
-          "as": "source"
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
         },
         {
           "op": "inject",
@@ -6429,10 +6471,15 @@
           "path": "$subjectMarks.${subject}"
         },
         {
-          "op": "bind",
-          "as": "startingMark",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
-          "default": 0
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "startingMark"
         },
         {
           "op": "save",
@@ -6524,8 +6571,19 @@
           "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
+          "path": "$markCount",
           "equals": {
             "$add": [
               "${startingMark}",
@@ -6535,8 +6593,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -6652,8 +6713,19 @@
           "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
+          "path": "$markCount",
           "equals": {
             "$add": [
               "${startingMark}",
@@ -6663,8 +6735,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -6751,14 +6826,20 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
-          "as": "source"
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
         },
         {
           "op": "inject",
           "seat": "seat-human",
           "definition": "${peer}",
-          "zone": "support",
-          "as": "target"
+          "zone": "innerCircle",
+          "as": "target",
+          "set": {
+            "neutralized": true
+          }
         },
         {
           "op": "serial",
@@ -6826,10 +6907,15 @@
           "path": "$subjectMarks.${subject}"
         },
         {
-          "op": "bind",
-          "as": "startingMark",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
-          "default": 0
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "startingMark"
         },
         {
           "op": "save",
@@ -6921,8 +7007,19 @@
           "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
+          "path": "$markCount",
           "equals": {
             "$add": [
               "${startingMark}",
@@ -6932,8 +7029,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -7049,8 +7149,19 @@
           "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
+          "path": "$markCount",
           "equals": {
             "$add": [
               "${startingMark}",
@@ -7060,8 +7171,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -7148,7 +7262,10 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
-          "as": "source"
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
         },
         {
           "op": "inject",
@@ -7223,10 +7340,15 @@
           "path": "$subjectMarks.${subject}"
         },
         {
-          "op": "bind",
-          "as": "startingMark",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
-          "default": 0
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "startingMark"
         },
         {
           "op": "save",
@@ -7318,8 +7440,19 @@
           "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
+          "path": "$markCount",
           "equals": {
             "$add": [
               "${startingMark}",
@@ -7329,8 +7462,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",
@@ -7446,8 +7582,19 @@
           "commandId": "audit-${auditCommandVersion}-${auditCommandSerial}-${auditDecision}-aftermath:${source}"
         },
         {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "${aftermathMark}"
+          ],
+          "as": "markCount"
+        },
+        {
           "op": "expect",
-          "path": "state.instances.${target}.marks.${aftermathMark}",
+          "path": "$markCount",
           "equals": {
             "$add": [
               "${startingMark}",
@@ -7457,8 +7604,11 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${target}"
+          }
         },
         {
           "op": "bind",

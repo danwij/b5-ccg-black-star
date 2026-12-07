@@ -3354,18 +3354,59 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${source}.zone",
-          "equals": "discard"
+          "path": "state.instances.${source}",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "inst-1"
+          }
         },
         {
-          "op": "invoke",
-          "method": "moveZone",
+          "op": "expect",
+          "path": "state.instances.inst-1.printedDelta.diplomacy",
+          "absent": true
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
           "args": [
             {
-              "$ref": "state.instances.${source}"
+              "$ref": "state"
             },
-            "removed"
-          ]
+            {
+              "$ref": "state.instances.inst-1"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rv"
+        },
+        {
+          "op": "expect",
+          "path": "$rv",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
         },
         {
           "op": "call",
@@ -3390,12 +3431,77 @@
         {
           "op": "expect",
           "path": "$v2",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.inst-1"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v3"
+        },
+        {
+          "op": "expect",
+          "path": "$v3",
           "equals": {
             "$add": [
               "${before}",
               2
             ]
           }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.inst-1"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v4"
+        },
+        {
+          "op": "expect",
+          "path": "$v4",
+          "equals": "${before}"
         }
       ]
     },

@@ -21,10 +21,9 @@ function nativeCharacterAftermathCounterpart(engine:Engine,card:CardInstance,tar
  engine.state.resolutionQueue=[c.id];engine.state.phase="resolution";engine.state.resolvingConflictId=c.id;engine.state.cursor=engine["turnOrder"]().indexOf(actor);engine.state.aftermathMarks=[];engine.state.pending=null;engine["promptAftermath"]();
  const choose=(id:string)=>{const p=engine.state.pending!;must(command(engine,p.chooserSeat,"submitChoice",{decisionId:p.decisionId,optionIds:[id]}));};
  expect(engine.state.pending!.options.some(o=>o.id===`aftermath:${card.id}`)).toBe(true);choose(`aftermath:${card.id}`);
- for(let n=0;n<30;n++){if(combat?engine.state.instances[card.id].zone==="discard":engine.state.instances[card.id].zone==="support"&&engine.state.instances[card.id].attachedTo===target.id)break;const p=engine.snapshot().pending;if(!p||p.kind==="aftermath"||p.kind==="action")break;choose(p.options.some(o=>o.id===target.id)?target.id:p.options.find(o=>o.id==="decline")?.id??p.options[0].id);}
- expect(engine.state.instances[card.id].zone).toBe(combat?"discard":"support");expect(engine.state.instances[card.id].attachedTo).toBe(combat?null:target.id);
+ for(let n=0;n<30;n++){if(engine.state.instances[card.id].zone==="support"&&engine.state.instances[card.id].attachedTo===target.id)break;const p=engine.snapshot().pending;if(!p||p.kind==="aftermath"||p.kind==="action")break;choose(p.options.some(o=>o.id===target.id)?target.id:p.options.find(o=>o.id==="decline")?.id??p.options[0].id);}
+ expect(engine.state.instances[card.id]).toMatchObject({zone:"support",attachedTo:target.id});
  if(combat)expect(currentAbility(engine.state,engine.state.instances[target.id],engine["deps"].catalog.get(target.definitionId)!,"leadership",engine["deps"].catalog)).toBe(priorLeadership+1);
- // A later Action round keeps Acclaim attached; Combat Experience is spent
- // and its permanent printed-value change remains on the old character entry.
+ // A later Action round keeps both aftermaths attached (R1 p. 13).
  for(const pauseCard of Object.values(engine.state.instances))if(pauseCard.definitionId===pause.id)engine["removeInstance"](pauseCard,"removed");engine.state.resolutionQueue=[];engine.state.turn++;engine.state.phase="action";delete engine.state.resolvingConflictId;engine.state.pending=null;engine.state.passMarks=[];engine["promptAction"](false);return card;
 }

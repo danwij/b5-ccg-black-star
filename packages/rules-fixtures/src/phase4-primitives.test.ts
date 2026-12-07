@@ -5752,7 +5752,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     expect(currentAbility(engine.state, host, def, "intrigue", catalog)).toBe(
       (def.printedAbilities.intrigue ?? 0) + 1 + 2,
     );
-    expect(aftermath.zone).toBe("discard");
+    expect(aftermath).toMatchObject({ zone: "support", attachedTo: host.id });
   });
 
   it("Guilt blocks attacks by fleets the host leads", () => {

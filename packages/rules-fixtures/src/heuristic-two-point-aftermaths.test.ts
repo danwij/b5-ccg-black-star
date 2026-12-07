@@ -25,18 +25,13 @@ describe.each(ids)("%s contextual two-point participant improvement",id=>{
   const s=setup(id),before=value(s),snapshot=s.e.snapshot(),q=quote(s);
   expect(q).toBeDefined();expect(s.e.snapshot()).toEqual(snapshot);
   input(s);must(play(s.e,HUMAN,`aftermath:${s.source.id}`));expect(value(s)).toBe(before+2);
-  if(id==="owner:468"){
-   expect(s.source).toMatchObject({zone:"support",attachedTo:s.host.id});
-   expect(s.host.printedDelta.psi).toBeUndefined();
-   const restored=restart(s.e);
-   expect(currentAbility(restored.state,restored.state.instances[s.host.id],s.e["def"](s.host),"psi",s.e["deps"].catalog)).toBe(before+2);
-   s.source.suppressed=true;expect(value(s)).toBe(before);
-   s.source.suppressed=false;expect(value(s)).toBe(before+2);
-   s.e["removeInstance"](s.source,"discard");expect(value(s)).toBe(before);
-  }else{
-   expect(s.source.zone).toBe("discard");
-   s.e["moveZone"](s.source,"removed");expect(value(s)).toBe(before+2);
-  }
+  expect(s.source).toMatchObject({zone:"support",attachedTo:s.host.id});
+  expect(s.host.printedDelta[s.ability]).toBeUndefined();
+  const restored=restart(s.e);
+  expect(currentAbility(restored.state,restored.state.instances[s.host.id],s.e["def"](s.host),s.ability,s.e["deps"].catalog)).toBe(before+2);
+  s.source.suppressed=true;expect(value(s)).toBe(before);
+  s.source.suppressed=false;expect(value(s)).toBe(before+2);
+  s.e["removeInstance"](s.source,"discard");expect(value(s)).toBe(before);
  });
  it("declines inert gains without a static ability-point bonus",async()=>{const s=setup(id);expect(score(s).score).toBeLessThan(0);expect((await bot(s).decide(input(s))).command.args.optionIds).toEqual(["pass"]);});
  it("selects the card when the native gain crosses an already-committed reward margin",async()=>{const s=setup(id),c=later(s),q=quote(s)!;expect(q.before.find(p=>p.id===c.id)!.margin).toBe(0);expect(q.after.find(p=>p.id===c.id)!.margin).toBe(2);expect(q.future).toBeUndefined();const before=value(s),cmd=(await bot(s).decide(input(s))).command;expect(cmd.args.optionIds).toEqual([`aftermath:${s.source.id}`]);must(s.e.apply(HUMAN,cmd));expect(value(s)).toBe(before+2);});

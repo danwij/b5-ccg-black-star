@@ -307,6 +307,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -650,6 +653,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -978,6 +984,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -1279,6 +1288,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -1308,7 +1320,23 @@
         },
         {
           "op": "expect",
-          "path": "state.instances.${own}.marks.destiny",
+          "path": "state.instances.${card}.attachedTo",
+          "equals": "${own}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${own}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
           "equals": 1
         }
       ]
@@ -1580,6 +1608,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
@@ -1874,6 +1905,9 @@
           "seat": "seat-human",
           "definition": "${subject}",
           "zone": "hand",
+          "set": {
+            "marks": {}
+          },
           "as": "card"
         },
         {
