@@ -8,9 +8,43 @@ use super::{
     helpers::active_factions,
 };
 use crate::model::{
-    CardInstance, CharacterBehaviorRoundCharacter, EventApplicationContext, FactionState, Isa,
-    ZoneName, js::JsRecord,
+    CardInstance, CardInstanceProvidedHostMarksState as ProvidedMarks, CharacterBehaviorRoundCharacter,
+    EventApplicationContext, FactionState, Isa, MarkName, PublicCardMarks, TurnRuleKind, ZoneName,
+    js::JsRecord,
 };
+use super::{blanking::unstuck_placeholder, helpers::{faction, literal}};
+use serde_json::json;
+
+/// The marks a record holds, present keys only, in TypeScript's key order for these records.
+fn mark_entries(marks: &PublicCardMarks) -> Vec<(MarkName, i64)> {
+    [
+        (MarkName::Conspiracy, marks.conspiracy),
+        (MarkName::Destiny, marks.destiny),
+        (MarkName::Doom, marks.doom),
+        (MarkName::Strife, marks.strife),
+        (MarkName::Shadow, marks.shadow),
+        (MarkName::Vorlon, marks.vorlon),
+    ]
+    .into_iter()
+    .filter_map(|(mark, amount)| amount.map(|amount| (mark, amount)))
+    .collect()
+}
+
+fn set_mark(marks: &mut PublicCardMarks, mark: MarkName, amount: i64) {
+    let slot = match mark {
+        MarkName::Conspiracy => &mut marks.conspiracy,
+        MarkName::Destiny => &mut marks.destiny,
+        MarkName::Doom => &mut marks.doom,
+        MarkName::Strife => &mut marks.strife,
+        MarkName::Shadow => &mut marks.shadow,
+        MarkName::Vorlon => &mut marks.vorlon,
+    };
+    *slot = Some(amount);
+}
+
+fn no_marks() -> PublicCardMarks {
+    PublicCardMarks { conspiracy: None, destiny: None, doom: None, strife: None, shadow: None, vorlon: None }
+}
 
 // ts: reconcileRestrictedInfluence (stats.ts)
 /// Restored influence reserved for development cannot exceed the seat's unapplied rating; the
@@ -249,7 +283,7 @@ impl Engine {
         });
         let attack_mark = grant.attacking.is_some()
             && (grant.id.starts_with("attack-mark-") || grant.id.starts_with("fleet-attack:"));
-        if grant.mark != crate::model::MarkName::Strife
+        if grant.mark != MarkName::Strife
             || (!attack_mark && (grant.attacking.is_some() || grant.shared_controller.is_some()))
             || grant.thomas.is_some() || grant.until_turn.is_some()
             || grant.max_printed_military.is_some() || grant.origin_id.is_some()
@@ -288,77 +322,219 @@ impl Engine {
     }
 
     // ts: Engine.reconcileProvidedHostMarks
-    /// Marks an enhancement grants its faction's ambassador, or an aftermath its host, follow the
-    /// source while it stays active. A card with no such policy or record is skipped.
-    ///
-    /// Translated for inactive sources, the case setup reaches: no seat is eligible, so
-    /// `reconcileMarkProvider` only deactivates prior grants (the ambassador ones are virtual and
-    /// remove nothing) and an ambassador policy leaves an empty `providedAmbassadorMarks` behind.
-    /// An active source, or a prior host grant whose marks would be removed, is `Unsupported`.
+    /// Marks an enhancement grants each eligible ambassador (virtual: counted from the record,
+    /// never placed), or an aftermath its host, follow the source while it stays active.
     pub(crate) fn reconcile_provided_host_marks(&mut self) -> EngineResult<()> {
-        let mut ids = Vec::new();
-        for source in self.state.instances.values() {
+        for id in self.instance_ids() {
+            let source = self.instance(&id)?;
             let behavior = self.behavior(source)?;
-            let ambassador_policy = behavior.as_ref().is_some_and(|behavior| {
-                behavior
-                    .enhancement
-                    .as_ref()
-                    .is_some_and(|enhancement| enhancement.ambassador_granted_marks.is_some())
-            });
-            let host_policy = behavior.as_ref().is_some_and(|behavior| {
-                behavior
-                    .aftermath
-                    .as_ref()
-                    .is_some_and(|aftermath| aftermath.ongoing_host_marks.is_some())
-            });
-            if !ambassador_policy
+            let ambassador_policy = behavior.as_ref()
+                .and_then(|b| b.enhancement.as_ref())
+                .and_then(|e| e.ambassador_granted_marks.clone());
+            let policy = behavior.as_ref()
+                .and_then(|b| b.aftermath.as_ref())
+                .and_then(|a| a.ongoing_host_marks.clone());
+            if ambassador_policy.is_none()
                 && source.provided_ambassador_marks.is_none()
-                && !host_policy
+                && policy.is_none()
                 && source.provided_host_marks_state.is_none()
             {
                 continue;
             }
-            if self.in_play(source) && !self.host_text_blanked(source)? {
-                return Err(EngineError::unsupported_named(
-                    "reconcileMarkProvider: active source",
-                    &self.def(source)?.name,
-                ));
-            }
-            if let Some(prior) = source
-                .provided_host_marks_state
-                .as_ref()
-                .filter(|p| p.active)
-            {
-                // The deactivation removes the marks from a host still in play in the same entry.
-                let old = self.state.instances.get(&prior.host_id);
-                if old.is_some_and(|old| {
-                    self.in_play(old) && old.entry_generation == prior.host_generation
-                }) {
-                    return Err(EngineError::Unsupported(
-                        "reconcileMarkProvider: removeMark",
-                    ));
+            let active = self.in_play(source) && !self.host_text_blanked(source)?;
+            if ambassador_policy.is_some() || source.provided_ambassador_marks.is_some() {
+                let targets = if active && ambassador_policy.is_some() {
+                    self.faction_enhancement_targets(source)?
+                } else {
+                    Vec::new()
+                };
+                let states = self.instance_mut(&id)?.provided_ambassador_marks.get_or_insert_with(JsRecord::new);
+                let mut actors = targets.clone();
+                for key in states.keys() {
+                    if !actors.contains(key) {
+                        actors.push(key.clone());
+                    }
+                }
+                for actor in actors {
+                    let host = self.state.factions.iter().find(|seat| seat.seat_id == actor)
+                        .and_then(|seat| self.ambassador_card(seat))
+                        .map(|card| card.id.clone());
+                    let eligible = targets.contains(&actor);
+                    self.reconcile_mark_provider(&id, ambassador_policy.as_ref(), host.as_deref(), eligible, Some(&actor))?;
                 }
             }
-            ids.push((source.id.clone(), ambassador_policy));
+            let source = self.instance(&id)?;
+            if policy.is_some() || source.provided_host_marks_state.is_some() {
+                let host = source.attached_to.as_deref()
+                    .filter(|host| self.state.instances.contains_key(*host))
+                    .map(str::to_owned);
+                self.reconcile_mark_provider(&id, policy.as_ref(), host.as_deref(), active, None)?;
+            }
         }
-        for (id, ambassador_policy) in ids {
-            let source = self
-                .state
-                .instances
-                .get_mut(&id)
-                .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))?;
-            if ambassador_policy || source.provided_ambassador_marks.is_some() {
-                // `source.providedAmbassadorMarks ??= {}`; with no eligible seat each prior
-                // grant only deactivates.
-                let states = source
-                    .provided_ambassador_marks
-                    .get_or_insert_with(JsRecord::new);
-                for prior in states.values_mut() {
-                    prior.active = false;
+        Ok(())
+    }
+
+    /// The record a provider keeps: its host grant, or the grant to `ambassador`'s seat.
+    fn provider_record(&self, source: &str, ambassador: Option<&str>) -> EngineResult<Option<ProvidedMarks>> {
+        let card = self.instance(source)?;
+        Ok(match ambassador {
+            Some(seat) => card.provided_ambassador_marks.as_ref().and_then(|states| states.get(seat)).cloned(),
+            None => card.provided_host_marks_state.as_deref().cloned(),
+        })
+    }
+
+    fn save_provider_record(&mut self, source: &str, ambassador: Option<&str>, record: ProvidedMarks) -> EngineResult<()> {
+        let card = self.instance_mut(source)?;
+        match ambassador {
+            Some(seat) => {
+                card.provided_ambassador_marks.get_or_insert_with(JsRecord::new).insert(seat.to_owned(), record)
+                    .map_err(|_| EngineError::Invariant("a seat ID used as an array index"))?;
+            }
+            None => card.provided_host_marks_state = Some(Box::new(record)),
+        }
+        Ok(())
+    }
+
+    // ts: Engine.reconcileMarkProvider
+    /// `ambassador` names the seat of a virtual grant; `None` is the source's host grant.
+    fn reconcile_mark_provider(
+        &mut self,
+        source_id: &str,
+        policy: Option<&PublicCardMarks>,
+        host_id: Option<&str>,
+        eligible: bool,
+        ambassador: Option<&str>,
+    ) -> EngineResult<()> {
+        let is_virtual = ambassador.is_some();
+        let prior = self.provider_record(source_id, ambassador)?;
+        let source = self.instance(source_id)?;
+        let (generation, controller) = (source.entry_generation, source.controller_seat.clone());
+        let same = prior.as_ref().is_none_or(|p| p.source_generation == generation);
+        let host = host_id.and_then(|id| self.state.instances.get(id));
+        let valid = policy.is_some()
+            && eligible
+            && host.is_some_and(|host| {
+                !unstuck_placeholder(Some(host))
+                    && self.in_play(host)
+                    && prior.as_ref().is_none_or(|p| !same || p.host_id != host.id || p.host_generation == host.entry_generation)
+            });
+        let host = host.map(|host| (host.id.clone(), host.entry_generation, host.controller_seat.clone()));
+        let mut prior_active = prior.as_ref().is_some_and(|p| p.active);
+        if let Some(p) = prior.as_ref()
+            && p.active
+            && (!valid || !same || host.as_ref().is_none_or(|(id, generation, _)| *id != p.host_id || *generation != p.host_generation))
+        {
+            let mut record = p.clone();
+            record.active = false;
+            self.save_provider_record(source_id, ambassador, record)?;
+            prior_active = false;
+            let old = self.state.instances.get(&p.host_id);
+            if !is_virtual && old.is_some_and(|old| self.in_play(old) && old.entry_generation == p.host_generation) {
+                let recording = std::mem::replace(&mut self.context.recording_event_effects, false);
+                let context = self.context.conflict_reward_context_id.take();
+                let mut result = Ok(());
+                for (mark, amount) in mark_entries(&p.marks) {
+                    if amount != 0 {
+                        result = self.purge_mark(source_id, &json!({"op": "removeMark", "mark": mark, "amount": amount}), std::slice::from_ref(&p.host_id));
+                        if result.is_err() {
+                            break;
+                        }
+                    }
+                }
+                self.context.recording_event_effects = recording;
+                self.context.conflict_reward_context_id = context;
+                result?;
+            }
+        }
+        let (Some(policy), Some((host_id, host_generation, host_controller))) = (policy, host) else {
+            return Ok(());
+        };
+        if !valid || (prior_active && same) {
+            return Ok(());
+        }
+        let mut record = ProvidedMarks {
+            source_generation: generation,
+            host_id: host_id.clone(),
+            host_generation,
+            active: !is_virtual,
+            marks: no_marks(),
+        };
+        self.save_provider_record(source_id, ambassador, record.clone())?;
+        let seat = faction(&self.state, &host_controller)?.clone();
+        if is_virtual {
+            let mut extras = Vec::new();
+            for (mark, amount) in mark_entries(policy) {
+                let host = self.instance(&host_id)?;
+                if amount == 0 || !self.mark_compatible(&seat, mark)? || !self.mark_gain_allowed(host, mark)? {
+                    continue;
+                }
+                self.unsung_route_guard(&host_id)?;
+                let retained = amount;
+                let extra = self.mark_gain_amount(host, mark, retained as f64)? - retained as f64;
+                extras.push((mark, extra));
+                set_mark(&mut record.marks, mark, retained);
+                self.save_provider_record(source_id, ambassador, record.clone())?;
+                self.aid_mark_gained(&host_controller, mark, retained)?;
+            }
+            record.active = true;
+            self.save_provider_record(source_id, ambassador, record)?;
+            for (mark, extra) in extras {
+                if extra != 0.0 {
+                    let op = literal(json!({"op": "addMark", "mark": mark, "amount": extra}))?;
+                    self.apply_ops(&controller, source_id, &[op], std::slice::from_ref(&host_id))?;
                 }
             }
-            if let Some(prior) = source.provided_host_marks_state.as_mut() {
-                prior.active = false;
+            return Ok(());
+        }
+        let recording = std::mem::replace(&mut self.context.recording_event_effects, false);
+        let context = self.context.conflict_reward_context_id.take();
+        let result = (|| -> EngineResult<()> {
+            for (mark, amount) in mark_entries(policy) {
+                let host = self.instance(&host_id)?;
+                if amount == 0 || !self.mark_compatible(&seat, mark)? || !self.mark_gain_allowed(host, mark)? {
+                    continue;
+                }
+                let op = literal(json!({"op": "addMark", "mark": mark, "amount": amount}))?;
+                self.apply_ops(&controller, source_id, &[op], std::slice::from_ref(&host_id))?;
+                // The addMark op stops at an Unsung Hero, so the whole amount is retained.
+                set_mark(&mut record.marks, mark, amount);
+                self.save_provider_record(source_id, ambassador, record.clone())?;
+            }
+            Ok(())
+        })();
+        self.context.recording_event_effects = recording;
+        self.context.conflict_reward_context_id = context;
+        result
+    }
+
+    /// `unsungRoute` diverts marks only with an Unsung Hero on the host: not translated here.
+    fn unsung_route_guard(&self, host_id: &str) -> EngineResult<()> {
+        for card in self.state.instances.values() {
+            if card.attached_to.as_deref() == Some(host_id)
+                && self.continuity_kind(card)? == Some(crate::model::ContinuityCardPolicy::Unsung)
+            {
+                return Err(EngineError::Unsupported("reconcileMarkProvider: an Unsung Hero"));
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.aidMarkGained
+    fn aid_mark_gained(&mut self, controller: &str, mark: MarkName, amount: i64) -> EngineResult<()> {
+        // ts: Engine.agendaRoundMarkGain
+        if mark == MarkName::Doom && amount > 0 {
+            self.agenda_round_seeds_occurrence(controller)?;
+        }
+        if amount <= 0 || !matches!(mark, MarkName::Shadow | MarkName::Vorlon) {
+            return Ok(());
+        }
+        let rules: Vec<String> = self.active_turn_rules(TurnRuleKind::TemporaryAid).into_iter()
+            .filter(|rule| rule.actor_seat.as_deref() == Some(controller))
+            .map(|rule| rule.id.clone())
+            .collect();
+        for rule in self.state.turn_rules.iter_mut().flatten() {
+            if rules.contains(&rule.id) {
+                rule.aid_disabled = Some(true);
             }
         }
         Ok(())
@@ -369,14 +545,19 @@ impl Engine {
         self.reconcile_isa_formation()?;
         self.observe_contextual_mark_gains()?;
         self.reconcile_provided_host_marks()?;
-        // An empty record is truthy in TypeScript but has no marks to visit.
-        if self.state.instances.values().any(|card| {
-            card.purged_attached_marks.as_ref().is_some_and(|marks| {
-                serde_json::to_value(marks)
-                    .is_ok_and(|value| value.as_object().is_some_and(|marks| !marks.is_empty()))
-            })
-        }) {
-            return Err(EngineError::Unsupported("attachedMarkTotal"));
+        for id in self.instance_ids() {
+            let card = self.instance(&id)?;
+            let Some(purged) = card.purged_attached_marks.as_deref() else { continue };
+            let mut clamped = purged.clone();
+            for (mark, amount) in mark_entries(purged) {
+                let raw = self.attached_mark_total_raw(card, mark)?;
+                let kept = (amount as f64).min(raw);
+                if kept.fract() != 0.0 {
+                    return Err(EngineError::Invariant("a fractional attached mark total"));
+                }
+                set_mark(&mut clamped, mark, kept as i64);
+            }
+            self.instance_mut(&id)?.purged_attached_marks = Some(Box::new(clamped));
         }
         Ok(())
     }
@@ -405,7 +586,7 @@ impl Engine {
             }
         }
         for seat_id in team_seats {
-            let ambassador = super::helpers::faction(&self.state, &seat_id)?
+            let ambassador = faction(&self.state, &seat_id)?
                 .ambassador_instance_id
                 .clone()
                 .filter(|id| self.state.instances.contains_key(id));
