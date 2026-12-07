@@ -1478,6 +1478,7 @@ impl Engine {
         if let Some(mode) = event.choose_influence {
             self.chosen_influence_checks(
                 actor,
+                card_id,
                 mode,
                 variable.unwrap_or_default(),
                 influence,
@@ -1813,6 +1814,7 @@ impl Engine {
     fn chosen_influence_checks(
         &self,
         actor: &str,
+        card_id: &str,
         mode: EventBehaviorChooseInfluence,
         amount: f64,
         influence: f64,
@@ -1830,6 +1832,8 @@ impl Engine {
                     | "over-brink"
                     | "hire-raiders"
                     | "restore-services"
+                    | "draw-return"
+                    | "return-half"
             )).then_some(mode.as_str()),
 "finishPlay: a chosen influence",
         )?;
@@ -1841,6 +1845,15 @@ impl Engine {
         }
         if mode == "hire-raiders" && amount > self.rotation_intrigue(rotation_cost_id)? {
             return rejected("The payment exceeds the character's Intrigue.");
+        }
+        if mode == "return-half" {
+            let hand = self.hand(actor)?.iter().filter(|card| card.id != card_id).count() as f64;
+            if amount % 2.0 != 0.0 || amount > 2.0 * hand {
+                return rejected("Choose an even payment with enough hand cards.");
+            }
+        }
+        if mode == "draw-return" && amount > self.deck(actor).len() as f64 {
+            return rejected("Choose no more cards than the current deck contains.");
         }
         let seat = faction(&self.state, actor)?;
         if amount.fract() != 0.0
@@ -2594,9 +2607,7 @@ impl Engine {
                 mode.as_str(),
                 "per-player-inspection"
                     | "first-one"
-                    | "draw-return"
                     | "reveal-agendas"
-                    | "return-half"
                     | "retributive"
             )).then_some(mode.as_str()),
 "finishPlay: a chosen influence",
@@ -2605,6 +2616,8 @@ impl Engine {
         let limit = match mode.as_str() {
             "fireball" => self.techno_mage_count(actor)?,
             "hire-raiders" => self.rotation_intrigue(rotation_cost_id)?,
+            "return-half" => 2.0 * self.hand(actor)?.iter().filter(|card| card.id != card_id).count() as f64,
+            "draw-return" => self.deck(actor).len() as f64,
             _ => f64::INFINITY,
         };
         let maximum = if mode == "restore-services" {
@@ -2643,6 +2656,15 @@ impl Engine {
         }
         if options.is_empty() {
             return rejected("No affordable payment can begin the Shadow War.");
+        }
+        if mode == "return-half" || mode == "draw-return" {
+            let half = mode == "return-half";
+            options.retain(|option| !half || option["id"].as_str().and_then(|id| id.parse::<i64>().ok()).is_some_and(|n| n % 2 == 0));
+            for option in &mut options {
+                let amount = option["id"].as_str().and_then(|id| id.parse::<i64>().ok()).unwrap_or(0);
+                let cards = if half { amount / 2 } else { amount };
+                option["label"] = json!(format!("Apply {amount} influence: {cards} card(s)"));
+            }
         }
         let generation = self.instance(card_id)?.entry_generation;
         let name = self.name(actor);
@@ -3382,10 +3404,14 @@ impl Engine {
             "finishPlay: promotion applications",
         )?;
         // These replays read the discard pile, so TypeScript moves the played card to the end.
-        if event
-            .ops
-            .iter()
-            .any(|op| matches!(op.op(), "blindDiscardToDeck" | "refreshShadowHands"))
+        let cycled = event.choose_influence.map(wire).transpose()?.is_some_and(|mode| {
+            matches!(mode.as_str(), "draw-return" | "return-half" | "reveal-agendas")
+        });
+        if (cycled
+            || event
+                .ops
+                .iter()
+                .any(|op| matches!(op.op(), "blindDiscardToDeck" | "refreshShadowHands")))
             && let Some(card) = self.state.instances.remove(card_id)
         {
             self.state.instances.insert(card_id.to_owned(), card)?;
@@ -4173,6 +4199,10 @@ impl Engine {
             }
             "aid-shadow" => self.apply_elder_aid(actor, card_id, ShadowOrVorlon::Shadow, paid),
             "aid-vorlon" => self.apply_elder_aid(actor, card_id, ShadowOrVorlon::Vorlon, paid),
+            kind @ ("draw-return" | "return-half") => {
+                let op = literal(json!({ "op": "paidDeckCycle", "kind": kind, "amount": paid }))?;
+                self.apply_ops(actor, card_id, &[op], &[])
+            }
             // Fireball's damage and Military Strength's side are applied elsewhere.
             _ => Ok(()),
         }
