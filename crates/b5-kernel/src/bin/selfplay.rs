@@ -140,6 +140,10 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
                 let ids: Vec<&str> = observation.pointer("/pending/decision/options").and_then(Value::as_array).into_iter().flatten()
                     .filter_map(|option| option.get("id").and_then(Value::as_str)).collect();
                 eprintln!("options at {}: {ids:?}", played.decisions);
+                if let Ok(path) = std::env::var("B5_SELFPLAY_OPTIONS_OUT") {
+                    fs::write(path, observation.pointer("/pending/decision/options").map(Value::to_string).unwrap_or_default())
+                        .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+                }
             }
             let packet = engine.capture_public_state_from(&seat, &observation)?;
             let mut input = AgentInput::new(observation);
