@@ -13,7 +13,7 @@ Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expec
 | 5 | `6795d2c6` | Fixed |
 | 6 | `08873b1d` | Fixed: 52 of the 62 rows pass. The other 10 (five experience cards) stop at `abilityAftermathPreview`, the computer player's preview. Hidden Agent and Public Outcry wait for question D |
 | 7 | `8ca7c5b9` | Fixed. The rows Rust cannot play yet stop at `abilityAftermathPreview`, `finishAftermathPlay: a chosen mark or ability`, `finishAftermathPlay: a used ability boost`, `factionLostFleetInConflict` and `purgeAllMarksFromTarget` |
-| 8 | `5c619a06` | Fixed |
+| 8 | `5c619a06` | Fixed: 36 of 43 rows pass. The others stop at parts Rust cannot play yet: `promptActionStartPayments` (2), `agendaDiscardProtected`, `chainOfCommandBlocksLead`, `applyOps: purging a card that is not a character`, `rotateCard: a rotation cost` and `finishAftermathPlay: a special lifetime` |
 | 9 | `718feff2` | Fixed |
 | 27 | `791220cb` | Fixed |
 | 28 | `5c619a06` | Fixed |

@@ -7265,10 +7265,15 @@
           "value": {
             "id": "assist-seat-human",
             "key": "assist",
+            "canceled": false,
+            "preserved": false,
+            "rotationSequence": 1,
             "sourceId": "${own}",
             "generation": 1,
             "turn": 1,
             "assistance": {
+              "mode": "abilities",
+              "seatId": "seat-human",
               "ambassadorId": "inst-1",
               "generation": 1
             }
@@ -7280,10 +7285,15 @@
           "value": {
             "id": "assist-seat-narn",
             "key": "assist",
+            "canceled": false,
+            "preserved": false,
+            "rotationSequence": 1,
             "sourceId": "${rival}",
             "generation": 1,
             "turn": 1,
             "assistance": {
+              "mode": "abilities",
+              "seatId": "seat-narn",
               "ambassadorId": "inst-91",
               "generation": 1
             }
@@ -8807,8 +8817,8 @@
           "path": "state.conflicts[id=rules-matrix-conflict].attackNeutralizations",
           "value": [
             {
-              "id": "${own}",
-              "generation": 1,
+              "victimId": "${own}",
+              "victimGeneration": 1,
               "seatId": "seat-human",
               "attackerSeat": "seat-narn",
               "attackerId": "${rival}",
