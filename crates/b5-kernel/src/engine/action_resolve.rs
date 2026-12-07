@@ -238,6 +238,10 @@ impl Engine {
             self.action_answer_preamble(actor, option)?;
             return self.resolve_restore_race_stat(actor, option);
         }
+        if option.starts_with("fleet-recover:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.begin_fleet_recovery(actor, option);
+        }
         if option.starts_with("retrieve-card:") {
             self.next_action_duties_guard(actor)?;
             self.participation_bans_guard(actor)?;

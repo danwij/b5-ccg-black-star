@@ -1902,6 +1902,8 @@ impl Engine {
                     | "special-attack-ability"
                     | "fleet-withdrawal"
                     | "character-retrieval-cost"
+                    | "fleet-recovery-general"
+                    | "fleet-recovery-discard"
                     | "character-retrieval-search"
                     | "attack-hand-discard"
                     | "attack-mark-choice"
@@ -2278,6 +2280,9 @@ impl Engine {
             }
             Some("character-retrieval-cost" | "character-retrieval-search") => {
                 return self.finish_character_retrieval(actor, &option, pending);
+            }
+            Some("fleet-recovery-general" | "fleet-recovery-discard") => {
+                return self.finish_fleet_recovery(actor, &option, pending);
             }
             Some("response-card" | "continuity-card") => {
                 return self.finish_card_effect_choice(actor, &option, pending);
