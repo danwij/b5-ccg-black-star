@@ -1678,7 +1678,7 @@ impl Engine {
     }
 
     // ts: Engine.assertLeadershipLegal, for a fleet of the actor's own
-    fn leadership_legal(
+    pub(super) fn leadership_legal(
         &self,
         actor: &str,
         character_id: &str,

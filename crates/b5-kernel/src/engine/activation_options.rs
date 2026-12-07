@@ -3911,35 +3911,7 @@ impl Engine {
                 continue;
             }
             if ability == AbilityName::Leadership {
-                let led = led_fleet_ids(&self.state, target);
-                let mut has_fleet = led.iter().any(|id| {
-                    self.state.instances.get(*id).is_some_and(|fleet| {
-                        fleet.controller_seat == actor && !fleet.neutralized
-                    })
-                });
-                if !has_fleet
-                    && led.is_empty()
-                    && behavior.id == "agenda.growth-in-chaos"
-                    && !target.rotated
-                    && target.neutralized_at_turn != Some(self.state.turn)
-                    && !(self.mark_total(target, MarkName::Doom)? > 0.0
-                        && !self.active_turn_rules(TurnRuleKind::DoomRotationDamage).is_empty())
-                    && self.state.conflicts.iter().any(|conflict| {
-                        conflict.status == ConflictStateStatus::Initiated
-                            && !conflict.face_down && !conflict.multi_side && conflict.r#type == "military"
-                    })
-                {
-                    for fleet in controlled(&self.state.instances, actor) {
-                        if fleet.zone == ZoneName::Support
-                            && !fleet.neutralized
-                            && self.def(fleet)?.primary_type == CardType::Fleet
-                        {
-                            has_fleet = true;
-                            break;
-                        }
-                    }
-                }
-                guard(has_fleet, "abilityDevelopmentPreview: a Leadership gain")?;
+                targets.extend(self.leadership_gain_quotes(actor, source, target, amount)?);
                 continue;
             }
             let gain = if half {
