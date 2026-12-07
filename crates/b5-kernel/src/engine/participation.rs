@@ -197,19 +197,18 @@ impl Engine {
     /// leaves TypeScript's answer unchanged when its list is empty.
     pub(crate) fn participation_scope_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
         let state = &self.state;
-        guard(
-            state
-                .participation_effects
-                .iter()
-                .flatten()
-                .any(|effect| effect.turn == state.turn
-                    && !sourceless_entry_ban(effect) && !self.milashi_participation_effect(effect)),
-            "participation: participation effects",
-        )?;
-        guard(
-            state.conflict_policies.iter().flatten().any(|policy| {
+        let mut effect_kind = None;
+        for effect in state.participation_effects.iter().flatten() {
+            if effect.turn == state.turn && !sourceless_entry_ban(effect) && !self.milashi_participation_effect(effect) {
+                effect_kind = Some(super::sponsor_costs::js_name(&effect.kind).unwrap_or_default());
+                break;
+            }
+        }
+        guard_named(effect_kind.as_deref(), "participation: participation effects")?;
+        guard_named(
+            state.conflict_policies.iter().flatten().find(|policy| {
                 !matches!(policy.kind, crate::model::ConflictPolicyKind::NoConflictGains | crate::model::ConflictPolicyKind::ProtectAftermath | crate::model::ConflictPolicyKind::NeutralSponsorCost | crate::model::ConflictPolicyKind::InsufficientSupport | crate::model::ConflictPolicyKind::IntrigueOpposition)
-            }),
+            }).and_then(|policy| super::sponsor_costs::js_name(&policy.kind)).as_deref(),
             "participation: conflict policies",
         )?;
         guard(
@@ -242,10 +241,8 @@ impl Engine {
         if let Some(rule) = conflict_part(&behavior) {
             guard_named(
 // The other outcome kinds act after participation and are guarded there.
-(rule.faction_service == Some(crate::model::ConflictBehaviorFactionService::Starfire)
-                    || rule.multilateral_outcome == Some(crate::model::ConflictBehaviorMultilateralOutcome::Serum)
-                    || rule.highest_trait_participation.is_some()
-                    || rule.targeted_resolution == Some(crate::model::ConflictBehaviorTargetedResolution::Dogfight)).then_some(conflict.behavior_id.as_str()),
+(rule.multilateral_outcome == Some(crate::model::ConflictBehaviorMultilateralOutcome::Serum)
+                    || rule.highest_trait_participation.is_some()).then_some(conflict.behavior_id.as_str()),
 "participation: special conflict",
             )?;
         }
@@ -1640,6 +1637,19 @@ impl Engine {
             .current_ability(previewed, &definition, ability)
     }
 
+    /// A non-Minbari character in a declared Starfire Wheel conflict, which uses Intrigue.
+    fn starfire_outsider(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        rule: Option<&ConflictBehavior>,
+    ) -> EngineResult<bool> {
+        Ok(!truthy(conflict.declaration_blanked_at_reveal)
+            && rule.is_some_and(|r| r.faction_service == Some(crate::model::ConflictBehaviorFactionService::Starfire))
+            && self.def(card)?.primary_type == CardType::Character
+            && !self.loyal_to(card, Some("Minbari"))?)
+    }
+
     // ts: Engine.opposedElderSupportBlocked
     /// R2 p62:e6: permission to use another ability does not lift a source-ability prohibition.
     fn opposed_elder_support_blocked(&self, card: &CardInstance, conflict: &ConflictState) -> EngineResult<bool> {
@@ -1699,6 +1709,11 @@ impl Engine {
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
         let printed = printed_conflict(conflict)?;
         let rule = conflict_part(&printed);
+        if (source == AbilityName::Diplomacy || effective == AbilityName::Diplomacy)
+            && self.starfire_outsider(card, conflict, rule)?
+        {
+            return Ok(false);
+        }
         if !blanked
             && character.is_some_and(|c| {
                 c.participation_marks
@@ -1789,6 +1804,9 @@ impl Engine {
         conflict: &ConflictState,
         role: SupportOrOppose,
     ) -> EngineResult<Chosen> {
+        if self.starfire_outsider(card, conflict, conflict_part(&printed_conflict(conflict)?))? {
+            return Ok(Chosen::plain(AbilityName::Intrigue));
+        }
         let fallback = ability_named(&conflict.r#type).unwrap_or(AbilityName::Diplomacy);
         let available = |ability: AbilityName| -> EngineResult<bool> {
             Ok(
@@ -1932,6 +1950,26 @@ impl Engine {
             }
         }
         self.add_mage_military_options(card, conflict, role, &mut options)?;
+        if self.starfire_outsider(card, conflict, conflict_part(&self.conflict_behavior_for(conflict, card)?))? {
+            options.retain(|o| o.source != AbilityName::Diplomacy && o.counts_as != AbilityName::Diplomacy);
+            let intrigue = AbilityName::Intrigue;
+            if self.participation_ability_value(card, conflict, role, intrigue)? > 0.0
+                && self.ability_use_allowed(card, intrigue, role, conflict, intrigue)?
+                && !options.iter().any(|o| o.source == intrigue && o.counts_as == intrigue)
+            {
+                options.push(Chosen::plain(intrigue));
+            }
+            // `halfParticipationOptions` for Intrigue.
+            if !self.host_text_blanked(card)?
+                && let Some(half) = self.behavior(card)?.and_then(|b| b.character.as_ref()?.use_half_ability_as.clone())
+                && self.participation_ability_value(card, conflict, role, half.source)? > 0.0
+                && half.r#as.contains(&intrigue)
+                && self.ability_use_allowed(card, half.source, role, conflict, intrigue)?
+                && !options.iter().any(|o| o.source == half.source && o.counts_as == intrigue && o.half)
+            {
+                options.push(Chosen { source: half.source, counts_as: intrigue, half: true });
+            }
+        }
         if self.raid_fleet_option(card, conflict, role)? {
             options.push(Chosen::plain(AbilityName::Military));
         }
