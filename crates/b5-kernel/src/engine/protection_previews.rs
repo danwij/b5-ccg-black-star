@@ -5,11 +5,14 @@ use super::{
     action_options::activated_of,
     activation_options::supported,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction},
+    helpers::{controlled, faction, literal},
+    stat_reads::led_fleet_ids,
     participation::number,
     sponsor_costs::Price,
 };
-use crate::model::{CardInstance, CardType, ConflictStateStatus, ZoneName};
+use crate::model::{
+    AbilityName, CardInstance, CardType, ConflictStateStatus, MarkName, SupportOrOppose, TurnRuleKind, ZoneName,
+};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -435,5 +438,187 @@ impl Engine {
             }
         }
         Ok(if !out.is_empty() || !unsettled { Some(out) } else { None })
+    }
+}
+
+impl Engine {
+    // ts: Engine.attachedMarkPreviews, without a conflict (aftermath_previews.rs has that branch)
+    /// `None` is `undefined`: not Badge Gloves or Be Seeing You, or the board is not public.
+    pub(crate) fn attached_mark_previews(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        selected: Option<&str>,
+        paid: bool,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
+        if !matches!(id.as_deref(), Some("enhancement.badge-gloves" | "aftermath.be-seeing-you"))
+            || !self.public_development_quote_safe()
+        {
+            return Ok(None);
+        }
+        let seat = faction(&self.state, actor)?;
+        let mark = MarkName::Conspiracy;
+        let definition = self.def(source)?;
+        let mut out = Vec::new();
+        for target in self.state.instances.values() {
+            if target.controller_seat != actor
+                || target.face_down
+                || selected.is_some_and(|id| target.id != id)
+                || !self.enhancement_attachment_legal(source, target)?
+            {
+                continue;
+            }
+            let amount = i64::from(self.mark_compatible(seat, mark)? && self.mark_gain_allowed(target, mark)?);
+            let total = number(self.faction_mark_total(seat, mark)?)?;
+            let quote = |cost: Value, rotation: Option<&str>| {
+                let mut row = Map::new();
+                row.insert("targetRef".to_owned(), json!(target.id));
+                row.insert("mark".to_owned(), json!(mark));
+                row.insert("amount".to_owned(), json!(amount));
+                row.insert("influenceCost".to_owned(), cost);
+                row.insert("factionTotal".to_owned(), total.clone());
+                if let Some(rotation) = rotation {
+                    row.insert("rotationRef".to_owned(), json!(rotation));
+                }
+                Value::Object(row)
+            };
+            if paid {
+                out.push(quote(json!(0), None));
+                continue;
+            }
+            let mut candidate = source.clone();
+            candidate.sponsorship_host_id = Some(target.id.clone());
+            for sponsor in self.sponsorship_sponsors(seat, &candidate)? {
+                if !self.enhancement_sponsor_legal(&candidate, sponsor)? {
+                    continue;
+                }
+                let price = self.sponsor_instance_cost(seat, source, Some(&target.id), Some(&sponsor.id), 0.0)?;
+                if let Price::Cost(cost) = price
+                    && self.sponsor_affordable(seat, &candidate, sponsor, Some(price))?
+                {
+                    out.push(quote(number(cost)?, Some(&sponsor.id)));
+                }
+            }
+            let price = self.sponsor_instance_cost(seat, source, Some(&target.id), Some("faction"), 0.0)?;
+            if self.faction_may_sponsor(seat, &candidate)?
+                && let Price::Cost(cost) = price
+                && self.sponsor_payable(seat, &definition, cost)? <= self.payment_spendable(seat)?
+            {
+                out.push(quote(number(cost)?, Some("")));
+            }
+        }
+        Ok(Some(out))
+    }
+}
+
+impl Engine {
+    // ts: Engine.abilityDevelopmentPreview, a Leadership gain on its target's led fleets
+    /// The Military each led fleet gains; a fleet only Growth in Chaos plans to lead is quoted
+    /// with the leader it would follow and the gain it would get without the boost.
+    pub(super) fn leadership_gain_quotes(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target: &CardInstance,
+        amount: f64,
+    ) -> EngineResult<Vec<Value>> {
+        let existing: Vec<String> = led_fleet_ids(&self.state, target).into_iter().map(str::to_owned).collect();
+        let turn = self.state.turn;
+        let can_plan = self.behavior(source)?.is_some_and(|b| b.id == "agenda.growth-in-chaos")
+            && !target.rotated
+            && target.neutralized_at_turn != Some(turn)
+            && existing.is_empty()
+            && !(self.mark_total(target, MarkName::Doom)? > 0.0
+                && !self.active_turn_rules(TurnRuleKind::DoomRotationDamage).is_empty())
+            && self.state.conflicts.iter().any(|c| {
+                c.status == ConflictStateStatus::Initiated && !c.face_down && !c.multi_side && c.r#type == "military"
+            });
+        let mut fleets: Vec<&CardInstance> = Vec::new();
+        if can_plan {
+            for card in controlled(&self.state.instances, actor) {
+                if card.zone == ZoneName::Support && self.def(card)?.primary_type == CardType::Fleet {
+                    fleets.push(card);
+                }
+            }
+        } else {
+            fleets.extend(existing.iter().filter_map(|id| self.state.instances.get(id)));
+        }
+        fleets.retain(|fleet| fleet.controller_seat == actor && !fleet.neutralized);
+        if fleets.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut boosted = self.clone();
+        boosted.instance_mut(&target.id)?.continuous.push(literal(json!({
+            "ability": "leadership", "amount": number(amount)?, "until": "endOfTurn",
+            "sourceId": source.id, "createsPsi": false,
+        }))?);
+        let led = |base: &Engine, fleet: &CardInstance| -> EngineResult<Engine> {
+            let mut world = base.clone();
+            {
+                let leader = world.instance_mut(&target.id)?;
+                leader.rotated = true;
+                leader.leader_of = Some(fleet.id.clone());
+                leader.additional_leader_of = None;
+            }
+            let action = world.begin_card_action(&target.id, "lead")?;
+            for record in world.state.source_actions.iter_mut().flatten() {
+                if record.id == action {
+                    record.leading_fleet_id = Some(fleet.id.clone());
+                    record.leading_fleet_generation = Some(fleet.entry_generation);
+                }
+            }
+            Ok(world)
+        };
+        let military = |world: &Engine, fleet_id: &str| -> EngineResult<f64> {
+            let card = world.instance(fleet_id)?;
+            world.reader().current_ability(card, world.def(card)?.as_ref(), AbilityName::Military)
+        };
+        let mut out = Vec::new();
+        for fleet in fleets {
+            let followup = !existing.contains(&fleet.id);
+            if followup {
+                match boosted.leadership_legal(actor, &target.id, &fleet.id) {
+                    Err(EngineError::Rejected(_)) => continue,
+                    other => other?,
+                }
+            }
+            let before = military(self, &fleet.id)?;
+            let after = if followup { military(&led(&boosted, fleet)?, &fleet.id)? } else { military(&boosted, &fleet.id)? };
+            let mut alternative = 0.0;
+            if followup {
+                match self.leadership_legal(actor, &target.id, &fleet.id) {
+                    Err(EngineError::Rejected(_)) => {}
+                    Err(error) => return Err(error),
+                    Ok(()) => alternative = (military(&led(self, fleet)?, &fleet.id)? - before).max(0.0),
+                }
+            }
+            let mut quote = self.development_target(source, fleet, AbilityName::Military, (after - before).max(0.0))?;
+            if followup {
+                let own = self.reader().current_ability(target, self.def(target)?.as_ref(), AbilityName::Military)?;
+                if let Some(entries) = quote.get_mut("conflicts").and_then(Value::as_array_mut) {
+                    for entry in entries {
+                        let conflict = entry.get("conflictId").and_then(Value::as_str)
+                            .and_then(|id| self.state.conflicts.iter().find(|c| c.id == id));
+                        let role: Option<SupportOrOppose> = entry.get("role").cloned()
+                            .and_then(|role| serde_json::from_value(role).ok());
+                        if let (Some(conflict), Some(role)) = (conflict, role)
+                            && self.can_participate(target, conflict, role, &target.controller_seat)?
+                        {
+                            let current = entry.get("sourceContribution").and_then(Value::as_f64).unwrap_or(0.0);
+                            if let Some(fields) = entry.as_object_mut() {
+                                fields.insert("sourceContribution".to_owned(), number(current + own)?);
+                            }
+                        }
+                    }
+                }
+                if let Some(fields) = quote.as_object_mut() {
+                    fields.insert("followupLeaderRef".to_owned(), json!(target.id));
+                    fields.insert("alternativeAmount".to_owned(), number(alternative)?);
+                }
+            }
+            out.push(quote);
+        }
+        Ok(out)
     }
 }

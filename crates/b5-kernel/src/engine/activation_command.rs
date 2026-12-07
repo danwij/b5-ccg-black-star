@@ -239,6 +239,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "discardTarget" && super::activation_options::dodger_lost_aftermath(ability))
                 && !(name == "grantAlternateOpposition" && super::activation_options::gobel_opposition(ability))
                 && !(name == "suppressOppositionAtResolution" && super::activation_options::milashi_suppression(ability))
+                && !(name == "addConflictSupport" && super::activation_options::aide_support(ability))
                 && !(name == "loseInfluence" && super::activation_options::kullenbrak_event_gain(ability))
                 && !(name == "skipNextReady" && ability.supplied_participation == Some(true))
                 && !(name == "readyAction" && (super::activation_options::sector_90_ready(ability).is_some()
@@ -770,6 +771,9 @@ fields
                     || (matches!(key.as_str(), "beneficiaryOnly" | "attachedHostBeneficiary" | "corpsFatherSearch")
                         && super::activation_options::corps_father_search(ability))
                     || (key == "deckService" && super::activation_options::promotion_buyout(ability))
+                    || (key == "requireCanParticipate" && super::activation_options::aide_support(ability))
+                    || (matches!(key.as_str(), "specialistAction" | "requireSourceTrait" | "rotateNamedCost" | "targetPrintedRace")
+                        && super::activation_options::jacob_version_search(ability))
                     || (matches!(key.as_str(), "deckService" | "conflictMustTargetController" | "oppositionOnly")
                         && super::activation_options::unity_opposition(ability))
                     || (matches!(key.as_str(), "medicalService" | "otherPlayerInfluenceCost")
@@ -1082,8 +1086,13 @@ fields
                 } else {
                     "character"
                 };
+                // TypeScript filters by activatedTargetLegal for validated, fleet and rotateTarget abilities.
+                let filtered = ability.sustained_boost.is_some()
+                    || validates
+                    || fleet_ability
+                    || ability.ops.iter().any(|op| op.op() == "rotateTarget");
                 for target in self.targets_for(actor, kind)? {
-                    if (ability.sustained_boost.is_some() || validates)
+                    if filtered
                         && !self.activation_target_legal(
                             actor,
                             source,
@@ -1375,6 +1384,39 @@ fields
                 let choice = self.choice(json!({
                     "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
                     "prompt":"Choose Nightwatch to rotate.",
+                    "publicPrompt":format!("{} is choosing an additional rotation cost.", self.name(actor)),
+                    "options":options,"min":1,"max":1,
+                }),super::helpers::literal(json!({
+                    "flow":"activate-named-rotation","instanceId":instance_id,"generation":card.entry_generation,
+                    "targetId":target.id,"targetGeneration":target.entry_generation,"entries":entries,
+                }))?)?;
+                self.prompt(choice);
+                return Ok(());
+            }
+        }
+        if super::activation_options::jacob_version_search(activated) {
+            let card = self.instance(instance_id)?;
+            let target = self.instance(target_id.ok_or_else(|| {
+                EngineError::Rejected("Choose a legal target.".to_owned())
+            })?)?;
+            let candidates = self.jacob_senators(actor, card)?;
+            if candidates.is_empty() {
+                return rejected("The additional rotation cost is unavailable.");
+            }
+            if let Some(payer) = named_payer {
+                if !candidates.iter().any(|entry| entry.id == payer) {
+                    return rejected("The additional rotation source changed.");
+                }
+            } else {
+                let mut options = Vec::new();
+                let mut entries = Map::new();
+                for payer in candidates {
+                    options.push(json!({"id": payer.id, "label": self.def(payer)?.name}));
+                    entries.insert(payer.id.clone(), json!(payer.entry_generation));
+                }
+                let choice = self.choice(json!({
+                    "chooserSeat":actor,"kind":"list","optional":false,"visibility":"public",
+                    "prompt":"Choose Senator to rotate.",
                     "publicPrompt":format!("{} is choosing an additional rotation cost.", self.name(actor)),
                     "options":options,"min":1,"max":1,
                 }),super::helpers::literal(json!({
@@ -2546,6 +2588,9 @@ fields
             self.open_shadow_medallion_search(actor, instance_id)?;
         } else if super::activation_options::corps_father_search(activated) {
             self.begin_father_search(actor, instance_id)?;
+        } else if super::activation_options::jacob_version_search(activated) {
+            let target = target_id.ok_or(EngineError::Invariant("Jacob Redway: a target"))?.to_owned();
+            self.begin_jacob_search(actor, instance_id, &target)?;
         } else if super::activation_options::promotion_buyout(activated) {
             let host = self.instance(instance_id)?.attached_to.clone()
                 .ok_or(EngineError::Invariant("Now He's Ready: the host"))?;

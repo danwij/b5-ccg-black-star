@@ -122,11 +122,23 @@ for (const entry of unary) {
   if (String(x) !== entry.string) throw new Error(`bit encoding lost ${entry.string}`);
 }
 
+// Array.prototype.sort with an inconsistent comparator (a sum that is not associative): the order
+// depends on V8's exact comparisons, which `sort_by_js_comparator` reproduces below 64 elements.
+const comparatorPool = [109.9, 109.7, 47.18181818181818, 44.13181818181818, 25, 37, 0.1, 0.2, 0.3, 1 / 3, 2 / 3];
+const comparatorSorts = Array.from({ length: 100 }, () => {
+  const n = 1 + Math.floor(next() * 63);
+  const items = Array.from({ length: n }, (_, id) => ({ id,
+    score: comparatorPool[Math.floor(next() * comparatorPool.length)] + (next() < 0.3 ? 0 : Math.floor(next() * 3)),
+    weight: next() < 0.5 ? 150 : next() < 0.5 ? 100 : 0 }));
+  const order = [...items].sort((a, b) => b.score + b.weight - a.score - a.weight).map(item => item.id);
+  return { scores: items.map(item => bits(item.score)), weights: items.map(item => bits(item.weight)), order };
+});
+
 const document = {
   generatedBy: "tools/kernel-parity/js-vectors.mjs",
   node: process.versions.node,
   v8: process.versions.v8,
-  unary, binary, strings, sorts, collations, keys, hashes,
+  unary, binary, strings, sorts, comparatorSorts, collations, keys, hashes,
 };
 // The Node and V8 versions are recorded but do not make the file stale.
 const comparable = text => text.replace(/"node": "[^"]*",\n "v8": "[^"]*",\n/, "");

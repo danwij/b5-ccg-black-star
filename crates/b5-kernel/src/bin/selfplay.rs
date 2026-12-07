@@ -42,6 +42,14 @@ fn field<'v>(value: &'v Value, key: &str) -> &'v Value {
     value.get(key).unwrap_or(&Value::Null)
 }
 
+/// Discovery's key for a decision's banned options: its event sequence and prompt, so a ban survives
+/// paging (each page is a new decision ID at the same sequence).
+fn ban_key(view: &Value) -> Option<String> {
+    let id = view.pointer("/pending/decisionId").and_then(Value::as_str)?;
+    let prompt = view.pointer("/pending/decision/prompt").and_then(Value::as_str).unwrap_or_default();
+    Some(format!("{}|{prompt}", id.rsplit_once('-').map_or(id, |(prefix, _)| prefix)))
+}
+
 fn guard_text(error: &EngineError) -> Option<String> {
     match error {
         EngineError::Unsupported(path) => Some((*path).to_owned()),
@@ -99,6 +107,8 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
         discovered: BTreeMap::new(),
     };
     let mut banned_options: HashMap<String, BTreeSet<String>> = HashMap::new();
+    // Discovery: applied decisions in a row that logged no event (a choice cycling without progress).
+    let (mut quiet, mut last_sequence) = (0_u32, -1_i64);
     let ended = |played: &mut Played, reason: &str, detail: String| {
         reason.clone_into(&mut played.reason);
         played.detail = detail;
@@ -123,7 +133,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
         let step = (|| -> Result<(Value, Value, Option<Value>), EngineError> {
             let mut observation = engine.project(&seat)?;
             if options.discover
-                && let Some(banned) = observation.pointer("/pending/decisionId").and_then(Value::as_str).and_then(|id| banned_options.get(id))
+                && let Some(banned) = ban_key(&observation).and_then(|key| banned_options.get(&key))
             {
                 // Options an earlier try of this decision found untranslated are not offered.
                 if let Some(menu) = observation.pointer_mut("/pending/decision/options").and_then(Value::as_array_mut) {
@@ -167,7 +177,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
             let mut decided = decided;
             // A plan that still names an option found untranslated: the heuristic picks among the rest.
             if options.discover
-                && let Some(banned) = input.observation.pointer("/pending/decisionId").and_then(Value::as_str).and_then(|id| banned_options.get(id))
+                && let Some(banned) = ban_key(&input.observation).and_then(|key| banned_options.get(&key))
                 && decided.command.pointer("/args/optionIds").and_then(Value::as_array).is_some_and(|ids| ids.iter().any(|id| id.as_str().is_some_and(|id| banned.contains(id))))
             {
                 decided.command = HeuristicAgent::new(content.clone())
@@ -176,6 +186,21 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
                         b5_kernel::agent::AgentError::Engine(error) => error,
                         b5_kernel::agent::AgentError::Rejected(message) => EngineError::Rejected(message),
                     })?;
+            }
+            // `B5_SELFPLAY_PLAN_OUT=file` with `B5_SELFPLAY_PLAN_FROM=n` appends the planner's state after
+            // each decision from n on, for parity triage.
+            if let (Ok(path), Some(from)) = (
+                std::env::var("B5_SELFPLAY_PLAN_OUT"),
+                std::env::var("B5_SELFPLAY_PLAN_FROM").ok().and_then(|n| n.parse::<usize>().ok()),
+            ) && played.decisions >= from
+            {
+                let row = json!({"index": played.decisions, "seat": seat, "path": decided.path, "command": decided.command,
+                    "revisions": agent.revisions, "failures": agent.failures, "plan": agent.plan(), "diagnostics": agent.diagnostics});
+                let mut file = fs::OpenOptions::new().create(true).append(true).open(path)
+                    .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+                file.write_all(format!("{row}
+").as_bytes())
+                    .map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
             }
             let diagnostics = agent
                 .diagnostics
@@ -234,9 +259,11 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
             fields.insert("matchId".into(), json!(engine.state.match_id));
             fields.insert("commandId".into(), json!(format!("selfplay-{}", played.decisions)));
         }
-        if played.first.len() < options.trace {
+        let traced = played.first.len() < options.trace;
+        if traced {
             let pruned = diagnostics.as_ref().is_some_and(|d| field(d, "unsupported").as_object().is_some_and(|u| !u.is_empty()));
-            played.first.push(json!({"seat": seat, "kind": field(&command, "kind"), "args": field(&command, "args"), "pruned": pruned}));
+            let path = diagnostics.as_ref().map_or(Value::Null, |d| field(d, "path").clone());
+            played.first.push(json!({"seat": seat, "kind": field(&command, "kind"), "args": field(&command, "args"), "pruned": pruned, "path": path}));
         }
         let shown = command.to_string();
         let command: MatchCommand = serde_json::from_value(command)?;
@@ -251,7 +278,19 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
                         eprintln!("  {} {} {}", event.sequence, event.r#type, event.summary);
                     }
                 }
+                // Discovery takes some commands back; a replay applies only the marked ones.
+                if traced && let Some(entry) = played.first.last_mut().and_then(Value::as_object_mut) {
+                    entry.insert("applied".to_owned(), Value::Bool(true));
+                }
                 played.decisions += 1;
+                if options.discover {
+                    quiet = if engine.state.sequence == last_sequence { quiet + 1 } else { 0 };
+                    last_sequence = engine.state.sequence;
+                    if quiet > 40 {
+                        let last = played.discovered.keys().next_back().cloned().unwrap_or_default();
+                        ended(&mut played, "stuck", format!("no progress for 40 decisions; last guard {last}"));
+                    }
+                }
             }
             Ok(result) => {
                 let message = result.error.map(|error| error.message).unwrap_or_default();
@@ -262,7 +301,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
                     engine = before;
                     let turn = played.turn.clone();
                     note(&mut played, &format!("rejected: {message}"), "apply", turn, 1);
-                    let decision = command.args.get("decisionId").and_then(Value::as_str).unwrap_or_default().to_owned();
+                    let decision = ban_key(&engine.project(&seat)?).unwrap_or_default();
                     let chosen: Vec<String> = command.args.get("optionIds").and_then(Value::as_array).into_iter().flatten()
                         .filter_map(|id| id.as_str().map(str::to_owned)).collect();
                     let seen = banned_options.entry(decision).or_default();
@@ -286,7 +325,7 @@ fn play(setup: &Value, content: &Arc<Content>, options: &Options) -> Result<Play
                         Some(ids) => ids.iter().filter_map(|id| id.as_str().map(str::to_owned)).collect(),
                         None => command.args.get("actionId").and_then(Value::as_str).map(str::to_owned).into_iter().collect(),
                     };
-                    let decision = command.args.get("decisionId").and_then(Value::as_str).unwrap_or_default().to_owned();
+                    let decision = ban_key(&engine.project(&seat)?).unwrap_or_default();
                     if let Some(card) = culprit {
                         engine.discovery_ban(&card);
                         continue 'game;

@@ -16,7 +16,7 @@ use crate::agent::{
 };
 use crate::model::{
     CommitmentRole, ConflictState, ConflictStateStatus, MatchState, PendingChoice, PhaseName,
-    js::{canonical_string, locale_compare},
+    js::{self, canonical_string, locale_compare},
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
@@ -1331,7 +1331,10 @@ impl Search<'_> {
                     0.0
                 }
             };
-            ranked.sort_by(|a, b| (b.score + weight(&b.id)).total_cmp(&(a.score + weight(&a.id))));
+            // TypeScript's comparator sum is not associative, so near-ties follow V8's comparisons.
+            if !js::sort_by_js_comparator(&mut ranked, |a, b| b.score + weight(&b.id) - a.score - weight(&a.id)) {
+                return self.engine(Err(EngineError::Unsupported("turn search: 64 or more ranked offers")));
+            }
             // Take offered participation before an unrelated draw ends a support-first schedule.
             let declared = branch.declaration.as_deref().is_some_and(|d| d != "decline");
             let immediate = if support_first

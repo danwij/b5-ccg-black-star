@@ -17,7 +17,7 @@ use super::{
 use crate::model::{
     AbilityName, ActionGrantKind, CardActionRecord, CardDefinition, CardInstance, CardType, Commitment,
     ConflictState, ConflictStateStatus, ContinuityCardPolicy, MarkName, NativeCharacterActionKind,
-    OngoingCardPolicy, ParticipationEffectKind, PhaseName, ZoneName,
+    OngoingCardPolicy, ParticipationEffectKind, PendingChoiceVisibility, PhaseName, ZoneName,
 };
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
@@ -248,6 +248,7 @@ impl Engine {
             .filter(|id| id.starts_with("lead:"))
             .collect();
         let mut lennan_options = Vec::new();
+        let mut activations = Vec::new();
         for option in options.iter() {
             let mut parts = option_id(option).split(':');
             if parts.next() != Some("activate") {
@@ -259,14 +260,15 @@ impl Engine {
             let kind = self
                 .behavior(card)?
                 .and_then(|behavior| activation_opportunity_kind(&behavior.id));
-            if kind == Some("repair-led-fleet") {
-                lennan_options.push((option_id(option).to_owned(), card));
-            } else {
-                guard(kind.is_some(), "actionOpportunityPreview: an activation")?;
+            match kind {
+                Some("repair-led-fleet") => lennan_options.push((option_id(option).to_owned(), card)),
+                Some("extra-conflict") => return unsupported("extraConflictOpportunityPreview"),
+                Some(kind) => activations.push((option_id(option).to_owned(), card, kind)),
+                None => {}
             }
         }
         let leads = if leads.len() <= 16 { leads } else { Vec::new() };
-        if leads.is_empty() && lennan_options.is_empty() {
+        if leads.is_empty() && lennan_options.is_empty() && activations.is_empty() {
             return Ok(());
         }
         let Some(context) = caught(self.character_opportunity_context(actor))? else {
@@ -275,6 +277,9 @@ impl Engine {
         let mut quotes = Vec::new();
         for (id, card) in lennan_options {
             quotes.push((id, caught(self.measure_lennan(actor, card, None, &context))?.flatten()));
+        }
+        for (id, card, kind) in activations {
+            quotes.push((id, caught(self.measure_activation(actor, card, kind, &context))?.flatten()));
         }
         for id in &leads {
             let mut parts = id.split(':').skip(1);
@@ -1028,6 +1033,44 @@ impl Engine {
         })))
     }
 
+    // ts: Engine.actionOpportunityPreview, for an activation without a selection
+    fn measure_activation(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        kind: &str,
+        context: &Context,
+    ) -> EngineResult<Option<Value>> {
+        let initial = &context.initial;
+        let player_tension = self.behavior(source)?.is_some_and(|b| b.id == "character.player-tension-signed-1");
+        let recruits = if kind == "purge-mark" { initial.planning_recruitments(actor)? } else { Vec::new() };
+        let mut q = initial.what_if_world(actor);
+        let Some(card) = q.state.instances.get(&source.id).cloned() else { return Ok(None) };
+        let behavior = q.behavior(&card)?;
+        let Some(ability) = behavior.as_ref().and_then(|b| super::action_options::activated_of(b)) else {
+            return Ok(None);
+        };
+        if !q.shared_activation_available(actor, &card, ability)? {
+            return Ok(None);
+        }
+        q.resolve_action(actor, &format!("activate:{}", source.id))?;
+        let mut walk = ActivationWalk {
+            actor,
+            source: &source.id,
+            kind,
+            context,
+            recruits: &recruits,
+            nodes: 0,
+            max_nodes: if player_tension { 96 } else { 48 },
+            max_plans: if player_tension { 32 } else { 16 },
+            plans: Vec::new(),
+        };
+        let complete = walk.step(q, Map::new(), 0)?;
+        Ok((complete && !walk.plans.is_empty()).then(|| {
+            json!({"kind": kind, "sourceRef": source.id, "before": context.before, "plans": walk.plans})
+        }))
+    }
+
     fn fleet_opportunity_plan(
         actor: &str, fleet_id: &str, context: &Context, world: &Self, before_view: Value,
     ) -> EngineResult<Value> {
@@ -1641,7 +1684,7 @@ impl Engine {
     }
 
     // ts: Engine.assertLeadershipLegal, for a fleet of the actor's own
-    fn leadership_legal(
+    pub(super) fn leadership_legal(
         &self,
         actor: &str,
         character_id: &str,
@@ -1993,4 +2036,129 @@ pub(super) fn control_delta(before: &Control, after: &Control, target: &str) -> 
         }
     }
     Ok(json!({ "conflicts": conflicts, "threats": threats, "losses": losses }))
+}
+
+/// The state of `actionOpportunityPreview`'s walk over an activation's own prompts.
+struct ActivationWalk<'a> {
+    actor: &'a str,
+    source: &'a str,
+    kind: &'a str,
+    context: &'a Context,
+    recruits: &'a [super::what_if::Recruit],
+    nodes: usize,
+    max_nodes: usize,
+    max_plans: usize,
+    plans: Vec<Value>,
+}
+
+impl ActivationWalk<'_> {
+    fn step(&mut self, world: Engine, selected: Map<String, Value>, depth: usize) -> EngineResult<bool> {
+        self.nodes += 1;
+        if self.nodes > self.max_nodes || depth > 4 {
+            return Ok(false);
+        }
+        let base = &self.context.initial.state;
+        if let Some(pending) = world.state.pending.clone() {
+            let flow = pending.flow().unwrap_or("");
+            let resume_text = |key: &str| pending.resume.get(key).and_then(Value::as_str).map(str::to_owned);
+            if pending.chooser_seat != self.actor
+                || pending.visibility != PendingChoiceVisibility::Public
+                || resume_text("instanceId").as_deref() != Some(self.source)
+                || !matches!(flow, "activate-target" | "activate-led-fleet" | "signed-delta" | "tension-destination" | "activate-purge-mark")
+                || (matches!(flow, "signed-delta" | "tension-destination") && resume_text("mode").as_deref() != Some("activate"))
+            {
+                return Ok(false);
+            }
+            for option in &pending.options {
+                let mut q = world.what_if_world(self.actor);
+                let mut pick = selected.clone();
+                if let Some(target) = pending.resume.get("targetId").filter(|v| !v.is_null()) {
+                    pick.insert("targetRef".to_owned(), json!(js_text(target)));
+                }
+                if let Some(seat) = pending.resume.get("destinationFactionSeat").filter(|v| !v.is_null()) {
+                    pick.insert("destinationFactionSeat".to_owned(), json!(js_text(seat)));
+                }
+                match flow {
+                    "activate-target" | "activate-led-fleet" => {
+                        pick.insert("targetRef".to_owned(), json!(option.id));
+                    }
+                    "signed-delta" => {
+                        let amount: f64 = option.id.get(6..).unwrap_or("").parse().unwrap_or(f64::NAN);
+                        pick.insert("signedAmount".to_owned(), number(amount)?);
+                    }
+                    "tension-destination" => {
+                        pick.insert("destinationFactionSeat".to_owned(), json!(option.id.get(5..).unwrap_or("")));
+                    }
+                    _ => {
+                        pick.insert("mark".to_owned(), json!(option.id));
+                    }
+                }
+                q.resolve_option(self.actor, pending.clone(), std::slice::from_ref(&option.id))?;
+                if !self.step(q, pick, depth + 1)? {
+                    return Ok(false);
+                }
+            }
+            return Ok(!pending.options.is_empty());
+        }
+        if !world.state.resume_stack.is_empty()
+            || self.plans.len() >= self.max_plans
+            || world.state.random_state != base.random_state
+            || world.state.random_log.len() != base.random_log.len()
+        {
+            return Ok(false);
+        }
+        let covered: BTreeSet<String> = self
+            .context
+            .before
+            .iter()
+            .filter_map(|row| row.get("id").and_then(Value::as_str).map(str::to_owned))
+            .collect();
+        let after = world.opportunity_control(self.actor, &covered)?;
+        let target = selected.get("targetRef").and_then(Value::as_str).unwrap_or(self.source).to_owned();
+        let mut impact = control_delta(&self.context.control, &after, &target)?;
+        let keys: BTreeSet<&str> = self.context.control.threats.iter().map(|t| t.key.as_str()).collect();
+        if let Some(threats) = impact.get_mut("threats").and_then(Value::as_array_mut) {
+            for threat in after.threats.iter().filter(|t| !keys.contains(t.key.as_str())) {
+                threats.push(json!({"attackerRef": threat.attacker, "targetRef": threat.target, "seatId": threat.seat_id,
+                    "damageBefore": 0, "damageAfter": number(threat.damage)?, "neutralizationBefore": false,
+                    "neutralizationAfter": threat.neutralized}));
+            }
+        }
+        let seat = faction(&world.state, self.actor)?;
+        let next = if self.kind == "purge-mark" { world.planning_recruitments(self.actor)? } else { Vec::new() };
+        let mut plan = Map::new();
+        for key in ["targetRef", "signedAmount", "destinationFactionSeat", "mark"] {
+            if let Some(value) = selected.get(key) {
+                plan.insert(key.to_owned(), value.clone());
+            }
+        }
+        plan.insert("outcome".to_owned(), json!({
+            "influenceCost": (seat.applied_influence - seat.temporary_influence - self.context.paid).max(0),
+            "power": world.opportunity_power_delta(&self.context.power)?,
+            "rating": world.opportunity_rating_delta(&self.context.power)?,
+            "after": world.known_transfers_with_war_agenda(self.actor)?,
+            "impact": impact,
+        }));
+        let mut recruits = Vec::new();
+        for recruit in self.recruits {
+            let view = recruit.card.get("viewRef");
+            let mut row = Map::new();
+            row.insert("card".to_owned(), recruit.card.clone());
+            if let Some(cost) = recruit.cost {
+                row.insert("beforeCost".to_owned(), number(cost)?);
+            }
+            if let Some(cost) = next.iter().find(|r| r.card.get("viewRef") == view).and_then(|r| r.cost) {
+                row.insert("afterCost".to_owned(), number(cost)?);
+            }
+            recruits.push(Value::Object(row));
+        }
+        plan.insert("recruits".to_owned(), Value::Array(recruits));
+        self.plans.push(Value::Object(plan));
+        Ok(true)
+    }
+}
+
+/// `String(value)` for a resume field.
+fn js_text(value: &Value) -> String {
+    value.as_str().map_or_else(|| value.to_string(), str::to_owned)
 }
