@@ -1,5 +1,6 @@
 //! Select a payment before the engine mutates balances or consumes grants.
 
+#[cfg(feature = "resident")]
 use serde_json::{Value, json};
 
 #[derive(Debug, PartialEq)]
@@ -45,6 +46,7 @@ pub fn plan_influence_payment(
     Ok((ordinary, temporary))
 }
 
+#[cfg(feature = "resident")]
 fn exact_units(value: f64) -> Option<i64> {
     if !value.is_finite() {
         return None;
@@ -57,6 +59,7 @@ fn exact_units(value: f64) -> Option<i64> {
     (units as f64 == value).then_some(units)
 }
 
+#[cfg(feature = "resident")]
 /// Ordinary influence is spent before a For the Good allowance.
 pub(crate) fn plan_basic_spend(seat: &Value, amount: i64) -> Option<(i64, i64)> {
     if amount < 0 {
@@ -91,6 +94,7 @@ pub(crate) fn plan_basic_spend(seat: &Value, amount: i64) -> Option<(i64, i64)> 
     (ordinary.checked_add(temporary_spent)? == amount).then_some((ordinary, temporary_spent))
 }
 
+#[cfg(feature = "resident")]
 /// A receipt's ordinary and temporary parts must add up to its amount.
 pub(crate) fn influence_split(receipt: &Value, amount: i64) -> Option<(i64, i64)> {
     let ordinary = receipt["ordinary"].as_i64()?;
@@ -99,6 +103,7 @@ pub(crate) fn influence_split(receipt: &Value, amount: i64) -> Option<(i64, i64)
         .then_some((ordinary, temporary))
 }
 
+#[cfg(feature = "resident")]
 /// Reduce the active scheduled influence rows that funded `temporary`.
 pub(crate) fn consume_scheduled_temporary(
     seat: &mut Value,
@@ -149,6 +154,7 @@ pub(crate) fn consume_scheduled_temporary(
     Ok(())
 }
 
+#[cfg(feature = "resident")]
 pub(crate) fn ordinary_payment_receipt(
     actor: &str,
     serial: u64,

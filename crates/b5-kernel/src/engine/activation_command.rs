@@ -741,6 +741,10 @@ fields
                     || (matches!(key.as_str(), "requireFactionEnhancement" | "requireConvertedType" | "requireTargetControlled" | "restoreCharacter")
                         && super::activation_options::watch_your_back(ability))
                     || (key == "specialistAction" && super::activation_options::justin_mark_doubling(ability))
+                    || (key == "specialistAction" && super::activation_options::darkness_shadow_transfer(ability))
+                    || (key == "specialistAction" && super::activation_options::dagool_transfer(ability))
+                    || (matches!(key.as_str(), "specialistAction" | "fleetTargetAnyFaction")
+                        && super::activation_options::alwyn_fleet_damage(ability))
                     || (matches!(key.as_str(), "policyAction" | "rotateTargetCost") && super::activation_options::ranger_training(ability))
                     || (key == "powerBroker" && super::activation_options::power_brokers(ability))
                     || (key == "rotateNamedCost" && super::activation_options::heralds_boost(ability))
@@ -817,6 +821,7 @@ fields
                     || (matches!(key.as_str(), "healing" | "chooseNormalHealing")
                         && super::activation_options::matheson_healing(ability))
                     || (key == "healing" && super::activation_options::doctor_standard_healing(ability))
+                    || (key == "healing" && super::activation_options::chambers_healing(ability))
                     || (key == "requireLeadingFleet" && super::activation_options::lennan_repair(ability))
                     || (key == "requireFactionEnhancement"
                         && super::activation_options::looking_ahead_inspection(ability))
@@ -830,6 +835,169 @@ fields
         )?;
         command_ops(ability)?;
         super::activation_options::supported(ability)
+    }
+
+    // ts: Engine.applySpecialistAction, dagool
+    fn begin_dagool_transfer(&mut self, actor: &str, source_id: &str, target_id: &str) -> EngineResult<()> {
+        let target = self.instance(target_id)?;
+        let mut pairs = Vec::new();
+        let destinations = self.dagool_destinations(actor, target)?;
+        for old in self.dagool_origins(actor, target) {
+            for next in &destinations {
+                pairs.push((old.clone(), next.clone()));
+            }
+        }
+        if pairs.is_empty() {
+            return Ok(());
+        }
+        let options: Vec<Value> = pairs.iter().enumerate()
+            .map(|(index, (old, next))| json!({"id": index.to_string(), "label": format!("{old} \u{2192} {next}")}))
+            .collect();
+        let source = self.instance(source_id)?;
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("dagool-transfer"));
+        resume.insert("sourceId".to_owned(), json!(source.id));
+        resume.insert("generation".to_owned(), json!(source.entry_generation));
+        resume.insert("targetId".to_owned(), json!(target.id));
+        resume.insert("targetGeneration".to_owned(), json!(target.entry_generation));
+        if let Some(action) = &self.context.current_source_action_id {
+            resume.insert("actionId".to_owned(), json!(action));
+        }
+        resume.insert("turn".to_owned(), json!(self.state.turn));
+        resume.insert("pairs".to_owned(), json!(pairs.iter().map(|(old, next)| json!({"old": old, "next": next})).collect::<Vec<_>>()));
+        let choice = self.choice(json!({
+            "questionSourceId": source.id, "chooserSeat": actor, "kind": "list", "optional": false,
+            "visibility": "public", "prompt": "Choose the old and new Diplomacy conflicts.",
+            "publicPrompt": format!("{} is moving a participant.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishPermissionAction, dagool-transfer
+    pub(crate) fn finish_dagool_transfer(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let (source_id, target_id) = (text("sourceId"), text("targetId"));
+        let live = |id: &str, key: &str| self.state.instances.get(id).is_some_and(|card| {
+            self.in_play(card) && Some(card.entry_generation) == resume.get(key).and_then(Value::as_i64)
+        });
+        if !live(&source_id, "generation")
+            || !live(&target_id, "targetGeneration")
+            || self.instance(&source_id)?.controller_seat != actor
+            || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || !super::helpers::action_active(&self.state, resume.get("actionId").and_then(Value::as_str))
+        {
+            return rejected("That character action changed.");
+        }
+        let pair = option.parse::<usize>().ok()
+            .and_then(|index| resume.get("pairs").and_then(Value::as_array).and_then(|pairs| pairs.get(index)));
+        let old = pair.and_then(|pair| pair.get("old")).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let next = pair.and_then(|pair| pair.get("next")).and_then(Value::as_str).unwrap_or_default().to_owned();
+        let target = self.instance(&target_id)?;
+        let (generation, target_key) = (target.entry_generation, target.id.clone());
+        if !self.dagool_origins(actor, target).contains(&old) || !self.dagool_destinations(actor, target)?.contains(&next) {
+            return rejected("That Diplomacy transfer changed.");
+        }
+        let saved: Vec<_> = self.conflict(&old)?.commitments.iter().filter(|entry| entry.instance_id == target_key).cloned().collect();
+        let Some(mut entry) = saved.iter().find(|entry| entry.role != crate::model::CommitmentRole::Leader).or(saved.first()).cloned() else {
+            return rejected("That Diplomacy transfer changed.");
+        };
+        let change = format!("dagool-transfer-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        self.conflict_mut(&old)?.commitments.retain(|entry| entry.instance_id != target_key);
+        entry.role = crate::model::CommitmentRole::Support;
+        entry.side_seat = actor.to_owned();
+        entry.participation_change_id = Some(change.clone());
+        let supported = entry.entry_generation.is_none_or(|entry| entry == generation);
+        self.conflict_mut(&next)?.commitments.push(entry);
+        self.note_participation_history(&target_key, generation, &next, supported)?;
+        let withdrawn: Vec<Value> = saved.iter().map(|entry| json!({"conflictId": old, "entry": entry})).collect();
+        self.record_benefit(json!({
+            "kind": "participationWithdrawal", "seatId": actor, "amount": 1, "targetInstanceId": target_key,
+            "targetEntryGeneration": generation, "effectTurn": self.state.turn, "addedParticipationId": change,
+            "withdrawnCommitments": withdrawn,
+        }))?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.beginActivateWithChoice, Alwyn's ability choice
+    fn prompt_alwyn_ability(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
+        let card = self.instance(instance_id)?;
+        let definition = self.def(card)?;
+        let mut options = Vec::new();
+        for ability in crate::model::ABILITIES {
+            let amount = self.reader().current_ability(card, &definition, ability)?;
+            let name = super::sponsor_costs::js_name(&ability).unwrap_or_default();
+            options.push(json!({"id": name, "label": format!("{name}: {} damage", js::number_to_string(amount))}));
+        }
+        let resume = super::helpers::literal(json!({
+            "flow": "alwyn-ability", "sourceId": card.id, "generation": card.entry_generation,
+        }))?;
+        let choice = self.choice(json!({
+            "questionSourceId": card.id, "chooserSeat": actor, "kind": "list", "optional": false,
+            "visibility": "public", "prompt": "Choose the ability Alwyn uses to deal damage.",
+            "publicPrompt": format!("{} is choosing Alwyn's ability.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, alwyn-ability
+    pub(crate) fn finish_alwyn_ability(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That ability selection changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?.to_owned();
+        let source = self.state.instances.get(&id).ok_or_else(changed)?;
+        let ability: Option<AbilityName> = serde_json::from_value(json!(option)).ok();
+        // ts: Engine.hiddenSourceReady
+        let ready = pending.resume.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+            && source.controller_seat == actor
+            && self.in_play(source)
+            && !source.face_down
+            && !source.rotated
+            && ((!source.neutralized && source.neutralized_at_turn != Some(self.state.turn))
+                || self.leaders_world_theo_allowed(source)?)
+            && !self.host_text_blanked(source)?
+            && !self.action_banned(source, "activate:default")?
+            && self.can_rotate_card_for_cost(source)?;
+        let Some(ability) = ability.filter(|_| ready) else {
+            return Err(changed());
+        };
+        self.instance_mut(&id)?.alwyn_ability = Some(ability);
+        // beginActivateWithChoice(actor, id, "default")
+        let behavior = self.behavior(self.instance(&id)?)?;
+        let activated = behavior.as_deref().and_then(|behavior| {
+            super::action_options::activation_choices(behavior).into_iter()
+                .find(|choice| choice.choice_id.as_deref() == Some("default"))
+                .or_else(|| super::action_options::activated_of(behavior))
+                .cloned()
+        });
+        let Some(activated) = activated else {
+            return rejected("That ability is not available.");
+        };
+        self.begin_activate_with_choice(actor, &id, activated)
+    }
+
+    // ts: Engine.applySpecialistAction, alwyn
+    fn apply_alwyn_damage(&mut self, actor: &str, instance_id: &str, target_id: Option<&str>) -> EngineResult<()> {
+        let target_id = target_id.ok_or(EngineError::Invariant("Alwyn: a target fleet"))?.to_owned();
+        let source = self.instance(instance_id)?;
+        let Some(ability) = source.alwyn_ability else {
+            return rejected("Choose Alwyn's damage ability.");
+        };
+        let outgoing = self.reader().current_ability(source, self.def(source)?.as_ref(), ability)?;
+        let target = self.instance(&target_id)?;
+        let incoming = self.reader().current_ability(target, self.def(target)?.as_ref(), AbilityName::Military)?;
+        self.instance_mut(instance_id)?.alwyn_ability = None;
+        let source_id = instance_id.to_owned();
+        self.with_discard_batch(|engine| {
+            let op = super::helpers::literal(json!({"op":"dealDamage","amount":crate::model::JsNumber(outgoing),"attack":false}))?;
+            engine.apply_ops(actor, &source_id, &[op], std::slice::from_ref(&target_id))?;
+            let op = super::helpers::literal(json!({"op":"dealDamage","amount":crate::model::JsNumber(incoming),"attack":false}))?;
+            engine.apply_ops(actor, &source_id, &[op], std::slice::from_ref(&source_id))
+        })
     }
 
     // ts: Engine.beginActivateWithChoice
@@ -865,6 +1033,10 @@ fields
         if self.host_text_blanked(card)? {
             return rejected("That ability is not available while its text is blanked.");
         }
+        if super::activation_options::alwyn_fleet_damage(&activated) && card.alwyn_ability.is_none() {
+            return self.prompt_alwyn_ability(actor, instance_id);
+        }
+        let card = self.instance(instance_id)?;
         if activated.rotate && !self.can_rotate_for_activation(card, actor)? {
             return rejected("Unrest prevents rotating that location.");
         }
@@ -2610,6 +2782,17 @@ fields
             let marks = variable_amount.ok_or(EngineError::Invariant("Justin: a mark snapshot"))?;
             let op = super::helpers::literal(json!({"op":"addMark","mark":"shadow","amount":marks}))?;
             self.apply_ops(actor,instance_id,&[op],&targets)?;
+        } else if super::activation_options::alwyn_fleet_damage(activated) {
+            self.apply_alwyn_damage(actor, instance_id, target_id)?;
+        } else if super::activation_options::dagool_transfer(activated) {
+            let target = target_id.ok_or(EngineError::Invariant("Dagool: a target"))?.to_owned();
+            self.begin_dagool_transfer(actor, instance_id, &target)?;
+        } else if super::activation_options::darkness_shadow_transfer(activated) {
+            // ts: Engine.applySpecialistAction, darkness
+            let purge = super::helpers::literal(json!({"op":"purgeMark","mark":"shadow","amount":1}))?;
+            self.apply_ops(actor, instance_id, &[purge], &targets)?;
+            let gain = super::helpers::literal(json!({"op":"addMark","mark":"shadow","amount":1}))?;
+            self.apply_ops(actor, instance_id, &[gain], &[instance_id.to_owned()])?;
         } else if super::activation_options::master_lost_rotation(activated) {
             let target = self.instance(target_id.ok_or(EngineError::Invariant("Master Manipulation: target"))?)?;
             if !self.master_lost_host(target)? || !self.can_rotate_card_for_cost(target)? {

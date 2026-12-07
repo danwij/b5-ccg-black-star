@@ -3582,7 +3582,7 @@ impl Engine {
             "resolutionDouble" => self.apply_resolution_double(targets),
             "raceDrink" => self.apply_race_drink(actor, source_id, op, targets),
             "ongoingCard" => self.apply_ongoing_card(actor, source_id, op, targets),
-            "continuityCard" => self.apply_continuity_card(actor, source_id, op),
+            "continuityCard" => self.apply_continuity_card(actor, source_id, op, targets),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),
             "reverseLastUnrestChange" => {
                 let race = op.get("race").and_then(Value::as_str);
