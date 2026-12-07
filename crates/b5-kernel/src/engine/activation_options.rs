@@ -1110,7 +1110,8 @@ fields.keys().find(|&key| {
                 && !(name == "discardTarget" && dodger_lost_aftermath(ability))
                 && !(name == "grantAlternateOpposition" && gobel_opposition(ability))
                 && !(name == "suppressOppositionAtResolution" && milashi_suppression(ability))
-                && !(name == "loseInfluence" && kullenbrak_event_gain(ability)))
+                && !(name == "loseInfluence" && kullenbrak_event_gain(ability))
+                && !(name == "skipNextReady" && ability.supplied_participation == Some(true)))
                 || (name == "dealDamage" && op.get("attack").and_then(Value::as_bool) == Some(true))).then_some(name),
 "activation options: an untranslated effect op",
         )?;

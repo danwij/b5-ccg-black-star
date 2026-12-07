@@ -240,6 +240,7 @@ pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
                 && !(name == "grantAlternateOpposition" && super::activation_options::gobel_opposition(ability))
                 && !(name == "suppressOppositionAtResolution" && super::activation_options::milashi_suppression(ability))
                 && !(name == "loseInfluence" && super::activation_options::kullenbrak_event_gain(ability))
+                && !(name == "skipNextReady" && ability.supplied_participation == Some(true))
                 && !(name == "readyAction" && (super::activation_options::sector_90_ready(ability).is_some()
                     || super::activation_options::repeating_lasers_ready(ability).is_some()
                     || super::activation_options::katai_ready(ability).is_some()
