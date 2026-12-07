@@ -1173,6 +1173,16 @@ impl Engine {
             return self.prompt_inspection_review(actor, source, &cards, inspection_page(option)?, DeckOrHand::Deck, Some(context));
         }
         if review
+            && context.get("kind").and_then(Value::as_str) == Some("verdict-review")
+            && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
+        {
+            if option == "done" {
+                return self.prompt_deep_scan_verdict(actor, &context);
+            }
+            let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(Value::Null))?;
+            return self.prompt_inspection_review(actor, source, &entries, inspection_page(option)?, DeckOrHand::Hand, Some(context));
+        }
+        if review
             && context.get("kind").and_then(Value::as_str) == Some("hand-entry")
             && let Some(source) = resume.get("sourceId").and_then(Value::as_str)
         {
@@ -1379,5 +1389,122 @@ impl Engine {
         self.context.recording_event_effects = previous;
         recorded?;
         self.finish_telepathic_inspection(&scan.conflict_id)
+    }
+}
+
+impl Engine {
+    // ts: Engine.beginInspectionVerdict, deep-scan
+    pub(super) fn begin_deep_scan(&mut self, id: &str) -> EngineResult<()> {
+        self.conflict_mut(id)?.inspection_reward_done = Some(true);
+        let conflict = self.conflict(id)?;
+        let actor = conflict.initiator_seat.clone();
+        let source = conflict.card_instance_id.clone()
+            .ok_or(EngineError::Unsupported("Deep Scan: no inspection source"))?;
+        let margin = conflict.support - conflict.opposition;
+        let target = self.live_conflict_card_target(conflict).map(|card| (card.id.clone(), card.entry_generation));
+        let Some(seat) = conflict.target_faction_seat.clone() else {
+            return Ok(());
+        };
+        if margin < 10 {
+            return Ok(());
+        }
+        let mut entries = Vec::new();
+        let mut names = Vec::new();
+        for card in self.hand(&seat)? {
+            names.push(self.def(card)?.name.clone());
+            entries.push(IdGenerationKey { id: card.id.clone(), key: card.secret_key.clone(), generation: card.entry_generation });
+        }
+        if entries.is_empty() {
+            return Ok(());
+        }
+        let mut context = object(json!({
+            "kind":"verdict-review","mode":"deep-scan","conflictId":id,"sourceId":source,"seatId":seat,
+            "remaining":margin.div_euclid(10),
+        }))?;
+        if let Some((target_id, generation)) = target {
+            context.insert("targetId".to_owned(), json!(target_id));
+            context.insert("targetGeneration".to_owned(), json!(generation));
+        }
+        context.insert("entries".to_owned(), json!(entry_refs(&entries)));
+        self.begin_inspection_review(&actor, &source, &entries, &names, DeckOrHand::Hand)?;
+        if let Some(pending) = self.state.pending.as_mut() {
+            pending.resume.insert("inspectionNext".to_owned(), Value::Object(context))?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.promptInspectionVerdict, deep-scan
+    fn prompt_deep_scan_verdict(&mut self, actor: &str, context: &Value) -> EngineResult<()> {
+        let conflict_id: String = literal(context.get("conflictId").cloned().unwrap_or(Value::Null))?;
+        let seat: String = literal(context.get("seatId").cloned().unwrap_or(Value::Null))?;
+        let remaining = context.get("remaining").and_then(Value::as_i64).unwrap_or_default();
+        let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(json!([])))?;
+        let entries: Vec<_> = entries.into_iter().filter(|entry| self.scan_entry_live(&seat, entry)).collect();
+        if entries.is_empty() || remaining <= 0 {
+            return self.finish_telepathic_inspection(&conflict_id);
+        }
+        let options = entries.iter().map(|entry| {
+            Ok(json!({"id":entry.id,"label":self.def(self.instance(&entry.id)?)?.name}))
+        }).collect::<EngineResult<Vec<_>>>()?;
+        let mut resume = object(context.clone())?;
+        resume.insert("entries".to_owned(), json!(entry_refs(&entries)));
+        resume.insert("flow".to_owned(), json!("conflict-verdict-choice"));
+        let choice = self.choice(json!({
+            "chooserSeat":actor,"kind":"list","optional":false,"visibility":"chooser",
+            "prompt":format!("Choose a card for the bottom of the draw pile ({remaining} remaining)."),
+            "publicPrompt":"Choose from the reviewed cards.",
+            "options":options,"min":1,"max":1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveInspectionVerdict, deep-scan
+    pub(super) fn answer_deep_scan_verdict(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let context = serde_json::to_value(&pending.resume).map_err(|error| EngineError::Unrepresentable(error.to_string()))?;
+        if context.get("mode").and_then(Value::as_str) != Some("deep-scan") {
+            return Err(EngineError::Unsupported("resolveInspectionVerdict: a verdict other than Deep Scan"));
+        }
+        let conflict_id: String = literal(context.get("conflictId").cloned().unwrap_or(Value::Null))?;
+        let source: String = literal(context.get("sourceId").cloned().unwrap_or(Value::Null))?;
+        let Some(conflict) = self.state.conflicts.iter().find(|conflict| conflict.id == conflict_id) else {
+            return Err(EngineError::Rejected("That conflict result is no longer available.".to_owned()));
+        };
+        if !self.state.instances.contains_key(&source) {
+            return Err(EngineError::Rejected("That conflict result is no longer available.".to_owned()));
+        }
+        if actor != conflict.initiator_seat {
+            return Err(EngineError::Rejected("Only the conflict initiator may choose.".to_owned()));
+        }
+        let seat: String = literal(context.get("seatId").cloned().unwrap_or(Value::Null))?;
+        let remaining = context.get("remaining").and_then(Value::as_i64).unwrap_or_default();
+        let entries: Vec<IdGenerationKey> = literal(context.get("entries").cloned().unwrap_or(json!([])))?;
+        let entry = entries.iter().find(|entry| entry.id == option);
+        let live = match (entry, self.state.instances.get(option)) {
+            (Some(entry), Some(card)) => entry.generation == card.entry_generation && entry.key == card.secret_key,
+            _ => false,
+        };
+        if !live || remaining <= 0 {
+            return Err(EngineError::Rejected("That inspected entry changed.".to_owned()));
+        }
+        let card = self.instance(option)?;
+        if card.zone != ZoneName::Hand || self.zone_seat(card) != seat {
+            return Err(EngineError::Rejected("Choose an inspected hand card.".to_owned()));
+        }
+        self.move_zone(option, ZoneName::Deck)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self.instance_mut(option)?;
+        card.face_down = true;
+        card.secret_key = format!("deck-{option}-{serial}");
+        let mut order: Vec<String> = self.state.deck_order.get(&seat).into_iter().flatten()
+            .filter(|id| id.as_str() != option).cloned().collect();
+        order.push(option.to_owned());
+        self.set_deck_order(&seat, order)?;
+        let rest: Vec<_> = entries.iter().filter(|entry| entry.id != option).cloned().collect();
+        let mut next = object(context)?;
+        next.insert("remaining".to_owned(), json!(remaining - 1));
+        next.insert("entries".to_owned(), json!(entry_refs(&rest)));
+        self.prompt_deep_scan_verdict(actor, &Value::Object(next))
     }
 }

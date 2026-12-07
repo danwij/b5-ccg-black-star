@@ -1734,6 +1734,7 @@ impl Engine {
                     | "event-chosen-influence"
                     | "event-conflict-retarget"
                     | "hand-inspection"
+                    | "conflict-verdict-choice"
                     | "retain-top-entry"
                     | "typed-hand-discard"
                     | "inspected-hand-entry"
@@ -2378,6 +2379,9 @@ impl Engine {
             }
             Some("typed-hand-discard") => {
                 return self.finish_typed_hand_discard(actor, &option, pending);
+            }
+            Some("conflict-verdict-choice") => {
+                return self.answer_deep_scan_verdict(actor, pending, &option);
             }
             Some("follow-hand-player") => {
                 return self.answer_precision_strike_hand(actor, pending, &option);
