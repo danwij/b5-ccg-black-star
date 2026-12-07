@@ -1040,8 +1040,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
             json(engine.event_modes(arguments.text(0)?, arguments.card(1)?)?)
         }
         "feintSheridans" if args.len() == 1 => {
-            engine.feint_sheridans_guard(arguments.text(0)?)?;
-            json(Vec::<String>::new())
+            json(engine.feint_sheridans(arguments.text(0)?)?)
         }
         "hiddenAgentSources" if args.len() == 1 => {
             json(engine.hidden_agent_sources(arguments.text(0)?)?)

@@ -654,10 +654,7 @@ impl Engine {
             self.activation_options(actor, &mut collected)?;
         }
         self.control_bid_guards(actor, &mut collected)?;
-        let feint: Vec<String> = Vec::new();
-        if !mercenary {
-            self.feint_sheridans_guard(actor)?;
-        }
+        let feint = if mercenary { Vec::new() } else { self.feint_sheridans(actor)? };
         self.filtered_options(collected, &feint)
     }
 
