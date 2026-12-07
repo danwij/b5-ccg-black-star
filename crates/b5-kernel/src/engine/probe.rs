@@ -4593,6 +4593,17 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 None => json(serde_json::json!({"$undefined": true})),
             }
         }
+        "applyWarAgendaRewards" if args.len() == 1 => {
+            let id = args.first().and_then(|conflict| conflict.get("id").unwrap_or(conflict).as_str())
+                .ok_or_else(|| arguments.error(0, "expected a conflict"))?;
+            mutate(engine, |copy| copy.apply_war_agenda_rewards(id))
+        }
+        "assetOpportunityPreviews" if (2..=3).contains(&args.len()) => {
+            match engine.asset_opportunity_previews(arguments.text(0)?, arguments.card(1)?, arguments.optional_text(2)?)? {
+                Some(quotes) => json(quotes),
+                None => json(serde_json::json!({"$undefined": true})),
+            }
+        }
         "economyProtectionPreviews" if (2..=3).contains(&args.len()) => {
             match engine.economy_protection_previews(arguments.text(0)?, arguments.card(1)?, arguments.optional_text(2)?)? {
                 Some(quotes) => json(quotes),

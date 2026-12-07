@@ -1409,7 +1409,7 @@ impl Engine {
     }
 
     // ts: Engine.conflictIsContested, with no duel modifier (guarded in strength)
-    fn conflict_is_contested(
+    pub(super) fn conflict_is_contested(
         &self,
         conflict: &ConflictState,
         opposing_participants: usize,
