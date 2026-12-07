@@ -769,6 +769,9 @@ fields
                     || (key == "beneficiaryOnly" && super::activation_options::shadow_medallion_search(ability))
                     || (matches!(key.as_str(), "beneficiaryOnly" | "attachedHostBeneficiary" | "corpsFatherSearch")
                         && super::activation_options::corps_father_search(ability))
+                    || (key == "deckService" && super::activation_options::promotion_buyout(ability))
+                    || (matches!(key.as_str(), "deckService" | "conflictMustTargetController" | "oppositionOnly")
+                        && super::activation_options::unity_opposition(ability))
                     || (matches!(key.as_str(), "medicalService" | "otherPlayerInfluenceCost")
                         && super::activation_options::medical_activation(ability))
                     || (matches!(key.as_str(), "healing" | "targetActorAmbassadorInjured")
@@ -2543,6 +2546,33 @@ fields
             self.open_shadow_medallion_search(actor, instance_id)?;
         } else if super::activation_options::corps_father_search(activated) {
             self.begin_father_search(actor, instance_id)?;
+        } else if super::activation_options::promotion_buyout(activated) {
+            let host = self.instance(instance_id)?.attached_to.clone()
+                .ok_or(EngineError::Invariant("Now He's Ready: the host"))?;
+            let seat = faction(&self.state, actor)?;
+            let price = self.promotion_cost(seat, self.instance(&host)?, None)?;
+            if let Some(error) = self.pay_influence(actor, price)? {
+                return rejected(&error);
+            }
+            self.instance_mut(instance_id)?.ongoing_promotion = None;
+            self.move_zone(instance_id, ZoneName::Hand)?;
+            let card = self.instance_mut(instance_id)?;
+            card.attached_to = None;
+            card.face_down = true;
+        } else if super::activation_options::unity_opposition(activated) {
+            let conflict_id = target_id.ok_or(EngineError::Invariant("United We Stand: a conflict"))?.to_owned();
+            let card = self.instance(instance_id)?;
+            let amount = card.effect_counters.as_ref().and_then(|counters| counters.get("unity")).copied().unwrap_or(0);
+            let id = format!("unity-{}", self.state.next_serial);
+            let entry = super::helpers::literal(json!({
+                "id": id, "sourceInstanceId": card.id, "sourceGeneration": card.entry_generation, "actorSeat": actor,
+                "turn": self.state.turn, "cardActionId": self.context.current_source_action_id,
+                "amount": amount, "role": "oppose", "contests": true,
+            }))?;
+            self.state.next_serial += 1;
+            let conflict = self.state.conflicts.iter_mut().find(|c| c.id == conflict_id)
+                .ok_or(EngineError::Invariant("United We Stand: the conflict"))?;
+            conflict.strength_adjustments.get_or_insert_default().push(entry);
         } else if super::activation_options::nejokk_opposition(activated) {
             let strength = self.nejokk_conflict_strength(target_id)?
                 .ok_or_else(|| EngineError::Rejected("Choose an opposable conflict.".to_owned()))?;

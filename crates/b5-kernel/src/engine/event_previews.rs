@@ -489,6 +489,9 @@ impl Engine {
         let flow = pending.flow().unwrap_or("");
         if flow == PLANNING_BOUNDARY {
             self.state.pending = None;
+            if self.context.crossed_deck.get() {
+                return Err(EngineError::Rejected("Replacement planning cannot cross an unknown deck boundary.".to_owned()));
+            }
             return emit(self, &steps);
         }
         // A redacted public world can traverse a response with only its native decline.
@@ -989,6 +992,7 @@ impl Engine {
         let mut options = Vec::new();
         for option in &pending.options {
             let mut child = query.what_if_world(actor);
+            child.context.public_conscription_deck.clone_from(&query.context.public_conscription_deck);
             child.state.pending = None;
             let resolved = child.resolve_option(&pending.chooser_seat, pending.clone(), std::slice::from_ref(&option.id));
             match resolved {
@@ -1023,9 +1027,6 @@ impl Engine {
         if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
             return Ok(None);
         }
-        if kind == "conscription" {
-            return Err(EngineError::Unsupported("eventOpportunityPreview: conscription"));
-        }
         caught_row(self.measure_event_opportunity(actor, source, kind))
     }
 
@@ -1038,13 +1039,25 @@ impl Engine {
         }
     }
 
+    /// The known conscription follow-ups: transfers and the seat's own next-turn conflicts.
+    fn conscription_after(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        let mut after = self.known_transfer_opportunities(actor, false, false)?;
+        after.extend(self.opportunity_next_turn(actor)?.known_conflict_opportunities(&[actor.to_owned()], 2, false)?);
+        Ok(after)
+    }
+
     fn measure_event_opportunity(&self, actor: &str, source: &CardInstance, kind: &str) -> EngineResult<Option<Value>> {
+        let conscription = kind == "conscription";
         let initial = self.planning_world(actor)?;
         let power = initial.opportunity_power()?;
         let unrest = faction(&initial.state, actor)?.unrest;
-        let before = initial.opportunity_after(actor, kind)?;
+        let before = if conscription { initial.conscription_after(actor)? } else { initial.opportunity_after(actor, kind)? };
         let mut prepared = initial.what_if_world(actor);
         let spent = prepared.paid_influence(actor)?;
+        if conscription {
+            prepared.context.public_conscription_deck = Some(actor.to_owned());
+        }
+        let previous_plays: BTreeSet<String> = initial.state.event_plays.iter().map(|play| play.id.clone()).collect();
         prepared.finish_play(actor, &source.id, None)?;
         let mut measure = |query: &mut Engine| -> EngineResult<Option<Value>> {
             let mut settled: Option<Engine> = None;
@@ -1052,18 +1065,165 @@ impl Engine {
                 settled = Some(q.clone());
                 Ok(())
             })?;
-            let Some(q) = settled else { return Ok(None) };
+            let Some(mut q) = settled else { return Ok(None) };
             let cost = (q.paid_influence(actor)? - spent).max(0);
-            let case = json!({
-                "weight": 1, "entered": false, "unrestBefore": unrest,
-                "unrestAfter": faction(&q.state, actor)?.unrest,
-                "power": q.opportunity_power_delta(&power)?, "rating": q.opportunity_rating_delta(&power)?,
-                "after": q.opportunity_after(actor, kind)?,
+            let plain_case = |q: &Engine, after: Vec<Value>| -> EngineResult<Value> {
+                Ok(json!({
+                    "weight": 1, "entered": false, "unrestBefore": unrest,
+                    "unrestAfter": faction(&q.state, actor)?.unrest,
+                    "power": q.opportunity_power_delta(&power)?, "rating": q.opportunity_rating_delta(&power)?,
+                    "after": after,
+                }))
+            };
+            let played = q.state.event_plays.iter().any(|play| {
+                !previous_plays.contains(&play.id) && play.source_instance_id.as_deref() == Some(source.id.as_str())
             });
-            Ok(Some(json!({"kind": kind, "influenceCost": cost, "before": before, "cases": [case]})))
+            if !conscription || !played {
+                let after = q.opportunity_after(actor, kind)?;
+                return Ok(Some(json!({"kind": kind, "influenceCost": cost, "before": before,
+                    "cases": [plain_case(&q, after)?]})));
+            }
+            if self.state.submitted_deck_lists.as_ref().and_then(|lists| lists.get(actor)).is_none() {
+                return Ok(None);
+            }
+            let knowledge = self.imperial_quote_deck_knowledge(actor, &initial)?;
+            let Some(remaining) = knowledge.remaining.as_ref().filter(|_| knowledge.composition_exact) else {
+                return Ok(None);
+            };
+            let race = faction(&q.state, actor)?.race.clone();
+            let mut eligible: Vec<(String, i64)> = Vec::new();
+            for entry in remaining.iter().filter(|entry| entry.count > 0) {
+                let Some(definition) = self.content.definition(&entry.definition_id) else { continue };
+                if definition.printed_race.as_deref() != Some(race.as_str()) {
+                    continue;
+                }
+                let id = q.make_instance(actor, &entry.definition_id, ZoneName::Deck)?;
+                let legal = q.conscription_eligible(actor, q.instance(&id)?)?;
+                q.state.instances.remove(&id);
+                if legal {
+                    eligible.push((entry.definition_id.clone(), entry.count));
+                }
+            }
+            if eligible.len() > 24 {
+                return Ok(None);
+            }
+            let copies: i64 = eligible.iter().map(|(_, count)| count).sum();
+            let mut cases = Vec::new();
+            if copies == 0 {
+                let after = q.conscription_after(actor)?;
+                cases.push(plain_case(&q, after)?);
+            }
+            let ids: BTreeSet<String> = eligible.iter().map(|(id, _)| id.clone()).collect();
+            let Some(probabilities) = first_eligible_probabilities(&knowledge, &ids) else {
+                return Ok(None);
+            };
+            for (definition_id, _) in &eligible {
+                let chance = probabilities.get(definition_id).copied().unwrap_or(0.0);
+                if chance == 0.0 {
+                    continue;
+                }
+                let mut world = q.what_if_world(actor);
+                world.context.public_conscription_deck = Some(actor.to_owned());
+                let card = world.make_instance(actor, definition_id, ZoneName::Deck)?;
+                world
+                    .state
+                    .deck_order
+                    .insert(actor.to_owned(), vec![card.clone()])
+                    .map_err(|_| EngineError::Invariant("a deck order key"))?;
+                world.begin_conscription(actor, &source.id)?;
+                let mut branches: Vec<Value> = Vec::new();
+                let mut collect = |native: &mut Engine| -> EngineResult<()> {
+                    native.replacement_followup_branches(actor, 1, &mut |done, _| {
+                        let entered = done.state.instances.get(&card).is_some_and(|card| done.in_play(card));
+                        branches.push(json!({
+                            "definitionId": definition_id, "weight": number(chance * copies as f64)?,
+                            "entered": entered, "unrestBefore": unrest,
+                            "unrestAfter": faction(&done.state, actor)?.unrest,
+                            "power": done.opportunity_power_delta(&power)?,
+                            "rating": done.opportunity_rating_delta(&power)?,
+                            "after": done.conscription_after(actor)?,
+                        }));
+                        Ok(())
+                    })
+                };
+                let entry = world.state.pending.clone().filter(|p| p.flow() == Some("conscript-entry"));
+                if let Some(entry) = entry {
+                    for option in entry.options.iter().take(8) {
+                        let mut target = world.what_if_world(actor);
+                        target.state = world.state.clone();
+                        target.context.public_conscription_deck = Some(actor.to_owned());
+                        let pending = target.state.pending.take().unwrap_or_else(|| entry.clone());
+                        target.finish_conscript_entry(actor, &pending, &option.id)?;
+                        collect(&mut target)?;
+                    }
+                } else {
+                    collect(&mut world)?;
+                }
+                if branches.is_empty() {
+                    return Ok(None);
+                }
+                cases.extend(branches);
+            }
+            Ok(Some(json!({"kind": kind, "influenceCost": cost, "before": before, "cases": cases,
+                "remainingCards": knowledge.total_cards, "eligibleCopies": copies})))
         };
         initial.public_play_response_preview(actor, prepared, &mut measure)
     }
+}
+
+// ts: firstEligibleProbabilities (deck-knowledge.ts)
+/// The chance each eligible definition is the first eligible card of the deck.
+fn first_eligible_probabilities(
+    knowledge: &crate::model::DeckKnowledge,
+    eligible: &BTreeSet<String>,
+) -> Option<indexmap::IndexMap<String, f64>> {
+    if !knowledge.composition_exact {
+        return None;
+    }
+    let remaining = knowledge.remaining.as_ref()?;
+    let mut pool: indexmap::IndexMap<String, i64> =
+        remaining.iter().map(|entry| (entry.definition_id.clone(), entry.count)).collect();
+    let mut fixed: std::collections::BTreeMap<i64, String> = std::collections::BTreeMap::new();
+    for known in &knowledge.known_positions {
+        if fixed.contains_key(&known.position) {
+            return None;
+        }
+        let count = pool.get(&known.definition_id).copied().unwrap_or(0);
+        if count < 1 {
+            return None;
+        }
+        pool.insert(known.definition_id.clone(), count - 1);
+        fixed.insert(known.position, known.definition_id.clone());
+    }
+    let mut unknown: i64 = pool.values().sum();
+    let mut survival = 1.0_f64;
+    let mut out: indexmap::IndexMap<String, f64> = indexmap::IndexMap::new();
+    let mut position = 0;
+    while position < knowledge.total_cards && survival > 1e-12 {
+        if let Some(known) = fixed.get(&position) {
+            if eligible.contains(known) {
+                *out.entry(known.clone()).or_insert(0.0) += survival;
+                survival = 0.0;
+            }
+            position += 1;
+            continue;
+        }
+        if unknown <= 0 {
+            return None;
+        }
+        let mut chance = 0.0_f64;
+        for (id, count) in &pool {
+            if eligible.contains(id) && *count > 0 {
+                let share = *count as f64 / unknown as f64;
+                chance += share;
+                *out.entry(id.clone()).or_insert(0.0) += survival * share;
+            }
+        }
+        survival *= (1.0 - chance).max(0.0);
+        unknown -= 1;
+        position += 1;
+    }
+    Some(out)
 }
 
 /// One conflict's support and oppose capacity per active seat.
