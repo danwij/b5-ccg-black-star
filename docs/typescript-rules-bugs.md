@@ -282,11 +282,9 @@ United Front is also attached to the ambassador, while R2:p130:e3 says it target
 
 - **Result:** The menu offers the card, but choosing it is refused with "Requires a controlled Techno-mage." Same test as bug 25. The line that should check this has not been looked up.
 
-## Seen in games, not yet checked in TypeScript
+## Seen in games
 
-This was seen in Rust self-play in discovery mode, which leaves out options Rust cannot handle yet, so it may be a side effect of that.
-
-- **Games without a winner.** Seven of 188 games ran to turns 35-41 and hit the 400-decision limit; finished games ended around turn 17. Five of the seven involve `centauri-shadows`, so bug 3 (the Shadow War blocks Major Victory) may be the reason. Not checked.
+- **Games without a winner.** Seven of 188 self-play games reach turns 30-41 without a winner; finished games end around turn 17. The TypeScript player does the same with the same decks and seeds, so it is not a port error. Two of them were played to the end in TypeScript: both players ran out of cards, at turns 61 and 66. The likely reason is weak play or decks, not a rule. Whether bug 1 (neutralized cards stay rotated) or bug 3 (the Shadow War blocks Major Victory) plays a part has not been checked. The same games should be replayed after those fixes.
 
 ## Questions that need a ruling or source check
 

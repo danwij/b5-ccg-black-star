@@ -5,11 +5,14 @@ use super::{
     action_options::activated_of,
     activation_options::supported,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction},
+    helpers::{controlled, faction, literal},
+    stat_reads::led_fleet_ids,
     participation::number,
     sponsor_costs::Price,
 };
-use crate::model::{CardInstance, CardType, ConflictStateStatus, MarkName, ZoneName};
+use crate::model::{
+    AbilityName, CardInstance, CardType, ConflictStateStatus, MarkName, SupportOrOppose, TurnRuleKind, ZoneName,
+};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -506,5 +509,116 @@ impl Engine {
             }
         }
         Ok(Some(out))
+    }
+}
+
+impl Engine {
+    // ts: Engine.abilityDevelopmentPreview, a Leadership gain on its target's led fleets
+    /// The Military each led fleet gains; a fleet only Growth in Chaos plans to lead is quoted
+    /// with the leader it would follow and the gain it would get without the boost.
+    pub(super) fn leadership_gain_quotes(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        target: &CardInstance,
+        amount: f64,
+    ) -> EngineResult<Vec<Value>> {
+        let existing: Vec<String> = led_fleet_ids(&self.state, target).into_iter().map(str::to_owned).collect();
+        let turn = self.state.turn;
+        let can_plan = self.behavior(source)?.is_some_and(|b| b.id == "agenda.growth-in-chaos")
+            && !target.rotated
+            && target.neutralized_at_turn != Some(turn)
+            && existing.is_empty()
+            && !(self.mark_total(target, MarkName::Doom)? > 0.0
+                && !self.active_turn_rules(TurnRuleKind::DoomRotationDamage).is_empty())
+            && self.state.conflicts.iter().any(|c| {
+                c.status == ConflictStateStatus::Initiated && !c.face_down && !c.multi_side && c.r#type == "military"
+            });
+        let mut fleets: Vec<&CardInstance> = Vec::new();
+        if can_plan {
+            for card in controlled(&self.state.instances, actor) {
+                if card.zone == ZoneName::Support && self.def(card)?.primary_type == CardType::Fleet {
+                    fleets.push(card);
+                }
+            }
+        } else {
+            fleets.extend(existing.iter().filter_map(|id| self.state.instances.get(id)));
+        }
+        fleets.retain(|fleet| fleet.controller_seat == actor && !fleet.neutralized);
+        if fleets.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut boosted = self.clone();
+        boosted.instance_mut(&target.id)?.continuous.push(literal(json!({
+            "ability": "leadership", "amount": number(amount)?, "until": "endOfTurn",
+            "sourceId": source.id, "createsPsi": false,
+        }))?);
+        let led = |base: &Engine, fleet: &CardInstance| -> EngineResult<Engine> {
+            let mut world = base.clone();
+            {
+                let leader = world.instance_mut(&target.id)?;
+                leader.rotated = true;
+                leader.leader_of = Some(fleet.id.clone());
+                leader.additional_leader_of = None;
+            }
+            let action = world.begin_card_action(&target.id, "lead")?;
+            for record in world.state.source_actions.iter_mut().flatten() {
+                if record.id == action {
+                    record.leading_fleet_id = Some(fleet.id.clone());
+                    record.leading_fleet_generation = Some(fleet.entry_generation);
+                }
+            }
+            Ok(world)
+        };
+        let military = |world: &Engine, fleet_id: &str| -> EngineResult<f64> {
+            let card = world.instance(fleet_id)?;
+            world.reader().current_ability(card, world.def(card)?.as_ref(), AbilityName::Military)
+        };
+        let mut out = Vec::new();
+        for fleet in fleets {
+            let followup = !existing.contains(&fleet.id);
+            if followup {
+                match boosted.leadership_legal(actor, &target.id, &fleet.id) {
+                    Err(EngineError::Rejected(_)) => continue,
+                    other => other?,
+                }
+            }
+            let before = military(self, &fleet.id)?;
+            let after = if followup { military(&led(&boosted, fleet)?, &fleet.id)? } else { military(&boosted, &fleet.id)? };
+            let mut alternative = 0.0;
+            if followup {
+                match self.leadership_legal(actor, &target.id, &fleet.id) {
+                    Err(EngineError::Rejected(_)) => {}
+                    Err(error) => return Err(error),
+                    Ok(()) => alternative = (military(&led(self, fleet)?, &fleet.id)? - before).max(0.0),
+                }
+            }
+            let mut quote = self.development_target(source, fleet, AbilityName::Military, (after - before).max(0.0))?;
+            if followup {
+                let own = self.reader().current_ability(target, self.def(target)?.as_ref(), AbilityName::Military)?;
+                if let Some(entries) = quote.get_mut("conflicts").and_then(Value::as_array_mut) {
+                    for entry in entries {
+                        let conflict = entry.get("conflictId").and_then(Value::as_str)
+                            .and_then(|id| self.state.conflicts.iter().find(|c| c.id == id));
+                        let role: Option<SupportOrOppose> = entry.get("role").cloned()
+                            .and_then(|role| serde_json::from_value(role).ok());
+                        if let (Some(conflict), Some(role)) = (conflict, role)
+                            && self.can_participate(target, conflict, role, &target.controller_seat)?
+                        {
+                            let current = entry.get("sourceContribution").and_then(Value::as_f64).unwrap_or(0.0);
+                            if let Some(fields) = entry.as_object_mut() {
+                                fields.insert("sourceContribution".to_owned(), number(current + own)?);
+                            }
+                        }
+                    }
+                }
+                if let Some(fields) = quote.as_object_mut() {
+                    fields.insert("followupLeaderRef".to_owned(), json!(target.id));
+                    fields.insert("alternativeAmount".to_owned(), number(alternative)?);
+                }
+            }
+            out.push(quote);
+        }
+        Ok(out)
     }
 }
