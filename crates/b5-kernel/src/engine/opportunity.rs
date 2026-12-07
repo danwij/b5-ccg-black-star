@@ -112,13 +112,13 @@ pub(super) struct PowerRow {
 
 /// `characterOpportunityContext`: one authorized baseline per menu.
 #[derive(Debug)]
-struct Context {
-    initial: Engine,
-    control: Control,
-    power: Vec<PowerRow>,
+pub(super) struct Context {
+    pub(super) initial: Engine,
+    pub(super) control: Control,
+    pub(super) power: Vec<PowerRow>,
     /// The known transfer opportunities before the action.
-    before: Vec<Value>,
-    paid: i64,
+    pub(super) before: Vec<Value>,
+    pub(super) paid: i64,
 }
 
 impl Engine {
@@ -248,6 +248,7 @@ impl Engine {
             .filter(|id| id.starts_with("lead:"))
             .collect();
         let mut lennan_options = Vec::new();
+        let mut sheridans = Vec::new();
         let mut activations = Vec::new();
         for option in options.iter() {
             let mut parts = option_id(option).split(':');
@@ -262,13 +263,13 @@ impl Engine {
                 .and_then(|behavior| activation_opportunity_kind(&behavior.id));
             match kind {
                 Some("repair-led-fleet") => lennan_options.push((option_id(option).to_owned(), card)),
-                Some("extra-conflict") => return unsupported("extraConflictOpportunityPreview"),
+                Some("extra-conflict") => sheridans.push((option_id(option).to_owned(), card)),
                 Some(kind) => activations.push((option_id(option).to_owned(), card, kind)),
                 None => {}
             }
         }
         let leads = if leads.len() <= 16 { leads } else { Vec::new() };
-        if leads.is_empty() && lennan_options.is_empty() && activations.is_empty() {
+        if leads.is_empty() && lennan_options.is_empty() && sheridans.is_empty() && activations.is_empty() {
             return Ok(());
         }
         let Some(context) = caught(self.character_opportunity_context(actor))? else {
@@ -277,6 +278,9 @@ impl Engine {
         let mut quotes = Vec::new();
         for (id, card) in lennan_options {
             quotes.push((id, caught(self.measure_lennan(actor, card, None, &context))?.flatten()));
+        }
+        for (id, card) in sheridans {
+            quotes.push((id, self.extra_conflict_opportunity_preview(actor, card, Some(&context), None)?));
         }
         for (id, card, kind) in activations {
             quotes.push((id, caught(self.measure_activation(actor, card, kind, &Selection::default(), &context))?.flatten()));
@@ -722,7 +726,7 @@ impl Engine {
     }
 
     // ts: Engine.characterOpportunityContext
-    fn character_opportunity_context(&self, actor: &str) -> EngineResult<Context> {
+    pub(super) fn character_opportunity_context(&self, actor: &str) -> EngineResult<Context> {
         let initial = self.planning_world(actor)?;
         let control = initial.opportunity_control(actor, &BTreeSet::new())?;
         let power = initial.opportunity_power()?;
@@ -1060,7 +1064,7 @@ impl Engine {
             return Ok(None);
         }
         if kind == "extra-conflict" {
-            return unsupported("extraConflictOpportunityPreview");
+            return self.extra_conflict_opportunity_preview(actor, source, None, None);
         }
         let Some(context) = caught(self.character_opportunity_context(actor))? else {
             return Ok(None);
@@ -1103,7 +1107,7 @@ impl Engine {
                 Stage::Mark => pick.mark = Some(id.to_owned()),
             }
             let quote = match kind {
-                "extra-conflict" => return unsupported("extraConflictOpportunityPreview"),
+                "extra-conflict" => self.extra_conflict_opportunity_preview(actor, source, Some(&context), None)?,
                 "repair-led-fleet" => self.lennan_opportunity_with(actor, source, pick.target.as_deref(), &context)?,
                 _ => caught(self.measure_activation(actor, source, kind, &pick, &context))?.flatten(),
             };
