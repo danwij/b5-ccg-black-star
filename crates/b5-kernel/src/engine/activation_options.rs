@@ -4090,13 +4090,17 @@ impl Engine {
             && self.context.planning_actor.is_none()
             && self.public_development_quote_safe()
             && self.character_opportunity_eligible(actor, card)?
-            && self.no_war_tension(card)?
-            && let Some(fields) = option.as_object_mut()
         {
-            fields.insert(
-                "characterOpportunity".to_owned(),
-                json!({"kind": "no-war-tension", "sourceRef": card.id}),
-            );
+            let preview = if self.no_war_tension(card)? {
+                Some(json!({"kind": "no-war-tension", "sourceRef": card.id}))
+            } else {
+                self.character_opportunity(actor, card)?
+            };
+            if let Some(preview) = preview
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("characterOpportunity".to_owned(), preview);
+            }
         }
         if !self.context.offers_only
             && matches!(behavior.id.as_str(),
@@ -4352,32 +4356,8 @@ impl Engine {
                 cards.push(card);
             }
         }
-        self.character_opportunity_guard(actor, &cards)?;
         for card in cards {
             self.activation_option(actor, card, collected)?;
-        }
-        Ok(())
-    }
-
-    /// `characterOpportunityPreviews` has an entry only for these three characters, and only
-    /// Sinclair's "no war tension" answer is translated.
-    fn character_opportunity_guard(
-        &self,
-        actor: &str,
-        cards: &[&CardInstance],
-    ) -> EngineResult<()> {
-        if self.context.offers_only
-            || self.context.planning_actor.is_some()
-            || !self.public_development_quote_safe()
-        {
-            return Ok(());
-        }
-        for card in cards {
-            if self.character_opportunity_eligible(actor, card)?
-                && !self.no_war_tension(card)?
-            {
-                return Err(EngineError::Unsupported("characterOpportunityPreview"));
-            }
         }
         Ok(())
     }
