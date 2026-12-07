@@ -484,9 +484,14 @@ impl Engine {
                 .then(|| pending.options.first().and_then(|option| option.id.split(':').next()))
                 .flatten()
                 .and_then(|id| self.state.instances.get(id));
-            if chaos_source.is_some() {
-                return Err(EngineError::Unsupported("contextualControlPreviews: chaos"));
-            }
+            let chaos = match chaos_source {
+                Some(source) => self.drakh_control_previews(
+                    actor,
+                    source,
+                    super::drakh_exchange::DrakhQuote { chaos: true, ..Default::default() },
+                )?,
+                None => None,
+            };
             let extra = self.extra_conflict_choice_previews(actor, pending)?;
             let priority = self.deck_priority_choices(actor, pending)?;
             for option in &pending.options {
@@ -497,6 +502,12 @@ impl Engine {
                 }
                 if let Some(preview) = extra.as_ref().and_then(|map| map.get(&option.id)) {
                     fields.insert("actionOpportunity".into(), preview.clone());
+                }
+                if let Some(quotes) = &chaos {
+                    let kept: Vec<&Value> = quotes.iter()
+                        .filter(|quote| quote.get("targetRef").and_then(Value::as_str) == Some(option.id.as_str()))
+                        .collect();
+                    fields.insert("contextualControl".into(), json!(kept));
                 }
                 match self.gestalt_allocation_preview(pending, &option.id)? {
                     Some(preview) => {
@@ -561,8 +572,18 @@ impl Engine {
         if matches!(flow.as_str(), "entry-mark-purge" | "zathras-replacement-return" | "zathras-entry-transfer") {
             return Err(EngineError::Unsupported("replacementFollowupPreview"));
         }
-        if matches!(flow.as_str(), "replacement-transfer" | "replacement-aftermaths") {
-            return Err(EngineError::Unsupported("complexReplacementPreview"));
+        if chooser && matches!(flow.as_str(), "replacement-transfer" | "replacement-aftermaths") {
+            let opts = resume.get("opts");
+            let flag = |key: &str| opts.and_then(|opts| opts.get(key)).and_then(Value::as_bool) == Some(true);
+            match (source_of("targetId"), source_of("replacementId")) {
+                (Some(target), Some(incoming)) => {
+                    let preview = self.complex_replacement_preview(
+                        pending.chooser_seat.as_str(), target, incoming, flag("free"), flag("transferMarks"),
+                    )?;
+                    d.insert("replacement".into(), to_json(&preview)?);
+                }
+                _ => return Err(EngineError::Unsupported("complexReplacementPreview: a missing card")),
+            }
         }
         if flow == "declare-psi-inspection"
             && let Some(source) = source_of("sourceId")

@@ -873,14 +873,6 @@ impl Engine {
             if enhancement.is_some_and(|e| e.team_player == Some(true)) && self.in_play(source) {
                 return unsupported("teamPlayerSources");
             }
-            // canDeclareAgainstFirstOnes and tableAgendaLegal (agendas only)
-            if source.zone == ZoneName::Agenda
-                && let Some(agenda) = behavior.agenda.as_ref()
-                && (agenda.declare_against_first_ones == Some(true)
-                    || agenda.declaration_conflict.is_some())
-            {
-                return unsupported("agenda declarations");
-            }
             // canDeclareRecapture
             if phase_conflict
                 && enhancement.is_some_and(|e| e.recapture_location_conflict == Some(true))
@@ -1350,6 +1342,7 @@ impl Engine {
             }
             options.push(Value::Object(option));
         }
+        options.extend(self.agenda_declaration_options(&seat_id, first, unrestricted)?);
         let printed_ids: Vec<(String, i64)> = controlled(&self.state.instances, &seat_id)
             .map(|source| (source.id.clone(), source.entry_generation))
             .collect();
@@ -1728,6 +1721,7 @@ impl Engine {
                     | "knowledge-power-outcome"
                     | "drakh-declaration"
                     | "printed-conflict-target"
+                    | "requested-agenda-target"
                     | "participant-tactic-target"
                     | "conflict-modifier-payment"
                     | "crusade-pile"
@@ -1736,6 +1730,8 @@ impl Engine {
                     | "aftermath-target"
                     | "aftermath-recovery"
                     | "drakh-pawn-target"
+                    | "drakh-exchange"
+                    | "chaos"
                     | "repair-amount"
                     | "isa-ambassador-repair"
                     | "ready-action-cost"
@@ -1815,6 +1811,7 @@ impl Engine {
                     | "build-pick"
                     | "conversion-initiation-rotation"
                     | "replacement-discard-cost"
+                    | "replacement-transfer"
                     | "ongoing-counter"
                     | "response-card"
                     | "entry-policy-selection"
@@ -1935,7 +1932,6 @@ impl Engine {
         ) {
             return Err(match flow {
                 Some("mercenary-action") => EngineError::Unsupported("resolveOptionNative: mercenary-action"),
-                Some("chaos") => EngineError::Unsupported("resolveOptionNative: chaos"),
                 other => EngineError::unsupported_named(
                     "resolveOptionNative: an untranslated flow",
                     other.unwrap_or("none"),
@@ -1968,6 +1964,10 @@ impl Engine {
         }
         if flow == Some("conflict-verdict-ability") {
             return self.finish_question_authority_ability(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("requested-agenda-target") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_requested_agenda(actor, pending, option);
         }
         if flow == Some("printed-conflict-target") {
             let option = option_ids.first().map_or("", String::as_str);
@@ -2518,6 +2518,9 @@ impl Engine {
         if flow == Some("replacement-discard-cost") {
             return self.finish_replacement_discard(actor, pending, option_ids);
         }
+        if flow == Some("replacement-transfer") {
+            return self.finish_replacement_transfer(actor, pending, option_ids);
+        }
         if flow == Some("conversion-initiation-rotation") {
             return self.finish_initiation_rotation(actor, pending, &option);
         }
@@ -2645,8 +2648,14 @@ impl Engine {
         if flow == Some("aftermath") {
             return self.resolve_aftermath(actor, &option);
         }
+        if flow == Some("drakh-exchange") {
+            return self.finish_drakh_exchange(actor, &option, pending);
+        }
         if flow == Some("drakh-pawn-target") {
             return self.finish_drakh_pawn_target(actor, &option, pending);
+        }
+        if flow == Some("chaos") {
+            return self.finish_chaos(&option);
         }
         if let Some(
             flow @ ("faction-conflict-target"
@@ -2742,4 +2751,274 @@ fn has_media_word(text: &str) -> bool {
         !before.is_some_and(|c| c.is_alphanumeric() || c == '_')
             && !after.is_some_and(|c| c.is_alphanumeric() || c == '_')
     })
+}
+
+impl Engine {
+    // ts: Engine.canDeclareAgainstFirstOnes
+    fn can_declare_against_first_ones(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+        if source.controller_seat != actor
+            || source.zone != ZoneName::Agenda
+            || source.face_down
+            || self.host_text_blanked(source)?
+            || !self.behavior(source)?.is_some_and(|b| {
+                b.agenda.as_ref().is_some_and(|a| a.declare_against_first_ones == Some(true))
+            })
+            || !(self.state.shadow_war
+                || self.state.shadow_war_has_begun == Some(true)
+                || self.state.shadow_vorlon_influence_locked)
+        {
+            return Ok(false);
+        }
+        let seat = faction(&self.state, actor)?;
+        Ok(self.faction_mark_total(seat, crate::model::MarkName::Shadow)? == 0.0
+            && self.faction_mark_total(seat, crate::model::MarkName::Vorlon)? == 0.0)
+    }
+
+    /// `promptConflict`'s First One and table agenda options.
+    fn agenda_declaration_options(&self, seat_id: &str, first: bool, unrestricted: bool) -> EngineResult<Vec<Value>> {
+        let mut options = Vec::new();
+        if !first {
+            return Ok(options);
+        }
+        if unrestricted {
+            for source in controlled(&self.state.instances, seat_id) {
+                if source.zone == ZoneName::Agenda && self.can_declare_against_first_ones(seat_id, source)? {
+                    for (target, name) in [("shadow", "Shadows"), ("vorlon", "Vorlons")] {
+                        options.push(json!({
+                            "id": format!("declare-first-one:{}:{}:{target}", source.id, source.entry_generation),
+                            "label": format!("Declare a Military conflict against the {name}"),
+                        }));
+                    }
+                }
+            }
+        }
+        for source in controlled(&self.state.instances, seat_id) {
+            if source.zone == ZoneName::Agenda && self.table_agenda_legal(seat_id, source)? {
+                let cost = self.agenda_declaration_cost(source)?;
+                options.push(json!({
+                    "id": format!("declare-table-agenda:{}:{}", source.id, source.entry_generation),
+                    "influenceCost": JsNumber(cost),
+                    "label": format!("Apply {} influence: initiate {}",
+                        crate::model::js::number_to_string(cost), self.def(source)?.name),
+                }));
+            }
+        }
+        Ok(options)
+    }
+
+    // ts: Engine.resolveDeclare, declare-table-agenda
+    pub(super) fn begin_table_agenda(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let illegal = || EngineError::Rejected("That agenda conflict is not legal.".to_owned());
+        let mut parts = option.split(':').skip(1);
+        let id = parts.next().unwrap_or("");
+        let generation = parts.next().unwrap_or("");
+        let source = self.state.instances.get(id).ok_or_else(illegal)?;
+        if generation.parse::<f64>().ok() != Some(source.entry_generation as f64)
+            || !self.table_agenda_legal(actor, source)?
+        {
+            return Err(illegal());
+        }
+        let behavior = self.behavior(source)?.ok_or_else(illegal)?;
+        let agenda = behavior.agenda.as_ref().ok_or_else(illegal)?;
+        let spec = agenda.declaration_conflict.as_ref().ok_or_else(illegal)?;
+        if spec.targeted == Some(true) {
+            let source = source.clone();
+            return self.prompt_requested_agenda(actor, &source);
+        }
+        let eyes = agenda.condition_agenda.as_ref()
+            .and_then(|kind| serde_json::to_value(kind).ok())
+            .is_some_and(|kind| kind == "eyes");
+        let (kind, behavior_id) = (spec.r#type.clone(), spec.behavior_id.clone());
+        let master = self.ongoing_kind(source)? == Some(OngoingCardPolicy::MasterAll);
+        let cost = self.agenda_declaration_cost(source)?;
+        let generated = self.conflict_source(source)?;
+        if let Some(error) = self.pay_influence(actor, cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        // TypeScript reads the cost again after paying; payment does not change it.
+        let cost = self.agenda_declaration_cost(self.instance(id)?)?;
+        let partial: Map<String, Value> = super::helpers::literal(json!({
+            "generatedSource": generated, "origin": "agenda", "initiatorSeat": actor, "type": kind,
+            "alternateParticipationAbilities": if master { json!(["diplomacy", "intrigue", "military", "psi"]) } else { json!([]) },
+            "cardInstanceId": null, "behaviorId": behavior_id, "faceDown": false, "resolveFirst": false,
+            "rewardMargin": null, "multiSide": !eyes && !master, "war": false, "automaticOpposition": 0,
+            "initiationInfluenceCost": JsNumber(cost),
+        }))?;
+        self.add_conflict(&partial)?;
+        self.state.cursor += 1;
+        self.prompt_conflict()
+    }
+
+    // ts: Engine.meddlingOptions
+    fn meddling_options(&self, actor: &str) -> EngineResult<Vec<(String, String)>> {
+        let own = faction(&self.state, actor)?.race.clone();
+        let mut races: Vec<String> = Vec::new();
+        for seat in active_factions(&self.state) {
+            if seat.race != own && !races.contains(&seat.race) {
+                races.push(seat.race.clone());
+            }
+        }
+        let mut options = Vec::new();
+        for kind in ["intrigue", "diplomacy", "military"] {
+            let behavior_id = format!("conflict.meddling-{kind}");
+            for race in &races {
+                let seats: Vec<String> = active_factions(&self.state)
+                    .filter(|seat| &seat.race == race)
+                    .map(|seat| seat.seat_id.clone())
+                    .collect();
+                let mut allowed = true;
+                for seat in &seats {
+                    allowed = allowed && self.isa_declaration_allowed(actor, kind, &behavior_id, Some(seat), None)?;
+                }
+                if allowed {
+                    options.push((format!("{kind}:{race}"), format!("{kind} conflict targeting {race}")));
+                }
+            }
+        }
+        Ok(options)
+    }
+
+    // ts: Engine.finishContinuityCard, meddle-type
+    pub(crate) fn finish_meddle_type(&mut self, actor: &str, option: &str, pending: &PendingChoice) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default();
+        let source = self.state.instances.get(id)
+            .filter(|source| resume.get("generation").and_then(Value::as_f64) == Some(source.entry_generation as f64)
+                && resume.get("turn").and_then(Value::as_f64) == Some(self.state.turn as f64))
+            .ok_or_else(|| EngineError::Rejected("That effect entry expired.".to_owned()))?;
+        if !self.table_agenda_legal(actor, source)?
+            || !self.meddling_options(actor)?.iter().any(|(choice, _)| choice == option)
+        {
+            return Err(EngineError::Rejected("That agenda conflict choice changed.".to_owned()));
+        }
+        let (kind, race) = option.split_once(':')
+            .ok_or_else(|| EngineError::Rejected("That agenda conflict choice changed.".to_owned()))?;
+        let cost = self.agenda_declaration_cost(source)?;
+        let generated = self.conflict_source(source)?;
+        if let Some(error) = self.pay_influence(actor, cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let partial: Map<String, Value> = super::helpers::literal(json!({
+            "generatedSource": generated, "origin": "agenda", "initiatorSeat": actor, "type": kind,
+            "cardInstanceId": null, "behaviorId": format!("conflict.meddling-{kind}"), "faceDown": false,
+            "resolveFirst": false, "rewardMargin": null, "multiSide": false, "war": false,
+            "automaticOpposition": 0, "initiationInfluenceCost": JsNumber(cost),
+        }))?;
+        let conflict_id = self.add_conflict(&partial)?;
+        self.conflict_mut(&conflict_id)?.target_race = Some(race.to_owned());
+        self.state.cursor += 1;
+        self.prompt_conflict()
+    }
+
+    // ts: Engine.promptRequestedAgenda
+    fn prompt_requested_agenda(&mut self, actor: &str, source: &CardInstance) -> EngineResult<()> {
+        if self.continuity_kind(source)? == Some(ContinuityCardPolicy::Meddle) {
+            let options: Vec<Value> = self.meddling_options(actor)?.into_iter()
+                .map(|(id, label)| json!({"id": id, "label": label}))
+                .collect();
+            if options.is_empty() {
+                return Err(EngineError::Rejected("No legal meddling conflict targets.".to_owned()));
+            }
+            let name = self.def(source)?.name.clone();
+            let mut resume = Map::new();
+            resume.insert("flow".to_owned(), json!("continuity-card"));
+            resume.insert("kind".to_owned(), json!("meddle-type"));
+            resume.insert("sourceId".to_owned(), json!(source.id));
+            resume.insert("generation".to_owned(), json!(source.entry_generation));
+            resume.insert("turn".to_owned(), json!(self.state.turn));
+            if let Some(play) = self.context.aftermath_play_context_id.as_ref() {
+                resume.insert("aftermathPlayId".to_owned(), json!(play));
+            }
+            let choice = self.choice(
+                json!({
+                    "questionSourceId": source.id, "chooserSeat": actor, "kind": "list", "optional": false,
+                    "visibility": "public", "prompt": format!("Choose an effect of {name}."),
+                    "publicPrompt": format!("{} is resolving {name}.", self.name(actor)),
+                    "options": options, "min": 1, "max": 1,
+                }),
+                super::helpers::literal(Value::Object(resume))?,
+            )?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        let options: Vec<Value> = active_factions(&self.state)
+            .filter(|seat| seat.seat_id != actor)
+            .map(|seat| json!({"id": seat.seat_id, "label": self.name(&seat.seat_id)}))
+            .collect();
+        let choice = self.choice(
+            json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "public",
+                "prompt": "Choose the target of the Intrigue conflict.",
+                "publicPrompt": format!("{} is choosing a conflict target.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }),
+            super::helpers::literal(json!({
+                "flow": "requested-agenda-target", "sourceId": source.id, "generation": source.entry_generation,
+            }))?,
+        )?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishRequestedAgenda
+    fn finish_requested_agenda(&mut self, actor: &str, pending: &PendingChoice, target: &str) -> EngineResult<()> {
+        let changed = || EngineError::Rejected("That agenda conflict target changed.".to_owned());
+        let id = pending.resume.get("sourceId").and_then(Value::as_str).ok_or_else(changed)?;
+        let source = self.state.instances.get(id).ok_or_else(changed)?;
+        if pending.resume.get("generation").and_then(Value::as_f64) != Some(source.entry_generation as f64)
+            || !self.table_agenda_legal(actor, source)?
+            || !active_factions(&self.state).any(|seat| seat.seat_id == target && target != actor)
+        {
+            return Err(changed());
+        }
+        let (kind, behavior_id) = self.behavior(source)?
+            .and_then(|b| b.agenda.as_ref().and_then(|a| a.declaration_conflict.as_ref())
+                .map(|spec| (spec.r#type.clone(), spec.behavior_id.clone())))
+            .ok_or_else(changed)?;
+        let master = self.ongoing_kind(source)? == Some(OngoingCardPolicy::MasterAll);
+        let cost = self.agenda_declaration_cost(source)?;
+        let generated = self.conflict_source(source)?;
+        if let Some(error) = self.pay_influence(actor, cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let cost = self.agenda_declaration_cost(self.instance(id)?)?;
+        let partial: Map<String, Value> = super::helpers::literal(json!({
+            "generatedSource": generated, "origin": "agenda", "initiatorSeat": actor, "type": kind,
+            "alternateParticipationAbilities": if master { json!(["diplomacy", "intrigue", "military", "psi"]) } else { json!([]) },
+            "cardInstanceId": null, "behaviorId": behavior_id, "faceDown": false, "resolveFirst": false,
+            "rewardMargin": 5, "multiSide": false, "war": false, "automaticOpposition": 0,
+            "initiationInfluenceCost": JsNumber(cost),
+        }))?;
+        let conflict_id = self.add_conflict(&partial)?;
+        self.conflict_mut(&conflict_id)?.target_faction_seat = Some(target.to_owned());
+        self.state.cursor += 1;
+        self.prompt_conflict()
+    }
+
+    // ts: Engine.resolveDeclare, declare-first-one
+    pub(super) fn begin_first_one_declaration(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let illegal = || EngineError::Rejected("That First One declaration is not legal.".to_owned());
+        let mut parts = option.split(':').skip(1);
+        let id = parts.next().unwrap_or("");
+        let generation = parts.next().unwrap_or("");
+        let target = parts.next().unwrap_or("");
+        let source = self.state.instances.get(id).ok_or_else(illegal)?;
+        if generation.parse::<f64>().ok() != Some(source.entry_generation as f64)
+            || !self.can_declare_against_first_ones(actor, source)?
+            || (target != "shadow" && target != "vorlon")
+        {
+            return Err(illegal());
+        }
+        let generated = self.conflict_source(source)?;
+        let partial: Map<String, Value> = super::helpers::literal(json!({
+            "generatedSource": generated, "origin": "agenda", "initiatorSeat": actor, "type": "military",
+            "cardInstanceId": null, "behaviorId": "conflict.against-the-first-ones", "elderTarget": target,
+            "alternateParticipationAbilities": [], "locationsCapturedIds": [], "locationsNeutralizedIds": [],
+            "revealedCardId": null, "faceDown": false, "resolveFirst": false, "rewardMargin": null,
+            "multiSide": false, "war": false, "automaticOpposition": 0,
+        }))?;
+        self.add_conflict(&partial)?;
+        self.state.cursor += 1;
+        self.prompt_conflict()
+    }
 }

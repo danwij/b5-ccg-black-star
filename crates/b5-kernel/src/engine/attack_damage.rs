@@ -383,6 +383,41 @@ impl Engine {
 
     // ts: Engine.attachedMarkTotal, without `raw`
     pub(crate) fn attached_mark_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
+        let total = self.attached_mark_total_raw(card, mark)?;
+        // ts: Engine.unpurgeableAgendaMarks
+        let mut protected = 0.0;
+        if let Some(seat) = self
+            .state
+            .factions
+            .iter()
+            .find(|seat| seat.ambassador_instance_id.as_deref() == Some(card.id.as_str()))
+        {
+            for source in controlled(&self.state.instances, &seat.seat_id) {
+                if source.zone != ZoneName::Agenda
+                    || source.face_down
+                    || self.host_text_blanked(source)?
+                {
+                    continue;
+                }
+                if let Some(agenda) = self.behavior(source)?.and_then(|b| b.agenda.clone())
+                    && agenda.unpurgeable_ambassador_marks == Some(true)
+                {
+                    protected += agenda
+                        .ambassador_marks
+                        .as_ref()
+                        .map_or(0.0, |marks| mark_in(marks, mark));
+                }
+            }
+        }
+        let purged = card
+            .purged_attached_marks
+            .as_ref()
+            .map_or(0.0, |marks| mark_in(marks, mark));
+        Ok(0f64.max(total - protected - purged) + protected)
+    }
+
+    // ts: Engine.attachedMarkTotal with `raw`
+    pub(crate) fn attached_mark_total_raw(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
         let turn = self.state.turn;
         let temporary = |card: &CardInstance| -> f64 {
             card.temporary_mark_grants
@@ -455,36 +490,7 @@ impl Engine {
             }
             total += temporary(attached);
         }
-        // ts: Engine.unpurgeableAgendaMarks
-        let mut protected = 0.0;
-        if let Some(seat) = self
-            .state
-            .factions
-            .iter()
-            .find(|seat| seat.ambassador_instance_id.as_deref() == Some(card.id.as_str()))
-        {
-            for source in controlled(&self.state.instances, &seat.seat_id) {
-                if source.zone != ZoneName::Agenda
-                    || source.face_down
-                    || self.host_text_blanked(source)?
-                {
-                    continue;
-                }
-                if let Some(agenda) = self.behavior(source)?.and_then(|b| b.agenda.clone())
-                    && agenda.unpurgeable_ambassador_marks == Some(true)
-                {
-                    protected += agenda
-                        .ambassador_marks
-                        .as_ref()
-                        .map_or(0.0, |marks| mark_in(marks, mark));
-                }
-            }
-        }
-        let purged = card
-            .purged_attached_marks
-            .as_ref()
-            .map_or(0.0, |marks| mark_in(marks, mark));
-        Ok(0f64.max(total - protected - purged) + protected)
+        Ok(total)
     }
 
     // ts: Engine.factionHasDoomMark
