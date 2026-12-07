@@ -981,15 +981,13 @@ impl Engine {
         card.controller_seat = actor.to_owned();
         card.face_down = true;
         let immediate = self.state.immediate_declaration.as_ref();
-        if immediate.is_some() {
-            return unsupported("resolveDeclare: an immediate declaration");
-        }
+        let immediate_extra = immediate.is_some_and(|frame| frame.normal_slot != Some(true));
         let extra_used = faction(&self.state, actor)?
             .extra_card_conflicts_used
             .is_some_and(|used| used != 0);
         let mut partial = Map::new();
-        partial.insert("agendaRoundSeparateReveal".to_owned(), json!(true));
-        partial.insert("additionalDeclaration".to_owned(), json!(extra_used));
+        partial.insert("agendaRoundSeparateReveal".to_owned(), json!(immediate.is_none()));
+        partial.insert("additionalDeclaration".to_owned(), json!(immediate_extra || extra_used));
         partial.insert("origin".to_owned(), json!("card"));
         partial.insert("initiatorSeat".to_owned(), json!(actor));
         partial.insert("type".to_owned(), json!(spec.conflict_type));
@@ -3229,4 +3227,82 @@ impl Engine {
 /// ts: `JSON.stringify(endpoints)`, the id of a civic target option.
 fn civic_option_id(endpoints: &[String]) -> String {
     json!(endpoints).to_string()
+}
+
+impl Engine {
+    // ts: Engine.completeImmediateDeclaration
+    pub(crate) fn complete_immediate_declaration(&mut self) -> EngineResult<()> {
+        let frame = self
+            .state
+            .immediate_declaration
+            .clone()
+            .ok_or(EngineError::Invariant("completeImmediateDeclaration: the frame"))?;
+        let created: Vec<String> = self
+            .state
+            .conflicts
+            .iter()
+            .filter(|conflict| !frame.before_ids.contains(&conflict.id))
+            .map(|conflict| conflict.id.clone())
+            .collect();
+        if created.is_empty() {
+            return rejected("The immediate declaration did not create a conflict.");
+        }
+        let turn = self.state.turn;
+        for id in &created {
+            let conflict = self.conflict_mut(id)?;
+            conflict.additional_declaration = Some(frame.normal_slot != Some(true));
+            conflict.status = crate::model::ConflictStateStatus::Initiated;
+            conflict.initiated_turn = Some(turn);
+            conflict.face_down = false;
+            if let Some(card) = conflict.card_instance_id.clone()
+                && let Some(card) = self.state.instances.get_mut(&card)
+            {
+                card.face_down = false;
+            }
+            self.determine_declaration_conflict(id)?;
+            self.apply_initiation_support(id)?;
+        }
+        let before = self.state.operations.len();
+        let mut generated = Vec::new();
+        for id in &created {
+            let conflict = self.conflict(id)?;
+            let mut entry = Map::new();
+            entry.insert("id".to_owned(), json!(id));
+            if let Some(card) = conflict.card_instance_id.as_deref() {
+                entry.insert("cardId".to_owned(), json!(card));
+                if let Some(card) = self.state.instances.get(card) {
+                    entry.insert("generation".to_owned(), json!(card.entry_generation));
+                }
+            }
+            generated.push(Value::Object(entry));
+        }
+        let previous = std::mem::replace(&mut self.context.recording_event_effects, true);
+        let recorded = self.record_benefit(json!({
+            "kind": "conflictGeneration", "seatId": frame.actor, "amount": created.len(),
+            "effectTurn": turn, "generatedConflicts": generated,
+        }));
+        self.context.recording_event_effects = previous;
+        recorded?;
+        let added: Vec<String> = self.state.operations.iter().skip(before).map(|op| op.id.clone()).collect();
+        if let Some(play) = self
+            .state
+            .event_plays
+            .iter_mut()
+            .rev()
+            .find(|play| play.source_instance_id.as_deref() == Some(frame.event_id.as_str()) && play.turn == Some(turn))
+        {
+            for id in added {
+                if !play.operation_ids.contains(&id) {
+                    play.operation_ids.push(id);
+                }
+            }
+        }
+        self.state.cursor = frame.cursor;
+        self.state.immediate_declaration = None;
+        if frame.normal_slot == Some(true) || frame.additional_action == Some(true) {
+            self.note_chance(&frame.actor, true)?;
+            self.after_action(&frame.actor, true)?;
+        }
+        Ok(())
+    }
 }
