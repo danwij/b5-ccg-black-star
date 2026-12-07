@@ -109,10 +109,10 @@ impl Engine {
         for target in kept.into_iter().take(8) {
             let mut q = initial.what_if_world(actor);
             let played = if event {
-                q.finish_play(actor, &source.id, Some(&target))
+                q.planned(|q| q.finish_play(actor, &source.id, Some(&target)))
             } else {
                 let ability = ability.as_ref().ok_or(EngineError::Invariant("readyActionControlPreviews: the ability"))?;
-                q.finish_activate(actor, &source.id, Some(&target), ability, None)
+                q.planned(|q| q.finish_activate(actor, &source.id, Some(&target), ability, None))
             };
             let walked = played.and_then(|()| q.replacement_followup_branches(actor, 1, &mut |done, _| {
                 if done.state.instances.get(&target).is_some_and(|card| card.rotated) {

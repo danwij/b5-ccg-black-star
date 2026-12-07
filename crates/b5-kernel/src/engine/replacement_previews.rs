@@ -265,7 +265,7 @@ impl Engine {
                     let mut opts = ReplaceOptions::menu(free);
                     opts.transfer_marks = transfer_marks;
                     opts.selection = selection.clone();
-                    simulation.finish_replace(actor, &target.id, &incoming.id, &opts)?;
+                    simulation.planned(|simulation| simulation.finish_replace(actor, &target.id, &incoming.id, &opts))?;
                     if simulation.state.character_searches.as_ref().is_some_and(|searches| !searches.is_empty())
                         || simulation.state.damage_command_continuation.is_some()
                         || simulation.state.discard_command_continuation.is_some()

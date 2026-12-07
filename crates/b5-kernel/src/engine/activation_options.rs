@@ -512,6 +512,26 @@ pub(super) fn promotion_buyout(ability: &ActivatedBehavior) -> bool {
         && ability.ops.is_empty()
 }
 
+/// Rule By the Masses: rotate to promote a Non-Aligned species ambassador for free.
+pub(super) fn species_promotion(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::ControlledCharacter
+        && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_none()
+        && ability.deck_service == Some(crate::model::ActivatedBehaviorDeckService::SpeciesPromotion)
+        && matches!(ability.ops.as_slice(), [op] if op.op() == "promoteTargetToInnerCircle")
+}
+
+/// Rule By the Masses: rotate and remove the agenda to draw one card per species in play.
+pub(super) fn species_draw(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.validate_targets == Some(true)
+        && ability.influence_cost.is_none()
+        && ability.deck_service == Some(crate::model::ActivatedBehaviorDeckService::SpeciesDraw)
+        && ability.ops.is_empty()
+}
+
 /// United We Stand: oppose a conflict that targets the actor with the unity counters.
 pub(super) fn unity_opposition(ability: &ActivatedBehavior) -> bool {
     ability.rotate
@@ -839,6 +859,25 @@ pub(super) fn dagool_transfer(ability: &ActivatedBehavior) -> bool {
         && ability.specialist_action == Some(crate::model::ActivatedBehaviorSpecialistAction::Dagool)
 }
 
+// Rathenn and Mary Ann Cramer: rotate to raise or lower a faction's tension by one, toward
+// your faction (adjustTension) or toward a chosen faction (adjustTensionBetweenFactions).
+pub(super) fn signed_tension(ability: &ActivatedBehavior) -> bool {
+    let [op] = ability.ops.as_slice() else { return false };
+    let Ok(op) = serde_json::to_value(op) else { return false };
+    let name = op.get("op").and_then(Value::as_str);
+    let amount = op.get("amount").and_then(Value::as_f64) == Some(1.0);
+    let toward_actor = name == Some("adjustTension")
+        && op.get("mutual").and_then(Value::as_bool) == Some(false)
+        && !flag(ability.pick_tension_destination_faction)
+        && !flag(ability.allow_self_faction_target);
+    let between = name == Some("adjustTensionBetweenFactions")
+        && flag(ability.pick_tension_destination_faction)
+        && flag(ability.allow_self_faction_target);
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Faction
+        && ability.signed_delta == Some(true) && ability.choice_id.is_none()
+        && ability.influence_cost.is_none() && amount && (toward_actor || between)
+}
+
 // Master of Darkness: rotate to move one Shadow mark from a character to himself.
 pub(super) fn darkness_shadow_transfer(ability: &ActivatedBehavior) -> bool {
     ability.rotate && ability.target == ActivatedBehaviorTarget::AnyInPlay
@@ -1116,6 +1155,7 @@ fields.keys().find(|&key| {
                 || matches!(key.as_str(), "beneficiaryOnly" | "attachedHostBeneficiary" | "corpsFatherSearch")
                     && corps_father_search(ability)
                 || key == "deckService" && promotion_buyout(ability)
+                || key == "deckService" && (species_promotion(ability) || species_draw(ability))
                 || key == "requireCanParticipate" && aide_support(ability)
                 || matches!(key.as_str(), "specialistAction" | "requireSourceTrait" | "rotateNamedCost" | "targetPrintedRace")
                     && jacob_version_search(ability)
@@ -1206,6 +1246,8 @@ fields.keys().find(|&key| {
                 && !(matches!(name, "grantTrait" | "addMark") && ranger_training(ability))
                 && !(name == "restoreAppliedInfluence" && yellow_journalism_restore(ability))
                 && !(matches!(name, "adjustTensionFromTargetRace" | "adjustUnrest") && nightwatch_tension(ability))
+                && !(name == "adjustTension" && signed_tension(ability))
+                && !(name == "promoteTargetToInnerCircle" && species_promotion(ability))
                 && !(name == "suppressTextUntilEot" && government_opposition(ability))
                 && !(name == "damageAttackingParticipantCharactersBeforeExchange" && biased_reporting(ability))
                 && !(name == "ignoreNormalDamageUntilEot" && katz_protection(ability))
@@ -1561,20 +1603,10 @@ impl Engine {
                     return Ok(false);
                 }
             }
-            // An immediate declaration is not translated, but it needs a conflict card.
-            if flag(character.initiate_hand_conflict_extra) {
-                let mut conflict = false;
-                for card in self.state.instances.values() {
-                    conflict |= (card.zone == ZoneName::Discard
-                        || card.zone == ZoneName::Hand && self.zone_seat(card) == actor)
-                        && self.behavior(card)?.is_some_and(|b| b.conflict.is_some());
-                }
-                if !conflict {
-                    return Ok(false);
-                }
-                return Err(EngineError::Unsupported(
-                    "activatedTargetLegal: an extra conflict",
-                ));
+            if flag(character.initiate_hand_conflict_extra)
+                && !self.extra_hand_conflict_target_legal(actor, source)?
+            {
+                return Ok(false);
             }
         }
         // `shadowShipReturnPairs` needs the named ship in the discard pile.
@@ -2560,10 +2592,30 @@ impl Engine {
             if self.effect_untargetable(target)? {
                 return Ok(false);
             }
-            guard(
-                self.healing_influence_cost(target, 1.0)? != 0.0,
-                "activatedTargetLegal: a paid healing target",
-            )?;
+            // ts: Engine.activatedTargetLegal, the healing points the target's controller can pay
+            if self.healing_influence_cost(target, 1.0)? != 0.0 {
+                use crate::model::ActivatedBehaviorHealing as Healing;
+                let reserve = self.activation_cost(source, activated)?
+                    + if ability.rotate { self.host_rotate_influence_cost(source)? } else { 0.0 };
+                let normal = (target.normal_damage as f64 - self.normal_damage_floor(target)?).max(0.0);
+                let healed = if ability.choose_normal_healing.is_some()
+                    || (ability.healing == Some(Healing::Stephen) && target.neutralized)
+                {
+                    0.0
+                } else {
+                    match ability.healing {
+                        Some(Healing::Normal | Healing::Stephen) => normal,
+                        Some(Healing::Severe) => (target.severe_damage as f64).min(1.0),
+                        // ts: Engine.naturalHealingAmount
+                        Some(Healing::Standard) => if target.neutralized && target.severe_damage > 0 { 1.0 } else { normal },
+                        Some(Healing::Unneutralize) | None => 0.0,
+                    }
+                };
+                let points = self.healing_points_in_ops(target, &ability.ops)? + healed;
+                if points > self.healing_point_budget(target, actor, reserve)? {
+                    return Ok(false);
+                }
+            }
         }
         if flag(ability.target_non_irrevocable_enhancement) {
             let Some(target) = target else {
@@ -2732,6 +2784,29 @@ impl Engine {
             if !source.ongoing_promotion.as_ref().is_some_and(|promotion| promotion.active)
                 || self.payment_spendable(seat)? < self.promotion_cost(seat, host, None)?
             {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.activatedTargetLegal, species-promotion
+        if species_promotion(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if target.zone != ZoneName::Support
+                || !self.loyal_to(target, Some("Non-Aligned"))?
+                || !self.species_ambassador(target)?
+                || (self.promotion_restriction(target)? && !self.promotion_permission(target)?)
+            {
+                return Ok(false);
+            }
+            let mut promoted = 0.0;
+            for card in controlled(&self.state.instances, actor) {
+                if card.zone == ZoneName::InnerCircle
+                    && self.loyal_to(card, Some("Non-Aligned"))?
+                    && self.species_ambassador(card)?
+                {
+                    promoted += 1.0;
+                }
+            }
+            if promoted > self.effective_babylon_influence()?.0 {
                 return Ok(false);
             }
         }
@@ -3941,13 +4016,6 @@ impl Engine {
                 && !matches!(id, "group.psi-corps-intelligence" | "group.psi-corps-intelligence-original"),
             "activation preview: an additional Psi inspection",
         )?;
-        guard(
-            behavior
-                .character
-                .as_ref()
-                .is_some_and(|c| c.initiate_hand_conflict_extra.is_some()),
-            "activation label: an extra hand conflict",
-        )?;
         // recoveryChoices
         guard(
             activation_choices(behavior)
@@ -4334,9 +4402,8 @@ impl Engine {
         collected: &mut Collected,
     ) -> EngineResult<()> {
         self.activation_preview_guards(behavior)?;
-        let name = self.def(card)?.name.clone();
-        let mut option =
-            json!({ "id": format!("activate:{}", card.id), "label": format!("Use ability on {name}.") });
+        let label = self.activation_label(actor, card, behavior)?;
+        let mut option = json!({ "id": format!("activate:{}", card.id), "label": label });
         if !self.context.offers_only
             && self.context.planning_actor.is_none()
             && self.public_development_quote_safe()

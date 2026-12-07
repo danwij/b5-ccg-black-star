@@ -934,7 +934,7 @@ impl Engine {
     }
 
     // ts: Engine.healingPointsInOps
-    fn healing_points_in_ops(&self, card: &CardInstance, ops: &[EffectOp]) -> EngineResult<f64> {
+    pub(crate) fn healing_points_in_ops(&self, card: &CardInstance, ops: &[EffectOp]) -> EngineResult<f64> {
         let mut normal = (card.normal_damage as f64 - self.normal_damage_floor(card)?).max(0.0);
         let mut severe = card.severe_damage as f64;
         let mut total = 0.0;

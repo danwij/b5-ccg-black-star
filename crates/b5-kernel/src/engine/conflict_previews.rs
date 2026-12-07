@@ -164,7 +164,7 @@ impl Engine {
             }
             let influence_cost = self.event_influence_cost(actor, source, Some(&target.id))?;
             let mut probe = self.clone();
-            if probe.pay_influence(actor, influence_cost)?.is_some() {
+            if probe.planned(|probe| probe.pay_influence(actor, influence_cost))?.is_some() {
                 continue;
             }
             let seat = faction(&probe.state, actor)?.clone();
@@ -263,7 +263,7 @@ impl Engine {
     /// ts: `future` in `nextConflictPreview`: the next turn with known effects expired.
     fn next_conflict_future(&self, actor: &str, world: &Engine) -> EngineResult<Engine> {
         let mut forecast = world.what_if_world(actor);
-        forecast.expire_end_of_turn()?;
+        forecast.planned(|forecast| forecast.expire_end_of_turn())?;
         if forecast.state.pending.is_some() {
             return Err(EngineError::Rejected("Unknown end-turn continuation".to_owned()));
         }
@@ -321,7 +321,7 @@ impl Engine {
             let mut args = crate::model::JsRecord::new();
             args.insert("decisionId".to_owned(), Value::from(pending.decision_id.as_str()))?;
             args.insert("optionIds".to_owned(), json!([id]))?;
-            Ok(sim.submit_choice(actor, &args)?.is_some())
+            Ok(sim.planned(|sim| sim.submit_choice(actor, &args))?.is_some())
         };
         if answer(&mut sim, option_id)? {
             return Ok(None);
@@ -404,7 +404,7 @@ impl Engine {
             .collect();
         let mut old = self.next_conflict_future(actor, &q)?;
         let before = Self::next_conflict_extra(&mut old, actor)?;
-        q.finish_play(actor, &source.id, None)?;
+        q.planned(|q| q.finish_play(actor, &source.id, None))?;
         let mut measure = |query: &mut Engine| -> EngineResult<Option<Value>> {
             let mut settled: Option<Engine> = None;
             query.replacement_followup_branches(actor, 1, &mut |done, steps| {
@@ -423,7 +423,7 @@ impl Engine {
             let blocked = !next.active_turn_rules(TurnRuleKind::NoConflicts).is_empty();
             let mut candidates = Vec::new();
             if !blocked && after > before {
-                next.prompt_conflict()?;
+                next.planned(|next| next.prompt_conflict())?;
                 let ids: Vec<String> = next.state.pending.iter().flat_map(|p| p.options.iter())
                     .filter(|o| o.id.starts_with("declare:"))
                     .take(6)

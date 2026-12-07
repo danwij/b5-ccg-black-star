@@ -5,7 +5,7 @@ import {execFileSync} from "node:child_process";
 // @ts-expect-error Standalone storage tooling has no TS dependency.
 import {createValidationWorkspace} from "./create-validation-workspace.mjs";
 // @ts-expect-error Standalone storage tooling has no TS dependency.
-import {plan,apply} from "./experiment-cleanup.mjs";
+import {plan,apply,pruneBuilds} from "./experiment-cleanup.mjs";
 
 const CARGO_TAG="Signature: 8a477f597d28d172789f06886806bc55";
 const OLD=new Date("2026-01-01T00:00:00Z");
@@ -119,5 +119,26 @@ it("removes only reviewed regenerable classes and keeps evidence, edits, links' 
   expect(readFileSync(join(root,"crates/k/target/release/k.node"),"utf8")).toBe("addon");
   expect(readFileSync(join(root,"crates/k/src/lib.rs"),"utf8")).toBe("source");
   expect(readFileSync(join(root,".b5-storage-audits/test/applied.jsonl"),"utf8")).toMatch(/"result":"slimmed"/);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+it("prunes idle build output in every worktree and keeps release, recent caches and anything outside a Cargo target",()=>{
+ const dir=mkdtempSync(join(process.cwd(),".b5-cleanup-builds-test-")),root=join(dir,"root"),lane=join(dir,"lane");
+ const git=(...args:string[])=>execFileSync("git",["-c","user.name=t","-c","user.email=t@t",...args],{cwd:root});
+ const put=(base:string,path:string,data="build")=>{const file=join(base,path);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,data);};
+ try{
+  mkdirSync(root);git("init","-q");git("commit","-q","--allow-empty","-m","base");git("worktree","add","-q",lane);
+  for(const base of [root,lane]){put(base,"crates/k/target/CACHEDIR.TAG",CARGO_TAG);put(base,"crates/k/target/debug/deps/old.rlib");put(base,"crates/k/target/release/k.node");}
+  put(lane,"crates/k/target/probe/incremental/old/a.bin");put(lane,"crates/k/target/probe/incremental/new/b.bin");put(lane,"crates/k/target/probe/deps/p.rlib");
+  put(lane,"crates/untagged/target/debug/result.json","evidence");
+  age(join(root,"crates"));age(join(lane,"crates"));
+  put(lane,"crates/k/target/probe/incremental/new/b.bin");
+  const gone=[join(root,"crates/k/target/debug"),join(lane,"crates/k/target/debug"),join(lane,"crates/k/target/probe/incremental/old")];
+  expect(pruneBuilds(root).map((r:{path:string})=>r.path).sort()).toEqual([...gone].sort());
+  expect(gone.every(existsSync)).toBe(true);
+  expect(pruneBuilds(root,{remove:true}).map((r:{result:string})=>r.result)).toEqual(["removed","removed","removed"]);
+  expect(gone.some(existsSync)).toBe(false);
+  for(const path of ["k/target/release/k.node","k/target/probe/incremental/new/b.bin","k/target/probe/deps/p.rlib","untagged/target/debug/result.json"])expect(existsSync(join(lane,"crates",path))).toBe(true);
+  expect(readdirSync(join(lane,"crates/k/target")).sort()).toEqual(["CACHEDIR.TAG","probe","release"]);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });

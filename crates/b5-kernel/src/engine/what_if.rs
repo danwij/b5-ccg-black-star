@@ -53,6 +53,18 @@ fn strength(options: &[(Value, String)], prefix: &str) -> f64 {
 }
 
 impl Engine {
+    // ts: Engine.deck, which throws inside a planning world
+    /// Runs one command on a what-if world. Rust's `deck` only marks a planning read, so a command
+    /// that read a deck fails here with TypeScript's error, ahead of anything else it returned;
+    /// the caller's `catch` port then drops what TypeScript's drops.
+    pub(crate) fn planned<T>(&mut self, run: impl FnOnce(&mut Self) -> EngineResult<T>) -> EngineResult<T> {
+        let result = run(self);
+        if self.context.crossed_deck.get() {
+            return Err(EngineError::Rejected("Replacement planning cannot cross an unknown deck boundary.".to_owned()));
+        }
+        result
+    }
+
     // ts: Engine.agendaDeclarationCost
     pub(super) fn agenda_declaration_cost(&self, source: &CardInstance) -> EngineResult<f64> {
         let base = self
@@ -113,7 +125,7 @@ impl Engine {
             let cost = q.agenda_declaration_cost(&agenda)?;
             let ids: BTreeSet<String> = self.state.conflicts.iter().map(|c| c.id.clone()).collect();
             let row = (|| -> EngineResult<Option<Value>> {
-                q.resolve_declare(actor, &format!("declare-table-agenda:{}:{}", agenda.id, agenda.entry_generation))?;
+                q.planned(|q| q.resolve_declare(actor, &format!("declare-table-agenda:{}:{}", agenda.id, agenda.entry_generation)))?;
                 if let Some(offered) = q.state.pending.clone()
                     && offered.flow() == Some("requested-agenda-target")
                 {
@@ -124,7 +136,7 @@ impl Engine {
                         .ok_or_else(|| EngineError::Rejected("No agenda target is offered.".to_owned()))?
                         .id
                         .clone();
-                    q.resolve_option(actor, offered, &[first])?;
+                    q.planned(|q| q.resolve_option(actor, offered, &[first]))?;
                 }
                 let Some(index) = q.state.conflicts.iter().position(|c| !ids.contains(&c.id)) else {
                     return Ok(None);

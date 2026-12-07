@@ -1876,6 +1876,9 @@ impl Engine {
                     | "activated-restoration"
                     | "activated-conflict-strength"
                     | "activate-own-tension-race"
+                    | "signed-delta"
+                    | "flagship-transfer"
+                    | "tension-destination"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
                     | "activated-service-restore"
                     | "activate-purge-mark"
@@ -1930,6 +1933,7 @@ impl Engine {
                     | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"
+                    | "immediate-declaration-source"
             )
         ) {
             return Err(match flow {
@@ -1945,6 +1949,9 @@ impl Engine {
         }
         if matches!(flow, Some("elder-cancel-target" | "elder-cancel-pay")) {
             return self.finish_elder_cancel(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("immediate-declaration-source") {
+            return self.finish_immediate_declaration_source(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("find-focus-agenda") {
             return self.finish_find_focus(actor, pending, option_ids.first().map_or("", String::as_str));
@@ -2289,6 +2296,15 @@ impl Engine {
             && self.nightwatch_tension_pending(pending)?
         {
             return self.answer_nightwatch_tension(actor, &option, pending);
+        }
+        if flow == Some("flagship-transfer") {
+            return self.finish_flagship_transfer(actor, &option, pending);
+        }
+        if matches!(flow, Some("signed-delta" | "tension-destination")) {
+            if self.signed_tension_pending(pending)? {
+                return self.answer_signed_tension(actor, &option, pending);
+            }
+            return Err(EngineError::unsupported_named("resolveOptionNative: an untranslated flow", flow.unwrap_or("none")));
         }
         if flow == Some("activated-conflict-strength") {
             return self.finish_conflict_strength(actor, &option, pending);
