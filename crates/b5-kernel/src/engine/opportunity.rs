@@ -279,7 +279,7 @@ impl Engine {
             quotes.push((id, caught(self.measure_lennan(actor, card, None, &context))?.flatten()));
         }
         for (id, card, kind) in activations {
-            quotes.push((id, caught(self.measure_activation(actor, card, kind, &context))?.flatten()));
+            quotes.push((id, caught(self.measure_activation(actor, card, kind, &Selection::default(), &context))?.flatten()));
         }
         for id in &leads {
             let mut parts = id.split(':').skip(1);
@@ -989,7 +989,13 @@ impl Engine {
         let Some(context) = caught(self.character_opportunity_context(actor))? else {
             return Ok(None);
         };
-        Ok(caught(self.measure_lennan(actor, source, selected, &context))?.flatten())
+        self.lennan_opportunity_with(actor, source, selected, &context)
+    }
+
+    fn lennan_opportunity_with(
+        &self, actor: &str, source: &CardInstance, selected: Option<&str>, context: &Context,
+    ) -> EngineResult<Option<Value>> {
+        Ok(caught(self.measure_lennan(actor, source, selected, context))?.flatten())
     }
 
     fn measure_lennan(
@@ -1033,12 +1039,98 @@ impl Engine {
         })))
     }
 
-    // ts: Engine.actionOpportunityPreview, for an activation without a selection
+    // ts: Engine.actionOpportunityPreview
+    /// One quote: a lead when `lead` names the fleet, else the source's activation.
+    pub(crate) fn action_opportunity_preview(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        selection: &Selection,
+        lead: Option<&str>,
+    ) -> EngineResult<Option<Value>> {
+        let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
+        let kind = match lead {
+            Some(_) => "lead",
+            None => match id.as_deref().and_then(activation_opportunity_kind) {
+                Some(kind) => kind,
+                None => return Ok(None),
+            },
+        };
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(None);
+        }
+        if kind == "extra-conflict" {
+            return unsupported("extraConflictOpportunityPreview");
+        }
+        let Some(context) = caught(self.character_opportunity_context(actor))? else {
+            return Ok(None);
+        };
+        match (kind, lead) {
+            ("lead", Some(fleet)) => self.lead_opportunity_preview(actor, source, fleet, &context),
+            ("repair-led-fleet", _) => self.lennan_opportunity_with(actor, source, selection.target.as_deref(), &context),
+            _ => Ok(caught(self.measure_activation(actor, source, kind, selection, &context))?.flatten()),
+        }
+    }
+
+    // ts: Engine.actionOpportunityChoices
+    /// Each option of an activation's own prompt gets the quote of its stage's selection. A
+    /// rejected context leaves the options as they are; a rejected quote leaves that option
+    /// without one.
+    pub(crate) fn action_opportunity_choices(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        options: &mut [Value],
+        selection: &Selection,
+        stage: Stage,
+    ) -> EngineResult<()> {
+        let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
+        let Some(kind) = id.as_deref().and_then(activation_opportunity_kind) else { return Ok(()) };
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(());
+        }
+        let Some(context) = caught(self.character_opportunity_context(actor))? else {
+            return Ok(());
+        };
+        let mut quotes = Vec::with_capacity(options.len());
+        for option in options.iter() {
+            let id = option_id(option);
+            let mut pick = selection.clone();
+            match stage {
+                Stage::Target => pick.target = Some(id.to_owned()),
+                Stage::Sign => pick.signed = Some(id.get(6..).unwrap_or("").parse().unwrap_or(f64::NAN)),
+                Stage::Destination => pick.destination = Some(id.get(5..).unwrap_or("").to_owned()),
+                Stage::Mark => pick.mark = Some(id.to_owned()),
+            }
+            let quote = match kind {
+                "extra-conflict" => return unsupported("extraConflictOpportunityPreview"),
+                "repair-led-fleet" => self.lennan_opportunity_with(actor, source, pick.target.as_deref(), &context)?,
+                _ => caught(self.measure_activation(actor, source, kind, &pick, &context))?.flatten(),
+            };
+            quotes.push(quote);
+        }
+        for (option, quote) in options.iter_mut().zip(quotes) {
+            if let Some(fields) = option.as_object_mut() {
+                match quote {
+                    Some(quote) => {
+                        fields.insert("actionOpportunity".to_owned(), quote);
+                    }
+                    None => {
+                        fields.shift_remove("actionOpportunity");
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.actionOpportunityPreview, for an activation
     fn measure_activation(
         &self,
         actor: &str,
         source: &CardInstance,
         kind: &str,
+        selection: &Selection,
         context: &Context,
     ) -> EngineResult<Option<Value>> {
         let initial = &context.initial;
@@ -1053,7 +1145,25 @@ impl Engine {
         if !q.shared_activation_available(actor, &card, ability)? {
             return Ok(None);
         }
-        q.resolve_action(actor, &format!("activate:{}", source.id))?;
+        let ability = ability.clone();
+        if let Some(target) = selection.target.as_deref() {
+            let supported = super::activation_options::supported(&ability)?;
+            if !q.activation_target_legal(actor, &card, supported, q.state.instances.get(target), Some(target))? {
+                return Ok(None);
+            }
+            q.context.signed_amount = match selection.signed {
+                Some(amount) => Some(super::helpers::safe_integer(amount, "actionOpportunityPreview: a signed amount")?),
+                None => None,
+            };
+            let finished = q.finish_activate_with_destination(
+                actor, &source.id, Some(target), &ability, None, None, selection.mark.as_deref(),
+                selection.destination.as_deref(),
+            );
+            q.context.signed_amount = None;
+            finished?;
+        } else {
+            q.resolve_action(actor, &format!("activate:{}", source.id))?;
+        }
         let mut walk = ActivationWalk {
             actor,
             source: &source.id,
@@ -1065,7 +1175,7 @@ impl Engine {
             max_plans: if player_tension { 32 } else { 16 },
             plans: Vec::new(),
         };
-        let complete = walk.step(q, Map::new(), 0)?;
+        let complete = walk.step(q, selection.fields()?, 0)?;
         Ok((complete && !walk.plans.is_empty()).then(|| {
             json!({"kind": kind, "sourceRef": source.id, "before": context.before, "plans": walk.plans})
         }))
@@ -2301,6 +2411,43 @@ pub(super) fn control_delta(before: &Control, after: &Control, target: &str) -> 
         }
     }
     Ok(json!({ "conflicts": conflicts, "threats": threats, "losses": losses }))
+}
+
+/// `ActionOpportunitySelection`: what an activation's earlier prompts already chose.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Selection {
+    pub(crate) target: Option<String>,
+    pub(crate) signed: Option<f64>,
+    pub(crate) destination: Option<String>,
+    pub(crate) mark: Option<String>,
+}
+
+impl Selection {
+    fn fields(&self) -> EngineResult<Map<String, Value>> {
+        let mut fields = Map::new();
+        if let Some(target) = &self.target {
+            fields.insert("targetRef".to_owned(), json!(target));
+        }
+        if let Some(amount) = self.signed {
+            fields.insert("signedAmount".to_owned(), number(amount)?);
+        }
+        if let Some(seat) = &self.destination {
+            fields.insert("destinationFactionSeat".to_owned(), json!(seat));
+        }
+        if let Some(mark) = &self.mark {
+            fields.insert("mark".to_owned(), json!(mark));
+        }
+        Ok(fields)
+    }
+}
+
+/// The prompt stage of `actionOpportunityChoices`.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Stage {
+    Target,
+    Sign,
+    Destination,
+    Mark,
 }
 
 /// The state of `actionOpportunityPreview`'s walk over an activation's own prompts.

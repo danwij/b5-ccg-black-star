@@ -18,6 +18,16 @@ impl Engine {
         card_only: bool,
         candidates: Option<&BTreeSet<String>>,
     ) -> EngineResult<Vec<String>> {
+        Ok(self.immediate_declaration_entries(actor, card_only, candidates)?.into_iter().map(|(id, _)| id).collect())
+    }
+
+    /// `immediate_declaration_options` with each option's label.
+    pub(crate) fn immediate_declaration_entries(
+        &self,
+        actor: &str,
+        card_only: bool,
+        candidates: Option<&BTreeSet<String>>,
+    ) -> EngineResult<Vec<(String, String)>> {
         let frame = self.state.immediate_declaration.as_ref();
         let ordinal = frame.map_or_else(|| self.action_chance_ordinal(actor), |frame| frame.ordinal);
         let mut preview = Engine::new(self.state.clone(), self.content.clone());
@@ -36,9 +46,9 @@ impl Engine {
         preview.state.cursor = cursor;
         preview.faction_mut(actor)?.conflict_declared = false;
         preview.prompt_conflict()?;
-        let mut options: Vec<String> = preview.state.pending.iter()
-            .flat_map(|pending| pending.options.iter().map(|option| option.id.clone()))
-            .filter(|id| id != "decline" && !id.starts_with("declare-inspection:")
+        let mut options: Vec<(String, String)> = preview.state.pending.iter()
+            .flat_map(|pending| pending.options.iter().map(|option| (option.id.clone(), option.label.clone())))
+            .filter(|(id, _)| id != "decline" && !id.starts_with("declare-inspection:")
                 && !id.starts_with("declare-printed:") && !id.starts_with("declare-deck:"))
             .collect();
         if ordinal == 0 {
@@ -46,14 +56,16 @@ impl Engine {
                 let id = format!("declare:{}", card.id);
                 let first_action = preview.behavior(card)?
                     .is_some_and(|behavior| behavior.conflict.as_ref().is_some_and(|c| c.first_action_only == Some(true)));
-                if first_action && preview.identity_allows(&*preview.def(card)?, None)? && !options.contains(&id) {
-                    options.push(id);
+                if first_action && preview.identity_allows(&*preview.def(card)?, None)?
+                    && !options.iter().any(|(option, _)| *option == id)
+                {
+                    options.push((id, format!("Declare {}", preview.def(card)?.name)));
                 }
             }
         }
         let required = frame.and_then(|frame| frame.required_card_id.as_deref()).map(|id| format!("declare:{id}"));
         let mut legal = Vec::new();
-        for option in options {
+        for (option, label) in options {
             if required.as_ref().is_some_and(|required| *required != option)
                 || card_only && !option.starts_with("declare:")
                 || candidates.is_some_and(|ids| !ids.contains(&option))
@@ -77,7 +89,7 @@ impl Engine {
             });
             check.faction_mut(actor)?.conflict_declared = false;
             match check.resolve_declare(actor, &option) {
-                Ok(()) => legal.push(option),
+                Ok(()) => legal.push((option, label)),
                 Err(EngineError::Rejected(_)) => {}
                 Err(other) => return Err(other),
             }
