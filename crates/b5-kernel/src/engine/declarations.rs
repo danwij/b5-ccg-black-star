@@ -1877,6 +1877,7 @@ impl Engine {
                     | "activated-conflict-strength"
                     | "activate-own-tension-race"
                     | "signed-delta"
+                    | "flagship-transfer"
                     | "tension-destination"
                     | "brakiri-card" | "brakiri-conflict" | "brakiri-ability" | "brakiri-role"
                     | "activated-service-restore"
@@ -2295,6 +2296,9 @@ impl Engine {
             && self.nightwatch_tension_pending(pending)?
         {
             return self.answer_nightwatch_tension(actor, &option, pending);
+        }
+        if flow == Some("flagship-transfer") {
+            return self.finish_flagship_transfer(actor, &option, pending);
         }
         if matches!(flow, Some("signed-delta" | "tension-destination")) {
             if self.signed_tension_pending(pending)? {
