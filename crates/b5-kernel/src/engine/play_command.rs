@@ -3422,17 +3422,10 @@ impl Engine {
             return self.prompt_monitored_opening();
         }
         guard(event.required_draw_cards.is_some(), "continueDrawAwards")?;
-        if self.state.pending_discard_retrieval.is_some()
-            && self.behavior(self.instance(card_id)?)?.is_some_and(|behavior| behavior.id == "event.recalled-to-service" || behavior.event.as_ref().is_some_and(|event| {
-                    event.assembly.is_some() || event.entry_economy == Some(crate::model::EventBehaviorEntryEconomy::Soul)
-                }))
-        {
+        if self.state.pending_discard_retrieval.is_some() {
             return self.open_discard_retrieve_responses();
         }
-        guard(
-            self.state.pending_discard_retrieval.is_some(),
-            "openResponses: discardRetrieve",
-        )
+        Ok(())
     }
 
     /// The irrevocable test of `offerCardPlayNegation`.

@@ -404,11 +404,19 @@ impl Engine {
             return rejected("That search entry changed.");
         }
         if spec.attach_ambassador == Some(true) {
-            return Err(EngineError::Unsupported(
-                "characterRetrieval: attach to the ambassador",
-            ));
-        }
-        if spec.from == DeckOrDiscard::Deck {
+            let host = self.ambassador_card(faction(&self.state, actor)?)
+                .filter(|host| {
+                    pending.resume.get("ambassadorId").and_then(Value::as_str) == Some(host.id.as_str())
+                        && pending.resume.get("ambassadorGeneration").and_then(Value::as_i64) == Some(host.entry_generation)
+                })
+                .map(|host| host.id.clone());
+            let Some(host) = host else {
+                return rejected("That ambassador entry changed.");
+            };
+            self.enter_play_by(option, ZoneName::Support, actor, actor, super::entry::EntryMethod::PutIntoPlay)?;
+            self.instance_mut(option)?.attached_to = Some(host);
+            self.finish_search(actor, &[])?;
+        } else if spec.from == DeckOrDiscard::Deck {
             self.finish_search(actor, &[option])?;
             self.record_doomed_search(actor, option, pending)?;
         } else {
