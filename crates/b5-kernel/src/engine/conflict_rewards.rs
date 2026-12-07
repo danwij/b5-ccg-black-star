@@ -1864,6 +1864,7 @@ impl Engine {
                                 || (kind == "transferInfluence"
                                     && !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty())
                                 || kind == "adjustTension"
+                                || kind == "adjustTensionBetweenFactions"
                                 || (kind == "withdrawParticipation"
                                     && value.as_object().is_some_and(|fields| fields.len() == 1))
                                 || kind == "adjustUnrestPerFactionMarks"
@@ -3736,6 +3737,27 @@ impl Engine {
                 let key = super::sponsor_costs::tension_key(&from, destination);
                 let before = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
                 self.set_tension(&key, before + delta, None)?;
+                let after = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
+                self.record_tension_change(&key, after - before)
+            }
+            "adjustTensionBetweenFactions" => {
+                let from_seat = self.target_seat(&[targets.first().map_or("", String::as_str)], actor);
+                let to_raw = targets.get(1).map(String::as_str).filter(|raw| !raw.is_empty())
+                    .ok_or_else(|| EngineError::Rejected("Choose a destination faction.".to_owned()))?;
+                let to_seat = self.target_seat(&[to_raw], actor);
+                let from = faction(&self.state, &from_seat)?;
+                let to = faction(&self.state, &to_seat)?;
+                let (from_id, to_id) = if from.race == to.race {
+                    (from.faction_id.clone(), to.faction_id.clone())
+                } else {
+                    (self.political_race(from), self.political_race(to))
+                };
+                if from_id == to_id {
+                    return Err(EngineError::Rejected("Choose two different factions.".to_owned()));
+                }
+                let key = super::sponsor_costs::tension_key(&from_id, &to_id);
+                let before = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
+                self.set_tension(&key, before + amount()?, None)?;
                 let after = self.state.tensions.get(&key).copied().unwrap_or(2) as f64;
                 self.record_tension_change(&key, after - before)
             }
