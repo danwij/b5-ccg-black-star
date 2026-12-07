@@ -2,27 +2,29 @@
 
 Rules bugs in the TypeScript engine. The Rust kernel copies TypeScript, so expect each one there too. Mistakes that were only in Rust do not belong here.
 
-**Fixed: 1, 2, 3, 4, 5, 6, 7, 9 and 27**, on branch `rules-fixes`. Every other bug is still open. A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
+**Fixed: 1-9, 27 and 28**, on branch `rules-fixes`. Every other bug is still open. A fix must go into TypeScript and Rust together, with shared cases (`packages/rules-fixtures/cases/rules-bugs.json`, test names start with the bug number) or matrix tables (`cases/matrix/rules-*.json`).
 
 | # | Fixed in | Rust |
 | --- | --- | --- |
 | 1 | `e783f736` | Fixed |
-| 2 | `ad9668be`, `a062a063` | Same change made, but no case proves it: Rust cannot yet play a surrender (`applyUnconditionalSurrender`) or a deck running out (`requiredDraw: deck-exhaustion forfeit`) |
+| 2 | `ad9668be`, `a062a063`, `536f5724` | Fixed for a player who leaves during someone else's turn (Relaxation). Same change made for a player who leaves in their own turn, but no case proves it: Rust cannot yet play a surrender (`applyUnconditionalSurrender`) or a deck running out (`requiredDraw: deck-exhaustion forfeit`) |
 | 3 | `279c0fa8` | Fixed |
 | 4 | `9b6c0191`, `eebad877` (Rust war forecast) | Fixed |
 | 5 | `6795d2c6` | Fixed |
 | 6 | `08873b1d` | Fixed: 52 of the 62 rows pass. The other 10 (five experience cards) stop at `abilityAftermathPreview`, the computer player's preview. Hidden Agent and Public Outcry wait for question D |
 | 7 | `8ca7c5b9` | Fixed. The rows Rust cannot play yet stop at `abilityAftermathPreview`, `finishAftermathPlay: a chosen mark or ability`, `finishAftermathPlay: a used ability boost`, `factionLostFleetInConflict` and `purgeAllMarksFromTarget` |
+| 8 | `5c619a06` | Fixed |
 | 9 | `718feff2` | Fixed |
 | 27 | `791220cb` | Fixed |
+| 28 | `5c619a06` | Fixed |
 
 The sections below describe the engine before the fixes.
 
-**Result so far:** 27 bugs, 4 questions that need a ruling or a source check, and 1 observation from games.
+**Result so far:** 28 bugs, 4 questions that need a ruling or a source check, and 1 observation from games.
 
 - Bugs 1-24 and questions A-D come from a review against the rulebook on 7 December 2026, at commit `be20ab42`. The code for 1, 3, 4, 5, 9 and 16 was read again separately and matches the description.
 - Bugs 25-26 and the observation come from the Rust port and its self-play games.
-- Bug 27 was found while writing the cases for bug 6.
+- Bug 27 was found while writing the cases for bug 6, and bug 28 while fixing bug 8.
 
 ## How to read this
 
@@ -63,6 +65,7 @@ The sections below describe the engine before the fixes.
 | 25 | Eight conflict cards are offered without a legal target, then refused | Medium | Reproduced |
 | 26 | Death of a Planet is offered without a Techno-mage, then refused | Low | Reproduced |
 | 27 | When Duty Calls accepts characters that are not neutralized | Medium | Reproduced |
+| 28 | 16 Won aftermaths can only be played by the initiator | Medium | Reproduced |
 
 ## Turn structure and victory
 
@@ -253,6 +256,9 @@ United Front is also attached to the ambassador, while R2:p130:e3 says it target
   - **Lost:** Abandoned, At a Standstill, Blood Oath, Burnt Out, Chain of Command, Enrage, It Will Be His Undoing, Lamentations, Nowhere But Down, Pariah, Personal Enemies, Public Resentment, Stim Addiction, Under Pressure, Walkabout, Wounded.
   - **Won:** Acclaim, Bread and Circuses, Pushing Limits, Refugees, Retribution, Universal Enemy.
   - **Other:** Disarray, Ostracized.
+  - **Found while fixing:** Associates Revealed, Defeated, Despair, Disgrace, Failed Goals, Jason's Gift, Lack of Direction, Overwhelming Emotions, Paying for Sins, Permanent Losses, Personal Involvement, Protests, What Are You?
+- **The same fault in reverse:** a helper could play cards that name "your" faction or character after someone else's conflict: Be Seeing You, Black Rose Killer, Debt of Gratitude, Destroy Them From Within, Now He's Ready, Political Pull and Vendetta (R2:p122:e11).
+- **Left as they are:** Refugees and Ostracized (below), Martyr ("Play on yourself", with no printed conditions in the catalog) and Reverse Advances (it targets an aftermath card on another player's faction, and the rules don't say whose faction that counts as).
 - **Check individually:** "Target player" on Refugees and Ostracized may be meant to reach others. Intolerable Interference also listed a Narn target, but its own text allows it, so it is not counted.
 - **Fix:** Limit targets to the initiator's faction when the printed conditions lack "Participant", with an explicit exception flag for cards like Intolerable Interference.
 
@@ -261,6 +267,13 @@ United Front is also attached to the ambassador, while R2:p130:e3 says it target
 - **Card:** When Duty Calls (`owner:1684`): "Target a neutralized non-Ambassador participant character. The character gains a Destiny Mark."
 - **Where:** Binding `aftermath.part-destiny` allows any participant and checks neither condition.
 - **Result:** A participant that was not neutralized, and the ambassador, could both be chosen and gained the mark.
+
+### 28. Won aftermaths are reserved for the initiator
+
+- **Rule:** All players may play valid aftermaths (R1 pp. 13, 18). The printed conditions limit when and on whom: without "Participant", only on the initiator's faction (R1 p. 19).
+- **Where:** `aftermathLegalWithBudgetQuote` refused every other player a Won card without "Participant", unless its binding had `anyPlayerMayPlay`.
+- **Cards:** Acclaim, Bread and Circuses, Death of Culture, Dedicated Assistant, Exploit Opportunities, Glory, It Stops Here, Jason's Gift, Pushing Limits, Retribution, Secondary Experience, Successful Manipulation, The One, Universal Enemy, War Hero, When Duty Calls.
+- **Result:** After Narn won a conflict, the Human player could not play Retribution on a Narn participant, which is what the card is for.
 
 ## Single cards
 
