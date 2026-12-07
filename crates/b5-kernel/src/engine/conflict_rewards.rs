@@ -940,17 +940,21 @@ impl Engine {
         if conflict.card_instance_id.is_some() {
             return Ok(());
         }
-        guard(
-            conflict.behavior_id == "conflict.come-join-us"
-                || self.printed_conflict_is(id, |rule| {
-                    truthy(rule.pawn_conflict)
-                        || rule.continuity_policy.is_some()
-                        || rule.ongoing_policy.is_some()
-                        || rule.condition_conflict.is_some()
-                        || rule.faction_service.is_some()
-                })?,
+        if conflict.behavior_id == "conflict.come-join-us"
+            || self.printed_conflict_is(id, |rule| {
+                truthy(rule.pawn_conflict)
+                    || rule.continuity_policy.is_some()
+                    || rule.ongoing_policy.is_some()
+                    || rule.condition_conflict.is_some()
+                    || rule.faction_service.is_some()
+            })?
+        {
+            return Ok(());
+        }
+        Err(EngineError::unsupported_named(
             "applyConflictCardRewards: a generated conflict's service",
-        )
+            &conflict.behavior_id,
+        ))
     }
 
     /// The part of `applyConflictCardRewards` that reads the printed card's behavior.
