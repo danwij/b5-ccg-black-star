@@ -522,6 +522,17 @@ impl Engine {
         Ok(())
     }
 
+    /// The case harness's direct `promptFlagshipTransfers(timing, seats)` call.
+    pub(crate) fn probe_flagship_transfers(&mut self, timing: &str, seats: &[String]) -> EngineResult<()> {
+        let timing = match timing {
+            "readyStart" => TransferTiming::ReadyStart,
+            "ready" => TransferTiming::Ready,
+            "endReady" => TransferTiming::EndReady,
+            _ => return Err(EngineError::Unsupported("promptFlagshipTransfers: an unknown timing")),
+        };
+        self.prompt_flagship_transfers(timing, seats)
+    }
+
     /// The Flagship moves `actor` may make in this window: each transferable enhancement to each
     /// other legal host the actor controls.
     fn flagship_moves(&self, timing: TransferTiming, actor: &str) -> EngineResult<Vec<serde_json::Value>> {
