@@ -74,7 +74,8 @@ impl Engine {
     fn contextual_control_previews_guard(&self, _actor: &str, source: &CardInstance) -> EngineResult<()> {
         let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
         let id = id.as_deref().unwrap_or("");
-        if matches!(id, "event.pain" | "group.drakh-entire" | "event.gestalt")
+        // Pain and Gestalt are quoted by the play option (event_control_previews).
+        if id == "group.drakh-entire"
             && self.context.planning_actor.is_none()
             && self.public_development_quote_safe()
         {

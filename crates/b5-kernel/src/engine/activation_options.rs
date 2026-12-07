@@ -477,6 +477,27 @@ pub(super) fn shadow_medallion_search(ability: &ActivatedBehavior) -> bool {
                 && op.count.0 == 1.0 && op.reveal.is_none())
 }
 
+/// Now He's Ready: buy out the ongoing promotion of the attached host.
+pub(super) fn promotion_buyout(ability: &ActivatedBehavior) -> bool {
+    !ability.rotate
+        && ability.allow_rotated == Some(true)
+        && ability.target == ActivatedBehaviorTarget::NoneValue
+        && ability.validate_targets == Some(true)
+        && ability.deck_service == Some(crate::model::ActivatedBehaviorDeckService::PromotionBuyout)
+        && ability.ops.is_empty()
+}
+
+/// United We Stand: oppose a conflict that targets the actor with the unity counters.
+pub(super) fn unity_opposition(ability: &ActivatedBehavior) -> bool {
+    ability.rotate
+        && ability.target == ActivatedBehaviorTarget::Conflict
+        && ability.validate_targets == Some(true)
+        && ability.conflict_must_target_controller == Some(true)
+        && ability.opposition_only == Some(true)
+        && ability.deck_service == Some(crate::model::ActivatedBehaviorDeckService::UnityOpposition)
+        && ability.ops.is_empty()
+}
+
 /// The Corps is Father: a beneficiary's free deck search with an empty op list.
 pub(super) fn corps_father_search(ability: &ActivatedBehavior) -> bool {
     !ability.rotate
@@ -1022,6 +1043,9 @@ fields.keys().find(|&key| {
                 || key == "beneficiaryOnly" && shadow_medallion_search(ability)
                 || matches!(key.as_str(), "beneficiaryOnly" | "attachedHostBeneficiary" | "corpsFatherSearch")
                     && corps_father_search(ability)
+                || key == "deckService" && promotion_buyout(ability)
+                || matches!(key.as_str(), "deckService" | "conflictMustTargetController" | "oppositionOnly")
+                    && unity_opposition(ability)
                 || matches!(key.as_str(), "medicalService" | "otherPlayerInfluenceCost") && medical_activation(ability)
                 || matches!(key.as_str(), "requireTargetControlled" | "requireTargetMultiple" | "rotateNamedCost")
                     && silent_majority_activation(ability)
@@ -2539,6 +2563,36 @@ impl Engine {
         }
         if corps_father_search(ability) && !self.father_search_legal(actor, source)? {
             return Ok(false);
+        }
+        if promotion_buyout(ability) {
+            let host = source.attached_to.as_deref().and_then(|id| self.state.instances.get(id));
+            let Some(host) = host.filter(|host| host.zone == ZoneName::InnerCircle && host.controller_seat == actor) else {
+                return Ok(false);
+            };
+            let seat = faction(&self.state, actor)?;
+            if !source.ongoing_promotion.as_ref().is_some_and(|promotion| promotion.active)
+                || self.payment_spendable(seat)? < self.promotion_cost(seat, host, None)?
+            {
+                return Ok(false);
+            }
+        }
+        if unity_opposition(ability) {
+            if !self.state.conflicts.iter().any(|c| Some(c.id.as_str()) == target_id) {
+                return Ok(false);
+            }
+            let mut legal = false;
+            for conflict in &self.state.conflicts {
+                if Some(conflict.id.as_str()) == target_id
+                    && conflict.status == ConflictStateStatus::Initiated
+                    && !conflict.multi_side
+                    && conflict_targets_seat(&self.state, conflict, actor)
+                {
+                    legal = true;
+                }
+            }
+            if !legal {
+                return Ok(false);
+            }
         }
         if let Some(cost) = ability.current_ability_cost.as_ref() {
             let definition = self.def(source)?;

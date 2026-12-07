@@ -741,7 +741,7 @@ impl Engine {
         Ok(choices)
     }
 
-    fn non_aligned_species(&self) -> Vec<&str> {
+    pub(super) fn non_aligned_species(&self) -> Vec<&str> {
         let mut names = vec![
             "Abbai",
             "Brakiri",
@@ -761,6 +761,9 @@ impl Engine {
                 names.extend(definition.species.iter().map(String::as_str));
             }
         }
+        // A sorted set, as TypeScript's `[...new Set(names)].sort()`.
+        names.sort_unstable();
+        names.dedup();
         names
     }
 
