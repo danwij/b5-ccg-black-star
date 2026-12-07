@@ -745,6 +745,11 @@ fields
                         && super::activation_options::watch_your_back(ability))
                     || (key == "specialistAction" && super::activation_options::justin_mark_doubling(ability))
                     || (key == "specialistAction" && super::activation_options::darkness_shadow_transfer(ability))
+                    || (key == "hiddenCardAction" && super::activation_options::refa_return_contingency(ability))
+                    || (key == "deckService" && super::activation_options::tech_mage_recovery(ability))
+                    || (matches!(key.as_str(), "policyAction" | "rotateTargetCost")
+                        && super::activation_options::ranger_strike(ability))
+                    || (key == "specialistAction" && super::activation_options::suarez_group_blank(ability))
                     || (matches!(key.as_str(), "signedDelta" | "pickTensionDestinationFaction" | "allowSelfFactionTarget")
                         && super::activation_options::signed_tension(ability))
                     || (key == "specialistAction" && super::activation_options::dagool_transfer(ability))
@@ -927,6 +932,33 @@ fields
             "withdrawnCommitments": withdrawn,
         }))?;
         self.after_action(actor, true)
+    }
+
+    // ts: Engine.applyPolicyAction, ranger-strike
+    fn apply_ranger_strike(&mut self, actor: &str, source_id: &str, military: f64) -> EngineResult<()> {
+        let cap = if self.state.shadow_war || self.state.shadow_war_has_begun == Some(true) {
+            f64::INFINITY
+        } else {
+            (19.0 - self.effective_babylon_influence()?.0).max(0.0)
+        };
+        let amount = (military / 5.0).floor().min(cap);
+        let start = self.state.operations.len();
+        let op = super::helpers::literal(json!({"op": "gainBabylonInfluence", "amount": crate::model::JsNumber(amount)}))?;
+        self.apply_ops(actor, source_id, &[op], &[])?;
+        if self.state.operations.len() == start {
+            self.record_benefit_with(json!({
+                "kind": "babylonInfluence", "seatId": actor, "sourceInstanceId": source_id,
+                "amount": crate::model::JsNumber(amount),
+            }), true)?;
+        }
+        let turn = self.state.turn;
+        for operation in self.state.operations.iter_mut().skip(start) {
+            if operation.kind == crate::model::OperationKind::BabylonInfluence {
+                operation.temporary_elder = Some(true);
+                operation.effect_turn = Some(turn);
+            }
+        }
+        Ok(())
     }
 
     // ts: Engine.beginActivateWithChoice, Alwyn's ability choice
@@ -1348,6 +1380,11 @@ fields
             {
                 options = self.inspection_activation_faction_options(actor, source, activated)?;
             }
+            // ts: Engine.beginActivateWithChoice, a faction target other than the actor's own
+            ActivatedBehaviorTarget::Faction if super::activation_options::signed_tension(ability) => {
+                options = self.inspection_activation_faction_options(actor, source, activated)?;
+                options.retain(|(id, _)| self.target_seat(&[id.as_str()], actor) != actor);
+            }
             ActivatedBehaviorTarget::NoneValue
             | ActivatedBehaviorTarget::Faction
             | ActivatedBehaviorTarget::State
@@ -1370,9 +1407,154 @@ fields
             {
                 continue;
             }
-            options.push((target.id.clone(), self.def(target)?.name.clone()));
+            let label = if super::activation_options::refa_return_contingency(ability) {
+                self.contingency_public_label(target)?
+            } else {
+                self.def(target)?.name.clone()
+            };
+            options.push((target.id.clone(), label));
         }
         Ok(options)
+    }
+
+    // ts: Engine.contingencyPublicLabel
+    fn contingency_public_label(&self, target: &CardInstance) -> EngineResult<String> {
+        let host = target.attached_to.as_deref().and_then(|id| self.state.instances.get(id));
+        Ok(match host.filter(|host| !host.face_down) {
+            Some(host) => format!("Face-down contingency on {}", self.def(host)?.name),
+            None => format!("Face-down contingency on {}", self.name(&target.controller_seat)),
+        })
+    }
+
+    // ts: Engine.topDeckEntry
+    pub(crate) fn top_deck_entry(&mut self, id: &str, seat: &str) -> EngineResult<()> {
+        let seats: Vec<String> = self.state.factions.iter().map(|seat| seat.seat_id.clone()).collect();
+        for other in seats {
+            let order: Vec<String> = self.state.deck_order.get(&other).into_iter().flatten()
+                .filter(|entry| entry.as_str() != id).cloned().collect();
+            self.set_deck_order(&other, order)?;
+        }
+        if self.in_play(self.instance(id)?) {
+            self.remove_instance(id, ZoneName::Removed)?;
+        }
+        self.move_zone(id, ZoneName::Deck)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self.instance_mut(id)?;
+        card.face_down = true;
+        card.attached_to = None;
+        card.stored_on_instance_id = None;
+        card.controller_seat = seat.to_owned();
+        card.secret_key = format!("deck-{seat}-{serial}");
+        let mut order = vec![id.to_owned()];
+        order.extend(self.state.deck_order.get(seat).into_iter().flatten().filter(|entry| entry.as_str() != id).cloned());
+        self.set_deck_order(seat, order).map(|_| ())
+    }
+
+    // ts: Engine.promptMageRecovery
+    fn prompt_mage_recovery(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let cards = self.mage_recovery_cards(actor)?;
+        if cards.is_empty() {
+            return rejected("No eligible Techno-mage card is in your discard pile.");
+        }
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for id in &cards {
+            let card = self.instance(id)?;
+            options.push(json!({"id": id, "label": self.def(card)?.name}));
+            entries.insert(id.clone(), json!(card.entry_generation));
+        }
+        let source = self.instance(source_id)?;
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("mage-recovery"));
+        resume.insert("sourceId".to_owned(), json!(source.id));
+        resume.insert("generation".to_owned(), json!(source.entry_generation));
+        if let Some(action) = &self.context.current_source_action_id {
+            resume.insert("actionId".to_owned(), json!(action));
+        }
+        resume.insert("turn".to_owned(), json!(self.state.turn));
+        resume.insert("entries".to_owned(), Value::Object(entries));
+        let choice = self.choice(json!({
+            "questionSourceId": source.id, "chooserSeat": actor, "kind": "list", "optional": false,
+            "visibility": "public", "prompt": "Choose a required Techno-mage contingency or event to recover.",
+            "publicPrompt": format!("{} is recovering a Techno-mage card.", self.name(actor)),
+            "options": options, "min": 1, "max": 1,
+        }), resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishMageRecovery
+    pub(crate) fn finish_mage_recovery(&mut self, actor: &str, pending: &PendingChoice, option: &str) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let source_id = resume.get("sourceId").and_then(Value::as_str).unwrap_or_default().to_owned();
+        let live = self.state.instances.get(&source_id).is_some_and(|source| {
+            Some(source.entry_generation) == resume.get("generation").and_then(Value::as_i64)
+                && self.in_play(source)
+                && source.controller_seat == actor
+        });
+        if !live
+            || self.host_text_blanked(self.instance(&source_id)?)?
+            || resume.get("turn").and_then(Value::as_i64) != Some(self.state.turn)
+            || !super::helpers::action_active(&self.state, resume.get("actionId").and_then(Value::as_str))
+        {
+            return rejected("That recovery action changed.");
+        }
+        let cards = self.mage_recovery_cards(actor)?;
+        let Some(card_id) = resume.get("cardId").and_then(Value::as_str).map(str::to_owned) else {
+            let generation = resume.get("entries").and_then(|entries| entries.get(option)).and_then(Value::as_i64);
+            let Some(card) = cards.iter().filter_map(|id| self.state.instances.get(id))
+                .find(|card| card.id == option && Some(card.entry_generation) == generation)
+            else {
+                return rejected("That discarded entry changed.");
+            };
+            let (card_id, card_generation) = (card.id.clone(), card.entry_generation);
+            let mut options = vec![json!({"id": "deck", "label": "Bottom of main deck"})];
+            if self.state.crusade_host_id.get(actor).is_some_and(|host| host.as_deref().is_some_and(|host| !host.is_empty())) {
+                options.push(json!({"id": "crusade", "label": "Bottom of Crusade pile"}));
+            }
+            let mut next: Map<String, Value> = resume.iter().map(|(key, value)| (key.clone(), value.clone())).collect();
+            next.insert("cardId".to_owned(), json!(card_id));
+            next.insert("cardGeneration".to_owned(), json!(card_generation));
+            let choice = self.choice(json!({
+                "chooserSeat": actor, "kind": "list", "optional": false, "visibility": "chooser",
+                "prompt": "Choose the destination pile.",
+                "publicPrompt": format!("{} is choosing a recovery destination.", self.name(actor)),
+                "options": options, "min": 1, "max": 1,
+            }), next)?;
+            self.prompt(choice);
+            return Ok(());
+        };
+        let crusade = self.state.crusade_host_id.get(actor).is_some_and(|host| host.as_deref().is_some_and(|host| !host.is_empty()));
+        let valid = cards.contains(&card_id)
+            && self.state.instances.get(&card_id).map(|card| card.entry_generation) == resume.get("cardGeneration").and_then(Value::as_i64)
+            && (option == "deck" || (option == "crusade" && crusade));
+        if !valid {
+            return rejected("That recovery destination changed.");
+        }
+        let zone = if option == "deck" { ZoneName::Deck } else { ZoneName::Crusade };
+        self.move_zone(&card_id, zone)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self.instance_mut(&card_id)?;
+        card.face_down = true;
+        card.secret_key = format!("recovered-{serial}");
+        if option == "deck" {
+            let mut order: Vec<String> = self.state.deck_order.get(actor).into_iter().flatten()
+                .filter(|entry| **entry != card_id).cloned().collect();
+            order.push(card_id);
+            self.set_deck_order(actor, order)?;
+        } else {
+            let order = self.state.crusade_order.get_mut(actor);
+            match order {
+                Some(order) => order.push(card_id),
+                None => {
+                    self.state.crusade_order.insert(actor.to_owned(), vec![card_id])
+                        .map_err(|_| EngineError::Invariant("a seat ID used as an array index"))?;
+                }
+            }
+        }
+        self.after_action(actor, true)
     }
 
     /// `actionOpportunityChoices` adds previews for these cards only.
@@ -1537,6 +1719,21 @@ fields
                 self.commit_watch_restoration(actor,instance_id,target,selected)
             } else {
                 self.prompt_watch_restoration(actor,instance_id,target)
+            };
+        }
+        // ts: Engine.beginHiddenCardAction, return-contingency
+        if super::activation_options::refa_return_contingency(activated) {
+            let target = target_id.ok_or_else(|| EngineError::Rejected("That hidden-card action is not legal.".to_owned()))?.to_owned();
+            guard(self.host_rotate_influence_cost(card)? > 0.0, "Emperor Refa: a rotation cost")?;
+            self.begin_card_action(instance_id, "activate:default")?;
+            self.rotate_for_activation(instance_id, actor)?;
+            let seat = self.instance(&target)?.controller_seat.clone();
+            self.top_deck_entry(&target, &seat)?;
+            self.note_chance(actor, true)?;
+            return if self.state.pending.is_some() {
+                self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)
+            } else {
+                self.after_action(actor, true)
             };
         }
         if super::activation_options::lethke_retains_top(activated) {
@@ -2208,8 +2405,16 @@ fields
         } else {
             variable_amount
         };
+        // ts: Engine.finishActivate, policyMilitary: the fleet's Military before its rotation
+        let strike_military = if super::activation_options::ranger_strike(activated) {
+            let target = self.instance(target_id.ok_or_else(|| EngineError::Rejected("Choose a legal target.".to_owned()))?)?;
+            Some(self.reader().current_ability(target, self.def(target)?.as_ref(), AbilityName::Military)?)
+        } else {
+            None
+        };
         // Trace rotates its target as a cost, like Ranger training.
         if super::activation_options::ranger_training(activated)
+            || super::activation_options::ranger_strike(activated)
             || (super::activation_options::condition_activation(activated)
                 && activated.rotate_target_cost == Some(true))
         {
@@ -2319,6 +2524,9 @@ fields
             strength,
             tension_destination,
         ).and_then(|()| {
+            if let Some(military) = strike_military {
+                self.apply_ranger_strike(actor, instance_id, military)?;
+            }
             if activated.rotate_target_and_purge_mark == Some(true)
                 && let (Some(mark), Some(target)) = (named_payer, target_id)
             {
@@ -2906,6 +3114,35 @@ fields
             self.apply_ops(actor,instance_id,&[op],&targets)?;
         } else if super::activation_options::alwyn_fleet_damage(activated) {
             self.apply_alwyn_damage(actor, instance_id, target_id)?;
+        } else if super::activation_options::tech_mage_recovery(activated) {
+            self.prompt_mage_recovery(actor, instance_id)?;
+        } else if super::activation_options::suarez_group_blank(activated) {
+            // ts: Engine.applySpecialistAction, suarez
+            let target = target_id.ok_or(EngineError::Invariant("Suarez: a target group"))?.to_owned();
+            if !self.instance(&target)?.rotated {
+                for attached in self.state.instances.values() {
+                    guard(
+                        attached.attached_to.as_deref() == Some(target.as_str())
+                            && self.behavior(attached)?.is_some_and(|b| {
+                                b.aftermath.as_ref().is_some_and(|a| a.host_damage_when_rotated.is_some())
+                            }),
+                        "Suarez: a rotation that damages its group",
+                    )?;
+                }
+                self.mark_rotated_for_cost(&target)?;
+            }
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let action_id = self.context.current_source_action_id.clone();
+            let card = self.instance_mut(&target)?;
+            let entry = crate::model::CardInstanceGroupSuppressions {
+                id: format!("group-suppression-{serial}"),
+                generation: card.entry_generation,
+                rotation_sequence: card.rotation_sequence.unwrap_or(0),
+                action_id,
+                ready_cost: 3,
+            };
+            card.group_suppressions.get_or_insert_default().push(entry);
         } else if super::activation_options::species_draw(activated) {
             // ts: Engine.finishActivate, species-draw
             let mut species = 0;
