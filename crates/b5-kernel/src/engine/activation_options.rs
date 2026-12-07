@@ -821,6 +821,24 @@ pub(super) fn power_brokers(ability: &ActivatedBehavior) -> bool {
                 && op.one_conflict == Some(true) && op.require_initiated.is_none())
 }
 
+// Alwyn: rotate to deal damage equal to a chosen ability to any fleet, taking its Military back.
+pub(super) fn alwyn_fleet_damage(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::Fleet
+        && ability.fleet_target_any_faction == Some(true)
+        && ability.validate_targets == Some(true) && ability.choice_id.is_none()
+        && ability.influence_cost.is_none() && ability.ops.is_empty()
+        && ability.specialist_action == Some(crate::model::ActivatedBehaviorSpecialistAction::Alwyn)
+}
+
+// Dagool: rotate to move one of your characters from another faction's Diplomacy conflict to
+// support one of yours.
+pub(super) fn dagool_transfer(ability: &ActivatedBehavior) -> bool {
+    ability.rotate && ability.target == ActivatedBehaviorTarget::ControlledCharacter
+        && ability.validate_targets == Some(true) && ability.choice_id.is_none()
+        && ability.influence_cost.is_none() && ability.ops.is_empty()
+        && ability.specialist_action == Some(crate::model::ActivatedBehaviorSpecialistAction::Dagool)
+}
+
 // Master of Darkness: rotate to move one Shadow mark from a character to himself.
 pub(super) fn darkness_shadow_transfer(ability: &ActivatedBehavior) -> bool {
     ability.rotate && ability.target == ActivatedBehaviorTarget::AnyInPlay
@@ -1065,6 +1083,8 @@ fields.keys().find(|&key| {
                     && watch_your_back(ability)
                 || key == "specialistAction" && justin_mark_doubling(ability)
                 || key == "specialistAction" && darkness_shadow_transfer(ability)
+                || key == "specialistAction" && dagool_transfer(ability)
+                || matches!(key.as_str(), "specialistAction" | "fleetTargetAnyFaction") && alwyn_fleet_damage(ability)
                 || matches!(key.as_str(), "policyAction" | "rotateTargetCost") && ranger_training(ability)
                 || key == "powerBroker" && power_brokers(ability)
                 || key == "rotateNamedCost" && heralds_boost(ability)
@@ -2192,6 +2212,28 @@ impl Engine {
                 || !self.mark_gain_allowed(target,MarkName::Shadow)?
                 || self.payment_spendable(seat)?
                     < 5.0 * self.mark_total(target,MarkName::Shadow)? + self.host_rotate_influence_cost(source)?
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.specialistTargetLegal, alwyn
+        if alwyn_fleet_damage(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "character.alwyn")
+                || !self.in_play(target)
+                || self.def(target)?.primary_type != CardType::Fleet
+            {
+                return Ok(false);
+            }
+        }
+        // ts: Engine.specialistTargetLegal, dagool
+        if dagool_transfer(ability) {
+            let Some(target) = target else { return Ok(false); };
+            if !behavior.is_some_and(|behavior| behavior.id == "character.dagool")
+                || !self.in_play(target)
+                || target.controller_seat != actor
+                || self.def(target)?.primary_type != CardType::Character
+                || self.dagool_origins(actor, target).is_empty()
             {
                 return Ok(false);
             }
@@ -3630,6 +3672,42 @@ impl Engine {
         Ok((!quotes.is_empty()).then_some(Value::Array(quotes)))
     }
 
+    // ts: Engine.dagoolOrigins
+    pub(super) fn dagool_origins(&self, actor: &str, target: &CardInstance) -> Vec<String> {
+        self.state.conflicts.iter()
+            .filter(|conflict| conflict.status == ConflictStateStatus::Initiated && conflict.r#type == "diplomacy"
+                && conflict.initiator_seat != actor
+                && conflict.commitments.iter().any(|entry| entry.instance_id == target.id
+                    && entry.entry_generation.is_none_or(|generation| generation == target.entry_generation)
+                    && action_active(&self.state, entry.card_action_id.as_deref())))
+            .map(|conflict| conflict.id.clone())
+            .collect()
+    }
+
+    // ts: Engine.dagoolDestinations
+    /// The actor's Diplomacy conflicts the target could support once freed and readied.
+    pub(super) fn dagool_destinations(&self, actor: &str, target: &CardInstance) -> EngineResult<Vec<String>> {
+        let mut preview = self.clone();
+        if let Some(member) = preview.state.instances.get_mut(&target.id) {
+            member.rotated = false;
+        }
+        for conflict in &mut preview.state.conflicts {
+            conflict.commitments.retain(|entry| entry.instance_id != target.id);
+        }
+        let member = preview.instance(&target.id)?;
+        let mut out = Vec::new();
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated || conflict.r#type != "diplomacy" || conflict.initiator_seat != actor {
+                continue;
+            }
+            let Some(copy) = preview.state.conflicts.iter().find(|entry| entry.id == conflict.id) else { continue };
+            if preview.can_participate(member, copy, crate::model::SupportOrOppose::Support, &member.controller_seat)? {
+                out.push(conflict.id.clone());
+            }
+        }
+        Ok(out)
+    }
+
     // ts: Engine.doctorRecoveryChoices for Dr. Sarah Chambers' three treatments.
     pub(super) fn chambers_recovery_choices(
         &self, actor: &str, source: &CardInstance, selected: Option<&ActivatedBehavior>,
@@ -3669,8 +3747,8 @@ impl Engine {
                 } else {
                     js::max(0.0, target.normal_damage as f64 - self.normal_damage_floor(target)?)
                 };
-                // The source's rotation can change a live conflict even when nothing is healed.
-                guard(self.state.conflicts.iter().any(|conflict| {
+                // recoverySurvivalThreats and recoveryConflictGains read only removed normal damage.
+                guard(!severe && !revival && amount > 0.0 && self.state.conflicts.iter().any(|conflict| {
                     !conflict.face_down && !conflict.multi_side && conflict.status == ConflictStateStatus::Initiated
                 }), "doctorRecoveryChoices: live conflict deltas")?;
                 quotes.push(json!({

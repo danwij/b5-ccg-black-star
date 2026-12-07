@@ -1893,6 +1893,8 @@ impl Engine {
                     | "corps-father-deck"
                     | "tualakh-ability"
                     | "jacob-version"
+                    | "alwyn-ability"
+                    | "dagool-transfer"
                     | "personal-protection"
                     | "medical-service"
                     | "peace-tension-pair"
@@ -2234,6 +2236,12 @@ impl Engine {
         }
         if flow == Some("personal-protection") {
             return self.finish_personal_protection(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("dagool-transfer") {
+            return self.finish_dagool_transfer(actor, pending, option_ids.first().map_or("", String::as_str));
+        }
+        if flow == Some("alwyn-ability") {
+            return self.finish_alwyn_ability(actor, pending, option_ids.first().map_or("", String::as_str));
         }
         if flow == Some("jacob-version") {
             return self.finish_jacob_search(actor, pending, option_ids.first().map_or("", String::as_str));
