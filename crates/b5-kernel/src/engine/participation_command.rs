@@ -917,13 +917,26 @@ impl Engine {
             fields.insert("halfContribution".to_owned(), Value::Bool(true));
         }
         let commitment: Commitment = literal(value)?;
-        self.state
+        // `supplying` needs a participation effect, which the scope guard refuses.
+        let psi_attack = role == SupportOrOppose::Support
+            && actor == conflict.initiator_seat
+            && self.def(card)?.primary_type == CardType::Character
+            && conflict_part(&printed_conflict(conflict)?).is_some_and(|rule| rule.psi_attack_sustain == Some(true));
+        let psi_support = crate::model::ConflictStatePsiInitialSupport {
+            id: card.id.clone(),
+            generation: card.entry_generation,
+            action_id: action.clone(),
+        };
+        let entry = self
+            .state
             .conflicts
             .iter_mut()
             .find(|entry| entry.id == conflict.id)
-            .ok_or(EngineError::Invariant("participate: the conflict is gone"))?
-            .commitments
-            .push(commitment);
+            .ok_or(EngineError::Invariant("participate: the conflict is gone"))?;
+        entry.commitments.push(commitment);
+        if psi_attack && entry.psi_initial_support.is_none() {
+            entry.psi_initial_support = Some(psi_support);
+        }
         Ok(())
     }
 
