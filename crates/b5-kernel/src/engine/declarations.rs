@@ -1924,6 +1924,8 @@ impl Engine {
                     | "conference-outcome"
                     | "event-selection"
                     | "strength-participation"
+                    | "civic-counterpart"
+                    | "participant-tension-benefit"
                     | "enhancement-ultimatum"
                     | "resolution-reaction-tension"
                     | "council-location"
@@ -2155,6 +2157,12 @@ impl Engine {
         }
         if flow == Some("resolution-reaction-tension") {
             return self.finish_treachery_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("participant-tension-benefit") {
+            return self.finish_participant_tension(actor, option_ids.first().map_or("", String::as_str), pending);
+        }
+        if flow == Some("civic-counterpart") {
+            return self.finish_civic_counterpart(actor, option_ids.first().map_or("", String::as_str), pending);
         }
         if flow == Some("strength-participation") {
             return self.finish_strength_participation(actor, option_ids, pending);

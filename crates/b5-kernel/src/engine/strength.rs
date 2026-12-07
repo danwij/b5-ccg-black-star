@@ -260,7 +260,7 @@ impl Engine {
         if let Some(rule) = conflict_part(&printed) {
             guard_named(
 (rule.late_conflict_kind.is_some()
-                    || rule.civic_outcome.is_some_and(|kind| kind != crate::model::ConflictBehaviorCivicOutcome::Agitation)
+                    || rule.civic_outcome == Some(crate::model::ConflictBehaviorCivicOutcome::Opposition)
                     || rule.resolution_package.is_some_and(|kind| {
                         !matches!(kind, crate::model::ConflictBehaviorResolutionPackage::CompleteSupport
                             | crate::model::ConflictBehaviorResolutionPackage::ArrestDissidents)
